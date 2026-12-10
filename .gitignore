@@ -12,6 +12,6 @@ public/assets/
 __pycache__/
 # Scratch space for build sessions and the QA agent
 .superpowers/
-public/compendium-coverage.json
 public/monster-content-audit.json
 public/spell-content-audit.json
+public/item-content-audit.json

@@ -19,11 +19,11 @@ const PRIVATE_KEY = "dmforge.privateCharacters.";
 const PRIVATE_DOC = "pc-private.";
 const LAST_KEY = "dmforge.lastCampaign."; // + user id: the campaign and role from last visit
 const OFFERED_KEY = "dmforge.uploadOffered.";
-const ALL_VIEWS = ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
-const PLAYER_VIEWS = ["character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
+const ALL_VIEWS = ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
+const PLAYER_VIEWS = ["home", "character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
 
 const S = {
-  user: null, campaigns: [], camp: null,
+  user: null, campaigns: [], camp: null, campaignDefaults: null,
   synced: new Map(),   // character id -> { v: version, json: last saved JSON, keys sorted (sameJSON) }
   refused: new Map(),  // character id -> the JSON the campaign refused (Phase 10): not sent again until it changes
   owners: new Map(),   // character id -> { id, name }
@@ -48,6 +48,7 @@ const Portal = window.Portal = {
   flushForReload: () => S.privateMode ? flushPrivate() : flushSheetsForReload(),
   privateMode: () => S.privateMode,
   privateActions,
+  storedLoanActions,
   ownerTag,
   renderParty: () => { renderParty(true); chatKick(); },
   renderWhispers: () => { renderWhispers(); chatKick(); },
@@ -56,10 +57,20 @@ const Portal = window.Portal = {
   hbPut, hbDel,
   hbReqs: () => S.hbReqs, hbReqPut, hbReqDel, hbReqApprove, reloadHomebrew: () => loadHomebrew(),
   renderJournal: () => renderJournal(),
+  campaignDefaults: () => S.campaignDefaults?.data || null,
+  saveCampaignDefaults,
   characterScope: () => S.user && (S.privateMode ? `private:${S.user.id}` : S.camp ? `campaign:${S.user.id}:${S.camp.id}` : null),
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
   publishCampaignRules: tracker => publishShared(tracker),
   inParty: partyIncludes, changeParty,
+  /* C8.4: may this page change a sheet (fight damage, area effects)? The DM: party sheets and their own; a player: their own.
+     A sheet the server hasn't heard of yet is this person's own. The server checks every save again. */
+  canChangeSheet: id => {
+    if (!Portal.cloud || !S.user) return true;
+    const o = S.owners.get(id);
+    if (!o || o.id === S.user.id) return true;
+    return isDM() && partyIncludes(id);
+  },
   sourceRules: () => isDM() ? Store.get(trackerId())?.sourceRules : S.shared.journal?.data?.sourceRules,
   /* the campaign's Gestalt rules (Phase 10): the DM's Tracker campaign, or what the DM shared */
   /* null while a player's page hasn't heard the rules yet: the server, which checks every save, decides meanwhile */
@@ -69,6 +80,24 @@ const Portal = window.Portal = {
   signedIn: () => !!S.user,
   idleNow: () => { lastInput = 0; },   /* test:pulse: pretend nobody has touched the page for a while */
   myName: () => (S.camp && S.camp.displayName) || (S.user && S.user.name) || "",
+  /* the home page (src/app/22-home.js): who is signed in, the open campaign and the others, and its buttons */
+  homeInfo: () => S.user ? {
+    name: (S.camp && S.camp.displayName) || S.user.name || localStorage.getItem("dmforge.name") || "",
+    camp: S.camp ? { id: S.camp.id, name: S.camp.name, role: S.camp.role } : null,
+    privateMode: S.privateMode,
+    campaigns: S.campaigns.map(c => ({ id: c.id, name: c.name, role: c.role, displayName: c.displayName || "" })),
+  } : null,
+  switchCampaign: async id => {
+    if (!S.user || !S.campaigns.some(c => c.id === id) || (S.camp && S.camp.id === id && !S.privateMode)) return;
+    if (S.privateMode && pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return; }
+    if (!await Portal.flushForReload()) { toast("Save your changes before switching campaigns."); return; }
+    localStorage.removeItem(PRIVATE_KEY + S.user.id);
+    localStorage.setItem(CAMP_KEY, id); location.hash = "#home"; location.reload();
+  },
+  newCampaign: () => { if (S.user) showSetup("", "create"); else showSignIn("up"); },
+  joinCampaign: () => { if (S.user) showSetup("", "join"); else showSignIn("up"); },
+  signIn: () => { localStorage.removeItem(OFFLINE_KEY); showSignIn(); },
+  signOut: () => signOut(),
 };
 
 /* ------------------------------------------------------------ helpers */
@@ -114,19 +143,44 @@ function setBadgeText(text, ok) {
 function unhide() { document.documentElement.classList.remove("gate-wait"); }
 
 /* ------------------------------------------------------------ gate (sign in / campaign setup) */
-function gate(html) {
+/* home: the signed-out screens (welcome, sign in, forgot password) fill the window over the corridor, with the app
+   hidden behind (html.gate-home; owner, 2026-12-09). The rest (campaign setup, account) are boxes over the app. */
+function gate(html, home = false) {
   let g = $("#gate");
   if (!g) {
     g = document.createElement("div"); g.id = "gate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true");
     document.body.appendChild(g);
   }
   g.innerHTML = `<div class="card gate-box">
-    <div class="gate-head"><h2>Dungeon Master's Forge</h2></div>${html}</div>`;
-  g.classList.add("open"); unhide();
+    <div class="gate-head">${home ? `<img class="gate-emblem" src="/icons/emblem.webp" alt="">` : ""}<h2>Dungeon Master's Forge</h2></div>${html}</div>`;
+  g.classList.add("open"); gateHome(home); unhide();
   const f = g.querySelector("input"); if (f) f.focus();
   return g;
 }
-function closeGate() { const g = $("#gate"); if (g) g.classList.remove("open"); }
+function closeGate() { const g = $("#gate"); if (g) g.classList.remove("open"); gateHome(false); }
+function gateHome(on) {
+  const h = document.documentElement; if (h.classList.contains("gate-home") === on) return;
+  h.classList.toggle("gate-home", on); const g = $("#gate"); if (g) g.classList.toggle("home", on);
+  window.dispatchEvent(new Event("forge-room")); /* the corridor's flames (15-torch.js) */
+}
+
+/* The first screen for someone signed out (owner, 2026-12-09) */
+function showWelcome() {
+  const g = gate(`
+    <div class="gate-rule"></div>
+    <p class="gate-lead">“Beyond these gates lies infinite adventure. Are you the <b>creator of worlds</b> or the <b>champion of legends</b>?”</p>
+    <div class="gate-cta"><button class="btn primary" type="button" data-g="in">Sign in</button><button class="btn" type="button" data-g="up">Create an account</button></div>
+    <div class="gate-links">${typeof appleInstallAvailable !== "undefined" && appleInstallAvailable ? `<button class="linkish" type="button" data-g="install" aria-haspopup="dialog">Install app</button>` : ""}</div>
+    <div class="gate-foot"><button class="linkish" type="button" data-g="offline">Use without an account</button>
+      <small class="muted">DM tools only, saved in this browser. Players need an account.</small></div>`, true);
+  g.classList.add("welcome");
+  g.querySelector(".gate-box").onclick = e => {
+    const k = e.target.closest("[data-g]"); if (!k) return;
+    if (k.dataset.g === "offline") goOffline();
+    else if (k.dataset.g === "install") showAppleInstallHelp();
+    else showSignIn(k.dataset.g);
+  };
+}
 function gateError(g, msg) { const e = g.querySelector(".gate-err"); if (e) { e.textContent = msg; e.hidden = !msg; } }
 function busy(form, on) { form.querySelectorAll("button").forEach(b => b.disabled = on); }
 
@@ -143,11 +197,13 @@ function showSignIn(mode = "in", note = "") {
       <button class="btn primary wide" type="submit">${up ? "Create account" : "Sign in"}</button>
     </form>
     <div class="gate-links">
+      <button class="linkish" type="button" data-g="welcome">← Back</button>
       <button class="linkish" type="button" data-g="${up ? "in" : "up"}">${up ? "I already have an account" : "New here? Create an account"}</button>
       ${up ? "" : `<button class="linkish" type="button" data-g="forgot">Forgot password?</button>`}
+      ${typeof appleInstallAvailable !== "undefined" && appleInstallAvailable ? `<button class="linkish" type="button" data-g="install" aria-haspopup="dialog">Install app</button>` : ""}
     </div>
     <div class="gate-foot"><button class="linkish" type="button" data-g="offline">Use without an account</button>
-      <small class="muted">DM tools only, saved in this browser. Players need an account.</small></div>`);
+      <small class="muted">DM tools only, saved in this browser. Players need an account.</small></div>`, true);
   g.querySelector("#gateForm").onsubmit = async e => {
     e.preventDefault(); const form = e.target; gateError(g, ""); busy(form, true);
     const email = $("#gEmail").value.trim(), pass = $("#gPass").value;
@@ -158,6 +214,7 @@ function showSignIn(mode = "in", note = "") {
         localStorage.setItem("dmforge.name", name);
         if (!u || !u.confirmedAt) { showSignIn("in", `Almost there: we sent a confirmation link to ${email}. Open it, then sign in here.`); return; }
       } else await login(email, pass);
+      history.replaceState(null, "", "#home"); /* a fresh sign-in lands on the home page */
       await enter();
     } catch (err) { gateError(g, authMsg(err)); busy(form, false); }
   };
@@ -165,6 +222,8 @@ function showSignIn(mode = "in", note = "") {
     const k = e.target.closest("[data-g]"); if (!k) return;
     if (k.dataset.g === "offline") goOffline();
     else if (k.dataset.g === "forgot") showForgot();
+    else if (k.dataset.g === "install") showAppleInstallHelp();
+    else if (k.dataset.g === "welcome") showWelcome();
     else showSignIn(k.dataset.g);
   };
 }
@@ -173,7 +232,7 @@ function showForgot() {
   const g = gate(`<p class="muted">Enter your email and we'll send a link to set a new password.</p>
     <form id="gateForm"><div class="field"><label for="gEmail">Email</label><input type="email" id="gEmail" autocomplete="email" required></div>
     <p class="gate-err" role="alert" hidden></p><button class="btn primary wide" type="submit">Send reset link</button></form>
-    <div class="gate-links"><button class="linkish" type="button" data-g="in">Back to sign in</button></div>`);
+    <div class="gate-links"><button class="linkish" type="button" data-g="in">Back to sign in</button></div>`, true);
   g.querySelector("#gateForm").onsubmit = async e => {
     e.preventDefault(); busy(e.target, true);
     try { await requestPasswordRecovery($("#gEmail").value.trim()); showSignIn("in", "If that email has an account, a reset link is on its way."); }
@@ -193,20 +252,35 @@ function showNewPassword() {
   };
 }
 
-function showSetup(note = "") {
+async function saveCampaignDefaults(data) {
+  const userId = S.user?.id;
+  if (!userId) return;
+  const r = await api("me/docs/campaign-defaults", { method: "PUT", body: { data, baseVersion: S.campaignDefaults?.version || 0 } });
+  if (S.user?.id !== userId) throw Error("Your account changed. Open DM Settings and try again.");
+  if (r.status === 409 && r.data.current) {
+    S.campaignDefaults = r.data.current;
+    refreshCampaignCreationFields();
+    throw Error("Another device changed the defaults. Review your choices, then save again if you want to replace them.");
+  }
+  if (!r.ok) throw Error(r.data.error || "Couldn’t save your defaults. Please try again.");
+  S.campaignDefaults = { data, version: r.data.version };
+}
+
+/* mode: "join" or "create" shows only that form (the home page's buttons); left out, both */
+function showSetup(note = "", mode = "") {
   const name = (S.user && S.user.name) || localStorage.getItem("dmforge.name") || "";
   const g = gate(`
     ${note ? `<p class="gate-note">${esc(note)}</p>` : ""}
     <p class="muted">Signed in as ${esc(S.user.email)}.</p>
-    <form id="joinForm" class="gate-sec">
+    <form id="joinForm" class="gate-sec"${mode === "create" ? " hidden" : ""}>
       <h3>Join a campaign</h3>
       <p class="muted">Your DM gives you a code like <b>VX7-K2Q</b>.</p>
       <div class="row"><div class="field"><label for="jCode">Join code</label><input type="text" id="jCode" maxlength="9" autocapitalize="characters" autocomplete="off" required></div>
       <div class="field"><label for="jName">Name the DM sees</label><input type="text" id="jName" maxlength="40" value="${esc(name)}" required></div></div>
       <button class="btn primary wide" type="submit">Join campaign</button>
     </form>
-    <form id="dmForm" class="gate-sec">
-      <h3>Run a campaign as DM</h3>
+    <form id="dmForm" class="gate-sec"${mode === "join" ? " hidden" : ""}>
+      <h3>${mode === "create" ? "Weave new destinies: a campaign of your own" : "Run a campaign as DM"}</h3>
       <div class="row"><div class="field"><label for="dCamp">Campaign name</label><input type="text" id="dCamp" maxlength="80" placeholder="New Campaign"></div>
       <div class="field"><label for="dName">Your name</label><input type="text" id="dName" maxlength="40" value="${esc(name)}" placeholder="DM"></div></div>
       <p class="muted" style="margin:4px 0 8px">Both are optional, and you can rename the campaign later from the account button.</p>
@@ -252,7 +326,8 @@ async function dropSession() {
   for (const n of ["nf_jwt", "nf_refresh"]) document.cookie = `${n}=; path=/; secure; samesite=lax; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
   try { localStorage.removeItem("gotrue.user"); } catch { }
   clearTimeout(S.privateTimer); if (S.privateMode) currentPC = null; S.privateMode = false; S.privateSaved.clear();
-  S.user = null; S.camp = null; S.campaigns = [];
+  S.user = null; S.camp = null; S.campaigns = []; S.campaignDefaults = null;
+  refreshCampaignCreationFields();
   Portal.cloud = false;
   if (typeof Cloud !== "undefined") Cloud.release(false); // the browser's own Tracker comes back (unless changes are still waiting to upload)
   if (S.localRoster) { PCS.roster = S.localRoster; S.localRoster = null; RC.id = null; }
@@ -361,7 +436,7 @@ function applyMode(camp) {
 
 async function enter() {
   S.user = await getUser();
-  if (!S.user) { showSignIn(); return; }
+  if (!S.user) { showWelcome(); return; }
   const me = await api("me");
   if (me.status === 401) {
     // The browser still holds a sign-in the server no longer accepts (expired or
@@ -385,6 +460,8 @@ async function enter() {
     return;
   }
   S.campaigns = me.data.campaigns;
+  S.campaignDefaults = me.data.campaignDefaults;
+  refreshCampaignCreationFields();
   if (!S.user.name && me.data.user.name) S.user.name = me.data.user.name;
   const want = localStorage.getItem(CAMP_KEY);
   S.camp = S.campaigns.find(c => c.id === want) || S.campaigns[0] || null;
@@ -503,7 +580,7 @@ function privateActions(c) {
 }
 async function savePrivateCopy(c) {
   const id = uid("pc");
-  const r = await api("me/docs/" + PRIVATE_DOC + id, {method:"PUT",body:{data:{...c,id},baseVersion:0}});
+  const r = await api("me/docs/" + PRIVATE_DOC + id, {method:"PUT",body:{data:{...pcFileMake(c).character,id},baseVersion:0}});
   if (!r.ok) throw Error(r.data.error || "Couldn't save a private copy.");
   return id;
 }
@@ -546,6 +623,88 @@ document.addEventListener("click",async e => {
   finally { button.disabled = false; }
 });
 
+/* Shared spell use is distinct from equipment and never copies a character's inventory. */
+function storedLoanActions(c) {
+  if(!Portal.cloud||!ownsShareableSheet(c)||!S.party.has(c.id)||CharacterProgression.isGestalt(c))return "";
+  return '<div class="pc-actions"><button class="btn sm" type="button" data-stored-loan-open>Campaign stored spells</button></div>';
+}
+document.addEventListener("click", e => {
+  if(!e.target.closest("[data-stored-loan-open]"))return;
+  const c=rosterCur();
+  if(storedLoanActions(c))openStoredSpellLoans(c.id);
+});
+async function openStoredSpellLoans(sheetId) {
+  const campaign=S.camp.id, userId=S.user.id, path=campPath("stored-spell-loans");
+  const here=()=>Portal.cloud&&S.camp?.id===campaign&&S.user?.id===userId&&S.party.has(sheetId)&&S.owners.get(sheetId)?.id===userId;
+  const g=gate('<div id="storedLoanGate" class="gate-sec"><h3>Campaign stored spells</h3><p role="status">Loading shared uses…</p><p class="gate-err" role="alert" hidden></p><button class="btn" type="button" data-loan-close>Close</button></div>');
+  const panel=g.querySelector("#storedLoanGate");
+  panel.querySelector("[data-loan-close]").onclick=closeGate;
+  const open=()=>here()&&g.classList.contains("open")&&g.contains(panel);
+  const button=(i,a,t,disabled=false)=>`<button class="btn sm" type="button" data-loan-index="${i}" data-loan-action="${a}" ${disabled?"disabled":""}>${t}</button>`;
+  async function refresh() {
+    if(!open())return;
+    const result=await api(path);
+    if(!open())return;
+    if(!result.ok)throw Error(result.data.error||"Couldn’t load campaign stored spells.");
+    const payload=result.data;
+    const loans=(payload.loans||[]).filter(x=>(x.owner&&x.sourceId===sheetId)||(x.recipient&&x.holderId===sheetId));
+    const source=(payload.sources||[]).find(x=>x.id===sheetId);
+    const targets=(payload.targets||[]).filter(x=>x.id!==sheetId);
+    const ownsLive=loans.some(x=>x.owner&&x.sourceId===sheetId&&x.phase!=="recalled");
+    const cards=loans.map((x,i)=>{
+      const owner=x.owner&&x.sourceId===sheetId;
+      const cast=x.phase==="recalled"?owner:x.phase==="accepted"&&!owner;
+      const actions=(owner&&x.phase!=="recalled"?button(i,"recall","Recall without recharging"):"")+
+        (!owner&&x.phase==="offered"?button(i,"accept","Accept")+button(i,"decline","Decline"):"")+
+        (cast?button(i,"use","Record use at the table",x.remaining===0||x.usedThisTurn)+(x.edition==="2024"&&x.usedThisTurn?button(i,"nextTurn","Confirm previous user’s next turn"):""):"");
+      return `<div class="gate-sec"><b>${esc(x.spell)} · ${esc(x.item)}</b>
+        <p class="muted">${esc(owner?(x.phase==="recalled"?"Recalled to your sheet":x.phase+" · "+(x.holderName||"Holder unavailable")):"From "+x.sourceName)} · ${x.remaining}/${x.max} uses · DC ${x.dc}, spell attack ${sgn(x.attack)}</p>
+        <div class="actions">${actions}</div></div>`;
+    }).join("");
+    panel.innerHTML=`<h3>Campaign stored spells</h3>
+      <p class="muted">Confirm the physical handoff and spell effect at the table. No equipment changes sheets. The holder maintains any required Concentration.</p>
+      <p class="gate-err" role="alert" hidden></p>${cards||'<p class="muted">No offers or assigned spells for this sheet.</p>'}
+      ${source&&!ownsLive&&targets.length&&source.remaining>0?`<form id="storedLoanOffer" class="gate-sec">
+        <div class="field"><label for="storedLoanTarget">Offer ${esc(source.spell)} to a party character</label>
+        <select id="storedLoanTarget" required><option value="">Choose a character</option>${targets.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></div>
+        <button class="btn primary sm" type="submit">Offer stored spell</button></form>`:""}
+      <button class="btn" type="button" data-loan-close>Close</button> <button class="btn sm" type="button" data-loan-refresh>Refresh offers</button>`;
+    panel.querySelector("[data-loan-close]").onclick=closeGate;
+    panel.querySelector("[data-loan-refresh]").onclick=()=>refresh().catch(e=>gateError(g,e.message));
+    const form=panel.querySelector("#storedLoanOffer");
+    if(form)form.onsubmit=e=>{
+      e.preventDefault();
+      const holderId=form.querySelector("#storedLoanTarget").value;
+      if(targets.some(t=>t.id===holderId))run(source.id,{action:"offer",holderId,version:source.version});
+    };
+    panel.querySelectorAll("[data-loan-action]").forEach(node=>node.onclick=()=>{
+      const loan=loans[Number(node.dataset.loanIndex)];
+      if(loan)run(loan.sourceId,{action:node.dataset.loanAction,loanId:loan.id,version:loan.version});
+    });
+  }
+  let committing=false;
+  async function run(sourceId,command) {
+    if(!open()||committing)return;
+    committing=true;
+    const enabled=[...panel.querySelectorAll("button:not([disabled])")];
+    enabled.forEach(node=>node.disabled=true);
+    try {
+      if(!await flushSheetsForReload()||!open())throw Error("Save your character edits before changing the stored spell.");
+      const r=await api(path+"/"+encodeURIComponent(sourceId),{method:"POST",body:command});
+      if(!open())return;
+      if(!r.ok){await refresh();throw Error(r.data.error||"That stored spell is no longer available.");}
+      if(command.action==="use")toast("Recorded one use of "+(r.data.loan?.spell||"the stored spell")+". The holder resolves the effect at the table.");
+      await poll();
+      await refresh();
+    }catch(e){if(open())gateError(g,e.message||"Couldn’t update the stored spell.");}
+    finally{committing=false;if(open())enabled.filter(node=>node.isConnected).forEach(node=>node.disabled=false);}
+  }
+  try {
+    if(!await flushSheetsForReload())throw Error("Save your character edits before checking stored spells.");
+    await refresh();
+  }catch(e){if(open())gateError(g,e.message||"Couldn’t load stored spells.");}
+}
+
 /* ------------------------------------------------------------ character sync */
 async function startCloud() {
   stopLoops();
@@ -571,7 +730,7 @@ async function startCloud() {
   S.charactersLoaded = true;
   rosterAfterLoad();
   syncTracker();
-  if (location.hash === "#dm-settings" && isDM() && !$("#dmSettingsMain").querySelector("form")) renderDMSettings();
+  if (location.hash === "#dm-settings" && isDM() && !$("#dmSettingsMain #campaignSources")) renderDMSettings();
   rerender(true);
   setBadgeText("✓ Characters saved", true);
 
@@ -1529,5 +1688,5 @@ function renderWhispers() {
   }
   if (typeof Cloud !== "undefined") Cloud.release(false); // not signed in: this browser's own Tracker, not an account's copy
   if (localStorage.getItem(OFFLINE_KEY) === "1") { unhide(); acctButton(); return; }
-  showSignIn();
+  showWelcome();
 })().catch(err => { console.error(err); unhide(); toast("Couldn't start sign-in. Using this browser only."); acctButton(); });

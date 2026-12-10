@@ -522,7 +522,7 @@
     },
     "book-toh_hunt-domain": {
       "alwaysPrepared": {
-        "1": ["bloodbound", "illuminate spoor"],
+        "1": ["illuminate spoor"],
         "3": ["instant snare", "mark prey"],
         "5": ["going in circles", "tracer"],
         "7": ["heart-seeking arrow", "hunting stand"],

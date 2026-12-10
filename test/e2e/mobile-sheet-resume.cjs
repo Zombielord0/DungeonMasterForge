@@ -36,7 +36,7 @@ const baseline = process.env.DMF_MOBILE_RESUME_BASELINE === "1";
     const page = await ctx.newPage(), errs = [];
     page.on("pageerror", e => errs.push(e.message));
     await page.goto(URL);
-    await page.getByText("New here? Create an account").tap();
+    await page.locator('#gate [data-g="up"]').tap();
     await page.fill("#gName", "Mobile DM");
     await page.fill("#gEmail", "mobile@example.com");
     await page.fill("#gPass", "password123");

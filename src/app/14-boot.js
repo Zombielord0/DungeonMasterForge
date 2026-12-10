@@ -40,7 +40,7 @@ function hdrShrink(y) {
   const H = document.documentElement, head = document.querySelector("header");
   let lastY = scrollY, up = 0, typing = false;
   const set = v => H.classList.toggle("hdr-away", v);
-  const field = e => e && e.matches && e.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select") && !e.closest("header");
+  const field = e => e && e.matches && e.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select") && !e.closest("header, #gate");
   addEventListener("scroll", () => {
     const y = scrollY, d = y - lastY; lastY = y;
     if (!hdrPhone.matches) { set(false); hdrShrink(y); return; }
@@ -105,9 +105,31 @@ function rosterAfterLoad() {
   rosterAutoForge = false;
   if (!CB.on) forgeOpen(false);
 }
+/* Each tab has its own room of the dungeon behind it (owner, 2026-12-09): the pictures are src/backdrop/room-*.webp, the
+   styling picks one from <html data-room>, and the live flames (15-torch.js) follow the "forge-room" event.
+   A tab not listed here shows the corridor. */
+const ROOM_OF = {
+  spells: "library", compendium: "library", feats: "library", homebrew: "library",
+  monsters: "beasthall",
+  tracker: "warroom", generate: "warroom", "dm-settings": "warroom", party: "warroom",
+  roster: "armoury", character: "armoury", items: "armoury",
+  npc: "tavern",
+  world: "maproom", map: "maproom",
+};
+function roomSet(v) {
+  const room = ROOM_OF[v] || "corridor", h = document.documentElement;
+  if (h.dataset.room === room) return;
+  h.dataset.room = room;
+  window.dispatchEvent(new Event("forge-room"));
+}
+/* the last tab opened, for a fresh visit (a display choice: not in backups) */
+function lastViewGet() { try { return localStorage.getItem("dmforge.lastView") || ""; } catch { return ""; } }
+function lastViewSet(v) { try { localStorage.setItem("dmforge.lastView", v); } catch { } }
 function route() {
-  const views = (window.Portal && Portal.views) || ["generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
-  let v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : ((window.Portal && Portal.home) || "generate");
+  const views = (window.Portal && Portal.views) || ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
+  /* an address with no tab (a fresh visit) opens the tab used last (owner, 2026-12-09); the very first visit, the usual home */
+  const asked = location.hash.slice(1), last = asked ? "" : lastViewGet();
+  let v = views.includes(asked) ? asked : views.includes(last) ? last : ((window.Portal && Portal.home) || "generate");
   /* Characters and My Characters are one tab (#roster) since 2026-11-19; #character (old links, a player's home) opens it with the forge form */
   if (v === "character") {
     v = "roster";
@@ -145,6 +167,11 @@ function route() {
   if (v === "whispers" && window.Portal) Portal.renderWhispers();
   if (v === "journal" && window.Portal) Portal.renderJournal();
   if (v === "requests") renderRequests();
+  if (v === "home" && window.homeReady) renderHome(); /* 22-home.js */
+  roomSet(v);
+  /* the Home screen stands alone: no side menu or phone bar until someone picks where to start (owner, 2026-12-09) */
+  document.documentElement.classList.toggle("on-home", v === "home"); if (v === "home") document.documentElement.classList.remove("fside-open");
+  lastViewSet(v);
   hdrSync();
   mobileNavSync(v);
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */
@@ -178,4 +205,4 @@ hbLoadLocal(); // the campaign's homebrew replaces this once signed in
 pcRestore();
 route();
 renderCampList();
-Store.init().then(() => { try { worldAdopt(); } catch (e) { console.warn(e); } renderCampList(); pcAdoptRemote(); itemsAdopt(); pcSelectsRefresh(); if (location.hash === "#compendium") compendiumSearch(); if (location.hash === "#tracker") renderTracker(); if (location.hash === "#dm-settings" && !$("#dmSettingsMain").querySelector("form")) renderDMSettings(); if (location.hash === "#roster") { rosterAfterLoad(); renderRosterTab(); rosterFoldPhone(); } });
+Store.init().then(() => { try { worldAdopt(); } catch (e) { console.warn(e); } renderCampList(); pcAdoptRemote(); itemsAdopt(); pcSelectsRefresh(); if (location.hash === "#compendium") compendiumSearch(); if (location.hash === "#tracker") renderTracker(); if (location.hash === "#dm-settings" && !$("#dmSettingsMain #campaignSources")) renderDMSettings(); if (location.hash === "#roster") { rosterAfterLoad(); renderRosterTab(); rosterFoldPhone(); } });

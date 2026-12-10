@@ -45,6 +45,34 @@ const INVOCATIONS = [
 const METAMAGIC = [["careful", "Careful Spell"], ["distant", "Distant Spell"], ["empowered", "Empowered Spell"], ["extended", "Extended Spell"], ["heightened", "Heightened Spell"], ["quickened", "Quickened Spell"], ["seeking", "Seeking Spell", "2024"], ["subtle", "Subtle Spell"], ["transmuted", "Transmuted Spell", "2024"], ["twinned", "Twinned Spell"]];
 const DRAGONS = ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"];
 const ARTISAN = ["Alchemist's supplies", "Brewer's supplies", "Calligrapher's supplies", "Carpenter's tools", "Cartographer's tools", "Cobbler's tools", "Cook's utensils", "Glassblower's tools", "Jeweler's tools", "Leatherworker's tools", "Mason's tools", "Painter's supplies", "Potter's tools", "Smith's tools", "Tinker's tools", "Weaver's tools", "Woodcarver's tools"];
+const ARTIFICER_SPECIALIST_TOOLS=Object.freeze({
+ tce:{Alchemist:["Alchemist's supplies"],Armorer:["Smith's tools"],Artillerist:["Woodcarver's tools"],"Battle Smith":["Smith's tools"]},
+ efota:{Alchemist:["Alchemist's supplies","Herbalism kit"],Armorer:["Smith's tools"],Artillerist:["Woodcarver's tools"],
+   "Battle Smith":["Smith's tools"],Cartographer:["Calligrapher's supplies","Cartographer's tools"]}
+});
+const artificerSpecialistToolKey=(src,name)=>"Artificer specialist tools · "+src+" · "+name;
+const ARTIFICER_TOOL_CHOICE_KEYS=Object.entries(ARTIFICER_SPECIALIST_TOOLS).flatMap(([src,list])=>Object.keys(list).map(name=>artificerSpecialistToolKey(src,name)));
+function artificerSpecialistToolOwner(c){
+ if(CharacterProgression.isGestalt(c)||clsLv(c,"Artificer")<3)return null;
+ const ed=edOf(c),name=c.cls==="Artificer"?c.subclass:(c.multi||[]).find(x=>x.cls==="Artificer")?.subclass;
+ if(!name)return null;
+ const printing=subclassEntry(ed,"Artificer",name,false,characterSubclassPrinting(c,"Artificer"));
+ const list=Object.hasOwn(ARTIFICER_SPECIALIST_TOOLS,printing?.src)?ARTIFICER_SPECIALIST_TOOLS[printing.src]:null;
+ if(!list||!Object.hasOwn(list,name))return null;
+ return {key:artificerSpecialistToolKey(printing.src,name),fixed:list[name],name};
+}
+function artificerKnownToolNames(c,base){
+ return new Set([...base,c.toolsChosen].filter(Boolean).flatMap(v=>String(v).split(/[,;\n]+/))
+   .map(v=>featTrainingName(v.replace(/\s*\([^)]*\)\s*$/,"").replace(/^\s*tool:/i,""))));
+}
+function artificerSpecialistTools(c,base,owner=artificerSpecialistToolOwner(c)){
+ if(!owner)return null;
+ const {key,fixed,name}=owner,trained=artificerKnownToolNames(c,base);
+ const grants=fixed.filter(t=>!trained.has(featTrainingName(t))),n=fixed.length-grants.length;
+ const available=ARTISAN.filter(t=>!fixed.includes(t)&&!trained.has(featTrainingName(t)));
+ const selected=[...new Set(choiceOf(c,key))].filter(t=>available.includes(t)).slice(0,n);
+ return {key,grants,selected,n,available,name};
+}
 // The allowed Crafter training choices are the tool sets in its fast-crafting table.
 const CRAFTER_FAST_TABLE = {
   "Carpenter's tools":["Ladder","Torch"],
@@ -165,6 +193,8 @@ const CHOICES = {
   "Otherworldly Glamour": expansionChoice("Ranger", "Fey Wanderer", "Skill proficiency", ["Deception", "Performance", "Persuasion"], () => 1, null),
   "Divine Magic": expansionChoice("Sorcerer", "Divine Soul", "Divine affinity", [["Good", "Good", "Cure Wounds"], ["Evil", "Evil", "Inflict Wounds"], ["Law", "Law", "Bless"], ["Chaos", "Chaos", "Bane"], ["Neutrality", "Neutrality", "Protection from Evil and Good"]]),
   "Genie's Vessel": expansionChoice("Warlock", "The Genie", "Genie patron", [["Dao", "Dao", "Bludgeoning"], ["Djinni", "Djinni", "Thunder"], ["Efreeti", "Efreeti", "Fire"], ["Marid", "Marid", "Cold"]]),
+  "Disciple of the Elements": { label: "Elemental disciplines (Elemental Attunement is free)", n: fourElementsCount,
+    opts: c => { const l = characterSubclassLevel(c, "Monk", "Way of the Four Elements"); return FOUR_ELEMENTS_DISCIPLINES.filter(d => l >= d[1]).map(([name, , ki, , text]) => [name, `${name} (${ki} ki)`, text]); } },
   "Combat Superiority": { label: "Maneuvers", n: c => { const l = characterSubclassLevel(c,"Fighter","Battle Master"); return l >= 15 ? 9 : l >= 10 ? 7 : l >= 7 ? 5 : l >= 3 ? 3 : 0; }, opts: c => MANEUVERS.filter(m => !m[3] || m[3] === edOf(c)).map(m => [m[0], m[1], m[2]]) },
   "Eldritch Invocations": { label: "Invocations", n: c => { const l = clsLv(c, "Warlock"); return edOf(c) === "2024" ? [0, 1, 3, 3, 3, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10][l] : [0, 0, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8][l]; }, opts: c => invocationOptions(c) },
   Metamagic: { label: "Metamagic options", n: c => { const l = classFeatureLevel(c, "Sorcerer"); return edOf(c)==="2024"?(l>=17?6:l>=10?4:l>=2?2:0):(l>=17?4:l>=10?3:l>=3?2:0); }, opts: c => METAMAGIC.filter(m => !m[2] || m[2] === edOf(c)).map(m => [m[0], m[1], ""]) },
@@ -182,6 +212,35 @@ const CHOICES = {
   "Feat: Musician": { label: "Instruments", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Musician")?3:0, opts: () => opt3(INSTRUMENTS) }
 };
 const choiceOf = (c, k) => ((c.choices || {})[k]) || [];
+/* 2014 Way of the Four Elements (PHB pp. 80–81; rules comparison, 2026-12-08): [name, Monk level, ki, spell or null, effect] */
+const FOUR_ELEMENTS_DISCIPLINES = [
+  ["Fangs of the Fire Snake", 3, 1, null, "When you take the Attack action, your unarmed strikes reach 10 ft farther this turn and deal fire damage; spend 1 more ki on a hit for +1d10 fire."],
+  ["Fist of Four Thunders", 3, 2, "Thunderwave", "Cast Thunderwave."],
+  ["Fist of Unbroken Air", 3, 2, null, "Action: a creature within 30 ft makes a STR save or takes 3d10 bludgeoning (+1d10 per extra ki), is pushed up to 20 ft and knocked prone; half damage only on a success."],
+  ["Rush of the Gale Spirits", 3, 2, "Gust of Wind", "Cast Gust of Wind."],
+  ["Shape the Flowing River", 3, 1, null, "Action: shape water or ice in a cube up to 30 ft on a side within 120 ft."],
+  ["Sweeping Cinder Strike", 3, 2, "Burning Hands", "Cast Burning Hands."],
+  ["Water Whip", 3, 2, null, "Action: a creature within 30 ft makes a DEX save or takes 3d10 bludgeoning (+1d10 per extra ki) and is knocked prone or pulled up to 25 ft; half damage only on a success."],
+  ["Clench of the North Wind", 6, 3, "Hold Person", "Cast Hold Person."],
+  ["Gong of the Summit", 6, 3, "Shatter", "Cast Shatter."],
+  ["Flames of the Phoenix", 11, 4, "Fireball", "Cast Fireball."],
+  ["Mist Stance", 11, 4, "Gaseous Form", "Cast Gaseous Form on yourself."],
+  ["Ride the Wind", 11, 4, "Fly", "Cast Fly on yourself."],
+  ["Breath of Winter", 17, 6, "Cone of Cold", "Cast Cone of Cold."],
+  ["Eternal Mountain Defense", 17, 5, "Stoneskin", "Cast Stoneskin on yourself."],
+  ["River of Hungry Flame", 17, 5, "Wall of Fire", "Cast Wall of Fire."],
+  ["Wave of Rolling Earth", 17, 6, "Wall of Stone", "Cast Wall of Stone."]
+];
+function fourElementsCount(c) {
+  /* 2014 rules, or a 2024 character using the 2014 subclass (it has the 2014 feature) */
+  const l = edOf(c) === "2014" || (c.feats || []).some(f => f.f === "Disciple of the Elements") ? characterSubclassLevel(c, "Monk", "Way of the Four Elements") : 0;
+  return l >= 17 ? 4 : l >= 11 ? 3 : l >= 6 ? 2 : l >= 3 ? 1 : 0;
+}
+/* the disciplines this character knows, within the count and their Monk level */
+function fourElementsKnown(c) {
+  const ok = new Set(CHOICES["Disciple of the Elements"].opts(c).map(o => o[0]));
+  return [...new Set(choiceOf(c, "Disciple of the Elements"))].filter(n => ok.has(n)).slice(0, fourElementsCount(c)).map(n => FOUR_ELEMENTS_DISCIPLINES.find(d => d[0] === n));
+}
 const BOON_ENERGY_TYPES=["acid","cold","fire","lightning","necrotic","poison","psychic","radiant","thunder"];
 function boonEnergyTypes(c){
   return edOf(c)==="2024"&&featTaken(c,"Boon of Energy Resistance")?[...new Set(choiceOf(c,"Feat: Boon of Energy Resistance"))].filter(x=>BOON_ENERGY_TYPES.includes(x)).slice(0,2):[];
@@ -232,16 +291,69 @@ function invocationCantripEligible(c,id,name){
   if(id==="spear")return +(String(s.r||"").match(/^(\d+)\s*(?:feet|foot|ft)/i)||[])[1]>=10;
   return true;
 }
+const REVISED_INVOCATION_TEXT=Object.freeze({
+  devil:"See normally in Dim Light and Darkness, magical or nonmagical, within 120 feet.",
+  vigor:"Cast False Life on yourself without a slot and use the maximum temporary hit point roll.",
+  shadows:"While in Dim Light or Darkness, cast Invisibility on yourself without a slot.",
+  witch:"You have Truesight out to 30 feet.",
+  lifedrinker:"Once per turn on a pact weapon hit, optionally deal 1d6 extra Necrotic, Psychic, or Radiant damage and spend a Hit Die to heal.",
+});
+const invocationText=(ed,row)=>ed==="2024"?(REVISED_INVOCATION_TEXT[row[0]]||row[2]):row[0]==="lifedrinker"?"Your pact weapon hits deal extra necrotic damage equal to your Charisma modifier, minimum 1.":row[2];
+// Core Origin feats; independent feats never receive a second copy of the same bonus.
+const WARLOCK_LESSON_ORIGINS=new Set(["Alert","Crafter","Healer","Lucky","Magic Initiate","Musician","Savage Attacker","Skilled","Tavern Brawler","Tough"]);
+function warlockLessonOptions(c){
+  if(edOf(c)!=="2024"||CharacterProgression.isGestalt(c)||clsLv(c,"Warlock")<2)return [];
+  const taken=new Set([...(c.feats||[]).filter(f=>!f?.warlockLesson&&typeof f?.f==="string"&&f.f.startsWith("Feat: ")).map(f=>f.f.slice(6).replace(/ \(.*$/, "")),
+    ...(c.bonusFeats||[]).map(f=>f?.n),...Object.entries(c.asiPicks||{}).filter(([lv])=>+lv<=c.level).map(([,f])=>f?.feat)]);
+  const takenKeys=new Set([...taken].filter(n=>typeof n==="string").map(featNameKey));
+  return [...WARLOCK_LESSON_ORIGINS].filter(n=>!takenKeys.has(featNameKey(n))||featRepeatable(n,"2024"));
+}
+const warlockLessonRepeatId=name=>name==="Magic Initiate"?"warlock-lesson-mi":name==="Skilled"?"warlock-lesson-skilled":null;
+function warlockLessonFeats(c){
+  if(!warlockLessonOptions(c).length)return [];
+  const k="Eldritch Invocations",chosen=choiceOf(c,k);
+  if(!Array.isArray(chosen))return [];
+  return [...new Set(chosen)].filter(id=>typeof id==="string"&&invocationEligible(c,id))
+    .slice(0,CHOICES[k].n(c)).filter(id=>id.startsWith("lessons:")).map(id=>id.slice(8));
+}
+function warlockLessonAlertBonus(c){
+  return edOf(c)==="2024"&&(c.feats||[]).some(f=>f.warlockLesson&&f.f==="Feat: Alert") ? +c.prof||0 : 0;
+}
+function syncWarlockLessonFeats(c){
+  if(!Array.isArray(c.feats))return;
+  const selected=warlockLessonFeats(c), prior=c.warlockLessonToughHp;
+  const oldBonus=Number.isInteger(prior)&&prior>0&&prior<=40&&prior%2===0 ? prior : 0;
+  if(!selected.length&&!c.feats.some(f=>f.warlockLesson)&&!oldBonus)return;
+  const hadAlert=c.feats.some(f=>f.warlockLesson&&f.f==="Feat: Alert");
+  c.feats=[...c.feats.filter(f=>!f.warlockLesson),...selected.map(n=>({f:"Feat: "+n,l:2,warlockLesson:true}))];
+  if(hadAlert&&!c.feats.some(f=>f.f==="Feat: Alert"))delete c.alertSwapReady;
+  const max=Number(c.hp),level=totalLv(c), bonus=selected.includes("Tough")&&level>0&&level<=20 ? 2*level : 0;
+  if(c.hp!==""&&Number.isFinite(max)&&max>0&&bonus!==oldBonus){
+    c.hp=Math.max(1,max+bonus-oldBonus);
+    // Adding maximum HP does not heal; removing it cannot leave current HP over the limit.
+    if(c.hpCur===undefined&&bonus>oldBonus)c.hpCur=max;
+    else if(Number.isFinite(+c.hpCur)&&c.hpCur!==""&&+c.hpCur>c.hp)c.hpCur=c.hp;
+    if(bonus)c.warlockLessonToughHp=bonus;else delete c.warlockLessonToughHp;
+  }
+}
+function removeWarlockLessonChoices(c,id){
+  if(!id.startsWith("lessons:"))return;
+  const repeat=warlockLessonRepeatId(id.slice(8));
+  if(repeat)for(const part of ["list","ability","can","one","skilled"])delete c.choices["Repeat feat:"+repeat+":"+part];
+}
 function invocationOptions(c){
   const ed=edOf(c),out=[];
   for(const v of INVOCATIONS){
-    const [id,label,description]=v;
-    if(ed==="2024"&&SPELL_INVOCATIONS.has(id)){
+    const [id,label]=v;
+    if(id==="lessons"&&ed==="2024"&&!CharacterProgression.isGestalt(c)){
+      if(invocationEligible(c,id))out.push([id,label+" · old manual record","This old entry uses one invocation slot. Resolve its separately recorded feat manually; no new feat is granted."]);
+      for(const n of warlockLessonOptions(c))out.push(["lessons:"+n,label+" · "+n,"Grants "+n+" through this invocation."]);
+    }else if(ed==="2024"&&SPELL_INVOCATIONS.has(id)){
       for(const name of knownWarlockCantrips(c)){
         const key=id+":"+name;
         if(invocationEligible(c,key))out.push([key,label+" · "+name,id==="agonizing"?"Add Charisma modifier to this cantrip's damage rolls.":id==="spear"?"Increase range by 30 feet per Warlock level.":"On a hit, optionally push a Large or smaller target 10 feet away."]);
       }
-    }else if(invocationEligible(c,id))out.push([id,label+(invocationMinLevel(ed,v)>1?" (lv "+invocationMinLevel(ed,v)+")":""),description]);
+    }else if(invocationEligible(c,id))out.push([id,label+(invocationMinLevel(ed,v)>1?" (lv "+invocationMinLevel(ed,v)+")":""),invocationText(ed,v)]);
   }
   return out;
 }
@@ -252,6 +364,10 @@ const INVOCATION_REVISED_LEVEL={agonizing:2,devil:2,spear:2,vigor:2,mask:2,misty
 function invocationMinLevel(ed,row){return ed==="2024"?(INVOCATION_REVISED_LEVEL[row[0]]??row[3]):Math.max(2,row[3]);}
 function invocationEligible(c,id,seen=new Set()){
   const ed=edOf(c),[base,...target]=String(id).split(":"),row=INVOCATIONS.find(v=>v[0]===base),level=clsLv(c,"Warlock");
+  if(base==="lessons"&&ed==="2024"&&!CharacterProgression.isGestalt(c)){
+    if(!target.length){const choices=choiceOf(c,"Eldritch Invocations");return level>=2&&Array.isArray(choices)&&choices.includes(id);}
+    return target.length===1&&warlockLessonOptions(c).includes(target[0]);
+  }
   if(ed==="2024"&&SPELL_INVOCATIONS.has(base)){if(!target.length||!invocationCantripEligible(c,base,target.join(":")))return false;}
   else if(target.length)return false;
   if(ed==="2014"&&SPELL_INVOCATIONS.has(base)&&!knownWarlockCantrips(c).includes("Eldritch Blast"))return false;
@@ -276,10 +392,18 @@ function warlockPact(c,id){
   const lv=clsLv(c,"Warlock");
   return edOf(c)==="2024"?lv>=1&&hasChoice(c,"Eldritch Invocations",id):lv>=3&&choiceOf(c,"Pact Boon")[0]===id;
 }
-function pactWeaponEligible(c,i,w=eqWeaponOf(i,edOf(c))){
-  if(!warlockPact(c,"blade")||!i||!(+i.qty>0)||!w)return false;
-  const ref=inventoryCatalogItem(i,edOf(c));
-  return /^(Simple|Martial) Melee Weapon/.test(w.cat)||!!(ref&&ref.kind==="magic");
+function pactWeaponEligible(c,i,w){
+  if(!warlockPact(c,"blade")||!i||!(+i.qty>0))return false;
+  const ed=edOf(c),ref=inventoryCatalogItem(i,ed);
+  w=w||eqWeaponOf(i,ed);
+  if(!w||itemRulesIncomplete(ref))return false;
+  // Legacy Pact of the Blade excludes artifacts and sentient weapons.
+  // Do not infer restrictions on the revised invocation from legacy text.
+  if(ed==="2014"&&ref&&(ref.rk===5||/^artifact$/i.test(ref.r||"")||ref.sentient===true||
+    (ref.st||[]).some(([label])=>/^sentience$/i.test(label))||
+    /(?:^|\n)\s*(?:\*\*)?sentience[.:]/i.test(ref.d||"")||
+    /\bsentient\s+(?:magic(?:al)?\s+)?(?:weapon|\w*sword|axe|dagger|bow|spear|staff)\b/i.test(ref.d||"")))return false;
+  return /^(Simple|Martial) Melee Weapon/.test(w.cat)||ref?.kind==="magic";
 }
 function pactWeaponOptions(c){
   return (c.inv||[]).filter(i=>pactWeaponEligible(c,i)).map(i=>[i.id,i.n,"Record the bonded weapon; resolve conjuration, distance, attunement by other creatures and bond ending manually."]);
@@ -362,6 +486,8 @@ function tomeMartialProficiencies(c){
 CHOICES["Mental Fortitude"]={label:"Mental Fortitude · magical saving throws",n:c=>tomeLineage(c,"gearforged","Gnome Chassis")?1:0,opts:()=>opt3([["int","Intelligence"],["wis","Wisdom"],["cha","Charisma"]])};
 CHOICES["Origin languages"]={label:"Standard languages (2024 origin)",n:c=>edOf(c)==="2024"?2:0,
   opts:()=>opt3(STANDARD_LANGUAGES_2024)};
+CHOICES["Book species language"]={label:"Species language (2014)",n:c=>edOf(c)==="2014"&&bookSpeciesLanguages(PC_RACES["2014"]?.[c.race]?.catalogEntry).pick.length?1:0,
+  opts:c=>opt3(bookSpeciesLanguages(PC_RACES["2014"]?.[c.race]?.catalogEntry).pick)};
 CHOICES["Legacy extra language"]={label:"Extra species language (2014)",n:legacyLanguageCount,
   opts:c=>{
     const known=new Set(fixedLegacyLanguages(c));
@@ -449,6 +575,9 @@ CHOICES["Strange Endurance"]={label:"Strange Endurance · damage resistance",n:c
 CHOICES[REVISED_HIGH_ELF_CANTRIP] = { label: "High Elf cantrip (change after a long rest)", n: () => 1,
   opts: c => choiceSpellOptions(c, s => s.l === 0 && s.c.includes("Wizard") && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
 
+/* 2024 Blessed Warrior (Paladin) and Druidic Warrior (Ranger): two cantrips from the Cleric or Druid list */
+for (const [cls, [style, list]] of Object.entries(STYLE_ALTS_2024)) CHOICES[style + " Cantrips"] = { label: `${style} · ${list} cantrips`, n: c => styleAltChosen(c, cls) ? 2 : 0,
+  opts: c => choiceSpellOptions(c, s => s.l === 0 && s.c.includes(list) && !s.referenceOnly && !s.rulesSummary) };
 CHOICES["Fey Gift Cantrip"] = { label: "Fey Gift cantrip (change after a long rest)", n: c => revisedEberronSpecies(c,"khoravar")?1:0,
   opts: c => choiceSpellOptions(c, s => s.l === 0 && ["Cleric", "Druid", "Wizard"].some(cls => s.c.includes(cls)) && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
 CHOICES["High Elf Cantrip"] = { label: "High Elf wizard cantrip", n: () => 1,
@@ -475,6 +604,10 @@ for(const cls of MASTERY_CLASSES)CHOICES[masteryKey(cls)]={label:cls+" weapon ma
 /* Gestalt §4.4: one set of mastery choices, the greater of the two classes' counts (never their sum) */
 CHOICES["Weapon Mastery: Gestalt"]={label:"Weapon mastery (the greater count of your classes)",n:c=>CharacterProgression.isGestalt(c)?gbMasteryCount(c):0,
   opts:c=>{const out=new Map();for(const cls of MASTERY_CLASSES)for(const o of masteryOptions(c,cls))if(!out.has(o[0]))out.set(o[0],o);return [...out.values()];}};
+for(const key of ARTIFICER_TOOL_CHOICE_KEYS){
+ const current=c=>{const owner=artificerSpecialistToolOwner(c);return owner?.key===key?artificerSpecialistTools(c,profInfo(c,true).tools,owner):null;};
+ CHOICES[key]={label:"Replacement Artisan’s Tools proficiency",n:c=>current(c)?.n||0,opts:c=>opt3(current(c)?.available||[])};
+}
 const additionalFeatureChoices = {
   "Expanded Spell List (Animal Lords)": ["Animal Lord Affinity"],
   "Bonus Proficiencies":["Lore Bonus Proficiencies","Order Bonus Proficiency"],
@@ -487,6 +620,7 @@ const additionalFeatureChoices = {
   "Mystic Arcanum":[6,7,8,9].map(l=>"Mystic Arcanum "+l),
   "Divine Order":["Divine Order Cantrip"],
   "Primal Order":["Primal Order Cantrip"],
+  "Fighting Style":["Blessed Warrior Cantrips","Druidic Warrior Cantrips"],
   "Demon Hunter Spells": ["Demon Hunter specialization"],
   "Evoker Spells": ["Evoker specialization"],
   "Giant Power": ["Giant Power language"],
@@ -562,7 +696,8 @@ function invocationsSecHTML(c) {
   const later = INVOCATIONS.map(r => [r, invocationWhyNot(c, r)]).filter(([r, w]) => w && !offered.has(r[0]) && !taken.has(r[0]));
   return `<div class="sec" id="sec-invocations"><div class="sec-h"><h3>Eldritch Invocations</h3><span class="sp"></span><span class="inv-count muted">${have.length} / ${n}</span></div>
     ${choiceHTML(c, "Eldritch Invocations")}
-    ${later.length ? `<details class="inv-later"><summary>Not available yet (${later.length})</summary><ul class="plain">${later.map(([r, w]) => `<li><b>${esc(r[1])}</b>: needs ${esc(w)}. <span class="muted">${esc(r[2])}</span></li>`).join("")}</ul></details>` : ""}</div>`;
+    ${edOf(c)==="2024"&&clsLv(c,"Warlock")>=2&&!CharacterProgression.isGestalt(c)?'<p class="hint">Lessons: choose a different supported Origin feat for each invocation. Supplemental and homebrew Origin feats are not automated through Lessons yet.</p>':""}
+    ${later.length ? `<details class="inv-later"><summary>Not available yet (${later.length})</summary><ul class="plain">${later.map(([r, w]) => `<li><b>${esc(r[1])}</b>: needs ${esc(w)}. <span class="muted">${esc(invocationText(edOf(c),r))}</span></li>`).join("")}</ul></details>` : ""}</div>`;
 }
 function featureChoiceHTML(c, k) {
   if (k === "Eldritch Invocations" && hasInvocations(c)) return `<p class="hint" style="margin:4px 0 0">Choose them in <a role="button" tabindex="0" data-jump="invocations">Eldritch Invocations</a>.</p>` + (additionalFeatureChoices[k] || []).map(key => choiceHTML(c, key)).join("");
@@ -581,6 +716,7 @@ function choiceHTML(c, k) {
   const O = S.opts(c), have = [...new Set(choiceOf(c, k))].filter(id => O.some(o => o[0] === id)), left = n - have.length, kk = esc(k);
   const invalid=choiceOf(c,k).filter(id=>!O.some(o=>o[0]===id));
   return `<div class="choice"><span class="lbl" style="margin:0">${esc(S.label)} <span class="muted">${S.optional?have.length+" recorded (optional)":have.length+"/"+n}</span></span>
+    ${k==="Replicate Magic Item"?'<p class="hint">During play, gaining an Artificer level lets you replace one known plan. A replica made from a replaced plan vanishes.</p>':""}
     ${invalid.map(id=>`<span class="tag">Unavailable: ${esc(id)} <button type="button" class="icon-btn" data-choicerm="${kk}|${esc(id)}" aria-label="Remove unavailable ${esc(id)}">✕</button></span>`).join("")}
     ${have.map(id => { const o = O.find(x => x[0] === id); return `<span class="tag gold" title="${esc(o[2])}">${esc(o[1])}<button type="button" class="icon-btn" data-choicerm="${kk}|${esc(id)}" aria-label="Remove ${esc(o[1])}">✕</button></span>`; }).join("")}
     ${left > 0 ? `<select data-choice="${kk}" aria-label="Choose ${esc(S.label)}"><option value="">${have.length ? "Add another…" : "Choose…"}</option>${O.filter(o => !have.includes(o[0])).map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("")}</select>` : ""}
@@ -610,6 +746,10 @@ function repeatFeatEntries(c,name){
   if(edOf(c)!=="2024")return [];
   const allowed=["Magic Initiate","Skilled","Elemental Adept"],valid=id=>typeof id==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
   const entries=[...Object.entries(c.asiPicks||{}).filter(([lv,p])=>+lv<=c.level&&allowed.includes(p?.feat)&&valid(p.repeatId)).map(([lv,p])=>({id:p.repeatId,name:p.feat,label:"Level "+lv})),...(c.bonusFeats||[]).filter(b=>b.source!=="humanSpecies"&&allowed.includes(b.n)&&valid(b.repeatId)).map(b=>({id:b.repeatId,name:b.n,label:"Bonus feat · level "+(b.l||1)}))];
+  for(const lesson of warlockLessonFeats(c)){
+    const id=warlockLessonRepeatId(lesson);
+    if(id)entries.push({id,name:lesson,label:"Lessons of the First Ones"});
+  }
   return entries.filter((g,i)=>entries.findIndex(x=>x.id===g.id)===i&&(!name||g.name===name));
 }
 const repeatFeatKey=(g,part)=>"Repeat feat:"+g.id+":"+part;
@@ -780,6 +920,14 @@ CHOICES["Feat spells: Spell Sniper"] = {
 };
 for(const name of Object.keys(REVISED_DRAGONMARKS))CHOICES["Feat casting ability: "+name]={label:"Dragonmark spellcasting ability",n:c=>revisedDragonmarkDefinition(c,name)?1:0,opts:()=>opt3(["int","wis","cha"])};
 for(const [key,lv] of [["Aberrant cantrip",0],["Aberrant spell",1]])CHOICES[key]={label:lv?"Choose a level 1 Sorcerer spell":"Choose a Sorcerer cantrip",n:c=>revisedAberrantMark(c)?1:0,opts:c=>choiceSpellOptions(c,s=>s.l===lv&&s.c.includes("Sorcerer")&&!spellRulesIncomplete(s))};
+CHOICES["Greater Mark of Hospitality ability"]={label:"Improved Hospitality ability (temporary HP)",n:c=>revisedGreaterMark(c,"Mark of Hospitality")?1:0,opts:()=>opt3(["int","wis","cha"])};
+CHOICES["Boon of Siberys spell"]={label:"Choose a Sorcerer spell of level 1–8 or a Siberys Dragonmark spell",n:c=>boonSiberys(c)?1:0,
+  opts:c=>choiceSpellOptions(c,s=>s.l>=1&&s.l<=8&&!spellRulesIncomplete(s)&&(s.c.includes("Sorcerer")||SIBERYS_SPELLS.includes(s.n)))};
+CHOICES["Boon of Siberys ability"]={label:"Boon of Siberys spellcasting ability",n:c=>boonSiberys(c)?1:0,opts:()=>opt3(["int","wis","cha"])};
+function boonSiberysSpell(c){
+ const n=choiceOf(c,"Boon of Siberys spell")[0];
+ return boonSiberys(c)&&CHOICES["Boon of Siberys spell"].opts(c).some(([id])=>id===n)?n:"";
+}
 function aberrantSpellChoice(c,lv){
  const key=lv?"Aberrant spell":"Aberrant cantrip",n=choiceOf(c,key)[0];
  return revisedAberrantMark(c)&&CHOICES[key].opts(c).some(([id])=>id===n)?n:"";
@@ -787,6 +935,8 @@ function aberrantSpellChoice(c,lv){
 function featSpellChoiceKeys(c, name) {
   if(name==="Aberrant Dragonmark"&&revisedAberrantMark(c))return ["Aberrant cantrip","Aberrant spell"];
   if(revisedDragonmarkDefinition(c,name))return ["Feat casting ability: "+name];
+  if(name==="Greater Mark of Hospitality"&&revisedGreaterMark(c,"Mark of Hospitality"))return ["Greater Mark of Hospitality ability"];
+  if(name==="Boon of Siberys"&&boonSiberys(c))return ["Boon of Siberys spell","Boon of Siberys ability"];
   const key = featSpellKey(name);
   if (!Object.hasOwn(FEAT_SPELLS, key)) return [];
   const listKey = "Feat spell list: " + key;
@@ -990,8 +1140,27 @@ function coreBackgroundSelectionRules(c){
 function coreBackgroundFixedTools(B){
   return String(B?.tools||"").split(/,\s*/).filter(n=>n&&!/^one (?:type of artisan's tools|musical instrument|gaming set)$/i.test(n)).join(", ");
 }
+/* An older book background used under the 2024 rules has no Origin feat of its own: the player picks one
+   (C4 QA, owner 2026-12-09), from the Origin feats the campaign's books allow. */
+function legacyOriginFeatBackground(ed,name){
+  const H=HB_BG[name];
+  if(ed!=="2024"||!H?.book||H.pend||BG_DATA["2024"][name]||backgroundStructuredRecord(ed,name))return null;
+  const B=bgInfo(ed,name);
+  return B&&B.hb&&!B.feat&&!B.featChoice?H:null;
+}
+function legacyOriginFeatOptions(){
+  const rules=typeof currentSourceRules==="function"?currentSourceRules():null;
+  return featList("2024").filter(F=>F[4]==="o"&&!F[5]&&sourceAllowed(rules,F[6],F[5])).map(F=>F[0]);
+}
+function legacyOriginFeatRules(c){
+  const H=legacyOriginFeatBackground(edOf(c),c.bg);if(!H)return [];
+  return [{id:"origin-feat",label:"Origin feat",count:1,options:legacyOriginFeatOptions(),effect:"feat",
+    rules:"This background comes from an older book, so under the 2024 rules you choose its Origin feat.",
+    key:JSON.stringify(["background","2024",H.src,H.id||c.bg,"origin-feat"])}];
+}
 function backgroundSelectionRules(c) {
   const ed=edOf(c), bg=HB_BG[c.bg];
+  const origin=legacyOriginFeatRules(c);if(origin.length)return origin;
   if(backgroundStructuredRecord(ed,c.bg))return coreBackgroundSelectionRules(c);
   const legacy=legacySupplementRules(c);if(legacy)return legacy;
   if(!bg?.book||!bg.recoveryId||bg.pend||bg.ed!==ed||ed!=="2014") return [];
@@ -1142,9 +1311,8 @@ function characterReadiness(c) {
     checks.push(["Background · "+q.label,'[data-bgchoice="'+CSS.escape(q.key)+'"]']);
   if(humanSpeciesFeatEligible(edOf(c),c.race,c.sub)&&!humanSpeciesFeat(c))checks.push(["Human · Choose starting feat","[data-human-feat]"]);
   if (needsSubclass(c)) checks.push(["Choose a subclass", "[data-subpick]"]);
-  const styles = fightStyleOptions(c);
   for (let index = 0; index < fightSlots(c); index++) {
-    if (!styles.includes(c.fightStyles?.[index])) checks.push(["Choose fighting style " + (index + 1), `[data-fstyle="${index}"]`]);
+    if (!fightStyleOptions(c, index).includes(c.fightStyles?.[index])) checks.push(["Choose fighting style " + (index + 1), `[data-fstyle="${index}"]`]);
   }
   for(const [name,keys] of [["Magic Initiate",[HUMAN_MI_LIST,HUMAN_MI_ABILITY,HUMAN_MI_CAN,HUMAN_MI_ONE]],["Skilled",[HUMAN_SKILLED]]]){
     if(scopedHumanFeat(c,name))for(const key of keys)addChoice("Human · "+name,key);
@@ -1217,7 +1385,7 @@ function rcAbilitiesHTML(c) {
     const ref = a.res && !r && R[a.res] ? ` <span class="muted" style="font-size:13px">uses ${esc(R[a.res].name.toLowerCase())}</span>` : "";
     return `<div class="abl${(c.active || {})[a.name] && actSpec(a) && actSpec(a).kind === "toggle" ? " on" : ""}" data-orow="abilities" data-okey="${esc(key)}"><div class="abl-h">${orderBtns("abilities", key, at, OA.length)}<b>${esc(a.name)}</b><span class="tag">${esc(a.when)}</span>${a.src ? `<span class="muted" style="font-size:13px">${esc(a.src)}</span>` : ""}${ref}<span class="sp"></span>${r ? `<span class="muted" style="font-size:13px">${esc(r.name)}</span>${resCtr(c, r)}` : ""}${actControls(c, a, R)}</div><div class="ft-desc">${esc(a.text)}</div></div>`;
   });
-  return rcActiveHTML(c) + rcCompanionsHTML(c) + fungalSheetHTML(c) + (rows.length ? rows.join("") : `<p class="muted">No active class abilities at this level yet.</p>`);
+  return (window.Portal?.storedLoanActions?.(c)||"") + rcActiveHTML(c) + rcCompanionsHTML(c) + artilleristCannonSheetHTML(c) + fungalSheetHTML(c) + (rows.length ? rows.join("") : `<p class="muted">No active class abilities at this level yet.</p>`);
 }
 function rcSlotsHTML(c) {
   const R = pcResources(c).filter(r => r.key === "pact" || r.key.startsWith("slot"));
@@ -1231,11 +1399,16 @@ function pcRest(c, kind) {
   if(c.death?.dead)companionOnOwnerDeath(c);
   delete c.dragonPresencePending; delete c.dragonFuryPending;
   delete c.shamanTotem; // its one-minute duration cannot survive either rest
+  if(c.active)delete c.active[ARMORER_GIANT_STATURE];
   delete c.runeKnightEffects;
   if(kind==="long"||c.rthwEerieToken?.viewing)delete c.rthwEerieToken;
   delete c.ravenQueenBlessing;
   if(kind==="long")delete c.runeKnightInscriptions;
   const back = [];
+  delete c.wizardMemorizeReady;
+  if(kind==="short"&&wizardMemorizeEligible(c))c.wizardMemorizeReady=true;
+  if(kind==="long"&&c.artilleristCannons){delete c.artilleristCannons;back.push("Eldritch Cannons expired");}
+  if(kind==="long"&&c.alchemistVials){delete c.alchemistVials;back.push("Experimental Elixirs expired");}
   if(kind==="short"||kind==="long"){
     delete c.inspiringRestReady;
     if(edOf(c)==="2024"&&featTaken(c,"Inspiring Leader")&&!c.death?.dead){c.inspiringRestReady=true;back.push("Bolstering Performance available");}
@@ -1260,7 +1433,8 @@ function pcRest(c, kind) {
     else if (r.recharge === "short1") nu = u - 1;
     if (nu !== u) { c.used[r.key] = nu; back.push(r.name); }
   });
-  if (kind === "long") { const z = +c.hpCur === 0; if(!darakhulHungerBlocked(c)){c.hpCur = c.hp; pcHealed(c, z); c.death = { s: 0, f: 0 };} c.hpTemp = ""; if (c.conc) { delete c.conc; delete c.concCheck; c.fxEnded = true; } if (exhOf(c)&&!darakhulHungerBlocked(c)) { c.exh = exhOf(c) - 1; back.push("Exhaustion level"); } if (c.fx && Object.values(c.fx).some(Boolean)) { c.fx = {}; c.fxEnded = true; } }
+  rechargeInactiveChannelUses(c,kind);
+  if (kind === "long") { const z = +c.hpCur === 0; if(!darakhulHungerBlocked(c)){c.hpCur = c.hp; pcHealed(c, z); c.death = { s: 0, f: 0 };} c.hpTemp = ""; delete c.armorerFieldSuit; if (c.conc) { delete c.conc; delete c.concCheck; c.fxEnded = true; } if (exhOf(c)&&!darakhulHungerBlocked(c)) { c.exh = exhOf(c) - 1; back.push("Exhaustion level"); } if (c.fx && Object.values(c.fx).some(Boolean)) { c.fx = {}; c.fxEnded = true; } }
   if(kind==="short"&&exhOf(c)>0&&exhOf(c)<6&&!c.death?.dead&&!darakhulHungerBlocked(c)){
     if(edOf(c)==="2024"&&classFeatureLevel(c,"Ranger")>=10){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Ranger)");}
     if(exhOf(c)>0&&tomeSpeciesTrait(c,"darakhul","Undead Resilience")&&c.tomeHunger?.fed){c.exh=exhOf(c)-1;back.push("one Exhaustion level removed (Undead Resilience)");}

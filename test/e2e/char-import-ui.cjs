@@ -25,7 +25,7 @@ module.exports = async (p, { URL, check, zook }) => {
   check("Import closes the window", await p.$("#impCharModal.open") === null);
   const ros = await p.evaluate(() => PCS.roster.map(c => [c.name, c.cls, c.level]));
   check("the character is on My Characters", ros.length === 1 && ros[0][0] === "Zook Hornraven", JSON.stringify(ros));
-  check("its homebrew is saved", await hbCount("Swarmkeeper [UA]") === 1 && await hbCount("Mark of Sentinel Human") === 1 && await hbCount("Glimmershell Aegis") === 1);
+  check("its homebrew is saved", await hbCount("Swarmkeeper [UA]") === 1 && await hbCount("Mark of Sentinel Human") === 0 /* the built-in Human and mark since 2026-12-08 */ && await hbCount("Glimmershell Aegis") === 1);
   check("the sheet opens on the new character", await p.evaluate(() => { const i = document.querySelector('#rosterMain [data-rf="name"]'); return !!i && i.value === "Zook Hornraven"; }) && /Ranger/.test(await p.textContent("#rosterMain")));
   // 4. importing again doesn't duplicate homebrew
   await open(); await choose(zook);
@@ -53,7 +53,7 @@ module.exports = async (p, { URL, check, zook }) => {
   check("a player sees that the DM will be asked", /DM will be asked to approve/.test(await p.textContent("#impCharOut")));
   await p.click("#impCharGo"); await p.waitForTimeout(600);
   const pl = await p.evaluate(() => { const c = PCS.roster[0]; return { n: (c && c.hbPending || []).length, list: HB.list.filter(x => x.name === "Swarmkeeper [UA]").length, feats: c ? c.feats.map(f => f.f) : [] }; });
-  check("a player's import keeps its new homebrew on the character", pl.n === 3 && pl.list === 0, JSON.stringify(pl));
+  check("a player's import keeps its new homebrew on the character", pl.n === 2 && pl.list === 0, JSON.stringify(pl));
   check("a player's imported sheet still works", pl.feats.includes("Gathered Swarm"));
   await p.evaluate(() => { window.Portal = window.__realPortal; PCS.roster = []; pcPersist(); hbPendSync(); });
 };

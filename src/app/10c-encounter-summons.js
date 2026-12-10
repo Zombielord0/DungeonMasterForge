@@ -1,6 +1,8 @@
 /* Encounter-owned summoned allies. Only actual supported cast-result dialogs
    may offer tracking; this is not a stat-block recovery or action automation. */
 function encounterAlly(m){return !!(m?.fungal||m?.summoned);}
+/* a summoned ally without a published stat block (spell spirits, class companions); C6.3 creatures keep theirs */
+function allyStatic(m){return !!m?.summoned&&!m.summoned.creature;}
 function encounterAllyOwner(m){return m.fungal?.ownerId||m.summoned?.ownerId;}
 function summonEncounterPresent(m,e,c){
   const s=m.summoned;if(!s)return true;

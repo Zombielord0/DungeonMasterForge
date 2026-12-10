@@ -837,6 +837,7 @@ const HOST = { ch: null, up: null, win: null, on: false, tv: false, key: null, f
 function drawMapDM() {
   if (!currentMap) return;
   const cv = $("#mapCanvas"), d = currentMap; $("#mapOverlay").parentElement.style.width = (MAPUI.zoom * 100) + "%"; // the stage grows; the canvas fills it
+  $("#mapPreviewDungeon").hidden = d.kind === "image" && !d.walls.length;
   // draw at the size it's shown, so zooming in stays sharp
   const shown = Math.max(300, ($("#mapWrap").clientWidth - 20) * MAPUI.zoom) * (window.devicePixelRatio || 1);
   const scale = Math.min(4, Math.max(1, Math.ceil((shown / (d.W * CS)) * 4) / 4));
@@ -921,12 +922,18 @@ function hostStatus() {
   $("#hostStart").textContent = HOST.on ? "Stop hosting" : "📺 Host for players"; $("#hostStart").classList.toggle("primary", !HOST.on);
   $("#fogTools").disabled = !HOST.on; $("#mapCanvas").classList.toggle("fogging", HOST.on);
 }
+let hostFrameVersion = 0;
 function hostSend() {
   clearTimeout(HOST.timer);
+  const version = ++hostFrameVersion;
   HOST.timer = setTimeout(() => {
-    if (!HOST.on || !HOST.ch) return;
+    const channel = HOST.ch;
+    if (!HOST.on || !channel) return;
     const cv = hostFrameCanvas(); if (!cv) return;
-    cv.toBlob(blob => { if (blob && HOST.on) HOST.ch.postMessage({ t: "frame", blob }); }, "image/png");
+    cv.toBlob(blob => {
+      // Encoding an older map can complete after a newer handout was requested.
+      if (blob && HOST.on && HOST.ch === channel && version === hostFrameVersion) channel.postMessage({ t: "frame", blob });
+    }, "image/png");
   }, 80);
 }
 // the picture the TV gets: a handout, or the player map (with the turn order across the top when a fight is on the TV)
@@ -941,6 +948,20 @@ function hostFrameCanvas() {
   if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: HOST.fog, found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenView(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); }
   if (f) { const rows = tvInitRows(f.c, f.e, { conds: true }); if (cv) tvDrawInitStrip(cv, rows, f.e.round); else cv = tvInitBoard(rows, f.e.round); bossDrawClocks(cv,f.e); }
   if (!cv) { cv = document.createElement("canvas"); cv.width = 1920; cv.height = 1080; const g = cv.getContext("2d"); g.fillStyle = "#0b0a09"; g.fillRect(0, 0, 1920, 1080); } // nothing to show yet: a dark screen
+  return cv;
+}
+/* IDEA-3 (2026-12-01): the picture the TV would get for this fight, for the boss panel's Preview TV. The same drawing as
+   hostFrameCanvas (player view, the map's own fog, public boss markers and clocks, the turn order), without needing the
+   TV on; tokens aren't drawn. The linked map is used only while it's the open map. */
+function tvPreviewCanvas(c, e) {
+  let cv = null; const d = currentMap, key = d && fogKey(d.params);
+  if (d && e.bossKit?.config.mapKey === key) {
+    const fog = HOST.key === key && HOST.fog ? { fog: HOST.fog, found: HOST.found } : fogLoadLocal(key) || { fog: fogNew(d), found: new Set() };
+    cv = document.createElement("canvas");
+    drawDungeon(cv, d, $("#mapGrid").checked, { player: true, fog: fog.fog, found: fog.found, numbers: HOST.numbers, scale: 2, tokens: [], bossMarkers: bossMapMarkers(d, e, true) });
+  }
+  const rows = tvInitRows(c, e, { conds: true }); if (cv) tvDrawInitStrip(cv, rows, e.round); else cv = tvInitBoard(rows, e.round);
+  bossDrawClocks(cv, e);
   return cv;
 }
 function hostEnc() { if (!HOST.enc) return null; const c = Store.get(HOST.enc.cid), e = c && findEnc(c, HOST.enc.eid); return e ? { c, e } : null; }

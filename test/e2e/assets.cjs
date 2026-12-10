@@ -42,10 +42,24 @@ const server = http.createServer((req, res) => {
     }
     if (name === "items") {
       const corrections = {"Staff of Swarming Insects": {r:"Rare",rk:2}, "Staff of the Python": {r:"Uncommon",rk:1}};
+      const srdResistancePages = {"Boots of the Winterlands":212,"Brooch of Shielding":212,"Cloak of Arachnida":214,"Frost Brand":223,"Ring of Warmth":238,"Staff of Fire":243,"Staff of Frost":243,
+        "Black Dragon Scale Mail":219,"Blue Dragon Scale Mail":219,"Brass Dragon Scale Mail":219,"Bronze Dragon Scale Mail":219,"Copper Dragon Scale Mail":219,"Gold Dragon Scale Mail":219,"Green Dragon Scale Mail":219,"Red Dragon Scale Mail":219,"Silver Dragon Scale Mail":219,"White Dragon Scale Mail":219};
+      const srdPassiveItems = new Set(["Cloak of the Bat", "Holy Avenger", "Mantle of Spell Resistance", "Robe of the Archmagi",
+        "Rod of Alertness", "Spellguard Shield", "Staff of the Magi",
+        ...["Acid","Cold","Fire","Force","Lightning","Necrotic","Poison","Psychic","Radiant","Thunder"].map(type => `Ring of ${type} Resistance`)]);
       expected["2014"].mi = expected["2014"].mi.map(s => {
-        if (s.src || !Object.hasOwn(corrections, s.n)) return s;
-        const c = corrections[s.n]; return {...s,...c,type:s.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
+        if (s.src) return s;
+        const typed = s.type?.includes("Wondous") ? {...s, type:s.type.replace(/\bWondous\b/g,"Wondrous")} : s;
+        const sourcePage = srdResistancePages[s.n];
+        const sourced = sourcePage ? {...typed,rulesSource:"SRD 5.1",rulesSourcePage:sourcePage} :
+          srdPassiveItems.has(s.n) ? {...typed,rulesSource:"SRD 5.1"} : typed;
+        if (!Object.hasOwn(corrections, s.n)) return sourced;
+        const c = corrections[s.n]; return {...sourced,...c,type:sourced.type.replace(/^Staff, very rare\b/i,"Staff, "+c.r.toLowerCase())};
       });
+      /* C7: SRD 5.1's Shield, +1/+2/+3, missing from the archive, added at build time with stable keys */
+      for (const [n, r, rk] of [[1, "Uncommon", 1], [2, "Rare", 2], [3, "Very Rare", 3]])
+        expected["2014"].mi.push({k:`srd14_shield-${n}`,n:`Shield, +${n}`,cat:"Armor",type:`Armor (shield), ${r.toLowerCase()}`,r,rk,att:"",cons:false,base:true,
+          rulesSource:"SRD 5.1",d:`While holding this shield, you have a +${n} bonus to AC. This bonus is in addition to the shield's normal bonus to AC.`});
     }
     if(name==="items"){
       // Independently verify the legacy fix above; apply the documented revised normalization
@@ -68,15 +82,115 @@ const server = http.createServer((req, res) => {
     }
     const {validateRecoveryManifest,applyRecoveredCoreSpells,applyRecoveredCoreItems,applyRecoveredCoreMonsters}=await import("../../tools/recovered-content.mjs");
     const approved=validateRecoveryManifest(JSON.parse(fs.readFileSync(path.join(DATA,"recovered-content.json"),"utf8")),JSON.parse(fs.readFileSync(path.join(DATA,"extra-books.json"),"utf8")).books);
-    const {addSrdWandChargeContracts,addSrdAccessoryChargeContracts,addSrdStaffRodChargeContracts}=await import("../../tools/ref-srd-item-charges.mjs");
+    const {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts,addSrdTrackedPoolContracts}=await import("../../tools/ref-srd-item-charges.mjs");
     const {annotateMonsterContent}=await import("../../tools/monster-content-metadata.mjs");
     const sourceBooks=JSON.parse(fs.readFileSync(path.join(DATA,"extra-books.json"),"utf8")).books;
-    const reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(addSrdStaffRodChargeContracts(addSrdAccessoryChargeContracts(addSrdWandChargeContracts(expected))),approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
-    if(name==="monsters")for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
+    const chargedItems=name==="items"?addSrdWandChargeContracts(expected):expected;
+    const fearItems=name==="items"?addSrdWandFearChargeContracts(chargedItems):expected;
+    const accessoryItems=name==="items"?addSrdAccessoryChargeContracts(fearItems):expected;
+    const luckItems=name==="items"?addSrdLuckBladeChargeContracts(accessoryItems):expected;
+    const staffItems=name==="items"?addSrdStaffRodChargeContracts(luckItems):expected;
+    const wearableItems=name==="items"?addSrdWearableChargeContracts(staffItems):expected;
+    const simpleChargeItems=name==="items"?addSrdSimpleChargeContracts(wearableItems):expected;
+    const bindingItems=name==="items"?addSrdBindingWandContracts(simpleChargeItems):expected;
+    const finiteItems=name==="items"?addSrdFiniteChargeContracts(bindingItems):expected;
+    const gateItems=name==="items"?addSrdCubicGateChargeContracts(finiteItems):expected;
+    const cubeItems=name==="items"?addSrdCubeForceChargeContracts(gateItems):expected;
+    const scarabItems=name==="items"?addSrdScarabProtectionChargeContracts(cubeItems):expected;
+    const correctedItems=name==="items"?addSrdRingOfShootingStarsChargeContracts(scarabItems):expected;
+    const gemItems=name==="items"?addSrdGemOfBrightnessChargeContracts(correctedItems):expected;
+    const trackedItems=name==="items"?addSrdTrackedPoolContracts(gemItems):expected;
+    let reviewed=name==="spells"?applyRecoveredCoreSpells(expected,approved):name==="items"?applyRecoveredCoreItems(trackedItems,approved):name==="monsters"?applyRecoveredCoreMonsters(expected,approved):expected;
+    if(name==="monsters"){
+      const {enrichSrdMonsters}=await import("../../tools/srd-monster-descriptions.mjs");
+      const {restoreRevisedSrdAttacks}=await import("../../tools/srd-attack-recovery.mjs");
+      const {restoreRevisedSrdBossRules}=await import("../../tools/srd-boss-rule-recovery.mjs");
+      const {restoreRevisedSrdCastingQualifiers}=await import("../../tools/srd-spellcasting-qualifiers.mjs");
+      const {restoreRevisedSrdResourceHeadings}=await import("../../tools/srd-resource-headings.mjs");
+      const {addRevisedSrdMonsterGear}=await import("../../tools/srd-monster-gear.mjs");
+      const {anchorLegacySrdMonsters}=await import("../../tools/srd-legacy-monster-anchors.mjs");
+      const {anchorRevisedSrdMonsterNumericTables}=await import("../../tools/srd-revised-monster-numeric-anchors.mjs");
+      const {describeSrdBeasts}=await import("../../tools/srd-beast-descriptions.mjs");
+      const {describeSrdFiendsAndUndead}=await import("../../tools/srd-fiend-undead-descriptions.mjs");
+      const {describeSrdWorldCreatures}=await import("../../tools/srd-world-descriptions.mjs");
+      const {describeSrdHumanoids}=await import("../../tools/srd-humanoid-descriptions.mjs");
+      const {describeSrdFeyGiantDragonMonstrosities}=await import("../../tools/srd-fey-giant-dragon-descriptions.mjs");
+      const {describeBookMonsters}=await import("../../tools/book-monster-descriptions.mjs");
+      // Independent rule, edition, and reference-only assertions live in the focused unit tests.
+      // Compare the built bytes with the documented overlays, not the untransformed input.
+      const identity = catalog => JSON.stringify(["2014","2024"].map(ed=>catalog[ed].map(m=>[m.n,m.src,m.page])));
+      const preserved = identity(reviewed);
+      reviewed=describeBookMonsters(describeSrdHumanoids(describeSrdFeyGiantDragonMonstrosities(describeSrdWorldCreatures(describeSrdFiendsAndUndead(describeSrdBeasts(enrichSrdMonsters(reviewed)))))));
+      reviewed=restoreRevisedSrdAttacks(reviewed);
+      reviewed=restoreRevisedSrdBossRules(reviewed);
+      reviewed=restoreRevisedSrdCastingQualifiers(reviewed);
+      reviewed=restoreRevisedSrdResourceHeadings(reviewed);
+      reviewed=addRevisedSrdMonsterGear(reviewed);
+      reviewed=anchorRevisedSrdMonsterNumericTables(anchorLegacySrdMonsters(reviewed));
+      check("monster description overlays preserve exact edition and printing identities",identity(reviewed)===preserved);
+      for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
+    }
     const same = w.DMDATA && JSON.stringify(JSON.parse(w.DMDATA[key])) === JSON.stringify(reviewed);
     check(`${name}: public${f} matches source data with documented edition corrections and grants`, !!same);
     check(`${name}: the file name's fingerprint matches its contents`, !!f && f.includes("." + crypto.createHash("sha256").update(js).digest("hex").slice(0, 10) + "."));
     check(`${name}: the service worker keeps it for offline use`, !!f && sw.includes(`"${f}"`));
+  }
+  if (extraMonsters) {
+    const scope={};
+    const extraJs=fs.readFileSync(path.join(ROOT,extraMonsters),"utf8");
+    new Function("window",extraJs)(scope);
+    const actual=JSON.parse(scope.DMDATA.monsterExtra);
+    const {applySupplementalMonsterErrata}=await import("../../tools/supplemental-monster-errata.mjs");
+    const {addBlackFlagPrintedStats}=await import("../../tools/supplemental-monster-descriptions.mjs");
+    const original=addBlackFlagPrintedStats(applySupplementalMonsterErrata(JSON.parse(fs.readFileSync(path.join(DATA,"extra-monsters.json"),"utf8"))));
+    const printings=rs=>rs.filter(r=>r.src==="bfrd").map(({desc,...r})=>r);
+    check("Black Flag catalog preserves exact printing identities and mechanics",
+      JSON.stringify(printings(actual))===JSON.stringify(printings(original)));
+    check("Black Flag original descriptions are emitted on all 97 shared printings",
+      actual.filter(r=>r.src==="bfrd"&&r.desc?.trim()).length===97 &&
+      /cliff-climbing hag/.test(actual.find(r=>r.src==="bfrd"&&r.n==="Ambush Hag")?.desc||""));
+    const hinn=actual.find(r=>r.src==="bfrd"&&r.n==="Hinn");
+    check("Black Flag preserves native printed modifiers and the compatibility values",
+      hinn?.scores[2]===32 && hinn?.bfrdPrintedStats?.modifiers[2]===11 && hinn?.bfrdPrintedStats?.flatHp===true &&
+      actual.filter(r=>r.src==="bfrd"&&r.bfrdPrintedStats?.modifiers.length===6).length===97);
+    const legacyTome = rs => rs.filter(r=>r.src==="tob").map(({desc,...r})=>r);
+    check("Tome of Beasts 2016 descriptions retain all shared printings and stats",
+      JSON.stringify(legacyTome(actual))===JSON.stringify(legacyTome(original)) &&
+      actual.filter(r=>r.src==="tob"&&r.desc?.trim()).length===55 &&
+      /ice-burrowing elemental/.test(actual.find(r=>r.src==="tob"&&r.n==="Adult Rime Worm")?.desc||""));
+    const revisedTome = rs => rs.filter(r=>r.src==="tob-2023").map(({desc,...r})=>r);
+    check("all 408 Tome of Beasts 2023 descriptions preserve their printings and stats",
+      JSON.stringify(revisedTome(actual))===JSON.stringify(revisedTome(original)) &&
+      actual.filter(r=>r.src==="tob-2023"&&r.desc?.trim()).length===408 &&
+      /tell when it has heard a lie/.test(actual.find(r=>r.src==="tob-2023"&&r.n==="Suturefly")?.desc||"") &&
+      /scroll is a better warning/.test(actual.find(r=>r.src==="tob-2023"&&r.n==="Ink Devil")?.desc||""));
+    const tome2 = rs => rs.filter(r=>r.src==="tob2").map(({desc,...r})=>r);
+    check("all 383 Tome of Beasts 2 descriptions retain shared identities and source-corrected stat blocks",
+      JSON.stringify(tome2(actual))===JSON.stringify(tome2(original)) &&
+      actual.filter(r=>r.src==="tob2"&&r.desc?.trim()).length===383 &&
+      /spores are visible/.test(actual.find(r=>r.src==="tob2"&&r.n==="Ophio Fungus")?.desc||"") &&
+      /greeting in every shape/.test(actual.find(r=>r.src==="tob2"&&r.n==="Huli Jing")?.desc||""));
+    const codex = rs => rs.filter(r=>r.src==="ccdx").map(({desc,...r})=>r);
+    check("all 356 Creature Codex descriptions retain shared identities and source-corrected stat blocks",
+      JSON.stringify(codex(actual))===JSON.stringify(codex(original)) &&
+      actual.filter(r=>r.src==="ccdx"&&r.desc?.trim()).length===356 &&
+      /A cocoon in a crypt/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Crypt Spider")?.desc||"") &&
+      /A sharp corner/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Hound of Tindalos")?.desc||"") &&
+      /A red patch of fog/.test(actual.find(r=>r.src==="ccdx"&&r.n==="Crimson Mist")?.desc||""));
+    check("published supplement errata preserves full descriptions while updating runtime stats",
+      actual.some(r=>r.src==="ccdx"&&r.n==="Manastorm Golem"&&r.hp===91&&r.hd==="14d8+28"&&r.desc?.trim()) &&
+      actual.some(r=>r.src==="tob2"&&r.n==="Shadow Giant"&&r.hp===209&&r.hd==="22d12+66"&&r.desc?.trim()) &&
+      actual.some(r=>r.src==="ccdx"&&r.n==="Thread-Bound Constrictor Snake"&&r.actions?.some(a=>a[0]==="Bite"&&a[1].includes("reach 10 ft."))));
+    const tome3 = rs => rs.filter(r=>r.src==="tob3").map(({desc,...r})=>r);
+    check("all 396 Tome of Beasts 3 descriptions retain shared printing identities",
+      JSON.stringify(tome3(actual))===JSON.stringify(tome3(original)) &&
+      actual.filter(r=>r.src==="tob3"&&r.desc?.trim()).length===396 &&
+      actual.some(r=>r.src==="tob3"&&r.n==="Doom Creeper"&&/ominous appearance of the rose/.test(r.desc||"")));
+    check("Tome of Beasts 3 errata restores Spread Blight in the action list",
+      actual.some(r=>r.src==="tob3"&&r.n==="Nullicorn"&&r.actions.some(a=>a[0]==="Spread Blight (Recharge 5–6)")&&
+        !r.actions.some(a=>a[0]==="Ripple of darkness")));
+
+
   }
   const SRC = path.join(__dirname, "..", "..", "src");
   const appJs = files.find(x => /^\/assets\/app\.\w+\.js$/.test(x)), appCss = files.find(x => /^\/assets\/app\.\w+\.css$/.test(x));
@@ -144,7 +258,7 @@ const server = http.createServer((req, res) => {
   check("spells, monsters and items all load", r.spells > 600 && r.monsters > 600 && r.items > 600, JSON.stringify(r));
   check("random encounters and imports use the same monster list as the Monster Manual", r.shared && r.rand > 100 && r.idx > 300, JSON.stringify(r));
   check("the text copies are dropped once read", r.dropped);
-  await p.goto(URL + "#spells"); await p.waitForFunction(() => document.querySelectorAll("#view-spells .sp-row, #view-spells [data-sp], #spList > *").length > 5, null, { timeout: 10000 }).then(() => check("Spells tab lists spells", true), () => check("Spells tab lists spells", false));
+  await p.goto(URL + "#spells"); await p.click("#spList .sp-fold-open").catch(() => { }); await p.waitForFunction(() => document.querySelectorAll("#view-spells .sp-row, #view-spells [data-sp], #spList > *").length > 5, null, { timeout: 10000 }).then(() => check("Spells tab lists spells", true), () => check("Spells tab lists spells", false));
 
   // a second visit doesn't download the data again
   await p.evaluate(() => navigator.serviceWorker.ready);
@@ -179,7 +293,17 @@ const server = http.createServer((req, res) => {
   await p.locator("#compendiumType").selectOption("");
   await query.fill("Fireball");
   await results.getByRole("button", { name: /Fireball.*Spell/ }).first().click();
-  check("compendium opens spell details", await p.locator("#characterReference").getByText("Casting time").isVisible());
+  const fireballDialog = p.locator("#characterReference[open]");
+  const fireballOverview = fireballDialog.getByRole("tab", { name: "Overview", exact: true });
+  /* spells open on Rules, with Overview as the second tab (owner, 2026-12-07) */
+  const fireballTabs = await fireballDialog.getByRole("tab").allTextContents();
+  check("compendium opens spell details on the Rules tab first", JSON.stringify(fireballTabs) === '["Rules","Overview"]' &&
+    await fireballDialog.getByRole("tab", { name: "Rules", exact: true }).getAttribute("aria-selected") === "true" &&
+    await fireballDialog.getByText("Casting time").isVisible(), JSON.stringify(fireballTabs));
+  await fireballOverview.click();
+  check("Fireball's sourced Overview is the second tab",
+    await fireballOverview.getAttribute("aria-selected") === "true" &&
+    await fireballDialog.getByRole("tabpanel").getByRole("link", { name: "2024 Basic Rules: Fireball" }).isVisible());
   const monsterIndex = html.match(/name="forge-monster-index" content="([^"]+)"/)?.[1];
   const legacyReferences = html.match(/name="forge-book-references-2014" content="([^"]+)"/)?.[1];
   check("an all-types spell search uses the small monster index", !!hits[monsterIndex] && !hits[extraMonsters]);
@@ -198,7 +322,8 @@ const server = http.createServer((req, res) => {
     revised:(await compendiumMatches({ed:"2024",type:"Other rules"})).rows.filter(x=>x.group==="Rules glossary").length,
     legacy:(await compendiumMatches({ed:"2014",type:"Other rules"})).rows.filter(x=>x.group==="Rules glossary").length
   }));
-  check("all 155 glossary definitions browse only in revised rules",glossaryAudit.revised===155&&glossaryAudit.legacy===0);
+  /* C5 (2026-12-08): the 2014 rules list the 15 SRD 5.1 conditions and the 98 headings of its rules chapters in the glossary */
+  check("the 155 revised glossary definitions browse in 2024, and the 15 SRD 5.1 conditions plus 98 SRD 5.1 rules entries in 2014",glossaryAudit.revised===155&&glossaryAudit.legacy===113,JSON.stringify(glossaryAudit));
   await p.locator("#compendiumType").selectOption("");
   await query.fill("Fireball");
   await p.locator("#compendiumEdition").selectOption("2014");
@@ -211,14 +336,17 @@ const server = http.createServer((req, res) => {
 
   await query.fill("abi dalz");
   await results.getByRole("button", { name: /Abi-Dalzim/ }).first().click();
-  check("punctuation-insensitive search opens the source-specific spell summary or reference", await p.locator("#characterReference").getByText(/A short summary|Reference only/).first().isVisible());
+  /* Abi-Dalzim's Horrid Wilting has full rules since C5 (2026-12-07) */
+  check("punctuation-insensitive search opens the source-specific spell", /Xanathar.s Guide to Everything/.test(await p.locator("#characterReference").innerText()) && /Full rules in the Forge's own words/.test(await p.locator("#characterReference").innerText()));
   await p.locator("#characterReference").getByRole("button", { name: "Close" }).click();
-  /* reference summaries (2026-11-26): a feat with no details shows its short summary from data/reference-summaries.json */
+  /* a feat book reference shows the book's full rules (2026-12-07), which replace its short summary from 2026-11-26 */
   await query.fill("squat nimbleness");
   await results.getByRole("button", { name: /Squat Nimbleness.*Book reference/ }).first().click();
   const featRef = p.locator("#characterReference");
-  check("a book reference feat shows its summary", await featRef.getByText(/A short summary/).isVisible()
-    && /Needs: dwarf or a Small species/.test(await featRef.innerText()) && /p\. 75/.test(await featRef.innerText()));
+  await featRef.getByRole("tab", { name: "Rules" }).click();
+  check("a book reference feat shows the book's full rules", await featRef.getByText(/the book's full rules/).isVisible()
+    && /uncommonly nimble/.test(await featRef.innerText()) && !/Needs: dwarf or a Small species/.test(await featRef.innerText())
+    && /p\. 75/.test(await featRef.innerText()));
   await featRef.getByRole("button", { name: "Close" }).click();
   /* an "Other rules" entry that two books share takes the summary keyed to its own book */
   await query.fill("enhanced defense");
@@ -241,7 +369,11 @@ const server = http.createServer((req, res) => {
   await featRef.getByRole("button", { name: "Close" }).click();
   await query.fill("way of shadow");
   await results.getByRole("button", { name: /Way of Shadow.*Book reference/ }).first().click();
-  check("a book subclass shows its summary", /teleport between shadows/.test(await featRef.innerText()));
+  /* since 2026-12-07 a subclass reference opens on its Overview (the book's opening); its summary is on the Rules tab */
+  check("a book subclass opens on its Overview", /Level 3: Way of Shadow/.test(await featRef.innerText()));
+  await featRef.getByRole("tab", { name: "Rules", exact: true }).click();
+  /* since 2026-12-07 (step 3) the Rules tab has the book's full text in place of the summary */
+  check("a book subclass shows the book's full text", /Shadow Step \(6th level\) · You gain the ability to step from one shadow into another/.test(await featRef.innerText()));
   await featRef.getByRole("button", { name: "Close" }).click();
   await query.fill("silvered weapon");
   await results.getByRole("button", { name: /Silvered Weapon.*Book reference/ }).first().click();

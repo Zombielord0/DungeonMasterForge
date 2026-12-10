@@ -17,6 +17,7 @@ function renderRosterTab() { renderRoster(); renderRosterMain(); }
 function renderRosterMain() {
   const c = rosterCur(), main = $("#rosterMain"), jumps = $("#sheetJumpLinks");
   const privateNote = window.Portal?.privateMode?.() ? '<p class="hint"><strong>Private characters</strong> · Only you can see these sheets. Add a separate copy to a campaign when you’re ready.</p>' : "";
+  main.removeAttribute("data-sheet-resize-editing");
   restoreSheetFightReturn();
   const tableState = sheetTableState(main, c);
   const previousTable = $("#sheetTablePanels", main);
@@ -28,7 +29,9 @@ function renderRosterMain() {
     if (!pcIsDraft(c) && typeof gbInvEnsure === "function" && gbInvEnsure(c)) pcPersist(); /* the starting kit becomes inventory once (07db) */
     jumps.replaceChildren();
     main.innerHTML = privateNote + (pcIsDraft(c) ? draftBarHTML(c) : "") + gestaltSheetHTML(c, hdrPhone.matches);
+    sheetWidthsApply(main, "gestalt");
     if (hdrPhone.matches) applyGestaltSheetTable(c, main, tableState);
+    else applyDesktopSheetLayout(main, "gestalt");
     syncSheetTableNav();
     return;
   }
@@ -39,15 +42,21 @@ function renderRosterMain() {
   if (!c.spell && CLASS_DATA[c.cls] && [{ cls: c.cls, lv: c.level, subclass: c.subclass }, ...(c.multi || [])].some(x => x && subCaster(x.cls,x.subclass,edOf(c),characterSubclassPrinting(c,x.cls),c.race) && +x.lv >= 3)) { const cur = c.hpCur; pcLevelTo(c, c.level); if (cur !== undefined && cur !== "") c.hpCur = Math.min(+cur, c.hp); pcPersist(); }
   const moved = pcInvUpgrade(c), synced = pcSubSync(c), nums = pcSubNumbers(c);
   let repairedAttunement = false;
+  const unattuned = [];
   for (const item of c.inv) {
-    if (clearUnsupportedAttunement(c, item)) repairedAttunement = true;
+    const issue = item?.attuned ? inventoryAttunementIssue(c, inventoryCatalogItem(item, edOf(c))) : "";
+    if (clearUnsupportedAttunement(c, item)) { repairedAttunement = true; if (issue) unattuned.push(`${item.n || "An item"} (${issue.replace(/\.$/, "")})`); }
   }
+  /* Tell the player why an item stopped being attuned, for example after a species or alignment change. */
+  if (unattuned.length) toast(`No longer attuned: ${unattuned.join("; ")}.`);
   pcRecompute(c);
   c.attacks = pcAttacks(c);
   if (moved || synced || nums || repairedAttunement) pcPersist();
   jumps.innerHTML = sheetJumpLinksHTML(c);
   main.innerHTML = privateNote + (pcIsDraft(c) ? draftBarHTML(c) : "") + rosterHTML(c); sheetBoxesApply(main);
+  sheetWidthsApply(main, "standard");
   if (hdrPhone.matches) applySheetTable(c, main, tableState);
+  else applyDesktopSheetLayout(main, "standard");
   syncSheetTableNav(); renderCampList(); growSheetTextareas(main);
 }
 /* A newly forged character is a draft until saved: everything on the sheet works, and this bar keeps, rerolls or discards it.
@@ -105,6 +114,15 @@ function inventoryAttunementCount(c) {
   const count=artificerAttunedCount(c),limit=artificerAttunementLimit(c);
   return `<b id="rcAttunementCount" class="${count > limit ? "over" : ""}">${count} / ${limit}</b>`;
 }
+/* The attuned count beside the Inventory heading, and a warning when a character (often an import) is over the limit. */
+function inventoryAttunementHead(c) {
+  const count=artificerAttunedCount(c),limit=artificerAttunementLimit(c);
+  return `<span id="rcAttuneHead" class="muted${count > limit ? " over" : ""}" title="Items attuned out of the most allowed">Attuned ${count} / ${limit}</span>`;
+}
+function inventoryAttunementWarning(c) {
+  const count=artificerAttunedCount(c),limit=artificerAttunementLimit(c);
+  return count > limit ? `<p class="warn" id="rcAttuneOver">Attuned to ${count} items, but the limit is ${limit}. Untick Attuned on ${count - limit === 1 ? "one item" : (count - limit) + " items"}.</p>` : `<p id="rcAttuneOver" hidden></p>`;
+}
 const hasSheetSpells = c => !!c.spell || (c.prepared || []).some(p => p.src) ||
   (edOf(c) === "2014" && c.race === "Elf" && c.sub === "High Elf");
 function quickSheetHTML(c) {
@@ -151,24 +169,33 @@ function commitSheetHP(c, previous, current) {
 }
 
 const armorCastingWarningHTML = c => `<div id="rcArmorCastingWarning" class="enc" style="margin-top:10px" ${c.armorUntrained ? "" : "hidden"}>${esc(ARMOR_CASTING_WARNING)}</div>`;
+// Rules govern new printing choices, not the identity of a previously saved character.
+const sheetPrintingAllowed = (rules, entry) =>
+  sourceAllowed(rules, entry?.book ? entry.src : null, !!entry && !entry.book);
 function subclassPrintingHTML(c){
-  const ed=edOf(c),owners=[{cls:c.cls,subclass:c.subclass},...(c.multi||[])];
+  const ed=edOf(c),owners=[{cls:c.cls,subclass:c.subclass},...(c.multi||[])],rules=currentSourceRules();
   return owners.map(({cls,subclass})=>{
     const prints=namedSubclassPrints(ed,cls,subclass);
     if(prints.length<2||!characterSubclassLevel(c,cls,subclass))return "";
-    const explicit=characterSubclassPrinting(c,cls),current=subclassEntry(ed,cls,subclass,false,explicit);
-    const defaultName=dmBook(subclassEntry(ed,cls,subclass,false)?.src)?.name||"Forge default";
-    const options=prints.map(row=>{
+    const explicit=characterSubclassPrinting(c,cls),selectedPrint=prints.find(row=>row.id===explicit);
+    const defaultPrint=subclassEntry(ed,cls,subclass,false),defaultAllowed=sheetPrintingAllowed(rules,defaultPrint);
+    const defaultName=dmBook(defaultPrint?.src)?.name||"Forge default";
+    const options=prints.flatMap(row=>{
+      const allowed=sheetPrintingAllowed(rules,row);
+      if(!allowed&&row!==selectedPrint)return [];
       const book=dmBook(row.src)?.name||row.src;
       const page=row.page?` · p. ${row.page}`:"";
-      return `<option value="${esc(row.id)}" ${current?.id===row.id&&explicit===row.id?"selected":""}>${esc(book+page)}</option>`;
+      return [`<option value="${esc(row.id)}"${row===selectedPrint?" selected":""}${allowed?"":" disabled"}>${esc(book+page+(allowed?"":" · Saved, outside campaign sources"))}</option>`];
     }).join("");
-    return `<label>${esc(subclass)} source<select data-subclass-print="${esc(cls)}"><option value="">Default · ${esc(defaultName)}</option>${options}</select></label>`;
+    const defaultLabel="Default · "+defaultName+(!defaultAllowed&&!selectedPrint?" · Saved, outside campaign sources":"");
+    return `<label>${esc(subclass)} source<select data-subclass-print="${esc(cls)}"><option value=""${selectedPrint?"":" selected"}${defaultAllowed?"":" disabled"}>${esc(defaultLabel)}</option>${options}</select></label>`;
   }).join("");
 }
 function setSubclassPrinting(c,cls,printing){
   const row=[{cls:c.cls,subclass:c.subclass},...(c.multi||[])].find(x=>x.cls===cls);
-  if(!row?.subclass||printing&&!namedSubclassPrints(edOf(c),cls,row.subclass).some(x=>x.id===printing))return false;
+  if(!row?.subclass||!characterSubclassLevel(c,cls,row.subclass))return false;
+  const ed=edOf(c),next=printing?namedSubclassPrints(ed,cls,row.subclass).find(x=>x.id===printing):subclassEntry(ed,cls,row.subclass,false);
+  if((printing&&!next)||!sheetPrintingAllowed(currentSourceRules(),next))return false;
   const previous=c.subclassPrints&&typeof c.subclassPrints==="object"?Object.entries(c.subclassPrints):[];
   c.subclassPrints=Object.fromEntries(previous.filter(([key])=>key!==cls).concat(printing?[[cls,printing]]:[]));
   if(cls==="Druid")endSymbioticEntity(c);
@@ -178,7 +205,7 @@ function setSubclassPrinting(c,cls,printing){
 function rosterHTML(c) {
   const isb = itemSaveBonus(c), sv = a => c.mods[a] + (c.saves.includes(a) ? c.prof : 0) + isb;
   const D = c.hookDetail || { story: "", questions: [], use: "" };
-  const wt = c.inv.reduce((s, i) => s + (+i.w || 0) * (+i.qty || 0), 0);
+  const wt = c.inv.reduce((s, i) => s + invRowWeight(c, i) * (+i.qty || 0), 0);
   const L = c.spell ? spellLimits(c) : null;
   return `${quickSheetHTML(c)}<div class="card" data-table-more="setup">
     <div class="row" style="align-items:flex-start;flex-wrap:wrap"><input class="title-input" type="text" data-rf="name" value="${esc(c.name)}" aria-label="Character name" style="flex:1 1 260px">
@@ -206,7 +233,7 @@ function rosterHTML(c) {
   ${readinessHTML(c)}
   <div class="card" data-table-group="play" data-table-vitals><div class="sec-h"><h3>Ability Scores & Vitals</h3><span class="sp"></span><div class="rest-btns"><button class="btn primary" type="button" data-rest="short" title="One hour: spend hit dice to heal and regain short-rest abilities">☾ Short rest</button><button class="btn primary" type="button" data-rest="long" title="${coreElfTrance(c)?"Trance: confirm "+coreLongRestHours(c)+" game hours of meditation and other rest requirements":everlastingSpecies(c)?"Everlasting: confirm four hours inactive, motionless and conscious":(revisedEberronSpecies(c,"warforged")||azerothSpecies(c,"mechagnome"))?"Sentry’s Rest: confirm six hours motionless and conscious":tomeDormancyEligible(c)?"Confirm six hours of dormancy and other long-rest requirements":"Eight hours: confirm the usual rest requirements"}">✦ Long rest${coreElfTrance(c)?" (4h Trance)":everlastingSpecies(c)?" (4h Everlasting)":(revisedEberronSpecies(c,"warforged")||azerothSpecies(c,"mechagnome"))?" (6h Sentry’s Rest)":tomeDormancyEligible(c)?" (6h dormancy)":""}</button></div></div>
     <p class="hint" data-table-desktop-help style="margin:-4px 0 10px">Edit a score and everything that uses it updates.</p>
-    <div class="abil">${AB.map(a => `<div class="ab"><div class="n">${AB_NAME[a]}</div><button type="button" class="m roll-b" data-roll="check:${a}" title="Roll a ${AB_FULL[a]} check">${rollMark(c, "check", a)}${sgn(c.mods[a])}</button><input type="number" min="1" max="30" class="ab-in" data-rs="${a}" value="${c.scores[a]}" aria-label="${AB_FULL[a]} score"><button type="button" class="sv roll-b ${c.saves.includes(a) ? "p" : ""}" data-roll="save:${a}" title="Roll a ${AB_FULL[a]} saving throw">save ${sgn(sv(a))}${c.saves.includes(a) ? " ●" : ""}${rollMark(c, "save", a)}</button></div>`).join("")}</div>
+    <div class="abil">${AB.map(a => `<div class="ab"><div class="n">${AB_NAME[a]}</div><button type="button" class="m roll-b" data-roll="check:${a}" title="Roll a ${AB_FULL[a]} check">${rollMark(c, "check", a)}${sgn(c.mods[a])}</button><input type="number" min="1" max="30" class="ab-in" data-rs="${a}" value="${c.scores[a]}" aria-label="${AB_FULL[a]} score">${c.itemScores?.[a] ? `<span class="ab-item" title="Your own score is ${esc(c.scores[a])}; the item's score counts while it works">${esc(c.itemScores[a])} with ${esc(c.itemScoreFrom?.[a] || "an item")}</span>` : ""}<button type="button" class="sv roll-b ${c.saves.includes(a) ? "p" : ""}" data-roll="save:${a}" title="Roll a ${AB_FULL[a]} saving throw">save ${sgn(sv(a))}${c.saves.includes(a) ? " ●" : ""}${rollMark(c, "save", a)}</button></div>`).join("")}</div>
     <div class="vitals" id="sec-hp">
       ${[["hp", "Max HP"], ["hpCur", "Current HP"], ["hpTemp", "Temp HP"], ["ac", "Armor class"], ["speed", "Speed (ft)"]].map(([k, l]) => `<div class="vit"><input type="number" data-rf="${k}" value="${esc(c[k] ?? "")}" aria-label="${l}"><span>${l}</span></div>`).join("")}
       <div class="vit"><button type="button" class="roll-b vit-roll" data-roll="init" title="Roll initiative">${rollMark(c, "init", "dex")}${sgn(c.init)}</button><span>Initiative</span></div><div class="vit"><b>${sgn(c.prof)}</b><span>Proficiency</span></div><div class="vit" data-table-passive><b>${c.passive}</b><span>Passive Perc.</span></div><div class="vit">${resCtr(c, pcResources(c).find(r => r.key === "hd"))}<span>Hit dice (d${c.hd})</span></div>
@@ -217,26 +244,27 @@ function rosterHTML(c) {
     <div class="sec" id="sec-attacks" data-table-group="play"><div class="sec-h"><h3>Attacks</h3></div>
       <div id="rcAtk">${rcAttacksHTML(c)}</div>
       <p class="hint" data-table-desktop-help style="margin:4px 0 0">${pcFx(c).form ? "From your beast form. End Wild Shape under Abilities to go back." : "From your equipped weapons. Tick <b>Equip</b> in the inventory to change them."}</p>
-      ${fightSlots(c) ? `<div class="field" style="margin:10px 0 0"><label>Fighting style${fightSlots(c) > 1 ? "s" : ""}</label><div class="row" style="flex-wrap:wrap">${[...Array(fightSlots(c)).keys()].map(n => `<select data-fstyle="${n}" aria-label="Fighting style ${n + 1}"><option value="">Choose…</option>${fightStyleOptions(c).filter(o => o === (c.fightStyles || [])[n] || !(c.fightStyles || []).includes(o)).map(o => `<option ${(c.fightStyles || [])[n] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`).join("")}</div>${(c.fightStyles || []).slice(0, fightSlots(c)).filter(Boolean).map(o => `<p class="hint" style="margin:4px 0 0"><b>${esc(o)}:</b> ${esc(FIGHT_STYLES[o])}</p>`).join("")}</div>` : ""}
+      ${fightSlots(c) ? `<div class="field" style="margin:10px 0 0"><label>Fighting style${fightSlots(c) > 1 ? "s" : ""}</label><div class="row" style="flex-wrap:wrap">${[...Array(fightSlots(c)).keys()].map(n => `<select data-fstyle="${n}" aria-label="Fighting style ${n + 1}"><option value="">Choose…</option>${fightStyleOptions(c, n).filter(o => o === (c.fightStyles || [])[n] || !(c.fightStyles || []).includes(o)).map(o => `<option ${(c.fightStyles || [])[n] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`).join("")}</div>${(c.fightStyles || []).slice(0, fightSlots(c)).filter(Boolean).map(o => `<p class="hint" style="margin:4px 0 0"><b>${esc(o)}:</b> ${esc(fightStyleText(o))}</p>`).join("")}</div>` : ""}
       ${(c.extras || []).length ? `<ul class="plain" style="margin-top:10px">${c.extras.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     </div>
   </div>
   <div class="sec" data-table-group="play" data-table-abilities><div class="sec-h"><h3>Abilities</h3><span class="sp"></span><span class="muted" data-table-desktop-help style="font-size:13px">Actions, reactions and boosts from your features · − spends a use, + gives one back</span></div><div id="rcAbl">${rcAbilitiesHTML(c)}</div></div>
   <div class="sec inventory-effects" id="sec-magic-items" data-table-group="gear"><div class="sec-h"><h3>Magic Item Abilities</h3></div><div id="rcItemFeatures">${inventoryEffectsHTML(c)}</div></div>
-  ${c.spell ? `<div class="sec" id="sec-spells" data-table-group="spells"><div class="sec-h"><h3>Spells</h3><span class="sp"></span><button class="btn sm" type="button" data-ra="prep">✦ Prepare spells</button></div>
+  ${c.spell ? `<div class="sec" id="sec-spells" data-table-group="spells"><div class="sec-h"><h3>Spells</h3><span class="sp"></span>${castUndoHTML(c)}<button class="btn sm" type="button" data-ra="prep">✦ Prepare spells</button></div>
     <div class="spell-top">${armorCastingWarningHTML(c)}<p style="margin:0 0 4px"><b>Spell save DC ${esc(c.spell.dc)}</b> · spell attack ${esc(sgn(c.spell.atk))} · ability ${AB_NAME[c.spell.ab]}${(c.spell.others || []).length ? ` <span class="muted">(${esc(c.spell.cls || c.cls)})</span>` : ""}</p>${(c.spell.others || []).map(o => `<p style="margin:0 0 4px"><b>${esc(o.cls)}: DC ${esc(o.dc)}</b> · spell attack ${esc(sgn(o.atk))} · ${AB_NAME[o.ab]}</p>`).join("")}
         ${rcSlotsHTML(c)}
         <button class="btn sm" type="button" style="margin-top:10px" data-spells="${esc(c.spell.list || c.spell.cls || c.cls)}|${esc(c.spell.max)}|${c.spell.cantrips ? 1 : 0}">✦ Browse ${esc(c.spell.list || c.spell.cls || c.cls)} spells</button>
         ${pcCastClasses(c).some(k=>k.third?.id)?'<button type="button" class="btn sm" data-jump="features">Choose subclass spells</button>':""}</div>
     ${speciesSpellChoicesHTML(c)}${wizardSpellChoicesHTML(c)}
     <div class="prep-h">${L.word === "known" ? "Spells known" : "Prepared spells"}</div>
-    <div id="rcPrepared">${preparedHTML(c, true)}</div>${prepPanelHTML(c, "rc")}</div>` : hasSheetSpells(c) ? `<div class="sec" id="sec-spells" data-table-group="spells"><div class="sec-h"><h3>Spells</h3><span class="sp"></span></div>${armorCastingWarningHTML(c)}${speciesSpellChoicesHTML(c)}<div id="rcPrepared">${preparedHTML(c, true)}</div></div>` : ""}
+    <div id="rcPrepared">${preparedHTML(c, true)}</div>${prepPanelHTML(c, "rc")}</div>` : hasSheetSpells(c) || itemSpellList(c).length ? `<div class="sec" id="sec-spells" data-table-group="spells"><div class="sec-h"><h3>Spells</h3><span class="sp"></span>${castUndoHTML(c)}</div>${armorCastingWarningHTML(c)}${speciesSpellChoicesHTML(c)}<div id="rcPrepared">${preparedHTML(c, true)}</div></div>` : ""}
   ${invocationsSecHTML(c)}
   ${profSecHTML(c)}
   ${backgroundSelectionsHTML(c)}
   ${featsSecHTML(c)}
   ${compSectionHTML(c)}
-  <div class="sec" id="sec-gear" data-table-group="gear"><div class="sec-h"><h3>Inventory</h3><span class="sp"></span><a class="btn sm" href="#items" data-ra="browse" style="text-decoration:none">Browse items</a><button class="btn sm primary" type="button" data-ra="addInv">+ Add item</button></div>
+  <div class="sec" id="sec-gear" data-table-group="gear"><div class="sec-h"><h3>Inventory</h3>${inventoryAttunementHead(c)}<span class="sp"></span>${itemChargeUnset(c).length ? `<button class="btn sm" type="button" data-ra="itemFill" title="Set the charges of items that have none tracked yet">⚡ Fill charges</button>` : ""}${itemDawnTargets(c).length ? `<button class="btn sm" type="button" data-ra="itemDawn" title="Recharge magic items for a new dawn">🌅 New dawn</button>` : ""}<a class="btn sm" href="#items" data-ra="browse" style="text-decoration:none">Browse items</a><button class="btn sm primary" type="button" data-ra="addInv">+ Add item</button></div>
+    ${inventoryAttunementWarning(c)}
     <div class="row rc-coins">${["cp", "sp", "ep", "gp", "pp"].map(k => `<label>${k.toUpperCase()}<input type="number" min="0" data-rcoin="${k}" value="${+c.coins[k] || 0}"></label>`).join("")}</div>
     ${c.inv.length ? `<table class="foes rc-inv"><thead><tr><th>Qty</th><th>Item</th><th>Notes</th><th>Equip</th><th>Attuned</th><th></th></tr></thead><tbody>${c.inv.map((i, ix) => `<tr>
       <td><input type="number" min="0" data-rinv="qty" data-iid="${esc(i.id)}" value="${esc(i.qty)}" style="width:64px" aria-label="Quantity"></td>
@@ -271,13 +299,13 @@ function sheetJump(k) {
 }
 document.addEventListener("click", e => { const a = e.target.closest("[data-jump]"); if (a) { e.preventDefault(); sheetJump(a.dataset.jump); } });
 document.addEventListener("keydown", e => { const a = e.target.closest && e.target.closest("[data-jump]"); if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); sheetJump(a.dataset.jump); } });
-// how many Spells filters are on (shown on the phone's Filters button)
+// how many Spells filters are on, levels included (the More filters button counts the ones it hides)
 function spFilterCount() {
   const f = document.getElementById("spForm"); if (!f) return 0;
   return ["spClass", "spSchool", "spTime", "spConc", "spDmg", "spSave", "spBook"].filter(id => (document.getElementById(id) || {}).value).length
     + f.querySelectorAll("#spLevels .chip.on").length + ["spRitual", "spNoM", "spFav"].filter(id => (document.getElementById(id) || {}).checked).length;
 }
-function spFiltersSync() { const b = document.getElementById("spFiltersBtn"); if (!b) return; const n = spFilterCount(), open = document.getElementById("spForm").classList.contains("filters-open"); b.textContent = `${open ? "▴" : "▾"} Filters${n ? ` · ${n} on` : ""}`; b.setAttribute("aria-expanded", String(open)); }
+function spFiltersSync() { const b = document.getElementById("spFiltersBtn"); if (!b) return; const n = spFilterCount(), open = document.getElementById("spForm").classList.contains("filters-open"); const lv = document.querySelectorAll("#spLevels .chip.on").length; b.innerHTML = `More filters ${open ? "▴" : "▾"}${n - lv ? ` · ${n - lv} on` : `<span class="sp-more-h"> class, school, damage, save, book…</span>`}`; b.setAttribute("aria-expanded", String(open)); }
 document.getElementById("spFiltersBtn").addEventListener("click", () => { document.getElementById("spForm").classList.toggle("filters-open"); spFiltersSync(); });
 ["change", "click", "input"].forEach(ev => document.getElementById("spForm").addEventListener(ev, () => setTimeout(spFiltersSync)));
 spFiltersSync();
@@ -322,13 +350,86 @@ spFiltersSync();
     if(br){if(backgroundSelectionChange(c,br.dataset.bgchoiceRemove,br.dataset.bgchoiceValue,true)){pcPersist();renderRosterMain();}return;}
     if(e.target.closest("[data-core-turn]")){if(edOf(c)==="2024"&&classFeatureLevel(c,"Sorcerer")>=20){delete c.apotheosisUsedThisTurn;pcPersist();renderRosterMain();toast("New turn: Arcane Apotheosis allowance reset.");}return;}
     if(e.target.closest("[data-wizard-book-start]")){if(wizardBookStart(c)){syncGrantedSpells(c);pcPersist();renderRosterMain();}return;}
+    const bookLost=e.target.closest("[data-wizard-book-lost]");
+    if(bookLost){
+      const expected=wizardBookLossSnapshot(c);if(!expected)return;
+      const backup=wizardBackupEntries(c).length;
+      const body=(backup?"Your tracked backup becomes the active spellbook.":"The replacement spellbook starts empty.")+" The old book stops supplying spells. Your current prepared spells remain prepared. Confirm the loss with your DM first.";
+      if(!await confirmBox("Replace lost spellbook?",body,"Replace spellbook"))return;
+      if(rosterCur()!==c||!bookLost.isConnected||!wizardBookReplaceLost(c,expected)){toast("The sheet changed. Review the lost book before continuing.");return;}
+      syncGrantedSpells(c);pcPersist();renderRosterMain();
+      const panel=$("[data-wizard-backup-panel]",main);if(panel)panel.open=true;
+      return;
+    }
+    const ownCopy=e.target.closest("[data-wizard-own-copy]");
+    if(ownCopy){
+      const pick=ownCopy.closest("[data-wizard-own-copy-controls]")?.querySelector("[data-wizard-own-pick]");
+      const key=pick?.value,from=ownCopy.dataset.wizardOwnCopy,q=key&&wizardBookOwnCopyQuote(c,key,from);
+      if(!q)return;
+      const target=from==="backup"?"backup":"replacement";
+      if(!await confirmBox("Record finished transcription?",q.spell.n+" takes "+q.hours+(q.hours===1?" hour":" hours")+" to transcribe into your "+target+" book. Confirm only once it is done.","Pay "+q.gp+" GP"))return;
+      const current=wizardBookOwnCopyQuote(c,key,from);
+      if(rosterCur()!==c||!pick.isConnected||pick.value!==key||!current||current.spell!==q.spell||current.gp!==q.gp||current.hours!==q.hours){toast("The sheet changed. Review the transcription before continuing.");return;}
+      const message=wizardBookOwnCopy(c,key,from);if(message){toast(message);return;}
+      syncGrantedSpells(c);pcPersist();renderRosterMain();
+      const panel=$("[data-wizard-backup-panel]",main);if(panel)panel.open=true;
+      return;
+    }
+    const bookSave=e.target.closest("[data-wizard-book-record], [data-wizard-book-copy]");
+    if(bookSave){
+      const pick=bookSave.closest("[data-wizard-book-controls]")?.querySelector("[data-wizard-book-add]");
+      const key=pick?.value;
+      if(!key)return;
+      if(bookSave.hasAttribute("data-wizard-book-copy")){
+        const q=wizardBookCopyQuote(c,key);
+        if(!q)return;
+        if(!await confirmBox("Record finished spell copy?",q.spell.n+" requires "+q.hours+(q.hours===1?" hour":" hours")+" of copying. Confirm only once the copying is done. This deducts "+q.gp+" GP from this character.","Pay "+q.gp+" GP"))return;
+        const current=wizardBookCopyQuote(c,key);
+        if(rosterCur()!==c||!pick.isConnected||pick.value!==key||!current||current.spell!==q.spell||current.gp!==q.gp||current.hours!==q.hours){toast("The sheet changed. Review the copy before continuing.");return;}
+        const message=wizardBookCopy(c,key);if(message){toast(message);return;}
+      }else if(!wizardBookAdd(c,key)){toast("Choose an eligible new spell.");return;}
+      syncGrantedSpells(c);pcPersist();renderRosterMain();$("[data-wizard-book-add]",main)?.focus();
+      return;
+    }
+    const memorize=e.target.closest("[data-wizard-memorize-swap]");
+    if(memorize){
+      const panel=memorize.closest("[data-wizard-memorize]");
+      if(wizardMemorizeSwap(c,panel?.querySelector("[data-wizard-memorize-out]")?.value,panel?.querySelector("[data-wizard-memorize-in]")?.value)){
+        syncGrantedSpells(c);pcPersist();renderRosterMain();toast("Wizard preparation updated.");
+      }else toast("Choose two currently eligible Wizard spells.");
+      return;
+    }
     const bookCast=e.target.closest("[data-wizard-book-cast]");
     if(bookCast){const ed=edOf(c),catalogKey=bookCast.dataset.wizardBookCast,s=spellByCatalogKey(ed,catalogKey);if(s&&wizardBookContains(c,s))castDialog(c,ed,s.n,{catalogKey});return;}
     const wr=e.target.closest("[data-wizard-book-remove]");if(wr){if(wizardBookRemove(c,wr.dataset.wizardBookRemove)){syncGrantedSpells(c);pcPersist();renderRosterMain();}else toast("Remove this spell from prepared and class-feature choices first.");return;}
     const cr = e.target.closest("[data-choicerm]");
-    if (cr) { const [k, ...id] = cr.dataset.choicerm.split("|"); if(k==="Fey Gift Cantrip")return; if(k==="Feat: Weapon Master"&&edOf(c)==="2024"&&weaponMasterSelected(c)){toast("Change Weapon Master mastery after a Long Rest in Abilities.");return;} c.choices = { ...(c.choices || {}) }; c.choices[k] = choiceOf(c, k).filter(x => x !== id.join("|")); if(k.startsWith("Repeat feat:")&&k.endsWith(":list"))for(const part of ["ability","can","one"])delete c.choices[k.slice(0,-4)+part]; if(k==="Replicate Magic Item")artificerForgetPlan(c,id.join("|")); syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); return; }
+    if (cr) {
+      const [k, ...parts] = cr.dataset.choicerm.split("|"), id=parts.join("|");
+      if(k==="Fey Gift Cantrip")return;
+      if(k==="Feat: Weapon Master"&&edOf(c)==="2024"&&weaponMasterSelected(c)){toast("Change Weapon Master mastery after a Long Rest in Abilities.");return;}
+      if(k==="Replicate Magic Item"){
+        if(!choiceOf(c,k).includes(id))return;
+        const replicas=()=>artificerReplicas(c).filter(i=>i.ref===id);
+        const affected=replicas();
+        if(affected.length){
+          if(!(await confirmBox("Remove this magic item plan?", affected.map(i=>i.n).join(", ")+" will vanish from your inventory. Keep the plan to keep its replicas.", "Remove plan")))return;
+          const current=replicas();
+          if(rosterCur()!==c||!choiceOf(c,k).includes(id)||current.length!==affected.length||affected.some(i=>!current.includes(i))){
+            toast("The sheet changed. Check the plan before removing it.");return;
+          }
+        }
+      }
+      c.choices = { ...(c.choices || {}) };
+      c.choices[k] = choiceOf(c, k).filter(x => x !== id);
+      if(k.startsWith("Repeat feat:")&&k.endsWith(":list"))for(const part of ["ability","can","one"])delete c.choices[k.slice(0,-4)+part];
+      if(k==="Replicate Magic Item")artificerForgetPlan(c,id);
+      if(k==="Eldritch Invocations")removeWarlockLessonChoices(c,id);
+      syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); return;
+    }
     const mr = e.target.closest("[data-mirm]");
     if (mr) { const k = "Feat: Magic Initiate"; c.choices = { ...(c.choices || {}) }; c.choices[k] = choiceOf(c, k).filter(x => x !== mr.dataset.mirm); syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); return; }
+    const ic = e.target.closest("[data-item-cast]");
+    if (ic) { const msg = itemSpellCast(c, +ic.dataset.itemCast, +ic.dataset.itemCastK); if (!msg) { toast("That item can't cast this now."); renderRosterMain(); return; } pcRecompute(c); pcPersist(); renderRosterMain(); toast(msg); return; }
     const cb = e.target.closest("[data-spell]");
     if (cb && cb.closest("#rcPrepared")) { const [ed,...n]=cb.dataset.spell.split("|"); const key=cb.dataset.preparedKey,p=key&&c.prepared.find(x=>preparedEntryKey(x)===key); if(key&&!p){toast("Spell selection changed; reopen the sheet.");return;} castDialog(c,ed,n.join("|"),p?{prepared:p}:{});return; }
     const rb = e.target.closest("[data-roll], [data-quick-roll]");
@@ -422,7 +523,25 @@ spFiltersSync();
       if(msg&&typeof msg==="object"){if(msg.aoe)actAoeDialog(c,msg);else if(msg.amount)actResultDialog(c,msg);else toast(msg.msg);}else if(msg)toast(msg);return;
     }
     const ab = e.target.closest("[data-act]");
-    if (ab) { const msg = actRun(c, ab.dataset.act, (($(`[data-actsel="${CSS.escape(ab.dataset.act)}"]`, main) || {}).value) || null); pcRecompute(c); pcPersist(); renderRosterMain(); if (msg && typeof msg === "object") { if (msg.aoe) actAoeDialog(c, msg); else if (msg.amount) actResultDialog(c, msg); else toast(msg.msg); } else if (msg) toast(msg); return; }
+    if(ab){
+      const action=ab.dataset.act, select=()=>$(`[data-actsel="${CSS.escape(action)}"]`,main)?.value||null, choice=select();
+      if(action==="Replicate Magic Item"||action==="Apply Infusion"){
+        const targets=artificerReplacementTargets(c,action,choice);
+        if(targets?.length){
+          const labels=targets.map(x=>x.label).join(", "),legacy=action==="Apply Infusion";
+          const message=legacy?"These items will lose their current infusion: "+labels+". The original objects stay in your inventory.":"These replicas will vanish from your inventory: "+labels+".";
+          if(!(await confirmBox(legacy?"Replace an active infusion?":"Replace an active replica?",message,legacy?"Apply infusion":"Create replica")))return;
+          const current=rosterCur()===c&&select()===choice?artificerReplacementTargets(c,action,choice):null;
+          if(!current||current.length!==targets.length||current.some((x,i)=>x.item!==targets[i].item||x.origin!==targets[i].origin||x.label!==targets[i].label)){
+            toast("The sheet changed. Review the replacement before continuing.");return;
+          }
+        }
+      }
+      const msg=actRun(c,action,choice);pcRecompute(c);pcPersist();renderRosterMain();
+      if(msg&&typeof msg==="object"){if(msg.aoe)actAoeDialog(c,msg);else if(msg.amount)actResultDialog(c,msg);else toast(msg.msg);}
+      else if(msg)toast(msg);
+      return;
+    }
     const u = e.target.closest("[data-use]");
     if (u) { const r = pcResources(c).find(x => x.key === u.dataset.use); if (r) { resSet(c, r.key, resLeft(c, r) - +u.dataset.d); const f = $(`[data-use="${r.key}"][data-d="${u.dataset.d}"]`, main); if (f && !f.disabled) f.focus(); } return; }
     if (e.target.closest("[data-spdauto]")) { c.speedManual = false; pcACApply(c); pcPersist(); renderRosterMain(); toast(`Speed ${c.speed} ft`); return; }
@@ -432,6 +551,7 @@ spFiltersSync();
     if (rs) {
       const kind = rs.dataset.rest, back = pcRest(c, kind), fxEnded = c.fxEnded; delete c.fxEnded; pcPersist(); renderRosterMain();
       toast(kind === "long" ? `${c.name} takes a long rest${coreElfTrance(c)?" (4-hour Trance)":""}: ${darakhulHungerBlocked(c)?"Hunger for Flesh blocks HP and exhaustion recovery":"full hit points"}${back.length ? ", " + back.join(", ").toLowerCase() + " restored" : ""}${fxEnded ? ". Active effects ended" : ""}` : back.length ? `${c.name} takes a short rest: ${back.join(", ").toLowerCase()} regained${fxEnded ? ". Active abilities ended" : ""}` : `${c.name} takes a short rest.${fxEnded ? " Active abilities ended." : " Nothing to regain."}`);
+      if (kind === "long") itemDawnAsk(c, true);
     }
   });
   main.addEventListener("change", e => {
@@ -444,8 +564,14 @@ spFiltersSync();
       renderRosterMain();return;
     }
     if(t.hasAttribute("data-subclass-print")){
-      if(setSubclassPrinting(c,t.dataset.subclassPrint,t.value)){pcPersist();renderRosterMain();}
-      return;
+      if(setSubclassPrinting(c,t.dataset.subclassPrint,t.value))pcPersist();
+      renderRosterMain();return;
+    }
+    if(t.dataset.artilleristCannonHp){
+      const message=artilleristSetCannonHP(c,t.dataset.artilleristCannonHp,t.valueAsNumber);
+      if(message)pcPersist();
+      toast(message||"Enter a whole HP value within this cannon's range.");
+      renderRosterMain();return;
     }
     if(t.dataset.companionHp){companionSetHP(c,t.dataset.companionHp,t.value);pcRecompute(c);pcPersist();renderRosterMain();return;}
     if(t.hasAttribute("data-companion-variant")){
@@ -458,7 +584,14 @@ spFiltersSync();
       }else apply();
       return;
     }
-    if(t.hasAttribute("data-wizard-book-add")){if(t.value&&wizardBookAdd(c,t.value)){syncGrantedSpells(c);pcPersist();renderRosterMain();}}
+    if(t.hasAttribute("data-wizard-own-pick")){
+      $("[data-wizard-own-copy]",t.closest("[data-wizard-own-copy-controls]")).disabled=!t.value;
+    }else if(t.hasAttribute("data-wizard-book-add")){
+      const panel=t.closest("[data-wizard-book-controls]"),q=t.value?wizardBookCopyQuote(c,t.value):null;
+      $("[data-wizard-book-record]",panel).disabled=!t.value;
+      const copy=$("[data-wizard-book-copy]",panel);copy.hidden=!q;copy.disabled=!q;
+      $("[data-wizard-book-quote]",panel).textContent=q?q.gp+" GP and "+q.hours+(q.hours===1?" hour":" hours")+" for copying an outside spell."+(q.savant?" Includes your school’s Savant discount.":""):t.value?"Record this spell after handling any copying requirements at the table.":"";
+    }
     else if (t.dataset.left) resSet(c, t.dataset.left, parseInt(t.value) || 0);
     else if (t.dataset.fstyle !== undefined) { c.fightStyles = c.fightStyles || []; c.fightStyles[+t.dataset.fstyle] = t.value; pcRecompute(c); pcPersist(); renderRosterMain(); }
     else if(t.hasAttribute("data-species-size")&&speciesSizeOptions(edOf(c),c.race).includes(t.value)){
@@ -511,7 +644,7 @@ spFiltersSync();
     if (t.dataset.rf) {
       const k = t.dataset.rf, v = t.value;
       if (k.startsWith("hd.")) { c.hookDetail = c.hookDetail || { story: "", questions: [], use: "" }; const f = k.slice(3); c.hookDetail[f] = f === "questions" ? v.split("\n").map(x => x.trim()).filter(Boolean) : v; }
-      else if (["hp", "hpCur", "hpTemp", "ac", "speed", "xp"].includes(k)) { c[k] = v === "" ? "" : +v; if(k==="hpTemp"&&!+v)endSymbioticEntity(c); if (k === "ac") { c.acManual = v !== "" && +v !== c.acAuto; const l = $("#rcACLine"); if (l) l.innerHTML = rcACLine(c); } if (k === "speed") { c.speedManual = v !== "" && +v !== c.speedAuto; const l = $("#rcSpeedLine"); if (l) l.innerHTML = rcSpeedLine(c); } }
+      else if (["hp", "hpCur", "hpTemp", "ac", "speed", "xp"].includes(k)) { if(k==="hpTemp"&&(!+v||+v>+c.hpTemp))delete c.armorerFieldSuit; c[k] = v === "" ? "" : +v; if(k==="hpTemp"&&!+v)endSymbioticEntity(c); if (k === "ac") { c.acManual = v !== "" && +v !== c.acAuto; const l = $("#rcACLine"); if (l) l.innerHTML = rcACLine(c); } if (k === "speed") { c.speedManual = v !== "" && +v !== c.speedAuto; const l = $("#rcSpeedLine"); if (l) l.innerHTML = rcSpeedLine(c); } }
       else c[k] = v;
       const vital = $(`[data-quick-vital="${CSS.escape(k)}"]`, main);
       if (vital) vital.textContent = c[k] || 0;
@@ -530,6 +663,7 @@ spFiltersSync();
       if((i.artificerOrigin||i.artificerInfusion)&&["qty","n"].includes(f)){t.value=i[f];toast("Artificer-created and infused items are individual objects. Use the class feature to change them.");return;}
       if(f==="attuned"&&t.checked){const issue=inventoryAttunementIssue(c,inventoryCatalogItem(i,edOf(c)));if(issue){t.checked=false;toast(issue);return;}}
       if(f==="attuned"&&t.checked&&!i.attuned&&artificerAttunedCount(c)>=artificerAttunementLimit(c)){t.checked=false;toast("Attunement limit reached.");return;}
+      if(f==="attuned"&&t.checked){const note=inventoryAttunementNote(c,inventoryCatalogItem(i,edOf(c)));if(note)toast(note);}
       i[f] = f === "attuned" || f === "eq" ? t.checked : f === "qty" ? Math.max(0, +t.value || 0) : t.value;
       c.attacks = pcAttacks(c); pcACApply(c); pcPersist();
       if (f === "attuned" || f === "eq") renderRosterMain();
@@ -538,6 +672,8 @@ spFiltersSync();
           const row = t.closest("tr");
           $("[data-attunement-cell]", row).innerHTML = inventoryAttunementControl(i, edOf(c));
           $("#rcAttunementCount", main).outerHTML = inventoryAttunementCount(c);
+          $("#rcAttuneHead", main).outerHTML = inventoryAttunementHead(c);
+          $("#rcAttuneOver", main).outerHTML = inventoryAttunementWarning(c);
           $("[data-item-details]", row).setAttribute("aria-label", i.n ? "Item details for " + i.n : "Item details");
           $('[data-rinv="eq"]', row).setAttribute("aria-label", "Equip " + i.n);
         }
@@ -606,6 +742,8 @@ spFiltersSync();
       }
       else if (k === "addInv") { c.inv.push({ id: uid("i"), n: "", qty: 1, note: "", att: false }); pcPersist(); renderRosterMain(); const ins = $$('[data-rinv="n"]', main); if (ins.length) ins[ins.length - 1].focus(); }
       else if (k === "browse") IT.target = c.id;
+      else if (k === "itemDawn") itemDawnAsk(c, false);
+      else if (k === "itemFill") itemChargeFillAsk(c);
       else if (k === "addFeat") { FT.target = c.id; FT.ed = edOf(c); FT.q = ""; const q = $("#ftQ"); if (q) q.value = ""; location.hash = "feats"; window.scrollTo(0, 0); }
       else if (k === "prep") {
         const p = $("#rcPrepPanel"); p.classList.toggle("hidden"); const open = !p.classList.contains("hidden");
@@ -627,7 +765,14 @@ spFiltersSync();
       (again && !again.disabled ? again : document.querySelector(`#rosterMain [data-rmove][data-iid="${CSS.escape(it.id)}"]:not([disabled])`))?.focus({ preventScroll: true });
       return;
     }
-    const dl = t.closest("[data-rdel]"); if (dl) { if(gearIntegratedItem(c,dl.dataset.rdel)){toast("Remove the integrated weapon from your arm first.");return;} c.inv = c.inv.filter(i => i.id !== dl.dataset.rdel); renderRosterMain(); pcPersist(); return; }
+    const dl = t.closest("[data-rdel]");
+    if(dl){
+      const item=c.inv.find(i=>i.id===dl.dataset.rdel);
+      if(!item)return;
+      if(gearIntegratedItem(c,item.id)){toast("Remove the integrated weapon from your arm first.");return;}
+      artificerRemove(c,item);
+      renderRosterMain();pcPersist();return;
+    }
     const sb = t.closest("[data-spells]"); if (sb) { const [cl, mx, ca] = sb.dataset.spells.split("|"); SP.target = c.id; openSpellsFor(cl, +mx, ca === "1"); return; }
     const pb = t.closest("[data-prep]"); if (pb) { const s = spFind(pb.dataset.prep), on = togglePrep(c, s, pb.dataset.prep.split("-")[0]); pb.textContent = on ? "✓ Prepared" : "+ Prepare"; pb.classList.toggle("primary", !on); pcChanged(c); return; }
     const ub = t.closest("[data-unprep]"); if (ub) { const [ed, ...rest] = ub.dataset.unprep.split("|"), n = rest.join("|"); if(ub.dataset.preparedKey)removePreparedEntry(c,ub.dataset.preparedKey);else c.prepared=c.prepared.filter(x=>x.src||x.ed!==ed||x.n!==n); pcChanged(c); renderPrepList(c, "rc"); }

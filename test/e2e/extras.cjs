@@ -66,14 +66,14 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
     spLoad();
     const ex = ed => SP.data[ed].filter(s => s.src && dmBook(s.src).lic !== "reference");
     const a = SP.data["2014"].find(s => s.n === "Abhorrent Apparition"), b = SP.data["2024"].find(s => s.n === "Abhorrent Apparition");
-    return { refs14: SP.data["2014"].filter(s => s.ref).length, refs24: SP.data["2024"].filter(s => s.ref).length, n14: SP.data["2014"].length, n24: SP.data["2024"].length, x14: ex("2014").length, x24: ex("2024").length,
+    return { c5: SP.data["2014"].filter(s => /^c5:spell:/.test(s.recoveryId || "")).length, refs14: SP.data["2014"].filter(s => s.ref).length, refs24: SP.data["2024"].filter(s => s.ref).length, n14: SP.data["2014"].length, n24: SP.data["2024"].length, x14: ex("2014").length, x24: ex("2024").length,
       first: spFind("2014-0").n, a: a && { id: a.id, t: a.t, src: a.src, save: a.save }, b: b && { t: b.t },
       sameObj: a === b, books: [...$("#spBook").options].map(o => o.value) };
   });
   const spellExtras = ed => X.sp.filter(s => !s.ed || s.ed === ed);
   check("spells: open-book bonus spells appear in their supported editions", sp.x14 === spellExtras("2014").length && sp.x24 === spellExtras("2024").length, JSON.stringify(sp));
   /* plus the book reference spells the build adds (2026-11-23), which are 2014-only */
-  check("spells: the SRD spells keep their places", sp.first === SRD.sp["2014"][0].n && sp.n14 === SRD.sp["2014"].length + legacySpells.length + spellExtras("2014").length + sp.refs14 && sp.refs24 === 0, JSON.stringify([sp.n14, sp.refs14, sp.refs24]));
+  check("spells: the SRD spells keep their places", sp.first === SRD.sp["2014"][0].n && sp.n14 === SRD.sp["2014"].length + legacySpells.length + spellExtras("2014").length + sp.refs14 + sp.c5 && sp.refs24 === 0, JSON.stringify([sp.n14, sp.refs14, sp.refs24, sp.c5])); /* + C5 book spells promoted to full rules (issue #34) */
   check("spells: each edition has its own copy", sp.a && sp.b && !sp.sameObj);
   check("spells: 2014 and 2024 wording for casting time", sp.a.t === "1 action" && sp.b.t === "Action", JSON.stringify([sp.a, sp.b]));
   check("spells: saving throw is read", sp.a.save === "Wisdom", sp.a.save);
@@ -98,7 +98,53 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
   const pool = await p.evaluate(() => { const c = pcEnsure(generateCharacter({ seed: "XW", name: "W", cls: "Wizard", level: 9, ed: "2014" })), L = pcSpellPool(c, "2014"); return { n: L.length, x: L.filter(s => s.src).length }; });
   check("spells: a wizard's spell choices include the extra books", pool.x > 100, JSON.stringify(pool));
 
+  const artSpellRefs = await p.evaluate(() => {
+    const origEdition=SP.ed, origClass=$("#spClass").value;
+    SP.ed="2014"; $("#spClass").value="Artificer";
+    const names=["Booming Blade","Green-Flame Blade","Lightning Lure","Sword Burst","Tasha's Caustic Brew","Intellect Fortress","Summon Construct"];
+    const selected=spFiltered().filter(s=>names.includes(s.n)&&s.src==="tce");
+    const char=pcEnsure(generateCharacter({seed:"ART-REF-BOUNDARY", cls:"Artificer", level:20, race:"Human", ed:"2014"}));
+    const pool=pcSpellPool(char,"2014");
+    const result={
+      wanted:names.length, listed:new Set(selected.map(s=>s.n)).size,
+      /* C5 (2026-12-07): the Tasha's printings have full rules now, so a 2014 Artificer can prepare each one */
+      allComplete:selected.every(s=>!spellRulesIncomplete(s)&&s.ed==="2014"&&/^c5:spell:2014:tce:/.test(s.recoveryId||"")),
+      playable:names.every(n=>pool.some(s=>s.src==="tce"&&s.n===n)),
+      /* the Sword Coast printings of the cantrips got their own full rules in C5 batch 4, so any that list must be complete */
+      olderPrinting:spFiltered().filter(s=>s.src==="scag"&&names.includes(s.n)).every(s=>!spellRulesIncomplete(s)&&/^c5:spell:2014:scag:/.test(s.recoveryId||"")),
+      materials:spDetail(selected.find(s=>s.n==="Booming Blade"),{edition:"2014"}).includes("1 sp"),
+      appearsRevised:SP.data["2024"].some(s=>s.src==="tce"&&names.includes(s.n)),
+    };
+    SP.ed=origEdition; $("#spClass").value=origClass; return result;
+  });
+  check("spells: the exact Tasha Artificer spells are searchable, edition-isolated, have full rules and a 2014 Artificer can prepare them",
+    artSpellRefs.listed===artSpellRefs.wanted&&artSpellRefs.allComplete&&artSpellRefs.playable&&artSpellRefs.olderPrinting&&artSpellRefs.materials&&!artSpellRefs.appearsRevised,
+    JSON.stringify(artSpellRefs));
+
+  const classRefBoundary = await p.evaluate(() => {
+    const origEdition=SP.ed, origClass=$("#spClass").value;
+    const wanted=new Map([["Frostbite","xge"],["Thunderclap","xge"],["Catapult","xge"],["Catnap","xge"],["Thorn Whip","phb-2014"],["Elemental Weapon","phb-2014"],["Create Bonfire","xge"],["Magic Stone","xge"],["Snare","xge"],["Pyrotechnics","xge"],["Skywrite","xge"],["Flame Arrows","xge"],["Tiny Servant","xge"],["Elemental Bane","xge"],["Skill Empowerment","xge"],["Transmute Rock","xge"]]);
+    const exact=s=>wanted.has(s.n)&&wanted.get(s.n)===s.src&&s.ed==="2014";
+    SP.ed="2014"; $("#spClass").value="Artificer";
+    const chosen=spFiltered().filter(exact);
+    const char=pcEnsure(generateCharacter({seed:"XGE-PHB-ART-REF",cls:"Artificer",level:20,race:"Human",ed:"2014"}));
+    const result={
+      listed:[...new Set(chosen.map(s=>s.n))].sort(),
+      /* C5 (2026-12-07): the Player's Handbook and Xanathar's printings all have full rules now, so a 2014 Artificer can prepare each one */
+      allComplete:chosen.length===16&&chosen.every(s=>!spellRulesIncomplete(s)&&/^c5:spell:2014:/.test(s.recoveryId||"")),
+      playable:[...new Set(pcSpellPool(char,"2014").filter(exact).map(s=>s.n))].sort(),
+      revisedLeaks:SP.data["2024"].filter(exact).map(s=>s.n),
+      revisedThorn:SP.data["2024"].some(s=>s.n==="Thorn Whip"&&!spellRulesIncomplete(s)),
+      catnapMaterial:chosen.some(s=>s.n==="Catnap"&&/^A pinch of sand\.?$/.test(s.m)),
+    };
+    SP.ed=origEdition; $("#spClass").value=origClass; return result;
+  });
+  check("spells: the exact Xanathar's and Player's Handbook Artificer spells have full rules, are listed, and a 2014 Artificer can prepare them",
+    classRefBoundary.listed.length===16&&classRefBoundary.allComplete&&JSON.stringify(classRefBoundary.playable)===JSON.stringify(classRefBoundary.listed)&&!classRefBoundary.revisedLeaks.length&&classRefBoundary.revisedThorn&&classRefBoundary.catnapMaterial,
+    JSON.stringify(classRefBoundary));
+
   // ---- species, subclasses, feats and backgrounds ----
+  check("Tome of Heroes Hunt Domain omits the protected setting name from the live catalog", await p.evaluate(() => { const hunt = hbBook("subclass").find(x => x.id === "book-toh_hunt-domain"); return hunt?.desc.includes("forested lands") && !/\bMidgard\b/i.test(hunt.desc); }));
   const op = await p.evaluate(X_OPT => {
     const out = {};
     out.races14 = raceList("2014").includes("Catfolk"); out.races24 = raceList("2024").includes("Catfolk");
@@ -219,6 +265,7 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
   const cr = await p.evaluate(() => ({ items: document.querySelectorAll("li").length, text: document.body.textContent }));
   check("credits: every book is listed", cr.items === Object.keys(X.books).length, String(cr.items));
   check("credits: the OGL and its copyright notices are there", /OPEN GAME LICENSE|Open Game License/.test(cr.text) && /15\. COPYRIGHT NOTICE/.test(cr.text) && /Tome of Beasts 2\. Copyright 2020/.test(cr.text));
+  check("credits: Tome of Heroes subclass rules are expressly designated, not the whole book", /Tome of Heroes also includes the displayed open-licensed subclass rules/.test(cr.text) && /Publisher-reserved material[\s\S]*outside this designation/.test(cr.text) && /Tome of Heroes\. Copyright 2022 Open Design LLC/.test(cr.text));
   check("credits: Creative Commons books are credited", /Black Flag SRD[\s\S]*Creative Commons Attribution 4\.0/.test(cr.text) && /Spells That Don't Suck/.test(cr.text));
 
   check("no page errors", !errs.length, errs.join(" | "));

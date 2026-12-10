@@ -118,3 +118,44 @@ Design: `docs/superpowers/specs/2026-11-29-sheet-reorder-design.md`. Code: `src/
 ## Prepared spells by source (request, 2026-11-29)
 
 `spellLimits(c)` also returns `parts` (each casting class's own `n`, `cantrips` and whether it "knows" spells). `prepBreakdown(c)` gives each chosen spell to a class whose list has it (`spellClassListEligible`; spells on one list first, then the class with room left), counts spells no list has, and groups spells features grant by their first source (`Feat · Magic Initiate`, `Species · Tiefling`, or the old `src` text). `prepCountsHTML` shows a line for each (with All classes under them) when there are two classes or any granted spells; otherwise the old single line. Asked after a player saw "14" where they expected 11: with a second casting class, the single line added both classes' limits. Check: "REQ: prepared spells…" in `test:qabrowser`.
+
+## Rules comparison fixes, batch 3 (2026-12-08)
+
+- **2014 Way of the Four Elements:** `FOUR_ELEMENTS_DISCIPLINES` in `13d-choices.js` (name, Monk level, ki, spell or null, effect). `CHOICES["Disciple of the Elements"]` gives 1/2/3/4 picks at Monk 3/6/11/17 (`fourElementsCount`, 2014 rules only), and `fourElementsKnown(c)` keeps only picks the character qualifies for. The `ACT["Disciple of the Elements"]` entry charges the discipline's base ki; extra ki for upcasting is spent by hand from Ki. Legacy Elemental Attunement isn't listed under Abilities (it's a free trick; the 2024 one is the ki switch).
+- **Level 1–20 species preview** (`progressionRows`, `07f-progression.js`): spells a 2014 lineage gains **after level 1** come from the same tables the sheet uses (`LEGACY_SPECIES_SPELL_GRANTS`, `GENASI_SPELL_GRANTS`, `ELEMENTAL_EVIL_SPELL_GRANTS`). Level-1 spells are left out because the level-1 trait text already names them, and lineages whose feature has its own `RACE_LV` rows (Tiefling, Drow) are skipped so nothing shows twice. Level 3 powers with no spell (Eladrin seasons, Shadar-kai resistance, the Aasimar transformations) are in `LEGACY_LINEAGE_LEVEL_ROWS`; the 2014 Dragonborn breath dice are added there too. `RACE_LV` also adds sheet features, so don't add preview-only rows to it.
+- **Extra-book species languages:** `bookSpeciesLanguages(entry)` (`07c-species.js`) reads the book's "Languages." line into fixed languages and one "A or B" pick (`CHOICES["Book species language"]`, 2014 rules).
+- **Imports:** when a file names a species' source book the Forge doesn't have, `compImport` won't use a same-named species from a different extra book; the species is made as homebrew. A vague source such as "Homebrew" counts as a book we don't have.
+- Checks: `npm run test:rules-fixes-3`.
+
+## Magic items on the sheet (C7 QA pass, 2026-12-08)
+
+`src/app/13j-item-rules.js` holds the item rules the sheet works out for itself. `itemRuleOf(i, ref)` reads the built-in SRD item (never extra-book, custom or reference-only rows) and returns what it does:
+- **Scores:** set to a number (Gauntlets of Ogre Power, Headband of Intellect, Amulet of Health, the Belts of Giant Strength) or add up to a cap (Belt of Dwarvenkind, the Ioun Stones). The 2024 Belt of Giant Strength and Ioun Stone have a Kind picker in Item details (`i.variant`, `ITEM_VARIANTS`); until one is picked the AC box warns. `effScore(c, a)` is the score after items (the higher of the item's and your own); `pcRecompute` builds `c.mods` from it, and the score box shows "16 with Ioun Stone". Hit points follow a Constitution item on and off (`itemHpApply`, `c.hpItemAdj`, cleared by `pcLevelTo`).
+- **AC and spells:** Robe of the Archmagi (base AC 15 + DEX, +2 spell DC and attack), Staff of Power (+2 AC), the staffs' and Wand of the War Mage's spell attack bonus (`itemSpellBonus`).
+- **Armor:** Elven Chain counts as trained; Mithral has no Strength need and no Stealth disadvantage. Barding is a mount's armor and never counts.
+- **Weapons:** Sun Blade (finesse, radiant, +1d8 vs undead), Flame Tongue (+2d6 fire while lit: the Ablaze box in Item details, `i.lit`), Frost Brand, Mace of Disruption. +N ammunition adds its own attack rows ("Longbow with Arrows, +1", `itemAmmoRows`).
+- **Winged Boots:** 2014 fly speed; 2024 a note (it costs a charge).
+- **Weight:** a magic weapon or armor with no weight of its own uses its base item's (`invRowWeight`).
+- **2014 Shield, +1/+2/+3:** missing from the SRD 5.1 data; `addLegacySrdShields` in `tools/ref-srd-items.mjs` adds them at build time with stable keys (`srd14_shield-N`). `data/items.json` is fingerprinted, so don't edit it.
+- **Labels:** AC lines and attacks name the base item ("Armor, +1 (Chain Mail)"; `gearLabel`).
+- **2024 starting equipment:** `REVISED_CORE_KITS` in `07a-classes.js` (SRD 5.2.1 option A for each class, with its gold `kitGp`), merged by `classData`.
+- **Companion App import:** magic items in the gear list become catalog magic items (`impMagic`), keeping attuned and equipped.
+- **Tracker loot:** only plain gear stacks when given to a character; magic, custom and charged items stay one row each.
+- **Shops:** buy several at once (the number box on rows with more than one in stock; `itBuy(x, n)`).
+- **Spells from items (IDEA-1):** wands, staffs and other items whose charge rules list spells (`spellChargeCosts`) show under Spells → From magic items (`itemSpellsHTML`, `itemSpellList`), even for characters who can't cast. Cast spends the charges through `itemChargeUse` (the same as Item details), never a spell slot. Set the item's charges in Item details first.
+- Not done: Rod of the Pact Keeper (not in the SRD data), Ioun Stone of Mastery, Boots of Striding and Springing.
+Tests: `npm run test:c7-items`, `test/item-rules.test.mjs`.
+
+### Magic item QA pass (2026-12-08, `npm run test:item-qa`)
+
+- **Attunement needs:** `inventoryAttunementRule(requirement)` turns an item's `att` text into a check (class, spellcaster, Dwarf or a Belt of Dwarvenkind wearer, good or evil, nonlawful, Moonblade's alignment and Elf/Half-Elf); `inventoryAttunementIssue` blocks, `inventoryAttunementNote` only warns ("Ask your DM") for needs the sheet can't judge (a deity, a sword's alignment). `characterAlignment` reads the free-text alignment ("LG", "neutral-good", "Good"). The 22 2024 SRD items that name a class, spellcaster or Dwarf carry the SRD 5.2.1 wording in `data/items.json`.
+- **2014 passive effects:** item text is read for advantage, resistances and the like only when `rulesSource` is SRD 5.1. `SRD_PASSIVE_ITEMS` in `tools/ref-srd-items.mjs` adds the items checked against the SRD 5.1 text (Robe of the Archmagi, Staff of the Magi, Mantle of Spell Resistance, Spellguard Shield, Rod of Alertness, Cloak of the Bat, Holy Avenger, the Rings of X Resistance). Conditional benefits stay manual (Elemental Command rings, Boots and Cloak of Elvenkind); the item's ability box then says to apply them by hand. The 2014 Belt of Dwarvenkind's poison resistance for non-dwarves is in `itemResistanceTypes`.
+- **Item spells:** the line shows the item's own save DC, or the character's DC and attack only when the item's spells use them. A character with no spellcasting uses 8 + proficiency bonus and +proficiency bonus (the SRD rule).
+- **New dawn:** `itemDawnTargets`, `itemDawnAll` and `itemDawnAsk`. After a long rest the sheet asks whether a dawn has come (dawn is not a rest); the Inventory has a 🌅 New dawn button.
+- **Starting charges:** a charged item given from the Items tab or Tracker loot starts full (`itemChargeStartFull`), or with its rolled amount (`chargeStart`: Necklace of Fireballs 1d6 + 3, Ring of Spell Storing 1d6 − 1). ⚡ Fill charges does the same for items with none tracked. Imported and hand-typed items wait, since they may be part used.
+- **Necklace of Fireballs, Ring of Spell Storing, Pearl of Power:** `addSrdTrackedPoolContracts` in `tools/ref-srd-item-charges.mjs` (beads, stored spell levels refilled by hand, a once-per-dawn use).
+- **Attuned count:** beside the Inventory heading (`inventoryAttunementHead`), a warning over the limit (`inventoryAttunementWarning`), and a toast naming any item unattuned on load and why.
+
+## Origin feats for older backgrounds (C4 QA, 2026-12-09)
+
+Under the 2024 rules, an older book's background that has no Origin feat of its own (Sentry, Court Servant, Con Artist and 21 others; `legacyOriginFeatBackground`) gets an "Origin feat" background choice (`legacyOriginFeatRules` in `13d-choices.js`). It lists the 2024 Origin feats the campaign's books allow, and is flagged on the sheet until it's picked. The pick goes through `backgroundChosenFeat` to `generateCharacter`'s background feat, so it stays through level-ups. Gestalt sheets don't offer this choice yet.

@@ -249,12 +249,12 @@ function generateCharacter(o) {
   const hk = hookBuild(r.pick(PC_HOOKS), hookCtx(r, pcName.split(" ")[0]));
   return {
     ...(Object.keys(subclassPrints).length?{subclassPrints}:{}),
-    seed: o.seed, method: o.method, bonus: o.bonus, name: pcName, gender, race, ed, sub, ancestry: anc, subclass, speciesSize:baseSpeciesSize(ed,race,o.speciesSize), speciesSkill: selectedSpeciesSkill || undefined, speciesBonusSkill:speciesBonusSkill||undefined, halfElfSkillChoices:halfElfSkillChoices.length===2?halfElfSkillChoices:undefined, custom: !!o.custom, customData: o.custom || null, cls, bg, level: lv, align: (o.custom && o.custom.align) || r.pick(ALIGN), base, scores: sc, mods: m, rolls,
+    seed: o.seed, method: o.method, bonus: o.bonus, name: pcName, gender, race, ed, sub, ancestry: anc, subclass, speciesSize:baseSpeciesSize(ed,race,o.speciesSize,sub), speciesSkill: selectedSpeciesSkill || undefined, speciesBonusSkill:speciesBonusSkill||undefined, halfElfSkillChoices:halfElfSkillChoices.length===2?halfElfSkillChoices:undefined, custom: !!o.custom, customData: o.custom || null, cls, bg, level: lv, align: (o.custom && o.custom.align) || r.pick(ALIGN), base, scores: sc, mods: m, rolls,
     prof, saves, skills: skillVals, hp, ac, acSrc, speed: R.speed + fxSum("speed") + SB.speed + (C.f && Object.entries(C.f).some(([l, L]) => +l <= lv && L.includes("Unarmored Movement")) ? unarmoredMove(lv) : 0) + (cls === "Barbarian" && lv >= 5 ? 10 : 0) + (ed==="2024" && (cls==="Ranger" && lv>=6 || MC.some(x=>x.cls==="Ranger"&&x.lv>=6)) ? 10 : 0) + (hasFeat("Mobile") || hasFeat("Speedy") ? 10 : 0) + (hasFeat("Boon of Speed") ? 30 : 0),
     init: m.dex + initBonus + SB.init + (SB.athlete ? Math.ceil(prof / 2) : 0) + (jack && ed === "2014" ? Math.floor(prof / 2) : 0) /* 2014 Jack of All Trades counts on initiative, a Dexterity check */, initBonus, atkBonus, hbAc, hbSpeed: fxSum("speed"), hbSig: fx.length ? JSON.stringify(fx) : "",
     ...Object.fromEntries(["res", "imm", "vul", "cimm"].map(t => [t, [...new Set([...fx.filter(e => e.t === t).map(e => e.a), ...(t === "res" ? [...traitRes(R.traits, anc, ed),...tomeSpeciesResistances({ed,race,sub})] : [])])].sort()])),
     sadv: [...new Set([...traitSadv(R.traits), ...fx.filter(e => e.t === "sadv").map(e => e.a)])], passive: 10 + skillVals.find(s => s.s === "Perception").v, subHp: SB.hp, subSpd: SB.speed, subSaveGrants,
-    attacks, spell, feats, extras, traits: R.traits.filter(t => !RL.hidden.has(t)), kit: [...C.kit, ...((BGI && BGI.gear && !bgGold50 && !deferBgKit) ? BGI.gear : [])], startGold: deferBgKit ? 0 : bgGold50 ? 50 : (BGI && BGI.gp) || 0, ...(deferBgKit?{backgroundEquipmentOrigin:BGI.equipmentOrigin||selectedKitOrigin}:{}), bgGold50: bgGold50 || undefined, bgV: 2, skilled, expertOrder, multi: MC.length ? MC : undefined, totalLevel: TL, mcSkills, hdList: [C.hd, ...MC.map(x => classData(ed, x.cls).hd)], bgAsiLegacy: o.bgAsiLegacy || undefined, hd: C.hd,
+    attacks, spell, feats, extras, traits: R.traits.filter(t => !RL.hidden.has(t)), kit: [...C.kit, ...((BGI && BGI.gear && !bgGold50 && !deferBgKit) ? BGI.gear : [])], startGold: (deferBgKit ? 0 : bgGold50 ? 50 : (BGI && BGI.gp) || 0) + (C.kitGp || 0), ...(deferBgKit?{backgroundEquipmentOrigin:BGI.equipmentOrigin||selectedKitOrigin}:{}), bgGold50: bgGold50 || undefined, bgV: 2, skilled, expertOrder, multi: MC.length ? MC : undefined, totalLevel: TL, mcSkills, hdList: [C.hd, ...MC.map(x => classData(ed, x.cls).hd)], bgAsiLegacy: o.bgAsiLegacy || undefined, hd: C.hd,
     trait: r.pick(PC_TRAITS), ideal: r.pick(IDEALS), bond: r.pick(BONDS), flaw: r.pick(FLAWS), hook: hk.hook, hookDetail: hk.hookDetail
   };
 }
@@ -280,7 +280,9 @@ function traitRes(traits, ancestry, ed) {
 }
 // Advantage on saving throws that built-in species traits give
 const TRAIT_SADV = { "Fey Ancestry": ["charmed"], "Brave": ["frightened"], "Dwarven Resilience": ["poisoned"], "Stout Resilience": ["poisoned"],
-  "Gnome Cunning": ["INT, WIS and CHA saves against magic"], "Gnomish Cunning": ["INT, WIS and CHA saves"] };
+  "Gnome Cunning": ["INT, WIS and CHA saves against magic"], "Gnomish Cunning": ["INT, WIS and CHA saves"],
+  /* the 2014 lineages' own trait (rules comparison, 2026-12-08); the dice roller already applies them (07c) */
+  "Githzerai": ["charmed", "frightened"], "Duergar": ["charmed", "paralyzed", "illusions"] };
 const traitSadv = traits => [...new Set((traits || []).flatMap(t => TRAIT_SADV[t] || []))];
 function rebornEnduranceChoice(c){
   const pick=choiceOf(c,"Strange Endurance")[0];
@@ -314,7 +316,7 @@ const withTraitRes = c => {
   return c;
 };
 // Damage resistances, immunities and vulnerabilities from species traits and homebrew effects
-const defList = c => [["Senses", speciesSenses(c)], ["Resistant", ravenQueenBlessingActive(c) ? ["all damage until your next turn"] : c.res], ["Immune", c.imm], ["Vulnerable", c.vul], ["Condition immunities", c.cimm], ["Advantage on", (c.sadv || []).map(x => / saves/.test(x) ? x.replace(" against ", " vs ") : `saves vs ${x}`)]].filter(([, l]) => l && l.length);
+const defList = c => [["Senses", speciesSenses(c)], ["Resistant", ravenQueenBlessingActive(c) ? ["all damage until your next turn"] : [...new Set([...(c.res || []), ...itemResistanceTypes(c)])].sort()], ["Immune", [...new Set([...(c.imm || []), ...itemDamageImmunities(c)])].sort()], ["Vulnerable", [...new Set([...(c.vul || []), ...itemDamageVulnerabilities(c)])].sort()], ["Condition immunities", [...new Set([...(c.cimm || []), ...itemConditionImmunities(c)])].sort()], ["Advantage on", (c.sadv || []).map(x => / saves/.test(x) ? x.replace(" against ", " vs ") : `saves vs ${x}`)]].filter(([, l]) => l && l.length);
 const defHTML = c => { const L = defList(c); return L.length ? `<div class="chips" style="margin:8px 0 0">${L.map(([k, l]) => `<span class="tag ${k === "Vulnerable" ? "" : "gold"}">${k}: ${l.map(esc).join(", ")}</span>`).join("")}</div>` : ""; };
 const defText = c => defList(c).map(([k, l]) => `${k}: ${l.join(", ")}`).join(" | ");
 function sheetText(c) {

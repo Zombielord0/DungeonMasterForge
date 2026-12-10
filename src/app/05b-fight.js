@@ -40,7 +40,8 @@ function fightBreakConcentration(c, e, w, condition) {
 
 function fightAddCond(c, e, w, cd) {
   if(w.t==="pc"&&speciesConditionProtection(w.pc,cd.k,cd.cause))return null;
-  if(w.t==="foe"&&w.m.summoned&&encounterAllyRules(w.m,c)?.conditionImm.includes(cd.k)){toast(w.name+" is immune to "+fightCondLabel(cd.k)+".");return null;}
+  if(w.t==="pc"&&w.pc&&itemConditionImmunities(w.pc).includes(cd.k)){toast(w.name+" is immune to "+fightCondLabel(cd.k)+".");return null;}
+  if(w.t==="foe"&&allyStatic(w.m)&&encounterAllyRules(w.m,c)?.conditionImm.includes(cd.k)){toast(w.name+" is immune to "+fightCondLabel(cd.k)+".");return null;}
   cd = Object.assign({ id: uid("fc") }, cd);
   if (cd.ends === "rounds") cd.untilRound = (e.round || 1) + Math.max(1, +cd.rounds || 1);
   fightCondList(e, w).push(cd);
@@ -113,7 +114,7 @@ function fightLegendaryResistance(c,e,w){
   if(!mon||monsterReferenceOnly(mon))return null;
   const traits=(mon.traits||[]).filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&/^Legendary Resistance\b/i.test(x[0]));
   if(traits.length!==1)return null;
-  const match=/^Legendary Resistance\s*\((\d+)\s*\/\s*Day(?:,\s*or\s*\d+\s*\/\s*Day in Lair)?\)\.?$/i.exec(traits[0][0].trim());
+  const match=/^Legendary Resistance\s*\((\d+)\s*\/\s*Day(?:,?\s*or\s*\d+\s*\/\s*Day in (?:Lair|Domain))?\)\.?$/i.exec(traits[0][0].trim());
   const max=match?Number(match[1]):0,used=w.m.legendaryResistanceUsed??0;
   if(!Number.isSafeInteger(max)||max<1||max>20||!Number.isSafeInteger(used)||used<0||used>max)return null;
   return {max,left:max-used,boss:false};
@@ -131,22 +132,22 @@ function fightSaveSpec(c,e,p){
   const w=fightWho(c,e,p.who);if(!w)return null;
   const cd=p.type==="save"?fightCondList(e,w).find(x=>x.id===p.condId):null;
   const ab=p.type==="save"?cd?.save?.ab:"con",dc=p.type==="save"?cd?.save?.dc:p.dc;
-  return fightSaveTargetSpec(c,e,w,ab,dc,p.type==="pcconc"||p.type==="conc");
+  return fightSaveTargetSpec(c,e,w,ab,dc,p.type==="pcconc"||p.type==="conc",{spellSave:!!cd?.src?.spell});
 }
-function fightSaveTargetSpec(c,e,w,ab,dc,conc=false){
+function fightSaveTargetSpec(c,e,w,ab,dc,conc=false,context={}){
   if(!w||!FIGHT_ABS.some(([k])=>k===ab)||!Number.isSafeInteger(dc)||dc<1)return null;
   if(w.t==="pc"){
     if(!w.pc)return null;
-    const bonus=pcSaveBonus(w.pc,ab),state=rollState(w.pc,"save",ab,{conc});
+    const bonus=pcSaveBonus(w.pc,ab),state=rollState(w.pc,"save",ab,{conc,...context});
     if(!Number.isFinite(bonus)||!Number.isFinite(state.pen))return null;
     return {w,ab,dc,bonus,state,conc};
   }
-  const f=fightMonster(w.m,c),mon=w.m.summoned?encounterAllyRules(w.m,c):f?.mon;
+  const f=fightMonster(w.m,c),mon=allyStatic(w.m)?encounterAllyRules(w.m,c):f?.mon;
   if(!mon||monsterReferenceOnly(mon))return null;
   const index=FIGHT_ABS.findIndex(([k])=>k===ab),score=mon.scores?.[index];
   const label=ab.toLowerCase(),listed=(mon.saves||[]).filter(x=>typeof x==="string"&&x.trim().slice(0,3).toLowerCase()===label);
   if(listed.length>1||listed.length&&!/^[a-z]{3}\s+[+-]?\d+$/i.test(listed[0].trim()))return null;
-  const bonus=w.m.summoned?encounterAllySaveBonus(w.m,c,ab):listed.length?Number(listed[0].trim().split(/\s+/)[1]):Number.isFinite(score)?Math.floor((score-10)/2):NaN;
+  const bonus=allyStatic(w.m)?encounterAllySaveBonus(w.m,c,ab):listed.length?Number(listed[0].trim().split(/\s+/)[1]):Number.isFinite(score)?Math.floor((score-10)/2):NaN;
   if(!Number.isFinite(bonus))return null;
   const conds=Array.isArray(w.m.conds)?w.m.conds:[],on=k=>conds.some(x=>x.k===k),state={adv:[],dis:[],fail:"",pen:0};
   if(["str","dex"].includes(ab))state.fail=["paralyzed","petrified","stunned","unconscious"].find(on)||"";
@@ -167,10 +168,16 @@ function fightSavePreview(spec,chosen="normal",roller=d20){
     const i=dice.indexOf(1);if(i>=0)dice[i]=roller();
   }
   const raw=mode==="adv"?Math.max(...dice):mode==="dis"?Math.min(...dice):dice[0];
+  const total=fightSaveTotal(spec,raw);
+  return {ok:total>=dc,raw,mode,text:`${ab.toUpperCase()} save: ${dice.join(" / ")} (${mode}), total ${total} vs DC ${dc} — ${total>=dc?"success":"failure"}`};
+}
+/* the d20 that counts, plus the save's bonus and the floors some features give (Starry Form dragon, Indomitable Might) */
+function fightSaveTotal(spec,raw){
+  const {ab,bonus,state,w,conc}=spec,pc=w.pc;
   const keep=pc&&conc&&ab==="con"&&starryForm(pc)==="dragon"?Math.max(10,raw):raw;
   let total=keep+bonus+state.pen;
   if(pc&&ab==="str"&&edOf(pc)==="2024"&&classFeatureLevel(pc,"Barbarian")>=18)total=Math.max(total,+pc.scores.str||0);
-  return {ok:total>=dc,text:`${ab.toUpperCase()} save: ${dice.join(" / ")} (${mode}), total ${total} vs DC ${dc} — ${total>=dc?"success":"failure"}`};
+  return total;
 }
 
 // Save roll results live on the prompt, so redraws and sync cannot offer a free reroll.
@@ -180,6 +187,12 @@ function fightSaveResource(spec,p,kind){
   if(kind==="lucky"){
     if(p.saveRoll||edOf(pc)!=="2024")return null;
     const r=revisedLuckyResource(pc);
+    return r&&resLeft(pc,r)>0?r:null;
+  }
+  if(kind==="lucky14"){
+    /* 2014 Lucky (C8.2): after the roll, before the outcome, spend a point to roll another d20 and use either die */
+    if(!p.saveRoll||p.saveRoll.lucky14||!Number.isSafeInteger(p.saveRoll.raw)||edOf(pc)!=="2014")return null;
+    const r=pcResources(pc).find(x=>x.key==="luckfeat");
     return r&&resLeft(pc,r)>0?r:null;
   }
   if(kind==="indom"){
@@ -193,6 +206,11 @@ function fightResourceSave(spec,p,kind,chosen="normal",roller=d20){
   const r=fightSaveResource(spec,p,kind);
   if(!r)return null;
   const pc=spec.w.pc;
+  if(kind==="lucky14"){
+    const die=roller(),raw=Math.max(p.saveRoll.raw,die),total=fightSaveTotal(spec,raw);
+    pc.used||={};pc.used[r.key]=Math.max(0,+pc.used[r.key]||0)+1;
+    return {...p.saveRoll,ok:total>=spec.dc,raw,lucky14:true,text:`Lucky: extra d20 ${die}, uses ${raw}, total ${total} vs DC ${spec.dc} — ${total>=spec.dc?"success":"failure"}`};
+  }
   const mode=kind==="indom"?p.saveRoll.chosen:chosen;
   const state={...spec.state,adv:[...spec.state.adv],dis:[...spec.state.dis]};
   if(kind==="lucky"||kind==="indom"&&p.saveRoll.lucky)state.adv.push("Lucky feat");
@@ -219,10 +237,12 @@ function fightOnTurn(c, e, prevTurn, prevRound) {
     cd.seenStart = true;
     if (cd.ends === "saveStart") ask(cur, cd, "start");
   }
+  if (cur?.t === "pc") pcEconTurnStart(e, cur); /* C8.3: a hero's action, bonus action and reaction come back */
   if(cur?.pc&&azerothSpecies(cur.pc,"goblin"))delete cur.pc.wowFuryTurn;
   if(prev?.pc&&wowLineage(prev.pc,"troll")==="Zandalari Troll"&&prev.pc.wowZandalariPending){delete prev.pc.wowZandalariPending;prev.pc.heroicInspiration=true;notes.push(prev.name+" gains Heroic Inspiration from Zandalari lineage");}
   if(cur?.pc&&endEncounterRavenQueenBlessing(c,e,cur.pc))notes.push(`${cur.name}'s Raven Queen resistance ends`);
   if ((e.round || 0) > (prevRound || 0)) for (const w of fightAll(c, e)) for (const cd of [...fightCondList(e, w)]) if (cd.untilRound && e.round >= cd.untilRound) { fightRemoveCond(c, e, w, cd.id); notes.push(`${w.name}'s ${fightCondLabel(cd.k)} ran out`); }
+  if (prevTurn && cur?.t === "foe") notes.push(...foeTurnStart(c, e, cur.m)); /* C6.2 */
   companionActionsOnTurn(e,prevTurn);
   bossOnTurn(c,e,prevTurn,prevRound);
   if (notes.length) toast(notes.join(". ") + ".");
@@ -236,20 +256,104 @@ function fightDefenseTypes(value) {
   const names=parts.flatMap(x=>x.toLowerCase().trim().split(/[,;]|\band\b/)).map(x=>x.trim()).filter(x=>x&&x!=="—"&&x!=="-"&&x!=="none");
   return names.every(x=>FIGHT_DAMAGE_TYPES.includes(x))?new Set(names):null;
 }
+/* a monster's defense line, clause by clause (C6 QA-7; C6.2 2026-12-08): plain damage types always apply. A clause
+   that depends on the hit ("from nonmagical attacks not made with silvered weapons", "from magical weapons", "damage
+   from spells") is kept with its rule and resolved by fightClauseApplies from the damage source the DM picks.
+   A clause it can't read ("see swarm resilience", "only when in ethereal form") leaves its types, or every type, to the DM.
+   Condition lines ("poisoned (condition)") aren't damage defenses. */
+const FIGHT_MATERIALS = [["silvered", /\bsilver(ed)?\b|nonsilver/], ["adamantine", /\badamantine\b/], ["cold iron", /\bcold[- ]iron\b/]];
+function fightClauseRule(clause) {
+  const c = clause.replace(/&amp;?/g, "&"), bare = c.replace(/\bcold[- ]iron\b/g, "iron");
+  const types = FIGHT_DAMAGE_TYPES.filter(t => new RegExp("\\b" + t + "\\b").test(bare));
+  if (/\bfrom magic(al)? weapons wielded by\b/.test(c) && types.length) return { types, rule: "magicalAsk" }; /* who wields it is the DM's call */
+  if (/\((only|when|while)\b|\bdesignated\b|\bwielded by\b|\bunder the effect\b|\bmetal weapons\b|\bsee\b/.test(c)) return { types, rule: "ask" };
+  if (/\bfrom spells\b/.test(c)) return { types: types.length ? types : FIGHT_DAMAGE_TYPES, rule: "spell" };
+  if (!types.length) return null;
+  const nonmagic = /\bnon[- ]?magic(al)?\b|\bnonmagical\//.test(c), except = FIGHT_MATERIALS.filter(([, re]) => re.test(c)).map(([m]) => m);
+  /* "from nonmagical attacks made with silvered weapons" (no "not"): the clause is ONLY for that material */
+  if (nonmagic) return { types, rule: "nonmagical", except, only: except.length > 0 && /\bmade (with|of|from)\b/.test(c) && !/\bnot made\b|\bn[o']t\b|\baren't\b|\bnon-?silver/.test(c) };
+  if (/\bfrom magic(al)? weapons\b/.test(c)) return { types, rule: "magical" };
+  if (except.length && /\battacks?\b|\bweapons?\b/.test(c)) return { types, rule: "attack", except };
+  return { types, rule: "ask" };
+}
+/* does a qualified clause cover this hit? true, false, or null (the DM decides) */
+function fightClauseApplies(q, options = {}) {
+  const ctx = options.context || "other", mat = options.material || "";
+  if (q.rule === "ask" || ctx === "other") return null;
+  if (q.rule === "spell") return ctx === "spell";
+  if (ctx === "spell") return false;
+  const excepted = !!mat && (q.except || []).includes(mat);
+  if (q.rule === "nonmagical" && q.only) return ctx === "magicalAttack" ? false : excepted && ctx === "nonmagicalAttack" ? true : ctx === "nonmagicalAttack" ? false : null;
+  if (q.rule === "nonmagical") return ctx === "magicalAttack" || excepted ? false : ctx === "nonmagicalAttack" ? true : null;
+  if (q.rule === "attack") return !excepted;
+  if (q.rule === "magicalAsk") return ctx === "magicalAttack" || ctx === "attack" ? null : false;
+  if (q.rule === "magical") return ctx === "magicalAttack" ? true : ctx === "nonmagicalAttack" ? false : null;
+  return null;
+}
+function fightDefenseParse(value) {
+  if (Array.isArray(value)) value = value.every(x => typeof x === "string") ? value.join(", ") : 0; /* summoned allies keep lists */
+  if (value != null && typeof value !== "string") return null;
+  const plain = new Set(), ask = new Set(), q = [];
+  for (const clause of String(value || "").toLowerCase().split(";").map(x => x.trim()).filter(x => x && !["—", "-", "none"].includes(x))) {
+    if (/\(conditions?\)/.test(clause)) continue;
+    const items = clause.split(/,|\band\b/).map(x => x.trim()).filter(Boolean);
+    if (items.every(x => FIGHT_DAMAGE_TYPES.includes(x))) { items.forEach(x => plain.add(x)); continue; }
+    const rule = fightClauseRule(clause);
+    if (!rule) return null;
+    if (!rule.types.length) return null; /* "see swarm resilience": nothing named, so every type is the DM's */
+    q.push(rule);
+    if (rule.rule === "ask") rule.types.forEach(x => ask.add(x));
+  }
+  return { plain, ask, q };
+}
+/* how one defense list treats this hit: "yes", "no" or null (ask the DM) */
+function fightDefenseHas(d, type, options) {
+  if (d.plain.has(type)) return "yes";
+  let unsure = false;
+  for (const q of d.q.filter(q => q.types.includes(type))) { const a = fightClauseApplies(q, options); if (a === true) return "yes"; if (a === null) unsure = true; }
+  return unsure ? null : "no";
+}
+/* "see Swarm Resilience": read the named trait (Black Flag style) and use the damage defenses it states, under the list
+   the trait says (resistant / immune), when the trait is unconditional. A trait that depends on where it is, a choice or
+   the moon keeps the line unreadable, so the DM decides. */
+function fightSeeTraits(mon) {
+  const lists = { imm: [], res: [], vul: [] }; let changed = false;
+  for (const k of ["imm", "res", "vul"]) {
+    let v = mon[k]; if (Array.isArray(v)) v = v.every(x => typeof x === "string") ? v.join(", ") : v;
+    if (typeof v !== "string" || !/\bsee\b/i.test(v)) { lists[k].push(v); continue; }
+    for (const clause of v.split(";").map(x => x.trim()).filter(Boolean)) {
+      const ref = clause.match(/^see\s+(.+?)\s*$/i);
+      const trait = ref && (mon.traits || []).find(t => { const n = Array.isArray(t) ? t[0] : t?.n || t?.name; return typeof n === "string" && n.toLowerCase() === ref[1].toLowerCase(); });
+      const text = trait && String(Array.isArray(trait) ? trait[1] : trait.d || trait.text || "");
+      if (!text || /^(while|under|when|if)\b|\b(choice|one type|one of|varies)\b/i.test(text)) { lists[k].push(clause); continue; }
+      /* a sentence that adds its own condition ("from nonmagical attacks", "unless…") stays with the DM (C6 review) */
+      const sentences = text.split(/(?<=\.)\s+/).filter(x => /\b(resistan|immune|vulnerab)/i.test(x));
+      if (sentences.some(x => /\b(non-?magical|magical|unless|except|from|silver(ed)?|while|if|when)\b/i.test(x))) { lists[k].push(clause); continue; }
+      changed = true;
+      for (const [re, to] of [[/\b(?:resistant|resistance) to ([^.]*?) damage\b/gi, "res"], [/\bimmune to ([^.]*?) damage\b/gi, "imm"], [/\bvulnerab(?:le|ility) to ([^.]*?) damage\b/gi, "vul"]])
+        for (const m of text.matchAll(re)) { const types = FIGHT_DAMAGE_TYPES.filter(t => new RegExp("\\b" + t + "\\b").test(m[1].toLowerCase().replace(/\bcold[- ]iron\b/g, ""))); if (types.length) lists[to].push(types.join(", ")); }
+    }
+  }
+  if (!changed) return mon;
+  const join = a => a.filter(x => x != null && x !== "").join("; ");
+  return { ...mon, imm: join(lists.imm), res: join(lists.res), vul: join(lists.vul) };
+}
 function fightTypedFoeDamage(mon, amount, type, options={}) {
   if(!Number.isSafeInteger(amount)||amount<0)return null;
   if(!type)return amount; // existing manual entry is already adjusted
   if(!mon||!FIGHT_DAMAGE_TYPES.includes(type))return null;
   if(mon.knownImmunity)return mon.knownImmunity.includes(type)?0:null;
-  const immunity=fightDefenseTypes(mon.imm),resistance=fightDefenseTypes(mon.res),vulnerability=fightDefenseTypes(mon.vul);
-  if(!immunity||!resistance||!vulnerability)return null;
-  if(immunity.has(type))return 0;
-  let n=resistance.has(type)&&options.bypassType!==type?Math.floor(amount/2):amount;
-  if(vulnerability.has(type))n*=2;
+  mon=fightSeeTraits(mon);
+  const imm=fightDefenseParse(mon.imm),res=fightDefenseParse(mon.res),vul=fightDefenseParse(mon.vul);
+  if(!imm||!res||!vul)return null;
+  const i=fightDefenseHas(imm,type,options);if(i===null)return null;if(i==="yes")return 0;
+  const r=fightDefenseHas(res,type,options),v=fightDefenseHas(vul,type,options);if(r===null||v===null)return null;
+  let n=r==="yes"&&options.bypassType!==type?Math.floor(amount/2):amount;
+  if(v==="yes")n*=2;
   return Number.isSafeInteger(n)?n:null;
 }
 // Combine identical types before rounding resistance; the first occurrence fixes ward allocation order.
-function fightCreatureDamageProfile(m,c){return m.summoned?encounterAllyDamageProfile(m,c):fightMonster(m,c)?.mon;}
+function fightCreatureDamageProfile(m,c){return allyStatic(m)?encounterAllyDamageProfile(m,c):fightMonster(m,c)?.mon;}
 function fightDamageParts(parts) {
   if(!Array.isArray(parts)||!parts.length||parts.length>13)return null;
   const grouped=new Map();let total=0;
@@ -300,20 +404,20 @@ function fightReset(c, e) {
     for (const cd of [...fightCondList(e, w)]) fightRemoveCond(c, e, w, cd.id);
     if(w.pc)endEncounterRavenQueenBlessing(c,e,w.pc);
   }
-  e.enemies.forEach(m => { m.conds = []; m.conc = null; delete m.legendaryResistanceUsed; }); e.prompts = []; e.casts = {};
+  e.enemies.forEach(m => { m.conds = []; m.conc = null; delete m.legendaryResistanceUsed; delete m.econ; }); e.prompts = []; e.casts = {}; delete e.pcEcon;
   if(e.bossKit)e.bossKit=bossFresh(e.bossKit.config);
 }
 
 /* ---- what's filled in for you: the caster's DC and spells, and the spell's save, condition, timing and concentration ---- */
 function fightMonster(m, c) {
-  if(m.summoned)return null; // Confirmed encounter stats are not a published static creature.
+  if(allyStatic(m))return null; // Confirmed encounter stats are not a published static creature (C6.3 creatures are).
   const entry = campaignCreature(c, m.stat);
   const stored = m.statRef || (m.statEdition && entry?.ed !== m.statEdition) ? null : entry;
   if (stored && (!stored.ed || stored.ed === "custom")) {
     if (stored.statBlock) return { mon: stored.statBlock, ed: "custom" };
     if (stored.text) return { text: stored.text, ed: "custom" };
   }
-  const preferred = normalizeSourceRules(c?.sourceRules)?.edition || "2024";
+  const preferred = c ? campaignEdition(c) : "2024"; /* the campaign's rules, or its party's (C6.4) */
   const explicit = m.statEdition || stored?.ed;
   const editions = explicit ? [explicit] : [preferred, preferred === "2014" ? "2024" : "2014"];
   for (const ed of editions) {
@@ -321,7 +425,7 @@ function fightMonster(m, c) {
     const pool = dmData("monsterData")[ed] || [];
     // Saved campaign entries must not resolve to an unrelated positional row or book.
     const mon = stored?.ed ? bsSavedPrinting(stored, pool, ed) :
-      m.statRef ? pool.filter(x => bsPrintingRef(x, ed) === m.statRef) : pool.find(x => x.n === m.stat);
+      m.statRef ? pool.filter(x => bsPrintingRef(x, ed) === m.statRef) : monByName(pool, m.stat);
     const resolved = Array.isArray(mon) ? (mon.length === 1 ? mon[0] : null) : mon;
     if (resolved) return { mon: resolved, ed };
   }
@@ -398,8 +502,8 @@ function fightRowHTML(c, e, w, turnKey) {
   else if (w.pc) { max = +w.pc.hp || 0; hp = fightCharacterHP(w.pc); ac = w.pc.ac; conc = w.pc.conc && w.pc.conc.spell; const D = w.pc.death || {}; if (hp === 0) extra = `<span class="fight-chip down">${D.dead ? "Dead" : D.stable ? "Stable" : `Dying ${+D.s || 0}✓ ${+D.f || 0}✗`}</span>`; }
   const pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
   const quick = `<select data-fqk="${esc(w.key)}" aria-label="Add a condition to ${esc(w.name)}"><option value="">+ Condition</option>${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`;
-  const dmg = w.t === "foe" ? `<select data-fdamage-type="${esc(w.m.id)}" aria-label="Damage type for ${esc(w.name)}" style="max-width:100%"><option value="">Final damage (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-amt="${esc(w.m.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-ea="dmg" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Damage">−</button><button class="btn sm" type="button" data-ea="heal" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Heal">+</button></div>`
-    : w.pc ? `<select data-fpcdamage-type="${esc(w.pc.id)}" aria-label="Damage type for ${esc(w.name)}" style="max-width:100%"><option value="">Final damage (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-pgamt="${esc(w.pc.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-pg="damage" data-pc="${esc(w.pc.id)}" title="Damage">−</button><button class="btn sm" type="button" data-pg="heal" data-pc="${esc(w.pc.id)}" title="Heal">+</button></div>` : "";
+  const dmg = w.t === "foe" ? `<select class="fight-dtype" data-fdamage-type="${esc(w.m.id)}" aria-label="Damage type for ${esc(w.name)}"><option value="">Final (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-amt="${esc(w.m.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-ea="dmg" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Damage">−</button><button class="btn sm" type="button" data-ea="heal" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Heal">+</button></div>`
+    : w.pc ? `<select class="fight-dtype" data-fpcdamage-type="${esc(w.pc.id)}" aria-label="Damage type for ${esc(w.name)}"><option value="">Final (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-pgamt="${esc(w.pc.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-pg="damage" data-pc="${esc(w.pc.id)}" title="Damage">−</button><button class="btn sm" type="button" data-pg="heal" data-pc="${esc(w.pc.id)}" title="Heal">+</button></div>` : "";
   return `<div class="fight-row ${w.t} ${turnKey === w.key ? "cur" : ""} ${FIGHT.sel === w.key ? "sel" : ""} ${hp <= 0 && max ? "down" : ""}">
     <div class="fight-init">${w.init === null ? "–" : w.init}</div>
     <div class="fight-main"><button type="button" class="fight-name" data-fsel="${esc(w.key)}" aria-controls="fightDetails" aria-pressed="${FIGHT.sel === w.key}">${esc(w.name)}</button>
@@ -445,6 +549,10 @@ function fightNowHTML(c, e, w) {
       const btn=(op,label)=>`<button type="button" class="btn sm" data-ea="companionFightRoll" data-companion-roll="${esc(op)}" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">${esc(label)}</button>`;
       body=s?`<p>Class companion of ${esc(link.pc.name)} · AC ${s.ac} · HP ${s.current}/${s.hp} · ${esc(s.speed)}. ${w.m.summoned.duringOwner?"Acts on the owner’s turn.":"Acts immediately after the owner."} HP is linked to its character sheet.</p><p>${esc(s.scores.join(" / "))} (STR / DEX / CON / INT / WIS / CHA)</p><p>${s.notes.filter(Boolean).map(esc).join("<br>")}</p>${link.key==="beast14"&&!legacyCompanionAttackContract(link)?s.attackOptions.map((a,i)=>btn("attack:"+i,a.name+" attack")+btn("damage:"+i,a.name+" damage")).join(""):companionActionsHTML(w.m,e,c)}<p class="hint">Confirm commands, targets, damage types and riders manually. Use the owner’s sheet for special abilities and recovery.</p>`:"<p>Companion unavailable.</p>";
       body+=`<button type="button" class="btn sm" data-ea="summonEnd" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">Unlink companion</button>`;
+    }else if(w.m.summoned?.creature){
+      const s=w.m.summoned, owner=(c.party||[]).find(p=>p.id===s.ownerId);
+      body=`<p>${esc(s.spell)} · summoned by ${esc(owner?.name||"its owner")} · ${esc(s.edition)} rules. ${s.ownInit?"Rolls its own initiative.":s.duringOwner?"Acts on its owner’s turn.":"Acts after its owner."} An ally: no XP. Its owner commands it; resolve that by the spell.</p>`
+        +`<button type="button" class="btn sm" data-ea="summonEnd" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">Dismiss</button>`;
     }else if(w.m.summoned){
       const s=w.m.summoned, stats=s.stats;
       const rollBtn=(kind,label)=>`<button type="button" class="btn sm" data-ea="summonRoll" data-summon-roll="${kind}" data-eid="${esc(e.id)}" data-mid="${esc(w.id)}">${label}</button>`;
@@ -454,15 +562,17 @@ function fightNowHTML(c, e, w) {
       body=`<p>Follows its owner’s turn. It obeys mental commands and can only take the Attack action to make one melee attack. If eligible, resolve Undead Fortitude and adjust HP after the save.</p>
         ${w.m.hp>0?button("fungalSlam","Roll Slam")+button("fungalDamage","Roll damage"):""}`;
     }
+    const edNote = fightEditionNote(c, w.m); if (edNote) body += `<p class="hint">${esc(edNote)}</p>`;
+    body += foeTurnHTML(c, e, w); /* C6.2: action, bonus action, reaction and limited powers */
     if (f?.mon) body += bsSbHTML(f.mon, f.ed === "custom" ? normalizeSourceRules(c.sourceRules)?.edition || "2024" : f.ed);
     else if (f?.text) body += `<div class="statblock"><p>${esc(f.text).replace(/\n/g, "<br>")}</p></div>`;
-    else if(!w.m.summoned)body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
+    else if(!allyStatic(w.m))body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
   }
-  else if (w.pc) body = fightCharacterHTML(w.pc);
+  else if (w.pc) body = pcTurnHTML(c, e, w) + fightCharacterHTML(w.pc); /* C8.3 */
   else body = `<p class="muted">${esc(w.name)} has no saved character sheet.</p>`;
   const casters = fightAll(c, e);
   return `<h3 tabindex="-1">${esc(w.name)}</h3>${body}
-    ${w.t==="foe"||w.pc?`<div class="fight-add"><h3>Mixed damage (one hit)</h3><label>Damage components<input id="fightMixedDamage" type="text" maxlength="300" placeholder="12 slashing + 6 fire" autocomplete="off"></label><label>Damage source<select id="fightDamageContext"><option value="other">Other / unconfirmed</option><option value="attack">Confirmed attack hit</option><option value="nonmagicalAttack">Confirmed nonmagical weapon attack hit</option></select></label><label>Confirmed resistance bypass<select id="fightBypassType"><option value="">None</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select></label><p class="hint">One amount and type per component. Confirm the damage source for Heavy Armor Master. Select a bypass only when an applicable feature (such as Elemental Adept or Poisoner) ignores resistance; immunity still applies. Conditional defenses or uncertain ward interactions require manual resolution.</p><button class="btn sm danger" type="button" data-fmix="${esc(w.key)}">Apply mixed damage</button></div>`:""}
+    ${w.t==="foe"||w.pc?`<div class="fight-add"><h3>Mixed damage (one hit)</h3><label>Damage components<input id="fightMixedDamage" type="text" maxlength="300" placeholder="12 slashing + 6 fire" autocomplete="off"></label><label>Damage source<select id="fightDamageContext"><option value="other">Other / unconfirmed</option><option value="attack">Confirmed attack hit (magic not known)</option><option value="nonmagicalAttack">Confirmed nonmagical weapon attack hit</option><option value="magicalAttack">Confirmed magical attack hit</option><option value="spell">A spell (not a weapon attack)</option></select></label><label>Weapon made of<select id="fightMaterial"><option value="">Ordinary</option><option value="silvered">Silvered</option><option value="adamantine">Adamantine</option><option value="cold iron">Cold iron</option></select></label><label>Confirmed resistance bypass<select id="fightBypassType"><option value="">None</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select></label><p class="hint">One amount and type per component. Confirm the damage source for Heavy Armor Master. Select a bypass only when an applicable feature (such as Elemental Adept or Poisoner) ignores resistance; immunity still applies. Pick the damage source and the weapon's metal so defenses like “from nonmagical attacks not made with silvered weapons” are worked out; other conditional defenses or uncertain ward interactions require manual resolution.</p><button class="btn sm danger" type="button" data-fmix="${esc(w.key)}">Apply mixed damage</button></div>`:""}
     <div class="fight-add"><h3>Add a condition to ${esc(w.name)}</h3>
       <div class="fight-form">
         <label>Condition<select id="fcCond">${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
@@ -497,8 +607,8 @@ function fightRender({ keepAmounts = false } = {}) {
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
   const prompts = e.prompts || [], p0 = prompts[0], saveSpec=p0&&fightSaveSpec(c,e,p0);
   const lr=p0&&["save","conc"].includes(p0.type)?fightLegendaryResistance(c,e,fightWho(c,e,p0.who)):null;
-  const lucky=saveSpec&&fightSaveResource(saveSpec,p0,"lucky"),indom=saveSpec&&fightSaveResource(saveSpec,p0,"indom");
-  const conc = Object.values(e.casts || {});
+  const lucky=saveSpec&&fightSaveResource(saveSpec,p0,"lucky"),lucky14=saveSpec&&fightSaveResource(saveSpec,p0,"lucky14"),indom=saveSpec&&fightSaveResource(saveSpec,p0,"indom");
+  const conc = Object.values(e.casts || {}), sheetConc = fightSheetConcentration(c, e);
   const keepSel = FIGHT.formFor === FIGHT.sel, keep = keepSel ? Object.fromEntries(["fcCond", "fcEnds", "fcCaster", "fcSpell", "fcRounds", "fcAb", "fcDC", "fcCause", "fightMixedDamage", "fightDamageContext", "fightBypassType"].map(id => [id, $("#" + id)?.value])) : {}, keepConc = keepSel && $("#fcConc")?.checked;
   const detailsScroll = keepSel ? $("#fightDetails")?.scrollTop : 0;
   const featuresOpen = keepSel && $("#fightDetails .fight-features")?.open;
@@ -510,19 +620,20 @@ function fightRender({ keepAmounts = false } = {}) {
   const damageTypes = keepAmounts ? new Map($$(damageTypeSelector,box).map(input=>[damageTypeKey(input),input.value])) : null;
   box.innerHTML = `<div class="fight-top"><b>⚔ ${esc(e.name)}</b><span class="muted">${e.round ? `Round ${e.round}` : "Not started"}</span><span class="sp"></span>
       ${rolled ? "" : `<button class="btn sm primary" type="button" data-ea="roll" data-eid="${esc(e.id)}">🎲 Roll enemy initiative</button>`}
+      <button class="btn sm" type="button" data-farea="open">💥 Area effect</button>
       <button class="btn sm" type="button" data-ea="tv" data-eid="${esc(e.id)}">${HOST.enc && HOST.enc.eid === e.id ? "📺 Off TV" : "📺 Show on TV"}</button>
       ${combatHistory(e).some(r => !r.undone) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">↶ Undo</button>` : ""}
       <button class="btn sm primary" type="button" data-ea="next" data-eid="${esc(e.id)}" ${encOrder(c, e).length ? "" : "disabled"}>Next turn ▶</button>
       <button class="btn sm" type="button" data-fclose="1">✕ Close</button></div>
     ${(c.party || []).length && !rolled ? `<div class="pc-init"><span class="muted">Heroes' initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
     ${p0 ? `<div class="fight-rem" role="status">⏳ <span>${esc(p0.text)}</span>${prompts.length > 1 ? `<span class="muted">(+${prompts.length - 1} more)</span>` : ""}<span class="sp"></span>
-      ${saveSpec?`<select id="fightSaveMode" aria-label="Additional saving throw advantage or disadvantage"><option value="normal">No additional modifier</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select><button class="btn sm" type="button" data-froll="${esc(p0.id)}" ${p0.saveRoll?"disabled":""}>Roll save</button>${lucky?`<button class="btn sm" type="button" data-fresource="lucky" data-fpid="${esc(p0.id)}">Roll with Lucky (${resLeft(saveSpec.w.pc,lucky)} left)</button>`:""}${indom?`<button class="btn sm" type="button" data-fresource="indom" data-fpid="${esc(p0.id)}">Indomitable reroll (${resLeft(saveSpec.w.pc,indom)} left)</button>`:""}<span data-froll-result role="status">${p0.saveRoll?esc(p0.saveRoll.text)+". Confirm outcome.":""}</span>`:""}
+      ${saveSpec?`<select id="fightSaveMode" aria-label="Additional saving throw advantage or disadvantage"><option value="normal">No additional modifier</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select><button class="btn sm" type="button" data-froll="${esc(p0.id)}" ${p0.saveRoll?"disabled":""}>Roll save</button>${lucky?`<button class="btn sm" type="button" data-fresource="lucky" data-fpid="${esc(p0.id)}">Roll with Lucky (${resLeft(saveSpec.w.pc,lucky)} left)</button>`:""}${lucky14?`<button class="btn sm" type="button" data-fresource="lucky14" data-fpid="${esc(p0.id)}">Lucky: roll another d20 (${resLeft(saveSpec.w.pc,lucky14)} left)</button>`:""}${indom?`<button class="btn sm" type="button" data-fresource="indom" data-fpid="${esc(p0.id)}">Indomitable reroll (${resLeft(saveSpec.w.pc,indom)} left)</button>`:""}<span data-froll-result role="status">${p0.saveRoll?esc(p0.saveRoll.text)+". Confirm outcome.":""}</span>`:""}
 ${lr?`<button class="btn sm" type="button" data-fp="resist" data-fpid="${esc(p0.id)}" ${lr.left&&p0.saveRoll?.ok!==true?"":"disabled"} title="Confirm this save failed and expend one use to succeed instead">Failed → Legendary Resistance (${lr.left}/${lr.max})</button>`:""}
       <button class="btn sm fight-ok" type="button" data-fp="ok" data-fpid="${esc(p0.id)}">${p0.type === "save" ? "Saved" : "Kept"}</button><button class="btn sm danger" type="button" data-fp="fail" data-fpid="${esc(p0.id)}">${p0.type === "save" ? "Failed" : "Lost"}</button></div>` : ""}
     <div class="fight-cols">
       <div class="card fight-order"><h3>Turn order</h3>${all.map(w => fightRowHTML(c, e, w, turnKey)).join("") || `<p class="muted">No one in this fight yet.</p>`}</div>
-      <div class="card fight-now" id="fightDetails">${fightNowHTML(c, e, fightWho(c, e, FIGHT.sel))}</div>
-      <div class="card fight-right">${bossPanel(c,e)}<h3>Concentration</h3>${conc.length ? conc.map(x => { const by = fightWho(c, e, x.by); return `<p>◎ <b>${esc(by ? by.name : "?")}</b>: ${esc(x.spell)}</p>`; }).join("") : `<p class="muted">No one is concentrating.</p>`}
+      <div class="card fight-now" id="fightDetails">${FIGHT.area && FIGHT.area.eid === e.id ? areaHTML(c, e) : fightNowHTML(c, e, fightWho(c, e, FIGHT.sel))}</div>
+      <div class="card fight-right">${bossPanel(c,e)}<h3>Concentration</h3>${conc.length || sheetConc.length ? conc.map(x => { const by = fightWho(c, e, x.by); return `<p>◎ <b>${esc(by ? by.name : "?")}</b>: ${esc(x.spell)}</p>`; }).join("") + sheetConc.map(w => `<p>◎ <b>${esc(w.name)}</b>: ${esc(w.pc.conc.spell)} <span class="muted">(cast from the sheet)</span></p>`).join("") : `<p class="muted">No one is concentrating.</p>`}
         <h3>Log</h3>${combatHistory(e).length ? `<ol class="plain fight-log">${combatHistory(e).slice(0, 12).map(r => `<li>${esc(r.label)}${r.undone ? ' <span class="muted">· undone</span>' : ""}</li>`).join("")}</ol>` : `<p class="muted">Nothing yet.</p>`}</div>
     </div>`;
   /* what was typed in Add a condition survives a redraw (damage, a sync), for the same creature */
@@ -550,7 +661,7 @@ function fightOpen(eid) {
   $("#fightWin [data-ea='next']")?.focus({ preventScroll: true });
   const c = curCamp(), e = c && findEnc(c, eid);
   if (!extraMonstersReady && e?.enemies.some(m => {
-    if(m.summoned)return false;
+    if(allyStatic(m))return false;
     const f = fightMonster(m, c);
     return !f || (!f.mon && f.ed !== "custom");
   })) {
@@ -560,7 +671,17 @@ function fightOpen(eid) {
     });
   }
 }
+/* C6.4: in a 2024 campaign, say when a foe's stat block comes from the 2014 rules (no free 2024 version, or an older
+   encounter made before the 2024 name was used) */
+function fightEditionNote(c, m) {
+  if (!m || m.summoned || m.statEdition || campaignEdition(c) !== "2024") return ""; /* not when the DM chose 2014 stats */
+  const f = fightMonster(m, c); if (f?.ed !== "2014") return "";
+  const alt = renamed2024(m.stat);
+  return alt ? `These are the 2014 rules' stats. The 2024 version is called ${alt}: add it from the Monster Manual to use it.`
+    : `These are the 2014 rules' stats: the free 2024 rules have no ${m.stat}.`;
+}
 function fightClose() {
+  FIGHT.area = null;
   FIGHT.eid = null; FIGHT.sheet = null;
   $("#fightSheetReturn").hidden = true;
   $("#fightWin")?.remove();
@@ -614,25 +735,35 @@ document.addEventListener("click", e => {
     if (w?.pc) fightOpenSheet(c, w.pc);
     return;
   }
+  const econ=e.target.closest("[data-fecon],[data-fpower],[data-fpower-back]");
+  if(econ){
+    const w=fightWho(c,en,FIGHT.sel);if(!w||w.t!=="foe"||!foeEconOK(w.m))return;
+    const before=combatSnapshot(en);let ok=false,label="";
+    if(econ.dataset.fecon){ok=foeEconToggle(w.m,econ.dataset.fecon);label=`${w.name}: ${econ.dataset.fecon} ${foeEcon(w.m).used[econ.dataset.fecon]?"used":"ready again"}`;}
+    else if(econ.dataset.fpower){ok=foePowerUse(c,en,w.m,econ.dataset.fpower);label=`${w.name} used ${econ.dataset.fpower}`;if(!ok){toast(`${econ.dataset.fpower} is used up.`);fightRender();return;}}
+    else{ok=foePowerRestore(c,en,w.m,econ.dataset.fpowerBack);label=`${w.name}: restored ${econ.dataset.fpowerBack}`;}
+    if(!ok)return;
+    combatRecord(en,before,label);Store.save(c);rerenderEnc(c,en);fightRender();return;
+  }
   const mixed=e.target.closest("[data-fmix]");
   if(mixed){
     const w=fightWho(c,en,mixed.dataset.fmix);
     if(!w||w.key!==FIGHT.sel)return;
     const input=$("#fightMixedDamage"),parts=fightParseDamageParts(input?.value);
     if(!parts){toast("Enter positive whole damage components, such as 12 slashing + 6 fire.");return;}
-    const options={context:$("#fightDamageContext")?.value||"other",bypassType:$("#fightBypassType")?.value||""};
+    const options={context:$("#fightDamageContext")?.value||"other",material:$("#fightMaterial")?.value||"",bypassType:$("#fightBypassType")?.value||""};
     if(options.bypassType&&!parts.some(p=>p.type===options.bypassType)){toast("The bypass type must match an entered damage component.");return;}
     if(w.t==="pc"){
       if(!w.pc)return;
       const plan=pcMixedDamagePlan(w.pc,parts,options);
-      if(!plan){toast("Conditional defenses need DM adjudication. Use Final damage (manual).");return;}
-      input.value="";$("#fightDamageContext").value="other";$("#fightBypassType").value="";
+      if(!plan){toast("Conditional defenses need DM adjudication. Pick Final (manual) as the damage type.");return;}
+      input.value="";$("#fightDamageContext").value="other";$("#fightMaterial").value="";$("#fightBypassType").value="";
       toast(combatApplyPCDamage(c,en,w.pc,0,{damageParts:parts,...options}));
       fightRender();renderTracker();return;
     }
     const amount=fightMixedFoeDamage(fightCreatureDamageProfile(w.m,c),parts,options);
-    if(amount===null){toast("Conditional or missing monster defenses need DM adjudication. Use Final damage (manual).");return;}
-    input.value="";$("#fightDamageContext").value="other";$("#fightBypassType").value="";
+    if(amount===null){toast("This needs the DM: pick the damage source (and the weapon's metal) for conditional defenses, or enter the final amount with Final (manual) as the damage type.");return;}
+    input.value="";$("#fightDamageContext").value="other";$("#fightMaterial").value="";$("#fightBypassType").value="";
     const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en,w.m.summoned?.companion?w.m.summoned.pcId:null);
     if(fightApplyFoeDamage(c,en,w.m,amount))combatRecord(en,before,w.name+" took "+amount+" mixed damage",concentrationBefore,c);
     Store.save(c);toast(w.name+" takes "+amount+" mixed damage after defenses.");rerenderEnc(c,en);fightRender();return;
@@ -696,7 +827,7 @@ document.addEventListener("click", e => {
     const k = $("#fcCond").value, ends = $("#fcEnds").value, ab = $("#fcAb").value, dc = parseInt($("#fcDC").value) || null, casterKey = $("#fcCaster").value, spell = $("#fcSpell").value.trim(), concOn = $("#fcConc").checked;
     const cause=$("#fcCause")?.value||"other",protection=w.t==="pc"&&speciesConditionProtection(w.pc,k,cause);
     if(protection){toast(protection);return;}
-    if(w.t==="foe"&&w.m.summoned&&encounterAllyRules(w.m,c)?.conditionImm.includes(k)){toast(w.name+" is immune to "+fightCondLabel(k)+".");return;}
+    if(w.t==="foe"&&allyStatic(w.m)&&encounterAllyRules(w.m,c)?.conditionImm.includes(k)){toast(w.name+" is immune to "+fightCondLabel(k)+".");return;}
     const caster = casterKey ? fightWho(c, en, casterKey) : null;
     const before = combatSnapshot(en), concentrationBefore = combatConcentrationSnapshot(c,en);
     let castId = null;

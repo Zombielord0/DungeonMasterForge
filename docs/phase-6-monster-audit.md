@@ -57,3 +57,11 @@ All 451 base 2024 records whose source is classified as reference-only lack appr
 All 97 missing-hit-dice supplemental rows belong to Black Flag. The publisher's reference system uses fixed monster HP and a different monster stat format; see https://bfrd.net/rules/monsters and https://koboldpress.com/kobold-press-releases-the-black-flag-reference-document-bfrd-in-creative-commons-updated-with-new-material-for-gms/. Do not reverse-engineer Hit Dice or cap unusual scores. Verify the exact version and license for each source before changing individual flags. The Hinn's unusual Constitution remains an open source check. No new book text was published.
 
 The four no-Actions flags are reconciled, not fully certified monster records. The missing 1,008 legacy reference printings, incomplete revised abilities, source distribution review, supplemental compatibility and browser certification remain open.
+
+## C6 closeout (2026-12-08)
+
+- **Qualified defenses:** the fight window resolves "from nonmagical attacks (not made with silvered / adamantine / cold iron weapons)", "from magical weapons", "damage from spells" and "see <trait>" lines once the DM picks the damage source and the weapon's metal. 530 of the 554 monsters with such lines are worked out; 24 depend on the wielder, the moon or a choice and stay with the DM. "Other / unconfirmed" never guesses.
+- **Action economy and limited powers:** every foe has a turn tracker (Action, Bonus action, Reaction) and its Recharge, X/Day, spellcasting-per-day and rest-recharge powers; used-up powers are blocked, Recharge rolls happen at the start of its turn, and Undo covers it.
+- **Summons:** spells and companion cards add real stat blocks as allies; a cast can be split across kinds of one group; 14 open-licensed book summoning spells have their own scaling.
+- **The 1,008 legacy book references** are Wizards books outside the SRD. Each shows its exact book and page (checked by `test:c6-monsters`, `refLocators`) and stays reference only: their rules can't be published, so this is closed as blocked by rights, not recovered. The 17 reference rows without descriptions stay as the owner chose.
+- Details: `docs/features/dm-tools.md` (C6.1 to C6.4 paragraphs).

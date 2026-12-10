@@ -1,7 +1,7 @@
 /* 08-spells.js: Spells tab: the spell browser. */
 
 /* ======================= Spell browser (SRD 5.1 / 5.2) ======================= */
-const SP = { data: null, ed: "2024", levels: new Set(), open: new Set(), expandAll: false };
+const SP = { data: null, ed: "2024", levels: new Set(), open: new Set(), expandAll: false, all: false };
 const SAVE_ABBR = { STR: "Strength", DEX: "Dexterity", CON: "Constitution", INT: "Intelligence", WIS: "Wisdom", CHA: "Charisma" };
 const ordinal = n => n === 0 ? "Cantrip" : n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th") + " level";
 function spTimeCat(t) {
@@ -29,20 +29,39 @@ const ARTIFICER_SPELLS = new Set([
   "Skill Empowerment", "Transmute Rock", "Wall of Stone"
 ].map(name => name.toLowerCase()));
 const REVISED_ARTIFICER_SPELLS = new Set([
-  "acid splash", "guidance", "mage hand", "mending", "prestidigitation", "ray of frost", "thunderclap",
+  // Eberron: Forge of the Artificer, base-class cantrip table (revised printing).
+  "acid splash", "dancing lights", "elementalism", "fire bolt", "guidance", "light", "mage hand", "mending",
+  "message", "poison spray", "prestidigitation", "ray of frost", "resistance", "shocking grasp", "spare the dying",
+  "thunderclap", "true strike",
   "cure wounds", "detect magic", "expeditious retreat", "faerie fire", "feather fall", "grease", "identify",
   "alarm", "disguise self", "false life", "jump", "longstrider", "purify food and drink", "sanctuary",
-  "aid", "alter self", "arcane lock", "arcane vigor", "blur", "darkvision", "enhance ability", "enlarge/reduce",
+  "aid", "alter self", "arcane lock", "arcane vigor", "blur", "continual flame", "darkvision", "dragon's breath", "enhance ability", "enlarge/reduce",
   "heat metal", "invisibility", "lesser restoration", "levitate", "magic mouth", "magic weapon", "protection from poison",
-  "rope trick", "see invisibility", "spider climb", "web", "blink", "dispel magic", "fly", "glyph of warding",
-  "haste", "protection from energy", "revivify", "water breathing", "water walk", "arcane eye", "fabricate",
-  "freedom of movement", "stone shape", "stoneskin", "summon construct", "animate objects", "arcane hand",
+  "rope trick", "see invisibility", "spider climb", "web", "blink", "create food and water", "dispel magic", "fly", "glyph of warding",
+  "haste", "protection from energy", "revivify", "water breathing", "water walk", "arcane eye", "fabricate", "faithful hound",
+  "freedom of movement", "private sanctum", "resilient sphere", "secret chest", "stone shape", "stoneskin", "summon construct", "animate objects", "arcane hand",
   "creation", "greater restoration", "wall of stone"
+]);
+// These exact legacy printings are searchable class references, not prepare/cast records.
+const ARTIFICER_REFERENCE_PRINTINGS = new Map([
+  ["booming blade", "tce"], ["green-flame blade", "tce"], ["lightning lure", "tce"], ["sword burst", "tce"],
+  ["tasha's caustic brew", "tce"], ["intellect fortress", "tce"], ["summon construct", "tce"],
+  ["frostbite", "xge"], ["thunderclap", "xge"], ["catapult", "xge"], ["catnap", "xge"],
+  ["thorn whip", "phb-2014"], ["elemental weapon", "phb-2014"], ["create bonfire", "xge"],
+  ["magic stone", "xge"], ["snare", "xge"], ["pyrotechnics", "xge"], ["skywrite", "xge"],
+  ["flame arrows", "xge"], ["tiny servant", "xge"], ["elemental bane", "xge"],
+  ["skill empowerment", "xge"], ["transmute rock", "xge"],
 ]);
 function spPrep(s, ed, i) {
   s.id = ed + "-" + i;
   const artificerSpells = ed === "2014" ? ARTIFICER_SPELLS : REVISED_ARTIFICER_SPELLS;
-  if (!s.hb && !s.referenceOnly && artificerSpells.has(s.n.toLowerCase().replaceAll("’", "'")) && !s.c.includes("Artificer")) {
+  const name = s.n.toLowerCase().replaceAll("’", "'");
+  const source = ARTIFICER_REFERENCE_PRINTINGS.get(name);
+  // Tag exact legacy references without turning them into preparation choices or tagging other printings.
+  const eligible = source && spellRulesIncomplete(s)
+    ? ed === "2014" && s.src === source && s.ed === "2014"
+    : !s.referenceOnly && artificerSpells.has(name);
+  if (!s.hb && eligible && !s.c.includes("Artificer")) {
     s.c.push("Artificer");
   }
   s.tc = spTimeCat(s.t);
@@ -118,10 +137,21 @@ function spDetail(s, { edition = SP.ed, actions = true } = {}) {
     ${spFormat(s.d)}
     ${higher ? `<p><b><i>${edition === "2024" ? "Using a Higher-Level Spell Slot." : "At Higher Levels."}</i></b> ${spFormat(higher).replace(/^<p>|<\/p>$/g, "")}</p>` : ""}
     ${summonSpiritHTML(s, edition)}
+    ${conditionLinksHTML(edition, s.d + " " + (higher || ""))}
     ${bookLine(s)}
     ${actions ? `<div class="actions"><button class="btn sm" data-sp="copy" data-id="${s.id}">Copy spell</button><button class="btn sm" data-sp="fav" data-id="${s.id}">${favs.has(favKey(s)) ? "★ Remove favorite" : "☆ Add favorite"}</button>${spPrepBtn(s)}</div>` : ""}
   </div>`;
 }
+function prepSpellInfoButton(s) {
+  return `<button type="button" class="prep-spell-info" data-prep-spell-info="${esc(s.id)}" aria-haspopup="dialog" aria-label="Spell details: ${esc(s.n)}"><b>${esc(s.n)}</b> <span class="prep-spell-info-link" aria-hidden="true">Details</span></button>`;
+}
+$("#rosterMain").addEventListener("click", event => {
+  const trigger = event.target.closest("[data-prep-spell-info]");
+  if (!trigger) return;
+  const id = trigger.dataset.prepSpellInfo, ed = id.split("-")[0];
+  const s = spFind(id);
+  if (s) characterReference(s.n, `<p class="hint">${esc(ed)} rules · Viewing details doesn’t prepare or cast the spell.</p>${spDetail(s, { edition: ed, actions: false })}`, trigger);
+});
 function spRow(s) {
   const open = SP.expandAll || SP.open.has(s.id), fav = favs.has(favKey(s));
   return `<div class="sp-row sch-${String(s.s || "").toLowerCase()} ${open ? "open" : ""}" data-id="${s.id}">
@@ -136,9 +166,28 @@ function spRow(s) {
     ${open ? spDetail(s) : ""}
   </div>`;
 }
+/* The Spells tab starts folded to one line (owner, 2026-12-09): the list shows once a level is picked, a search typed or a
+   filter set, or after "Open all". spShowingText says what's on show, with a Clear link. */
+const spLvName = l => l === 0 ? "cantrips" : ordinal(l).replace(/ level$/, "");
+function spBrowsing() { return !!($("#spQ").value.trim() || SP.levels.size || SP.all || (typeof spFilterCount === "function" && spFilterCount())); }
+function spShowingText() {
+  const parts = [], lv = [...SP.levels].sort((a, b) => a - b), q = $("#spQ").value.trim();
+  if (lv.length) { const named = lv.map(spLvName), only0 = lv.length === 1 && lv[0] === 0; parts.push(only0 ? "cantrips" : named.join(", ") + (lv.some(l => l > 0) ? " level" : "")); }
+  if (q) parts.push(`“${esc(q.slice(0, 40))}”`);
+  const n = typeof spFilterCount === "function" ? spFilterCount() - lv.length : 0;
+  if (n > 0) parts.push(`${n} filter${n > 1 ? "s" : ""}`);
+  if (!parts.length && SP.all) parts.push("every spell");
+  return parts.length ? `Showing ${parts.join(" · ")} · <a href="#spells" data-sp-clear>Clear</a>` : "";
+}
 function renderSpells() {
   spLoad(); renderSpTargets(); SP.ed = lockCampaignEdition("spEd", SP.ed);
-  const list = spFiltered(), total = SP.data[SP.ed].length;
+  const list = spFiltered(), total = SP.data[SP.ed].length, browsing = spBrowsing();
+  $("#spShowing").innerHTML = browsing ? spShowingText() : "";
+  $("#spCountCard").hidden = !browsing;
+  if (!browsing) {
+    $("#spList").innerHTML = `<div class="card sp-fold"><button type="button" class="sp-fold-open" data-sp-all aria-expanded="false"><span class="sp-fold-t"><span aria-hidden="true">▸</span> Spells</span> <small>${list.length.toLocaleString("en-US")} spells. Pick a level or search to see them.</small> <b>Open all</b></button></div>`;
+    return;
+  }
   $("#spCount").innerHTML = `Showing <b>${list.length}</b> of ${total} ${SP.ed} spells (SRD ${SP.ed === "2024" ? "5.2" : "5.1"} and extra books)`;
   if (!list.length) { $("#spList").innerHTML = `<div class="card empty"><h2>No spells found</h2><p>Loosen a filter or clear them all.</p></div>`; return; }
   let h = "", last = null;
@@ -154,15 +203,22 @@ function spText(s) {
   return `${s.n}\n${s.l ? `Level ${s.l} ${s.s}` : `${s.s} cantrip`}${s.c.length ? ` (${s.c.join(", ")})` : ""}\nCasting Time: ${s.t}${s.ri ? " or Ritual" : ""}\nRange: ${s.r}\nComponents: ${s.cp.split("").join(", ")}${s.m ? ` (${s.m})` : ""}\nDuration: ${s.co && !/concentration/i.test(s.du) ? "Concentration, " : ""}${s.du}\n\n${s.d.replace(/\*\*/g, "")}${s.h ? `\n\n${edition === "2024" ? "Using a Higher-Level Spell Slot" : "At Higher Levels"}: ${s.h}` : ""}`;
 }
 const spFind = id => SP.data[id.split("-")[0]][+id.split("-")[1]];
+function syncSpellLevelButtons() {
+  $$("#spLevels .chip").forEach(button => {
+    const selected = SP.levels.has(+button.dataset.l);
+    button.classList.toggle("on", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
 let spTimer = null;
 const spRerender = () => { clearTimeout(spTimer); spTimer = setTimeout(renderSpells, 110); };
 (function initSpells() {
   $("#spForm").addEventListener("input", e => { if (e.target.name === "spEd") { SP.ed = e.target.value; SP.open.clear(); } spRerender(); });
-  $("#spLevels").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; const l = +c.dataset.l; SP.levels.has(l) ? SP.levels.delete(l) : SP.levels.add(l); c.classList.toggle("on"); renderSpells(); });
+  $("#spLevels").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; const l = +c.dataset.l; SP.levels.has(l) ? SP.levels.delete(l) : SP.levels.add(l); syncSpellLevelButtons(); renderSpells(); });
   $("#spReset").addEventListener("click", () => {
     $("#spQ").value = ""; ["#spClass", "#spSchool", "#spTime", "#spConc", "#spDmg", "#spSave", "#spBook"].forEach(id => $(id).value = "");
     ["#spInDesc", "#spRitual", "#spNoM", "#spFav"].forEach(id => $(id).checked = false);
-    SP.levels.clear(); $$("#spLevels .chip").forEach(c => c.classList.remove("on")); renderSpells();
+    SP.levels.clear(); SP.all = false; syncSpellLevelButtons(); renderSpells();
   });
   $("#spExpand").addEventListener("click", () => { SP.expandAll = !SP.expandAll; if (!SP.expandAll) SP.open.clear(); $("#spExpand").textContent = SP.expandAll ? "Collapse all" : "Expand all"; renderSpells(); });
   const act = async (e) => {
@@ -171,10 +227,17 @@ const spRerender = () => { clearTimeout(spTimer); spTimer = setTimeout(renderSpe
     else if (b.dataset.sp === "prep") { e.stopPropagation(); spPrepToggle(s); }
     else if (b.dataset.sp === "copy") { try { await navigator.clipboard.writeText(spText(s)); toast(`${s.n} copied`); } catch { toast("Couldn't copy here"); } return; }
     else { SP.open.has(s.id) ? SP.open.delete(s.id) : SP.open.add(s.id); if (SP.expandAll && !SP.open.has(s.id)) { SP.expandAll = false; $("#spExpand").textContent = "Expand all"; } }
-    const row = $(`.sp-row[data-id="${s.id}"]`); if (row) row.outerHTML = spRow(s);
+    const selector = `#spList .sp-row[data-id="${s.id}"]`, row = $(selector);
+    if (row) {
+      const focused = row.contains(document.activeElement);
+      const kind = document.activeElement?.dataset.sp;
+      row.outerHTML = spRow(s);
+      if (focused) ($(selector + ` [data-sp="${kind || "toggle"}"]`) || $(selector + " .sp-head"))?.focus({ preventScroll: true });
+    }
     if (b.dataset.sp === "fav" && $("#spFav").checked) renderSpells();
   };
-  $("#spList").addEventListener("click", act);
+  $("#spList").addEventListener("click", e => { if (e.target.closest("[data-sp-all]")) { SP.all = true; renderSpells(); setTimeout(() => $("#spList .fold-all, #spList .fold-btn")?.focus({ preventScroll: true })); return; } act(e); });
+  $("#spShowing").addEventListener("click", e => { if (e.target.closest("[data-sp-clear]")) { e.preventDefault(); $("#spReset").click(); $("#spQ").focus({ preventScroll: true }); } });
   $("#spList").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".sp-head")) { e.preventDefault(); act(e); } });
 })();
 function openSpellsFor(cls, maxLevel, hasCantrips) {
@@ -182,6 +245,6 @@ function openSpellsFor(cls, maxLevel, hasCantrips) {
   $("#spReset").click();
   $("#spClass").value = cls;
   for (let l = hasCantrips ? 0 : 1; l <= maxLevel; l++) SP.levels.add(l);
-  $$("#spLevels .chip").forEach(c => c.classList.toggle("on", SP.levels.has(+c.dataset.l)));
+  syncSpellLevelButtons();
   location.hash = "spells"; renderSpells();
 }

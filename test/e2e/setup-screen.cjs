@@ -2,7 +2,7 @@
 // Builds the portal with the stand-in sign-in and starts the local copy (app + API + in-memory database) on port 8897.
 const { spawn } = require("child_process"), path = require("path");
 const { chromium } = require("playwright");
-const ROOT = path.join(__dirname, "..", ".."), PORT = 8897, URL = `http://localhost:${PORT}/`;
+const ROOT = path.join(__dirname, "..", ".."), PORT = Number(process.env.DMF_SETUP_TEST_PORT) || 8897, URL = `http://localhost:${PORT}/`;
 let fails = 0;
 const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
 (async () => {
@@ -14,7 +14,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const mk = async tag => { const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" }); const p = await ctx.newPage(); p.on("pageerror", e => errs.push(tag + ": " + e.message)); return p; };
     const signUp = async (p, name, email) => {
       await p.goto(URL); await p.waitForSelector("#gate.open");
-      await p.click("text=New here? Create an account");
+      await p.click('#gate [data-g="up"]');
       await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
       await p.click("#gateForm button[type=submit]");
     };
@@ -116,6 +116,61 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("the Tracker sidebar also disallows 2014 Gestalt", await local.locator("#newCampForm [name=campaignMode]").isDisabled());
     await local.click("#newCamp");
     check("the Tracker sidebar can start a 2014 Standard campaign", await local.evaluate(() => curCamp().sourceRules.edition === "2014" && curCamp().gestaltRules.mode === "standard"));
+    // 12. Defaults are a separate private setting, not edits to the live 2014 game.
+    const defaults = dm.locator("#campaignCreationDefaults");
+    await defaults.locator("[name=campaignEdition]").selectOption("2024");
+    await defaults.locator("[name=campaignMode]").selectOption("gestalt");
+    await defaults.locator("[name=campaignVariant]").selectOption("heroic");
+    await defaults.getByRole("button", { name: "Save new-campaign defaults" }).click();
+    await defaults.getByRole("status").getByText("Saved. These defaults apply to new campaigns only.").waitFor();
+    await defaults.getByRole("button",{name:"Copy from current campaign"}).click();
+    check("copy current campaign prefills an unsaved edition override",
+      (await defaults.locator("[name=campaignEdition]").inputValue()) === "2014"
+      && (await defaults.locator("[name=campaignMode]").inputValue()) === "standard"
+      && await dm.evaluate(() => Portal.campaignDefaults()?.edition === "2024"));
+    check("saving account defaults does not change the existing shared rules", await ben.evaluate(() => Portal.sourceRules()?.edition === "2014" && Portal.gestaltRules()?.mode === "standard"));
+
+    const secondDevice = await mk("defaults second device");
+    await secondDevice.goto(URL);
+    await secondDevice.click('#gate [data-g="in"]'); /* the welcome screen's Sign in */
+    await secondDevice.fill("#gEmail", "kit@example.com");
+    await secondDevice.fill("#gPass", "password123");
+    await secondDevice.click("#gateForm button[type=submit]");
+    await secondDevice.waitForFunction(() => window.Portal?.cloud);
+    await secondDevice.click("#acctBtn");
+    await secondDevice.click("text=Join or start another campaign");
+    await secondDevice.waitForSelector("#dmForm");
+    check("another device gets the account’s creation defaults", (await secondDevice.inputValue("#dmForm [name=campaignEdition]")) === "2024"
+      && (await secondDevice.inputValue("#dmForm [name=campaignMode]")) === "gestalt" && (await secondDevice.inputValue("#dmForm [name=campaignVariant]")) === "heroic");
+    await secondDevice.selectOption("#dmForm [name=campaignEdition]", "2014");
+    await secondDevice.fill("#dCamp", "One Campaign Override");
+    await secondDevice.click("#dmForm button[type=submit]");
+    await secondDevice.waitForFunction(() => Store.list().some(t => t.name === "One Campaign Override" && t.sourceRules?.edition === "2014" && t.gestaltRules?.mode === "standard"));
+    await secondDevice.click("#acctBtn");
+    await secondDevice.click("text=Join or start another campaign");
+    check("per-campaign override leaves the next creation defaults unchanged", (await secondDevice.inputValue("#dmForm [name=campaignEdition]")) === "2024"
+      && (await secondDevice.inputValue("#dmForm [name=campaignVariant]")) === "heroic");
+    await secondDevice.fill("#dCamp", "Defaults Inherited");
+    await secondDevice.click("#dmForm button[type=submit]");
+    await secondDevice.waitForFunction(() => Store.list().some(t => t.name === "Defaults Inherited" && t.sourceRules?.edition === "2024"
+      && t.gestaltRules?.mode === "gestalt" && t.gestaltRules?.variants.join() === "heroic"));
+    check("confirmed defaults are copied into the campaign on creation", true);
+
+    // 13. A browser without an account can set separate defaults before creating its first Tracker campaign.
+    const offlineDefaults = await mk("offline defaults");
+    await offlineDefaults.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
+    await offlineDefaults.goto(URL + "#dm-settings");
+    const deviceDefaults = offlineDefaults.locator("#campaignCreationDefaults");
+    await deviceDefaults.locator("[name=campaignEdition]").selectOption("2014");
+    await deviceDefaults.getByRole("button", { name: "Save new-campaign defaults" }).click();
+    await deviceDefaults.getByRole("status").getByText("Saved. These defaults apply to new campaigns only.").waitFor();
+    await offlineDefaults.goto(URL + "#tracker");
+    const emptyDefaults = offlineDefaults.locator("#campMain [data-newcamp-form]");
+    check("the empty Tracker form inherits device defaults", (await emptyDefaults.locator("[name=campaignEdition]").inputValue()) === "2014");
+    await emptyDefaults.locator("button[type=submit]").click();
+    check("creating a Tracker campaign copies the default edition", await offlineDefaults.evaluate(() => curCamp().sourceRules?.edition === "2014"));
+    await offlineDefaults.reload();
+    check("the Tracker sidebar still inherits device defaults after reload", (await offlineDefaults.inputValue("#newCampForm [name=campaignEdition]")) === "2014");
     check("no page errors", !errs.length, errs.join(" | "));
   } catch (e) { console.error(e); fails++; }
   await browser.close(); srv.kill();

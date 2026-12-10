@@ -2,15 +2,25 @@
 // players' menus and searches hold no DM tabs or campaign notes. Part of:  npm run test:sidebar
 // Builds the portal with the stand-in sign-in and starts the local copy (app + API + in-memory database) on port 8892.
 const { spawn } = require("child_process"), path = require("path");
-const { chromium } = require("playwright");
+const { chromium, devices } = require("playwright");
 const ROOT = path.join(__dirname, "..", ".."), PORT = 8892, URL = `http://localhost:${PORT}/`;
 let fails = 0;
 const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
 
 async function walk(p, who, phone) {
   const links = await p.evaluate(() => [...document.querySelectorAll("#fside nav a[data-view]")].filter(a => !a.hidden).map(a => a.dataset.view));
+  /* Home stands alone (2026-12-09): a fresh sign-in lands there with no side menu, so step off it first, and check Home by its address */
+  const away = links.find(v => v !== "home");
+  await p.evaluate(a => { location.hash = a; }, away); await p.waitForTimeout(400);
   for (const v of links) {
     p.__errs.length = 0;
+    if (v === "home") {
+      await p.evaluate(() => { location.hash = "home"; }); await p.waitForTimeout(600);
+      const h = await p.evaluate(() => ({ id: document.querySelector("section.view.active")?.id, menu: getComputedStyle(document.querySelector("#fside")).display }));
+      check(`${who}: home opens, without the side menu`, h.id === "view-home" && h.menu === "none" && !p.__errs.length, JSON.stringify(h) + " " + p.__errs.join(" | "));
+      await p.evaluate(a => { location.hash = a; }, away); await p.waitForTimeout(400);
+      continue;
+    }
     if (phone) { await p.click("#mobileMore"); await p.waitForTimeout(250); }
     await p.click(`#fside nav a[data-view="${v}"]`); await p.waitForTimeout(600);
     const st = await p.evaluate(v => { const s = document.querySelector("section.view.active"); return { id: s && s.id, text: s ? s.innerText.trim().length : 0 }; }, v);
@@ -43,9 +53,22 @@ async function walk(p, who, phone) {
       return p;
     };
     const ready = p => p.waitForFunction(() => typeof renderTracker === "function" && window.Portal);
+    const iphone = await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" });
+    try {
+      const p = await iphone.newPage();
+      await p.goto(URL);
+      await ready(p);
+      const gate = p.locator("#gate.open"), help = p.getByRole("dialog", { name: "Install the Forge" });
+      await gate.getByRole("button", { name: "Install app" }).tap();
+      check("iPhone: install help opens before sign-in", (await help.innerText()).includes("Add to Home Screen"));
+      await help.getByRole("button", { name: "Done" }).tap();
+      await gate.getByRole("button", { name: "Use without an account" }).tap();
+      await p.locator("#installBtn").tap();
+      check("iPhone: install help remains accessible after leaving sign-in", await help.isVisible());
+    } finally { await iphone.close(); }
     const signUp = async (p, name, email) => {
       await p.goto(URL); await ready(p); await p.waitForSelector("#gate.open");
-      await p.click("text=New here? Create an account");
+      await p.click('#gate [data-g="up"]');
       await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
       await p.click("#gateForm button[type=submit]");
     };

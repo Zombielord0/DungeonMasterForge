@@ -17,6 +17,36 @@ const CONDS = [
   ["stunned", "Stunned", "Incapacitated; you fail STR and DEX saves, and attacks against you have advantage."],
   ["unconscious", "Unconscious", "Incapacitated and prone, you drop what you hold, fail STR and DEX saves, and hits within 5 ft are critical hits."]
 ];
+/* the full rules of a condition in the character's rule set (C5, 2026-12-08): SRD 5.1 for 2014, the SRD 5.2.1 glossary for 2024.
+   SRD_CONDITION_RULES is written into the code by tools/build.mjs from data/srd-5.1-conditions.json and data/srd-2024-glossary.json */
+function conditionRule(ed, k) { const set = SRD_CONDITION_RULES[ed === "2024" ? "2024" : "2014"]; return Object.hasOwn(set, k) ? set[k] : null; }
+/* SRD rules text with its pipe tables drawn as real tables (QA, C5): text lines stay as written, a run of "| a | b |" lines becomes a table */
+function srdTextHTML(text) {
+  const out = []; let buf = [], tbl = [];
+  const row = l => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(x => x.trim());
+  const flushText = () => { const t = buf.join("\n").replace(/^\n+|\n+$/g, ""); if (t) out.push(`<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t)}</div>`); buf = []; };
+  const flushTable = () => {
+    const rows = tbl.filter(l => !/^\|[\s:|-]+\|$/.test(l.trim())).map(row);
+    if (rows.length) out.push(`<div style="overflow-x:auto"><table class="srd-table"><thead><tr>${rows[0].map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+    tbl = [];
+  };
+  for (const l of String(text || "").split("\n")) {
+    if (/^\s*\|.*\|\s*$/.test(l)) { if (buf.length) flushText(); tbl.push(l); }
+    else { if (tbl.length) flushTable(); buf.push(l); }
+  }
+  if (tbl.length) flushTable(); flushText();
+  return out.join("");
+}
+function conditionRulesHTML(ed, k, label = "Full rules") {
+  const r = conditionRule(ed, k); if (!r) return "";
+  return `<details class="cond-rules"><summary>${esc(label)}</summary>${srdTextHTML(r.text)}<p class="hint">${ed === "2024" ? "SRD 5.2.1 rules glossary" : "SRD 5.1, Appendix PH-A"}, ${r.page.includes("–") ? "pp." : "p."} ${esc(r.page)} (CC BY 4.0).</p></details>`;
+}
+/* rule links (C5): the conditions a piece of rules text names, each with its full rules in that rule set */
+function conditionLinksHTML(ed, text) {
+  const t = String(text || ""), keys = [...CONDS.map(([k]) => k), "exhaustion"].filter(k => new RegExp(`\\b${k}\\b${k === "prone" ? "(?!\\s+(?:to|toward|towards)\\b)" : ""}`, "i").test(t) /* "prone to error" isn't the condition */);
+  if (!keys.length) return "";
+  return `<div class="cond-links"><p class="hint" style="margin-bottom:2px">Conditions named here (${ed === "2024" ? "2024" : "2014"} rules):</p>${keys.map(k => conditionRulesHTML(ed, k, k[0].toUpperCase() + k.slice(1))).join("")}</div>`;
+}
 const COND_INCAP = ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"];
 const condOn = (c, k) => !!(c.conds || {})[k];
 const exhOf = c => clamp(+c.exh || 0, 0, 6);
@@ -31,6 +61,10 @@ function speciesMagicalSleepProtection(c){
   if(revisedEberronSpecies(c,"warforged"))return "Sentry’s Rest";
   if(everlastingSpecies(c))return "Everlasting";
   if(tomeSpeciesTrait(c,"drow","Fey Ancestry"))return "Fey Ancestry";
+  // The two core Elf printings put this protection in different traits.
+  if(coreElfTrance(c))return edOf(c)==="2014"?"Fey Ancestry":"Trance";
+  if(edOf(c)==="2014"&&c.race==="Half-Elf"&&[null,undefined,"","none","Standard Half-Elf"].includes(c.sub)&&
+     raceInfo("2014","Half-Elf",c.sub).traits.includes("Fey Ancestry"))return "Fey Ancestry";
   return "";
 }
 function speciesConditionProtection(c,condition,cause){
@@ -68,8 +102,11 @@ function rollState(c, kind, ab, o = {}) {
     ["frightened", "poisoned"].forEach(k => { if (on(k)) S.dis.push(k); });
     if (ed === "2014" && n >= 1) S.dis.push("exhaustion");
     if (o.skill === "Stealth" && c.acStealthDis) S.dis.push("armor (Stealth)");
+    if(kind==="check"&&ab==="dex"&&o.skill==="Stealth"&&c.armorerArcaneArmor&&armorerArcaneArmorActive(c,pcAC(c).bodyId,"Infiltrator"))S.adv.push("Infiltrator Arcane Armor");
     if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
+    if (kind === "check") for (const item of inventorySkillAdvantageSources(c, o.skill, ab, ed)) S.adv.push(`${item} (equipped)`);
   }
+  if (kind === "save" && o.spellSave === true) for (const item of inventorySpellSaveAdvantageSources(c, ed)) S.adv.push(`${item} (equipped)`);
   if(ed==="2014"&&kind==="check"&&o.bgContext==="wickedAwareness"&&legacyBackgroundIs(c,"tdcs_recovered-cultist"))S.adv.push("Wicked Awareness");
   if(ed==="2024"&&kind==="check"&&ab==="cha"&&o.featContext==="Actor"&&["Deception","Performance"].includes(o.skill)&&featTaken(c,"Actor"))S.adv.push("Actor");
   if(ed==="2024"&&kind==="check"&&ab==="dex"&&o.featContext==="Skulker"&&o.skill==="Stealth"&&featTaken(c,"Skulker"))S.adv.push("Skulker");
@@ -86,6 +123,7 @@ function rollState(c, kind, ab, o = {}) {
     const has = f => (c.feats || []).some(x => x.f === f);
     if (has("Feral Instinct")) S.adv.push("Feral Instinct");
     if (artificerInfusionEquipped(c,"Helm of Awareness")) S.adv.push("Helm of Awareness");
+    for (const item of inventoryInitiativeAdvantageSources(c, ed)) S.adv.push(`${item} (equipped)`);
     if (c.subclass === "Champion" && ed === "2024" && c.level >= 3) S.adv.push("Remarkable Athlete");
     if (c.subclass === "Assassin" && ed === "2024" && c.level >= 3) S.adv.push("Assassinate");
   }
@@ -112,6 +150,7 @@ function rollState(c, kind, ab, o = {}) {
   if(kind==="check"||kind==="save"){
     if(kind==="check"&&ab==="str"&&speciesFormActive(c,"Large Form"))S.adv.push("Large Form");
     if(ab==="str"&&runeKnightEffect(c,"might"))S.adv.push("Giant’s Might");
+    if(ab==="str"&&armorerGiantStature(c)?.perfected)S.adv.push("Dreadnaught Giant Stature");
     if((ab==="str"||ab==="con")&&runeKnightEffect(c,"Frost"))S.pen+=2;
     if(kind==="save"&&o.poisoned&&runeKnightWorn(c,"Hill"))S.adv.push("Hill Rune");
     if(kind==="check"&&o.skill){
@@ -194,11 +233,12 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   }
   if(wowLineage(c,"troll")==="Zandalari Troll"&&raw===1)c.wowZandalariPending=true;
   const lorwynMove=kind==="init"?lorwynInitiativeMovement(c,mode):0;
-  const ordinary=keep+bonus+S.pen+markBonus+biteBonus;
+  const atlasBonus=kind==="init"&&cartographerAtlasActive(c)?.carrying?rollDice("1d4").total:0;
+  const ordinary=keep+bonus+S.pen+markBonus+biteBonus+atlasBonus;
   const indomitable=classFeatureLevel(c,"Barbarian")>=18&&ab==="str"&&(kind==="check"||edOf(c)==="2024"&&kind==="save");
   const total=indomitable?Math.max(ordinary,+c.scores.str||0):ordinary, crit = raw >= (o.crit || 20), fumble = raw === 1;
-  const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(lucky!=null?[`${curiosity?"Charmed Curiosity":"Halfling Luck"}: rerolled 1 to ${lucky}`]:[]), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(markBonus?[mark.feature+": +"+markBonus+" (1d"+markSides+")"]:[]),...(biteBonus?["Vampiric Bite: +"+biteBonus]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
-  rollLog(c, { label, d: dice, keep, bonus: bonus + S.pen + markBonus + biteBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: [why,lorwynMove?"Unpredictable Movement: immediately move up to "+lorwynMove+" ft":""].filter(Boolean).join(", ") });
+  const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(lucky!=null?[`${curiosity?"Charmed Curiosity":"Halfling Luck"}: rerolled 1 to ${lucky}`]:[]), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(markBonus?[mark.feature+": +"+markBonus+" (1d"+markSides+")"]:[]),...(biteBonus?["Vampiric Bite: +"+biteBonus]:[]),...(atlasBonus?["Adventurer’s Atlas: +"+atlasBonus+" (1d4)"]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
+  rollLog(c, { label, d: dice, keep, bonus: bonus + S.pen + markBonus + biteBonus + atlasBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: [why,lorwynMove?"Unpredictable Movement: immediately move up to "+lorwynMove+" ft":""].filter(Boolean).join(", ") });
   toast(`${label}: ${total}${dice.length > 1 ? ` (${dice.join(" / ")}${mode === "adv" ? ", advantage" : ", disadvantage"})` : ` (d20 ${keep})`}${kind === "attack" && crit ? " — critical hit!" : kind === "attack" && fumble ? " — miss" : ""}`);
   if(lorwynMove)toast("Unpredictable Movement: immediately move up to "+lorwynMove+" ft.");
   return { total, keep, crit, fumble, mode, luckSpent, ...(lorwynMove?{lorwynMove}:{}) };
@@ -339,7 +379,13 @@ function pcDamaged(c, dmg, wasZero, excess=0) {
   const notes = [];
   if (!dmg) return notes;
   c.death = c.death || { s: 0, f: 0 };
-  if(+c.hpCur===0&&+c.hp>0&&excess>=+c.hp&&xgeFighterLevel(c,"Samurai")>=18){
+  // Check outright death before these features can offer recovery at 0 HP.
+  // The core Half-Orc (2014) and Orc (2024) cannot use Relentless Endurance on a lethal hit.
+  const ed=edOf(c);
+  const coreEndurance=(!c.sub||c.sub==="none")&&(ed==="2014"&&c.race==="Half-Orc"||ed==="2024"&&c.race==="Orc")
+    &&raceInfo(ed,c.race,c.sub).traits.includes("Relentless Endurance");
+  if(+c.hpCur===0&&+c.hp>0&&excess>=+c.hp&&
+     (coreEndurance||xgeFighterLevel(c,"Samurai")>=18||clsLv(c,"Artificer")>=20)){
     c.death={s:0,f:0,dead:true};notes.push(`${c.name} dies from massive damage`);
   }else if(wasZero&&!c.death.dead){
     if(c.samuraiDeathTurn==="pending")notes.push(...endSamuraiDeathTurn(c));
@@ -395,7 +441,7 @@ function rcStatusHTML(c) {
   return `<div class="status">
     <div class="cond-bar"><span class="lbl" style="margin:0">Conditions</span>${CONDS.map(([k, l, d]) => `<button type="button" class="cond ${condOn(c, k) ? "on" : ""}" data-cond="${k}" aria-pressed="${condOn(c, k)}" title="${esc(d)}">${l}</button>`).join("")}
       <span class="exh"><span class="lbl" style="margin:0">Exhaustion</span><button type="button" class="ctr-b" data-exh="-1" aria-label="Less exhaustion" ${n ? "" : "disabled"}>−</button><b>${n}</b><button type="button" class="ctr-b" data-exh="1" aria-label="More exhaustion" ${n < 6 ? "" : "disabled"}>+</button></span></div>
-    ${on.length || n ? `<ul class="plain cond-notes">${on.map(([k, l, d]) => `<li><b>${l}:</b> ${esc(d)}</li>`).join("")}${n ? `<li><b>Exhaustion:</b> ${esc(exhText(c))}</li>` : ""}</ul>` : ""}
+    ${on.length || n ? `<ul class="plain cond-notes">${on.map(([k, l, d]) => `<li><b>${l}:</b> ${esc(d)}${conditionRulesHTML(edOf(c), k)}</li>`).join("")}${n ? `<li><b>Exhaustion:</b> ${esc(exhText(c))}${conditionRulesHTML(edOf(c), "exhaustion")}</li>` : ""}</ul>` : ""}
     ${speciesExhaustionProtection(c)?`<p class="hint">${esc(speciesExhaustionProtection(c))}: specify the cause when adding Exhaustion or Unconscious. Other causes remain valid.</p>`:""}
     ${everlastingSpecies(c)?'<p class="hint">Everlasting: no sleep required; complete a long rest with four hours of conscious, motionless inactivity. Dehydration, malnutrition and suffocation do not cause exhaustion. Confirm elapsed game time at the table.</p>':""}
     ${tomeDormancyEligible(c)?`<label class="check"><input type="checkbox" data-tome-dormancy ${tomeDormant(c)?"checked":""} ${c.death?.dead?"disabled":""}><span>Dormant (semiconscious, disadvantage on Wisdom (Perception) checks)</span></label>`:""}
@@ -556,7 +602,7 @@ function spellCaster(c, sp, how, ed = edOf(c), selected) {
   const own = [...(c.spell ? [{ cls: c.spell.cls || c.cls, list: c.spell.list, ab: c.spell.ab, dc: c.spell.dc, atk: c.spell.atk }, ...(c.spell.others || [])] : [])];
   const sources = spellPreparationSources(c,sp.n,ed,sp);
   const options=spellCastSources(c,sp,how,ed), eligible=options.length?options.map(o=>o.source):sources;
-  const source = sources.find(g => how && g.free === how) || options.find(o=>o.key===selected)?.source
+  const source = (how==="potentDragonmark"&&potentDragonmarkSource(c,sp,ed)) || sources.find(g => how && g.free === how) || options.find(o=>o.key===selected)?.source
     || eligible.find(g => own.some(x => x.cls === g.cls))
     || eligible.find(g => g.kind === "feat" && !g.ritualOnly && !g.slotClass) || eligible[0];
   if(how==="ritual"&&source?.ritualBook&&source.kind==="class"){
@@ -587,6 +633,16 @@ function freeSpellResources(c, sp, ed, resources) {
   if (BOOK_FREE_CASTS[sp.n]) keys.push(BOOK_FREE_CASTS[sp.n]);
   if (ritualCastingSources(c,sp,ed,true).length) keys.push("featQuickRitual");
   return resources.filter(r => keys.includes(r.key));
+}
+/* Potent Dragonmark's slot casts only a spell prepared through the Dragonmark feat or Dragonmark Preparation */
+function potentDragonmarkSource(c,sp,ed=edOf(c)){
+ if(ed!==edOf(c)||!sp?.l||!potentDragonmark(c)||sp.l>potentSlotLevel(c))return null;
+ const mark=potentDragonmarkMark(c);
+ return spellPreparationSources(c,sp.n,ed,sp).find(g=>g.kind==="feat"&&g.book==="efota"&&(g.name===mark||g.name==="Potent Dragonmark"))||null;
+}
+function potentCastOptions(c,sp,ed=edOf(c)){
+ const r=potentDragonmarkSource(c,sp,ed)&&pcResources(c).find(x=>x.key==="potentDragonmark");
+ return r?[["potentDragonmark","Dragonmark slot ("+ordinal(potentSlotLevel(c))+")",resLeft(c,r)+" left per short or long rest",!resLeft(c,r)]]:[];
 }
 function majestyLevel(c){return characterSubclassLevel(c,"Bard","College of Glamour");}
 function majestyActive(c){return majestyLevel(c)>=6&&c.conc?.spell==="Mantle of Majesty"&&c.conc?.feature==="majesty";}
@@ -634,7 +690,7 @@ function castOpts(c, sp, ed = edOf(c)) {
   }
   R.filter(r => /^slot\d$/.test(r.key) && +r.key.slice(4) >= sp.l).forEach(r => { const L = +r.key.slice(4), left = resLeft(c, r); opts.push([r.key, ordinal(L), `${left} left`, !left]); });
   const pact = R.find(r => r.key === "pact"); if (pact) { const L = +(pact.name.match(/level (\d)/) || [])[1]; if (L >= sp.l) opts.push(["pact", `Pact slot (${ordinal(L)})`, `${resLeft(c, pact)} left`, !resLeft(c, pact)]); }
-  opts.push(...grants,...majestyCastOptions(c,sp,ed));
+  opts.push(...grants,...majestyCastOptions(c,sp,ed),...potentCastOptions(c,sp,ed));
   if (!manual&&sources.length&&sources.every(g=>g.kind==="species"&&g.book==="mpmm"&&g.name==="Genasi"))return ritualEligible?[...opts,ritual]:opts;
   if (ritualEligible) opts.push(ritual);
   if (!featOnly) opts.push(["free", "Without a slot", "a feature or item"]);
@@ -651,13 +707,14 @@ function demonFragmentCast(c,sp,ed=edOf(c)){
 function castSlotLevel(c, sp, how, ed = edOf(c)) {
   if (/^slot\d$/.test(how)) return +how.slice(4);
   if (how === "pact") { const r = pcResources(c).find(x => x.key === "pact"); return r ? +(r.name.match(/level (\d)/) || [])[1] || sp.l : sp.l; }
+  if (how === "potentDragonmark") return potentSlotLevel(c);
   return spellPreparationSources(c,sp.n,ed,sp).find(g => g.free === how)?.castLevel || sp.l;
 }
 // Only apply the revised Life Domain modifier to parsed immediate healing.
 function revisedLifeHealing(c,P,slot,how){
  const level=edOf(c)==="2024"?characterSubclassLevel(c,"Cleric","Life Domain"):0;
  if(!level||!P.heal||P.manual||!P.dice)return {bonus:0,maximum:false,blessed:0};
- const paid=(/^slot[1-9]$/.test(how)||how==="pact")&&slot>=1&&slot<=9;
+ const paid=(/^slot[1-9]$/.test(how)||how==="pact"||how==="potentDragonmark")&&slot>=1&&slot<=9;
  return {bonus:paid?2+slot:0,maximum:level>=17,blessed:paid&&level>=6?2+slot:0};
 }
 // Healer's revised healing rerolls apply to healing dice, not ordinary rest or damage dice.
@@ -718,11 +775,19 @@ function revisedDragonmarkCastNote(c,sp){
 }
 function greaterMarkCastNote(c,sp,how,ed=edOf(c)){
  if(ed!=="2024"||ed!==edOf(c)||!sp||spellRulesIncomplete(sp))return "";
- const base=sp.n==="See Invisibility"?"Mark of Detection":sp.n==="Hunter's Mark"?"Mark of Finding":sp.n==="Misty Step"?"Mark of Passage":"";
+ if(how==="boonSiberys"&&boonSiberys(c))return "Boon of Siberys: cast without a spell slot or components.";
+ /* any cast of the spell, once per Long Rest (the use is spent from the feature's counter) */
+ if(how&&sp.n==="Comprehend Languages"&&revisedGreaterMark(c,"Mark of Scribing"))return "Inspired Scribing (once per Long Rest): up to three willing visible creatures within 30 ft also gain the spell, and you and they can speak telepathically within 1 mile for its duration. Spend the use under Abilities.";
+ if(how&&sp.n==="Purify Food and Drink"&&revisedGreaterMark(c,"Mark of Hospitality")){const ab=greaterHospitalityAbility(c);
+  return "Improved Hospitality (once per Long Rest): instead of the normal effect, each creature of your choice within 30 ft has its Exhaustion reduced by 1 and gains "+(c.prof+(ab?c.mods[ab]:0))+" temporary HP. Spend the use under Abilities.";}
+ const base=sp.n==="See Invisibility"?"Mark of Detection":sp.n==="Hunter's Mark"?"Mark of Finding":sp.n==="Misty Step"?"Mark of Passage":sp.n==="Gust of Wind"?"Mark of Storm":sp.n==="Magic Weapon"?"Mark of Making":sp.n==="Invisibility"?"Mark of Shadow":"";
  if(!base||!revisedGreaterMark(c,base)||!how)return "";
  const source=spellPreparationSources(c,sp.n,ed,sp).find(g=>g.kind==="feat"&&g.book==="efota"&&g.name===base&&g.free===how);
  if(!source)return "";
  if(base==="Mark of Detection")return "Shared Detection: optionally share the effect with one visible creature within 30 ft for the spell's duration.";
+ if(base==="Mark of Storm")return "Improved Storm: you have a Fly Speed of 60 feet while this Gust of Wind lasts.";
+ if(base==="Mark of Making")return "Improved Making: cast as the level 3 version.";
+ if(base==="Mark of Shadow")return "Improved Shadow: cast as the level 3 version.";
  if(base==="Mark of Passage")return "Inspired Passage: before teleporting, choose up to two willing visible creatures within 30 ft. Each may spend its Reaction to teleport up to 30 ft to a visible vacant space. Confirm targets and destinations manually.";
  const range=String(sp.r||"").match(/^(\d+)\s*(?:feet|foot|ft\.?|ft)$/i);
  return "Improved Finding: "+(range?"range "+(2*+range[1])+" ft":"double the normal range")+"; optionally deny the marked target benefits of Invisible until the spell ends. Confirm target and duration manually.";
@@ -882,7 +947,15 @@ function recordAberrantCast(c,sp,caster,ed){
  if(sp.l===0&&greaterAberrantMark(c)){c.aberrantInspirationReady=true;return "Mark of Inspiration: optional Hit Die effect available in Abilities immediately after this cantrip.";}
  return "";
 }
+/* C8.3: every cast can be undone (13k-cast-undo.js) while nothing else on the sheet has changed */
 function castGo() {
+  const c = ACTX.c, spell = ACTX.cast?.name;
+  if (!c || !ACTX.cast) return castGoRun();
+  const before = JSON.stringify(c);
+  try { castGoRun(); }
+  finally { if (JSON.stringify(c) !== before) { castUndoTake(c, before, spell); castUndoOffer(c); if (!$("#actModal.open") && location.hash === "#roster") renderRosterMain(); } }
+}
+function castGoRun() {
   const c = ACTX.c;
   if (c.armorUntrained) { toast(ARMOR_CASTING_WARNING); return; }
   if (!ACTX.cast) return;
@@ -896,6 +969,7 @@ function castGo() {
   let slot = castSlotLevel(c, sp, how, ed);
   if (/^slot\d$/.test(how)) { const r = R.find(x => x.key === how); if (!r || resLeft(c, r) < 1) { toast("No slot of that level left"); return; } c.used[how] = (+c.used[how] || 0) + 1; slot = +how.slice(4); }
   else if (how === "pact") { const r = R.find(x => x.key === "pact"); if (!r || resLeft(c, r) < 1) { toast("No pact slot left"); return; } c.used.pact = (+c.used.pact || 0) + 1; slot = +(r.name.match(/level (\d)/) || [])[1] || sp.l; }
+  else if (how === "potentDragonmark") { const r = R.find(x => x.key === "potentDragonmark"); if (!r || resLeft(c, r) < 1) { toast("No Dragonmark slot left"); return; } c.used.potentDragonmark = (+c.used.potentDragonmark || 0) + 1; slot = potentSlotLevel(c); }
   const grant = freeSpellResources(c, sp, ed, R).find(r => r.key === how);
   if (grant) {
     if (!resLeft(c, grant)) { toast("No free uses left until a rest"); return; }
@@ -948,6 +1022,9 @@ function castGo() {
     actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>${summoned}${summonTrackHTML(c,sp,ed,slot,tracksConcentration?c.conc?.since:null,K)}<button class="btn" type="button" data-actclose>Close</button>`);
     return;
   }
+  /* C6.3: spells that bring real creatures offer to add them to a fight */
+  const creatures = summonCreatureHTML(c, sp, ed, slot, tracksConcentration ? c.conc?.since : null);
+  if (creatures && !K.restriction) { actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>${creatures}${spDetail(sp, { edition: ed, actions: false })}<button class="btn" type="button" data-actclose>Close</button>`); return; }
   if (spellManualResolution(sp) || K.restriction) {
     const manualDice = (sp.manualRoll || sp.manualEffects) ? [...new Set((sp.d + " " + sp.h).match(/\b[1-9]\d?d(?:4|6|8|10|12|20|100)\b/gi) || [])] : [];
     actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p>
@@ -973,7 +1050,7 @@ function castGo() {
   }
   if (P.save) {
     const expr = count > 1 ? dice.replace(/^(\d+)d/, (m, n) => `${n * count}d`) : dice;
-    actAoeDialog(c, { aoe: true, title: sp.n, expr, elementalSpell:elemental, save: P.save, dc: K.dc, dtype: P.type || "", noneOnSave: !P.half, singleTarget: !P.area, note: sp.manualEffects ? sp.d : "", desc: `${notes.join(" ")} ${P.area ? "" : "Tick only the target. "}${P.half ? "Half damage on a successful save." : "No damage on a successful save."}${sp.manualEffects ? " " + sp.d : ""}` });
+    actAoeDialog(c, { aoe: true, spell: true, title: sp.n, expr, elementalSpell:elemental, save: P.save, dc: K.dc, dtype: P.type || "", noneOnSave: !P.half, singleTarget: !P.area, note: sp.manualEffects ? sp.d : "", desc: `${notes.join(" ")} ${P.area ? "" : "Tick only the target. "}${P.half ? "Half damage on a successful save." : "No damage on a successful save."}${sp.manualEffects ? " " + sp.d : ""}` });
     return;
   }
   // automatic hits such as Magic Missile: every dart rolls

@@ -9,7 +9,8 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  checks:
+  test_shard_1:
+    name: Test suite 1/2
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -23,4 +24,32 @@ jobs:
       - run: npm install --no-save playwright@1.63
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: npm run test:all
+      - run: npm run test:all -- --shard=1/2
+  test_shard_2:
+    name: Test suite 2/2
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Playwright isn't in package.json (cloud sessions have their own copy), so it's added here for this run only
+      - run: npm install --no-save playwright@1.63
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:all -- --shard=2/2
+  # Preserve the existing required check name. Cancellation or skipping is not a pass.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    needs: [test_shard_1, test_shard_2]
+    if: ${{ always() }}
+    steps:
+      - name: Require both test shards to pass
+        env:
+          FIRST_RESULT: ${{ needs.test_shard_1.result }}
+          SECOND_RESULT: ${{ needs.test_shard_2.result }}
+        run: test "$FIRST_RESULT" = success && test "$SECOND_RESULT" = success

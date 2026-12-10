@@ -42,7 +42,15 @@ DEEP_GNOME_TRAITS = [["Stone Camouflage", "Advantage on Dexterity (Stealth) chec
 FIXES = {"2014": {"Donkey": {"speed": "40 ft.", "cr": 0.125, "hd": "2d8+2", "actions": [["Hooves", "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) bludgeoning damage."]]},
                   "Elf, Drow": {"speed": "30 ft.", "cr": 0.25, "hd": "3d8", "senses": "darkvision 120 ft., passive Perception 12", "traits": DROW_TRAITS},
                   "Gnome, Deep (Svirfneblin)": {"speed": "20 ft.", "cr": 0.5, "hd": "3d6+6", "senses": "darkvision 120 ft., passive Perception 12", "traits": DEEP_GNOME_TRAITS},
-                  "Cult Fanatic": {"hp": 33}, "Reef Shark": {"hd": "4d8+4"}}}
+                  "Cult Fanatic": {"hp": 33}, "Reef Shark": {"hd": "4d8+4"},
+                  # (C6 QA-12, 2026-12-08) SRD 5.1 skills and passive Perception the source left out
+                  "Black Bear": {"skills": ["Perception +3"]}, "Swarm of Ravens": {"skills": ["Perception +5"]},
+                  "Blink Dog": {"senses": "passive Perception 13"}},
+         # (C6, 2026-12-08) the srd-2024 source drops vulnerabilities, most "bludgeoning, piercing, slashing" resistances,
+         # many condition immunities and "Medium or Small" sizes; the SRD 5.2.1 values are in this file
+         "2024": json.load(open(__file__.rsplit("/", 1)[0] + "/srd-2024-monster-fixes.json"))["fixes"]}
+# (C6 QA-4) 2024 text carries 5etools-style link tags like "Cover|XPHB|Total Cover": keep the words after the tag
+XPHB_TAG = re.compile(r"(?:Cover|Short Rest|(?:Sphere|Cube|Cylinder|Cone|Emanation|Line) \[Area of Effect\])\|XPHB\|")
 def convert(folder, fixes=None):
     """Turns one Open5e document folder (Creature, CreatureAction, CreatureTrait) into the app's monster list."""
     fixes = fixes or {}
@@ -65,9 +73,9 @@ def convert(folder, fixes=None):
             if f.get(k): sp.append(f"{k} {num(f[k])} ft." + (" (hover)" if k == "fly" and f.get("hover") else ""))
         senses = [f"{k} {num(f[k + '_range'])} ft." for k in ["blindsight", "darkvision", "tremorsense", "truesight"] if f.get(k + "_range")]
         senses.append(f"passive Perception {f['passive_perception']}")
-        tr = [[t["name"], t["desc"]] for t in traits[pk]]
+        tr = [[t["name"], XPHB_TAG.sub("", t["desc"])] for t in traits[pk]]
         al = sorted(acts[pk], key=lambda a: (a.get("order_in_statblock") or 0))
-        pick = lambda kind: [[a["name"] + uses(a) + (f" (Costs {a['legendary_action_cost']} Actions)" if kind == "LEGENDARY_ACTION" and (a.get("legendary_action_cost") or 1) > 1 else ""), a["desc"]] for a in al if a["action_type"] == kind]
+        pick = lambda kind: [[a["name"] + uses(a) + (f" (Costs {a['legendary_action_cost']} Actions)" if kind == "LEGENDARY_ACTION" and (a.get("legendary_action_cost") or 1) > 1 else ""), XPHB_TAG.sub("", a["desc"])] for a in al if a["action_type"] == kind]
         m = {
             "n": f["name"], "cr": float(f["challenge_rating"]), "type": f["type"], "sub": f.get("subcategory") or "",
             "size": f["size"], "al": f.get("alignment") or "", "ac": f["armor_class"], "acd": f.get("armor_detail") or "",

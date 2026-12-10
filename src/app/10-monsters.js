@@ -513,7 +513,7 @@ function bsLoad() {
 function bsPrepareMonster(m, ed, i) {
   m.id = ed + "-" + i;
   m.cast = [...m.traits, ...m.actions].some(([n]) => /spellcasting/i.test(n));
-  m.blob = [...m.traits, ...m.actions, ...(m.bonus || []), ...(m.reacts || []), ...(m.legend || [])].map(x => x.join(" ")).join(" ").toLowerCase();
+  m.blob = [...m.traits, ...m.actions, ...(m.bonus || []), ...(m.reacts || []), ...(m.legend || [])].map(x => x.join(" ")).concat(m.desc || "",bsPrintedGear(m,ed)).join(" ").toLowerCase();
 }
 const bsFind = id => BS.data[id.split("-")[0]][+id.split("-")[1]];
 const bsPB = cr => cr < 5 ? 2 : cr < 9 ? 3 : cr < 13 ? 4 : cr < 17 ? 5 : cr < 21 ? 6 : cr < 25 ? 7 : cr < 29 ? 8 : 9;
@@ -560,7 +560,152 @@ function bsInCamp(m, ed) {
   const c = Store.get($("#bsCamp").value);
   return !!(c?.bestiary?.some(b => bsCampaignMatch(b, m, ed)));
 }
+const bsDescription = m => typeof m.desc === "string" ? m.desc.trim() : "";
+const bsPrintedGear = (m, ed) => ed === "2024" && !m.src && Array.isArray(m.srdGear) ? m.srdGear.join(", ") : "";
+const bsBlackFlagStats = m => m.src === "bfrd" && Array.isArray(m.bfrdPrintedStats?.modifiers) &&
+  m.bfrdPrintedStats.modifiers.length === 6 && m.bfrdPrintedStats.modifiers.every(Number.isInteger) ? m.bfrdPrintedStats : null;
+const bsBlackFlagSource = stats => stats?.version === "1.2"
+  ? "https://koboldpress.com/wp-content/uploads/2026/09/Black-Flag-Roleplaying-v1-2.pdf"
+  : "https://koboldpress.com/wp-content/uploads/2024/05/Black-Flag-Roleplaying.pdf";
+const bsChallengeText = (m, ed) => `${crLabel(m.cr)} (${monsterXP(m).toLocaleString("en-US")} XP${ed === "2024" && Number.isFinite(m.xpLair) ? `, or ${m.xpLair.toLocaleString("en-US")} XP in its lair` : ""})`;
+function catBookOverview(ed) {
+  const revised = ed === "2024";
+  return {
+    intro: revised
+      ? "A cat is a tiny feline beast that moves quietly and climbs readily. In the revised entry it can see in darkness and is an agile jumper."
+      : "A cat is a tiny feline beast with a quick stride, the ability to climb, and a sharp sense of smell. The legacy entry emphasizes its ability to move quietly and notice its surroundings.",
+    detailTitle: "Appearance",
+    detail: "The entry identifies the Cat as Tiny. It does not specify a breed, coat color, or markings.",
+    source: revised ? "https://www.dndbeyond.com/monsters/4775808-cat" : "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/monster-stat-blocks-c#Cat",
+    sourceLabel: revised ? "Revised Cat stat block" : "2014 Basic Rules: Cat",
+  };
+}
+const CORE_MONSTER_BOOK_OVERVIEWS = {
+  "Wolf": {
+    "2014": {
+      intro: "A legacy wolf is a quick, alert beast with acute hearing and smell. It hunts more effectively beside its pack, and a creature it bites must resist being knocked to the ground.",
+      detailTitle: "Appearance",
+      detail: "This stat block describes a Medium canine and gives no particular coat color or markings.",
+      source: "https://www.dndbeyond.com/monsters/17062-wolf", sourceLabel: "2014 Basic Rules: Wolf"
+    },
+    "2024": {
+      intro: "A revised wolf can follow prey in darkness and gains an advantage when it attacks alongside a packmate. Its bite can bring down a Medium or smaller creature in one hit.",
+      detailTitle: "Appearance",
+      detail: "The stat block presents a Medium beast without a specified coat or breed.",
+      source: "https://www.dndbeyond.com/monsters/4775850-wolf", sourceLabel: "2024 Basic Rules: Wolf"
+    },
+  },
+  "Brown Bear": {
+    "2014": {
+      intro: "This legacy brown bear can run and climb, and uses a keen sense of smell to notice its surroundings. Up close it can strike with both its teeth and claws.",
+      detailTitle: "Appearance",
+      detail: "The entry describes a Large beast, with space and reach noted separately in the stat block. It does not give the individual bear more detailed markings.",
+      source: "https://www.dndbeyond.com/monsters/16816-brown-bear", sourceLabel: "2014 Basic Rules: Brown Bear"
+    },
+    "2024": {
+      intro: "The revised brown bear can see in darkness and climb as well as move quickly on the ground. Its claw can knock a Large or smaller creature down, while its bite is a separate attack.",
+      detailTitle: "Appearance",
+      detail: "It is a Large beast. The stat block lists the bear’s bite and claws but does not describe a particular pattern in its fur.",
+      source: "https://www.dndbeyond.com/monsters/4775806-brown-bear", sourceLabel: "2024 Basic Rules: Brown Bear"
+    },
+  },
+  "Owl": {
+    "2014": {
+      intro: "The legacy owl is a quiet flier with keen hearing and sight. It spots things in darkness and its Flyby trait lets it fly past an enemy and leave their reach without inviting an opportunity attack.",
+      detailTitle: "Appearance",
+      detail: "The stat block describes a Tiny bird with talons. It does not assign a species of owl or a particular feather pattern.",
+      source: "https://www.dndbeyond.com/monsters/16974-owl", sourceLabel: "2014 Basic Rules: Owl"
+    },
+    "2024": {
+      intro: "A revised owl is much quicker in flight than on the ground. Its long-range darkvision and stealth make it useful when watching from the dark, and Flyby lets it move out of an enemy’s reach without an opportunity attack.",
+      detailTitle: "Appearance",
+      detail: "The revised block describes a Tiny beast with talons, without specifying its plumage.",
+      source: "https://www.dndbeyond.com/monsters/4775831-owl", sourceLabel: "2024 Basic Rules: Owl"
+    },
+  },
+  "Giant Eagle": {
+    "2014": {
+      intro: "The legacy giant eagle is a large, keen-eyed bird that can speak its own language. It understands Common and Auran without speaking them, and strikes with both beak and talons when it fights.",
+      detailTitle: "Appearance and role",
+      detail: "This printing treats the giant eagle as a Beast. It can be a watcher or a potential ally rather than just another animal encounter; the book does not assign it a particular plumage.",
+      source: "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/monster-stat-blocks-g#GiantEagle", sourceLabel: "2014 Basic Rules: Giant Eagle"
+    },
+    "2024": {
+      creatureType: "celestial",
+      intro: "The revised giant eagle is a Celestial, not a Beast. It speaks Celestial and understands Common and the Auran dialect of Primordial. Its two rending strikes mix slashing damage with a burst of radiant power.",
+      detailTitle: "Appearance and role",
+      detail: "This is still a Large eagle and a swift flier, but its resilience to radiant and necrotic damage sets it apart from an ordinary animal. The stat block does not specify its feather colors.",
+      source: "https://www.dndbeyond.com/monsters/5195017-giant-eagle", sourceLabel: "2024 Basic Rules: Giant Eagle"
+    },
+  },
+  "Giant Wolf Spider": {
+    "2014": {
+      intro: "The legacy giant wolf spider is a stealthy, Medium beast that can climb overhead and pinpoint creatures touching the same web. Its venom can leave a victim alive but paralyzed if the poison is what drops them.",
+      detailTitle: "Appearance and role",
+      detail: "It can sense nearby activity without relying on sight and see farther into the dark. In a webbed passage, the web can warn the spider even when an intruder is out of view.",
+      source: "https://www.dndbeyond.com/monsters/16900-giant-wolf-spider", sourceLabel: "2014 Basic Rules: Giant Wolf Spider"
+    },
+    "2024": {
+      intro: "The revised giant wolf spider is a Medium beast that scuttles up walls and across ceilings. It is a stealthy ambusher with short-range blindsight and longer-range darkvision; its bite deals poison damage on a hit.",
+      detailTitle: "Appearance and role",
+      detail: "Use its climbing to place it above a passage or out of a torch's circle of light. This printing does not include the legacy web-sensing trait or the legacy bite's special paralysis effect.",
+      source: "https://www.dndbeyond.com/monsters/5195033-giant-wolf-spider", sourceLabel: "2024 Basic Rules: Giant Wolf Spider"
+    },
+  },
+  "Riding Horse": {
+    "2014": {
+      intro: "A legacy riding horse is a Large beast suited to carrying riders over land. It moves much faster than a traveler on foot and fights with its hooves rather than a special charge or trampling ability.",
+      detailTitle: "Appearance and role",
+      detail: "Use this entry for the mount, not its rider. It describes the horse's size and stride but doesn't identify a breed, coat color, or tack.",
+      source: "https://www.dndbeyond.com/monsters/16997-riding-horse", sourceLabel: "2014 Basic Rules: Riding Horse"
+    },
+    "2024": {
+      intro: "A revised riding horse is a Large, fast land mount. Its single hoof attack uses a different damage die from the legacy entry, and it does not gain the revised Warhorse's charge.",
+      detailTitle: "Appearance and role",
+      detail: "This is the entry for a traveling mount, not a Warhorse. It specifies the horse's size, but a rider, saddle, and particular markings are not built into the creature.",
+      source: "https://www.dndbeyond.com/monsters/4775839-riding-horse", sourceLabel: "2024 Basic Rules: Riding Horse"
+    },
+  },
+  "Raven": {
+    "2014": {
+      intro: "A legacy raven is a Tiny bird that covers ground much faster in the air. After hearing a simple noise it can repeat it, making a whisper or an animal call a plausible distraction; a listener can recognize the imitation.",
+      detailTitle: "Appearance and role",
+      detail: "The entry describes a small-bodied flier that pecks at close range. It does not give this individual raven a plumage pattern or the ability to hold a conversation.",
+      source: "https://www.dndbeyond.com/monsters/16992-raven", sourceLabel: "2014 Basic Rules: Raven"
+    },
+    "2024": {
+      intro: "A revised raven is a Tiny, observant flier. It can repeat simple sounds it has already heard, but hearing a familiar noise does not guarantee the original speaker is nearby.",
+      detailTitle: "Appearance and role",
+      detail: "The raven attacks with its beak and has no listed language. Use its mimicry for brief sounds rather than fluent speech.",
+      source: "https://www.dndbeyond.com/monsters/4775837-raven", sourceLabel: "2024 Basic Rules: Raven"
+    },
+  },
+  "Spider": {
+    "2014": {
+      intro: "A legacy spider is a Tiny beast that climbs across walls and ceilings, sees in darkness, and can locate creatures touching the same web. Its bite can add poison damage if the target fails a saving throw.",
+      detailTitle: "Appearance and role",
+      detail: "This is the little spider, not a giant spider or a swarm. The stat block specifies its size but no species, body color, or markings.",
+      source: "https://www.dndbeyond.com/monsters/17018-spider", sourceLabel: "2014 Basic Rules: Spider"
+    },
+    "2024": {
+      intro: "A revised spider is a Tiny beast that moves along ceilings and through webs. Its web trait also lets it locate other creatures touching the same web, and its bite carries poison on a hit.",
+      detailTitle: "Appearance and role",
+      detail: "Darkvision lets it navigate in unlit spots. The separate Giant Spider and Swarm of Spiders entries are different creatures with different stat blocks.",
+      source: "https://www.dndbeyond.com/monsters/4775844-spider", sourceLabel: "2024 Basic Rules: Spider"
+    },
+  },
+};
+function bsReadingHTML(m, ed) {
+  const rules = bsSbHTML(m, ed) + bookLine(m, "monster");
+  if (!["2014", "2024"].includes(ed) || m.src
+      || !new RegExp("^" + ed + "-[0-9]+$").test(m.id || "") || monsterReferenceOnly(m)) return rules;
+  const overview = m.n === "Cat" ? catBookOverview(ed)
+    : Object.hasOwn(CORE_MONSTER_BOOK_OVERVIEWS, m.n) ? CORE_MONSTER_BOOK_OVERVIEWS[m.n][ed] : null;
+  if (!overview || m.type !== (overview.creatureType || "beast")) return rules;
+  return bookOverviewTabs(overview, rules, { first: true, rulesLabel: "Stat block" });
+}
 function bsSbHTML(m, ed) {
+  const printed = bsBlackFlagStats(m);
   const line = (k, v) => v ? `<div class="sb-l"><b>${k}</b> ${v}</div>` : "";
   const sec = (h, arr, intro = "") => arr && arr.length ? `<h4 class="sb-h">${h}</h4>${intro}${arr.map(([n, t]) => `<p><b><i>${esc(n)}.</i></b> ${bsFmt(t)}</p>`).join("")}` : "";
   const the = "the " + m.n.toLowerCase();
@@ -572,36 +717,43 @@ function bsSbHTML(m, ed) {
     ${monsterReferenceOnly(m) ? `<p class="hint"><b>Reference only:</b> This entry contains incomplete or unapproved rules. Consult the exact source; not a complete playable stat block.</p>` : ""}
     <div class="sb-name">${esc(m.n)}</div>
     <div class="sb-sub">${esc(bsSub(m))}</div>
+    ${bsDescription(m) ? `<p class="mb-desc">${bsFmt(bsDescription(m))}</p>` : ""}
     <div class="sb-rule"></div>
     ${line("Armor Class", `${m.ac}${m.acd ? ` (${esc(m.acd)})` : ""}`)}${line(ed === "2024" ? "Initiative" : "", ed === "2024" ? `${sgn(m.init)} (${10 + m.init})` : "")}
     ${line("Hit Points", `${m.hp}${m.hd ? ` (${esc(m.hd)})` : ""}`)}${line("Speed", esc(m.speed))}
     <div class="sb-rule"></div>
-    <div class="abil">${AB.map((a, i) => `<div class="ab"><div class="n">${AB_NAME[a]}</div><div class="m">${sgn(mod(m.scores[i]))}</div><div class="s">${m.scores[i]}</div></div>`).join("")}</div>
+    ${printed ? line("Printed ability modifiers", "Black Flag") : ""}
+    <div class="abil">${AB.map((a, i) => `<div class="ab"><div class="n">${AB_NAME[a]}</div><div class="m">${sgn(printed ? printed.modifiers[i] : mod(m.scores[i]))}</div>${printed ? "" : `<div class="s">${m.scores[i]}</div>`}</div>`).join("")}</div>
     <div class="sb-rule"></div>
     ${line("Saving Throws", esc((m.saves || []).join(", ")))}${line("Skills", esc((m.skills || []).join(", ")))}
     ${line("Damage Vulnerabilities", esc(m.vul))}${line("Damage Resistances", esc(m.res))}${line("Damage Immunities", esc(m.imm))}${line("Condition Immunities", esc(m.ci))}
     ${line("Senses", esc(m.senses))}${line("Languages", esc(m.lang))}
-    ${line("Challenge", `${crLabel(m.cr)} (${monsterXP(m).toLocaleString()} XP)`)}${line("Proficiency Bonus", sgn(bsPB(m.cr)))}${line("Gestalt", esc(m.gestalt || ""))}
+    ${line("Gear", esc(bsPrintedGear(m, ed)))}
+    ${line("Challenge", bsChallengeText(m, ed))}${line("Proficiency Bonus", sgn(bsPB(m.cr)))}${line("Gestalt", esc(m.gestalt || ""))}
     <div class="sb-rule"></div>
     ${(m.traits || []).map(([n, t]) => `<p><b><i>${esc(n)}.</i></b> ${bsFmt(t)}</p>`).join("")}
     ${sec("Actions", m.actions)}${sec("Bonus Actions", m.bonus)}${sec("Reactions", m.reacts)}${sec("Legendary Actions", m.legend, legIntro)}${sec("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a]), "<p>Use the encounter’s initiative setting (2014 default: 20, losing ties).</p>")}${sec("Mythic Actions", m.mythic)}${sec("Regional Effects", regional)}${sec("Boss Phases", (m.phases || []).map(p => [`${p.name} (at ${p.hp} hit points)`, p.text]))}
+    ${printed ? `<p class="hint book-line">Printed stats: <a href="${bsBlackFlagSource(printed)}#page=${esc(printed.page)}" target="_blank" rel="noopener">Black Flag Reference Document ${esc(printed.version)}</a>, p. ${esc(printed.page)} · CC BY 4.0</p>` : ""}
+    ${!m.src && ["2014", "2024"].includes(ed) && m.srdRulesPage ? `<p class="hint book-line">Rules: <a href="${ed === "2024" ? "https://www.dndbeyond.com/srd" : "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf"}" target="_blank" rel="noopener">SRD ${ed === "2024" ? "5.2.1" : "5.1"}</a>, p. ${esc(m.srdRulesPage)} · CC BY 4.0</p>` : ""}
   </div>`;
 }
 function bsText(m, ed) {
-  const L = [m.n, bsSub(m), `Armor Class ${m.ac}${m.acd ? ` (${m.acd})` : ""}`, `Hit Points ${m.hp}${m.hd ? ` (${m.hd})` : ""}`, `Speed ${m.speed}`,
-    AB.map((a, i) => `${AB_NAME[a]} ${m.scores[i]} (${sgn(mod(m.scores[i]))})`).join(" | ")];
-  [["Saving Throws", (m.saves || []).join(", ")], ["Skills", (m.skills || []).join(", ")], ["Damage Vulnerabilities", m.vul], ["Damage Resistances", m.res], ["Damage Immunities", m.imm], ["Condition Immunities", m.ci], ["Senses", m.senses], ["Languages", m.lang]]
+  const printed=bsBlackFlagStats(m);
+  const L = [m.n, bsSub(m), ...(bsDescription(m) ? [bsDescription(m), ""] : []), `Armor Class ${m.ac}${m.acd ? ` (${m.acd})` : ""}`, `Hit Points ${m.hp}${m.hd ? ` (${m.hd})` : ""}`, `Speed ${m.speed}`,
+    (printed ? "Printed ability modifiers: " : "") + AB.map((a, i) => printed ? `${AB_NAME[a]} ${sgn(printed.modifiers[i])}` : `${AB_NAME[a]} ${m.scores[i]} (${sgn(mod(m.scores[i]))})`).join(" | ")];
+  [["Saving Throws", (m.saves || []).join(", ")], ["Skills", (m.skills || []).join(", ")], ["Damage Vulnerabilities", m.vul], ["Damage Resistances", m.res], ["Damage Immunities", m.imm], ["Condition Immunities", m.ci], ["Senses", m.senses], ["Languages", m.lang], ["Gear", bsPrintedGear(m, ed)]]
     .forEach(([k, v]) => { if (v) L.push(`${k} ${v}`); });
   if (monsterReferenceOnly(m)) L.push("Reference only — incomplete or unapproved rules; consult the exact source.");
   if (m.noPrintedActions) L.push(`No printed Actions section (${m.noPrintedActions.source}, p. ${m.noPrintedActions.page}).`);
   if (ed === "2024" && Number.isFinite(m.init)) L.push(`Initiative ${sgn(m.init)} (${10 + m.init})`);
-  L.push(`Challenge ${crLabel(m.cr)} (${monsterXP(m).toLocaleString()} XP)`, ...(m.gestalt ? [`Gestalt ${m.gestalt}`] : []), "");
+  L.push(`Challenge ${bsChallengeText(m, ed)}`, ...(m.gestalt ? [`Gestalt ${m.gestalt}`] : []), "");
   const block = (h, arr) => { if (arr && arr.length) { if (h) L.push(h.toUpperCase()); arr.forEach(([n, t]) => L.push(`${n}. ${t.replace(/[*_]/g, "")}`)); L.push(""); } };
   block("", m.traits); block("Actions", m.actions); block("Bonus Actions", m.bonus); block("Reactions", m.reacts); if (m.legend?.length) L.push(`Legendary action budget: ${m.legN ?? 3}${m.legLair != null ? ` (${m.legLair} in lair)` : ""}`); block("Legendary Actions", m.legend); block("Lair Actions", (m.lair || []).map((a,i)=>Array.isArray(a)?a:["Lair action "+(i+1),a])); block("Mythic Actions", m.mythic); block("Regional Effects", typeof m.regional === "string" ? [["Regional effects", m.regional]] : m.regional); block("Boss Phases", (m.phases || []).map(p => [`${p.name} (at ${p.hp} hit points)`, p.text]));
+  if (printed) L.push(`Printed stats: Black Flag Reference Document ${printed.version}, p. ${printed.page} · CC BY 4.0`);
   if (m.src) {
     const book = dmBook(m.src);
     L.push(`Source: ${book.name}${m.page ? `, p. ${m.page}` : ""} · ${book.lic === "reference" ? "Rules summary" : book.lic === "cc-by-40" ? "CC BY 4.0" : "Open content"}`);
-  } else if (ed !== "custom") L.push(`Source: ${ed === "2024" ? "SRD 5.2 (2024)" : "SRD 5.1 (2014)"}, CC BY 4.0`);
+  } else if (ed !== "custom") L.push(`Source: ${ed === "2024" ? "SRD 5.2.1 (2024)" : "SRD 5.1 (2014)"}${m.srdRulesPage ? `, p. ${m.srdRulesPage}` : ""}, CC BY 4.0`);
   return L.join("\n");
 }
 function bsEntry(m, ed, name) {
@@ -654,7 +806,7 @@ function bsFilters() {
   $("#bsCrMax").value = crs.includes(+keepMax) && keepMax !== "" ? keepMax : crs[crs.length - 1];
   const fill = (sel, vals, label = cap1) => { const k = $(sel).value; $(sel).innerHTML = `<option value="">Any</option>` + vals.map(v => `<option value="${esc(v)}">${esc(label(v))}</option>`).join(""); if (vals.includes(k)) $(sel).value = k; };
   fill("#bsType", [...new Set(all.map(m => m.type))].sort());
-  fill("#bsSize", BS_SIZES.filter(z => all.some(m => m.size === z)));
+  fill("#bsSize", BS_SIZES.filter(z => all.some(m => String(m.size || "").split(" or ").includes(z))));
   const envs = [...new Set(all.flatMap(m => m.env || []))].sort();
   fill("#bsEnv", envs); $("#bsEnvWrap").classList.toggle("hidden", !envs.length);
   const book = $("#bsBook").value; $("#bsBook").innerHTML = bookOptions(all); if ([...$("#bsBook").options].some(o => o.value === book)) $("#bsBook").value = book;
@@ -667,7 +819,7 @@ function bsFiltered() {
   const leg = $("#bsLeg").checked, cast = $("#bsCast").checked, mine = $("#bsMine").checked;
   const list = BS.data[BS.ed].filter(m =>
     (!rules || (BS.ed === "custom" || BS.ed === rules.edition) && sourceAllowed(rules, m.src, BS.ed === "custom")) &&
-    m.cr >= Math.min(lo, hi) && m.cr <= Math.max(lo, hi) && (!type || m.type === type) && (!size || m.size === size) &&
+    m.cr >= Math.min(lo, hi) && m.cr <= Math.max(lo, hi) && (!type || m.type === type) && (!size || String(m.size || "").split(" or ").includes(size)) &&
     (!env || (m.env || []).includes(env)) && (!leg || (m.legend || []).length) && (!cast || m.cast) &&
     (!q || m.n.toLowerCase().includes(q) || (inText && m.blob.includes(q))) && (!mine || bsInCamp(m, BS.ed)) && bookOk(m, BS.ed === "custom" ? "" : book));
   const by = $("#bsSort").value;
@@ -686,7 +838,7 @@ function bsRow(m) {
       <span class="sp-meta num" title="Hit points">${m.hp} HP</span>
       <span class="sp-tags">${bookTag(m)}${referenceOnly?`<span class="tag">Reference only</span>`:""}${(m.legend || []).length ? `<span class="tag gold hide-sm" title="Legendary actions">L</span>` : ""}<button class="btn sm ${have ? "" : "primary"}" type="button" ${referenceOnly?"disabled":""} data-bs="add1" data-id="${m.id}" title="Add one to the chosen campaign${$("#bsEnc").value ? " and encounter" : ""}">${have && !$("#bsEnc").value ? "✓ In campaign" : "+ Add"}</button></span>
     </div>
-    ${open ? `<div class="sp-detail">${bsSbHTML(m, ed)}${bookLine(m)}
+    ${open ? `<div class="sp-detail">${bsReadingHTML(m, ed)}
       <div class="bs-add"><label class="muted" for="bsN-${m.id}">How many</label><input type="number" min="1" max="20" value="1" id="bsN-${m.id}">
         <button class="btn sm primary" type="button" ${referenceOnly?"disabled":""} data-bs="addN" data-id="${m.id}">Add to campaign</button>
         <button class="btn sm" type="button" data-bs="copy" data-id="${m.id}">Copy stat block</button>
@@ -879,7 +1031,7 @@ function mbPreview() {
     $("#mbCRRec").innerHTML = `<p><b>Recommended: CR ${esc(crLabel(r.cr))}</b> <span class="muted">(defense ${esc(crLabel(r.def))}, offense ${esc(crLabel(r.off))})</span>${r.cr !== m.cr ? ` <button type="button" class="btn sm" data-mbcruse="${r.cr}">Use CR ${esc(crLabel(r.cr))}</button>` : ` <span class="muted">· matches your pick</span>`}</p>
       <details><summary>Why</summary><ul>${r.why.map(w => `<li>${esc(w)}</li>`).join("")}${spells}<li>Only damage written as numbers in attacks (like "Hit: 13 (2d8 + 4)") is counted.</li></ul></details>`;
     $("#mbHP").placeholder = `Average: ${mbCompile({ ...MB.f, hp: "" }).hp}`;
-    $("#mbPreview").innerHTML = `${bsSbHTML(m, "custom")}${m.desc ? `<p class="mb-desc">${esc(m.desc)}</p>` : ""}`;
+    $("#mbPreview").innerHTML = bsSbHTML(m, "custom");
   }, 80);
 }
 function mbRenderLib() {
@@ -974,7 +1126,7 @@ function mbEditFrom(m) {
     const r = monFileRead(D); if (r.error) { toast(r.error); return; }
     mbLoadLib(); MB.lib.unshift(r.f); if (!mbSaveLib()) return; bsCustomRefresh(); mbOpen(r.f); toast(`${r.f.name} added to My monsters`);
   });
-  $("#mbCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText((MB.f.desc ? MB.f.desc + "\n\n" : "") + bsText(mbCompile(MB.f), "custom")); toast("Stat block copied"); } catch { toast("Couldn't copy here"); } });
+  $("#mbCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(bsText(mbCompile(MB.f), "custom")); toast("Stat block copied"); } catch { toast("Couldn't copy here"); } });
   $("#mbToCamp").addEventListener("click", () => {
     const c = Store.get($("#mbCamp").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
     if (!sourceAllowed(normalizeSourceRules(c.sourceRules), null, true)) { toast("This campaign has homebrew turned off."); return; }
@@ -997,13 +1149,17 @@ function mbEditFrom(m) {
 // SRD's where it has them; Beast Master isn't in either SRD, so rangers get its 2014 limits.
 const FAMILIARS_2014 = ["Bat", "Cat", "Crab", "Frog", "Hawk", "Lizard", "Octopus", "Owl", "Poisonous Snake", "Quipper", "Rat", "Raven", "Sea Horse", "Spider", "Weasel"];
 const STEEDS_2014 = ["Warhorse", "Pony", "Camel", "Elk", "Mastiff"];
+/* Pact of the Chain's special forms (C6 QA-10, 2026-12-08): 2014 PHB p. 107; 2024 PHB: also Skeleton, Slaad Tadpole,
+   Sphinx of Wonder and Venomous Snake */
+const CHAIN_FAMILIARS = { "2014": ["Imp", "Pseudodragon", "Quasit", "Sprite"], "2024": ["Imp", "Pseudodragon", "Quasit", "Skeleton", "Slaad Tadpole", "Sphinx of Wonder", "Sprite", "Venomous Snake"] };
 const COMP_KIND = { wild: "Wild Shape form", beast: "Beast companion", familiar: "Familiar", steed: "Steed" };
 function compHasSpell(c, name) { return (c.prepared || []).some(p => p.n === name); }
 function compKinds(c) {
   const k = [];
   /* by class level, so a multiclass Druid or Ranger counts too (QA-2, 2026-11-24) */
   if (clsLv(c, "Druid") >= 2) k.push("wild");
-  if (clsLv(c, "Ranger") >= 3) k.push("beast");
+  /* only a 2014 Beast Master has a beast companion; the 2024 Beast Master's Primal Companion is its own card (C6 QA-8) */
+  if (edOf(c) === "2014" && characterSubclassLevel(c, "Ranger", "Beast Master")) k.push("beast");
   if (compHasSpell(c, "Find Familiar")) k.push("familiar");
   if (compHasSpell(c, "Find Steed")) k.push("steed");
   return k;
@@ -1017,10 +1173,15 @@ function compRule(c, kind, ed) {
   }
   if (kind === "beast") return { test: m => m.type === "beast" && m.cr <= 0.25 && ["tiny", "small", "medium"].includes(m.size),
     text: "Ranger companion: a beast of Medium size or smaller with CR 1/4 or lower (Beast Master rules, which aren't in the free SRD)." };
-  if (kind === "familiar") return ed === "2014"
-    ? { test: m => FAMILIARS_2014.includes(m.n), text: "Find Familiar (2014): bat, cat, crab, frog, hawk, lizard, octopus, owl, poisonous snake, quipper, rat, raven, sea horse, spider or weasel." }
-    : { test: m => m.type === "beast" && m.cr === 0, text: "Find Familiar (2024): any beast of challenge rating 0." };
-  return { test: m => STEEDS_2014.includes(m.n), text: "Find Steed: warhorse, pony, camel, elk or mastiff." };
+  if (kind === "familiar") {
+    const chain = warlockPact(c, "chain") ? CHAIN_FAMILIARS[ed] || [] : [], extra = chain.length ? ` Pact of the Chain also allows: ${chain.join(", ").toLowerCase()}.` : "";
+    return ed === "2014"
+      ? { test: m => FAMILIARS_2014.includes(m.n) || chain.includes(m.n), text: "Find Familiar (2014): bat, cat, crab, frog, hawk, lizard, octopus, owl, poisonous snake, quipper, rat, raven, sea horse, spider or weasel." + extra }
+      : { test: m => m.type === "beast" && m.cr === 0 || chain.includes(m.n), text: "Find Familiar (2024): any beast of challenge rating 0." + extra };
+  }
+  /* 2024 Find Steed summons the Otherworldly Steed, whose stat block grows with the slot (C6 QA-9) */
+  if (ed === "2024") return { test: () => false, text: "Find Steed (2024): an Otherworldly Steed, not a beast from this list. Open Find Steed under Spells for its stat block at each slot level, and use “Track summoned ally” to bring it into a fight." };
+  return { test: m => STEEDS_2014.includes(m.n), text: "Find Steed (2014): warhorse, pony, camel, elk or mastiff." };
 }
 // New companions retain the complete printing identity; ambiguous legacy names are not substituted.
 function compResolve(x,pool) {
@@ -1057,7 +1218,7 @@ function compSectionHTML(c) {
     });
     return `<div class="comp-card" data-comp-card="${esc(x.id)}">
       <div class="comp-top"><input type="text" class="comp-nick" data-comp="nick" data-cid="${esc(x.id)}" value="${esc(x.nick || "")}" placeholder="${esc(x.n)}" aria-label="Name for this ${esc(COMP_KIND[x.kind] || "companion")}">
-        <span class="tag">${esc(COMP_KIND[x.kind] || "Companion")}</span><button class="icon-btn" type="button" data-cdel="${esc(x.id)}" title="Remove ${esc(x.nick || x.n)}">✕</button></div>
+        <span class="tag">${esc(COMP_KIND[x.kind] || "Companion")}</span>${x.kind !== "wild" && summonTrackChoices(c).length ? `<button class="btn sm" type="button" data-comp-fight="${esc(x.id)}" title="Add to the active fight">⚔ Add to fight</button>` : ""}<button class="icon-btn" type="button" data-cdel="${esc(x.id)}" title="Remove ${esc(x.nick || x.n)}">✕</button></div>
       <div class="muted comp-sub">${esc(compSubtitle(x,m))}</div>
       <div class="row comp-hp"><label>HP <input type="number" min="0" data-comp="hp" data-cid="${esc(x.id)}" value="${esc(x.hp)}" aria-label="Current hit points"></label><span class="muted">/ ${esc(x.max)}</span>
         <input type="text" data-comp="notes" data-cid="${esc(x.id)}" value="${esc(x.notes || "")}" placeholder="Notes: tricks, conditions, where it is…" aria-label="Notes"></div>
@@ -1107,7 +1268,7 @@ function renderCompList(c) {
       if (on) {
         await dmLoadExtraMonsters();
         if (!p.isConnected || p.classList.contains("hidden")) return;
-        bsLoad(); $("#rcCompEd").value = BS.ed === "2014" ? "2014" : "2024"; renderCompList(c); $("#rcCompQ").focus();
+        bsLoad(); $("#rcCompEd").value = edOf(c) === "2014" ? "2014" : "2024"; renderCompList(c); $("#rcCompQ").focus(); /* the character's rules, not the Monster Manual's (C6 QA-10) */
       }
       return;
     }
@@ -1129,6 +1290,7 @@ function renderCompList(c) {
       toast(same >= 0 ? `${m.n} removed` : `${m.n} added as a ${COMP_KIND[kind].toLowerCase()}`);
       return;
     }
+    const fight = e.target.closest("[data-comp-fight]"); if (fight) { compFightAdd(c, fight.dataset.compFight); return; }
     const del = e.target.closest("[data-cdel]");
     if (del) { const x = (c.companions || []).find(y => y.id === del.dataset.cdel); c.companions = (c.companions || []).filter(y => y !== x); pcPersist(); renderRosterMain(); if (x) toast(`${x.nick || x.n} removed`); }
   });

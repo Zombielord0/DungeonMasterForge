@@ -27,6 +27,22 @@ const server = http.createServer(async (req, res) => {
     page.on("pageerror", e => errors.push(e.message));
     await page.goto("http://localhost:" + server.address().port + "/#roster");
     await page.waitForFunction(() => typeof renderRosterMain === "function");
+    const install = page.locator("#installBtn");
+    const installHelp = page.getByRole("dialog", { name: "Install the Forge" });
+    assert.equal(await install.isVisible(), true, "the compact iPhone toolbar offers installation without a browser prompt");
+    await install.tap();
+    assert.equal(await installHelp.isVisible(), true);
+    assert.match(await installHelp.innerText(), /Share[\s\S]*Add to Home Screen[\s\S]*Open as Web App/);
+    await installHelp.getByRole("button", { name: "Done" }).tap();
+    assert.equal(await installHelp.isVisible(), false);
+    assert.equal(await install.evaluate(el => el === document.activeElement), true);
+    const installed = await context.newPage();
+    await installed.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+    await installed.goto(page.url());
+    await installed.waitForFunction(() => typeof renderRosterMain === "function");
+    assert.equal(await installed.locator("#installBtn").isVisible(), false, "an installed iPhone launch hides the help button");
+    await installed.close();
+    console.log("PASS iPhone installation steps in the compact toolbar and suppression in standalone mode");
     assert.equal(await page.locator("#impCharBtn").isVisible(), true, "first-time character tools are available");
     const fixture = await fs.readFile(path.join(__dirname, "fixtures/companion-zook.json"), "utf8");
     await page.evaluate(text => {
@@ -51,7 +67,8 @@ const server = http.createServer(async (req, res) => {
       }));
       assert.equal(size.horizontal, 0, name + " must fit the phone width");
       assert.ok(size.targets, "tabs have 44px touch targets");
-      if (name !== "Gear") assert.ok(size.page / size.viewport <= 1.7, name + " height is " + size.page + " for viewport " + size.viewport);
+      /* Play and Spells allow 2.1 screens since 2026-12-08: the imported Mark of Sentinel Human now has its real Vigilant Guardian reaction and mark spells */
+      if (name !== "Gear") assert.ok(size.page / size.viewport <= (["Play", "Spells"].includes(name) ? 2.1 : 1.7), name + " height is " + size.page + " for viewport " + size.viewport);
       console.log("PASS " + name + " fits the width at " + size.page + " / " + size.viewport + " px including navigation");
     }
     await tab("Gear").tap();
@@ -151,6 +168,50 @@ const server = http.createServer(async (req, res) => {
     await page.getByRole("button", { name: /Bera Test/ }).tap();
     console.log("PASS ability uses, the switcher, keyboard tabs, app navigation and per-character tab restoration");
 
+    // A wide custom name and rules paragraph wrap without shrinking text or modifying the character.
+    await page.setViewportSize({ width: 1100, height: 850 });
+    await page.waitForFunction(() => !document.body.classList.contains("phone-table"));
+    const longRules = ("CrystalGlyph".repeat(30) + " The next paragraph stays readable. ").repeat(3);
+    await page.evaluate(d => {
+      const c = rosterCur();
+      c.inv.push({ id:"sheet-sizing-item", n:"Crystal of Reflow", qty:1, eq:true,
+        itemRules:{ kind:"custom", cat:"Wondrous Item", d } });
+      c.featNotes = d;
+      pcPersist(); renderRosterMain();
+    }, longRules);
+    const magic = page.locator("#sec-magic-items"), abilities = page.locator("[data-table-abilities]");
+    const choose = (section, width) => section.locator(".sheet-section-width").selectOption(width);
+    const widthOf = section => section.evaluate(el => el.getBoundingClientRect().width);
+    const charBefore = await page.evaluate(() => JSON.stringify(rosterCur()));
+    const fullWidth = await widthOf(magic);
+    await choose(abilities, "half");
+    await choose(magic, "half");
+    assert.ok(await widthOf(abilities) < fullWidth * 0.6);
+    assert.ok(await widthOf(magic) < fullWidth * 0.6);
+    assert.ok(Math.abs((await abilities.boundingBox()).y - (await magic.boundingBox()).y) < 2, "two compact boxes share a row");
+    await magic.locator("summary").filter({hasText:"Crystal of Reflow"}).press("Enter");
+    const ruleText = magic.locator("details[open] p").first();
+    const textHalf = await ruleText.boundingBox();
+    assert.match(await ruleText.textContent(), /The next paragraph stays readable/);
+    assert.equal(await ruleText.evaluate(el => el.clientWidth === el.scrollWidth), true, "long rules wrap without horizontal overflow");
+    const textSize = await ruleText.evaluate(el => getComputedStyle(el).fontSize);
+    await choose(magic, "full");
+    assert.ok((await ruleText.boundingBox()).height < textHalf.height, "text reflows vertically when widened");
+    assert.equal(await ruleText.evaluate(el => getComputedStyle(el).fontSize), textSize);
+    const featuresNotes = page.locator("#sec-features"), textarea = featuresNotes.locator("textarea");
+    const noteHeight = (await textarea.boundingBox()).height;
+    await choose(featuresNotes, "full");
+    assert.ok((await textarea.boundingBox()).height < noteHeight, "notes grow or shrink to fit a changed section width");
+    assert.equal(await textarea.inputValue(), longRules);
+    assert.equal(await page.evaluate(() => JSON.stringify(rosterCur())), charBefore);
+    await page.reload();
+    await abilities.locator(".sheet-section-width").waitFor();
+    assert.equal(await abilities.locator(".sheet-section-width").inputValue(), "half");
+    assert.equal(await magic.locator(".sheet-section-width").inputValue(), "full");
+    await choose(magic, "");
+    assert.equal(await magic.getAttribute("data-section-width"), null, "Auto restores the default");
+    console.log("PASS adjustable Standard widths, reflow, remembered settings and unchanged character data");
+
     await page.setViewportSize({ width: 601, height: 820 });
     await page.waitForFunction(() => !document.body.classList.contains("phone-table"));
     assert.equal(await page.locator("[data-rf=name]").isVisible(), true);
@@ -166,6 +227,14 @@ const server = http.createServer(async (req, res) => {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       await tab("More").tap();
     }
+    await tab("Gear").tap();
+    assert.equal(await magic.locator(".sheet-section-width").isVisible(), false);
+    await magic.locator("summary").filter({hasText:"Crystal of Reflow"}).tap();
+    assert.equal(await magic.locator("details[open] p").first().evaluate(el => el.clientWidth === el.scrollWidth), true);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await tab("More").tap();
+    console.log("PASS the 600px breakpoint, 320px width, and laptop rendering at 601px");
+
     // A saved Gestalt sheet uses the same phone navigation, but its own controls and rules.
     await page.evaluate(() => {
       const g = { id: "phone-gestalt", name: "Aldric Gestalt", ed: "2024", ruleset: "gestalt", rulesVersion: 1,
@@ -236,6 +305,15 @@ const server = http.createServer(async (req, res) => {
     assert.equal(await page.locator("#rosterMain > .gb-sheet #sec-spells").isVisible(), true);
     assert.equal(await page.locator("#rosterMain > .gb-sheet #sec-gbgear").isVisible(), true);
     assert.equal(await page.locator("#sheetTablePanels").count(), 0);
+    const features = page.locator("#sec-features"), gbWidth = features.locator(".sheet-section-width");
+    assert.equal(await gbWidth.inputValue(), "", "Standard choices don't carry over to Gestalt");
+    const gestaltFull = await widthOf(features);
+    await gbWidth.selectOption("half");
+    assert.ok(await widthOf(features) < gestaltFull * 0.6);
+    await gbWidth.selectOption("full");
+    assert.equal(await widthOf(features), gestaltFull);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("dmforge.sheetWidths.v1"))["standard|abilities"]), "half");
+
     // Both saved character types expose the same deliberate delete action.
     await page.setViewportSize({width:390,height:844});
     await tab("More").tap();
@@ -260,7 +338,8 @@ const server = http.createServer(async (req, res) => {
     console.log("PASS Standard and Gestalt deletion on mobile, cancellation and reload persistence");
 
     assert.deepEqual(errors, []);
-    console.log("PASS the 600px breakpoint, 320px width, and laptop rendering at 601px");
+    console.log("PASS Gestalt phone tabs, sticky HP, turn controls, spell details, 320px layout, and desktop sheet");
+
   } finally {
     await browser.close();
     server.close();

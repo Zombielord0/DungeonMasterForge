@@ -42,6 +42,14 @@ const W = "#fightWin";
     await p.click(`${W} [data-ea="roll"]`); await p.waitForTimeout(300);
     const order = await p.evaluate(s => [...document.querySelectorAll(`${s} [data-fsel]`)].map(r => r.dataset.fsel), W);
     check("the turn order lists the goblins and Mira", order.length === 3 && order.includes("pc:pt1"), order.join());
+    /* QA-1 (2026-12-01): the damage-type drop-down stays inside its row and leaves the AC/HP text uncovered */
+    const fit = await p.evaluate(s => [...document.querySelectorAll(`${s} .fight-row`)].map(r => {
+      const sel = r.querySelector("select[data-fdamage-type], select[data-fpcdamage-type]"); if (!sel) return true;
+      const a = sel.getBoundingClientRect(), row = r.getBoundingClientRect(), side = r.querySelector(".fight-side"), card = r.closest(".card").getBoundingClientRect();
+      const main = r.querySelector(".fight-main").getBoundingClientRect();
+      return a.right <= row.right + 1 && a.right <= card.right + 1 && a.left >= main.right - 1 && side.scrollWidth <= side.clientWidth + 1;
+    }), W);
+    check("laptop: every damage-type drop-down fits inside its turn-order row", fit.every(Boolean), JSON.stringify(fit));
 
     await p.click(`${W} [data-fsel="pc:pt1"]`);
     const hero = p.locator("#fightDetails .fight-character");
@@ -53,6 +61,23 @@ const W = "#fightWin";
     await p.click(`${W} [data-fsel="${foe(1)}"]`);
     check("selecting a Goblin still opens its enemy stat block", await p.locator("#fightDetails .statblock .sb-name").innerText() === "Goblin");
     await p.click(`${W} [data-fsel="pc:pt1"]`);
+    const itemSaveContext = await p.evaluate(i => {
+      const c=curCamp(),e=findEnc(c,i.eid),w=fightWho(c,e,"pc:pt1"),pc=w.pc;pc.inv||=[];
+      const item={id:"test-spell-mantle",n:"Homebrew Spell Mantle",qty:1,eq:true,
+        itemRules:{kind:"custom",n:"Homebrew Spell Mantle",d:"You have advantage on saving throws against spells."}};
+      pc.inv.push(item);
+      const spellCond=fightAddCond(c,e,w,{k:"charmed",ends:"saveEnd",save:{ab:"wis",dc:12},src:{spell:"Hold Person"}});
+      const spellSpec=fightSaveSpec(c,e,{type:"save",who:w.key,condId:spellCond.id});
+      let die=0;const spellRoll=fightSavePreview(spellSpec,"normal",()=>[4,17][die++]);
+      const otherCond=fightAddCond(c,e,w,{k:"frightened",ends:"saveEnd",save:{ab:"wis",dc:12}});
+      const otherSpec=fightSaveSpec(c,e,{type:"save",who:w.key,condId:otherCond.id});
+      const result={spellAdv:spellSpec.state.adv.some(x=>x.includes("Homebrew Spell Mantle")),spellRoll:spellRoll.text,
+        unrelatedSave:!otherSpec.state.adv.some(x=>x.includes("Homebrew Spell Mantle"))};
+      fightRemoveCond(c,e,w,spellCond.id);fightRemoveCond(c,e,w,otherCond.id);pc.inv=pc.inv.filter(x=>x.id!==item.id);
+      return result;
+    },ids);
+    check("equipped item advantage follows a spell-sourced condition save and does not affect other saves",
+      itemSaveContext.spellAdv && /4 \/ 17 \(adv\)/.test(itemSaveContext.spellRoll) && itemSaveContext.unrelatedSave,JSON.stringify(itemSaveContext));
     const beforeSheet = await enc();
     await p.fill("#fcDC", "17");
     await p.click("#fightDetails [data-fsheet]");
@@ -248,6 +273,43 @@ const W = "#fightWin";
     await p.click(`${W} [data-ea="next"]`); await p.waitForTimeout(300);
     const so = await p.evaluate(id => { const e = findEnc(curCamp(), id); return { conds: e.enemies[0].conds.map(x => x.k), prompts: (e.prompts || []).map(x => x.text) }; }, solo);
     check("one creature left: Next turn still asks its end-of-turn save and ends its rounds", !so.conds.includes("blinded") && so.prompts.some(t => /STR save DC 12/.test(t)), JSON.stringify(so));
+    /* IDEA-2 (2026-12-01): a dragon's empty lair says why, instead of an empty list */
+    const drag = await st(() => {
+      const c = curCamp(), e = newEncounter(null, "Dragon", 5, [{ name: "Adult Red Dragon", stat: "Adult Red Dragon", cr: monCR("Adult Red Dragon"), count: 1, boss: true }]);
+      c.encounters.push(e); e.bossKit = bossFresh(bossSeed(c, e, e.enemies[0].id)); Store.save(c); return e.id;
+    });
+    await st(() => { FIGHT.eid = null; }); await p.evaluate(id => fightOpen(id), drag); await p.waitForTimeout(200);
+    const lairNote = await p.evaluate(s => (document.querySelector(`${s} .boss-lair-note`) || {}).textContent || "", W);
+    check("IDEA-2: a dragon with no lair actions shows why, and how to add them", /free rules/.test(lairNote) && /Edit \/ import/.test(lairNote), lairNote);
+    /* IDEA-3 (2026-12-01): Preview TV shows what the TV would get from this kit: public clock labels only */
+    await p.evaluate(id => {
+      const c = curCamp(), e = findEnc(c, id);
+      e.bossKit = bossFresh(bossConfig({ ...e.bossKit.config, clocks: [
+        { id: "ritual", name: "Ritual of Ash", publicLabel: "The ritual", visible: true, max: 4, text: "DC 18 to disrupt" },
+        { id: "secret", name: "Secret countdown", visible: false, max: 3, text: "only the DM knows" }] }));
+      Store.save(c); FIGHT.eid = null;
+    }, drag);
+    await p.evaluate(id => fightOpen(id), drag); await p.waitForTimeout(200);
+    await p.click(`${W} [data-boss="preview"]`); await p.waitForTimeout(200);
+    const prev = await p.evaluate(() => { const d = document.querySelector("#bossTvPreview"); if (!d || !d.open) return null; const img = d.querySelector("img"); return { text: d.textContent, img: !!img && img.naturalWidth > 0 }; });
+    check("IDEA-3: Preview TV opens a picture of the TV and lists only public clock labels",
+      !!prev && prev.img && /The ritual/.test(prev.text) && !/Secret countdown|Ritual of Ash|DC 18|only the DM knows/.test(prev.text) && /1 hidden clock/.test(prev.text), JSON.stringify(prev));
+    await p.evaluate(() => document.querySelector("#bossTvPreview").close());
+    /* with the linked map open: public markers by their public label, hidden ones counted only */
+    await p.evaluate(id => {
+      $("#mapSeed").value = "PREV1"; $("#mapRooms").value = 6; renderMap();
+      const c = curCamp(), e = findEnc(c, id), r = currentMap.rooms[0];
+      e.bossKit = bossFresh(bossConfig({ ...e.bossKit.config, mapKey: fogKey(currentMap.params), objects: [
+        { id: "pillar", name: "Soul pillar", publicLabel: "Glowing pillar", visible: true, x: r.cx, y: r.cy, hp: 20, ac: 15 },
+        { id: "trap", name: "Hidden glyph", visible: false, x: r.cx, y: r.cy, hp: 5, ac: 10 }] }));
+      Store.save(c); FIGHT.eid = null;
+    }, drag);
+    await p.evaluate(id => fightOpen(id), drag); await p.waitForTimeout(200);
+    await p.click(`${W} [data-boss="preview"]`); await p.waitForTimeout(300);
+    const prevMap = await p.evaluate(() => { const d = document.querySelector("#bossTvPreview"); if (!d || !d.open) return null; const img = d.querySelector("img"); return { text: d.textContent, img: !!img && img.naturalWidth > 0 }; });
+    check("IDEA-3: with the linked map open, the preview lists public markers by their public label only",
+      !!prevMap && prevMap.img && /Map marker: Glowing pillar/.test(prevMap.text) && !/Soul pillar|Hidden glyph/.test(prevMap.text) && /1 hidden marker/.test(prevMap.text), JSON.stringify(prevMap));
+    await p.evaluate(() => document.querySelector("#bossTvPreview").close());
     await st(() => { FIGHT.eid = null; }); await p.evaluate(i => fightOpen(i.eid), ids); await p.waitForTimeout(200);
     /* security review (2026-11-25): a player's death-save counters are numbers, never page code */
     const bad = await st(i => {

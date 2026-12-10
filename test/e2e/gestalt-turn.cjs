@@ -125,7 +125,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   /* take the armor and shield off (Phase 9: AC comes from what is equipped) */
   const worn = await p.evaluate(() => rosterCur().inv.filter(i => i.eq && eqArmorOf(i, "2024")).map(i => i.id));
   for (const id of worn) { await p.uncheck(`#rosterMain [data-gbinv="eq"][data-iid="${id}"]`); await p.waitForTimeout(80); }
-  check("Phase 9: in armor, Unarmored Defense isn't offered", worn.length === 2);
+  /* C7: the 2024 Fighter kit (SRD 5.2.1 option A) is Chain Mail, Greatsword, Flail, Javelins: no shield */ check("Phase 9: in armor, Unarmored Defense isn't offered", worn.length === 1);
   await p.selectOption("#rosterMain [data-gbac]", "monk"); await p.waitForTimeout(80);
   check("…with Unarmored Defense it works", await p.isEnabled('#rosterMain [data-gbturn="martial"]'));
 

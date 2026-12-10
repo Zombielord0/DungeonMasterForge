@@ -29,3 +29,16 @@ test("audit respects explicit edition and does not silently duplicate an edition
   assert.equal(report.counts["2014"].total,0);
   assert.equal(report.counts["2024"].total,1);
 });
+
+test("description coverage counts per printing and edition independently of mechanics",()=>{
+  const rows = [{...creature,desc:"Original private-by-fixture description.",ref:true},
+    {...creature,n:"Missing"}, {...creature,n:"Pointer",desc:"See page 34."}];
+  const report=monsterContentAudit({monsters:{"2024":rows,"2014":[rows[0]]}});
+  assert.deepEqual(report.descriptionCoverage,[
+    {edition:"2014",source:"fixture",total:1,present:1,missing:0,pointer_or_placeholder:0,reference_or_unapproved:1},
+    {edition:"2024",source:"fixture",total:3,present:1,missing:1,pointer_or_placeholder:1,reference_or_unapproved:1}
+  ]);
+  assert.deepEqual(report.rows.map(row=>row.descriptionStatus),["present","present","missing","pointer_or_placeholder"]);
+  assert.ok(report.rows.every(row=>row.mechanicalStatus==="unverified"));
+  assert.ok(!JSON.stringify(report).includes("Original private-by-fixture description."));
+});

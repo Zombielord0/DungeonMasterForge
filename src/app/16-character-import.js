@@ -85,11 +85,31 @@ function impSubclass(ed, cls, name, arch, D) {
   return impCut(nm, 60);
 }
 /* species, background and feat names, with spelling mistakes allowed (built-in and book names before homebrew) */
-function impSpeciesMatch(ed, name, D) {
+function impSpeciesMatch(ed, name, D, noBooks = false) {
   const R = PC_RACES[ed], L = raceList(ed).filter(k => !R[k].printingLabel), hb = n => speciesCatalogEntry(ed,n);
-  const m = impFuzzyFirst([L.filter(n => !hb(n)), L.filter(n => hb(n) && hb(n).book), L.filter(n => hb(n) && !hb(n).book && !hbFromImport(hb(n)))], L.filter(n => hbFromImport(hb(n))), name, false);
+  const m = impFuzzyFirst([L.filter(n => !hb(n)), noBooks ? [] : L.filter(n => hb(n) && hb(n).book), L.filter(n => hb(n) && !hb(n).book && !hbFromImport(hb(n)))], L.filter(n => hbFromImport(hb(n))), name, false);
   if (m) impReport(D, "Species", m, name);
   return m ? m.name : null;
+}
+/* Species names written as a lineage and a species (rules comparison, 2026-12-08): "Mark of Sentinel Human",
+   "Dragonborn (Red)", and a lineage on its own ("Drow"), which means the built-in lineage before an extra book's species
+   of the same name. null when the name is a built-in species itself or isn't one of these. */
+function impSpeciesLineage(ed, name) {
+  const R = PC_RACES[ed], builtIn = k => Object.hasOwn(R, k) && !R[k].pend && !speciesCatalogEntry(ed, k);
+  const raceKey = n => Object.keys(R).find(k => builtIn(k) && impSame(k, n));
+  const subOf = (k, s) => k ? Object.keys(R[k].subs || {}).find(x => impSame(x, s) || impSame(R[k].subs[x].label, s)) : undefined;
+  if (!name || raceKey(name)) return null;
+  for (const m of [String(name).match(/^(mark of [a-z]+)\s+(.+)$/i), String(name).match(/^(.+?)\s*\(([^)]+)\)$/)]) {
+    if (!m) continue;
+    const [species, lineage] = /^mark of /i.test(m[1]) ? [m[2], m[1]] : [m[1], m[2]], k = raceKey(species), sub = subOf(k, lineage);
+    if (sub) return { race: k, sub };
+  }
+  for (const k of Object.keys(R)) if (builtIn(k)) { const sub = subOf(k, name); if (sub) return { race: k, sub }; }
+  return null;
+}
+/* a Dragonborn whose file names no colour gets a random one from generateCharacter: say so */
+function impAncestryNote(race, sub, D) {
+  if (race === "Dragonborn" && (!sub || sub === "none")) D.report.differ.push("Draconic ancestry: the file doesn't name a dragon colour, so the Forge picked one at random. Check it on the sheet.");
 }
 function impSpeciesPrinting(ed,name,source,D){
   if(typeof source!=="string"||!source.trim())return null;
@@ -361,19 +381,24 @@ function compImport(j, ed) {
   D.report.matched.push(classes.map(x => `${x.cls} ${x.lv}`).join(" / "));
   // species
   const rr=impJSON(j.requiredRace)||{}, rawRaceName=rr.name||impTitle(j.race&&j.race.raceId), rName=impStrip(rawRaceName);
-  const printing=impSpeciesPrinting(ed,rName,rr.source||rr.src||rr.sourceBook||String(rawRaceName).match(/\[([^\]]+)\]\s*$/)?.[1],D);
+  const speciesSource=rr.source||rr.src||rr.sourceBook||String(rawRaceName).match(/\[([^\]]+)\]\s*$/)?.[1];
+  const printing=impSpeciesPrinting(ed,rName,speciesSource,D);
   const R=PC_RACES[ed];
-  let race=printing?.race||Object.keys(R).find(k=>!R[k].pend&&impSame(k,rName))||null, sub=printing?.sub||"none";
-  if (!race) for (const k of Object.keys(R)) { const subs = R[k].subs || {}; const sk = Object.keys(subs).find(s => impSame(s, rName) || impSame(subs[s].label, rName)); if (sk) { race = k; sub = sk; break; } }
+  /* the file names a book we don't have: never a same-named species from a different extra book (rules comparison, 2026-12-08) */
+  const sourceMissed=!printing&&typeof speciesSource==="string"&&!!speciesSource.trim(), otherBook=k=>sourceMissed&&!!speciesCatalogEntry(ed,k)?.book;
+  const lineage=printing?null:impSpeciesLineage(ed,rName);
+  let race=printing?.race||lineage?.race||Object.keys(R).find(k=>!R[k].pend&&!otherBook(k)&&impSame(k,rName))||null, sub=printing?.sub||lineage?.sub||"none";
+  if (!race) for (const k of Object.keys(R)) { if (otherBook(k)) continue; const subs = R[k].subs || {}; const sk = Object.keys(subs).find(s => impSame(s, rName) || impSame(subs[s].label, rName)); if (sk) { race = k; sub = sk; break; } }
   if (race) {
-    D.report.matched.push(`Species: ${sub !== "none" ? sub : speciesName(ed,race)}`);
+    D.report.matched.push(`Species: ${lineage ? subLabel(ed,race,sub) : sub !== "none" ? sub : speciesName(ed,race)}`);
+    impAncestryNote(race, sub, D);
     if (!printing && ed === "2014" && race === "Genasi" && !D.report.differ.some(value=>value.startsWith("Species source "))) {
       D.report.differ.push("Species printing needs review. The Forge chose Genasi from Monsters of the Multiverse. Choose Genasi (Elemental Evil) if that is the character’s source.");
     }
   }
-  else race = impSpeciesMatch(ed, rName, D);
+  else race = impSpeciesMatch(ed, rName, D, sourceMissed);
   if (!race) {
-    const have = impHave("species", rName) || null;
+    const found = impHave("species", rName), have = found && !(sourceMissed && found.book) ? found : null;
     if (have) { race = have.name; D.report.matched.push(`Species: ${have.name} (${impKind(have)})`); }
     else {
       const A = rr.abilityScores || {}, map = { str: "str", dex: "dex", con: "con", int: "int", intelligence: "int", wis: "wis", cha: "cha" };
@@ -436,6 +461,17 @@ function compImport(j, ed) {
   const inv = [];
   gearList.forEach(x => {
     if (!x || !x.name) return;
+    /* a magic item the Forge knows by name ("Dagger of Venom", "Flame Tongue") keeps its magic, with the plain weapon or
+       armor it is made from as its base (C7 QA-10, 2026-12-08), as the PDF and text imports already did */
+    const mg = impMagic(ed, x.name);
+    if (mg) {
+      const base = impGear(ed, x.name).g, field = eqIsWeapon(base) ? "baseWeapon" : eqIsArmor(base) ? "baseArmor" : "";
+      const choices = field === "baseWeapon" ? inventoryWeaponChoices(mg, ed) : field ? inventoryArmorChoices(mg, ed) : [];
+      inv.push({ id: uid("i"), ref: mg.id, itemRules: inventoryRulesSnapshot(mg), n: mg.n, qty: Math.max(1, +x.amount || 1), w: mg.w || 0, att: !!mg.att, attuned: !!x.isAttuned, value: mg.c, note: impCut(x.description, 300),
+        eq: anyEq ? !!x.isEquipped : false, ...(field && choices.some(c => c.n === base.n) ? { [field]: base.n } : {}) });
+      if (itemRulesIncomplete(mg)) D.report.differ.push(`${mg.n} (retained as reference only; complete rules unavailable)`); else D.report.matched.push(`Magic item: ${mg.n}`);
+      return;
+    }
     const { g, n, qty } = impGear(ed, x.name), q = qty * Math.max(1, +x.amount || 1);
     const ex = inv.find(i => i.n.toLowerCase() === n.toLowerCase()); if (ex) { ex.qty += q; return; }
     inv.push({ id: uid("i"), ref: g ? g.id : undefined, n, qty: q, w: impW(g), att: false, attuned: !!x.isAttuned, value: g ? g.c : undefined, note: impCut(x.description, 300), eq: anyEq ? !!x.isEquipped : eqIsWeapon(g) || eqIsArmor(g) });
@@ -508,9 +544,10 @@ function fecsImport(text, ed) {
   const rName = note(8);
   let race = null, sub = "none";
   const R = PC_RACES[ed];
-  race = Object.keys(R).find(k => !R[k].pend && impSame(k, rName)) || null;
+  const lineage = impSpeciesLineage(ed, rName);
+  race = lineage?.race || Object.keys(R).find(k => !R[k].pend && impSame(k, rName)) || null; if (lineage) sub = lineage.sub;
   if (!race) for (const k of Object.keys(R)) { const subs = R[k].subs || {}; const sk = Object.keys(subs).find(s => impSame(s, rName) || impSame(subs[s].label, rName)); if (sk) { race = k; sub = sk; break; } }
-  if (race) D.report.matched.push(`Species: ${sub !== "none" ? sub : race}`);
+  if (race) { D.report.matched.push(`Species: ${lineage ? subLabel(ed, race, sub) : sub !== "none" ? sub : race}`); impAncestryNote(race, sub, D); }
   else if (rName && !/^custom$/i.test(rName) && (race = impSpeciesMatch(ed, rName, D))) { /* matched despite its spelling */ }
   else if (rName && !/^custom$/i.test(rName)) {
     const have = impHave("species", rName);

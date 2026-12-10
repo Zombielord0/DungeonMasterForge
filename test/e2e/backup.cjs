@@ -15,7 +15,7 @@ const server = http.createServer((req, res) => {
 });
 
 // the saved items a backup must carry (filled in from real app data below)
-const KEYS = ["dmforge.pcs.v1", "dmforge.campaigns.v1", "dmforge.favspells", "dmforge.fog.v1"];
+const KEYS = ["dmforge.pcs.v1", "dmforge.campaigns.v1", "dmforge.favspells", "dmforge.fog.v1", "dmforge.campaignDefaults.v1"];
 let SAMPLE = {};
 
 (async () => {
@@ -32,6 +32,7 @@ let SAMPLE = {};
   await p.evaluate(() => {
     for (const i of [1, 2]) { currentPC = pcEnsure(generateCharacter({ seed: "BK" + i, name: "Hero " + i, ed: "2024" })); keepPC(); }
     localStorage.setItem("dmforge.favspells", JSON.stringify(["Shield"]));
+    localStorage.setItem("dmforge.campaignDefaults.v1", JSON.stringify({ edition: "2024", mode: "standard", variant: "" }));
     localStorage.setItem("dmforge.fog.v1", JSON.stringify({ "gen|X|crypt|medium|10": { f: "01,", s: [], t: 1 } }));
   });
   // two pictures: an imported map and an NPC portrait (kept in IndexedDB, not localStorage)
@@ -54,6 +55,15 @@ let SAMPLE = {};
   await p.waitForFunction(() => /picture/.test($("#backupInfo").textContent));
   check("Backup window counts characters, campaigns and pictures", /2 characters/.test(await p.textContent("#backupInfo")) && /1 campaign\b/.test(await p.textContent("#backupInfo")) && /2 pictures/.test(await p.textContent("#backupInfo")), await p.textContent("#backupInfo"));
 
+  // Start a stale summary before downloading, then release its asynchronous picture read after the fresh summary.
+  await p.evaluate(async () => {
+    const pictures = await MAPIMG.all(), original = MAPIMG.all;
+    let release;
+    MAPIMG.all = () => new Promise(resolve => { release = () => resolve(pictures); });
+    const pending = backupInfo();
+    MAPIMG.all = original;
+    window.finishDelayedBackupInfo = () => { release(); return pending; };
+  });
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 5000 }).catch(() => null), p.click("#backupDownload")]);
   check("Download backup saves a file", !!dl);
   const file = dl && await dl.path();
@@ -63,7 +73,10 @@ let SAMPLE = {};
   check("backup holds the map and NPC pictures", bk.images && /^data:image\/png;base64,/.test(bk.images["img-test"] || "") && /^data:image\/png;base64,/.test(bk.images["npc-test"] || ""), JSON.stringify(Object.keys(bk.images || {})));
   check("backup holds every saved item exactly", Object.keys(SAMPLE).every(k => bk.data && bk.data[k] === SAMPLE[k]));
   check("backup leaves out settings like offline mode", bk.data && !("dmforge.offline" in bk.data));
+  await p.waitForFunction(() => /Last backup: (today|\d)/.test($("#backupInfo").textContent));
   check("Backup window remembers the last backup", /Last backup: (today|\d)/.test(await p.textContent("#backupInfo")));
+  await p.evaluate(() => window.finishDelayedBackupInfo());
+  check("A delayed picture read cannot roll back the last backup date", /Last backup: (today|\d)/.test(await p.textContent("#backupInfo")));
 
   // restore: change things, then restore the file
   await p.evaluate(async () => { localStorage.setItem("dmforge.pcs.v1", JSON.stringify({ cur: null, roster: [], updated: 2 })); localStorage.removeItem("dmforge.favspells"); await MAPIMG.del("img-test"); await MAPIMG.put("stray", new Blob(["x"])); });

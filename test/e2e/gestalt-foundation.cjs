@@ -15,7 +15,7 @@ const bundle = ".dev/portal-gestalt.js";
 
 async function signUp(page, name) {
   await page.goto(url);
-  await page.locator("#gate.open").getByText("New here? Create an account").click();
+  await page.locator('#gate.open [data-g="up"]').click();
   await page.fill("#gName", name);
   await page.fill("#gEmail", `${name.toLowerCase()}@example.com`);
   await page.fill("#gPass", "password123");
@@ -153,7 +153,7 @@ async function run() {
     ]);
     assert.equal(savedBuilt.status(), 201);
     /* the Gestalt sheet's own + Add to campaign party button */
-    await player.evaluate(id => { RC.id = id; pcShow("sheet"); renderRosterTab(); }, built.id);
+    await player.evaluate(id => { location.hash = "roster"; RC.id = id; pcShow("sheet"); renderRosterTab(); }, built.id); /* players land on Home now */
     await player.waitForTimeout(1500);
     await player.locator('#rosterMain [data-gbact="joinParty"]').click();
     await player.waitForFunction(id => Portal.inParty(id), built.id, { timeout: 15000 });
@@ -161,7 +161,7 @@ async function run() {
       const t = s => document.querySelector(`#rosterMain ${s}`)?.textContent.replace(/\s+/g, " ").trim() || "";
       return [t("[data-gbhead]"), t("[data-gbresgroup=shared] li"), !!document.querySelector("#rosterMain [data-gbsubfeatures=B]"), !!document.querySelector("#rosterMain #sec-spells")];
     });
-    await player.evaluate(id => { RC.id = id; pcShow("sheet"); renderRosterTab(); }, built.id);
+    await player.evaluate(id => { location.hash = "roster"; RC.id = id; pcShow("sheet"); renderRosterTab(); }, built.id); /* players land on Home now */
     const mine = await sheetParts(player);
     assert.match(mine[0], /Level 6 Cleric \/ Paladin • Life Domain \/ Oath of Devotion • Gestalt \(Balanced\)/);
     assert.match(mine[1], /Hit Dice \(d10\): 6/);

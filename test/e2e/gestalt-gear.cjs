@@ -55,8 +55,10 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["con", "int"], skills: ["Athletics", "Perception", "Investigation"] });
   check("Fighter/Wizard 5 is valid", (await save(fw)) === "");
   let I = await inv();
-  check("9.4 the starting kit is one inventory: the Fighter's Chain Mail, Shield and Longsword, and the Sage's gear", I.some(i => i.n === "Chain Mail" && i.eq) && I.some(i => i.n === "Shield" && i.eq) && I.some(i => i.n === "Longsword") && I.some(i => /Quarterstaff/.test(i.n)) && (await p.evaluate(() => rosterCur().gbKitMoved)), I.map(i => i.n).join(", "));
+  /* C7: the 2024 Fighter kit (SRD 5.2.1 option A) is Chain Mail, Greatsword, Flail, Javelins: no shield */ check("9.4 the starting kit is one inventory: the Fighter's Chain Mail, Greatsword and Flail, and the Sage's gear", I.some(i => i.n === "Chain Mail" && i.eq) && I.some(i => i.n === "Greatsword") && I.some(i => i.n === "Flail") && I.some(i => /Quarterstaff/.test(i.n)) && (await p.evaluate(() => rosterCur().gbKitMoved)), I.map(i => i.n).join(", "));
   check("…saved with the character and still a valid record", await p.evaluate(() => PCS.roster.find(c => c.id === "Aldric").inv.length > 3 && CharacterProgression.gestaltRecordError(rosterCur()) === ""));
+  check("9.11 AC from the kit: Chain Mail 16", (await ac()) === 16 && /AC 16 = Chain Mail 16/.test(await txt("[data-gbacsrc]")), await txt("[data-gbacsrc]"));
+  await addItem("Shield"); await toggle("Shield", "eq", true);
   check("9.11 AC from what's equipped: Chain Mail 16 + Shield 2 = 18", (await ac()) === 18 && /AC 18 = Chain Mail 16 \+ Shield 2/.test(await txt("[data-gbacsrc]")), await txt("[data-gbacsrc]"));
   await toggle("Shield", "eq", false);
   check("…taking the Shield off: 16", (await ac()) === 16);
@@ -73,8 +75,26 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("9.8 two Rings of Protection count once: 17 + ring 1 + cloak 1 = 19", (await ac()) === 19, String(await ac()));
   const conSave = await p.evaluate(() => gestaltStats(rosterCur()).saves.find(s => s.a === "con"));
   check("…and saves get +1 from each item once (+2), with the sources shown", conSave.v === 2 + 3 + 2 && conSave.src.filter(x => /Protection \+1/.test(x)).length === 2, JSON.stringify(conSave));
+  await toggle("Ring of Protection", "attuned", false);
+  await addItem("Luck Blade"); await toggle("Luck Blade", "eq", true); await toggle("Luck Blade", "attuned", true);
+  let luckSave = await p.evaluate(() => gestaltStats(rosterCur()).saves.find(s => s.a === "con"));
+  check("Luck Blade saving throw bonus applies in Gestalt when equipped and attuned", luckSave.v === 2 + 3 + 3 && luckSave.src.some(x => /Luck Blade/.test(x)), JSON.stringify(luckSave));
+  await toggle("Luck Blade", "eq", false);
+  luckSave = await p.evaluate(() => gestaltStats(rosterCur()).saves.find(s => s.a === "con"));
+  check("Luck Blade saving throw bonus leaves Gestalt totals when unequipped", luckSave.v === 2 + 3 + 2 && !luckSave.src.some(x => /Luck Blade/.test(x)), JSON.stringify(luckSave));
+  await toggle("Luck Blade", "eq", true); await toggle("Luck Blade", "attuned", false);
+  luckSave = await p.evaluate(() => gestaltStats(rosterCur()).saves.find(s => s.a === "con"));
+  check("Luck Blade saving throw bonus leaves Gestalt totals when unattuned", luckSave.v === 2 + 3 + 2 && !luckSave.src.some(x => /Luck Blade/.test(x)), JSON.stringify(luckSave));
+  await toggle("Luck Blade", "attuned", true);
   await p.click(`#rosterMain [data-gbinv="attuned"][data-iid="${await idOf("Amulet of Health")}"]`); await p.waitForTimeout(80);
   check("9.6 Balanced attunes to 3: a 4th is refused", /Attunement limit reached: 3/.test(await lastToast()) && !(await p.evaluate(() => rosterCur().inv.find(i => i.n === "Amulet of Health").attuned)) && /3 \/ 3/.test(await txt("[data-gbattune]")));
+  await toggle("Luck Blade", "attuned", false);
+  await addItem("Boots of the Winterlands"); await toggle("Boots of the Winterlands", "eq", true); await toggle("Boots of the Winterlands", "attuned", true);
+  let coldDefense = await p.evaluate(() => ({ defense: pcTypedDamageDefenses(rosterCur(), "cold")?.resistant, shown: defList(rosterCur()).find(x => x[0] === "Resistant")?.[1] }));
+  check("Gestalt item resistance appears on the sheet and typed damage defense", coldDefense.defense && coldDefense.shown.includes("cold"), JSON.stringify(coldDefense));
+  await toggle("Boots of the Winterlands", "eq", false);
+  coldDefense = await p.evaluate(() => ({ defense: pcTypedDamageDefenses(rosterCur(), "cold")?.resistant, shown: defList(rosterCur()).find(x => x[0] === "Resistant")?.[1] || [] }));
+  check("Gestalt item resistance leaves sheet and damage defense when unequipped", !coldDefense.defense && !coldDefense.shown.includes("cold"), JSON.stringify(coldDefense));
   check("9.14 carrying capacity: STR 15 × 15 = 225 lb", /of 225 lb/.test(await txt("[data-gbload]")), await txt("[data-gbload]"));
   // 9.3 an item that needs a Wizard: fine for a Fighter/Wizard
   await addItem("Hat of Wizardry");
@@ -127,6 +147,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await p.evaluate(() => { const t = window.toast; window.toast = m => { window.__toast(String(m)); return t(m); }; RC.id = "Lin"; pcShow("sheet"); renderRosterTab(); });
   check("…and happens once: a reload adds nothing", (await inv()).length === before, `${(await inv()).length} vs ${before}`);
   await toggle("Chain Mail", "eq", false);
+  await addItem("Shield"); await toggle("Shield", "eq", true); /* C7: the 2024 Fighter kit has no shield */
   const monkOpts = await p.evaluate(() => gestaltStats(rosterCur()).ac.options.map(o => o.key).join());
   const sp = await p.evaluate(() => gestaltStats(rosterCur()).speed.parts.map(([l]) => l).join("; "));
   check("a Monk holding a shield gets no Unarmored Defense, no Unarmored Movement and no Martial Arts", !/monk/.test(monkOpts) && !/Unarmored Movement/.test(sp) && await p.isDisabled('#rosterMain [data-gbturn="martial"]'), monkOpts + " | " + sp);
@@ -159,6 +180,8 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["con", "int"], skills: ["Athletics", "Perception", "Investigation"] });
   fw2.choices = { "Weapon Mastery: Gestalt": ["Longsword"] };
   check("Fighter/Wizard 5 for attacks is valid", (await save(fw2)) === "");
+  /* C7: the 2024 Fighter kit (SRD 5.2.1 option A) has a Greatsword, not a Longsword: carry one for these checks */
+  await p.evaluate(() => { const c = rosterCur(), x = IT.data["2024"].find(y => y.n === "Longsword" && y.kind === "gear"); c.inv.push({ id: "i-ls0", ref: x.id, n: x.n, qty: 1, w: x.w || 0, eq: true, att: false, attuned: false, note: "" }); pcPersist(); renderRosterMain(); });
   const atk = n => p.evaluate(n => gestaltAttacks(rosterCur()).find(a => a.name === n), n);
   let ls = await atk("Longsword");
   check("9.12 the equipped Longsword: STR 15 (+2) + proficiency 3 = +5 to hit, 1d8+2 slashing", ls && ls.hit === 5 && ls.dmg === "1d8+2" && ls.type === "slashing", JSON.stringify(ls));
@@ -216,9 +239,9 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("Roll critical damage doubles the dice", /critical hit, dice doubled/.test(await lastToast()), await lastToast());
   const f9 = rec({ id: "Tac", A: "Fighter", B: "Wizard", level: 9, subA: "Champion", subB: "Evoker", bg: "Sage",
     base: { str: 15, dex: 14, con: 13, int: 15, wis: 10, cha: 8 }, bonus: { int: 2, con: 1 }, saves: ["con", "int"], skills: ["Athletics", "Perception", "Investigation"] });
-  f9.choices = { "Weapon Mastery: Gestalt": ["Longsword"] };
+  f9.choices = { "Weapon Mastery: Gestalt": ["Greatsword"] }; /* C7: the 2024 Fighter kit's Greatsword */
   check("Fighter/Wizard 9 is valid", (await save(f9)) === "");
-  check("a Fighter 9's mastery mentions Tactical Master", (await p.evaluate(() => gestaltAttacks(rosterCur()).find(a => a.name === "Longsword").tags.join())).includes("Tactical Master"));
+  check("a Fighter 9's mastery mentions Tactical Master", (await p.evaluate(() => gestaltAttacks(rosterCur()).find(a => a.name === "Greatsword").tags.join())).includes("Tactical Master"));
 
   // security: a huge item description with no spaces can't freeze the spell search
   const ms = await p.evaluate(() => { const r = { inv: [{ id: "i-big", n: "Odd", qty: 1, eq: true, attuned: false, itemRules: { kind: "custom", cat: "Wondrous item", d: "A".repeat(100000) } }] }; const t = performance.now(); gbItemSpells(r); return performance.now() - t; });

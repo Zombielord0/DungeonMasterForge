@@ -40,6 +40,19 @@ const server = http.createServer((req, res) => {
   });
   check("atlas: the same recipe draws the same picture", t1.same && t1.diff, JSON.stringify([t1.same, t1.diff]));
   check("atlas: maps are drawn at 1600 × 1100", t1.size[0] === 1600 && t1.size[1] === 1100, JSON.stringify(t1.size));
+  const matteWater = await p.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = ATLAS_W; canvas.height = ATLAS_H;
+    const ctx = canvas.getContext("2d");
+    const palette = ATLAS_PAL.temperate;
+    atlasPaintRelief(ctx, {
+      W: 2, H: 2, h: [-.8, -.005, -.8, -.005], wet: [0, 0, 0, 0], climate: "temperate", land: "balanced",
+    }, palette, "quiet-water");
+    const rgb = (x, y) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3);
+    return [rgb(20, 40), rgb(ATLAS_W - 20, ATLAS_H - 40)]
+      .every(color => color.every((value, channel) => value === palette.water[channel]));
+  });
+  check("atlas: shallow and deep sea use the same matte color beneath the map artwork", matteWater);
   check("atlas: island has sea on every edge; inland has no sea at all", t1.edgeSea && t1.inlandSea === 0, JSON.stringify([t1.edgeSea, t1.inlandSea]));
   check("atlas: \"mountains\" has more high ground than \"plains\"", t1.mtn > t1.pl * 1.5, JSON.stringify([t1.mtn, t1.pl]));
   check("atlas: rivers end in sea or a lake", t1.riversOk && t1.anyRiver);
@@ -106,6 +119,19 @@ const server = http.createServer((req, res) => {
   const pinAt = id => p.evaluate(async id => { const cv = $("#atlasCv"), m = atlasOf(W.atlasId), q = m.pins[id]; let r = cv.getBoundingClientRect(); window.scrollBy(0, r.top + q.y * r.height - innerHeight / 2);
     const frame = () => new Promise(res => requestAnimationFrame(res)); let last = "", same = 0; for (let k = 0; k < 90 && same < 6; k++) { await frame(); const b = cv.getBoundingClientRect(), key = b.top.toFixed(1) + "," + b.left.toFixed(1); same = key === last ? same + 1 : 0; last = key; }
     r = cv.getBoundingClientRect(); return { x: r.left + q.x * r.width, y: r.top + q.y * r.height }; }, id);
+  const clickPinMenu = async id => {
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const point = await pinAt(id);
+      await p.mouse.click(point.x, point.y);
+      try {
+        await p.waitForFunction(id => !$("#atlasMenu").hidden && ATLAS_VIEW.menu === id &&
+          !!$("#atlasMenu [data-atp='reveal']")?.getClientRects().length, id, { timeout: 5000 });
+        return;
+      } catch (error) { lastError = error; }
+    }
+    throw new Error(`Could not open the reveal menu for pin ${id}: ${lastError?.message || "no menu"}`);
+  };
   await p.evaluate(ids => { const r = wp(ids.r); delete r.atlas; worldSave(); W.sel = ids.r; W.mode = "place"; location.hash = "world"; renderWorld(); }, ids);
   await p.waitForSelector('#worldMain [data-at="make"]');
   check("atlas view: a region's page offers Make a map", await p.locator('#worldMain [data-at="make"]').count() === 1);
@@ -127,12 +153,37 @@ const server = http.createServer((req, res) => {
   check("atlas view: places not found yet are shown to the DM, marked hidden", hid.labels.includes("Sunken Crypt") && hid.crypt.hidden, JSON.stringify(hid));
   const pref = await p.evaluate(ids => { const m = atlasOf(ids.r), keep = JSON.stringify(m.pins); m.pins[ids.north] = { ...m.pins[ids.frost] }; m.pins[ids.north].x += .01; const cv = $("#atlasCv"), r = cv.getBoundingClientRect(), q = m.pins[ids.frost]; const h = atlasHit({ clientX: r.left + q.x * r.width, clientY: r.top + q.y * r.height }); m.pins = JSON.parse(keep); return h.pin && h.pin.id; }, ids);
   check("atlas view: a click on a place's pin picks the place, even next to a region's name", pref === ids.frost, String(pref));
-  // the pin menu: reveal
-  const c0 = await pinAt(ids.crypt); await p.mouse.click(c0.x, c0.y);
-  await p.waitForSelector('#atlasMenu:not([hidden]) [data-atp="reveal"]');
-  await p.click('#atlasMenu [data-atp="reveal"]');
+  // Test menu input with fixed positions instead of screenshot-scale
+  // coordinates from the random terrain. Generation/spacing and pin priority are tested above.
+  await p.evaluate(ids => {
+    const m = atlasOf(ids.r);
+    m.pins[ids.crypt] = { x: .34, y: .43, m: 1 };
+    m.pins[ids.frost] = { x: .44, y: .53, m: 1 };
+    atlasRender();
+  }, ids);
+  const revealPin = async id => {
+    const point = await pinAt(id);
+    const hit = await p.evaluate(({x,y}) => ({
+      canvas: document.elementFromPoint(x, y)?.id,
+      pin: atlasHit({clientX:x, clientY:y}).pin?.id
+    }), point);
+    if (hit.canvas !== "atlasCv" || hit.pin !== id) {
+      throw new Error("Atlas pin is not the click target: " + JSON.stringify({id, point, hit}));
+    }
+    await p.mouse.click(point.x, point.y);
+    await p.waitForFunction(id => ATLAS_VIEW.menu === id &&
+      !!document.querySelector('#atlasMenu:not([hidden]) [data-atp="reveal"]'), id, {timeout:5000});
+    await p.locator('#atlasMenu [data-atp="reveal"]').click();
+  };
+  await revealPin(ids.crypt);
   check("atlas view: the pin menu reveals a place", await p.evaluate(ids => !!wp(ids.crypt).found, ids));
-  const f0 = await pinAt(ids.frost); await p.mouse.click(f0.x, f0.y); await p.waitForSelector('#atlasMenu:not([hidden]) [data-atp="reveal"]'); await p.click('#atlasMenu [data-atp="reveal"]');
+  // Frostford sits where the Crypt's menu can extend. A dismissed menu must
+  // actually leave the canvas clickable, not merely receive a hidden attribute.
+  const closed = await p.locator("#atlasMenu").evaluate(menu => ({
+    hidden: menu.hidden, display: getComputedStyle(menu).display
+  }));
+  check("atlas view: the closed pin menu does not cover the map", closed.hidden && closed.display === "none", JSON.stringify(closed));
+  await revealPin(ids.frost);
   check("atlas view: revealing a place also reveals the regions above it", await p.evaluate(ids => !!(wp(ids.frost).found && wp(ids.north).found && wp(ids.r).found), ids));
   const fits = await p.evaluate(ids => { const m = atlasOf(ids.r); m.pins[ids.bell] = { x: .5, y: .97, m: 1 }; atlasRender(); const pin = atlasPins(ids.r, false).find(x => x.id === ids.bell); atlasMenuShow(pin); const a = $("#atlasMenu").getBoundingClientRect(), w = $(".atlas-wrap").getBoundingClientRect(); atlasMenuHide(); return a.bottom <= w.bottom + 1 && a.top >= w.top - 1; }, ids);
   check("atlas view: a pin near the bottom opens its menu above it, inside the map", fits);
@@ -211,8 +262,12 @@ const server = http.createServer((req, res) => {
   check("tv: the button now says Off TV", /Off TV/.test(await p.textContent('[data-at="tv"]')));
   let n = await tv.evaluate(() => window.tvFrames || 0);
   await p.evaluate(() => { $("#atlasCv").scrollIntoView({ block: "center" }); });
-  const vp = await pinAt(ids.velmor); await p.mouse.click(vp.x, vp.y); await p.waitForSelector('#atlasMenu:not([hidden]) [data-atp="reveal"]'); await p.click('#atlasMenu [data-atp="reveal"]');
-  check("tv: revealing a place re-sends the picture with its name", await waitFrame(n) && await p.waitForFunction(() => atlasTvLabels().includes("Velmor"), null, { timeout: 8000 }).then(() => true, () => false));
+  await clickPinMenu(ids.velmor);
+  const chosen = await p.evaluate(() => wp(ATLAS_VIEW.menu)?.name);
+  await p.click('#atlasMenu [data-atp="reveal"]');
+  const sent = await waitFrame(n), revealed = await p.waitForFunction(() => atlasTvLabels().includes("Velmor"), null, { timeout: 8000 }).then(() => true, () => false);
+  check("tv: revealing a place re-sends the picture with its name", chosen === "Velmor" && sent && revealed,
+    JSON.stringify({ chosen, sent, labels: await p.evaluate(() => atlasTvLabels()) }));
   const nPing = await tv.evaluate(() => window.__msgs.filter(m => m.t === "ping").length);
   /* a spot on the map that's on screen and not under anything (bars, the pin menu), away from the pins */
   const box = await p.evaluate(() => { const cv = $("#atlasCv"); cv.scrollIntoView({ block: "center" }); const r = cv.getBoundingClientRect();
@@ -243,8 +298,12 @@ const server = http.createServer((req, res) => {
   check("region builder: an island reads \"An island\" and its name starts with The", await p.evaluate(() => { W.build.o.name = ""; const d = wbDraft(); return /^An island/.test(d.desc) && /^The /.test(d.name); }), await p.evaluate(() => wbDraft().desc + " / " + wbDraft().name));
   const rb_fid = await p.evaluate(() => document.querySelector("#worldMain [data-wbname]").dataset.wbname);
   const nbox = `#worldMain [data-wbname="${rb_fid}"]`;
-  await p.fill(nbox, "Dragonspine"); await p.waitForTimeout(100);
-  check("region builder: your own feature name is used, and the box keeps focus", await p.evaluate(id => W.build.o.names[id] === "Dragonspine" && wbDraft().atlas.names.find(f => f.id === id).name === "Dragonspine" && document.activeElement && document.activeElement.dataset.wbname === id, rb_fid));
+  await p.fill(nbox, "Dragonspine");
+  const customName = await p.waitForFunction(id => W.build.o.names?.[id] === "Dragonspine"
+    && wbDraft().atlas.names.find(f => f.id === id)?.name === "Dragonspine"
+    && document.activeElement?.dataset.wbname === id, rb_fid, { timeout: 8000 }).then(() => true, () => false);
+  check("region builder: your own feature name is used, and the box keeps focus", customName,
+    JSON.stringify(await p.evaluate(id => ({ name: W.build.o.names?.[id], focused: document.activeElement?.dataset.wbname }), rb_fid)));
   await p.fill(nbox, ""); await p.waitForTimeout(100);
   check("region builder: an emptied name goes back to the made-up one", await p.evaluate(id => { const d = wbDraft().atlas; return d.names.find(f => f.id === id).name === atlasNames(d).find(f => f.id === id).name && !!d.names.find(f => f.id === id).name; }, rb_fid));
   await p.fill(nbox, "Dragonspine"); await p.waitForTimeout(100);

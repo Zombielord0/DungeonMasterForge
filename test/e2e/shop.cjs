@@ -115,6 +115,19 @@ const server = http.createServer((req, res) => {
   check("Buy pays the shown price, with the markup", Math.abs(after - (before - it0.price)) < 0.02, `${after} vs ${before - it0.price}`);
   check("Buy puts the item in the character's inventory", await p.evaluate(n => (PCS.roster[0].inv || []).some(i => i.n === n), it0.n));
   check("For sale shows the marked-up price", await p.evaluate(id => wp(id).sections[0].x === shopSaleText(wp(id).shop) && wp(id).sections[0].x.includes(fmtGp(shopPrice(wp(id).shop, wp(id).shop.stock[3]))), pid));
+  /* buy several of one item at once (C7 IDEA-4): the count box takes the price times the count and the stock */
+  const many = await p.evaluate(id => { const s = wp(id).shop, k = s.stock.map((x, i) => x.qty >= 2 && itemAcquirable(x) ? i : -1).filter(i => i > 0).pop(); PCS.roster[0].coins.gp = (+PCS.roster[0].coins.gp || 0) + 5000; shopRender(); return k === undefined ? null : { k, qty: s.stock[k].qty, n: s.stock[k].n, price: shopPrice(s, s.stock[k]), had: (PCS.roster[0].inv || []).filter(i => i.n === s.stock[k].n).reduce((t, i) => t + +i.qty, 0) }; }, pid);
+  if (!many) check("the shop has an item with more than one in stock", false);
+  else {
+    const gp0 = await gpOf();
+    await p.fill(`#itShop [data-shopn="${many.k}"]`, "2"); await p.click(`#itShop [data-shopbuy="${many.k}"]`); await p.waitForTimeout(100);
+    const got = await p.evaluate(([id, m]) => ({ qty: wp(id).shop.stock[m.k].qty, have: (PCS.roster[0].inv || []).filter(i => i.n === m.n).reduce((t, i) => t + +i.qty, 0) }), [pid, many]);
+    check("Buy with a count of 2 takes two from the stock and gives two", got.qty === many.qty - 2 && got.have === many.had + 2, JSON.stringify([got, many]));
+    check("…and pays twice the price", Math.abs(await gpOf() - (gp0 - 2 * many.price)) < 0.02);
+    const box = `#itShop [data-shopn="${many.k}"]`;
+    if (await p.locator(box).count()) { await p.fill(box, "999"); await p.click(`#itShop [data-shopbuy="${many.k}"]`); await p.waitForTimeout(100);
+      check("a count over the stock buys only what's left", await p.evaluate(([id, m]) => wp(id).shop.stock[m.k].qty === 0, [pid, many])); }
+  }
   await p.waitForTimeout(700); await p.reload(); await p.waitForFunction(() => typeof shopMake === "function");
   check("what's sold stays sold after a reload", await p.evaluate(([id, q]) => wp(id).shop.stock[0].qty === q - 1, [pid, it0.qty]));
   await p.evaluate(id => { const pl = wp(id); pl.sections[0].x = "mine"; worldSave(); shopOpen(pl); }, pid); await p.waitForTimeout(300);

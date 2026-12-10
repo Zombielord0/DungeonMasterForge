@@ -21,6 +21,8 @@ function pcFileHomebrew(c) {
 /* 15.1–15.5: the file */
 function pcFileMake(c) {
   const character = JSON.parse(JSON.stringify(c)); delete character.importReview;
+  // A single-sheet file cannot carry a loan tied to a different saved roster.
+  if (character.artificerStored?.handoff || character.campaignStoredSpellLoan) { delete character.artificerStored; delete character.campaignStoredSpellLoan; if (character.used) delete character.used.artificerStored; }
   const G = CharacterProgression.isGestalt(c);
   const out = { app: PC_FILE_APP, v: PC_FILE_V, made: new Date().toISOString(), ruleset: G ? "gestalt" : "standard", character, homebrew: pcFileHomebrew(c) };
   if (G && !GP.gestaltRecordError(c)) {
@@ -37,10 +39,41 @@ function pcFileMake(c) {
 }
 function pcFileSave(c) { saveFile(pcFileName(c), new Blob([JSON.stringify(pcFileMake(c), null, 2)], { type: "application/json" })); }
 
+// Only ownership inside this one saved character follows the new sheet ID.
+function pcFileRebindArtificerItems(c, previousId) {
+  if (typeof previousId !== "string" || !previousId || !Array.isArray(c.inv)) return 0;
+  const level = clsLv(c, "Artificer"), legacy = edOf(c) === "2014";
+  if (!level) return 0;
+  let rebound = 0;
+  for (const item of c.inv) {
+    if (!item?.id || +item.qty !== 1) continue;
+    const { artificerInfusion: infusion, artificerOrigin: origin, artificerTinkering: tinkering } = item;
+    let matched = false;
+    if (legacy && infusion?.owner === previousId && artificerInfusionKnown(c, infusion.name)) {
+      infusion.owner = c.id;
+      matched = true;
+    }
+    if (origin?.owner === previousId && item.ref && item.ref === origin.plan &&
+        (legacy ? origin.kind === "rightTool" && level >= 3 :
+          origin.kind === "tinker" || (origin.kind === "replica" && level >= 2))) {
+      origin.owner = c.id;
+      matched = true;
+    }
+    if (legacy && tinkering?.owner === previousId && Object.hasOwn(ARTIFICER_TINKER_PROPERTIES, tinkering.kind)) {
+      tinkering.owner = c.id;
+      matched = true;
+    }
+    if (matched) rebound++;
+  }
+  return rebound;
+}
+
 /* 15.6, 15.8, 15.10: read a Forge character file as a new character (the import window's draft) */
 function pcFileRead(j) {
   if (j.v !== PC_FILE_V || !j.character || typeof j.character !== "object" || Array.isArray(j.character)) return { error: "This Forge character file is from a newer Forge, or it's damaged." };
   const c = JSON.parse(JSON.stringify(j.character)), report = { matched: [], made: [], differ: [], dropped: [] };
+  // A single-sheet file cannot carry a loan tied to a different saved roster.
+  if (c.artificerStored?.handoff || c.campaignStoredSpellLoan) { delete c.artificerStored; delete c.campaignStoredSpellLoan; if (c.used) delete c.used.artificerStored; }
   const hb = (Array.isArray(j.homebrew) ? j.homebrew : []).filter(x => x && typeof x === "object" && !Array.isArray(x) && PC_FILE_KINDS.includes(x.kind) && typeof x.name === "string" && x.name.trim()).slice(0, 100);
   /* never the file's own ids or status flags: a new id each, so an entry can't replace one the campaign already has
      (security review); hbPut and the DM's approval check the rest as for any homebrew */
@@ -69,7 +102,7 @@ function pcFileRead(j) {
       const has = !!CLASS_DATA[t.classId] || fresh.some(x => x.kind === "class" && x.name === t.classId);
       if (!has) report.differ.push(`${t.classId} is a homebrew class this device doesn't have, and the file doesn't carry it: the sheet will ask for it`);
       const sub = gbSubclassName(t.subclassId);
-      if (sub && !campaignSubclassChoices("2024", t.classId).some(e => e[0] === sub) && !fresh.some(x => x.kind === "subclass" && x.cls === t.classId && x.name === sub)) report.differ.push(`${t.classId} subclass ${sub} isn't available here: its features won't show until it's added`);
+      if (sub && !campaignSubclassChoices("2024", t.classId, { includeLegacyReferences: true }).some(e => e[0] === sub) && !fresh.some(x => x.kind === "subclass" && x.cls === t.classId && x.name === sub)) report.differ.push(`${t.classId} subclass ${sub} isn't available here: its features won't show until it's added`);
     }
     if (c.gestaltUsed || c.hpCur !== undefined || c.conc) report.matched.push("Hit points, resource uses and Concentration as saved");
   } else {
@@ -77,9 +110,11 @@ function pcFileRead(j) {
     pcIncoming(c); /* numbers, and the edition (2014 or 2024), as for any character from elsewhere */
     report.matched.push(`${classLine(c)}, character level ${totalLv(c)}`);
   }
+  const previousId = c.id;
   for (const k of ["id", "version", "hbPending", "importReview", "mwId"]) delete c[k];
   c.id = uid("pc"); c.importedFrom = { app: PC_FILE_SRC, at: Date.now() };
   if (G && GP.gestaltRecordError(c)) return { error: "This Gestalt character doesn't check out." };
+  if (!G && pcFileRebindArtificerItems(c, previousId)) report.matched.push("This character’s own Artificer items and their saved effects");
   fresh.forEach(x => report.made.push(`${x.kind === "class" ? "Class" : x.kind === "subclass" ? "Subclass" : x.kind[0].toUpperCase() + x.kind.slice(1)}: ${x.name}`));
   return { native: true, src: PC_FILE_SRC, homebrew: fresh, c, report };
 }

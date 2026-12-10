@@ -855,6 +855,12 @@ export function attunementRequirementError(att, classes, isSpellcaster) {
 // variants: the Gestalt variants allowed. approval: new Gestalt characters wait for the DM. gritty: gritty resting (a Short
 // Rest of 4 hours, a Long Rest of 24 hours: PDF §13). approved: character ids the DM has approved, which also overrides the rules.
 export const GESTALT_MODES = Object.freeze(["standard", "mixed", "gestalt"]);
+export function normalizeCampaignDefaults(value) {
+  const edition = ["2014", "2024"].includes(value?.edition) ? value.edition : "";
+  const mode = edition === "2024" && GESTALT_MODES.includes(value?.mode) ? value.mode : "standard";
+  const variant = mode !== "standard" && typeof value?.variant === "string" && Object.hasOwn(GESTALT_VARIANTS, value.variant) ? value.variant : "";
+  return { edition, mode, variant };
+}
 export function normalizeGestaltRules(value) {
   const v = isRecord(value) ? value : {};
   const variants = Array.isArray(v.variants) ? [...new Set(v.variants.filter(x => typeof x === "string" && Object.hasOwn(GESTALT_VARIANTS, x)))] : [];

@@ -22,9 +22,11 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Metamorphous&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/app.css">
 <meta name="forge-extra-monsters" content="/assets/extra-monsters.js">
+<meta name="forge-map-preview" content="/assets/map-preview.js">
 <meta name="forge-monster-index" content="/assets/monster-index.js">
 <meta name="forge-book-references-2014" content="/assets/book-references-2014.js">
 <meta name="forge-book-references-2024" content="/assets/book-references-2024.js">
+<meta name="forge-subclass-text" content="/assets/subclass-text.js">
 </head>
 <body>
 <button class="skip-link" type="button" id="skipLink">Skip to content</button>
@@ -100,6 +102,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </div>
   <div id="sideResults" class="fside-results" role="region" aria-label="Search results" aria-live="polite" hidden></div>
   <nav aria-label="Forge tools">
+    <a href="#home" data-view="home">Home</a>
     <a href="#generate" data-view="generate">Adventure</a>
     <a href="#npc" data-view="npc">NPCs</a>
     <a href="#world" data-view="world">World</a>
@@ -145,18 +148,22 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <div class="card">
     <h2>Compendium</h2>
     <form id="compendiumForm" class="compendium-filters">
-      <label>Search<input type="search" id="compendiumQuery" autocomplete="off" placeholder="Search names or sources"></label>
+      <label class="compendium-query">Search<input type="search" id="compendiumQuery" autocomplete="off" placeholder="Search names or sources" enterkeyhint="search"></label>
       <label>Edition<select id="compendiumEdition"><option>2024</option><option>2014</option></select></label>
       <label>Type<select id="compendiumType"><option value="">All types</option></select></label>
     </form>
     <div class="compendium-list-controls">
-      <p class="muted" id="compendiumCount" aria-live="polite"></p>
+      <p class="muted" id="compendiumCount" aria-live="polite" tabindex="-1"></p>
       <div id="compendiumPages" class="compendium-pages" role="group" aria-label="Compendium pages" hidden>
         <button type="button" class="btn sm" id="compendiumPrevious" aria-controls="compendiumResults">Previous page</button>
         <button type="button" class="btn sm" id="compendiumNext" aria-controls="compendiumResults">Next page</button>
       </div>
     </div>
     <div id="compendiumResults" class="compendium-results"></div>
+    <div id="compendiumPhonePages" class="compendium-phone-pages" role="group" aria-label="Compendium pages after results" hidden>
+      <button type="button" class="btn sm" id="compendiumPhonePrevious" aria-controls="compendiumResults">Previous page</button>
+      <button type="button" class="btn sm" id="compendiumPhoneNext" aria-controls="compendiumResults">Next page</button>
+    </div>
   </div>
 </section>
 <!-- ================= GENERATOR ================= -->
@@ -200,12 +207,13 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       </div>
       <input type="hidden" id="seed">
       <button class="btn primary wide ico ico-swords" type="submit">Forge Adventure</button>
+      <button class="btn wide" type="button" id="manualAdventureStart" style="margin-top:8px">Write from scratch</button>
     </form>
 
     <div id="genOut">
       <div class="card empty">
         <h2>Your next adventure awaits</h2>
-        <p>Choose levels, format and focus, then forge an adventure. Reroll any section you don't like, then save it to the Campaign Tracker.</p>
+        <p>Forge an adventure, or write one from scratch using the same sections. Save either version to the Campaign Tracker.</p>
       </div>
     </div>
   </div>
@@ -302,7 +310,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
           <p class="hint" style="margin:6px 0 0">Pick the look itself under Style on the left.</p>
         </details>
       </div>
-      <div class="map-tools"><button class="btn sm" type="button" id="mapZoomOut" aria-label="Zoom out">−</button><button class="btn sm" type="button" id="mapZoomIn" aria-label="Zoom in">+</button><button class="btn sm" type="button" id="mapFit">Fit</button><span class="muted" id="mapToolsHint">Hover a room to find it in the key, click it to jump there. Drag to move around when zoomed in.</span></div>
+      <div class="map-tools"><button class="btn sm" type="button" id="mapZoomOut" aria-label="Zoom out">−</button><button class="btn sm" type="button" id="mapZoomIn" aria-label="Zoom in">+</button><button class="btn sm" type="button" id="mapFit">Fit</button><button class="btn sm" type="button" id="mapPreviewDungeon" aria-haspopup="dialog" hidden>3D preview</button><span class="muted" id="mapToolsHint">Hover a room to find it in the key, click it to jump there. Drag to move around when zoomed in.</span></div>
       <div class="map-wrap" id="mapWrap"><div class="map-stage"><canvas id="mapCanvas"></canvas><canvas id="mapOverlay" aria-hidden="true"></canvas></div></div>
       <div class="card" id="hostCard" style="margin-top:14px">
         <div class="sec-h"><h3>Player Screen</h3><span class="sp"></span><span class="badge" id="hostStatus">Not connected</span></div>
@@ -346,7 +354,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= TRACKER ================= -->
 <section class="view" id="view-dm-settings">
-  <div class="vhead"><h1>DM Settings</h1><p>Change the active campaign’s rules without rebuilding anyone’s character.</p></div>
+  <div class="vhead"><h1>DM Settings</h1><p>Set defaults for future campaigns or update the active campaign’s rules.</p></div>
   <div id="dmSettingsMain"></div>
 </section>
 <section class="view" id="view-tracker">
@@ -496,7 +504,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         <div class="seg"><label class="opt"><input type="radio" name="bsEd" value="2024" checked><span>2024 (5.5e)</span></label><label class="opt"><input type="radio" name="bsEd" value="2014"><span>2014 (5e)</span></label><label class="opt"><input type="radio" name="bsEd" value="custom"><span>My monsters</span></label></div>
       </div>
       <div class="field"><label for="bsQ">Search</label><input type="search" id="bsQ" autocomplete="off" placeholder="Monster name, e.g. owlbear">
-        <label class="check" style="margin:6px 0 0"><input type="checkbox" id="bsInText"><span>Also search traits and actions</span></label></div>
+        <label class="check" style="margin:6px 0 0"><input type="checkbox" id="bsInText"><span>Also search descriptions, traits, and actions</span></label></div>
       <div class="field row">
         <div><label for="bsCrMin">CR from</label><select id="bsCrMin"></select></div>
         <div><label for="bsCrMax">CR to</label><select id="bsCrMax"></select></div>
@@ -560,18 +568,14 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= SPELLS ================= -->
 <section class="view" id="view-spells">
-  <div class="layout">
-    <form class="card side" id="spForm" autocomplete="off" onsubmit="return false">
-      <div class="field"><label>Rules edition</label>
-        <div class="seg"><label class="opt"><input type="radio" name="spEd" value="2024" checked><span>2024 (5.5e)</span></label><label class="opt"><input type="radio" name="spEd" value="2014"><span>2014 (5e)</span></label></div>
-      </div>
-      <div class="field"><label for="spQ">Search</label><input type="search" id="spQ" autocomplete="off" placeholder="Spell name, e.g. fireball">
-        <label class="check" style="margin:6px 0 0"><input type="checkbox" id="spInDesc"><span>Also search descriptions</span></label></div>
-      <button class="btn wide" type="button" id="spFiltersBtn" aria-expanded="false" aria-controls="spFilters">Filters</button>
+  <div class="sp-wrap">
+    <form class="card sp-top" id="spForm" autocomplete="off" onsubmit="return false">
+      <div class="sp-bar"><label class="sr-only" for="spQ">Search spells</label><input type="search" id="spQ" autocomplete="off" placeholder="Search spells, e.g. fireball">
+        <div class="seg sp-ed" role="group" aria-label="Rules edition"><label class="opt"><input type="radio" name="spEd" value="2024" checked><span>2024</span></label><label class="opt"><input type="radio" name="spEd" value="2014"><span>2014</span></label></div></div>
+      <div class="sp-lv"><span class="sp-lbl">Level</span><div class="chips" id="spLevels"><button class="chip" type="button" data-l="0" aria-pressed="false" aria-label="Cantrip">Cantrip</button><button class="chip" type="button" data-l="1" aria-pressed="false" aria-label="Level 1">1</button><button class="chip" type="button" data-l="2" aria-pressed="false" aria-label="Level 2">2</button><button class="chip" type="button" data-l="3" aria-pressed="false" aria-label="Level 3">3</button><button class="chip" type="button" data-l="4" aria-pressed="false" aria-label="Level 4">4</button><button class="chip" type="button" data-l="5" aria-pressed="false" aria-label="Level 5">5</button><button class="chip" type="button" data-l="6" aria-pressed="false" aria-label="Level 6">6</button><button class="chip" type="button" data-l="7" aria-pressed="false" aria-label="Level 7">7</button><button class="chip" type="button" data-l="8" aria-pressed="false" aria-label="Level 8">8</button><button class="chip" type="button" data-l="9" aria-pressed="false" aria-label="Level 9">9</button></div></div>
+      <div class="sp-more"><button class="btn" type="button" id="spFiltersBtn" aria-expanded="false" aria-controls="spFilters">More filters ▾</button><span class="hint" id="spShowing"></span></div>
       <div id="spFilters">
-      <div class="field"><label>Level</label>
-        <div class="chips" id="spLevels"><span class="chip" data-l="0">Cantrip</span><span class="chip" data-l="1">1</span><span class="chip" data-l="2">2</span><span class="chip" data-l="3">3</span><span class="chip" data-l="4">4</span><span class="chip" data-l="5">5</span><span class="chip" data-l="6">6</span><span class="chip" data-l="7">7</span><span class="chip" data-l="8">8</span><span class="chip" data-l="9">9</span></div>
-      </div>
+      <div class="field"><label class="check"><input type="checkbox" id="spInDesc"><span>Also search descriptions</span></label></div>
       <div class="field row">
         <div><label>Class</label><select id="spClass"><option value="">Any</option></select></div>
         <div><label>School</label><select id="spSchool"><option value="">Any</option></select></div>
@@ -597,7 +601,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       </div>
     </form>
     <div>
-      <div class="card" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="spCount" style="flex:1"></span><button class="btn sm" type="button" id="spExpand" style="flex:0 0 auto">Expand all</button></div><div class="sp-target" id="spTargetRow"></div></div>
+      <div class="card" id="spCountCard" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="spCount" style="flex:1"></span><button class="btn sm" type="button" id="spExpand" style="flex:0 0 auto">Expand all</button></div><div class="sp-target" id="spTargetRow"></div></div>
       <div id="spList"></div>
       <p class="hint" style="margin-top:16px">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>, and from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>. Both are licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>. Spell data compiled by the open-source <a href="https://github.com/5e-bits/5e-database">5e-database</a> project. The SRDs hold only part of each edition's spells, so Wizards of the Coast's other spells aren't listed. Spells marked with a book's name come from open-licensed books (Kobold Press's Deep Magic and Tome of Heroes, and Spells That Don't Suck). <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>.</p>
     </div>
@@ -730,6 +734,10 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     </div>
   </div>
 </section>
+<!-- ================= HOME (22-home.js) ================= -->
+<section class="view" id="view-home">
+  <div id="homeMain" class="home"></div>
+</section>
 <!-- ================= FEATURE REQUESTS ================= -->
 <section class="view" id="view-requests">
   <div class="layout">
@@ -804,6 +812,33 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" type="button" id="impCampCancel" style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" id="impCampGo" style="flex:0 0 auto">Import</button></div>
 </div></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box"><h3 id="modalTitle">Are you sure?</h3><p id="modalMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="modalNo" style="flex:0">Cancel</button><button class="btn danger" id="modalYes" style="flex:0">Confirm</button></div></div></div>
+<dialog class="card" id="installHelp" aria-labelledby="installHelpTitle">
+  <h3 id="installHelpTitle">Install the Forge</h3>
+  <ol>
+    <li>Open the Forge in Safari.</li>
+    <li>Tap <b>Share</b>. If it’s inside Safari’s menu, open the menu first.</li>
+    <li>Scroll down and choose <b>Add to Home Screen</b>.</li>
+    <li>Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.</li>
+  </ol>
+  <p class="hint">If Add to Home Screen is missing, scroll to <b>Edit Actions</b> to add it.</p>
+  <form method="dialog"><button class="btn" type="submit" autofocus>Done</button></form>
+</dialog>
+<dialog class="card map-preview" id="mapPreview" aria-labelledby="mapPreviewTitle">
+  <div class="map-preview-head">
+    <h3 id="mapPreviewTitle"></h3>
+    <form method="dialog"><button class="btn sm" type="submit">Close</button></form>
+  </div>
+  <div class="map-preview-stage" id="mapPreviewStage">
+    <p class="map-preview-status" id="mapPreviewStatus" role="status"></p>
+  </div>
+  <div class="map-preview-controls" id="mapPreviewControls" hidden>
+    <button class="btn sm" type="button" data-preview-action="play" aria-pressed="false">Animate</button>
+    <button class="btn sm" type="button" data-preview-action="out" aria-label="Zoom out">−</button>
+    <button class="btn sm" type="button" data-preview-action="in" aria-label="Zoom in">+</button>
+    <button class="btn sm" type="button" data-preview-action="reset">Reset view</button>
+    <p id="mapPreviewHelp" class="muted">Drag or use the arrow keys to orbit. Scroll or pinch to zoom.</p>
+  </div>
+</dialog>
 <div id="toast"></div>
 
 <!-- The built-in spells, monsters and items, then the app. npm run build writes these into public/assets/ with a fingerprint in each name. -->

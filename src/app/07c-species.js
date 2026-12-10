@@ -67,12 +67,12 @@ const PC_RACES = {
       "Forest Gnome": { traits: ["Forest Gnome Lineage"], d: "Minor Illusion and Speak with Animals." },
       "Rock Gnome": { traits: ["Rock Gnome Lineage"], d: "Mending, Prestidigitation and tiny clockwork devices." } } },
     Goliath: { asi: {}, speed: 35, term: "Giant ancestry", traits: ["Giant Ancestry", "Large Form", "Powerful Build"], subs: {
-      "Cloud Giant": { label: "Goliath (Cloud Giant)", traits: ["Cloud's Jaunt"], d: "Bonus action: teleport 30 ft." },
-      "Fire Giant": { label: "Goliath (Fire Giant)", traits: ["Fire's Burn"], d: "Your hits deal an extra 1d10 fire." },
-      "Frost Giant": { label: "Goliath (Frost Giant)", traits: ["Frost's Chill"], d: "Your hits deal an extra 1d6 cold and slow the target." },
-      "Hill Giant": { label: "Goliath (Hill Giant)", traits: ["Hill's Tumble"], d: "Your hits can knock creatures prone." },
-      "Stone Giant": { label: "Goliath (Stone Giant)", traits: ["Stone's Endurance"], d: "Reaction: reduce damage by 1d12 + CON." },
-      "Storm Giant": { label: "Goliath (Storm Giant)", traits: ["Storm's Thunder"], d: "Reaction: deal 1d8 thunder to whoever hurt you." } } },
+      "Cloud Giant": { label: "Goliath (Cloud Giant)", traits: ["Cloud's Jaunt"], d: "Bonus action: teleport up to 30 ft to an unoccupied space you can see." },
+      "Fire Giant": { label: "Goliath (Fire Giant)", traits: ["Fire's Burn"], d: "After dealing damage with a hit from an attack roll, you can add 1d10 fire damage to that target." },
+      "Frost Giant": { label: "Goliath (Frost Giant)", traits: ["Frost's Chill"], d: "After a damaging attack hit, add 1d6 cold damage and reduce the target’s Speed by 10 ft until your next turn begins." },
+      "Hill Giant": { label: "Goliath (Hill Giant)", traits: ["Hill's Tumble"], d: "After a damaging attack hit against a Large or smaller creature, you can knock it prone." },
+      "Stone Giant": { label: "Goliath (Stone Giant)", traits: ["Stone's Endurance"], d: "When you take damage, use your reaction to reduce it by 1d12 plus your Constitution modifier." },
+      "Storm Giant": { label: "Goliath (Storm Giant)", traits: ["Storm's Thunder"], d: "When a creature within 60 ft damages you, use your reaction to deal 1d8 thunder damage to it." } } },
     Halfling: { asi: {}, speed: 30, traits: ["Brave", "Halfling Nimbleness", "Luck", "Naturally Stealthy"] },
     Human: { asi: {}, speed: 30, extraSkills: 1, traits: ["Resourceful", "Skillful", "Versatile"] },
     Orc: { asi: {}, speed: 30, traits: ["Adrenaline Rush", "Darkvision 120 ft", "Relentless Endurance"] },
@@ -98,7 +98,7 @@ const BOOK_LINEAGES_2014 = {
   ],
   Gnome: [
     ["Deep Gnome", "scag", { dex: 1 }, "Your darkvision reaches 120 ft. Stone Camouflage grants advantage on Dexterity (Stealth) checks to hide in rocky terrain. You know Undercommon alongside Common and Gnomish.", { languages: ["Undercommon"] }],
-    ["Mark of Scribing", "erlw", { cha: 1 }, "Add 1d4 to History checks and calligrapher’s supplies checks. Know Message and cast Comprehend Languages once per long rest. At character level 3, add one Magic Mouth cast per long rest. Intelligence governs the innate spells. Spells of the Mark adds options to each Spellcasting or Pact Magic class list."]
+    ["Mark of Scribing", "erlw", { cha: 1 }, "Add 1d4 to History checks and calligrapher’s supplies checks. Know Message and cast Comprehend Languages once per short or long rest. At character level 3, add one Magic Mouth cast per long rest. Intelligence governs the innate spells. Spells of the Mark adds options to each Spellcasting or Pact Magic class list."]
   ],
   Halfling: [
     ["Ghostwise Halfling", "scag", { wis: 1 }, "Silent Speech lets you speak telepathically to one creature within 30 ft at a time. The creature understands your message if you share a language."],
@@ -199,11 +199,23 @@ function legacyMarkVariant(ability,d,extra={}){
   return {src:"erlw",asiOverride:{[ability]:2},plus1Override:0,extraSkillsOverride:0,markPlus1:ability,traitsOverride:[],languagePicks:1,d,...extra};
 }
 Object.assign(PC_RACES["2014"].Human.subs,{
-  "Mark of Handling":legacyMarkVariant("wis","Add 1d4 to Animal Handling and Nature checks with their normal abilities. Cast Animal Friendship and Speak with Animals using Wisdom, each once per long rest without materials. From level 3 the two spells can also affect monstrosities with Intelligence 3 or less; confirm eligible targets. Expand your class spell lists.",{traits:["Mark of Handling"]}),
+  "Mark of Handling":legacyMarkVariant("wis","Add 1d4 to Animal Handling and Nature checks with their normal abilities. Cast Animal Friendship and Speak with Animals using Wisdom, each once per short or long rest without materials. From level 3 the two spells can also affect monstrosities with Intelligence 3 or less; confirm eligible targets. Expand your class spell lists.",{traits:["Mark of Handling"]}),
   "Mark of Making":legacyMarkVariant("int","Add 1d4 to Intelligence (Arcana) and checks using artisan's tools. Choose one artisan's tool proficiency. Learn Mending; cast Magic Weapon with Intelligence once per long rest, lasting 1 hour without concentration for that cast. Expand your class spell lists.",{traits:["Mark of Making"]}),
   "Mark of Passage":legacyMarkVariant("dex","Walking speed is 35 ft. Add 1d4 to Dexterity (Acrobatics) and checks operating or maintaining land vehicles. Cast Misty Step using Dexterity once per long rest. Expand your class spell lists.",{speed:35,traits:["Mark of Passage"]})
 });
 PC_RACES["2014"]["Half-Elf"].subs["Mark of Detection"]=legacyMarkVariant("wis","Keep half-elf darkvision, Fey Ancestry and languages, replacing Skill Versatility. Add 1d4 to Intelligence (Investigation) and Wisdom (Insight). Cast Detect Magic and Detect Poison and Disease, adding See Invisibility at level 3; each has one use per long rest, using Wisdom and requiring no materials. Expand your class spell lists.",{traitsOverride:["Darkvision 60 ft","Fey Ancestry"],traits:["Mark of Detection"]});
+/* An extra-book species' "Languages." line (rules comparison, 2026-12-08): { fixed: names, pick: one "A or B" group }.
+   "a language associated with your Heritage" and other open choices are left out. */
+function bookSpeciesLanguages(entry) {
+  const m = entry?.book && String(entry.desc || "").match(/\*\*Languages?\.\*\*\s*([^\n]*)/);
+  if (!m) return { fixed: [], pick: [] };
+  let s = m[1].replace(/\([^)]*\)/g, "").split(/\.\s/)[0].replace(/^You can speak(?:, read,? and write)?\s*/i, "").replace(/\.\s*$/, "");
+  let pick = [];
+  const g = s.match(/(?:your choice of|either|one of the following:)\s*(.+)$/i);
+  if (g) { pick = g[1].split(/,\s*(?:or\s+)?|\s+or\s+/).map(x => x.trim()).filter(Boolean); s = s.slice(0, g.index); }
+  const fixed = s.split(/,\s*(?:and\s+)?|\s+and\s*/).map(x => x.trim()).filter(x => x && !/^an?\s|language/i.test(x));
+  return { fixed, pick };
+}
 function legacyMarkPlus1(ed,race,sub){
   return ed==="2014"?PC_RACES[ed]?.[race]?.subs?.[sub]?.markPlus1||"":"";
 }
@@ -272,6 +284,16 @@ function tomeSpeciesTrait(c,id,trait){
 function tomeLineage(c,id,lineage){
   const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
   return entry?.book===true&&entry.src==="toh"&&entry.id==="book-toh_"+id&&c.sub===lineage&&(entry.subs||[]).some(t=>t.n===lineage);
+}
+// Tome of Heroes, pp. 34–36. The Human Chassis has no Darkvision.
+const TOME_GEAR_CHASSIS = {
+  "Dwarf Chassis": { size:"Medium", speed:25, darkvision:60, language:"Dwarvish" },
+  "Gnome Chassis": { size:"Small", speed:25, darkvision:60, language:"Gnomish" },
+  "Human Chassis": { size:"Medium", speed:30, darkvision:0, languageChoice:true },
+  "Kobold Chassis": { size:"Small", speed:30, darkvision:60, language:"Draconic" },
+};
+function tomeGearChassis(ed,race,sub){
+  return Object.hasOwn(TOME_GEAR_CHASSIS,sub)&&tomeLineage({ed,race,sub},"gearforged",sub) ? TOME_GEAR_CHASSIS[sub] : null;
 }
 function tomeRequiredLineage(c){
   const entry=PC_RACES[edOf(c)]?.[c.race]?.catalogEntry;
@@ -421,13 +443,16 @@ const SPECIES_SIZES={
   }
 };
 function speciesSizeOptions(ed,race){return PC_RACES[ed]?.[race]?.sizes||SPECIES_SIZES[ed]?.[race]||[];}
-function baseSpeciesSize(ed,race,choice){
+function baseSpeciesSize(ed,race,choice,sub){
+  const chassis=tomeGearChassis(ed,race,sub);
+  if(chassis)return chassis.size;
   const allowed=speciesSizeOptions(ed,race);
   return allowed.includes(choice)?choice:allowed[0];
 }
 function characterSpeciesSize(c){
+  const stature=armorerGiantStature(c);if(stature?.size)return stature.size;
   if(revisedEberronSpecies(c,"changeling")&&["Small","Medium"].includes(c.efotaShape))return c.efotaShape;
-  return speciesFormActive(c,"Large Form")?"Large":baseSpeciesSize(edOf(c),c.race,c.speciesSize);
+  return speciesFormActive(c,"Large Form")?"Large":baseSpeciesSize(edOf(c),c.race,c.speciesSize,c.sub);
 }
 function speciesSizeHTML(ed,race,selected,attribute){
   const sizes=speciesSizeOptions(ed,race);
@@ -520,7 +545,9 @@ function raceInfo(ed, race, sub) {
     if(ed==="2014")R.asi.wis=2;
     R.hpLv+=1;
   }
-  R.darkvision = Math.max(catalogSpeciesDarkvision(B.catalogEntry), ...R.traits.map(darkvisionRange));
+  const chassis=tomeGearChassis(ed,race,sub);
+  if(chassis)R.speed=chassis.speed;
+  R.darkvision = Math.max(chassis?.darkvision||0, catalogSpeciesDarkvision(B.catalogEntry), ...R.traits.map(darkvisionRange));
   if (S?.darkvisionTint) R.darkvisionTint = S.darkvisionTint;
   return R;
 }
@@ -637,7 +664,7 @@ Object.assign(FEAT_DESC, {
   "Elf Weapon Training": "Proficiency with longswords, shortswords, shortbows and longbows.", "High Elf Cantrip": "One wizard cantrip of your choice, cast with INT.",
   "Fleet of Foot": "Base walking speed of 35 ft (included).", "Mask of the Wild": "You may attempt to hide in light natural obscurity, including foliage, heavy rain, falling snow or mist. Confirm the surroundings and resolve the Hide attempt at the table.",
   "Superior Darkvision 120 ft": "See 120 ft in dim light as if bright, and in darkness in shades of grey.",
-  "Sunlight Sensitivity": "Disadvantage on attacks and sight-based Perception in direct sunlight.",
+  "Sunlight Sensitivity": "Apply disadvantage to your attack roll if you or your target are in direct sunlight. Apply disadvantage to a sight-based Wisdom (Perception) check if you or what you are trying to see are in direct sunlight.",
   "Drow Magic": "Know Dancing Lights. At character level 3 gain one innate Faerie Fire cast, and at level 5 gain one innate Darkness cast. Recover each after a long rest; Charisma is the spellcasting ability.",
   "Drow Weapon Training": "Proficiency with rapiers, shortswords and hand crossbows.",
   "Naturally Stealthy": "You may attempt to hide when the only obscurity is a creature at least one size larger than you. Confirm the situation and resolve the Hide attempt with the DM.",
@@ -657,7 +684,7 @@ Object.assign(FEAT_DESC, {
   "Forest Gnome Lineage": "Minor Illusion cantrip; Speak with Animals proficiency-bonus times per long rest.",
   "Rock Gnome Lineage": "Mending and Prestidigitation cantrips; build tiny clockwork devices.",
   "Giant Ancestry": "A boon from your giant heritage (listed below), usable proficiency-bonus times per long rest.",
-  "Cloud's Jaunt": "Bonus action: teleport up to 30 ft to a space you can see.", "Fire's Burn": "When you hit with an attack, deal an extra 1d10 fire damage.",
+  "Cloud's Jaunt": "Bonus action: teleport up to 30 ft to an unoccupied space you can see.", "Fire's Burn": "After dealing damage with a hit from an attack roll, you can add 1d10 fire damage to that target.",
   "Frost's Chill": "After a damaging attack hit, add 1d6 cold damage and reduce the target’s speed by 10 ft until your next turn begins.", "Hill's Tumble": "After a damaging attack hit against a Large or smaller creature, you can make it prone.",
   "Stone's Endurance": "Reaction when damaged: reduce the damage by 1d12 + CON.", "Storm's Thunder": "Reaction when a creature within 60 ft damages you: deal it 1d8 thunder damage.",
   "Large Form": "At character level 5, use a bonus action to become Large if there is room. Gain advantage on Strength checks and increase your Speed by 10 feet. The form lasts up to 10 minutes and can be ended without an action. Once per long rest.",
@@ -818,7 +845,7 @@ function featDesc(f, c, feature) {
   const ed = edOf(c);
   const cls = feature?.mc || c?.cls;
   const row = chosenSubclassFeature(f, c, feature);
-  if (row) return (row.d || "") + fxNote(row.fx);
+  if (row) return mdTablesToText(row.d || "") + fxNote(row.fx);
   const classRow = classData(ed, cls)?.hbx?.features?.find(x => x.n === f);
   if (classRow?.d) return classRow.d;
   if (f === "Subclass: not chosen yet") return "Pick your subclass with the Choose subclass button on this sheet.";
@@ -859,5 +886,452 @@ function featLi(f, tag, c, edit, feature, move = "", key = "") {
   const d = featDesc(f, c, feature), full = subFeatDesc(f, c) || chosenSubclassFeature(f, c, feature) ? "" : FEAT_FULL[f];
   const head = `<b>${esc(f)}</b> <span class="muted" style="font-size:13px">(${tag})</span>${d ? `<div class="ft-desc">${esc(d)}</div>` : ""}${edit ? featureChoiceHTML(c, f) : ""}`;
   const row = key ? ` data-orow="features" data-okey="${esc(key)}"` : "";
-  return full ? `<li class="ft-li"${row}>${move}<details><summary title="Show the full description">${head}</summary><div class="ft-full">${esc(full)}</div></details></li>` : `<li${row}>${move}${head}</li>`;
+  return full ? `<li class="ft-li"${row}>${move}<details><summary title="Show the full description">${head}</summary><div class="ft-full">${esc(full)}</div>${conditionLinksHTML(edOf(c), full)}</details></li>` : `<li${row}>${move}<div class="ft-body">${head}</div></li>`;
+}
+
+function dwarfBookOverview(ed) {
+  const revised = ed === "2024";
+  return {
+    intro: revised
+      ? "The revised lore traces dwarves to a forge deity who shaped them from the earth and gave them a connection to stone and metal. Early dwarf communities carved their homes into mountains and below ground, and stories of their struggles with giants and creatures of the Underdark became part of their legends."
+      : "The legacy rules introduce dwarves as long-lived, hardy people associated with mountains, underground halls, and the skilled working of stone and metal. The traditions of a clan and the stories passed down across generations can give a dwarf adventurer a strong connection to home.",
+    detailTitle: "Appearance",
+    detail: revised
+      ? "The chapter describes dwarves as compact and often bearded. The species entry gives them a typical height of about four to five feet."
+      : "Dwarves are typically four to five feet tall and have a stocky build. The book describes hair and skin tones that vary, and notes the particular care many dwarves give to their beards.",
+    source: revised ? "https://www.dndbeyond.com/sources/dnd/br-2024/character-origins#Dwarf" : "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races#Dwarf",
+    sourceLabel: revised ? "2024 Basic Rules: Dwarf" : "2014 Basic Rules: Dwarf"
+  };
+}
+
+const REVISED_CORE_SPECIES_OVERVIEWS = {
+  Dragonborn: [
+    "The revised book offers more than one account of how dragonborn first came from dragon eggs. The stories disagree about the role of dragon gods, but in each case the dragonborn’s appearance preserves a visible connection to dragon ancestry.",
+    "Dragonborn stand on two legs and resemble wingless dragons. The book describes scales, a sturdy build, bright eyes and horns; coloration and other features reflect their draconic ancestry. The entry gives a typical height of about five to seven feet."
+  ],
+  Elf: [
+    "In the revised creation story, Corellon’s first elves could change forms. After losing that ability, elves withdrew to the Feywild and eventually traveled to other planes. Environments that they inhabit across generations shape the magic associated with lineages such as drow, high elves and wood elves.",
+    "The book describes pointed ears and no facial or body hair. Elves have long lives and rest through a conscious trance rather than sleep. The appearance and magic of a lineage need not indicate that an individual elf lives in the environment associated with that lineage."
+  ],
+  Gnome: [
+    "Gnomish stories trace the first gnomes to gods of invention, illusion and underground life. Early communities kept out of sight in woods and burrows, deterring predators with traps and winding tunnels. Their gods taught them magic that eventually gave rise to the forest and rock lineages.",
+    "Gnomes generally stand three to four feet tall, with large eyes and pointed ears. A lifespan of about 425 years gives them time to pursue many interests. The book even pictures a roof-loving gnome finding a little shelter under a hat."
+  ],
+  Goliath: [
+    "Goliaths descend from giants and inherit supernatural favors tied to that ancestry. Some can use their gift to move in an instant or weather a heavy blow, and experienced goliaths can briefly grow much larger. Goliaths have made their own way apart from the wars of giantkind.",
+    "A goliath typically stands seven to eight feet tall. Details can echo the individual’s giant kin: the chapter gives stone and fire giants as examples of different family resemblances, rather than assigning every goliath a single look."
+  ],
+  Halfling: [
+    "The revised lore connects halflings with gods associated with home and community, and takes their famous luck seriously. It also describes curious travelers and many kinds of halfling communities, so the species is not limited to village life.",
+    "The book’s species entry gives a typical height of about two to three feet. Their compact size helps them move through crowds and tight spaces. It does not require a particular outfit or assign a single appearance to every community."
+  ],
+  Human: [
+    "Humans are widespread across the planes, and the book emphasizes how much their ambitions, faiths and ways of life can differ. It leaves their origins unsettled. One story points to an early human gathering in Sigil, the City of Doors, as a possible starting point for their spread.",
+    "Humans can resemble any of the people of Earth. The revised game entry offers either a Small human, typically two to four feet tall, or a Medium human, typically four to seven feet tall."
+  ],
+  Orc: [
+    "Orc creation stories credit Gruumsh with gifts that helped the earliest orcs cross open plains, deep caves and dangerous seas. Orcs keep those gifts whether or not they worship him. Tales of their ancestors’ journeys inspire some to seek adventures of their own; others would rather choose a different path.",
+    "The revised entry describes most orcs as tall and broad, usually about six to seven feet. Gray skin, sharply tapered ears and protruding lower canine teeth that look like little tusks are typical."
+  ],
+  Tiefling: [
+    "A tiefling’s fiendish legacy comes from a birth in the Lower Planes or from ancestors with ties there. The book distinguishes Abyssal, Chthonic and Infernal legacies. That connection can grant magic, but it does not decide what kind of person the tiefling becomes.",
+    "Appearance can reflect a legacy without following a fixed template. Abyssal tieflings may have fur or tusks; Chthonic ones may look corpse-like or take after fiends such as night hags; Infernal tieflings may show tails, spines or gold-colored eyes."
+  ]
+};
+const LEGACY_CORE_SPECIES_OVERVIEWS = {
+  Dragonborn: [
+    "In the legacy account, dragonborn come from dragon eggs and trace their beginnings to dragons or their gods. They prize their clans and hold themselves responsible for the reputation of the whole clan. An adventurer can bring honor home by mastering a craft or seeking out others worthy of their trust.",
+    "These tall, powerfully built dragon kin have clawed hands and feet but neither a tail nor wings. Their fine scales often have a brass or bronze cast, though some individuals show stronger colors linked to their ancestry."
+  ],
+  Elf: [
+    "The legacy rules portray elves as long-lived people drawn to art, magic and the natural world. Generations may pass elsewhere while they perfect a craft or make a decision. The book describes communities hidden in woodlands as well as travelers who share their art, learning or magic with other peoples.",
+    "Elves generally have a slight frame and finely defined features. Their skin, hair and eyes cover a wide range, including copper-toned skin, blue or green hair and metallic-looking eyes. The book describes no facial hair and little body hair, with dress often bright and finely made."
+  ],
+  Gnome: [
+    "The legacy chapter presents gnomes as curious people who combine jokes and pranks with serious dedication to their work. Engineers, alchemists and other inventive trades are common examples. Their burrows in wooded hills can be hard to find, with concealed entrances and illusions shielding bright rooms inside.",
+    "Many gnomes stand just over three feet tall. The book pictures expressive faces, large noses and fair hair that sticks out in many directions. Elaborate embroidery or a carefully shaped beard can add a flourish to otherwise modest dress."
+  ],
+  "Half-Elf": [
+    "Half-elves in the legacy chapter often navigate communities whose lifespans and expectations differ. Their experiences can lead them into diplomacy, travel, or companionship with other people who have never felt entirely at home in one society.",
+    "The book describes a wide range of features and coloring, reflecting both sides of a half-elf’s ancestry. Around five to six feet is common. A half-elf may have an elf parent’s eyes but can also grow a beard."
+  ],
+  "Half-Orc": [
+    "The legacy chapter describes half-orcs growing up where human and orc communities meet. Some become leaders among orcs, while others leave to build a reputation by their own deeds. The stories a character grew up with can give their adventures very different purposes.",
+    "Half-orcs can take after either side of their family. The book commonly depicts gray-toned skin and prominent teeth, with heights from five to seven feet. In communities where scars carry meaning, they may be worn as decoration or recall an injury."
+  ],
+  Halfling: [
+    "In the legacy chapter, halflings are practical people who care for their friends and communities. Some live in farming settlements guided by family elders, while others spend their lives on the road or among other peoples. Protecting a friend or simply seeing what lies beyond home can set one on the adventurer’s path.",
+    "A typical halfling stands about three feet tall. The book often describes a sturdy build, wavy brown or sandy hair and brown or hazel eyes. Comfortable clothes are favored, often in cheerful colors."
+  ],
+  Human: [
+    "Legacy humans have varied customs and ambitions, and the chapter contrasts their short individual lives with institutions that can last for centuries. A human adventurer might hope to leave something behind that a city, family, order or school will carry on.",
+    "The chapter gives no single physical template for humans. Builds and coloring differ widely, and individuals often stand from about five feet to a little over six."
+  ],
+  Tiefling: [
+    "The legacy chapter traces its core tiefling bloodline to a pact that left the influence of Asmodeus on descendants who had no part in making it. Their heritage is visible, and the book explores the challenge of being judged for it rather than for their actions.",
+    "Tieflings can look broadly human but have conspicuous horns, a thick tail and pointed canine teeth. The chapter gives several horn shapes and describes eyes of a single solid color without an obvious pupil. Their skin can show human tones or shades of red."
+  ]
+};
+
+const MPMM_SPECIES_BOOK_OVERVIEWS = {
+  "Aarakocra": [5, "Aarakocra trace their origins to the Elemental Plane of Air. In the book’s account, their ancestors served the Wind Dukes of Aaqa and received some of their power over winds. Their descendants still carry traces of that gift.", "From below, an aarakocra in flight can be mistaken for a large bird. Standing upright, they are often about five feet tall, with narrow legs ending in talons, feathered bodies, and heads that may resemble parrots or eagles."],
+  "Aasimar": [7, "An aasimar is a mortal touched by the Upper Planes. The book describes both celestial ancestry and an infusion of heavenly power as paths to that connection. It can manifest in ways that bring light, comfort an injured companion, or turn outward in battle.", "Aasimar often resemble their parents. In this printing, signs of their heritage can be subtle: unusual eyes, metallic freckles, an oddly colored shadow, or a faint halo. These are suggestions, not required traits."],
+  "Bugbear": [8, "Bugbears are related to goblins and hobgoblins. The Multiverse book traces them to hidden places in the Feywild and tells how they crossed to the Material Plane. The knack for being hard to notice remains even among bugbears who have left the old gods behind.", "They have long arms and legs, coarse hair, sharp teeth and angular ears. Their large build can make it surprising how quietly they move or how small a hiding place they can fit into."],
+  "Centaur": [9, "Different centaur peoples come from different realms; the book’s version comes from the Feywild. It describes a magical connection to nature and a way of moving that suits open ground.", "The upper half resembles an elf and can have the same range of complexions. Below the waist the body is that of a horse, with four legs and hooves."],
+  "Changeling": [10, "Changelings can reshape their appearance, a gift the book ties to their Feywild origins. Some use a new appearance briefly, while others develop identities that carry their own histories and express a lasting part of who they are.", "Their natural form has a faded look, with little detail to the features. The form someone meets can look quite different because a changeling can choose how they present themselves."],
+  "Deep Gnome": [11, "Deep gnomes, also called svirfneblin, live in the Underdark. Its magic helps them blend into their surroundings and makes them difficult to locate, skills that have helped their communities survive among underground dangers.", "This printing describes a Small humanoid. It emphasizes magical camouflage and unusually far-reaching vision in darkness rather than specifying a uniform coloring."],
+  "Duergar": [12, "Duergar descend from dwarves who lived in the deepest Underdark. Magic from that place and experiments by mind flayers and other aberrations left them with powers that their descendants inherited. Their ancestors freed themselves and made lives beyond captivity.", "The book describes a Medium humanoid of dwarven ancestry with strong vision in darkness. It does not give a single appearance for all duergar."],
+  "Eladrin": [13, "Eladrin are elves of the Feywild whose magic lets them step quickly from place to place. The book connects them to seasonal moods, but some eladrin change season over time and others stay with one throughout their lives.", "Seasonal affinity can shape an eladrin’s appearance as well as mood. The book gives four seasonal themes without requiring every character in a season to have matching colors or clothing."],
+  "Fairy": [14,"Fairies come from the Feywild, and its magic shows in their small stature, flight and spellcasting. The book gives a set of optional quirks as character prompts and also leaves players free to invent their own.","Most resemble small elves with insect wings, but individuals vary. The book suggests alternatives such as bird wings, oversized ears or skin that shimmers in several colors."],
+  "Firbolg": [15, "Firbolgs are distant relatives of giants whose ancestors wandered ancient forests. The magic of those places became part of their descendants, even of firbolgs who have never lived in the woods.", "The chapter describes a Medium humanoid with giant kinship and a long lifespan. It emphasizes the ability to pass through a forest quietly, conceal themselves and communicate with its life, without assigning a uniform look."],
+  "Githyanki": [18,"After escaping the mind flayers, the ancestors of the githyanki and githzerai parted ways. The githyanki established Tu’narath in the Astral Plane and raised their children at outposts where time passes. Their bond to the Astral Plane lets them draw on travelers’ lingering knowledge.","Githyanki tend to have a tall, lean build. The chapter describes yellow, green and brown skin tones."],
+  "Githzerai": [19,"The githzerai made a home in Limbo after parting ways with the githyanki. In a plane where the landscape will not stay put on its own, they learned to bring order to their surroundings through concentration and psionics.","Githzerai are usually slender, with speckled skin in yellow, green or brown tones."],
+  "Goblin": [20,"The book traces goblins to the court of the Feywild’s Queen of Air and Darkness. A gift from that court helps them evade trouble and find openings against bigger foes. Goblins kept that gift as they spread to other worlds and pursued lives beyond the old courts and gods.","This entry describes goblins as Small humanoids and relates them to bugbears and hobgoblins. It does not prescribe particular features or coloring."],
+  "Goliath": [21,"The first goliaths lived high above the tree line, where thin air and cold winds shaped their lives. This printing connects them to giants and to the enduring stone of those peaks.","The book describes goliaths as typically seven to eight feet tall, with skin tones that recall many different kinds of stone."],
+  "Harengon": [22,"Harengons are rabbitfolk who carried the Feywild’s spirit of travel to other worlds. Keen senses, strong legs and a touch of fey luck help them react quickly and get clear of danger.","They stand on two legs, with the long feet associated with rabbits. Their fur can be many colors, and the book describes both Small and Medium harengons."],
+  "Hobgoblin": [23,"Hobgoblins share their Feywild origins with goblins and bugbears. A fey principle of reciprocity still shapes their magic: giving help can form a bond between giver and recipient. Some settings show this in close-knit communities or unusually cohesive legions.","Hobgoblins tend to stand between goblins and bugbears in height. The book describes pointed, curved ears and noses that can flush red or blue when emotions run high."],
+  "Kenku": [24, "Kenku are sharp observers with remarkable memories. Their traditions offer very different origins, from an old curse to a calling to witness and record the wonders of the multiverse; the book does not settle which story is true.", "They look like ravenlike feathered people and often share ravens’ coloring. In this printing they may be Small or Medium, and their talents lean toward remembering, reproducing and mimicking what they encounter."],
+  "Kobold": [25,"Kobolds are small people with draconic roots. One legend places their earliest homes in the Underdark near ancient dragons. Their ties vary by setting: some honor or serve dragons, while others defend their neighbors from them.","Rust is a common scale color. Some kobolds have scales closer in color to those of metallic or chromatic dragons. This printing also treats their powerful cries as a sign of their heritage."],
+  "Lizardfolk": [26,"Lizardfolk are an ancient people of the Material Plane, distinct from the other scaled peoples they resemble. Their myths link their powers of survival and their kinship with the natural world to a duty to protect its wonders.","Scale colors and patterns vary widely. Their faces can recall different kinds of lizards rather than sharing one fixed profile."],
+  "Minotaur": [27,"Minotaurs have an uncanny sense of direction, a gift that makes them accomplished navigators. One origin story ties them to the Lady of Pain and her mazes, but the chapter presents that account as a theory rather than settled history.","They have broad chests, bull-like heads, split hooves and tufted tails. Their horns vary in size and may be carved, inscribed or protected with bronze."],
+  "Orc": [28,"This printing connects orcs’ endurance to the god Gruumsh and describes communities that have long defended the natural world. In Eberron, that included protection against fiends and other threats from beyond the plane. Orcs can retain the god’s gifts even if they worship different gods.","The entry lists a Medium humanoid and does not prescribe a single look. Its description focuses instead on tenacity and the ability to thrive above or below ground."],
+  "Satyr": [29,"Satyrs come from the Feywild, where strong emotions shape the realm. Their magic suits performance and celebration, and some satyrs travel to the Material Plane to share a little of their home’s exuberance.","A satyr’s upper features resemble an elf’s, while their legs end in cloven hooves. Their horns tend to resemble those of goats or rams."],
+  "Sea Elf": [30,"Sea elves were drawn to the oceans early in elven history. Their people followed currents across worlds, forming communities in many seas and in the Elemental Plane of Water.","This printing describes a Medium elf equally at home breathing air or water. It emphasizes aquatic life rather than requiring a particular skin color or other visible marker."],
+  "Shadar-Kai": [31,"The Raven Queen first drew the shadar-kai to the Shadowfell, whose magic changed them. Some still serve her; others leave that plane to make their own lives.","The book describes ashen skin and a more wizened appearance while in the Shadowfell. The brief ghostlike look that accompanies a later use of their teleportation gift is not their ordinary appearance."],
+  "Shifter": [32,"Shifters descend from people affected by lycanthropy. Shifting brings out features connected to that ancestry for a time, but it does not fully transform a shifter into an animal.","Shifters are often built like lean humans, with furry hair, prominent eyes, pointed ears or noticeable canine teeth. The animal they recall can vary according to their ancestry."],
+  "Tabaxi": [33, "The Cat Lord is credited with creating tabaxi by bringing feline and humanoid qualities together. The book describes settings where they live with recognizably feline habits and others where they live much as their neighbors do.", "Some tabaxi resemble large cats, others domestic cats. They may have distinctive fur markings, deliberately styled coats, or no fur at all. The book gives no single color or pattern."],
+  "Tortle": [34, "Tortles are turtle folk often found traveling along coasts, waterways and across seas. Their stories do not give them one shared origin, but the chapter describes a strong connection with the natural world and a sense of security in carrying their shelter with them.", "Their color and markings can vary as much as those of turtles. A tortle may decorate the shell they wear on their back, making it a distinct part of their appearance."],
+  "Triton": [35,"Many tritons left the Elemental Plane of Water to confront hostile elementals. They spread across the oceans, protecting people above from dangers in the deep and eventually extending that guardianship to the sea’s surface.","Webbing on the hands and feet and fins along the calves suit them to the water. Blue and green shades are common in this printing."],
+  "Yuan-Ti": [36,"The yuan-ti began as humans who used ancient rites to take on aspects of snakes. The chapter distinguishes playable serpent folk from the monsters also created by those rites and leaves a character’s moral choices to the individual.","Their human and serpentine features can combine in different ways. Examples include snake-like eyes, a forked tongue or a nose shaped more like a snake’s."],
+};
+const VOLO_SPECIES_BOOK_OVERVIEWS = {
+  "Bugbear": [119, "Volo recounts stories about quiet bugbears whose size makes their stealth surprising. His account of goblinoid communities describes bugbears living in small groups of relatives as well as taking part in larger hosts.", "The book describes hairy, powerfully built figures between about six and eight feet tall. Their long arms help explain the reach emphasized in this printing."],
+  "Firbolg": [107, "Volo describes remote firbolg strongholds as guardians of their forests. Druidic magic is prominent in those communities, where tending the land and taking only what can be spared matter more than accumulating wealth.", "This printing describes firbolgs as tall and heavy, often standing seven to eight feet. They can use magic to appear shorter when they do not want to draw notice."],
+  "Goblin": [119, "This printing gives a goblin adventurer a knack for slipping away or hiding in the middle of a fight. Volo’s account also describes goblins as part of larger goblinoid hosts, even though a character need not have grown up in one.", "The goblin in the character chapter is Small, typically standing between three and four feet. The rules emphasize agility and sight in darkness rather than one look for every goblin."],
+  "Goliath": [109, "In Volo’s account, goliath communities move between high mountain peaks. They compare accomplishments as a way to recognize skill, with fairness as important to competition as winning.", "The book likens their powerful bodies to rock carved from a mountainside. It puts their usual height at seven to eight feet and describes a stout frame suited to the rigors of the peaks."],
+  "Hobgoblin": [119, "Volo describes hobgoblin communities that teach martial traditions and record their history. This printing’s weapons training and knack for pulling through when allies are nearby can reflect that background without requiring a character to be a soldier.", "The player entry makes a hobgoblin Medium, about five to six feet tall. The book’s account of their communities emphasizes military equipment more than a single required look."],
+  "Kenku": [111, "Volo’s kenku stories make the lost freedom of flight a recurring theme. The chapter also describes how echoes, overheard voices and familiar sounds can carry meaning in their conversations.", "Kenku are feathered people with birdlike features, typically about five feet tall and quite light for their size. This printing does not assign one required feather color."],
+  "Kobold": [119, "In Volo’s account, small draconic kobolds use clever hands and teamwork to manage dangers they cannot handle alone. This version makes that theme especially visible when a kobold attacks alongside a companion.", "The book presents kobolds as little reptilian people, often two to three feet tall. Their eyesight suits dark places, and the rules describe bright sunlight as a challenge."],
+  "Lizardfolk": [113, "Volo’s account focuses on lizardfolk communities in swamps and their practical skills for surviving there. Swimming, tracking and making useful gear from materials close at hand are part of that picture.", "Volo describes them as often bulkier and taller than humans. Tough scales and colorful frills are visible features of the chapter’s lizardfolk."],
+  "Orc": [120, "Volo tells of orc communities through their stories about Gruumsh and other gods. The character chapter invites a different perspective: an orc might leave home as an ambassador, or strike out after becoming an outcast.", "The player entry describes a Medium humanoid typically over six feet tall, with a sturdy build suited to carrying and moving substantial loads."],
+  "Tabaxi": [115, "In Volo’s account, curious tabaxi travelers are drawn to the stories, people and objects they meet on the road. Some travel as performers or tinkers, and the Forgotten Realms sidebar names Maztica as a homeland.", "The book describes catlike people who tend to be taller and more slender than humans. It emphasizes feline senses and agility rather than one required coat or set of markings."],
+  "Triton": [117, "Volo traces triton settlements to a hunt for hostile creatures from the Plane of Water. Those early expeditions became lasting communities on the sea floor, many of them so remote that surface travelers rarely encounter them.", "The book describes tritons as averaging about five feet in height. They are amphibious and strong swimmers, and their lives can take them from the deep sea to the surface."],
+  "Yuan-ti Pureblood": [120, "This Volo printing presents a yuan-ti adventurer from the group whose appearance is closest to human. The book’s accounts of serpent magic and yuan-ti communities can inform a background, but do not determine what an individual character values.", "The book describes a mostly human build with subtle serpentine features. Slitted pupils or patches of scales can make that heritage visible."],
+};
+const RAVNICA_SPECIES_BOOK_OVERVIEWS = {
+  "Centaur": [15, "In a city with few open roads, Ravnican centaurs find space to run in parks, plazas and ruined districts. Some are drawn to the Gruul rubblebelts or the Selesnya’s open public spaces, and stories of ancestors are important to the communities the book describes.", "This printing gives centaurs humanlike upper bodies with slightly pointed ears and broad faces. Their equine bodies come in patterns and colors such as chestnut, dappled coats and stripes."],
+  "Goblin": [16, "Goblin ingenuity keeps a place for them in Ravnica, even when their neighbors overlook it. The book shows some assisting Izzet researchers, others taking up Boros arms, and plenty making lives outside the guilds.", "The chapter describes small, wiry goblins with prominent noses and ears. Their skin is often green or red with a warty texture."],
+  "Loxodon": [17, "Ravnica’s loxodons often bring a quiet presence to crowded streets. The book describes loxodons working in stone and gives examples of their commitment to communities of different sizes, from trusted guild companions to the city itself.", "Loxodons are upright elephant folk, typically over seven feet tall, with thick skin, tusks and a trunk. They can use the trunk to carry objects and to breathe like a snorkel."],
+  "Minotaur": [18, "The book describes minotaurs bringing both intensity and tactical judgment to Ravnica’s fights. They can serve as commanders as well as front-line warriors, especially when a guild or cause gives them something to defend.", "They have broad chests, bull-like heads and heavy hooves. The horns range from short to long and curling; some minotaurs decorate them with rings or protect them with metal."],
+  "Simic Hybrid": [20, "Simic hybrids are the result of the Combine’s Guardian Project, which transfers animal traits into humanoid volunteers. A hybrid can remain with the laboratory that made them or strike out beyond the guild, carrying its work with them.", "An elf, human or vedalken can retain recognizable features after the change. Possible additions include crab claws, fins or tentacles, and the book does not give every hybrid the same set."],
+  "Vedalken": [21, "The book describes vedalken who see imperfections as invitations to improve things. That outlook can find a home in government, laboratory research or invention, so it can lead an individual toward very different guilds.", "Vedalken are tall, slender and hairless. The chapter describes blue skin, blue or violet eyes, broad flat noses and no external ears; they can spend part of their time underwater."],
+};
+const ORIGINAL_EBERRON_SPECIES_OVERVIEWS = {
+  "Warforged": [35, "Eberron’s original Warforged were built to serve in the Last War. The book describes people reckoning with that origin in different ways: some seek a life apart from their creators, while others still feel the weight of having been made for someone else’s war.", "The original game entry describes a Medium humanoid with armor that integrates with their body. A Warforged can personalize the gear they incorporate; the rules do not require the same shape or material for every individual."],
+};
+const SPECIES_REFERENCE_OVERVIEW_SOURCES = {
+  mpmm: ["Monsters of the Multiverse", "https://www.dndbeyond.com/sources/dnd/motm#FantasticalRaces", MPMM_SPECIES_BOOK_OVERVIEWS],
+  vgm: ["Volo’s Guide to Monsters", "https://www.dndbeyond.com/sources/dnd/vgtm", VOLO_SPECIES_BOOK_OVERVIEWS],
+  ggr: ["Guildmasters’ Guide to Ravnica", "https://www.dndbeyond.com/sources/dnd/ggtr", RAVNICA_SPECIES_BOOK_OVERVIEWS],
+  erlw: ["Eberron: Rising from the Last War", "https://www.dndbeyond.com/sources/dnd/erftlw", ORIGINAL_EBERRON_SPECIES_OVERVIEWS]
+};
+function supplementalSpeciesBookOverview(ed, entry) {
+  if (ed !== "2014" || entry.kind !== "Species" ||
+      !Object.hasOwn(SPECIES_REFERENCE_OVERVIEW_SOURCES, entry.src)) return null;
+  const [book, source, records] = SPECIES_REFERENCE_OVERVIEW_SOURCES[entry.src];
+  if (!Object.hasOwn(records, entry.name)) return null;
+  const [page, intro, detail] = records[entry.name];
+  if (entry.page !== page) return null;
+  return { intro, detailTitle: "Appearance", detail, source,
+    sourceLabel: book + ", p. " + page + ": " + entry.name };
+}
+// The general book-reference row is suppressed in favor of the playable group.
+const MPMM_GENASI_OVERVIEWS = {
+  "": [16, "Genasi have a connection to the genies of the Elemental Planes. That connection sometimes comes from a genie ancestor, but a child can also be born a genasi after their family lives near a place shaped by a genie’s magic.", "A genasi’s appearance varies with their elemental ancestry. Air, earth, fire and water genasi each have their own features; none has a required color."],
+  "Air Genasi": [16, "Air genasi inherit a connection to wind from the djinn. This printing describes them drawing on the magic of the Elemental Plane of Air.", "Some air genasi have blue skin or a blue or ashen cast to a human skin tone. Bright seams can mark their skin, and their hair may drift as if in a breeze or look like vapor."],
+  "Earth Genasi": [17, "Earth genasi trace their ancestry to the dao, whose connection to stone gives their descendants a particular affinity for the strength and steadiness of earth.", "Their skin may take on the colors of earth and rock or have flecks like ground gems. Some have hair that looks carved from crystal or stone, or like strands of metal."],
+  "Fire Genasi": [17, "Fire genasi trace their elemental power to the efreet. Their affinity for flame reflects a force that can be as expressive as it is destructive.", "Complexions can run from charcoal to red or orange. Some have human skin tones with ember-like markings or glowing lines. Their hair can resemble flames or smoke."],
+  "Water Genasi": [17, "Water genasi descend from the marids of the Elemental Plane of Water. They carry the power of waves and are at home under the surface.", "Their skin is often blue or green. Human tones can have a sheen like fine scales or droplets, and their hair may flow like an aquatic plant."]
+};
+function multiverseGenasiBookOverview(ed, name, option, species) {
+  const selected = option || "";
+  if (ed !== "2014" || name !== "Genasi" || species?.hb || species?.src !== "mpmm" ||
+      !Object.hasOwn(MPMM_GENASI_OVERVIEWS, selected) ||
+      (selected && (!Object.hasOwn(species.subs || {}, selected) ||
+        species.subs[selected]?.src !== "mpmm" || species.subs[selected]?.hb))) return null;
+  const [page, intro, detail] = MPMM_GENASI_OVERVIEWS[selected];
+  return { intro, detailTitle: "Appearance", detail,
+    source: "https://www.dndbeyond.com/sources/dnd/motm#FantasticalRaces",
+    sourceLabel: "Monsters of the Multiverse, p. " + page + ": " + (selected || name) };
+}
+const VOLO_AASIMAR_OVERVIEWS = {
+  "": [104, "In Volo’s account, an aasimar is a mortal with a celestial heritage. An angelic guide, often a deva, can send advice through dreams. The chapter gives the aasimar room to decide what to do with that guidance.", "Volo describes features with an otherworldly glow. Protector, scourge and fallen aasimar show their power differently when they transform; those effects do not have to be present all the time."],
+  "Protector Aasimar": [105, "Volo presents protector aasimar as people called to watch over others. The chapter describes celestial guidance from an early age and gives this lineage a transformation called Radiant Soul.", "When Radiant Soul takes effect, the aasimar’s eyes glimmer and luminous, intangible wings unfold. The wings can carry them aloft during the transformation."],
+  "Scourge Aasimar": [105, "Scourge aasimar carry a celestial power that is difficult to contain. Some wear masks as they concentrate on holding it in; the mask is a character choice, not part of the lineage’s appearance.", "Radiant Consumption surrounds the aasimar in intense light that streams from their eyes and mouth. The glow can harm creatures nearby as well as the aasimar."],
+  "Fallen Aasimar": [105, "Volo’s fallen aasimar have a celestial heritage changed by contact with darkness or by a change in their life. Their Necrotic Shroud shows that change without prescribing how the character has to act.", "During Necrotic Shroud, the aasimar’s eyes darken and skeletal wings appear. The wings are ghostlike and cannot carry them in flight."],
+};
+const REVISED_EBERRON_BOOK_OVERVIEWS = {
+  Changeling: [42, "A Changeling in Forge of the Artificer can make a new face into more than a disguise. Some keep several personas with their own contacts and histories, and a persona can pass from one Changeling to another.", "Their usual undisguised form looks faded, with spare features. A chosen form may look very different, so the person a companion meets need not show those signs."],
+  Kalashtar: [43, "A Kalashtar has a bond to a renegade quori spirit from the plane of dreams. The connection can bring flashes of instinct and memories in sleep rather than a conversation with the spirit. Their psionic abilities and defenses reflect that link.", "The book describes a humanlike appearance with fairly symmetrical, angular features. Their eyes can glow while concentrating or feeling a strong emotion."],
+  Khoravar: [44, "The Khoravar descend from humans and elves but have developed a distinct identity in Khorvaire. Many take pride in connecting cultures, whether by translating, mediating disputes or studying links between worlds such as Thelanis and the Material Plane.", "This printing describes both Small and Medium Khoravar. It does not require a single look or a fixed set of visible signs of human and elven ancestry."],
+  Shifter: [45, "Shifters descend from people touched by lycanthropy. They can bring out the animal traits in their appearance for a short time, but the change does not turn them into an animal.", "They are often leaner and more flexible than humans of similar height. Large eyes, pointed ears, conspicuous canines and fur-like hair are possible features; the resemblance varies with ancestry."],
+  Warforged: [46, "The Warforged were built for the Last War but emerged as thinking, feeling people. This printing describes some asking an artificer to alter their bodies so that their choice of appearance reflects who they have become.", "The book describes a frame of metal, wood or stone with protective plates and cordlike muscles. A Warforged can customize features such as face, limbs and plating rather than keeping their original design."],
+};
+function revisedEberronBookOverview(ed, option, species) {
+  const entry = species?.catalogEntry;
+  if (ed !== "2024" || entry?.ed !== ed || entry.book !== true || entry.src !== "efota" || entry.pend ||
+      !Object.hasOwn(REVISED_EBERRON_BOOK_OVERVIEWS, entry.name) ||
+      entry.id !== "reference-efota-" + entry.name.toLowerCase() ||
+      (option && (!Object.hasOwn(species.subs || {}, option) || !(entry.subs || []).some(lineage => lineage.n === option)))) return null;
+  const [page, intro, detail] = REVISED_EBERRON_BOOK_OVERVIEWS[entry.name];
+  if (entry.page !== page) return null;
+  return { intro, detailTitle: "Appearance", detail,
+    source: "https://www.dndbeyond.com/sources/dnd/efota",
+    sourceLabel: "Eberron: Forge of the Artificer, p. " + page + ": " + entry.name };
+}
+const AZEROTH_SPECIES_BOOK_OVERVIEWS = {
+  "reference-wow-species-dracthyr": [70, "Dracthyr", "Neltharion created the dracthyr from the magic of dragons and the adaptability of Azeroth’s peoples. Waking after nearly twenty millennia in the Forbidden Reach, many now choose what to do with what they were trained to be.", "A dracthyr has a winged dragon form and can also take a Visage. Their native form is described as about seven feet tall. The two forms are different ways of appearing, not different species."],
+  "reference-wow-species-draenei": [72, "Draenei", "Velen and his people fled Argus when the Burning Legion took hold. The draenei eventually reached Azeroth aboard the Exodar. Their related lineages tell different stories about what happened to the people who left Argus and those who took other paths.", "The entry describes draenei as tall, often over seven feet. Appearance varies among eredar lineages; Lightforged, for example, can show a golden glow in their eyes."],
+  "reference-wow-species-dwarf": [74, "Dwarf (Azeroth)", "Azeroth’s dwarves trace their origins to the Earthen shaped by the Forge of Wills. The curse of flesh made those ancestors mortal; later generations carved out Ironforge and formed different clans. Not every dwarf in Azeroth belongs to the same clan.", "This source describes a Medium humanoid around four to five feet tall. The entry emphasizes clan and history rather than assigning one complexion or style to all dwarves."],
+  "reference-wow-species-earthen": [75, "Earthen", "The titans made the Earthen to help shape Azeroth. In Khaz Algar the restored Awakening Machine now lets newly awakened Earthen determine their own future rather than following old instructions.", "Earthen look like dwarves fashioned from living stone. Crystals rise from their bodies, and fine mineral growth can resemble hair or a beard."],
+  "reference-wow-species-elf": [76, "Elf (Azeroth)", "The Great Sundering scattered Azeroth’s elves. The book follows the different cultures and sources of magic that shaped their descendants, from night elves and Nightborne to elves tied to the sun or the Void.", "There is no single Azeroth elf look. The book describes purple skin and luminous eyes in night elf examples, while colors and features vary among other elven lineages."],
+  "reference-wow-species-forsaken": [78, "Forsaken", "The Forsaken broke away from the control of the Lich King. They founded communities of their own, and the Desolate Council gives their different viewpoints a place in their current leadership.", "They are undead, but not all look alike. The book describes some whose bodies seem pale and stiff yet mostly whole, and others whose undead condition is unmistakable."],
+  "reference-wow-species-gnome": [80, "Gnome (Azeroth)", "Azeroth’s gnomes trace their beginnings to mechagnomes changed by the curse of flesh. Their descendants developed a tradition of invention, and Gnomeregan became a landmark of that work.", "The book describes Small humanoids around three to four feet high. Their ingenuity is a tradition, not an appearance or an assumption about any one gnome."],
+  "reference-wow-species-goblin": [81, "Goblin (Azeroth)", "Kaja’mite and the island of Kezan figure in Azeroth’s goblin history. After gaining their independence, different goblin cartels built trade, shipping and engineering operations across Azeroth.", "The printed traits describe a Small goblin at about four feet high. Different cartels, trades and regions need not share one dress or appearance."],
+  "reference-wow-species-haranir": [83, "Haranir", "The Haranir live in Harandar, a forest far below the surface where roots of the World Trees meet. Their druidic traditions center on protecting those roots and keeping their settlements hidden from outsiders.", "They have tusks, ears shaped like a bat’s, and gray-purple skin that can be interrupted by fur or quills. Clothing made of leaves and thorns appears in the source’s examples."],
+  "reference-wow-species-human": [84, "Human (Azeroth)", "Azeroth’s humans descend from vrykul affected by the curse of flesh. The early kingdom of Arathor gave way to several kingdoms, and places such as Stormwind, Gilneas and Dalaran tell different parts of that history.", "This source allows a broad range of human appearances and sizes. It also sets apart the Arathi as a community with both human and high-elf ancestors."],
+  "reference-wow-species-mechagnome": [80, "Mechagnome", "Azeroth has ancient mechanical mechagnomes as well as gnomes from Mechagon who adopted mechanical parts. The book describes experiments in fully reversing the curse of flesh and the balance that some of those gnomes chose instead.", "The playable printing describes a Small person whose body can mix flesh and machine. The mechanical changes need not look the same on every mechagnome."],
+  "reference-wow-species-orc": [86, "Orc (Azeroth)", "Orcs come from Draenor. The book traces their early history to a living mountain called Grond and describes shamanic traditions formed around relationships with the four elements, long before the Dark Portal.", "The source connects the familiar green skin of many orcs to exposure to fel magic. Mag’har who avoided that influence can have brown or gray skin."],
+  "reference-wow-species-pandaren": [87, "Pandaren", "The pandaren have long lived near the Vale of Eternal Blossoms and honor the August Celestials. Monks passed down training during the rule of the mogu; in later ages some adventurers traveled far from Pandaria on the Wandering Isle.", "This printing describes a Medium pandaren about six to seven feet tall. The chapter focuses on histories, traditions and philosophies rather than specifying the same appearance for every character."],
+  "reference-wow-species-tauren": [88, "Tauren", "The tauren trace their roots to yaungol who once roamed ancient Kalimdor. Communities eventually made a home on the plains of Mulgore, with Thunder Bluff built as a place where many tribes could gather.", "Tauren are tall, horned humanoids. The book describes a distinctive variant among the Highmountain lineage: antlers that recall those of a moose."],
+  "reference-wow-species-troll": [91, "Troll", "Trolls are among Azeroth’s oldest peoples. Many traditions honor beings called loa, and groups that trace their history to Zandalar, the jungle kingdoms and other regions developed different ways of life.", "The book describes a tall, lean person with long limbs, tusks and large ears. Skin coloration varies with lineage, from greens to blues and purples in some communities."],
+  "reference-wow-species-vulpera": [92, "Vulpera", "Vulpera come from the desert of Vol’dun. The book describes caravans moving from place to place with alpaca-drawn wagons, sharing supplies and watching out for one another on the road.", "They resemble small upright foxes, with narrow muzzles, large ears and bushy tails. Their coats range from warm orange and gold to pale or dark gray."],
+  "reference-wow-species-worgen": [93, "Worgen", "The worgen curse grew out of a pack form used by night elf druids and later reached Gilneas. The Ritual of Balance enables Gilnean worgen to control the change and keep a clear mind while in that form.", "A worgen can show a lupine, more bestial appearance without becoming a different person. The book gives separate form changes rather than a required permanent look."],
+};
+function azerothSpeciesBookOverview(ed, option, species) {
+  const entry = species?.catalogEntry;
+  if (ed !== "2024" || entry?.ed !== ed || entry.book !== true || entry.src !== "wow" || entry.pend ||
+      !Object.hasOwn(AZEROTH_SPECIES_BOOK_OVERVIEWS, entry.id) ||
+      (option && (!Object.hasOwn(species.subs || {}, option) || !(entry.subs || []).some(lineage => lineage.n === option)))) return null;
+  const [page, name, intro, detail] = AZEROTH_SPECIES_BOOK_OVERVIEWS[entry.id];
+  if (entry.page !== page || entry.name !== name) return null;
+  return { intro, detailTitle: "Appearance", detail,
+    source: "https://www.dndbeyond.com/species",
+    sourceLabel: "D&D: World of Warcraft Gameplay Expansion, p. " + page + ": " + name };
+}
+const RAVENLOFT_PRINTING_OVERVIEWS = {
+  "reference-rthw-species-dhampir": [28, "Dhampir", "The Horrors Within treats a dhampir as a person touched by undeath, whether born that way or transformed. Their connection shows in climbing, a resistance to necrotic harm and a bite that can restore or strengthen them.", "Fangs can reveal a dhampir’s nature. The book allows both Small and Medium characters and does not require one everyday appearance."],
+  "reference-rthw-species-hexblood": [29, "Hexblood", "This Ravenloft hexblood has fey magic and can invest an ordinary part of themself with a connection that works at a distance. A token can carry a brief message or give them a window into a place they cannot reach in person.", "The book uses a lock of hair or a nail as examples of how a hexblood might create a token. It does not prescribe one set of colors or features for every hexblood."],
+  "reference-rthw-species-lupin": [30, "Lupin", "Lupins in this printing draw on werewolf instincts: a howl can unsettle a group and a pounce can push a foe off balance. That combination fits an alert scout as readily as a character who stays close to a fight.", "A lupin can be Small or Medium. The rules describe slashing unarmed attacks and an eerie howl rather than giving every lupin the same fur or build."],
+  "reference-rthw-species-reborn": [31, "Reborn", "A reborn character has survived or returned from an event that would ordinarily end a life. Traces of an earlier life can surface as useful knowledge, while ordinary needs such as sleep no longer apply in the same way.", "The player entry gives both Small and Medium reborn. Their origin can differ by character, and the book does not specify one visible sign that every reborn shares."],
+};
+const LORWYN_PRINTING_OVERVIEWS = {
+  "reference-lfl-species-boggart": [null, "Boggart", "Boggarts use the goblin rules in this printing. The gazetteer gives examples of warren communities such as Mudbutton, where local traditions, visitors and distinctive alchemical crafts can all be part of a character’s story.", "The adapted player entry is Small. It leaves the details of a character’s appearance open instead of making other goblin printings’ coloring a requirement."],
+  "reference-lfl-species-faerie": [null, "Faerie", "Lorwyn’s faeries have their own intrigues and use illusion magic to pursue them. This printing adapts the Fairy rules and distinguishes Shadowmoor faeries from those of Lorwyn.", "The book describes insectlike characteristics and more elfin appearances in Lorwyn. Wings are part of how faeries move; they need not all take the same shape."],
+  "reference-lfl-species-flamekin": [null, "Flamekin", "Mount Tanufel is a home to many flamekin and their expressive communities. The book uses Fire Genasi rules for adventurers while placing these characters in the particular traditions of Lorwyn and Shadowmoor.", "Characters can be Small or Medium. This adaptation gives players room to choose the look of their flamekin rather than copying a separate Fire Genasi printing’s appearance."],
+  "reference-lfl-species-kithkin": [null, "Kithkin", "Clachans are central to many kithkin communities. Burrenton is known for inventive craft, while Dundoolin draws scholars and visitors. The character entry adapts Halfling rules rather than making the two peoples the same.", "Kithkin are Small, around two to three feet tall in this printing. The chapter leaves the details of individual appearance open."],
+  "reference-lfl-species-lorwyn-changeling": [null, "Lorwyn Changeling", "The Lorwyn changeling can move between a humanoid shape and a beastlike shape. Its rules emphasize imitation and surprising movement, distinct from the persona-focused changelings of Eberron.", "A changeling may have a two-legged or four-legged shape. The humanoid shape can wear gear made for a humanoid of that size, so appearance changes how the character fits their equipment."],
+  "reference-lfl-species-rimekin": [null, "Rimekin", "Rimekin turn the idea of living fire toward cold. The gazetteer describes a community on Mount Tanufel’s snowy peaks, and the character rules give this printing its own cold magic rather than treating it as a Fire Genasi variant.", "The species can be Small or Medium. Its magic can take the form of an icy blade, but the player description does not require one color or shape for the rimekin themself."],
+};
+function ravenloftLorwynBookOverview(ed, option, species) {
+  const e = species?.catalogEntry;
+  if (ed !== "2024" || e?.ed !== ed || e.book !== true || e.pend) return null;
+  const ravenloft = e.src === "rthw";
+  const table = ravenloft ? RAVENLOFT_PRINTING_OVERVIEWS : e.src === "lfl" ? LORWYN_PRINTING_OVERVIEWS : null;
+  if (!table || !Object.hasOwn(table,e.id) ||
+      (option && (!Object.hasOwn(species.subs || {}, option) || !(e.subs || []).some(lineage => lineage.n === option)))) return null;
+  const [page, name, intro, detail] = table[e.id];
+  if ((e.page ?? null) !== page || e.name !== name) return null;
+  return { intro, detailTitle:"Appearance", detail,
+    source:ravenloft ? "https://www.dndbeyond.com/sources/dnd/rthw" : "https://www.dndbeyond.com/sources/dnd/lfl",
+    sourceLabel:(ravenloft ? "Ravenloft: The Horrors Within, p. " + page : "Lorwyn: First Light") + ": " + name };
+}
+// Lorwyn uses existing species rules for these adaptations. This reading
+// reference matches the traits the species data (extra-options.json) applies.
+const LORWYN_ADAPTED_RULES = {
+  "reference-lfl-species-boggart": ["Boggart", "Goblin (Monsters of the Multiverse)", [
+    ["Body and senses", "Small Humanoid, also treated as a goblinoid where that matters. Walking speed 30 feet; Darkvision 60 feet."],
+    ["Fey Ancestry", "Advantage on saves to avoid or end Charmed."],
+    ["Fury of the Small", "When your attack or spell damages a larger creature, add damage equal to your proficiency bonus. Use it at most once per turn and a number of times equal to that bonus per Long Rest."],
+    ["Nimble Escape", "Disengage or Hide as a Bonus Action on your turn."]
+  ]],
+  "reference-lfl-species-faerie": ["Faerie", "Fairy (Monsters of the Multiverse)", [
+    ["Body and flight", "Small Fey with a walking speed of 30 feet. Your wings grant a flying speed equal to your walking speed, unavailable in medium or heavy armor."],
+    ["Fairy Magic", "Druidcraft at level 1, Faerie Fire at level 3, and Enlarge/Reduce at level 5. Each leveled spell has one free casting per Long Rest and can also use an appropriate spell slot. Choose Intelligence, Wisdom, or Charisma for these spells."],
+    ["Origin", "A Shadowmoor faerie has Darkvision 120 feet. A Lorwyn faerie gains no extra trait from its origin."]
+  ]],
+  "reference-lfl-species-flamekin": ["Flamekin", "Fire Genasi (Monsters of the Multiverse)", [
+    ["Body and senses", "Humanoid; choose Small or Medium when creating the character. Walking speed 30 feet; Darkvision 60 feet."],
+    ["Fire Resistance", "You have resistance to fire damage."],
+    ["Reach to the Blaze", "Produce Flame at level 1, Burning Hands at level 3, and Flame Blade at level 5. This trait waives Flame Blade’s material component. Each leveled spell has one free casting per Long Rest and can also use an appropriate spell slot. Choose Intelligence, Wisdom, or Charisma for these spells."]
+  ]],
+  "reference-lfl-species-kithkin": ["Kithkin", "Halfling (2024 Player’s Handbook)", [
+    ["Body and movement", "Small Humanoid with a walking speed of 30 feet. Halfling Nimbleness lets you pass through a larger creature’s space, but not stop there."],
+    ["Brave and Luck", "Advantage on saves to avoid or end Frightened. Reroll a natural 1 on a D20 Test and use the new roll."],
+    ["Naturally Stealthy", "You can Hide when a creature at least one size larger is the only thing obscuring you."],
+    ["Origin", "A Shadowmoor kithkin has Darkvision 120 feet. A Lorwyn kithkin gains no extra trait from its origin."]
+  ]]
+};
+function lorwynAdaptedRules(ed, species) {
+  const entry = species?.catalogEntry;
+  if (ed !== "2024" || entry?.ed !== ed || entry.book !== true || entry.pend || entry.src !== "lfl"
+      || !Object.hasOwn(LORWYN_ADAPTED_RULES, entry.id)) return null;
+  const [name, base, rules] = LORWYN_ADAPTED_RULES[entry.id];
+  return entry.name === name ? {base, rules} : null;
+}
+const TOME_SPECIES_OVERVIEWS = {
+  "book-toh_alseid": [11, "Alseid",
+    "An alseid is a woodland traveler whose four-footed stride is better suited to a forest path than to a ladder or a narrow hatch. This book pairs that tradeoff with quiet movement and a sure sense of direction in the woods.",
+    "The chapter pictures a person with the lower body of a deer, not a horse. That silhouette is distinct from a centaur’s."],
+  "book-toh_catfolk": [12, "Catfolk",
+    "Catfolk in this book are alert, quick and often inquisitive. The malkin and pantheran options put that shared instinct to different uses: escaping a tight spot or pursuing prey.",
+    "They walk on two legs and have fur, mobile feline ears and a tail. Their coloring and markings can resemble different cats; the book does not give catfolk one required coat."],
+  "book-toh_darakhul": [15, "Darakhul",
+    "A darakhul is a thinking, speaking ghoul who still carries something from their former life. The printed heritage options make a difference to what they can do after the transformation, and hunger remains a cost of their new existence.",
+    "A heavily built jaw and an altered, ghoulish appearance can reveal what they have become. Their earlier species still influences their size and build."],
+  "book-toh_derro": [21, "Derro",
+    "Derro are small people shaped by life underground. The book gives them different relationships to strange influences: some hear an otherworldly call, some bear a physical change, and others keep their distance from it.",
+    "This is the small subterranean humanoid described in the chapter. The Mutated option can give an individual a visible alteration; that look is not shared by every derro."],
+  "book-toh_drow": [25, "Drow",
+    "This printing describes underground elven communities with specialized roles. Its player options distinguish the Delver’s training, the Fever-Bit survivor’s resilience and the Purified’s innate magic.",
+    "They are elves adapted to darkness. This printing’s paths describe different origins and abilities, not a required visual marker for each path."],
+  "book-toh_erina": [31, "Erina",
+    "An erina is a small hedgehog-like person with keen senses and an instinct for exploring. Their burrowing suits earth and sand, while their spines make grappling one an uncomfortable choice.",
+    "Look for a small build and sharp quills clustered along the head and back. The printed traits do not set a required coloring."],
+  "book-toh_gearforged": [32, "Gearforged",
+    "A gearforged character lived in an organic body before moving into a crafted one. The soul gem keeps that person connected to the new body, and the selected frame determines some of its capabilities.",
+    "The four chassis can resemble dwarves, gnomes, humans or kobolds. Joints, metal faces and the craft of the frame can show where different builders took different approaches."],
+  "book-toh_minotaur": [42, "Minotaur",
+    "A minotaur can bring a charging horn strike to a fight and retrace a route they have already walked. This printing separates its wetland and high-country options from other books’ minotaur rules.",
+    "They have bovine heads and prominent horns, which some decorate to mark deeds. The cold-adapted Boghaid option has an especially thick coat."],
+  "book-toh_mushroomfolk": [45, "Mushroomfolk",
+    "Mushroomfolk are fungal people suited to life underground. Their offered paths use that biology in different ways, from defensive acid to spores that help allies rest or coloration that helps a scout disappear.",
+    "Their bodies can have distinct caps, stems and limb shapes. The chapter treats variation as normal rather than giving all mushroomfolk one silhouette."],
+  "book-toh_satarre": [47, "Satarre",
+    "A satarre’s connection to darker planes gives them an affinity for planar knowledge and decay. Their printed rules turn that connection into necrotic protection and an unusual ability to cause rot.",
+    "These humanoids have reptilian features, but this source treats them as satarre, not as a form of dragonborn."],
+  "book-toh_shade": [49, "Shade",
+    "A shade is a person whose connection to life persists after death. Who they were and what they remember still matters; the published character option starts from a living origin rather than prescribing one ancestry.",
+    "A shade can resemble the person they were while alive. Under strain they may appear drained of color or less solid, rather than looking like one distinct species."]
+};
+function tomeSpeciesBookOverview(ed, option, species) {
+  const e = species?.catalogEntry;
+  if (!["2014","2024"].includes(ed) || e?.ed !== "both" || e.book !== true || e.pend || e.src !== "toh" ||
+      !Object.hasOwn(TOME_SPECIES_OVERVIEWS, e.id) ||
+      (option && (!Object.hasOwn(species.subs || {}, option) || !(e.subs || []).some(s => s.n === option)))) return null;
+  const [page, name, intro, detail] = TOME_SPECIES_OVERVIEWS[e.id];
+  return e.name === name ? {intro, detailTitle:"Appearance", detail,
+    source:"https://koboldpress.com/kpstore/product/tome-of-heroes-for-5th-edition/",
+    sourceLabel:"Tome of Heroes, p. " + page + ": " + name} : null;
+}
+function playableSpeciesBookOverview(ed, name, option, species) {
+  const tome = tomeSpeciesBookOverview(ed, option, species);
+  if (tome) return tome;
+  const mists = ravenloftLorwynBookOverview(ed, option, species);
+  if (mists) return mists;
+  const azeroth = azerothSpeciesBookOverview(ed, option, species);
+  if (azeroth) return azeroth;
+  const eberron = revisedEberronBookOverview(ed, option, species);
+  if (eberron) return eberron;
+  const genasi = multiverseGenasiBookOverview(ed, name, option, species);
+  if (genasi) return genasi;
+  const selected = option || "";
+  if (ed !== "2014" || name !== "Aasimar" || species?.hb || species?.src !== "vgm" ||
+      !Object.hasOwn(VOLO_AASIMAR_OVERVIEWS, selected) ||
+      (selected && (!Object.hasOwn(species.subs || {}, selected) ||
+        species.subs[selected]?.src !== "vgm" || species.subs[selected]?.hb))) return null;
+  const [page, intro, detail] = VOLO_AASIMAR_OVERVIEWS[selected];
+  return { intro, detailTitle: selected ? "Appearance during transformation" : "Appearance", detail,
+    source: "https://www.dndbeyond.com/sources/dnd/vgtm",
+    sourceLabel: "Volo’s Guide to Monsters, p. " + page + ": " + (selected || name) };
+}
+function revisedAasimarBookOverview() {
+  return {
+    intro: "An aasimar is a mortal with a connection to the Upper Planes. Their celestial gifts can bring light or aid an injured creature. As they grow into their power, the 2024 Player’s Handbook lets them choose how their Celestial Revelation takes shape each time they use it.",
+    detailTitle: "Appearance during Celestial Revelation",
+    detail: "The book describes three temporary changes: spectral wings that carry the aasimar aloft, bright light streaming from the eyes and mouth, or eyes filled with darkness and wings that cannot fly. Those are transformation effects, not a required everyday appearance.",
+    source: "https://www.dndbeyond.com/posts/1783-the-10-species-in-the-2024-players-handbook",
+    sourceLabel: "2024 Player’s Handbook, p. 186: Aasimar (publisher preview)"
+  };
+}
+
+const LEGACY_CORE_LINEAGE_BOOK_OVERVIEWS = {
+  "Elf|Drow": ["DarkElfDrow", "Player’s Handbook (2014), p. 24: Drow",
+    "The original Drow draws innate magic from the Underdark, conjuring both light and darkness. The updated book text treats the influence of Lolth’s cult as a feature of particular cities and settings, not the destiny of every drow.",
+    "The revised text of the 2014 book describes white hair and a range of gray skin tones. This description belongs to the original Drow lineage, not to every elf."],
+  "Elf|High Elf": ["HighElf", "2014 Basic Rules: High Elf",
+    "The legacy high elf learns a small piece of wizard magic alongside traditional elven weapon training. The book describes different high-elf peoples, from the communities behind the sun and moon elf traditions to their counterparts in other worlds.",
+    "The Forgotten Realms examples differ: sun elves often have bronze complexions, while moon elves are commonly pale, sometimes with a blue cast. Hair and eye colors vary with the example; these are not requirements."],
+  "Elf|Wood Elf": ["WoodElf", "2014 Basic Rules: Wood Elf",
+    "The legacy wood elf’s speed and ability to move unseen reflect life in forests. The book gives examples of wood elf peoples from different worlds rather than treating them as one society.",
+    "The chapter describes complexions that can look coppery, sometimes with hints of green. Brown or black hair and green, brown or hazel eyes are among the examples."],
+  "Gnome|Forest Gnome": [null, "Player’s Handbook (2014), p. 37: Forest Gnome",
+    "Forest gnomes in this printing use illusion and quick thinking to keep woodland settlements hidden. They can communicate simple ideas to small animals, and the book describes communities that learn about approaching trouble from those neighbors.",
+    "The forest gnome section does not prescribe distinctive coloring or a required look. Its description emphasizes a knack for concealment rather than one way a forest gnome must appear."],
+  "Halfling|Lightfoot Halfling": ["Lightfoot", "2014 Basic Rules: Lightfoot Halfling",
+    "In the legacy chapter, many lightfoots travel and make homes among other peoples. Their ability to hide behind a larger creature reflects a talent for slipping out of sight, even in a crowded place.",
+    "Lightfoots share the Small stature described in the legacy halfling entry. The lightfoot section does not require a different appearance or one characteristic skin or hair color."],
+  "Halfling|Stout Halfling": ["Stout", "2014 Basic Rules: Stout Halfling",
+    "The legacy chapter describes stouts as particularly hardy, with protections against poison. It gives the stronghearts of the Forgotten Realms as an example and presents a possible dwarven connection as a story rather than a certainty.",
+    "Stouts are Small halflings in this printing. The stout section stresses their resilience instead of giving a separate required physical look."],
+};
+const ORIGINAL_EBERRON_MARK_OVERVIEWS = {
+  "Elf|Mark of Shadow": [49, "Mark of Shadow",
+    "House Phiarlan and House Thuranni share this mark. Their lineages turn illusion toward performance or espionage: the same knack for staging a scene can draw an audience or help someone disappear.",
+    "This is an elven dragonmark, not a second set of required elven features or coloring. Its original rules are for the legacy elf variant, not the revised feat."],
+  "Dwarf|Mark of Warding": [51, "Mark of Warding",
+    "House Kundarak uses the Mark of Warding to protect valuable things and dangerous places. Its guilds are known for locks, security and vaults; the mark also lets a bearer make magical wards.",
+    "A character keeps their own dwarven appearance. The original subrace’s mark denotes a connection to this magic, not a prescribed look or the later dragonmark feat."]
+};
+function coreSpeciesBookOverview(ed, name, selected, species) {
+  if (!species || species.hb || species.src) return null;
+  const variant = selected || "";
+  const legacyMark = ed === "2014" && species === PC_RACES["2014"][name] &&
+    Object.hasOwn(species.subs || {}, variant) && species.subs[variant]?.src === "erlw" &&
+    !species.subs[variant]?.hb && ORIGINAL_EBERRON_MARK_OVERVIEWS[name + "|" + variant];
+  if (legacyMark) {
+    const [page, mark, intro, detail] = legacyMark;
+    return {intro, detailTitle:"Appearance", detail,
+      source:"https://www.dndbeyond.com/sources/dnd/erftlw",
+      sourceLabel:"Eberron: Rising from the Last War, p. " + page + ": " + mark};
+  }
+  if (ed === "2024" && name === "Aasimar" && !variant) return revisedAasimarBookOverview();
+  if (name === "Dwarf" && ["", "Hill Dwarf", "Mountain Dwarf"].includes(variant)) return dwarfBookOverview(ed);
+  if (ed !== "2014" && ed !== "2024") return null;
+  const revised = ed === "2024";
+  const entries = revised ? REVISED_CORE_SPECIES_OVERVIEWS : LEGACY_CORE_SPECIES_OVERVIEWS;
+  if (!Object.hasOwn(entries, name)) return null;
+  const lineages = {
+    Dragonborn: ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"],
+    Elf: ["Drow", "High Elf", "Wood Elf"],
+    Gnome: ["Forest Gnome", "Rock Gnome"],
+    Goliath: ["Cloud Giant", "Fire Giant", "Frost Giant", "Hill Giant", "Stone Giant", "Storm Giant"],
+    Tiefling: ["Abyssal", "Chthonic", "Infernal"]
+  };
+  const legacyLineages = {
+    Dragonborn: lineages.Dragonborn,
+    Elf: lineages.Elf,
+    Gnome: lineages.Gnome,
+    Halfling: ["Lightfoot Halfling", "Stout Halfling"],
+    Human: ["Standard Human", "Variant Human"],
+    "Half-Elf": ["Standard Half-Elf"],
+    "Half-Orc": ["Standard Half-Orc"]
+  };
+  const variants = revised ? lineages : legacyLineages;
+  if (variant && (!variants[name]?.includes(variant) || species.subs?.[variant]?.src || species.subs?.[variant]?.hb)) return null;
+  const line = ed === "2014" && species === PC_RACES["2014"][name] &&
+    Object.hasOwn(species.subs || {}, variant) && LEGACY_CORE_LINEAGE_BOOK_OVERVIEWS[name + "|" + variant];
+  if (line) {
+    const [anchor, sourceLabel, intro, detail] = line;
+    const source = variant === "Drow" ? "https://www.dndbeyond.com/sources/dnd/sae/players-handbook-2014"
+      : anchor ? "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races#" + anchor
+      : "https://www.dndbeyond.com/sources/dnd/phb-2014";
+    return { intro, detailTitle: "Appearance", detail, source, sourceLabel };
+  }
+  const [intro, detail] = entries[name];
+  return {
+    intro, detailTitle: "Appearance", detail,
+    source: (revised ? "https://www.dndbeyond.com/sources/dnd/br-2024/character-origins#" : "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races#") + name.replace("-", ""),
+    sourceLabel: ed + " Basic Rules: " + name
+  };
 }

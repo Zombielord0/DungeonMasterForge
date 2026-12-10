@@ -51,8 +51,8 @@ function itLoad() {
   IT.data = {};
   for (const ed of Object.keys(raw)) {
     const L = [];
-    raw[ed].eq.forEach((e, i) => L.push({ id: `${ed}-g${i}`, kind: "gear", n: e.n, cat: e.cat, g: e.g, c: e.c, gp: e.gp, w: e.w, st: e.st, d: e.d, packQty: e.packQty, weightBasis:e.weightBasis, contents:e.contents, rk: -2 }));
-    raw[ed].mi.forEach((m, i) => { const p = magicPrice(m); L.push({ id: m.k ? `${ed}-${m.k}` : `${ed}-m${i}`, src: m.src, page: m.page, kind: "magic", ed, recoveryId:m.recoveryId, rulesSource:m.rulesSource, rulesSourcePage:m.rulesSourcePage, rulesSourceLines:m.rulesSourceLines, manualEffects:m.manualEffects, referenceOnly:m.referenceOnly, rulesSummary:m.rulesSummary, attackBonus:m.attackBonus, damageBonus:m.damageBonus, armorBonus:m.armorBonus, maxCharges:m.maxCharges, chargeRecharge:m.chargeRecharge, chargeActions:m.chargeActions, spellChargeCosts:m.spellChargeCosts, spellSaveDC:m.spellSaveDC, lastChargeVanish:m.lastChargeVanish,lastChargeQuarterstaff:m.lastChargeQuarterstaff,lastChargePlusTwo:m.lastChargePlusTwo,lastChargeRecovery:m.lastChargeRecovery,chargeAbsorption:m.chargeAbsorption,lifetimeAbsorption:m.lifetimeAbsorption,dailyAbilities:m.dailyAbilities,chargeRetributiveStrike:m.chargeRetributiveStrike,chargeDailyAction:m.chargeDailyAction, n: m.n, cat: m.cat, type: m.type, r: m.r, rk: m.rk, att: m.att, cons: m.cons, base: m.base, c: p.text, gp: p.gp, st: [], d: m.d }); });
+    raw[ed].eq.forEach((e, i) => L.push({ id: `${ed}-g${i}`, kind: "gear", magicRarity: e.r, n: e.n, cat: e.cat, g: e.g, c: e.c, gp: e.gp, w: e.w, st: e.st, d: e.d, packQty: e.packQty, weightBasis:e.weightBasis, contents:e.contents, rk: -2 }));
+    raw[ed].mi.forEach((m, i) => { const p = magicPrice(m); L.push({ id: m.k ? `${ed}-${m.k}` : `${ed}-m${i}`, src: m.src, page: m.page, kind: "magic", ed, recoveryId:m.recoveryId, rulesSource:m.rulesSource, rulesSourcePage:m.rulesSourcePage, rulesSourceLines:m.rulesSourceLines, manualEffects:m.manualEffects, referenceOnly:m.referenceOnly, rulesSummary:m.rulesSummary, attackBonus:m.attackBonus, damageBonus:m.damageBonus, armorBonus:m.armorBonus, maxCharges:m.maxCharges, chargeRecharge:m.chargeRecharge, chargeActions:m.chargeActions, chargeDailyCosts:m.chargeDailyCosts, chargeReactionActions:m.chargeReactionActions, chargeUseWhileCarried:m.chargeUseWhileCarried, spellChargeCosts:m.spellChargeCosts, spellSaveDC:m.spellSaveDC, lastChargeVanish:m.lastChargeVanish,lastChargeDestroy:m.lastChargeDestroy,chargeStart:m.chargeStart,chargeUnit:m.chargeUnit,lastChargeNonmagical:m.lastChargeNonmagical,lastChargeNonmagicalValue:m.lastChargeNonmagicalValue,lastChargeQuarterstaff:m.lastChargeQuarterstaff,lastChargePlusTwo:m.lastChargePlusTwo,lastChargeRecovery:m.lastChargeRecovery,chargeAbsorption:m.chargeAbsorption,lifetimeAbsorption:m.lifetimeAbsorption,dailyAbilities:m.dailyAbilities,chargeRetributiveStrike:m.chargeRetributiveStrike,chargeDailyAction:m.chargeDailyAction, n: m.n, cat: m.cat, type: m.type, r: m.r, rk: m.rk, att: m.att, cons: m.cons, base: m.base, c: p.text, gp: p.gp, st: [], d: m.d }); });
     L.forEach(x => { x.hay = x.n.toLowerCase(); x.hayD = (x.n + " " + x.cat + " " + (x.type || "") + " " + x.d).toLowerCase(); });
     IT.data[ed] = L;
   }
@@ -108,11 +108,12 @@ function itFiltered() {
   return list;
 }
 function itTypeLine(x) {
-  return `${x.type || x.cat}${x.kind !== "gear" ? ", " + rarName(x).toLowerCase() : ""}${x.att ? ` (requires attunement${x.att.replace(/^Required/, "")})` : ""}`;
+  return `${x.type || x.cat}${x.kind !== "gear" ? ", " + rarName(x).toLowerCase() : x.magicRarity ? `, ${String(x.magicRarity).toLowerCase()} magic item` : ""}${x.att ? ` (requires attunement${x.att.replace(/^Required/, "")})` : ""}`;
 }
 function itStats(x) {
   const st = [];
   if (x.kind !== "gear") st.push(["Rarity", rarName(x)]);
+  else if (x.magicRarity) st.push(["Rarity", x.magicRarity]); /* gear that is also a magic item, like the 2024 Potion of Healing */
   (x.st || []).forEach(s => st.push(s));
   if (x.kind !== "gear") st.push(["Attunement", x.att ? "Required" + x.att.replace(/^Required/, "") : "Not required"]);
   st.push([x.kind === "gear" ? "Cost" : "Price", x.c]);
@@ -262,7 +263,7 @@ function shopRender() {
       <div style="flex:0 0 auto"><button class="btn sm" type="button" id="shopRestock" title="Sold-out items come back and the stock is rolled again">🔄 Restock</button></div>
       <div style="flex:0 0 auto"><button class="btn sm" type="button" id="shopWorld">Edit in the World</button></div>
     </div>
-    ${s.stock.length ? `<table class="shop-tbl"><thead><tr><th>Item</th><th>Price</th><th>In stock</th><th></th></tr></thead><tbody>${s.stock.map((x, i) => `<tr class="${x.qty ? "" : "sold"}"><td>${esc(x.n)}${x.kind === "magic" ? ` <span class="tag">${esc(rarName(x))}</span>` : ""}</td><td>${shopRowPrice(s, x, i)}</td><td>${x.qty}</td><td><button class="btn sm" type="button" data-shopbuy="${i}" ${x.qty && itemAcquirable(x) ? "" : "disabled"}>Buy</button></td></tr>`).join("")}</tbody></table>`
+    ${s.stock.length ? `<table class="shop-tbl"><thead><tr><th>Item</th><th>Price</th><th>In stock</th><th></th></tr></thead><tbody>${s.stock.map((x, i) => `<tr class="${x.qty ? "" : "sold"}"><td>${esc(x.n)}${x.kind === "magic" ? ` <span class="tag">${esc(rarName(x))}</span>` : ""}</td><td>${shopRowPrice(s, x, i)}</td><td>${x.qty}</td><td class="shop-buy">${x.qty > 1 && itemAcquirable(x) ? `<input type="number" class="shop-n" min="1" max="${x.qty}" value="1" data-shopn="${i}" aria-label="How many ${esc(x.n)} to buy">` : ""}<button class="btn sm" type="button" data-shopbuy="${i}" ${x.qty && itemAcquirable(x) ? "" : "disabled"}>Buy</button></td></tr>`).join("")}</tbody></table>`
       : `<p class="muted">Nothing on the shelves today. Press Restock, or make a shop with more stock in the World builder.</p>`}
     <p class="hint" style="margin:8px 0 0">Buy pays from the coins of the character chosen in “Give items to” below, and puts the item in their inventory. Type in a price to set your own; empty it to go back to the markup price. Eligible revised Crafter characters pay 20% less for catalog nonmagical gear, rounded to the nearest copper piece; shared prices are unchanged.</p>`;
 }
@@ -287,7 +288,9 @@ $("#itShop").addEventListener("click", async e => {
   if (e.target.id === "shopRestock") { if (!(await confirmBox("Restock?", "Sold-out items come back and the stock is rolled again.", "Restock"))) return; shopRestock(IT.shop); shopSave(); shopRender(); return; }
   const b = e.target.closest("[data-shopbuy]"); if (!b) return;
   const s = IT.shop, x = s.stock[+b.dataset.shopbuy], c = standardPCById(($("#itTarget") || {}).value); if (!x || !x.qty) return;
-  if (c && itBuy({ ...x, gp: shopPrice(s, x) })) { x.qty--; shopSave(); shopRender(); }
+  /* buy several of one item at once (C7 IDEA-4), never more than the shop has */
+  const box = $(`[data-shopn="${b.dataset.shopbuy}"]`), n = clamp(Math.floor(+(box && box.value) || 1), 1, x.qty);
+  if (c && itBuy({ ...x, gp: shopPrice(s, x) }, n)) { x.qty -= n; shopSave(); shopRender(); }
 });
 /* Phones fold the Items filters behind a Filters button, as the Spells tab does. */
 function itFiltersSync() { const b = document.getElementById("itFiltersBtn"); if (!b) return; const n = ["itGroup", "itMType", "itAtt", "itMax", "itBook"].filter(id => (document.getElementById(id) || {}).value).length + document.querySelectorAll("#itRar .chip.on").length + (IT.mode && IT.mode !== "all" ? 1 : 0), open = $("#itForm").classList.contains("filters-open"); b.textContent = `${open ? "▴" : "▾"} Filters${n ? ` · ${n} on` : ""}`; b.setAttribute("aria-expanded", String(open)); }
@@ -335,15 +338,18 @@ function crafterPurchasePrice(c,x,canonical){
   const eligible=edOf(c)==="2024"&&featTaken(c,"Crafter")&&x.kind==="gear"&&canonical?.kind==="gear"&&canonical.id===x.id;
   return eligible?Math.round(price*80)/100:price;
 }
-function itBuy(x) {
+function itBuy(x, n = 1) {
   if(!itemAcquisitionAllowed(x))return false;
   const c = standardPCById($("#itTarget").value);
   if (!c) { toast("Save a character on the Characters tab first"); return; }
   const base = x.gp;
   if (base === null || base === undefined || !Number.isFinite(+base) || +base<0) { toast(`${x.n} has no set price. Give it instead, and take the coins off by hand.`); return; }
   const price=crafterPurchasePrice(c,x,x.id?itFind(x.id):null),discount=price<+base?" (Crafter discount)":"";
-  if (!payCoins(c, price)) { toast(`${c.name} can't afford ${x.n} (${fmtGp(price)}${discount}); they have ${coinText(c)}.`); return; }
-  itGive(x, true); toast(`${c.name} bought ${x.n} for ${fmtGp(price)}${discount} and has ${coinText(c)} left.`); return true;
+  n = Number.isSafeInteger(n) && n >= 1 && n <= 999 ? n : 1;
+  const total = Math.round(price * n * 100) / 100, what = n > 1 ? `${n} × ${x.n}` : x.n;
+  if (!payCoins(c, total)) { toast(`${c.name} can't afford ${what} (${fmtGp(total)}${discount}); they have ${coinText(c)}.`); return; }
+  for (let k = 0; k < n; k++) itGive(x, true);
+  toast(`${c.name} bought ${what} for ${fmtGp(total)}${discount} and has ${coinText(c)} left.`); return true;
 }
 function itGive(x, quiet) {
   if(!itemAcquisitionAllowed(x))return false;
@@ -358,6 +364,7 @@ function itGive(x, quiet) {
   const ex = !charged && c.inv.find(i => !i.artificerOrigin&&!i.artificerInfusion&&i.ref === x.id&&(!units||i.ammunitionUnits===true));
   if (ex) ex.qty = (+ex.qty || 0) + lot;
   else c.inv.push({ id: uid("i"), ref: x.id, itemRules: inventoryRulesSnapshot(x), n: x.n, qty: lot, w: lotWeight/lot, ...(units?{ammunitionUnits:true}:{}), att: !!x.att, attuned: false, value: units?x.c+" per "+lot:x.c, note: x.kind === "gear" ? "" : `${rarName(x)} ${String(x.cat).toLowerCase()}` });
+  if (charged && !ex) itemChargeStartFull(c.inv[c.inv.length - 1], (x.id ? itFind(x.id) : null) || x); /* a new charged item starts full (IDEA-2) */
   pcPersist(); if (!quiet) toast(`${x.n} given to ${c.name}`); return true;
 }
 function itLoot(x) {

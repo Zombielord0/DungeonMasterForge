@@ -469,6 +469,26 @@ test("campaign creation publishes chosen edition and Gestalt rules before the fi
   }
 });
 
+test("campaign creation defaults are private, normalized and versioned", async () => {
+  const dm = { id: "u-pref-dm", email: "pref@example.com" }, player = { id: "u-pref-player", email: "pref-player@example.com" };
+  const path = "me/docs/campaign-defaults";
+  assert.equal((await call(dm, "GET", "me")).body.campaignDefaults, null);
+  const saved = await call(dm, "PUT", path, { data: { edition: "2024", mode: "mixed", variant: "heroic", secret: "x" } });
+  assert.equal(saved.status, 200);
+  assert.deepEqual((await call(dm, "GET", "me")).body.campaignDefaults,
+    { version: saved.body.version, data: { edition: "2024", mode: "mixed", variant: "heroic" } });
+  assert.equal((await call(player, "GET", "me")).body.campaignDefaults, null);
+  const open = await call(dm, "POST", "campaigns", { name: "Explicit Open override", sourceRules: null, gestaltRules: { mode: "standard" } });
+  assert.equal(open.status, 201);
+  const recorded = (await call(dm, "GET", "me")).body.campaigns.find(c => c.id === open.body.id).trackerSetup;
+  assert.equal(recorded.sourceRules, null, "an explicit open choice gets its own Tracker configuration");
+  assert.equal(recorded.gestaltRules.mode, "standard");
+
+  assert.equal((await call(dm, "PUT", path, { data: { edition: "2014" } })).status, 409);
+  assert.equal((await call(dm, "PUT", path, { baseVersion: saved.body.version, data: { edition: "2014", mode: "gestalt", variant: "heroic" } })).status, 200);
+  assert.deepEqual((await call(dm, "GET", "me")).body.campaignDefaults.data, { edition: "2014", mode: "standard", variant: "" });
+});
+
 test("each account keeps its own private saved data (Tracker, World, NPCs)", async t => {
   const camp = { id: "c-velmor", name: "Ashes of Velmor", npcs: [{ id: "n1", name: "Sera" }] };
   await t.test("starts empty", async () => {
@@ -944,4 +964,131 @@ test("live edition settings are DM only and preserve existing party characters",
   assert.equal(seen.gestaltRules.legacy,false);
   assert.equal((await save("pc-cat","2024","Catfolk")).status,201);
   assert.equal((await save("pc-geared","2024","Gearforged")).status,403);
+});
+
+test("signed-in stored-spell handoff spends one versioned Artificer pool without sharing the source sheet", async () => {
+  const GUEST={id:"u-loan-guest",email:"guest@example.com"};
+  const OUTSIDE={id:"u-loan-outside",email:"outside@example.com"};
+  const camp=(await call(DM,"POST","campaigns",{name:"Stored spell verification",displayName:"DM"})).body;
+  for(const user of [AVA,BEN,GUEST])assert.equal((await call(user,"POST","join",{code:camp.code,displayName:user.id})).status,200);
+  const path=`campaigns/${camp.id}`, sheets=path+"/characters", loans=path+"/stored-spell-loans";
+  const source={id:"inventor",name:"Inventor",ed:"2024",cls:"Artificer",level:11,mods:{int:3},prof:4,
+    inv:[{id:"tools",n:"Thieves' Tools",qty:1}],notes:"private notes must not be in a loan response",
+    artificerStored:{ed:"2024",name:"Cure Wounds",max:6,iid:"tools"},used:{artificerStored:1}};
+  const saved=await call(AVA,"POST",sheets,{inParty:true,data:{...source,campaignStoredSpellLoan:{phase:"accepted"}}});
+  assert.equal(saved.status,201);
+  assert.equal(saved.body.data.campaignStoredSpellLoan,undefined,"incoming marker is not authoritative");
+  const holder={id:"bearer",name:"Bearer",ed:"2024",cls:"Fighter",level:11,inv:[],used:{}};
+  assert.equal((await call(BEN,"POST",sheets,{inParty:true,data:holder})).status,201);
+  assert.equal((await call(GUEST,"POST",sheets,{inParty:true,data:{...holder,id:"observer",name:"Observer"}})).status,201);
+  assert.equal((await call(OUTSIDE,"GET",loans)).status,403);
+  assert.deepEqual((await call(GUEST,"GET",loans)).body,{loans:[],sources:[],targets:[]});
+  const offer={action:"offer",holderId:holder.id,version:saved.body.version};
+  assert.equal((await call(DM,"POST",loans+"/inventor",offer)).status,403);
+  const sent=await call(AVA,"POST",loans+"/inventor",offer);
+  assert.equal(sent.status,200);
+  let loan=sent.body.loan;
+  const act=(user,action,over={})=>call(user,"POST",loans+"/inventor",{action,loanId:loan.id,version:loan.version,...over});
+  assert.deepEqual([loan.phase,loan.remaining,loan.dc,loan.attack,loan.owner],["offered",5,15,7,true]);
+  assert.deepEqual((await call(GUEST,"GET",loans)).body,{loans:[],sources:[],targets:[]});
+  const incoming=(await call(BEN,"GET",loans)).body;
+  assert.equal(incoming.loans.length,1);
+  assert.equal(incoming.loans[0].recipient,true);
+  assert.doesNotMatch(JSON.stringify(incoming),/private notes|u-ava|inventory/);
+  assert.equal((await act(BEN,"use")).status,409);
+  assert.equal((await act(GUEST,"accept")).status,403);
+  loan=(await act(BEN,"accept")).body.loan;
+  assert.equal(loan.phase,"accepted");
+  assert.equal((await act(AVA,"use")).status,403);
+  const concurrent=await Promise.all([act(BEN,"use"),act(BEN,"use")]);
+  assert.deepEqual(concurrent.map(r=>r.status).sort(),[200,409]);
+  loan=concurrent.find(r=>r.status===200).body.loan;
+  assert.deepEqual([loan.remaining,loan.usedThisTurn],[4,true]);
+  assert.equal((await act(BEN,"use")).status,409);
+  const borrowed=(await call(BEN,"GET",sheets)).body.characters.find(x=>x.id==="bearer");
+  assert.deepEqual(borrowed.data.used,{});
+  assert.deepEqual(borrowed.data.inv,[]);
+  assert.equal(borrowed.data.artificerStored,undefined);
+  const injected={...source,campaignStoredSpellLoan:{id:"fake",holderId:"observer",phase:"accepted"},used:{artificerStored:0}};
+  assert.equal((await call(AVA,"PUT",sheets+"/inventor",{force:true,data:injected})).status,200);
+  const creator=(await call(AVA,"GET",sheets)).body.characters.find(x=>x.id==="inventor");
+  assert.deepEqual(creator.data.campaignStoredSpellLoan,{phase:"accepted"});
+  assert.equal(creator.data.used.artificerStored,2);
+  assert.equal(creator.data.artificerStored.usedThisTurn,true);
+  loan=(await call(BEN,"GET",loans)).body.loans[0];
+  const noItem={...source,inv:[]};
+  const changedGeneration={...source,artificerStored:{...source.artificerStored,generation:"replacement"}};
+  assert.equal((await call(AVA,"PUT",sheets+"/inventor",{data:changedGeneration,baseVersion:loan.version})).status,409);
+  loan=(await act(BEN,"nextTurn")).body.loan;
+  assert.deepEqual([loan.remaining,loan.usedThisTurn],[4,false]);
+  assert.equal((await call(BEN,"PUT",sheets+"/bearer/party",{inParty:false})).status,200);
+  assert.deepEqual((await call(BEN,"GET",loans)).body.loans,[]);
+  assert.equal((await call(BEN,"PUT",sheets+"/bearer/party",{inParty:true})).status,200);
+  assert.deepEqual((await call(BEN,"GET",loans)).body.loans,[],"rejoining does not revive a loan");
+  loan=(await call(AVA,"GET",loans)).body.loans[0];
+  assert.deepEqual([loan.phase,loan.remaining],["recalled",4]);
+  assert.equal((await act(AVA,"use")).status,200,"owner can use recalled spell from same pool");
+  loan=(await call(AVA,"GET",loans)).body.loans[0];
+  assert.equal(loan.remaining,3);
+  loan=(await act(AVA,"offer",{holderId:"bearer"})).body.loan;
+  assert.equal(loan.phase,"offered");
+  assert.equal((await act(BEN,"accept")).status,200);
+  loan=(await call(AVA,"GET",loans)).body.loans[0];
+  assert.equal((await call(AVA,"PUT",sheets+"/inventor",{data:noItem,baseVersion:loan.version})).status,200);
+  assert.deepEqual((await call(AVA,"GET",loans)).body.loans,[]);
+  assert.deepEqual((await call(BEN,"GET",loans)).body.loans,[],"destroyed source cannot be used or resurrected");
+});
+
+test("legacy shared stored spells have no revised turn reset and membership removal recalls the remainder", async () => {
+  const camp=(await call(DM,"POST","campaigns",{name:"Legacy Stored Spell",displayName:"DM"})).body;
+  for(const user of [AVA,BEN])await call(user,"POST","join",{code:camp.code,displayName:user.id});
+  const path=`campaigns/${camp.id}`, sheetPath=path+"/characters", loans=path+"/stored-spell-loans";
+  const source={id:"legacy-maker",name:"Legacy maker",ed:"2014",cls:"Artificer",level:11,mods:{int:1},prof:4,
+    inv:[{id:"tool",n:"Thieves' Tools",qty:1}],artificerStored:{ed:"2014",name:"Cure Wounds",max:2,iid:"tool"},used:{}};
+  const saved=await call(AVA,"POST",sheetPath,{inParty:true,data:source});
+  assert.equal(saved.status,201);
+  assert.equal((await call(BEN,"POST",sheetPath,{inParty:true,data:{id:"legacy-holder",name:"Legacy holder",ed:"2014",cls:"Fighter",level:11}})).status,201);
+  const op=(actor,payload)=>call(actor,"POST",loans+"/legacy-maker",payload);
+  let loan=(await op(AVA,{action:"offer",holderId:"legacy-holder",version:saved.body.version})).body.loan;
+  const act=async(actor,action)=>op(actor,{action,loanId:loan.id,version:loan.version});
+  loan=(await act(BEN,"accept")).body.loan;
+  loan=(await act(BEN,"use")).body.loan;
+  assert.deepEqual([loan.remaining,loan.usedThisTurn],[1,false]);
+  assert.equal((await act(BEN,"nextTurn")).status,409);
+  assert.equal((await call(DM,"DELETE",path+"/members/"+BEN.id)).status,200);
+  assert.equal((await call(BEN,"GET",loans)).status,403);
+  assert.equal((await call(BEN,"POST","join",{code:camp.code,displayName:BEN.id})).status,200);
+  assert.deepEqual((await call(BEN,"GET",loans)).body.loans,[]);
+  loan=(await call(AVA,"GET",loans)).body.loans[0];
+  assert.deepEqual([loan.phase,loan.remaining],["recalled",1]);
+  loan=(await act(AVA,"use")).body.loan;
+  assert.equal(loan.remaining,0);
+  assert.equal((await act(AVA,"use")).status,409);
+});
+
+/* C8.4 (2026-12-08): the fight's permissions. Only the DM runs the turn order on phones, and it carries names, whose
+   turn and Bloodied or Down only, whatever the DM's page sends. The DM changes party sheets (fight damage); a player
+   changes only their own, and nobody outside the campaign sees or changes anything. */
+test("C8.4: fights — turn order is the DM's, carries no fight details, and sheets change only by their owner or the DM", async () => {
+  const dm = { id: "u-c8-dm", email: "c8dm@example.com" }, ava = { id: "u-c8-ava", email: "c8ava@example.com" }, ben = { id: "u-c8-ben", email: "c8ben@example.com" }, out = { id: "u-c8-x" };
+  const made = await call(dm, "POST", "campaigns", { name: "C8", displayName: "DM" });
+  const cid = made.body.id;
+  await call(ava, "POST", "join", { code: made.body.code, displayName: "Ava" });
+  await call(ben, "POST", "join", { code: made.body.code, displayName: "Ben" });
+  const turns = { round: 3, rows: [{ name: "Dragon", foe: true, cur: true, state: "Bloodied", hp: 120, conds: ["frightened"], econ: { action: true }, note: "secret" }], pcEcon: { pt1: { action: true } }, casts: { x: { spell: "Bless" } } };
+  assert.equal((await call(ava, "PUT", `campaigns/${cid}/shared/turns`, { data: turns })).status, 403, "a player can't publish a turn order");
+  assert.equal((await call(ava, "DELETE", `campaigns/${cid}/shared/turns`)).status, 403, "a player can't end the DM's");
+  assert.equal((await call(out, "PUT", `campaigns/${cid}/shared/turns`, { data: turns })).status, 403, "an outsider can't either");
+  assert.equal((await call(dm, "PUT", `campaigns/${cid}/shared/turns`, { data: turns })).status, 200);
+  const seen = (await call(ben, "GET", `campaigns/${cid}/shared`)).body.turns.data;
+  assert.deepEqual(seen, { name: "", round: 3, rows: [{ name: "Dragon", foe: true, cur: true, state: "Bloodied" }] }, "no HP, conditions, actions, notes or casts reach the players");
+  // fight damage on sheets
+  await call(ava, "POST", `campaigns/${cid}/characters`, { data: { id: "pc-ava", name: "Ava", hp: 30, hpCur: 30 }, inParty: true });
+  const path = `campaigns/${cid}/characters/pc-ava`;
+  assert.equal((await call(ben, "PUT", path, { data: { id: "pc-ava", name: "Ava", hp: 30, hpCur: 1 }, baseVersion: 1 })).status, 403, "another player can't damage Ava's sheet");
+  assert.equal((await call(out, "PUT", path, { data: { id: "pc-ava", name: "Ava", hp: 30, hpCur: 1 }, baseVersion: 1 })).status, 403, "nor can an outsider");
+  assert.equal((await call(dm, "PUT", path, { data: { id: "pc-ava", name: "Ava", hp: 30, hpCur: 12 }, baseVersion: 1 })).status, 200, "the DM's fight damage to a party sheet is saved");
+  assert.equal((await call(ava, "PUT", path, { data: { id: "pc-ava", name: "Ava", hp: 30, hpCur: 20 }, baseVersion: 2 })).status, 200, "Ava can change her own");
+  const now = (await call(dm, "GET", `campaigns/${cid}/characters`)).body.characters.find(x => x.id === "pc-ava");
+  assert.equal(now.data.hpCur, 20);
 });

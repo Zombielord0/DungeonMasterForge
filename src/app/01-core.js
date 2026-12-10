@@ -70,9 +70,38 @@ function dmBook(code) {
   if (!code) return null;
   return dmBooks()[code] || { name: code, short: code, by: "another publisher" };
 }
+/* Books that only exist online have no page numbers (owner, 2026-12-07): an entry names the chapter or section it is in,
+   with a link, in place of a page. By kind (lower case); "*" for any other kind. */
+const LFL_ONLINE = "https://www.dndbeyond.com/sources/dnd/lfl/";
+const LFL_ORIGINS = ["Chapter 1: Lorwyn-Shadowmoor Origins", LFL_ONLINE + "lorwyn-shadowmoor-origins"];
+const OPEN5E_PLACES = { background: () => ["Backgrounds", "https://open5e.com/backgrounds"],
+  subclass: cls => cls ? [cls + " class page", "https://open5e.com/classes/" + String(cls).toLowerCase().replace(/[^a-z]+/g, "-")] : null,
+  "*": () => ["open5e.com", "https://open5e.com/"] };
+const ONLINE_BOOK_PLACES = {
+  lfl: { species: () => LFL_ORIGINS, feat: () => LFL_ORIGINS, background: () => LFL_ORIGINS,
+    monster: () => ["Chapter 3: Bestiary", LFL_ONLINE + "bestiary"], "*": () => ["Contents", "https://www.dndbeyond.com/sources/dnd/lfl"] },
+  open5e: OPEN5E_PLACES, "open5e-2024": OPEN5E_PLACES };
+/* { label, url } for an entry of an online-only book, or null. */
+function bookPlace(src, kind, cls) {
+  const places = ONLINE_BOOK_PLACES[src];
+  if (!places) return null;
+  const at = (places[String(kind || "").toLowerCase()] || places["*"])(cls) || places["*"](cls);
+  return { label: at[0], url: at[1] };
+}
+/* After a book's name: ", p. 12", ", online: Chapter 1: …" (with a link in the HTML form) or " (page not yet recorded)". */
+function bookPageText(src, page, kind, cls) {
+  if (page) return ", p. " + page;
+  const place = bookPlace(src, kind, cls);
+  return place ? ", online: " + place.label : " (page not yet recorded)";
+}
+function bookPageHTML(src, page, kind, cls) {
+  if (page) return ", p. " + esc(page);
+  const place = bookPlace(src, kind, cls);
+  return place ? `, online: <a href="${esc(place.url)}" target="_blank" rel="noopener">${esc(place.label)}</a>` : " (page not yet recorded)";
+}
 /* the small tag on a list row, and the "Source" line in its details */
 const bookTag = x => { const b = dmBook(x && x.src); return b ? `<span class="tag book hide-sm" title="${esc(b.name)}">${esc(b.short)}</span>` : ""; };
-const bookLine = x => { const b = dmBook(x && x.src); return b ? `<p class="hint book-line">Source: <i>${b.ed === "2024" && b.url && /^https:\/\//.test(b.url) ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>` : esc(b.name)}</i> (${esc(b.by)})${x.page ? `, p. ${esc(x.page)}` : ""}${x.srdSpell ? " · Full SRD 5.1 rules" : b.lic === "reference" ? " · Rules summary" : ", open content"}. <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a></p>` : ""; };
+const bookLine = (x, kind) => { const b = dmBook(x && x.src); return b ? `<p class="hint book-line">Source: <i>${b.ed === "2024" && b.url && /^https:\/\//.test(b.url) ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>` : esc(b.name)}</i> (${esc(b.by)})${x.page ? `, p. ${esc(x.page)}` : bookPlace(x.src, kind || x.kind) ? bookPageHTML(x.src, null, kind || x.kind, x.cls) : ""}${x.srdSpell ? " · Full SRD 5.1 rules" : x.full ? " · Full rules text" : b.lic === "reference" ? (x.recoveryId ? " · Full rules in the Forge's own words" : " · Rules summary") : ", open content"}. <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a></p>` : ""; };
 /* The Book filter's choices for a list: Any, the SRD, then each extra book in it. Its values: "", "srd" or a book code. */
 function bookOptions(list) {
   const codes = [...new Set(list.map(x => x.src).filter(Boolean))].sort((a, b) => dmBook(a).name.localeCompare(dmBook(b).name));
@@ -117,7 +146,7 @@ const newSeed = () => Math.random().toString(36).slice(2, 8).toUpperCase();
 const fill = (s, ctx) => s.replace(/\{(\w+)\}/g, (_, k) => ctx[k] ?? k);
 
 /* ======================= 5e encounter math (2014 DMG) ======================= */
-const CR_XP = { 0: 10, 0.125: 25, 0.25: 50, 0.5: 100, 1: 200, 2: 450, 3: 700, 4: 1100, 5: 1800, 6: 2300, 7: 2900, 8: 3900, 9: 5000, 10: 5900, 11: 7200, 12: 8400, 13: 10000, 14: 11500, 15: 13000, 16: 15000, 17: 18000, 18: 20000, 19: 22000, 20: 25000, 21: 33000, 22: 41000, 23: 50000, 24: 62000, 30: 155000 };
+const CR_XP = { 0: 10, 0.125: 25, 0.25: 50, 0.5: 100, 1: 200, 2: 450, 3: 700, 4: 1100, 5: 1800, 6: 2300, 7: 2900, 8: 3900, 9: 5000, 10: 5900, 11: 7200, 12: 8400, 13: 10000, 14: 11500, 15: 13000, 16: 15000, 17: 18000, 18: 20000, 19: 22000, 20: 25000, 21: 33000, 22: 41000, 23: 50000, 24: 62000, 25: 75000, 26: 90000, 27: 105000, 28: 120000, 29: 135000, 30: 155000 };
 const THR = {
   easy: [25, 50, 75, 125, 250, 300, 350, 450, 550, 600, 800, 1000, 1100, 1250, 1400, 1600, 2000, 2100, 2400, 2800],
   medium: [50, 100, 150, 250, 500, 600, 750, 900, 1100, 1200, 1600, 2000, 2200, 2500, 2800, 3200, 3900, 4200, 4900, 5700],
@@ -127,7 +156,33 @@ const THR = {
 const xpOf = cr => CR_XP[cr] ?? 0;
 const monsterXP = m => Number.isFinite(m?.xp) && m.xp >= 0 ? m.xp : xpOf(m?.cr);
 const monsterReferenceOnly = m => !!(m?.monsterContentStatus === "reference_only" || m?.ref || m?.referenceOnly || m?.referenceSummary || m?.rulesSummary || m?.pend);
-const mult = n => n <= 1 ? 1 : n === 2 ? 1.5 : n <= 6 ? 2 : n <= 10 ? 2.5 : n <= 14 ? 3 : 4;
+/* a monster by name in one edition's list: the exact name, else the one SRD entry with that name in another case
+   ("Mummy lord" → "Mummy Lord"; C6 QA-1, 2026-12-08). Extra-book and reference rows (src) only match exactly. */
+function monByName(pool, name) {
+  if (!name || !Array.isArray(pool)) return null;
+  const exact = pool.find(x => x.n === name); if (exact) return exact;
+  const k = String(name).toLowerCase(), hits = pool.filter(x => !x.src && String(x.n).toLowerCase() === k);
+  return hits.length === 1 ? hits[0] : null;
+}
+/* 2014 DMG encounter multiplier; a party of fewer than 3 uses the next one up, 6 or more the next one down (DMG p. 83; C6 QA-3) */
+const MULT_STEPS = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5];
+const mult = (n, party = 4) => {
+  if (n <= 0) return 1;
+  const i = n <= 1 ? 1 : n === 2 ? 2 : n <= 6 ? 3 : n <= 10 ? 4 : n <= 14 ? 5 : 6;
+  return MULT_STEPS[i + (party < 3 ? 1 : party >= 6 ? -1 : 0)];
+};
+/* 2024 rules (SRD 5.2.1, "XP Budget per Character"): no multiplier; an encounter is Low, Moderate or High by the
+   smallest budget its XP fits in, and "Beyond High" past that (C6 QA-3, 2026-12-08) */
+const BUDGET_2024 = {
+  low: [50, 100, 150, 250, 500, 600, 750, 1000, 1300, 1600, 1900, 2200, 2600, 2900, 3300, 3800, 4500, 5000, 5500, 6400],
+  moderate: [75, 150, 225, 375, 750, 1000, 1300, 1700, 2000, 2300, 2900, 3700, 4200, 4900, 5400, 6100, 7200, 8700, 10700, 13200],
+  high: [100, 200, 400, 500, 1100, 1400, 1700, 2100, 2600, 3100, 4100, 4700, 5400, 6200, 7800, 9800, 11700, 14200, 17200, 22000]
+};
+const DIFF_2024 = ["low", "moderate", "high"];
+const partyBudget = (lv, party, d) => BUDGET_2024[d][clamp(lv, 1, 20) - 1] * party;
+function rateXP2024(xp, lv, party) {
+  return xp <= partyBudget(lv, party, "low") ? "Low" : xp <= partyBudget(lv, party, "moderate") ? "Moderate" : xp <= partyBudget(lv, party, "high") ? "High" : "Beyond High";
+}
 const partyThr = (lv, party, d) => THR[d][clamp(lv, 1, 20) - 1] * party;
 const crLabel = cr => cr === 0.125 ? "1/8" : cr === 0.25 ? "1/4" : cr === 0.5 ? "1/2" : String(cr);
 function rateXP(adj, lv, party) {
@@ -199,7 +254,7 @@ function buildEncounter(rng, level, party, diff, tags) {
     if (!o) o = { base: MON[0], n: 1, leader: null, raw: 25, adj: 25 };
   }
   const parts = []; if (o.leader) parts.push([o.leader, 1]); parts.push([o.base, o.n]);
-  return { text: encText(parts), xp: o.raw, adj: Math.round(o.adj), rating: rateXP(o.adj, level, party), level };
+  return { text: encText(parts), xp: o.raw, adj: Math.round(o.adj), rating: rateXP(o.adj, level, party), level, party };
 }
 function buildClimax(rng, level, party, tags, villainName) {
   level = clamp(level, 1, 20);
@@ -219,7 +274,7 @@ function buildClimax(rng, level, party, tags, villainName) {
     }
   }
   const text = `${villainName} (use the ${v[0]} stat block, CR ${crLabel(v[1])})` + (best.m ? ` + ${best.n} × ${best.m[0]} (CR ${crLabel(best.m[1])})` : "");
-  return { text, adj: Math.round(best.adj), rating: rateXP(best.adj, level, party), level, climax: true };
+  return { text, xp: vx + (best.m ? best.n * xpOf(best.m[1]) : 0), adj: Math.round(best.adj), rating: rateXP(best.adj, level, party), level, party, climax: true };
 }
 
 /* ======================= Content tables ======================= */

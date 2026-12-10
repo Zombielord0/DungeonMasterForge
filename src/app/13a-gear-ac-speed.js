@@ -119,6 +119,9 @@ function applyGeneralSkillFeats(c){
   }
 }
 function pcRecompute(c) {
+  artilleristCannonCleanup(c);
+  alchemistElixirCleanup(c);
+  if(c.cartographerAtlas&&!cartographerAtlasActive(c))delete c.cartographerAtlas;
   artificerInfusionCleanup(c);
   companionCleanup(c);
   syncStarDruid(c);
@@ -134,8 +137,10 @@ function pcRecompute(c) {
   if(c.active?.["Fighting Spirit"]&&(c.death?.dead||xgeFighterLevel(c,"Samurai")<3))delete c.active["Fighting Spirit"];
   if(c.samuraiDeathTurn&&(c.death?.dead||xgeFighterLevel(c,"Samurai")<18))endSamuraiDeathTurn(c);
   wizardSubclassCleanup(c);
-  const m = {}; AB.forEach(a => m[a] = mod(+c.scores[a] || 10)); c.mods = m; const SB = subBonusOf(c);
-  c.init = m.dex + (c.initBonus ?? ((c.feats || []).some(f => f.f === "Feat: Alert") ? (edOf(c) === "2024" ? c.prof : 5) : 0)) + SB.init + (SB.athlete ? Math.ceil(c.prof / 2) : 0) + (clsLv(c,"Bard") >= 2 && edOf(c) === "2014" ? Math.floor(c.prof / 2) : 0);
+  const IS = itemScores(c); if (Object.keys(IS.from).length) { c.itemScores = Object.fromEntries(Object.keys(IS.from).map(a => [a, IS.scores[a]])); c.itemScoreFrom = IS.from; } else { delete c.itemScores; delete c.itemScoreFrom; }
+  itemHpApply(c);
+  const m = {}; AB.forEach(a => m[a] = mod(effScore(c, a))); c.mods = m; const SB = subBonusOf(c);
+  c.init = m.dex + (c.initBonus ?? ((c.feats || []).some(f => !f.warlockLesson && f.f === "Feat: Alert") ? (edOf(c) === "2024" ? c.prof : 5) : 0)) + warlockLessonAlertBonus(c) + SB.init + (SB.athlete ? Math.ceil(c.prof / 2) : 0) + (clsLv(c,"Bard") >= 2 && edOf(c) === "2014" ? Math.floor(c.prof / 2) : 0);
   const jack = clsLv(c,"Bard")>=2;
   applyCoreSkillChoices(c);
   const courtierBonus=xgeFighterLevel(c,"Samurai")>=7?m.wis:0;
@@ -155,17 +160,21 @@ function pcRecompute(c) {
       for(const [name,die] of [["Psychic Blade","1d6"],["Psychic Blade (bonus action)","1d4"]])c.attacks.push({name,hit:bm+c.prof,die,mod:bm,dmg:die+sgn(bm),type:"psychic",prof:true,melee:true,ab,alt:"thrown 60 ft"+(edOf(c)==="2024"?"; Vex":"")});
     }
   }
-  if (c.spell) { const b = c.spell.bonus || 0; for (const s of [c.spell,...(c.spell.others || [])]) { if (!AB.includes(s.ab)) continue; s.dc = 8 + c.prof + m[s.ab] + b; s.atk = c.prof + m[s.ab] + b + artificerFocusAttackBonus(c); } }
+  if (c.spell) { const b = c.spell.bonus || 0, IB = itemSpellBonus(c); for (const s of [c.spell,...(c.spell.others || [])]) { if (!AB.includes(s.ab)) continue; s.dc = 8 + c.prof + m[s.ab] + b + IB.dc; s.atk = c.prof + m[s.ab] + b + IB.atk + artificerFocusAttackBonus(c); } }
   pcACApply(c);
 }
-function pcLevelTo(c, lv) {
+function pcLevelTo(c, lv, previousChannelPools = revisedChannelPools(c)) {
   if (CharacterProgression.isGestalt(c)) throw new Error("Gestalt advancement is unavailable.");
   if(Array.isArray(c.bonusFeats)&&!humanSpeciesFeatEligible(edOf(c),c.race,c.sub))
     c.bonusFeats=c.bonusFeats.filter(b=>b?.source!=="humanSpecies");
   const n = generateCharacter({ seed: c.seed || c.id, name: c.name, race: c.race, ed: edOf(c), sub: c.sub || (c.race === "Dragonborn" && c.ancestry) || "none", ancestry: c.ancestry || undefined, cls: c.cls, bg: c.bg, level: lv, subclass: c.subclass || "none", asiPicks: c.asiPicks || undefined, bonusFeats: c.bonusFeats || undefined, bgAsiLegacy: c.bgAsiLegacy || undefined, ...pcKeep(c), method: c.method || "array", bonus: c.bonus || "flex", custom: c.customData || undefined });
   ["level", "base", "scores", "mods", "rolls", "prof", "saves", "skills", "hp", "ac", "acSrc", "speed", "init", "passive", "attacks", "spell", "feats", "extras", "hd", "traits", "initBonus", "atkBonus", "hbSig", "res", "imm", "vul", "cimm", "sadv", "subHp", "subSpd", "subSaveGrants", "samuraiSaveGrant", "hbAc", "hbSpeed", "skilled", "expertOrder", "speciesSkill", "speciesBonusSkill", "halfElfSkillChoices", "totalLevel", "mcSkills", "hdList", "subclassPrints", "speciesSize"].forEach(k => c[k] = n[k]);
-  c.hpCur = n.hp;
+  channelOnLevelChange(c, n, previousChannelPools);
+  delete c.warlockLessonToughHp; // the rebuilt HP above does not include its old contribution
+  c.hpCur = n.hp; delete c.hpItemAdj; delete c.itemScores; delete c.itemScoreFrom; /* the rebuilt HP has no item part yet; pcRecompute adds it again */
   if (Array.isArray(c.prepared)) syncGrantedSpells(c);
+  c.hpCur = c.hp; // preserve the existing advancement behavior of starting from new max HP
+  c.init = n.init + warlockLessonAlertBonus(c);
   if (c.kitMoved) { c.attacks = pcAttacks(c); pcACApply(c); }
 }
 /* ---- equipment: the starting kit lives in the inventory; equipped weapons make the attack list ---- */
@@ -231,6 +240,12 @@ function eqWeaponOf(i, ed) {
 }
 /* subclasses that give martial weapon proficiency (2014 Tempest and War Domains, the College of Valor) (owner's Tempest cleric, 2026-11-26) */
 const SUB_MARTIAL = [["Tempest Domain", 1], ["War Domain", 1], ["College of Valor", 3]];
+/* 2014 subclasses' Bonus Proficiencies (Xanathar's, Tasha's, the Dungeon Master's Guide): [subclass, class level, armor, martial weapons, one weapon] */
+const SUB_TRAINING_2014 = [["Forge Domain", 1, "heavy"], ["Order Domain", 1, "heavy"], ["Twilight Domain", 1, "heavy", true], ["Death Domain", 1, "", true],
+  ["The Hexblade", 1, "medium shield", true], ["College of Swords", 3, "medium", false, "scimitar"]];
+/* the class level of the class that has this subclass (the main class or a multiclass), or 0 */
+const subclassOwnerLevel = (c, sub) => Math.max(0, ...[{ lv: c.level, subclass: c.subclass }, ...(c.multi || [])].filter(x => x && x.subclass === sub).map(x => +x.lv || 0));
+const subTraining2014 = c => edOf(c) === "2014" ? SUB_TRAINING_2014.filter(([sub, lv]) => subclassOwnerLevel(c, sub) >= lv) : [];
 function eqProficient(c, w) {
   if(!w||typeof w.cat!=="string"||typeof w.n!=="string")return false;
   if (CharacterProgression.isGestalt(c)) return gbWeaponProficient(c, w); /* both classes combined (07d4) */
@@ -242,6 +257,7 @@ function eqProficient(c, w) {
   if(/Martial/.test(w.cat)&&(revisedOrder(c,"Cleric")==="Protector"||revisedOrder(c,"Druid")==="Warden"))return true;
   if(/Martial/.test(w.cat)&&battleSmithLevel(c)>=3)return true;
   if (/Martial/.test(w.cat) && [{ cls: c.cls, lv: c.level, subclass: c.subclass }, ...(c.multi || [])].some(x => x && SUB_MARTIAL.some(([s, lv]) => s === x.subclass && (+x.lv || 0) >= lv))) return true;
+  if (/Martial/.test(w.cat) && subTraining2014(c).some(t => t[3] || t[4] === name)) return true;
   const props = ((w.st.find(([k]) => k === "Properties") || [])[1] || "");
   if (["Barbarian", "Fighter", "Paladin", "Ranger"].includes(baseClassOf(c.cls)) || (c.multi || []).some(x => MC_MARTIAL.includes(baseClassOf(x.cls)))) return true;
   if (w.n === "Shortsword" && (c.multi || []).some(x => x.cls === "Monk")) return true;
@@ -256,21 +272,21 @@ function eqAttack(c, i, w) {
   const st = k => ((w.st.find(([x]) => x === k) || [])[1] || ""), dmgTxt = st("Damage"), props = st("Properties");
   const dm = dmgTxt.match(/^(\d+(?:d\d+)?)\s+([a-z]+)/); if (!dm) return null;
   const m = c.mods, ranged = /Ranged/.test(w.cat), monk = c.cls === "Monk" && (/Simple Melee/.test(w.cat) || w.n === "Shortsword" || (/Melee/.test(w.cat) && /Light/.test(props) && edOf(c) === "2024"));
-  const pact=isPactWeapon(c,i,w),normalAb=/Finesse/.test(props)||monk?(m.dex>m.str?"dex":"str"):ranged?"dex":"str";
-  const ref = inventoryCatalogItem(i, edOf(c));
+  const ref = inventoryCatalogItem(i, edOf(c)), IR = itemRuleForAttack(i, ref), finesse = /\bFinesse\b/i.test(props) || !!IR.finesse;
+  const pact=isPactWeapon(c,i,w),normalAb=finesse||monk?(m.dex>m.str?"dex":"str"):ranged?"dex":"str";
   const battleReady=battleSmithLevel(c)>=3&&choiceOf(c,"Battle Ready Ability")[0]==="Intelligence"&&!itemRulesIncomplete(ref)&&(ref?.kind==="magic"||artificerInfusions(c).includes(i));
   const ab=pact&&edOf(c)==="2024"&&choiceOf(c,"Pact Weapon Ability")[0]==="Charisma"?"cha":battleReady?"int":normalAb;
   const infusion=artificerInfusionBonus(c,i,"weapon"), magic = inventoryEnhancement(i, ref, "weapon")+infusion, needsAtt = inventoryNeedsAttunement(i, ref) && !i.attuned, bonus = needsAtt ? 0 : magic;
   const prof = pact||eqProficient(c, w), mod = m[ab] + bonus, hit = m[ab] + (prof ? c.prof : 0) + bonus;
   const two = (dmgTxt.match(/two-handed (\d+d\d+)/) || [])[1];
-  const chosenType=choiceOf(c,"Pact Weapon Damage")[0],type=pact&&edOf(c)==="2024"&&["Necrotic","Psychic","Radiant"].includes(chosenType)?chosenType.toLowerCase():dm[2];
+  const chosenType=choiceOf(c,"Pact Weapon Damage")[0],type=pact&&edOf(c)==="2024"&&["Necrotic","Psychic","Radiant"].includes(chosenType)?chosenType.toLowerCase():IR.dmgType||dm[2];
   const magicArrow=["Shortbow","Longbow"].includes(w.n)&&xgeFighterLevel(c,"Arcane Archer")>=7;
   const heavy=/\bHeavy\b/i.test(props);
-  const penalty=heavy&&(edOf(c)==="2014"?["Tiny","Small"].includes(characterSpeciesSize(c)) : +(c.scores[ranged?"dex":"str"]||0)<13);
-  const itemDamage = inventoryEffectActive(i, ref) ? customItemCombat(ref).extraDamage : "";
-  return { name: i.n, iid: i.id, hit, type, pact, two, ab, prof, magic, needsAtt, itemDamage, weaponName:w.n, abilityMod:m[ab], light:/\bLight\b/i.test(props), crossbow:/^(Hand|Light|Heavy) Crossbow$/i.test(w.n), heavy, reach:/\bReach\b/i.test(props), finesse:/\bFinesse\b/i.test(props),
+  const penalty=heavy&&(edOf(c)==="2014"?["Tiny","Small"].includes(characterSpeciesSize(c)) : effScore(c,ranged?"dex":"str")<13);
+  const itemDamage = (inventoryEffectActive(i, ref) ? customItemCombat(ref).extraDamage : "") || IR.extra || "";
+  return { name: i.n, iid: i.id, hit, type, pact, two, ab, prof, magic, needsAtt, itemDamage, weaponName:w.n, abilityMod:m[ab], light:/\bLight\b/i.test(props), crossbow:/^(Hand|Light|Heavy) Crossbow$/i.test(w.n), heavy, reach:/\bReach\b/i.test(props), finesse, ammoUser: ranged && /\bAmmunition\b/i.test(props), ...(IR.tag ? { itemTag: IR.tag } : {}),
     ...(penalty?{weaponDisadvantage:edOf(c)==="2014"?"Heavy weapon on a Small or Tiny creature":`Heavy weapon requires ${ranged?"DEX":"STR"} 13`}:{}), mastery:activeMastery(c,w), melee: !ranged, twoH: /Two-Handed/.test(props), thrown: /Thrown/.test(props), mod, die: dm[1],
-    ...(magicArrow?{altNote:"Magic Arrow can overcome resistance and immunity to nonmagical attacks and damage"}:{}) };
+    ...(magicArrow?{altNote:"Magic Arrow can overcome resistance and immunity to nonmagical attacks and damage"}:gearLabel(i, w) !== i.n ? {altNote: w.n} : {}) };
 }
 /* ---- fighting styles, armor training, protective items and spell effects ---- */
 const FIGHT_STYLES = {
@@ -285,11 +301,27 @@ const FIGHT_STYLES = {
   "Two-Weapon Fighting": "Add your ability modifier to the damage of your off-hand attack.",
   "Unarmed Fighting": "Unarmed strikes deal 1d6 + STR (1d8 with both hands free), and 1d4 to a creature you grapple at the start of your turn."
 };
-function fightStyleOptions(c) {
-  if (edOf(c) === "2024") return Object.keys(FIGHT_STYLES);
-  return { Fighter: ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"], Paladin: ["Defense", "Dueling", "Great Weapon Fighting", "Protection"], Ranger: ["Archery", "Defense", "Dueling", "Two-Weapon Fighting"] }[c.cls] || ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"];
+/* 2024: the Paladin's Fighting Style may be Blessed Warrior and the Ranger's Druidic Warrior instead of a feat (PHB 2024).
+   [name, spell list, text]. The cantrips are a choice under Features (CHOICES["Blessed Warrior Cantrips"]). */
+const STYLE_ALTS_2024 = {
+  Paladin: ["Blessed Warrior", "Cleric", "Two Cleric cantrips of your choice (choose them under Features). They count as Paladin spells and use Charisma. When you gain a Paladin level, you can swap one for another Cleric cantrip."],
+  Ranger: ["Druidic Warrior", "Druid", "Two Druid cantrips of your choice (choose them under Features). They count as Ranger spells and use Wisdom. When you gain a Ranger level, you can swap one for another Druid cantrip."]
+};
+/* the class each Fighting Style slot comes from, in slot order ("" for Additional Fighting Style) */
+const fightSlotClasses = c => [...(c.feats || []).filter(f => f.f === "Fighting Style").map(f => baseClassOf(f.mc || c.cls)), ...((c.feats || []).some(f => f.f === "Additional Fighting Style") ? [""] : [])];
+const fightStyleText = k => Object.hasOwn(FIGHT_STYLES, k) ? FIGHT_STYLES[k] : (Object.values(STYLE_ALTS_2024).find(([n]) => n === k) || [])[2] || "";
+/* the 2024 warrior option a class's own slot holds, or "" */
+const styleAltChosen = (c, cls) => { const alt = STYLE_ALTS_2024[cls]; return alt && edOf(c) === "2024" && c.ruleset !== "gestalt" && fightSlotClasses(c).some((k, i) => k === cls && (c.fightStyles || [])[i] === alt[0]) ? alt[0] : ""; };
+function fightStyleOptions(c, slot) {
+  if (edOf(c) === "2024") { const alt = slot == null ? null : STYLE_ALTS_2024[fightSlotClasses(c)[slot]]; return [...Object.keys(FIGHT_STYLES), ...(alt ? [alt[0]] : [])]; }
+  const lists = { Fighter: ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"], Paladin: ["Defense", "Dueling", "Great Weapon Fighting", "Protection"], Ranger: ["Archery", "Defense", "Dueling", "Two-Weapon Fighting"] };
+  /* a multiclass character chooses from each of its classes' lists */
+  const mine = [c.cls, ...(c.multi || []).map(x => x && baseClassOf(x.cls))].filter(k => lists[k]);
+  if (mine.length > 1) return [...new Set(mine.flatMap(k => lists[k]))];
+  return lists[c.cls] || ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"];
 }
-const fightSlots = c => ((c.feats || []).some(f => f.f === "Fighting Style") ? 1 : 0) + ((c.feats || []).some(f => f.f === "Additional Fighting Style") ? 1 : 0);
+/* one slot per Fighting Style feature: a Fighter/Paladin multiclass gets one from each class (PHB multiclassing) */
+const fightSlots = c => (c.feats || []).filter(f => f.f === "Fighting Style").length + ((c.feats || []).some(f => f.f === "Additional Fighting Style") ? 1 : 0);
 const hasStyle = (c, n) => (c.fightStyles || []).slice(0, fightSlots(c)).includes(n);
 // armor the character is trained in: class, subclass, species and feats
 function armorTraining(c) {
@@ -298,10 +330,11 @@ function armorTraining(c) {
   const sub = c.subclass || "", f = n => (c.feats || []).some(x => x.f.replace(/ \(.*$/, "") === "Feat: " + n);
   if (ed === "2014" && ["Life Domain", "Nature Domain", "Tempest Domain", "War Domain"].includes(sub) && c.level >= 1) T.add("heavy");
   if (sub === "College of Valor" && c.level >= 3) { T.add("medium"); T.add("shield"); }
+  for (const t of subTraining2014(c)) t[2].split(" ").filter(Boolean).forEach(k => T.add(k));
   if ((c.traits || []).includes("Dwarven Armor Training")||isLegacyGith(c,"Githyanki")||tomeLineage(c,"gearforged","Dwarf Chassis")) { T.add("light"); T.add("medium"); }
   if(tomeLineage(c,"drow","Delver"))T.add("light");
   (c.multi || []).forEach(x => (MC_ARMOR[baseClassOf(x.cls)] || "").split(" ").filter(Boolean).forEach(k => T.add(k)));
-  if(revisedOrder(c,"Cleric")==="Protector")T.add("heavy");
+  if(revisedOrder(c,"Cleric")==="Protector"||expansionSubclassLevel(c,"Artificer","Armorer")>=3)T.add("heavy");
   if(revisedOrder(c,"Druid")==="Warden")T.add("medium");
   if (f("Lightly Armored")) {T.add("light");if(ed==="2024")T.add("shield");}
   if (f("Moderately Armored")) {T.add("medium");if(ed==="2014")T.add("shield");}
@@ -323,23 +356,117 @@ function protItems(c, armored) {
       out.push({ i, custom: true, ac: active ? armorBonus : 0, save: active ? saveBonus : 0, why: active ? "" : "attune to use" });
       return;
     }
-    const t = i.n.toLowerCase(), P = PROT_ITEMS.find(([k]) => t.includes(k)); if (!P) return;
-    const [, ac, save, noArmor] = P, needs = /ioun|ring|cloak|bracers/.test(t) && !i.attuned;
-    out.push({ i, ac: needs || (noArmor && armored) ? 0 : ac, save: needs ? 0 : save, why: needs ? "attune to use" : noArmor && armored ? "only without armor or shield" : "" });
+    const t = (i.n + (i.variant ? ` (${i.variant})` : "")).toLowerCase(), P = PROT_ITEMS.find(([k]) => t.includes(k));
+    if(P){
+      const [, ac, save, noArmor] = P, needs = /ioun|ring|cloak|bracers/.test(t) && !i.attuned;
+      out.push({ i, ac: needs || (noArmor && armored) ? 0 : ac, save: needs ? 0 : save, why: needs ? "attune to use" : noArmor && armored ? "only without armor or shield" : "" });
+      return;
+    }
+    const match=String(ref?.d||"").match(/\+([1-3])\s+bonus to (?:(?:saving throws|saves)\b|(?:Armor Class|AC),\s*(?:saving throws|saves)\b)/i);
+    if(!match)return;
+    const active=inventoryEffectActive(i,ref);
+    out.push({i,ac:0,save:active?+match[1]:0,why:active?"":"equip and attune to use"});
   });
   return out;
 }
 const itemSaveBonus = c => protItems(c, false).reduce((s, p) => s + p.save, 0);
+/* Clear, single-type passive resistances from complete catalog items follow the same equip/attunement lifecycle. */
+function itemResistanceTypes(c) {
+  const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
+  (c.inv || []).forEach(i => {
+    if (!i) return;
+    const ed = edOf(c), ref = inventoryCatalogItem(i, ed);
+    if (!inventoryEffectActive(i, ref)) return;
+    // Both one- and multi-type text uses the active edition/source gate. The raw catalog may
+    // contain an uncertified 2014 transcription, which must stay visible but never grant effects.
+    const text = inventoryActiveRuleText(i, ref, ed);
+    if (text) {
+      const damageType = `(?:${types})`;
+      const list = [...text.matchAll(new RegExp(`\\byou have resistance to (${damageType}(?:\\s*,\\s*(?:and\\s+)?${damageType}|\\s+and\\s+${damageType})*) damage\\b`, "gi"))];
+      const clauses = [...text.matchAll(/\bresistance to\b/gi)];
+      if (list.length === 1 && clauses.length === 1) {
+        const sentenceStart = Math.max(text.lastIndexOf(".", list[0].index), text.lastIndexOf("!", list[0].index), text.lastIndexOf("?", list[0].index), text.lastIndexOf("\n", list[0].index)) + 1;
+        const prefix = text.slice(sentenceStart, list[0].index).replace(/^\s*[-*•]\s*/, "").trim();
+        const after = list[0].index + list[0][0].length;
+        const sentenceEnd = text.slice(after).search(/[.!?\n]/);
+        const suffix = sentenceEnd < 0 ? "" : text.slice(after, after + sentenceEnd).trim().replace(/\s+/g, " ");
+        const directWearerClause = prefix === "" || /^while (?:you )?(?:wear|wearing|hold|holding) (?:this [a-z ]+|it|them),?$/i.test(prefix) ||
+          /^in addition, while you hold (?:this [a-z ]+|the sword),$/i.test(prefix) ||
+          /^while wearing this armor, you gain a \+1 bonus to (?:AC|Armor Class), you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and$/i.test(prefix) ||
+          new RegExp(`^(?:${types}) resistance\\.$`, "i").test(prefix);
+        const directContext = /^(?:|while you wear this armor|while wearing this armor|while wearing this (?:[a-z]+ )?ring|while you hold this staff|while holding this staff)$/i.test(suffix);
+        const directPassiveTail = /^,?\s*and (?:you (?:have|are|gain)\b|can\s+(?!use\b|spend\b|expend\b|cast\b))/i.test(suffix) &&
+          !/\b(?:if|when|while|until|unless|whenever|once|after|before|choose|can use|spend|expend|charge|cast)\b/i.test(suffix);
+        const direct = directWearerClause && (directContext || directPassiveTail);
+        const selected = direct ? [...list[0][1].matchAll(new RegExp(`\\b(${types})\\b`, "gi"))].map(match => match[1].toLowerCase()) : [];
+        if (selected.length) selected.forEach(type => out.add(type));
+      }
+    }
+    // SRD 5.1 Belt of Dwarvenkind: a wearer who isn't a dwarf has "Resistance against poison damage" (QA-2, 2026-12-08).
+    if (ed === "2014" && ref?.kind === "magic" && !ref.src && /^belt of dwarvenkind$/i.test(String(ref.n || "").trim()) && c.race !== "Dwarf") out.add("poison");
+    // The complete 2024 Ring of Elemental Command projection uses selected-plane shorthand.
+    if (ed === "2024" && /^ring of elemental command \((?:air|earth|fire|water)\)$/i.test(String(i.n || "").trim())) {
+      const text = inventoryActiveRuleText(i, ref, ed);
+      const selected = [...text.matchAll(new RegExp(`\\bresist (${types}) damage\\b`, "gi"))];
+      if (selected.length === 1) out.add(selected[0][1].toLowerCase());
+    }
+  });
+  return [...out].sort();
+}
+/* Direct passive immunities from complete item text follow the same lifecycle and source guards. */
+function itemDamageImmunities(c) {
+  const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
+  const conditions = "blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious";
+  (c.inv || []).forEach(i => {
+    if (!i) return;
+    const ref = inventoryCatalogItem(i, edOf(c)), text = inventoryActiveRuleText(i, ref, edOf(c));
+    if (!text) return;
+    const found = [...text.matchAll(new RegExp(`\\byou have immunity to (?:(?:the (?:${conditions}) condition and )?)(${types}) damage\\b`, "gi"))];
+    found.forEach(match => out.add(match[1].toLowerCase()));
+    // The complete 2024 Ring of Elemental Command variant projection uses an owner-scoped shorthand.
+    if (/^ring of elemental command \((?:air|earth|fire|water)\)$/i.test(String(i.n || "").trim())) {
+      const projected = [...text.matchAll(new RegExp(`\\bhave immunity to (${types}) damage\\b`, "gi"))];
+      projected.forEach(match => out.add(match[1].toLowerCase()));
+    }
+  });
+  return [...out].sort();
+}
+/* Direct unconditional wearer vulnerabilities use the same guarded equipment lifecycle. */
+function itemDamageVulnerabilities(c) {
+  const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
+  (c.inv || []).forEach(i => {
+    if (!i) return;
+    const ref = inventoryCatalogItem(i, edOf(c)), text = inventoryActiveRuleText(i, ref, edOf(c));
+    if (!text) return;
+    const found = [...text.matchAll(new RegExp(`\\byou (?:have vulnerability to|are vulnerable to) (${types}) damage\\b`, "gi"))];
+    found.forEach(match => out.add(match[1].toLowerCase()));
+  });
+  return [...out].sort();
+}
+function itemConditionImmunities(c) {
+  const out = new Set(), conditions = "blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious";
+  (c.inv || []).forEach(i => {
+    if (!i) return;
+    const ref = inventoryCatalogItem(i, edOf(c)), text = inventoryActiveRuleText(i, ref, edOf(c));
+    if (!text) return;
+    const found = [...text.matchAll(new RegExp(`\\byou have immunity to the (${conditions}) condition\\b`, "gi"))];
+    found.forEach(match => out.add(match[1].toLowerCase()));
+  });
+  return [...out].sort();
+}
 /* ---- armor class from equipped armor and shields ---- */
+/* an item's name with the plain armor or weapon it is made from, when the name doesn't already say it: "Armor +1 (Plate Armor)" (C7 IDEA-5) */
+const gearLabel = (i, base) => { const n = String(i.n || ""), b = String(base?.n || ""); return b && !n.toLowerCase().includes(b.toLowerCase().replace(/ armor$/, "")) ? `${n} (${b})` : n; };
 const ARMOR_MAGIC = { "dwarven plate": 2, "dragon scale mail": 1, "elven chain": 1 };
 // the standard armor (or shield) an inventory item is: its Items-tab entry, else armor named in its name, notes or magic type
 function eqArmorOf(i, ed, ref = inventoryCatalogItem(i, ed)) {
   itLoad();
+  if (/^barding\b/i.test(ref?.n || i.n || "")) return null; /* a mount's armor, not the character's (QA-13) */
   const legacyArmor = customItemArmorHeading(ref);
   if (ref?.kind === "custom" && ref.cat && !/(^| )Armor$|^Shield$/.test(ref.cat) && !legacyArmor) return null;
   const catalogChoices = inventoryArmorChoices(ref, ed);
   const choices = catalogChoices.length || !legacyArmor ? catalogChoices : inventoryArmorChoices({ type: legacyArmor }, ed);
-  const L = choices.length ? choices : IT.data[ed].filter(eqIsArmor);
+  const L = choices.length ? choices : IT.data[ed].filter(x => eqIsArmor(x) && !/^barding\b/i.test(x.n));
   const forms = x => { const n = x.n.toLowerCase(); return [n, n.replace(/ armor$/, "")]; };
   const hits = t => { t = String(t || "").toLowerCase(); return L.filter(x => forms(x).some(f => new RegExp(`\\b${f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(t))); };
   const chosen = choices.find(x => x.n === i.baseArmor);
@@ -359,14 +486,14 @@ function eqArmorBonus(i, ed) {
   return named || Object.entries(ARMOR_MAGIC).reduce((v, [k, b]) => t.includes(k) ? b : v, 0);
 }
 function mediumArmorMasterFormula(c,armor,formula){
-  if(armor&&formula?.dex&&formula.cap===2&&armorKind(armor)==="medium"&&+c.scores.dex>=16&&featTaken(c,"Medium Armor Master"))return {...formula,cap:3};
+  if(armor&&formula?.dex&&formula.cap===2&&armorKind(armor)==="medium"&&effScore(c,"dex")>=16&&featTaken(c,"Medium Armor Master"))return {...formula,cap:3};
   return formula;
 }
-function pcAC(c) {
+function pcWornArmor(c) {
   const ed = edOf(c), m = c.mods, eq = (c.inv || []).filter(i => i.eq && (+i.qty || 0) > 0);
   const equipped = eq.map(i => {
     const ref = inventoryCatalogItem(i, ed);
-    const baseAC = inventoryEffectActive(i, ref) ? customItemCombat(ref).baseAC : null;
+    const baseAC = inventoryEffectActive(i, ref) ? customItemCombat(ref).baseAC || itemRuleOf(i, ref)?.baseAC || null : null;
     return { i, a: eqArmorOf(i, ed, ref), baseAC };
   });
   const worn = equipped.filter(x => x.a);
@@ -377,14 +504,19 @@ function pcAC(c) {
     return formula ? itemArmorClassValue(formula, m.dex) + eqArmorBonus(x.i, ed) + artificerInfusionBonus(c, x.i, "armor") : 0;
   };
   const body = worn.filter(x => x.a.cat !== "Shield").sort((a, b) => val(b) - val(a))[0], shield = worn.filter(x => x.a.cat === "Shield").sort((a, b) => val(b) - val(a))[0];
+  return {body,shield,val,equipped,worn};
+}
+function pcAC(c) {
+  const ed=edOf(c),m=c.mods,{body,shield,val,equipped,worn}=pcWornArmor(c);
   const parts = [], warn = [], fx = c.fx || {}, T = armorTraining(c), F = pcFx(c);
   let ac, speedPen = 0, stealthDis = false, untrained = false;
   if (body) {
-    ac = val(body); parts.push(`${body.i.n} ${ac}`);
-    if (!T.has(armorKind(body.a))) { untrained = true; warn.push(`not trained in ${armorKind(body.a)} armor: disadvantage on STR and DEX checks, saves and attacks, and no spellcasting`); }
-    const req = +((body.a.st.find(([k]) => k === "Strength") || [])[1] || 0);
-    if (req && (+c.scores.str || 0) < req && !(edOf(c)==="2014"&&c.race==="Dwarf")) { speedPen = 10; warn.push(`STR ${c.scores.str} is below ${body.a.n}'s ${req}: speed −10 ft`); }
-    if ((body.a.st.find(([k]) => k === "Stealth") || [])[1] === "Disadvantage") stealthDis = !(ed==="2014"&&armorKind(body.a)==="medium"&&featTaken(c,"Medium Armor Master"));
+    ac = val(body); parts.push(`${gearLabel(body.i, body.a)} ${ac}`);
+    const BR = itemRuleActive(body.i, inventoryCatalogItem(body.i, ed)) || {};
+    if (!T.has(armorKind(body.a)) && !BR.trained) { untrained = true; warn.push(`not trained in ${armorKind(body.a)} armor: disadvantage on STR and DEX checks, saves and attacks, and no spellcasting`); }
+    const req = armorerArcaneArmorActive(c,body.i.id) || BR.noStr ? 0 : +((body.a.st.find(([k]) => k === "Strength") || [])[1] || 0);
+    if (req && effScore(c, "str") < req && !(edOf(c)==="2014"&&c.race==="Dwarf")) { speedPen = 10; warn.push(`STR ${effScore(c, "str")} is below ${body.a.n}'s ${req}: speed −10 ft`); }
+    if (!BR.noStealth && (body.a.st.find(([k]) => k === "Stealth") || [])[1] === "Disadvantage") stealthDis = !(ed==="2014"&&armorKind(body.a)==="medium"&&featTaken(c,"Medium Armor Master"));
     if (hasStyle(c, "Defense")) { ac += 1; parts.push("Defense +1"); }
   }
   else {
@@ -405,7 +537,7 @@ function pcAC(c) {
     const best = opts.sort((a, b) => b[0] - a[0])[0]; ac = best[0]; parts.push(`${best[1]} ${best[0]}`);
   }
   if (shield) {
-    const sv = val(shield); ac += sv; parts.push(`${shield.i.n} +${sv}`);
+    const sv = val(shield); ac += sv; parts.push(`${gearLabel(shield.i, shield.a)} +${sv}`);
     if (!T.has("shield")) { untrained = true; warn.push("not trained with shields: disadvantage on STR and DEX checks, saves and attacks, and no spellcasting"); }
   }
   protItems(c, !!(body || shield)).forEach(p => {
@@ -413,6 +545,8 @@ function pcAC(c) {
     if (p.ac) { ac += p.ac; parts.push(`${p.i.n} +${p.ac}`); }
     else if (p.why) warn.push(`${p.i.n}: ${p.why}`);
   });
+  for (const { i, rule } of itemRulesOn(c)) { if (rule.ac) { ac += rule.ac; parts.push(`${i.n} +${rule.ac}`); } if (rule.needsVariant) warn.push(`${i.n}: choose its kind in Item details`); }
+  for (const { i, a } of equipped) if (!a && !/^barding\b/i.test(i.n) && inventoryArmorChoices(inventoryCatalogItem(i, ed), ed).length > 1) warn.push(`${i.n}: choose its base armor in Item details`);
   if(revisedEberronSpecies(c,"warforged")){ac+=1;parts.push("Integrated Protection +1");}
   if(wowLineage(c,"tauren")==="Taunka"){ac+=1;parts.push("Taunka +1");}
   if (+c.hbAc) { ac += +c.hbAc; parts.push(`homebrew ${sgn(+c.hbAc)}`); }
@@ -427,15 +561,15 @@ function pcAC(c) {
     ac = F.form.ac; parts.length = 0; parts.push(`${F.form.name} ${F.form.ac}${F.form.acNote ? ` (${F.form.acNote})` : ""}`); warn.length = 0; untrained = false; speedPen = 0; stealthDis = false;
     if (fx.shieldOfFaith) { ac += 2; parts.push("Shield of Faith +2"); } if (fx.shield) { ac += 5; parts.push("Shield spell +5"); } if (fx.haste) { ac += 2; parts.push("Haste +2"); }
   }
-  return { ac, src: parts.join(" + "), warn: [...new Set(warn)], speedPen, stealthDis, untrained, bodyKind: body ? armorKind(body.a) : "", shieldOn: !!shield };
+  return { ac, src: parts.join(" + "), warn: [...new Set(warn)], speedPen, stealthDis, untrained, bodyKind: body ? armorKind(body.a) : "", bodyId: F.form ? "" : body?.i?.id || "", shieldOn: !!shield };
 }
 /* ---- movement speed: species base, class and subclass features, feats, armor and spells ---- */
 const featTaken = (c, n) => (c.feats || []).some(x => x.f.replace(/ \(.*$/, "") === "Feat: " + n);
 const unarmoredMove = lv => lv >= 18 ? 30 : lv >= 14 ? 25 : lv >= 10 ? 20 : lv >= 6 ? 15 : lv >= 2 ? 10 : 0;
 /* carrying: items × quantity, plus coins (50 to the pound); capacity STR × 15, doubled for Powerful Build */
 function pcLoad(c) {
-  const items = (c.inv || []).reduce((t, i) => t + (+i.w || 0) * (+i.qty || 0), 0), coins = Object.values(c.coins || {}).reduce((t, n) => t + (+n || 0), 0) / 50;
-  const str = +c.scores.str || 10, big = ((c.traits || []).includes("Powerful Build") ? 2 : 1)*(speciesFormActive(c,"Large Form")?2:1);
+  const items = (c.inv || []).reduce((t, i) => t + invRowWeight(c, i) * (+i.qty || 0), 0), coins = Object.values(c.coins || {}).reduce((t, n) => t + (+n || 0), 0) / 50;
+  const str = effScore(c, "str"), big = ((c.traits || []).includes("Powerful Build") ? 2 : 1)*(speciesFormActive(c,"Large Form")?2:1);
   return { lb: Math.round((items + coins) * 10) / 10, cap: str * (tomeLineage(c,"minotaur","Bhain Kwai")?20:15) * big, enc: str * 5 * big, heavy: str * 10 * big, variant: !!c.varEnc && edOf(c) === "2014" };
 }
 function pcSpeed(c, A) {
@@ -462,6 +596,7 @@ function pcSpeed(c, A) {
   if (has("Fast Movement") && A.bodyKind !== "heavy") add("Fast Movement", 10);
   const roving=ed==="2024"&&clsLv(c,"Ranger")>=6;
   if(roving&&A.bodyKind!=="heavy")add("Roving",10);
+  if(armorerArcaneArmorActive(c,A.bodyId,"Infiltrator"))add("Infiltrator Arcane Armor",5);
   if (+c.hbSpeed) add("homebrew", +c.hbSpeed);
   if (featTaken(c, "Mobile")) add("Mobile", 10);
   if (featTaken(c, "Speedy")) add("Speedy", 10);
@@ -484,8 +619,9 @@ function pcSpeed(c, A) {
   if (stop) { sp = 0; parts.push(`${stop}: speed 0`); }
   sp = Math.max(0, sp);
   const mv = v => v === "speed" ? sp : v === "2speed" ? 2 * sp : v;
-  const fly = Math.max(fx.fly ? 60 : 0, F.fly != null ? mv(F.fly) || 0 : 0);
-  if (fly) other.push(`Fly ${fly} ft`);
+  const fly = Math.max(fx.fly ? 60 : 0, F.fly != null ? mv(F.fly) || 0 : 0), boots = itemRulesOn(c).find(x => x.rule.fly);
+  if (boots && sp > fly) other.push(`Fly ${sp} ft (${boots.i.n})`); else if (fly) other.push(`Fly ${fly} ft`);
+  for (const { rule } of itemRulesOn(c)) if (rule.flyNote) other.push(rule.flyNote);
   const spider=revisedRavenloftSpecies(c,"dhampir");
   const athlete=ed==="2024"&&featTaken(c,"Athlete");
   if (F.climb != null || roving || spider || athlete) other.push(`Climb ${stop?0:Math.max(roving||spider||athlete?sp:0,F.climb!=null?mv(F.climb):0)} ft`);
@@ -534,6 +670,7 @@ function rcSpeedLine(c) {
 function pcACApply(c) {
   if (!c.kitMoved) return;
   const A = pcAC(c);
+  armorerArcaneArmorCleanup(c,A.bodyId);
   if (c.acManual === undefined) { // characters saved before this: their AC counts as hand-set only if it matches none of the generated values
     const gen = [A.ac, c.acAuto, CLASS_DATA[c.cls] ? CLASS_DATA[c.cls].ac(c.mods)[0] : null, c.cls === "Sorcerer" ? 13 + c.mods.dex : null, (subBonusOf(c).ac || [])[0]];
     c.acManual = c.ac !== "" && c.ac !== undefined && !gen.includes(+c.ac);
@@ -590,6 +727,24 @@ function unarmedStyleDie(c,attacks){
 function greatWeaponStyleEligible(c,a){
   return hasStyle(c,"Great Weapon Fighting")&&!!a.iid&&a.melee&&a.twoH&&!a.poleStrike&&!a.extraAttack;
 }
+function armorerModelAttack(c){
+ if(!c.armorerArcaneArmor)return null;
+ const id=pcAC(c).bodyId, model=choiceOf(c,"Armor Model")[0];
+ if(!armorerArcaneArmorActive(c,id,model))return null;
+ const level=expansionSubclassLevel(c,"Artificer","Armorer"),revised=edOf(c)==="2024",improved=revised&&level>=9?1:0,perfected=revised&&level>=15;
+ const stats=model==="Guardian"
+    ? [revised?"Thunder Pulse":"Thunder Gauntlets",perfected?"1d10":"1d8","thunder","str",true,
+       (revised?"":"Requires an empty gauntlet. ")+"Target has Disadvantage on attacks against others until your next turn starts."]
+    :model==="Infiltrator"
+    ? ["Lightning Launcher",perfected?"2d6":"1d6","lightning","dex",false,"90/300 ft. Add 1d6 Lightning to one launcher hit on each of your turns."]
+    :model==="Dreadnaught"&&revised
+    ? ["Force Demolisher",perfected?"2d6":"1d10","force","str",true,"Reach. On a hit, optionally move a target at least one size smaller up to 10 feet closer or farther."]
+    :null;
+ if(!stats)return null;
+ const [name,die,type,physical,melee,altNote]=stats;
+ const ab=c.mods.int>=c.mods[physical]?"int":physical,mod=c.mods[ab]+improved;
+ return {name,iid:id,hit:mod+c.prof,die,mod,type,prof:true,melee,ab,altNote};
+}
 function pcAttacks(c) {
   const ed = edOf(c), out = [], SB = subBonusOf(c), m = c.mods, F = pcFx(c);
   if (F.form) {
@@ -601,6 +756,8 @@ function pcAttacks(c) {
     return out;
   }
   (c.inv || []).filter(i => i.eq && (+i.qty || 0) > 0).forEach(i => { const w = eqWeaponOf(i, ed), a = w && eqAttack(c, i, w); if (a) out.push(a); });
+  out.push(...itemAmmoRows(c, out));
+  const modelAttack=armorerModelAttack(c);if(modelAttack)out.push(modelAttack);
   const propulsion=artificerInfusionEquipped(c,"Arcane Propulsion Armor");
   if(propulsion){
     const ab=battleSmithLevel(c)>=3&&choiceOf(c,"Battle Ready Ability")[0]==="Intelligence"?"int":"str";
@@ -638,7 +795,9 @@ function pcAttacks(c) {
     out.push({ name: "Psychic Blade (bonus action)", hit: bm + c.prof, die: "1d4", mod: bm, type: "psychic", prof: true, melee: true, ab });
   }
   F.attacks.forEach(a => out.push({ prof: true, ...a }));
-  out.forEach(a => { a.tags = []; a.extra = a.itemDamage ? [a.itemDamage] : []; a.dmgB = 0; if (+c.atkBonus && (a.iid || a.unarmed)) { a.hit += +c.atkBonus; a.tags.push(`homebrew ${sgn(+c.atkBonus)}`); } });
+  const stature=armorerGiantStature(c);
+  if(stature)for(const a of out.filter(a=>a.melee))a.altNote=[a.altNote,"Giant Stature: +"+stature.reach+" feet reach"].filter(Boolean).join(" ");
+  out.forEach(a => { a.tags = a.itemTag ? [a.itemTag] : []; a.extra = a.itemDamage ? [a.itemDamage] : []; a.dmgB = 0; if (+c.atkBonus && (a.iid || a.unarmed)) { a.hit += +c.atkBonus; a.tags.push(`homebrew ${sgn(+c.atkBonus)}`); } });
   out.forEach(a=>{if(a.weaponDisadvantage)a.tags.push(`disadvantage (${a.weaponDisadvantage})`);});
   out.forEach(a=>{if(a.mastery)a.tags.push("Mastery: "+a.mastery+(classFeatureLevel(c,"Fighter")>=9?" (Tactical Master: Push, Sap or Slow may replace)":""));});
   if (SB.crit < 20) out.forEach(a => { if (a.iid || a.unarmed) a.crit = SB.crit; });
@@ -678,7 +837,7 @@ function pcAttacks(c) {
     if(revisedHeavyMasteryEligible(c,a))a.alt=[a.alt,"Heavy Weapon Mastery: +"+c.prof+" damage on a confirmed Attack-action hit on your turn"].filter(Boolean).join(", ");
     const pole=revisedPoleStrike(c,a);if(pole)out.push(pole);
   }
-  const ordinary=out.filter(a=>a.iid&&!a.poleStrike&&!a.extraAttack);
+  const ordinary=out.filter(a=>a.iid&&!a.poleStrike&&!a.extraAttack&&!a.ammoRow);
   for(const a of ordinary)for(const kind of ["dual","crossbow"]){const extra=revisedDualWieldAttack(c,a,ordinary,kind);if(extra)out.push(extra);}
   const coldBlade=coldFireBladeAttack(c);if(coldBlade)out.push(coldBlade);
   return out;

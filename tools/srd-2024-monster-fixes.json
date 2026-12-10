@@ -1,0 +1,113 @@
+{
+ "_note": "SRD 5.2.1 corrections for the Open5e srd-2024 creatures (C6 QA-2 and QA-11, 2026-12-08): damage vulnerabilities, resistances, immunities, condition immunities and 'Medium or Small' sizes the source dropped. Checked against https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf.",
+ "fixes": {
+  "Archmage": {
+   "size": "medium or small"
+  },
+  "Assassin": {
+   "size": "medium or small"
+  },
+  "Bandit": {
+   "size": "medium or small"
+  },
+  "Bandit Captain": {
+   "size": "medium or small"
+  },
+  "Berserker": {
+   "size": "medium or small"
+  },
+  "Commoner": {
+   "size": "medium or small"
+  },
+  "Cultist": {
+   "size": "medium or small"
+  },
+  "Cultist Fanatic": {
+   "size": "medium or small"
+  },
+  "Druid": {
+   "size": "medium or small"
+  },
+  "Gladiator": {
+   "size": "medium or small"
+  },
+  "Guard": {
+   "size": "medium or small"
+  },
+  "Guard Captain": {
+   "size": "medium or small"
+  },
+  "Knight": {
+   "size": "medium or small"
+  },
+  "Mage": {
+   "size": "medium or small"
+  },
+  "Mummy": {
+   "size": "medium or small"
+  },
+  "Mummy Lord": {
+   "size": "medium or small"
+  },
+  "Noble": {
+   "size": "medium or small"
+  },
+  "Pirate": {
+   "size": "medium or small"
+  },
+  "Pirate Captain": {
+   "size": "medium or small"
+  },
+  "Priest": {
+   "size": "medium or small"
+  },
+  "Priest Acolyte": {
+   "size": "medium or small"
+  },
+  "Scout": {
+   "size": "medium or small"
+  },
+  "Spy": {
+   "size": "medium or small"
+  },
+  "Tough": {
+   "size": "medium or small"
+  },
+  "Tough Boss": {
+   "size": "medium or small"
+  },
+  "Vampire": {
+   "size": "medium or small"
+  },
+  "Vampire Familiar": {
+   "size": "medium or small"
+  },
+  "Vampire Spawn": {
+   "size": "medium or small"
+  },
+  "Warrior Infantry": {
+   "size": "medium or small"
+  },
+  "Warrior Veteran": {
+   "size": "medium or small"
+  },
+  "Werebear": {
+   "size": "medium or small"
+  },
+  "Wereboar": {
+   "size": "medium or small"
+  },
+  "Wererat": {
+   "size": "medium or small"
+  },
+  "Weretiger": {
+   "size": "medium or small"
+  },
+  "Werewolf": {
+   "size": "medium or small"
+  },
+  "Wraith": {
+   "size": "medium or small"
+  }
+ }
+}

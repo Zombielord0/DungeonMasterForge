@@ -40,6 +40,28 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const save = (p, r) => p.evaluate(r => { const err = CharacterProgression.gestaltRecordError(r); if (err) return err; PCS.roster = PCS.roster.filter(x => x.id !== r.id); PCS.roster.unshift(r); currentPC = null; RC.id = r.id; forgeOpen(false); pcShow("sheet"); pcPersist(); renderRosterTab(); return ""; }, r);
   const txt = (sel, pg = p) => pg.evaluate(sel => document.querySelector(`#rosterMain ${sel}`)?.textContent.replace(/\s+/g, " ").trim() || "", sel);
 
+  async function checkProgressions(page, label) {
+    const group = page.locator("#rosterMain [data-gbprogressions]");
+    const controls = group.locator("button[data-progression=class]");
+    const count = await controls.count();
+    check(`Gestalt ${label}: shows one progression button per class`, count === 2, String(count));
+    if (count !== 2) return;
+    for (const [cls, selected, feature] of [["Cleric", "Life Domain", "Disciple of Life"], ["Paladin", "Oath of Devotion", "Sacred Weapon"]]) {
+      const button = controls.filter({ hasText: cls + " progression" });
+      await button.click();
+      const dialog = page.locator("#characterReference[open]");
+      await dialog.waitFor();
+      const rows = dialog.locator(".progression-table tbody tr");
+      const heading = await dialog.locator("h2").textContent();
+      check(`Gestalt ${label}: ${cls} progression shows levels 1–20 and the saved subclass`, heading === cls + " progression"
+        && await rows.count() === 20 && (await rows.last().locator("th").textContent()) === "20"
+        && await dialog.locator("[data-progression-compare]").inputValue() === selected
+        && (await rows.nth(2).textContent()).includes(feature));
+      await dialog.getByRole("button", {name: "Close", exact: true}).click();
+      check(`Gestalt ${label}: closing ${cls} progression restores focus`, await button.evaluate(el => document.activeElement === el));
+    }
+  }
+
   // Cleric/Paladin 6, Balanced: one spell slot pool, one Channel Divinity pool, the Paladin's own Lay on Hands
   const cp = rec({ id: "Brann", A: "Cleric", B: "Paladin", level: 6, subA: "Life Domain", subB: "Oath of Devotion", bg: "Acolyte",
     base: { str: 15, dex: 10, con: 14, int: 8, wis: 15, cha: 13 }, bonus: { wis: 2, cha: 1 }, saves: ["wis", "cha"], skills: ["Medicine", "Persuasion", "Athletics"] });
@@ -51,18 +73,22 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const lists = await p.evaluate(() => ["A", "B"].map(id => { const box = document.querySelector(`#rosterMain [data-gbfeatures=${id}]`), sub = box.querySelector("[data-gbsubfeatures]");
     const before = [], after = []; let seen = false; for (const el of box.children) { if (el === sub) seen = true; else if (el.matches("ul")) (seen ? after : before).push(...[...el.querySelectorAll(":scope > li")].map(li => li.textContent.replace(/\s+/g, " ").trim())); } return { before, after }; }));
   check("…class features above, subclass features below", lists[0].before.some(t => /^Divine Order/.test(t)) && !lists[0].before.some(t => /Disciple of Life/.test(t)) && lists[0].after.some(t => /^Disciple of Life/.test(t)) && lists[1].after.some(t => /^Sacred Weapon/.test(t)), JSON.stringify(lists).slice(0, 400));
-  const tagsOK = await p.evaluate(() => [...document.querySelectorAll("#rosterMain [data-gbfeatures] ul > li")].map(li => li.querySelector(":scope > b, :scope summary > b")?.nextElementSibling?.textContent || ""));
+  // Ordinary feature rows now wrap the heading in .ft-body to keep the shared sheet layout readable.
+  // Expandable rows still put the feature name and source in the summary.
+  const tagsOK = await p.evaluate(() => [...document.querySelectorAll("#rosterMain [data-gbfeatures] ul > li")].map(li =>
+    li.querySelector(":scope > .ft-body > b, :scope > details > summary > b")?.nextElementSibling?.textContent || ""));
   check("7.4 every class and subclass feature has its source label", tagsOK.length > 20 && tagsOK.every(t => /^\((Cleric|Paladin|Life Domain, Cleric|Oath of Devotion, Paladin) lv \d+\)$/.test(t)), tagsOK.filter(t => !/lv \d/.test(t)).join(" | "));
   check("…and so do species and background features", /\(Dwarf/.test(await txt("#sec-features")) && /Background: Acolyte/.test(await txt("#sec-features")));
   const noDesc = await p.evaluate(() => [...document.querySelectorAll("#rosterMain #sec-features ul > li")].filter(li => !li.querySelector(".ft-desc")).map(li => li.textContent.trim().slice(0, 40)));
   check("7.5 every feature has its description", !noDesc.length, noDesc.join(" | "));
   const full = await p.evaluate(() => { const d = document.querySelector("#rosterMain #sec-features details"); if (!d) return ""; d.open = true; return d.querySelector(".ft-full")?.textContent || ""; });
   check("…with the full text a tap away", full.length > 100, full.slice(0, 80));
+  await checkProgressions(p, "desktop");
   const shared = await txt("[data-gbresgroup=shared]"), pal = await txt("[data-gbresgroup=Paladin]"), cler = await txt("[data-gbresgroup=Cleric]");
   check("7.7 shared resources: one Hit Dice pool, one Channel Divinity pool, one spell slot pool, one Concentration", /Hit Dice \(d10\): 6/.test(shared) && /Channel Divinity: 3/.test(shared) && /Spell slots: 1st 4 · 2nd 3 · 3rd 3/.test(shared) && /from Cleric's progression/.test(shared) && /Concentration: one effect/.test(shared), shared);
   check("…independent resources under each class: the Paladin's Lay on Hands 30", /Lay on Hands pool: 30/.test(pal) && !/Channel Divinity|Spell slots/.test(pal) && !/Channel Divinity|Spell slots/.test(cler), pal + " | " + cler);
   check("…species resources: Stonecunning", /Stonecunning: 3/.test(await txt("[data-gbresgroup=other]")));
-  check("7.8 AC shows its source", /AC 16 = Scale Mail.*14 \+ Shield 2/i.test(await txt("[data-gbacsrc]")) && /Shield 2/.test(await p.getAttribute("#rosterMain [data-gbstat=ac]", "title")), await txt("[data-gbacsrc]"));
+  check("7.8 AC shows its source", /AC 15 = Chain Shirt 13 \+ Shield 2/i.test(await txt("[data-gbacsrc]")) && /Shield 2/.test(await p.getAttribute("#rosterMain [data-gbstat=ac]", "title")), await txt("[data-gbacsrc]"));
   check("7.9 non-stacking explained: Channel Divinity shared from both classes", /one pool of the greater number of uses \(§4\.6\)/.test(await txt("[data-gbstack=cd]")));
   check("7.10 combined proficiencies with sources, and languages", /Heavy \(Paladin\)/.test(await txt("")) && /Common, Dwarvish/.test(await txt("[data-gblangs]")));
 
@@ -162,6 +188,10 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
       const labels = await q.evaluate(() => { const td = document.querySelector("#rosterMain .rc-inv tbody td:nth-child(2)"); return td ? getComputedStyle(td, "::before").content : ""; });
       check("…the inventory's phone cards say Item, not the party table's AC", labels === '"Item"', labels);
       check("…the old Gestalt jump bar is absent in phone Table View", await q.locator("#rosterMain .sheet-jump").count() === 0);
+      await q.getByRole("tab", {name:"More", exact:true}).click();
+      const setup = q.locator("#sheet-panel-more details").filter({ has: q.locator("summary", { hasText: "Character setup" }) });
+      if (await setup.getAttribute("open") === null) await setup.locator("summary").click();
+      await checkProgressions(q, "phone");
       await q.click("#rosterMain .mobile-sheet-quick [data-jump=gbres]");
       check("…the concentration shortcut opens Play and reveals Resources", await q.getByRole("tab", {name:"Play",selected:true}).count() === 1 && await q.isVisible("#sec-gbres"));
     } else {

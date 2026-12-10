@@ -36,7 +36,7 @@ const server = http.createServer((req, res) => {
       const bad = [], seen = { lone: 0, group: 0 };
       for (const env of RAND_ENVS.map(e => e[0])) for (let lv = 1; lv <= 8; lv++) for (let k = 0; k < 6; k++) {
         const e = randomEncounter(makeRng("qa", env, lv, k), env, lv, 1 + (k % 4), ["easy", "medium", "hard"][k % 3]); if (!e) continue;
-        if (e.groups[0].count === 1) { seen.lone++; if (/themselves|with one keeping|their lair|they lost/.test(e.hook)) bad.push(e.hook); } else seen.group++;
+        if (e.groups.reduce((a, g) => a + g.count, 0) === 1) { seen.lone++; /* two kinds of monster make a group (C6 round 2) */ if (/themselves|with one keeping|their lair|they lost/.test(e.hook)) bad.push(e.hook); } else seen.group++;
       }
       return { bad, seen, same: RAND_HOOKS.length === RAND_HOOKS_ONE.length };
     });
@@ -115,6 +115,7 @@ const server = http.createServer((req, res) => {
     // QA-2, QA-3: companions for a multiclass Druid or Ranger, and Circle of the Moon limits
     const comp = await p.evaluate(() => {
       const fd = pcEnsure(generateCharacter({ seed: "QAC1", name: "Mix", cls: "Fighter", level: 5, ed: "2014", multi: [{ cls: "Druid", lv: 4 }, { cls: "Ranger", lv: 3 }] }));
+      fd.multi.find(r => r.cls === "Ranger").subclass = "Beast Master"; /* only a 2014 Beast Master gets the beast list (C6 QA-8) */
       const moon = pcEnsure(generateCharacter({ seed: "QAC2", name: "Moon", cls: "Druid", level: 2, ed: "2014", subclass: "Circle of the Moon" }));
       const r = compRule(moon, "wild", "2014");
       return { kinds: compKinds(fd), moonText: r.text, moonCR1: r.test({ type: "beast", cr: 1, speed: "40 ft." }), moonLimit: wildShapeLimit(moon).cr };
@@ -122,7 +123,7 @@ const server = http.createServer((req, res) => {
     check("QA3: a multiclass Druid and Ranger get Companions & Wild Shape", comp.kinds.includes("wild") && comp.kinds.includes("beast"), JSON.stringify(comp.kinds));
     check("QA3: Circle of the Moon's beast limit matches the Wild Shape picker (CR 1 at level 2)", comp.moonCR1 && comp.moonLimit === 1 && /CR 1 or lower/.test(comp.moonText), comp.moonText);
     // QA-4: the Feats tab judges general feats by the character's total level
-    await p.evaluate(() => { const c = pcEnsure(generateCharacter({ seed: "QAF", name: "Split", cls: "Fighter", level: 2, ed: "2024", multi: [{ cls: "Wizard", lv: 6 }] })); PCS.roster.push(c); pcPersist(); FT.target = c.id; FT.ed = "2024"; FT.q = "Ability Score Improvement"; FT.grp = ""; });
+    await p.evaluate(() => { const c = pcEnsure(generateCharacter({ seed: "QAF", name: "Split", cls: "Fighter", level: 2, ed: "2024", multi: [{ cls: "Wizard", lv: 6 }] })); PCS.roster.push(c); pcPersist(); FT.target = c.id; FT.ed = "2024"; FT.q = "War Caster"; FT.grp = ""; });
     await p.goto(URL + "#feats"); await p.waitForSelector("#ftList .ft-card");
     const feat = await p.evaluate(() => ({ list: document.querySelector("#ftList").innerText, picker: (document.querySelector("#ftTarget option:checked") || {}).textContent || "" }));
     check("QA3: a level 8 multiclass character can take a general feat on the Feats tab", !/Requires level 4/.test(feat.list) && /Lv 8/.test(feat.picker), feat.picker + " | " + feat.list.slice(0, 160).replace(/\s+/g, " "));
@@ -295,7 +296,28 @@ const server = http.createServer((req, res) => {
     lists.featureDrag = f1.indexOf(f0[0]) === 2 && f1[0] === f0[1];
     const keptOrder = await p.evaluate(() => { const c = rosterCur(); pcLevelTo(c, 6); renderRosterMain(); return { order: !!(c.order && c.order.abilities && c.order.features && c.order.spells), first: document.querySelector('#rosterMain [data-orow="features"]').dataset.okey === c.order.features[0] }; });
     check("REQ: ↑ ↓ move abilities, features, attacks and prepared spells, saved on the character and kept after a level-up", Object.values(lists).every(v => v === true || v === "too few") && lists.abilities === true && lists.features === true && lists.spells === true && lists.featureDrag === true && keptOrder.order && keptOrder.first, JSON.stringify({ lists, keptOrder }));
+    /* a plain feature (no full text to open) keeps its name, tag and description in one block, not side-by-side columns (owner, 2026-12-01) */
+    const plainRow = await p.evaluate(() => {
+      const li = [...document.querySelectorAll('#rosterMain #sec-features li[data-orow="features"]')].find(x => !x.classList.contains("ft-li") && x.querySelector(".ft-desc"));
+      if (!li) return { none: true };
+      const b = li.querySelector("b").getBoundingClientRect(), d = li.querySelector(".ft-desc").getBoundingClientRect();
+      return { below: d.top >= b.bottom - 1, sameLeft: Math.abs(d.left - b.left) < 2 };
+    });
+    check("FIX: a feature without full text reads as one block (description under its name)", plainRow.below && plainRow.sameLeft, JSON.stringify(plainRow));
     await p.evaluate(() => localStorage.removeItem("dmforge.sheetLayout.v1"));
+
+    /* issue #34, item 1 (2026-12-02): every built-in class's level 1–20 progression row has a description, in both rule sets */
+    const blankRows = await p.evaluate(() => { const out = []; for (const ed of ["2014", "2024"]) for (const cls of builtInClasses()) progressionRows(ed, "class", cls).forEach((r, i) => r.forEach(([t, d]) => { if (!String(d || "").trim()) out.push(`${ed} ${cls} ${i + 1} ${t}`); })); return out; });
+    check("FIX: every class progression row (both rule sets) has a description", blankRows.length === 0, blankRows.slice(0, 12).join("; ") + (blankRows.length > 12 ? ` … ${blankRows.length} in all` : ""));
+
+    /* issue #34, item 5 (2026-12-02; full audit: tools/audit-compendium-rows.cjs): reference-only items are labelled in the Compendium like monsters */
+    const itemLabels = await p.evaluate(async () => { itLoad(); const out = {}; for (const ed of ["2014", "2024"]) { const { rows } = await compendiumMatches({ query: "", ed, type: "Item" }); const inc = new Set(IT.data[ed].filter(itemRulesIncomplete).map(i => i.n)); out[ed] = { incomplete: inc.size, unlabeled: rows.filter(r => r.group !== "Book reference" && inc.has(r.name) && !/Reference only/.test(r.group || "")).length, completeLabelled: rows.filter(r => !inc.has(r.name) && /Reference only/.test(r.group || "")).length }; } return out; });
+    const spellLabels = await p.evaluate(async () => { spLoad();
+      /* C5 (2026-12-08) gave every 2024 summary its full rules, so a stand-in summary row keeps a labelled case to check */
+      if (!SP.data["2024"].some(s => s.rulesSummary)) { const L = SP.data["2024"], g = L.find(s => s.n === "Wardaway" && s.src === "hof"), x = { ...g, n: "Forge Test Summary", rulesSummary: true }; for (const k of ["id", "hay", "hayD", "aliases", "catalogKey", "recoveryId"]) delete x[k]; spPrep(x, "2024", L.length); L.push(x); }
+      const out = {}; for (const ed of ["2014", "2024"]) { const { rows } = await compendiumMatches({ query: "", ed, type: "Spell" }); const key = (n, src) => n + "|" + (src ? dmBook(src).name : ""); const inc = new Set(SP.data[ed].filter(s => !s.pend && !s.ref && spellRulesIncomplete(s)).map(s => key(s.n, s.src))); const mine = rows.filter(r => r.group !== "Book reference"), k = r => r.name + "|" + (/^SRD|^Homebrew$/.test(r.source) ? "" : r.source); out[ed] = { incomplete: inc.size, unlabeled: mine.filter(r => inc.has(k(r)) && !/Reference only/.test(r.group || "")).length, completeLabelled: mine.filter(r => !inc.has(k(r)) && /Reference only/.test(r.group || "")).length }; } return out; });
+    check("FIX: reference-only spells say \"Reference only\" in the Compendium, complete ones don't", Object.values(spellLabels).every(x => x.unlabeled === 0 && x.completeLabelled === 0) && spellLabels["2024"].incomplete > 0, JSON.stringify(spellLabels));
+    check("FIX: reference-only magic items say \"Reference only\" in the Compendium, complete ones don't", Object.values(itemLabels).every(x => x.unlabeled === 0 && x.completeLabelled === 0) && itemLabels["2024"].incomplete > 0, JSON.stringify(itemLabels));
 
     // UI review (2026-11-24), laptop: Saved / Backup / bell share the title's row; Skip to content; Next turn leads a fight
     await p.goto(URL + "#generate"); await p.reload(); await p.waitForFunction(() => typeof route === "function"); await p.waitForTimeout(800);

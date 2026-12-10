@@ -33,6 +33,11 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
   await p.goto(URL + "#character");
   await p.waitForFunction(() => typeof renderRosterTab === "function" && document.querySelector("#view-roster.active"), null, { timeout: 15000 });
+  /* Before portal.js has loaded (or if it fails), Gestalt sheets must not throw on the party check. */
+  check("party rules don't need the sign-in code to be loaded", await p.evaluate(() => {
+    const keep = window.Portal; delete window.Portal;
+    try { return gbPartyRules({ id: "x" }) === null; } catch (e) { return e.message; } finally { if (keep) window.Portal = keep; }
+  }) === true);
   /* save the record to the roster and open it */
   const save = r => p.evaluate(r => { const err = CharacterProgression.gestaltRecordError(r); if (err) return err; PCS.roster = PCS.roster.filter(x => x.id !== r.id); PCS.roster.unshift(r); currentPC = null; RC.id = r.id; forgeOpen(false); pcShow("sheet"); pcPersist(); renderRosterTab(); return ""; }, r);
   const cur = () => p.evaluate(() => rosterCur());

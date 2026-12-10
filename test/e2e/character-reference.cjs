@@ -33,6 +33,469 @@ const { chromium } = require("playwright");
     const dialog = page.locator("#characterReference");
     const rows = dialog.locator("tbody tr");
     const next = dialog.getByRole("button", { name: /^Next/ });
+    // Verify the rendered edition text and exact subclass choices through the same dialog.
+    await dialog.getByRole("button", { name: "Close" }).click();
+    const coreReference = async (edition, name, subclass, checks) => {
+      await page.evaluate(({ edition, name }) => openProgression(edition, "class", name, "", document.querySelector("#pcClass")), { edition, name });
+      assert.equal(await rows.count(), 20);
+      await dialog.locator("select").selectOption(subclass);
+      for (const [level, expected] of checks) assert.match(await rows.nth(level - 1).textContent(), expected);
+      await dialog.getByRole("button", { name: "Close" }).click();
+    };
+    await coreReference("2014", "Cleric", "Life Domain", [
+      [1, /Domain Spells.*Spiritual Weapon.*Raise Dead/],
+      [2, /Turn Undead.*cannot willingly approach within 30 feet.*no effect on undead or constructs/],
+      [5, /Destroy Undead.*CR 1\/2/], [20, /Divine Intervention.*without a percentile roll/]
+    ]);
+    await coreReference("2024", "Cleric", "Life Domain", [
+      [2, /Divine Spark.*another creature.*Turn Undead.*Incapacitated/],
+      [3, /Life Domain Spells.*Mass Healing Word.*Preserve Life.*Bloodied/],
+      [5, /Sear Undead.*does not end the turn effect/], [20, /Greater Divine Intervention.*2d4 Long Rests/]
+    ]);
+    await coreReference("2014", "Druid", "Circle of the Land", [
+      [2, /Wild Shape.*beast you have seen.*excess damage/],
+      [3, /Circle Spells.*prepared/s], [14, /Nature's Sanctuary.*automatically misses.*24 hours/]
+    ]);
+    await coreReference("2024", "Druid", "Circle of the Land", [
+      [2, /Wild Shape.*Temporary Hit Points.*four forms.*eight forms.*Wild Companion.*Fey/],
+      [3, /Circle of the Land Spells.*Tropical.*Land's Aid.*2d6/s],
+      [18, /Beast Spells.*specified cost or is consumed/],
+      [20, /Archdruid.*two levels per use spent/]
+    ]);
+    await coreReference("2014", "Monk", "Way of the Open Hand", [
+      [2, /Ki.*meditate at least 30 minutes/],
+      [5, /Stunning Strike.*end of your next turn/],
+      [17, /Quivering Palm.*3 ki points.*drops to 0 hit points.*10d10 necrotic/]
+    ]);
+    await coreReference("2024", "Monk", "Warrior of the Open Hand", [
+      [2, /Monk’s Focus.*Disengage and Dodge/],
+      [5, /Stunning Strike.*next turn starts.*On success its Speed is halved/],
+      [17, /Quivering Palm.*4 Focus Points.*10d12 Force/]
+    ]);
+    await coreReference("2014", "Bard", "College of Lore", [
+      [1, /Bardic Inspiration.*10 minutes.*before the GM announces/],
+      [3, /Cutting Words.*cannot hear you.*immune/],
+      [6, /Countercharm.*an action.*Additional Magical Secrets.*do not count/],
+      [13, /Song of Rest \(d10\).*Hit Die/], [18, /Magical Secrets.*any class list/]
+    ]);
+    await coreReference("2024", "Bard", "College of Lore", [
+      [1, /Bardic Inspiration.*can see or hear.*next hour/],
+      [5, /Font of Inspiration.*expend a spell slot/],
+      [7, /Countercharm.*Reaction.*Advantage/],
+      [14, /Peerless Skill.*use remaining.*not spent/],
+      [20, /Words of Creation.*Power Word Heal.*within 10 feet/]
+    ]);
+    await coreReference("2014", "Sorcerer", "Draconic Bloodline", [
+      [1, /Dragon Ancestor.*silver or white.*13 \+ Dexterity/],
+      [2, /Font of Magic.*As a bonus action, convert/],
+      [3, /Metamagic.*Heightened \(3\).*first save.*Twinned.*second target/s],
+      [18, /Draconic Presence.*maintain concentration.*24 hours/],
+      [20, /Sorcerous Restoration.*4 expended/]
+    ]);
+    await coreReference("2024", "Sorcerer", "Draconic Sorcery", [
+      [1, /Innate Sorcery.*\+1.*1 minute/],
+      [2, /Font of Magic.*no action.*Heightened \(2\).*Twinned.*effective level/s],
+      [3, /Draconic Spells.*Summon Dragon/],
+      [5, /Sorcerous Restoration.*half your Sorcerer level/],
+      [18, /Dragon Companion.*Concentration.*1 minute/]
+    ]);
+    await coreReference("2014", "Warlock", "The Fiend", [
+      [1, /Expanded Spell List.*not spells automatically known.*Flame Strike, Hallow/],
+      [3, /Pact Boon.*Find Familiar.*Book of Shadows/],
+      [14, /Hurl Through Hell.*without a save.*10d10 psychic/]
+    ]);
+    await coreReference("2024", "Warlock", "Fiend Patron", [
+      [1, /Eldritch Invocations.*prerequisites.*not a separate level 3 Pact Boon/],
+      [3, /Fiend Spells.*Always prepare.*Geas, Insect Plague/],
+      [9, /Contact Patron.*Contact Other Plane.*automatically pass/],
+      [14, /Hurl Through Hell.*Charisma save.*8d10 Psychic.*Pact Magic slot/]
+    ]);
+    await coreReference("2014", "Barbarian", "Path of the Berserker", [
+      [1, /Unarmored Defense.*Constitution modifier.*shield/],
+      [3, /Frenzy.*bonus action.*exhaustion/],
+      [7, /Feral Instinct.*surprised.*first turn/],
+      [10, /Intimidating Presence.*Charisma modifier/]
+    ]);
+    await coreReference("2024", "Barbarian", "Path of the Berserker", [
+      [1, /Rage.*specifically to extend Rage.*Weapon Mastery.*two kinds.*level 10/],
+      [3, /Frenzy.*Reckless Attack.*d6s/],
+      [14, /Intimidating Presence.*Strength modifier.*Rage use/]
+    ]);
+    await coreReference("2024", "Barbarian", "Path of the Wild Heart", [
+      [3, /Animal Speaker.*Beast Sense.*Speak with Animals.*Wisdom.*Rage of the Wilds.*Force, Necrotic, Psychic, and Radiant.*Dash and Disengage.*within 5 feet/s],
+      [6, /Aspect of the Wilds.*Long Rest.*Darkvision.*60 feet.*Climb Speed.*Swim Speed/s],
+      [10, /Nature Speaker.*Commune with Nature.*Ritual.*Wisdom/s],
+      [14, /Power of the Wilds.*no armor.*another Barbarian with Lion active.*Large or smaller.*Prone/s],
+    ]);
+    await coreReference("2024", "Barbarian", "Path of the World Tree", [
+      [3, /Vitality of the Tree.*each of your turns.*one other creature.*d6s.*when your Rage ends/s],
+      [6, /Branches of the Tree.*starts its turn within 30 feet.*Strength save.*Proficiency Bonus.*vacant space.*Speed to 0/s],
+      [10, /Battering Roots.*On your turn.*Heavy or Versatile.*Push or Topple.*different mastery/s],
+      [14, /Travel Along the Tree.*Bonus Action.*60 feet.*150 feet.*six willing creatures.*each passenger/s],
+    ]);
+    await coreReference("2024", "Barbarian", "Path of the Zealot", [
+      [3, /Divine Fury.*Unarmed Strike.*rounded down.*Warrior of the Gods.*five dice at Barbarian level 6, six at 12, and seven at 17/s],
+      [6, /Fanatical Focus.*Once during each Rage.*Rage Damage bonus.*Keep the new result/s],
+      [10, /Zealous Presence.*ten other creatures.*start of your next turn.*without an action/s],
+      [14, /Rage of the Gods.*1 minute.*Long Rest.*Fly Speed equal to your Speed.*hover.*within 30 feet.*Reaction.*Barbarian level instead/s],
+    ]);
+    await coreReference("2024", "Bard", "College of Dance", [
+      [3, /Dazzling Footwork.*no armor.*no Shield.*involving your dancing.*Charisma modifier.*same action.*does not spend/s],
+      [6, /Inspiring Movement.*ends its turn within 5 feet.*own Reaction.*Neither move provokes.*Tandem Footwork.*aren’t Incapacitated.*see or hear you/s],
+      [14, /Leading Evasion.*no damage on a success and half on a failure.*same save within 5 feet.*cannot use it while Incapacitated/s],
+    ]);
+    await coreReference("2024", "Bard", "College of Glamour", [
+      [3, /Beguiling Magic.*Charm Person and Mirror Image.*Wisdom save.*at the end of its turns.*Mantle of Inspiration.*other creatures within 60 feet.*Charisma modifier.*twice the roll.*own Reaction/s],
+      [6, /Mantle of Majesty.*Command is always prepared.*Concentration.*automatically fail.*level 3 or higher.*without using an action/s],
+      [14, /Unbreakable Majesty.*until you become Incapacitated.*first hit against you on a turn.*Charisma save.*hit becomes a miss.*Short or Long Rest/s],
+    ]);
+    await coreReference("2024", "Bard", "College of Valor", [
+      [3, /Combat Inspiration.*Reaction.*potentially turning the hit into a miss.*hitting with an attack roll.*Martial Training.*Medium armor and Shields.*Simple or Martial weapon.*Bard spell list/s],
+      [6, /Extra Attack.*Attack action on your turn.*cantrip.*casting time of one action/s],
+      [14, /Battle Magic.*spell with a casting time of one action.*Bonus Action.*one weapon attack/s],
+    ]);
+    await coreReference("2024", "Druid", "Circle of the Moon", [
+      [3, /Circle Forms.*rounded down.*printed AC.*three times.*Starry Wisp.*Conjure Animals.*Fount of Moonlight.*Mass Cure Wounds/s],
+      [6, /Improved Circle Forms.*Constitution saves.*normal damage type or Radiant damage/s],
+      [10, /Moonlight Step.*vacant space you can see.*before the turn ends.*minimum one.*level 2 or higher.*no action/s],
+      [14, /Lunar Form.*once per turn.*2d10 Radiant.*one willing creature within 10 feet.*within 10 feet of your destination/is],
+    ]);
+    await coreReference("2024", "Druid", "Circle of the Sea", [
+      [3, /Circle of the Sea Spells.*Ray of Frost.*Lightning Bolt.*Control Water.*Hold Monster.*Wrath of the Sea.*On activation.*failed Constitution save.*at least 1d6.*Large or smaller/s],
+      [6, /Aquatic Affinity.*10 feet instead of 5.*whether or not the spray is active/s],
+      [10, /Stormborn.*Fly Speed equal to your Speed.*Resistance to Cold, Lightning, and Thunder/s],
+      [14, /Oceanic Gift.*within 60 feet.*your spell save DC and Wisdom modifier.*two Wild Shape uses.*both yourself and that creature/s],
+    ]);
+    await coreReference("2024", "Druid", "Circle of the Stars", [
+      [3, /Star Map.*Guidance and Guiding Bolt.*While holding it.*Long Rest.*one-hour ceremony.*Starry Form.*Archer.*Chalice.*Dragon/s],
+      [6, /Cosmic Omen.*Weal.*Woe.*within 30 feet.*D20 Test.*Reaction.*1d6.*minimum once/s],
+      [10, /Twinkling Constellations.*2d8.*20 feet with hover.*start of each of your turns/s],
+      [14, /Full of Stars.*Resistance to Bludgeoning, Piercing, and Slashing/s],
+    ]);
+    await coreReference("2024", "Fighter", "Eldritch Knight", [
+      [3, /Spellcasting.*no spell-school restriction.*Prepared spell totals.*19–20: 4\/3\/3\/1.*War Bond.*attuned to someone else.*same plane/s],
+      [7, /War Magic.*Attack action on your turn.*trade one attack.*not use your Bonus Action/s],
+      [10, /Eldritch Strike.*next save.*before your next turn ends/s],
+      [15, /Arcane Charge.*Action Surge.*30 feet.*vacant space.*either side/s],
+      [18, /Improved War Magic.*trade two attacks.*level 1 or 2.*does not waive.*slot cost/s],
+    ]);
+    await coreReference("2024", "Fighter", "Psi Warrior", [
+      [3, /Psionic Power.*twelve d12s.*another subclass.*one spent die on a Short Rest.*Protective Field.*Reaction.*Psionic Strike.*after a weapon attack hits and damages.*Telekinetic Movement.*Tiny object to or from your hand/s],
+      [7, /Telekinetic Adept.*twice your Speed.*Short or Long Rest.*Telekinetic Thrust.*Proficiency Bonus.*10 feet horizontally/s],
+      [10, /Guarded Mind.*start your turn Charmed or Frightened.*all effects/s],
+      [15, /Bulwark of Force.*within 30 feet.*Intelligence modifier.*1 minute.*Incapacitated/s],
+      [18, /Telekinetic Master.*neither a spell slot nor components.*including the casting turn.*Bonus Action.*Long Rest/s],
+    ]);
+    await coreReference("2024", "Monk", "Warrior of Mercy", [
+      [3, /Hand of Harm.*hits and damages.*Necrotic.*Hand of Healing.*touch a creature.*no extra Focus Point.*Implements of Mercy.*Herbalism Kit/s],
+      [6, /Physician.s Touch.*Poisoned through the end of your next turn.*remove one condition.*Stunned/s],
+      [11, /Flurry of Healing and Harm.*each strike.*at most once per turn.*share a limit.*minimum one use.*Long Rest/s],
+      [17, /Hand of Ultimate Mercy.*5 Focus Points.*24 hours.*4d10.*returns without those conditions.*Long Rest/s],
+    ]);
+    await coreReference("2024", "Monk", "Warrior of Shadow", [
+      [3, /Shadow Arts.*Darkness without components.*start of each of your turns.*60 feet.*any Darkvision you already have.*Minor Illusion.*Wisdom/s],
+      [6, /Shadow Step.*entirely in Dim Light or Darkness.*visible, vacant space.*next melee attack/s],
+      [11, /Improved Shadow Step.*1 Focus Point.*both ends.*Bonus Action.*Unarmed Strike/s],
+      [17, /Cloak of Shadows.*Magic action.*3 Focus Points.*finish a turn in Bright Light.*Flurry of Blows costs no Focus Points.*last vacant space/s],
+    ]);
+    await coreReference("2024", "Monk", "Warrior of the Elements", [
+      [3, /Elemental Attunement.*start of your turn.*10 minutes.*Incapacitated.*reach increases by 10 feet.*Strength save.*toward or away.*Manipulate Elements.*Wisdom/s],
+      [6, /Elemental Burst.*2 Focus Points.*120 feet.*20-foot-radius Sphere.*Dexterity save.*three Martial Arts dice.*half damage/s],
+      [11, /Stride of the Elements.*Fly Speed.*Swim Speed.*equal your Speed/s],
+      [17, /Elemental Epitome.*Resistance.*turn.s start.*Step of the Wind.*20 feet.*within 5 feet.*once per creature per turn.*strike.s damage type/s],
+    ]);
+    await coreReference("2024", "Ranger", "Fey Wanderer", [
+      [3, /Dreadful Strikes.*given target.*once per turn.*Fey Wanderer Spells.*Summon Fey.*Mislead.*Otherworldly Glamour.*minimum \+1.*Persuasion/s],
+      [7, /Beguiling Twist.*120 feet.*Reaction.*another visible creature within 120 feet.*spell save DC.*1 minute.*save again/s],
+      [11, /Fey Reinforcements.*no Material component.*once per Long Rest.*fixed 1-minute duration/s],
+      [15, /Misty Wanderer.*at least once.*any casting.*willing creature.*vacant space.*within 5 feet/s],
+    ]);
+    await coreReference("2024", "Ranger", "Gloom Stalker", [
+      [3, /Dread Ambusher.*first turn of each fight.*2d6 Psychic.*minimum one.*Gloom Stalker Spells.*Rope Trick.*Seeming.*Umbral Sight.*entirely in Darkness/s],
+      [7, /Iron Mind.*Wisdom save proficiency.*Intelligence or Charisma/s],
+      [11, /Stalker.s Flurry.*2d8 Psychic.*Sudden Strike.*5 feet.*Mass Fear.*every creature within 10 feet.*your next turn starts/s],
+      [15, /Shadowy Dodge.*Disadvantage.*After a hit or miss.*30 feet.*no lighting restriction/s],
+    ]);
+    await coreReference("2024", "Rogue", "Arcane Trickster", [
+      [3, /Spellcasting.*not Mage Hand.*any Wizard spell school.*Prepared totals.*20: 13.*19–20: 4\/3\/3\/1.*Mage Hand Legerdemain.*Bonus Action.*Sleight of Hand/s],
+      [9, /Magical Ambush.*Invisible.*Disadvantage on that turn/s],
+      [13, /Versatile Trickster.*Trip option.*different creature within 5 feet/s],
+      [17, /Spell Thief.*Intelligence save.*level 1 or higher.*8 hours.*successful theft.*Long Rest/is],
+    ]);
+    await coreReference("2024", "Rogue", "Assassin", [
+      [3, /Assassinate.*Initiative with Advantage.*weapon.s damage type.*already acted.*Assassin.s Tools.*proficiency/s],
+      [9, /Infiltration Expertise.*at least an hour.*Steady Aim no longer sets your Speed to 0/s],
+      [13, /Envenom Weapons.*2d6 Poison damage.*each failed save.*ignoring Resistance/s],
+      [17, /Death Strike.*first-round Sneak Attack hit.*Constitution save.*8.*Dexterity modifier.*Proficiency Bonus.*double/s],
+    ]);
+    await coreReference("2024", "Rogue", "Soulknife", [
+      [3, /Psionic Power.*twelve d12s.*Short Rest.*check succeeds.*Magic action.*1 mile.*first use.*Psychic Blades.*Opportunity Attack.*60\/120 feet.*Vex.*other hand is free/s],
+      [9, /Soul Blades.*only if the attack hits.*Bonus Action.*vacant space.*10 times/s],
+      [13, /Psychic Veil.*Magic action.*1 hour.*damage a creature or make it save.*one Psionic Energy Die/s],
+      [17, /Rend Mind.*Wisdom save.*Proficiency Bonus.*Stunned.*end of any of its turns.*three Psionic Energy Dice/s],
+    ]);
+    await coreReference("2024", "Fighter", "Battle Master", [
+      [3, /Combat Superiority.*four d8.*fifth at level 7.*sixth at level 15.*Commander.s Strike.*Unarmed Strike.*Evasive Footwork.*Bonus Action to Disengage.*Lunging Attack.*Dash.*Pushing Attack.*Rally.*half your Fighter level.*Sweeping Attack.*original attack roll.*Tactical Assessment.*Trip Attack.*Student of War/s],
+      [7, /Know Your Enemy.*Bonus Action.*30 feet.*Immunities, Resistances, and Vulnerabilities.*Long Rest.*one Superiority Die/s],
+      [10, /Improved Combat Superiority.*d10s/s],
+      [15, /Relentless.*Once per turn.*d8/s],
+      [18, /Ultimate Combat Superiority.*d12s.*Relentless.*d8/s],
+    ]);
+    await coreReference("2024", "Sorcerer", "Aberrant Sorcery", [
+      [3, /Psionic Spells.*Mind Sliver.*Evard.s Black Tentacles.*Rary.s Telepathic Bond.*Telepathic Speech.*at least 1 mile.*one minute per Sorcerer level/s],
+      [6, /Psionic Sorcery.*its level in Sorcery Points.*neither consumed nor priced.*Resistance to Psychic/s],
+      [14, /Revelation in Flesh.*one benefit per point.*twice your Speed.*hover.*Total Cover.*1-inch spaces.*5 feet of movement/s],
+      [18, /Warping Implosion.*120 feet.*30 feet.*3d10 Force.*half damage with no pull.*5 Sorcery Points/s],
+    ]);
+    await coreReference("2024", "Sorcerer", "Clockwork Sorcery", [
+      [3, /Clockwork Spells.*Summon Construct.*Wall of Force.*Restore Balance.*60 feet.*minimum one/s],
+      [6, /Bastion of Law.*1–5 Sorcery Points.*within 30 feet.*one d8 per point.*finish a Long Rest or make another ward/s],
+      [14, /Trance of Order.*1-minute trance.*natural 9 or lower with 10.*5 Sorcery Points/s],
+      [18, /Clockwork Cavalcade.*30-foot Cube.*100 Hit Points.*fully inside.*level 6 or lower.*7 Sorcery Points/s],
+    ]);
+    await coreReference("2024", "Sorcerer", "Wild Magic Sorcery", [
+      [3, /Wild Magic Surge.*Metamagic.*01–04.*Flumph.*17–20.*Remove Curse.*57–60.*level 5 Magic Missile.*97–00.*all spent Sorcery Points.*Tides of Chaos.*roll directly/s],
+      [6, /Bend Luck.*another visible creature.*1 Sorcery Point.*1d4/s],
+      [14, /Controlled Chaos.*roll twice and choose one/s],
+      [18, /Tamed Surge.*cannot choose the final row.*97–00.*subroll.*Long Rest/s],
+    ]);
+    await coreReference("2024", "Warlock", "Archfey Patron", [
+      [3, /Archfey Spells.*Dominate Person.*Seeming.*Steps of the Fey.*minimum one.*Refreshing Step.*within 10 feet.*Taunting Step.*5 feet of your departure/s],
+      [6, /Misty Escape.*Reaction.*Disappearing Step.*until your next turn starts.*Dreadful Step.*departure or arrival.*2d10 Psychic/s],
+      [10, /Beguiling Defenses.*rounding down.*damage you actually took.*Pact Magic slot/s],
+      [14, /Bewitching Magic.*an action and a spell slot.*part of that same action/s],
+    ]);
+    await coreReference("2024", "Warlock", "Celestial Patron", [
+      [3, /Celestial Spells.*Sacred Flame.*Summon Celestial.*Healing Light.*Warlock level in d6s.*Bonus Action.*60 feet.*Charisma modifier.*Long Rest/s],
+      [6, /Radiant Soul.*Once per turn.*Radiant or Fire.*one of that spell.s targets/s],
+      [10, /Celestial Resilience.*Magical Cunning.*Short or Long Rest.*up to five.*half your Warlock level plus your full Charisma modifier/is],
+      [14, /Searing Vengeance.*about to make a Death Saving Throw.*half.*end Prone.*30 feet of the healed creature.*2d8.*current turn/s],
+    ]);
+    await coreReference("2024", "Warlock", "Great Old One Patron", [
+      [3, /Awakened Mind.*at least 1 mile.*Great Old One Spells.*Hideous Laughter.*Telekinesis.*Psychic Spells.*Verbal and Somatic/s],
+      [6, /Clairvoyant Combatant.*Wisdom save.*your attacks.*until the bond ends.*Pact Magic slot/s],
+      [10, /Eldritch Hex.*Disadvantage on saves.*Thought Shield.*without permission.*Resistance to Psychic/s],
+      [14, /Create Thrall.*without Concentration.*1 minute.*Warlock level plus your Charisma modifier.*first time each turn.*Hex.*Psychic damage/s],
+    ]);
+    await coreReference("2024", "Wizard", "Abjurer", [
+      [3, /Abjuration Savant.*level 2 or lower.*Arcane Ward.*twice your Wizard level.*Resistance or Vulnerability.*0 HP.*two ward HP per slot level.*Bonus Action/s],
+      [6, /Projected Ward.*visible creature within 30 feet.*Reaction.*Resistance or Vulnerability first/s],
+      [10, /Spell Breaker.*Counterspell and Dispel Magic.*Bonus Action.*Proficiency Bonus.*keep the slot/s],
+      [14, /Spell Resistance.*Advantage on saving throws.*Resistance to damage/s],
+    ]);
+    await coreReference("2024", "Wizard", "Diviner", [
+      [3, /Divination Savant.*level 2 or lower.*Portent.*discarding unused results.*Before you or a creature you can see.*at most one roll per turn/s],
+      [6, /Expert Divination.*level 2 or higher.*lower than the one you spent.*cannot be higher than level 5/s],
+      [10, /The Third Eye.*Bonus Action.*120-foot Darkvision.*read every language.*See Invisibility without a slot.*start a Short or Long Rest/s],
+      [14, /Greater Portent.*three d20 results.*each Long Rest/s],
+    ]);
+    await coreReference("2024", "Wizard", "Illusionist", [
+      [3, /Illusion Savant.*level 2 or lower.*Improved Illusions.*at least 10 feet.*without using a normal cantrip choice.*both a sound and an image/s],
+      [6, /Phantasmal Creatures.*Summon Beast and Summon Fey.*spectral appearance.*once per spell per Long Rest.*half its normal HP/s],
+      [10, /Illusory Self.*attack misses.*Short or Long Rest.*level 2 or higher spell slot/s],
+      [14, /Illusory Reality.*inanimate, nonmagical.*Bonus Action.*ongoing.*1 minute.*can.t deal damage or inflict conditions/s],
+    ]);
+    await coreReference("2014", "Fighter", "Champion", [
+      [1, /Fighting Style.*Archery.*Protection.*while holding a shield/],
+      [7, /Remarkable Athlete.*rounded up.*running long jump/],
+      [11, /Extra Attack \(2\).*three attacks/]
+    ]);
+    await coreReference("2024", "Fighter", "Champion", [
+      [2, /Action Surge.*cannot be the Magic action/],
+      [3, /Remarkable Athlete.*Initiative.*Strength \(Athletics\)/],
+      [20, /Three Extra Attacks.*four attacks/]
+    ]);
+    await coreReference("2014", "Wizard", "School of Evocation", [
+      [1, /Spellcasting.*50 GP.*own spellbook.*10 GP.*lose the book/],
+      [2, /Evocation Savant.*half the normal time and gold.*Sculpt Spells.*other creatures you can see/],
+      [6, /Potent Cantrip.*succeeds on a save.*does not apply when your attack roll misses/],
+      [14, /Overchannel.*2d12 necrotic.*ignoring resistance and immunity/],
+      [18, /Spell Mastery.*While prepared.*8 hours/]
+    ]);
+    await coreReference("2024", "Wizard", "Evoker", [
+      [1, /Spellcasting.*100 pages.*Identify.*10 GP.*Ritual Adept.*reading/],
+      [3, /Evocation Savant.*no higher than level 2.*Potent Cantrip.*misses/],
+      [18, /Spell Mastery.*action casting time.*Long Rest/],
+      [20, /Signature Spells.*without using your preparation limit/]
+    ]);
+    await coreReference("2014", "Paladin", "Oath of Devotion", [
+      [1, /Divine Sense.*total cover/],
+      [3, /Channel Divinity.*one use.*short or long rest.*Sanctuary.*Lesser Restoration.*Turn the Unholy.*cannot take reactions/s],
+      [20, /Holy Nimbus.*action.*dim light.*10 radiant damage/]
+    ]);
+    await coreReference("2024", "Paladin", "Oath of Devotion", [
+      [1, /Weapon Mastery.*two kinds.*Long Rest/],
+      [2, /Fighting Style.*Blessed Warrior/],
+      [3, /Channel Divinity.*third at Paladin level 11.*Short Rest restores one.*Divine Sense.*10 minutes.*Shield of Faith.*Sacred Weapon.*Attack action/s],
+      [18, /Aura Expansion.*30-foot Emanation/], [20, /Holy Nimbus.*level 5 spell slot/]
+    ]);
+    await coreReference("2014", "Ranger", "Hunter", [
+      [2, /Spellcasting.*learn two level 1 Ranger spells.*gaining a Ranger level/],
+      [3, /Giant Killer.*hits or misses.*Horde Breaker/],
+      [7, /Multiattack Defense.*\+4 AC/],
+      [10, /Hide in Plain Sight.*camouflage.*\+10/],
+      [11, /Volley.*ammunition.*Whirlwind Attack/],
+      [15, /Stand Against the Tide.*other than itself/],
+      [18, /Feral Senses.*not Blindsight/]
+    ]);
+    await coreReference("2024", "Cleric", "Light Domain", [
+      [3, /Light Domain Spells.*See Invisibility.*Arcane Eye.*Scrying.*Radiance of the Dawn.*30-foot Emanation.*2d10.*half on a success.*Warding Flare.*distance is to the attacker/s],
+      [6, /Improved Warding Flare.*Short or Long Rest.*attack’s target.*2d6/s],
+      [17, /Corona of Light.*without an action.*Bright Light for 60 feet.*Dim Light for another 30 feet.*Wisdom modifier/s],
+    ]);
+    await coreReference("2024", "Cleric", "Trickery Domain", [
+      [3, /Blessing of the Trickster.*Dexterity.*Long Rest or use this feature again.*Invoke Duplicity.*using your own senses.*both you and the image.*within 120 feet.*Modify Memory/s],
+      [6, /Trickster's Transposition.*creates or moves.*exchange places/s],
+      [17, /Improved Duplicity.*allies.*within 5 feet.*one creature you choose.*Cleric level/s],
+    ]);
+    await coreReference("2024", "Cleric", "War Domain", [
+      [3, /Guided Strike.*Add 10.*another creature requires your Reaction.*War Domain Spells.*Spirit Guardians.*Steel Wind Strike.*War Priest.*Unarmed Strike.*Attack action first.*Short or Long Rest/s],
+      [6, /War God's Blessing.*Shield of Faith or Spiritual Weapon.*one Channel Divinity use.*no Concentration.*same spell again.*Incapacitated.*die/s],
+      [17, /Avatar of Battle.*Bludgeoning, Piercing, and Slashing.*magical sources/s],
+    ]);
+
+    await coreReference("2024", "Ranger", "Hunter", [
+      [1, /Spellcasting.*Long Rest.*one prepared Ranger spell.*Druidic Focus.*Weapon Mastery.*two kinds/s],
+      [3, /Hunter's Lore.*immunities.*Hunter's Prey.*Short or Long Rest/s],
+      [7, /Multiattack Defense.*Disadvantage/],
+      [15, /Superior Hunter's Defense.*Reaction.*Resistance/],
+      [18, /Feral Senses.*Blindsight/]
+    ]);
+    await coreReference("2014", "Paladin", "Oath of the Ancients", [
+      [3, /Oath Spells.*Moonbeam.*Tree Stride.*Nature's Wrath.*its turns.*Turn the Faithless.*true form/s],
+      [7, /Aura of Warding.*damage from spells/],
+      [20, /Elder Champion.*start of each of your turns.*casting time of one action.*within 10 feet/]
+    ]);
+    await coreReference("2014", "Paladin", "Oath of Vengeance", [
+      [3, /Oath Spells.*Dimension Door.*Abjure Enemy.*speed is halved.*Vow of Enmity.*falls unconscious/s],
+      [7, /Relentless Avenger.*same reaction/],
+      [20, /Avenging Angel.*first time each enemy.*takes damage/]
+    ]);
+    await coreReference("2024", "Paladin", "Oath of Glory", [
+      [3, /Inspiring Smite.*30 feet.*Guiding Bolt.*Yolande's Regal Presence.*Peerless Athlete.*1 hour.*additional 10 feet/s],
+      [7, /Aura of Alacrity.*first enters your Aura of Protection.*end of its next turn/s],
+      [15, /Glorious Defense.*10 feet.*minimum [\+]1.*weapon's range/],
+      [20, /Living Legend.*10 minutes.*new roll.*once on each of your turns.*level 5 spell slot/s],
+    ]);
+    await coreReference("2024", "Paladin", "Oath of the Ancients", [
+      [3, /Nature's Wrath.*Magic action.*Strength save.*end of each of its turns.*Ensnaring Strike.*Tree Stride/s],
+      [7, /Aura of Warding.*Necrotic, Psychic, and Radiant damage/],
+      [15, /Undying Sentinel.*1 Hit Point instead.*three times your Paladin level.*Long Rest/],
+      [20, /Elder Champion.*start of each of your turns.*any spell.*level 5 spell slot/s],
+    ]);
+    await coreReference("2024", "Paladin", "Oath of Vengeance", [
+      [3, /Oath of Vengeance Spells.*Hunter's Mark.*Scrying.*Vow of Enmity.*Attack action.*30 feet.*without an action/s],
+      [7, /Relentless Avenger.*end of the current turn.*same Reaction.*without provoking/s],
+      [15, /Soul of Vengeance.*hits or misses.*if it is in range/],
+      [20, /Avenging Angel.*Fly Speed with hover.*starting its turn.*Wisdom save.*takes any damage.*level 5 spell slot/s],
+    ]);
+    await coreReference("2014", "Ranger", "Beast Master", [
+      [3, /Ranger's Companion.*Medium size.*four times your Ranger level.*give no command it Dodges.*8 hours/s],
+      [7, /Exceptional Training.*does not attack.*bonus action.*Dash, Disengage, or Help/],
+      [11, /Bestial Fury.*two attacks or use its own Multiattack/],
+      [15, /Share Spells.*within 30 feet/]
+    ]);
+    await coreReference("2024", "Ranger", "Beast Master", [
+      [3, /Primal Companion.*beast of the land, sea or sky.*forgo one attack.*Incapacitated.*last hour.*spell slot.*full hit points after 1 minute.*Long Rest.*Primal Bond/s],
+      [7, /Exceptional Training.*use your Bonus Action.*Dash, Disengage, Dodge, or Help using its own Bonus Action.*Force damage/s],
+      [11, /Bestial Fury.*Beast's Strike.*action twice.*first hit each turn.*Hunter's Mark.*extra Force damage/s],
+      [15, /Share Spells.*cast a spell that targets you.*companion too.*within 30 feet/s]
+    ]);
+    await coreReference("2014", "Cleric", "Knowledge Domain", [
+      [1, /Domain Spells.*Speak with Dead.*Legend Lore.*Blessings of Knowledge/s],
+      [6, /Read Thoughts.*long rest.*automatically fails the save/],
+      [17, /Visions of the Past.*Wisdom score.*50 feet.*short or long rest/]
+    ]);
+    await coreReference("2014", "Cleric", "Light Domain", [
+      [1, /Domain Spells.*Guardian of Faith.*Bonus Cantrip.*does not count.*Warding Flare.*cannot be blinded/s],
+      [2, /Radiance of the Dawn.*total cover.*2d10/],
+      [17, /Corona of Light.*sunlight.*60-foot radius.*another action/]
+    ]);
+    await coreReference("2014", "Cleric", "Nature Domain", [
+      [1, /Domain Spells.*Grasping Vine.*Acolyte of Nature.*without using/s],
+      [2, /Charm Animals and Plants.*can see you.*takes damage/],
+      [17, /Master of Nature.*verbal commands.*each will do on its next turn/]
+    ]);
+    await coreReference("2014", "Cleric", "Tempest Domain", [
+      [1, /Domain Spells.*Destructive Wave.*Wrath of the Storm.*can see.*minimum one/s],
+      [2, /Destructive Wrath.*spend Channel Divinity.*maximum damage/],
+      [17, /Stormborn.*current walking speed.*neither indoors nor underground/]
+    ]);
+    await coreReference("2014", "Cleric", "Trickery Domain", [
+      [1, /Domain Spells.*Modify Memory.*Blessing of the Trickster.*other than yourself.*use this feature again/s],
+      [2, /Invoke Duplicity.*unoccupied space.*30 feet.*120 feet.*own senses.*can see the double/],
+      [17, /Improved Duplicity.*four doubles.*one bonus action.*120 feet/]
+    ]);
+    await coreReference("2014", "Cleric", "War Domain", [
+      [1, /Domain Spells.*Hold Monster.*War Priest.*minimum one/s],
+      [6, /War God's Blessing.*30 feet.*reaction.*before the DM/],
+      [17, /Avatar of Battle.*nonmagical attacks/]
+    ]);
+    await coreReference("2014", "Barbarian", "Path of the Totem Warrior", [
+      [3, /Totem Spirit.*physical token.*without heavy armor.*hostile to you/s],
+      [6, /Aspect of the Beast.*up to 1 mile.*as though within 100 feet/],
+      [14, /Totemic Attunement.*another character with this same feature.*end your turn airborne.*knock it prone/]
+    ]);
+    await coreReference("2014", "Bard", "College of Valor", [
+      [3, /Combat Inspiration.*damage roll it just made.*reaction.*after seeing the attack roll/],
+      [14, /Battle Magic.*action to cast a Bard spell.*one weapon attack/]
+    ]);
+    await coreReference("2014", "Druid", "Circle of the Moon", [
+      [2, /Combat Wild Shape.*1d8 hit points per level.*Circle Forms.*rounded down.*no swimming speed before level 4 or flying speed before level 8/s],
+      [6, /Primal Strike.*nonmagical attacks and damage/],
+      [10, /Elemental Wild Shape.*two Wild Shape uses at the same time/]
+    ]);
+    await coreReference("2014", "Fighter", "Battle Master", [
+      [3, /Combat Superiority.*Commander's Strike.*give up one attack.*Feinting Attack.*this turn.*Precision Attack.*before applying.*Sweeping Attack.*original attack roll.*Trip Attack/s],
+      [7, /Know Your Enemy.*outside combat.*two characteristics/],
+      [18, /Improved Combat Superiority.*d12s/]
+    ]);
+    await page.evaluate(() => openProgression("2014", "class", "Fighter", "", document.querySelector("#pcClass")));
+    await dialog.locator("select").selectOption("Battle Master");
+    const superiority = rows.nth(2).locator("td div").filter({ has: page.getByText("Combat Superiority", { exact: true }) }).locator(".muted");
+    const maneuverText = await superiority.textContent();
+    assert.equal(maneuverText.split("\n").filter(line => /^[A-Z][^:]+: /.test(line) && !line.startsWith("Learn ")).length, 16);
+    assert.equal(await superiority.evaluate(node => getComputedStyle(node).whiteSpace), "pre-line");
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await coreReference("2014", "Fighter", "Eldritch Knight", [
+      [3, /Spellcasting.*third can come from any school.*from levels 3, 8, 14, or 20.*Weapon Bond.*same plane/s],
+      [7, /War Magic.*action to cast a cantrip.*one weapon attack/],
+      [15, /Arcane Charge.*before or after taking the additional action/]
+    ]);
+    await coreReference("2014", "Monk", "Way of Shadow", [
+      [3, /Shadow Arts.*2 ki points.*without material components.*Minor Illusion/],
+      [6, /Shadow Step.*60 feet.*unoccupied space you can see.*first melee attack/],
+      [17, /Opportunist.*someone other than you.*reaction/]
+    ]);
+    await coreReference("2014", "Monk", "Way of the Four Elements", [
+      [3, /Disciple of the Elements.*including its base cost.*Fist of Unbroken Air.*Strength save.*Water Whip.*As an action.*25 feet.*Elemental Attunement.*without spending ki/s],
+      [6, /Clench of the North Wind.*3 ki.*Hold Person.*Gong of the Summit/s],
+      [11, /Flames of the Phoenix.*4 ki.*Fireball.*Ride the Wind/s],
+      [17, /Breath of Winter.*6 ki.*Eternal Mountain Defense.*5 ki.*Stoneskin on yourself.*Wave of Rolling Earth/s]
+    ]);
+    await coreReference("2014", "Rogue", "Assassin", [
+      [3, /Assassinate.*has not yet taken a turn.*surprised creature.*critical hit/],
+      [9, /Infiltration Expertise.*seven days and 25 GP.*belongs to someone else/],
+      [13, /Impostor.*three hours.*Charisma \(Deception\)/],
+      [17, /Death Strike.*Constitution save.*Dexterity modifier.*double/]
+    ]);
+    await coreReference("2014", "Rogue", "Arcane Trickster", [
+      [3, /Spellcasting.*unrestricted choices from levels 3, 8, 14, or 20.*Mage Hand Legerdemain.*contested.*Cunning Action/s],
+      [9, /Magical Ambush.*hidden from a creature.*during that turn/],
+      [17, /Spell Thief.*includes you in its area.*spellcasting ability modifier.*8 hours.*cannot cast it/s]
+    ]);
+    await coreReference("2014", "Sorcerer", "Wild Magic", [[1, /On a 1.*p\. 104.*without concentration.*roll directly/s], [6, /2 sorcery points/i], [18, /once per turn/i]]);
+    await coreReference("2014", "Warlock", "The Archfey", [[1, /not automatically known.*Level 5: Dominate Person, Seeming/s], [6, /until|ends when your next turn starts/i], [14, /concentration as for a spell/i]]);
+    await coreReference("2014", "Warlock", "The Great Old One", [[1, /Level 5: Dominate Person, Telekinesis.*does not give the recipient a telepathic reply/s], [14, /Remove Curse.*same plane/s]]);
+    await coreReference("2014", "Wizard", "School of Abjuration", [[2, /ritual can restore it/i], [6, /excess|beyond/i]]);
+    await coreReference("2014", "Wizard", "School of Conjuration", [[2, /takes or deals damage/i], [6, /conjuration spell of level 1 or higher/i]]);
+    await coreReference("2014", "Wizard", "School of Divination", [[2, /substitute at most once per turn/i], [6, /no higher than level 5/i], [10, /in line of sight/i]]);
+    await coreReference("2014", "Wizard", "School of Enchantment", [[2, /speed 0/i], [6, /attacker breaks ties/i], [14, /Charisma modifier hours/i]]);
+    await coreReference("2014", "Wizard", "School of Illusion", [[2, /does not count against/i], [14, /Only one object can be made real per spell/i]]);
+    await coreReference("2014", "Wizard", "School of Necromancy", [[2, /other than constructs or undead/i], [6, /extra corpse or pile of bones/i], [14, /Intelligence is at least 12/i]]);
+    await coreReference("2014", "Wizard", "School of Transmutation", [[6, /while unencumbered/i], [10, /have it prepared/i], [14, /Panacea.*Raise Dead.*3d10/s]]);
+
+    await page.evaluate(() => openProgression("2024", "class", "Fighter", "", document.querySelector("#pcClass")));
     assert.equal(await rows.count(), 20);
     assert.match(await rows.nth(1).textContent(), /Tactical Mind/);
     await dialog.locator("select").selectOption("Champion");
@@ -41,12 +504,45 @@ const { chromium } = require("playwright");
     await page.keyboard.press("Escape");
     assert.equal(await dialog.isVisible(), false);
     await page.selectOption("#pcClass", "Ranger");
-    assert.match(await rows.nth(19).textContent(), /Hunter’s Mark uses a d10/);
+    assert.match(await rows.nth(19).textContent(), /Foe Slayer.*d10 instead of a d6 for Hunter’s Mark damage/);
     await dialog.getByRole("button", { name: "Close" }).click();
     await page.locator('label.opt:has(input[name="pcEd"][value="2014"])').click();
     await page.selectOption("#pcClass", "Fighter");
     assert.doesNotMatch(await rows.nth(1).textContent(), /Tactical Mind/);
     await dialog.getByRole("button", { name: "Close" }).click();
+    // The class picker must keep same-name Rogue and Thief rules in their own edition.
+    await page.selectOption("#pcClass", "Rogue");
+    assert.match(await rows.nth(0).textContent(), /Expertise.*proficiency with thieves’ tools/);
+    assert.doesNotMatch(await rows.nth(4).textContent(), /Cunning Strike/);
+    assert.doesNotMatch(await rows.nth(6).textContent(), /Reliable Talent/);
+    assert.match(await rows.nth(10).textContent(), /Reliable Talent.*9 or lower as a 10/);
+    assert.match(await rows.nth(13).textContent(), /Blindsense.*within 10 feet/);
+    assert.match(await rows.nth(19).textContent(), /Stroke of Luck.*missed attack.*failed ability check/);
+    await dialog.locator("select").selectOption("Thief");
+    assert.match(await rows.nth(8).textContent(), /Supreme Sneak.*half your speed/);
+    assert.match(await rows.nth(16).textContent(), /Thief's Reflexes.*initiative minus 10.*surprised/);
+    await dialog.getByRole("button", { name: "Close" }).click();
+
+    await page.locator('label.opt:has(input[name="pcEd"][value="2024"])').click();
+    await page.selectOption("#pcClass", "Fighter");
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await page.selectOption("#pcClass", "Rogue");
+    assert.match(await rows.nth(0).textContent(), /Sneak Attack.*an ally.*within 5 feet.*Weapon Mastery.*two kinds/);
+    assert.match(await rows.nth(2).textContent(), /Steady Aim.*Speed becomes 0/);
+    assert.match(await rows.nth(4).textContent(), /Cunning Strike.*Poisoner’s Kit.*Trip.*Withdraw/);
+    assert.match(await rows.nth(6).textContent(), /Reliable Talent.*skill or tool proficiencies/);
+    assert.match(await rows.nth(13).textContent(), /Devious Strikes.*Daze \(2d6\).*Knock Out \(6d6\).*Obscure \(3d6\)/);
+    assert.match(await rows.nth(14).textContent(), /Slippery Mind.*Wisdom and Charisma/);
+    assert.match(await rows.nth(19).textContent(), /Stroke of Luck.*D20 Test.*saving throw/);
+    await dialog.locator("select").selectOption("Thief");
+    assert.match(await rows.nth(2).textContent(), /Fast Hands.*Magic action/);
+    assert.match(await rows.nth(8).textContent(), /Supreme Sneak.*Stealth Attack.*Total Cover/);
+    assert.match(await rows.nth(12).textContent(), /Use Magic Device.*four magic items.*DC 10/);
+    assert.match(await rows.nth(16).textContent(), /Thief's Reflexes.*Initiative minus 10/);
+    assert.doesNotMatch(await rows.nth(16).textContent(), /surprised/i);
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await page.locator('label.opt:has(input[name="pcEd"][value="2014"])').click();
+
     await page.selectOption("#pcRace", "Elf");
     await dialog.locator("select").selectOption("Drow");
     assert.equal(await page.locator("#pcAnc").inputValue(), "Drow");
@@ -75,7 +571,7 @@ const { chromium } = require("playwright");
 
     assert.equal(await page.evaluate(() => {
       const c = generateCharacter({ seed: "REF", ed: "2024", cls: "Fighter", bg: "Lantern Keeper", bgGold50: true });
-      return c.kit.includes("Signal lantern") && c.startGold === 0;
+      return c.kit.includes("Signal lantern") && c.startGold === 4; /* the Fighter kit's own 4 gp (C7, SRD 5.2.1 option A) */
     }), true);
 
     await page.evaluate(() => { CB.ed = "2014"; cbStart(); });
@@ -95,6 +591,8 @@ const { chromium } = require("playwright");
     await page.getByLabel("Search classes").fill("druid");
     assert.equal(await page.locator("[data-cbcls]:visible").count(), 1);
     await page.locator('[data-cbcls="Druid"]').click();
+    assert.equal(await dialog.getByRole("tab", { name: "Overview", exact: true }).getAttribute("aria-selected"), "true");
+    await dialog.getByRole("tab", { name: "Progression", exact: true }).click();
     await dialog.locator("select").selectOption("Circle of Bees");
     assert.match(await rows.nth(1).textContent(), /Bee Bond/);
     await next.click();
@@ -299,6 +797,194 @@ const { chromium } = require("playwright");
     assert.match(await dialog.textContent(), /Charges: 2 \/ 7/);
     await dialog.getByRole("button",{name:"Close"}).click();
     await page.evaluate(() => {
+      const c=rosterCur(),trident=IT.data["2024"].find(x=>x.n==="Trident of Fish Command"&&!x.src);
+      c.inv.push({id:"test-carried-charge",ref:trident.id,n:trident.n,qty:1,eq:false,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-carried-charge"]').click();
+    await dialog.locator("[data-item-charge-start]").fill("2");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").first().isEnabled(),true);
+    await dialog.locator("[data-item-use]").first().click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(), /Charges: 1 \/ 3/);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
+      const c=rosterCur(),ring=IT.data["2024"].find(x=>x.n==="Ring of Three Wishes"&&!x.src);
+      c.inv.push({id:"test-finite-charge",ref:ring.id,n:ring.n,qty:1,eq:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-finite-charge"]').click();
+    await dialog.locator("[data-item-charge-start]").fill("1");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-dawn]").count(),0);
+    await dialog.locator("[data-item-use]").first().click();
+    await page.locator("#modalYes").click();
+    const spentWish=await page.evaluate(()=>rosterCur().inv.find(i=>i.id==="test-finite-charge"));
+    assert.equal(spentWish.ref,"");
+    assert.equal(spentWish.qty,1);
+    assert.match(spentWish.n,/nonmagical/);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    const luckModifiers=await page.evaluate(() => {
+      const c=rosterCur(),before=itemSaveBonus(c),sword=IT.data[edOf(c)].find(x=>x.n==="Luck Blade"&&!x.src);
+      c.inv.push({id:"test-luck-blade",ref:sword.id,n:sword.n,qty:1,eq:true,attuned:true});
+      const item=c.inv.find(i=>i.id==="test-luck-blade"),active=itemSaveBonus(c)-before;
+      item.eq=false;const unequipped=itemSaveBonus(c)-before;
+      item.eq=true;item.attuned=false;const unattuned=itemSaveBonus(c)-before;
+      item.attuned=true;renderRosterMain();return {active,unequipped,unattuned};
+    });
+    assert.deepEqual(luckModifiers,{active:1,unequipped:0,unattuned:0});
+    await page.locator('#sec-gear [data-item-details="test-luck-blade"]').click();
+    await dialog.locator("[data-item-charge-start]").fill("2");
+    await dialog.locator("[data-item-init]").click();
+    assert.match(await dialog.textContent(),/Wish \(Action; once per dawn\) \(1 charge, once per dawn\)/);
+    await dialog.locator("[data-item-use]").click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 1 \/ 3/);
+    assert.equal(await dialog.locator("[data-item-use]").isEnabled(),false);
+    const luckSave=await page.evaluate(()=>{const c=rosterCur(),saved=JSON.parse(localStorage.getItem("dmforge.pcs.v1")||"{}"),s= saved.roster?.flatMap(x=>x.inv||[]).find(i=>i.id==="test-luck-blade"),file=pcFileMake(c),imported=pcFileRead(file);return {left:s?.itemCharge?.left,used:s?.itemCharge?.dailyChargeUsed,exported:file.character.inv.find(i=>i.id==="test-luck-blade")?.itemCharge?.dailyChargeUsed,restored:imported.c?.inv.find(i=>i.id==="test-luck-blade")?.itemCharge?.dailyChargeUsed,error:imported.error};});
+    assert.equal(luckSave.left,1);assert.deepEqual(luckSave.used,["Wish (Action; once per dawn)"]);assert.deepEqual(luckSave.exported,luckSave.used);assert.deepEqual(luckSave.restored,luckSave.used);assert.equal(luckSave.error,undefined);
+    assert.equal(await dialog.getByRole("button",{name:"Record dawn reset"}).isEnabled(),true);
+    await dialog.getByRole("button",{name:"Record dawn reset"}).click();
+    await page.locator("#modalYes").click();
+    assert.equal(await dialog.locator("[data-item-use]").isEnabled(),true);
+    assert.match(await dialog.textContent(),/Charges: 1 \/ 3/);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
+      const c=rosterCur(),gate=IT.data[edOf(c)].find(x=>x.n==="Cubic Gate"&&!x.src);
+      c.inv.push({id:"test-cubic-gate",ref:gate.id,n:gate.n,qty:1,eq:false,att:false,attuned:false});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-cubic-gate"]').click();
+    await dialog.locator("[data-item-charge-start]").fill("2");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").count(),2);
+    assert.equal(await dialog.locator("[data-item-use]").first().isEnabled(),true);
+    await dialog.locator("[data-item-use]").nth(1).click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 1 \/ 3/);
+    assert.equal(await dialog.locator("[data-item-dawn]").count(),1);
+    await dialog.locator("[data-item-charge-adjust]").fill("0");
+    await dialog.locator("[data-item-adjust]").click();
+    assert.match(await dialog.textContent(),/Charges: 0 \/ 3/);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
+      const c=rosterCur(),scarab=IT.data[edOf(c)].find(x=>x.n==="Scarab of Protection"&&!x.src);
+      c.inv.push({id:"test-scarab-charge",ref:scarab.id,n:scarab.n,qty:1,eq:false,att:true,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-scarab-charge"]').click();
+    await dialog.locator("[data-item-charge-start]").fill("1");
+    await dialog.locator("[data-item-init]").click();
+    assert.match(await dialog.textContent(),/Reaction: turn a failed save/);
+    await dialog.locator("[data-item-use]").click();
+    await page.locator("#modalYes").click();
+    const spentScarab=await page.evaluate(()=>rosterCur().inv.find(i=>i.id==="test-scarab-charge"));
+    assert.equal(spentScarab.qty,0);
+    assert.equal(spentScarab.attuned,false);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
+      const c=rosterCur(),pipes=IT.data[edOf(c)].find(x=>x.n==="Pipes of the Sewers"&&!x.src);
+      c.inv.push({id:"test-pipes-sewers",ref:pipes.id,n:pipes.n,qty:1,eq:true,att:true,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-pipes-sewers"]').click();
+    assert.match(await dialog.textContent(),/Rules source: SRD 5\.(?:1 · page 232|2\.1 · page 234)/);
+    await dialog.locator("[data-item-charge-start]").fill("3");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").count(),3);
+    assert.match(await dialog.locator("[data-item-use]").nth(1).textContent(),/2 swarms \(Bonus Action/);
+    await dialog.locator("[data-item-use]").nth(1).click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 1 \/ 3/);
+    const savedSewersCharges=await page.evaluate(()=>{const saved=JSON.parse(localStorage.getItem("dmforge.pcs.v1")||"{}");return saved.roster?.flatMap(c=>c.inv||[]).find(i=>i.id==="test-pipes-sewers")?.itemCharge?.left;});
+    assert.equal(savedSewersCharges,1);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
+      const c=rosterCur(),robe=IT.data[edOf(c)].find(x=>x.n==="Robe of Scintillating Colors"&&!x.src);
+      c.inv.push({id:"test-scintillating-robe",ref:robe.id,n:robe.n,qty:1,eq:true,att:true,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-scintillating-robe"]').click();
+    const robeEdition=await page.evaluate(()=>edOf(rosterCur()));
+    assert.match(await dialog.textContent(),robeEdition==="2014"?/Rules source: Dungeon Master's Guide \(2014\) · page 194/:/Rules source: SRD 5\.2\.1/);
+    await dialog.locator("[data-item-charge-start]").fill("3");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").count(),1);
+    assert.match(await dialog.locator("[data-item-use]").textContent(),robeEdition==="2014"?/Action/:/Magic action/);
+    await dialog.locator("[data-item-use]").click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 2 \/ 3/);
+    await dialog.locator("[data-item-dawn]").click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 3 \/ 3/);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
+      const c=rosterCur(),ring=IT.data[edOf(c)].find(x=>x.n==="Ring of Shooting Stars"&&!x.src);
+      c.inv.push({id:"test-shooting-stars",ref:ring.id,n:ring.n,qty:1,eq:true,att:true,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-shooting-stars"]').click();
+    await dialog.locator("[data-item-charge-start]").fill("3");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").count(),5);
+    await dialog.locator("[data-item-use]").nth(4).click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 0 \/ 6/);
+    const savedRingCharges=await page.evaluate(()=>{const saved=JSON.parse(localStorage.getItem("dmforge.pcs.v1")||"{}");return saved.roster?.flatMap(c=>c.inv||[]).find(i=>i.id==="test-shooting-stars")?.itemCharge?.left;});
+    assert.equal(savedRingCharges,0);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
+      const c=rosterCur(),wand=IT.data[edOf(c)].find(x=>x.n==="Wand of Wonder"&&!x.src);
+      c.inv.push({id:"test-wand-of-wonder",ref:wand.id,n:wand.n,qty:1,eq:true,att:true,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-wand-of-wonder"]').click();
+    await dialog.locator("[data-item-charge-start]").fill("2");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").count(),1);
+    await dialog.locator("[data-item-use]").click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 1 \/ 7/);
+    const savedWandCharges=await page.evaluate(()=>{const saved=JSON.parse(localStorage.getItem("dmforge.pcs.v1")||"{}");return saved.roster?.flatMap(c=>c.inv||[]).find(i=>i.id==="test-wand-of-wonder")?.itemCharge?.left;});
+    assert.equal(savedWandCharges,1);
+    const exportedCharge=await page.evaluate(()=>{const c=rosterCur(),file=pcFileMake(c),imported=pcFileRead(file);return {written:file.character.inv.find(i=>i.id==="test-wand-of-wonder")?.itemCharge?.left,restored:imported.c?.inv.find(i=>i.id==="test-wand-of-wonder")?.itemCharge?.left,error:imported.error};});
+    assert.deepEqual(exportedCharge,{written:1,restored:1,error:undefined});
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
+      const c=rosterCur(),wand=IT.data[edOf(c)].find(x=>x.n==="Wand of Fear"&&!x.src);
+      c.inv.push({id:"test-wand-of-fear",ref:wand.id,n:wand.n,qty:1,eq:true,att:true,attuned:true});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-wand-of-fear"]').click();
+    assert.match(await dialog.textContent(),/Rules source: (?:Dungeon Master's Guide \(2014\) · page 210|SRD 5\.2\.1 · page 250)/);
+    await dialog.locator("[data-item-charge-start]").fill("3");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").count(),2);
+    await dialog.locator("[data-item-use]").first().click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Charges: 2 \/ 7/);
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
+      const c=rosterCur(),gem=IT.data[edOf(c)].find(x=>x.n==="Gem of Brightness"&&!x.src);
+      c.inv.push({id:"test-gem-brightness",ref:gem.id,n:gem.n,qty:1,eq:true,att:false,attuned:false,note:"recorded gem"});
+      renderRosterMain();
+    });
+    await page.locator('#sec-gear [data-item-details="test-gem-brightness"]').click();
+    assert.match(await dialog.textContent(),/Rules source: SRD 5\.(?:1|2\.1) · page 223/);
+    await dialog.locator("[data-item-charge-start]").fill("5");
+    await dialog.locator("[data-item-init]").click();
+    assert.equal(await dialog.locator("[data-item-use]").count(),4);
+    await dialog.locator("[data-item-use]").nth(3).click();
+    await page.locator("#modalYes").click();
+    assert.match(await dialog.textContent(),/Former magic item: Gem of Brightness/);
+    const depletedGem=await page.evaluate(()=>{const saved=JSON.parse(localStorage.getItem("dmforge.pcs.v1")||"{}");return {...saved.roster?.flatMap(c=>c.inv||[]).find(i=>i.id==="test-gem-brightness"),edition:edOf(rosterCur())};});
+    assert.equal(depletedGem.n,"Gem of Brightness (nonmagical)");assert.equal(depletedGem.ref,"");
+    assert.equal(depletedGem.value,"50 gp");assert.equal(depletedGem.qty,1);assert.equal(depletedGem.eq,true);
+    assert.equal(depletedGem.itemCharge,undefined);assert.equal(depletedGem.depletedFrom.ref.startsWith(depletedGem.edition),true);
+    assert.equal(depletedGem.depletedFrom.note,"recorded gem");
+    await dialog.getByRole("button",{name:"Close"}).click();
+    await page.evaluate(() => {
       const c=rosterCur(),staff=IT.data["2024"].find(x=>x.n==="Staff of Thunder and Lightning"&&!x.src);
       c.inv.push({id:"test-daily-staff",ref:staff.id,n:staff.n,qty:1,eq:true,att:true,attuned:true});
       renderRosterMain();
@@ -472,6 +1158,109 @@ const { chromium } = require("playwright");
     assert.deepEqual(fullClassMatrix.rest1,[1,1]);assert.deepEqual(fullClassMatrix.rest2,[0,0]);
     assert.ok(fullClassMatrix.companion.startsWith("Wild Companion:")&&fullClassMatrix.active&&fullClassMatrix.ended);
     assert.equal(fullClassMatrix.spent,1);
+    const artificerProgression = await page.evaluate(() => {
+      const make = (ed, level, multi) => pcEnsure(generateCharacter({
+        ed, cls: "Artificer", race: "Human", bg: "Sage", subclass: "none", level, multi, seed: "ARTIFICER-EXACT-PRINTING"
+      }));
+      const multiclass = ["2014", "2024"].map(ed => {
+        const c = make(ed, 3, [{ cls: "Wizard", lv: 1 }]);
+        c.mods.int = 4;
+        const allowance = spellLimits(c).parts.find(row => row.cls === "Artificer");
+        const track = pcCastClasses(c).find(row => row.cls === "Artificer");
+        const pool = pcSpellPool(c, ed);
+        return { ed, slots: c.spell.slots, prepared: allowance.n, cantrips: allowance.cantrips,
+          classSpellLevel: track.max, poolHasFirstLevel: pool.some(spell => spell.l === 1),
+          poolHasHigherLevel: pool.some(spell => spell.l > 1) };
+      });
+      const c = make("2024", 20), allowance = spellLimits(c);
+      return { multiclass, capstone: { slots: c.spell.slots, prepared: allowance.n,
+        cantrips: allowance.cantrips, plans: artificerPlanLimits("2024", 20) } };
+    });
+    assert.deepEqual(artificerProgression.multiclass, [
+      { ed: "2014", slots: [4, 2], prepared: 5, cantrips: 2, classSpellLevel: 1, poolHasFirstLevel: true, poolHasHigherLevel: false },
+      { ed: "2024", slots: [4, 2], prepared: 4, cantrips: 2, classSpellLevel: 1, poolHasFirstLevel: true, poolHasHigherLevel: false }
+    ]);
+    assert.deepEqual(artificerProgression.capstone, { slots: [4, 3, 3, 3, 2], prepared: 15, cantrips: 4, plans: { known: 8, active: 6 } });
+    console.log("PASS exact-edition Artificer preparation, multiclass slots, and level-20 plan limits");
+    const cantripsRestored = await page.evaluate(() => {
+      const pool = (ed) => {
+        const c = pcEnsure(generateCharacter({ ed, cls: "Artificer", level: 1, race: "Human", bg: "Sage", subclass: "none", seed: "ART-CANTRIP-PRINTING" }));
+        return pcSpellPool(c, ed).filter(s => s.l === 0).map(s => s.n);
+      };
+      const revised = pool("2024"), legacy = pool("2014");
+      return {
+        revised: ["Dancing Lights", "Elementalism", "Fire Bolt", "Light", "Message", "Poison Spray",
+          "Resistance", "Shocking Grasp", "Spare the Dying", "True Strike"].filter(n => revised.includes(n)),
+        legacyStillOffersSharedCantrip: legacy.includes("Fire Bolt"),
+        revisedCantripsDoNotLeak: !legacy.includes("True Strike") && !legacy.includes("Elementalism"),
+      };
+    });
+    assert.equal(cantripsRestored.revised.length, 10, JSON.stringify(cantripsRestored));
+    assert.ok(cantripsRestored.legacyStillOffersSharedCantrip && cantripsRestored.revisedCantripsDoNotLeak, JSON.stringify(cantripsRestored));
+    console.log("PASS revised Artificer cantrips in the actual level-1 spell picker pool");
+    const artificerSpellTiers = await page.evaluate(() => {
+      const expected = [
+        [5, 2, ["Continual Flame", "Dragon's Breath"]],
+        [9, 3, ["Create Food and Water"]],
+        [13, 4, ["Faithful Hound", "Private Sanctum", "Resilient Sphere", "Secret Chest"]],
+      ];
+      const pool = (ed, level) => pcSpellPool(pcEnsure(generateCharacter({
+        ed, cls: "Artificer", level, race: "Human", bg: "Sage", subclass: "none", seed: "ARTIFICER-SPELL-TIERS"
+      })), ed);
+      return expected.map(([classLevel, spellLevel, names]) => {
+        const prior = pool("2024", classLevel - 1), current = pool("2024", classLevel);
+        const missing = names.filter(name => !current.some(s => s.n === name && s.l === spellLevel && !s.referenceOnly));
+        const early = names.filter(name => prior.some(s => s.n === name));
+        return { classLevel, missing, early };
+      });
+    });
+    assert.deepEqual(artificerSpellTiers, [5, 9, 13].map(classLevel => ({ classLevel, missing: [], early: [] })));
+    console.log("PASS revised Artificer tier 2–4 spells unlock at the correct Artificer levels");
+    const wowReferences=await page.evaluate(()=>{
+      const print=(cls,lv,n)=>progressionRows("2024","class",cls)[lv-1].find(([label])=>label===n)?.[1]||"";
+      const sample=[
+        ["Death Knight",1,"Death Coil"],["Death Knight",5,"Faithful Steed"],["Death Knight",14,"Improved Death Coil"],
+        ["Demon Hunter",1,"Spellcasting"],["Demon Hunter",2,"Fighting Style"],["Demon Hunter",18,"Improved Spectral Sight"],
+        ["Hunter",6,"Roving"],["Hunter",6,"Pet Specialization"],["Hunter",18,"Feral Senses"],
+        ["Shaman",3,"Totems"],["Shaman",13,"Improved Brutal Strike"],["Shaman",17,"Improved Brutal Strike"],
+      ];
+      return {
+        rules:sample.map(([c,l,n])=>print(c,l,n)),
+        missing:["Death Knight","Demon Hunter","Hunter","Shaman"].flatMap(cls=>
+          classData("2024",cls).hbx.features.filter(f=>!f.d?.trim()).map(f=>cls+" "+f.n)),
+      };
+    });
+    assert.deepEqual(wowReferences.missing,[]);
+    for(const [i,re] of [/replaces Lay on Hands.*Undead/s,/Ghostly Stride.*1d10 force/s,/replaces Restoring Touch.*regardless of the save/s,
+      /Arcane Focus, not a Druidic Focus/,/Void Warrior grants two Warlock cantrips/,/truesight.*in place of.*Feral Senses/i,
+      /Beast Master Hunter replaces this feature/,/Beast Master Hunters take this instead of Roving.*Freedom of Movement.*Haste.*Stoneskin/s,/blindsight to 30 feet/i,
+      /replaces the Barbarian’s Primal Knowledge.*spend a Rage use/s,/Staggering Blow.*Sundering Blow.*level 17/s,/2d10.*two different effects/s].entries())assert.match(wowReferences.rules[i],re);
+
+    const otherWowReferences=await page.evaluate(()=>{
+      const print=(cls,lv,n)=>progressionRows("2024","class",cls)[lv-1].find(([label])=>label===n)?.[1]||"";
+      return {
+        evoker:[2,10,17].map(l=>print("Evoker",l,"Metamagic")),
+        options:print("Evoker",2,"Metamagic Options"),
+        mage:[print("Mage",1,"Spellcasting"),print("Mage",1,"Ritual Adept"),print("Mage",18,"Spell Mastery")],
+        priest:[print("Priest",2,"Channel Divinity"),print("Priest",14,"Improved Blessed Strikes"),print("Priest",20,"Greater Divine Intervention")],
+        warrior:[...[2,17].map(l=>print("Warrior",l,"Action Surge")), ...[9,13,17].map(l=>print("Warrior",l,"Indomitable")),print("Warrior",20,"Three Extra Attacks")],
+        missing:["Evoker","Mage","Priest","Warrior"].flatMap(cls=>
+          classData("2024",cls).hbx.features.filter(f=>!f.d?.trim()).map(f=>cls+" "+f.n)),
+      };
+    });
+    assert.deepEqual(otherWowReferences.missing,[]);
+    for(const rule of otherWowReferences.evoker)assert.match(rule,/two options at level 2.*two more each at levels 10 and 17/);
+    assert.match(otherWowReferences.options,/Careful \(1\).*take no damage.*Heightened \(2\).*Quickened \(2\).*consumed.*Twinned \(1\)/s);
+    assert.match(otherWowReferences.mage[0],/After a Long Rest.*swap one chosen cantrip.*2 hours and 50 GP.*1 hour and 10 GP/s);
+    assert.match(otherWowReferences.mage[1],/spellbook, even if you do not have the spell prepared/);
+    assert.match(otherWowReferences.mage[2],/action casting time.*lowest level without a slot/s);
+    assert.match(otherWowReferences.priest[0],/third at level 6 and a fourth at 18.*Divine Spark.*Turn Undead/s);
+    assert.match(otherWowReferences.priest[1],/2d8.*within 60 feet.*twice your Wisdom modifier/s);
+    assert.match(otherWowReferences.priest[2],/Wish.*2d4 Long Rests/);
+    for(const rule of otherWowReferences.warrior.slice(0,2))assert.match(rule,/cannot be the Magic action.*Warrior level 17.*two uses.*once on any one turn/s);
+    for(const rule of otherWowReferences.warrior.slice(2,5))assert.match(rule,/bonus equal to your Warrior level.*one use at level 9, two at level 13, and three at level 17/s);
+    assert.match(otherWowReferences.warrior[5],/four attacks instead of one/);
+
     const supplementalClassAudit=await page.evaluate(()=>{
       const classes=["Death Knight","Demon Hunter","Evoker","Hunter","Mage","Priest","Shaman","Warrior"],errors=[];
       let builds=0;
@@ -815,6 +1604,673 @@ const { chromium } = require("playwright");
     });
     assert.deepEqual([artificerCraftAudit.count,artificerCraftAudit.duplicate,artificerCraftAudit.transformed,artificerCraftAudit.charged,artificerCraftAudit.spent,artificerCraftAudit.created,artificerCraftAudit.remaining,artificerCraftAudit.short,artificerCraftAudit.long,artificerCraftAudit.ropeShort,artificerCraftAudit.ropeLong],[1,false,true,2,1,1,0,1,0,true,false]);
     assert.deepEqual(artificerCraftAudit.limits.map(x=>x.map(y=>y.known)),[[0,4,6,8,10,12],[0,4,5,6,7,8]]);
+    const replicaOrderAudit=await page.evaluate(()=>{
+      const make=()=>pcEnsure(generateCharacter({ed:"2024",cls:"Artificer",race:"Human",bg:"Sage",subclass:"none",level:6,seed:"ARTIFICER-REPLICA-ORDER"}));
+      const c=make(), cap=artificerPlanLimits("2024",6).active, choose=artificerPlanOptions(c).map(x=>x[0]).slice(0,cap+2);
+      c.inv=[{id:"ordinary",n:"Ordinary Backpack",qty:1}];c.used={};c.choices={"Replicate Magic Item":choose};
+      for (const id of choose.slice(0,cap)) artificerCreateReplica(c,id);
+      const [first,second]=artificerReplicas(c),expected=first.ref;
+      c.artificerStored={iid:first.id,spell:"Cure Wounds"};c.used.artificerStored=1;
+      const i=c.inv.indexOf(first);const [moved]=c.inv.splice(i,1);c.inv.splice(i+1,0,moved);
+      const loaded=pcEnsure(JSON.parse(JSON.stringify(c)));
+      const oldIds=loaded.inv.map(i=>i.id);
+      const duplicate=artificerCreateReplica(loaded,second.ref);
+      const invalidUnchanged=JSON.stringify(oldIds)===JSON.stringify(loaded.inv.map(i=>i.id));
+      artificerCreateReplica(loaded,choose[cap]);
+      const active=artificerReplicas(loaded);
+      const old=make();old.inv=[];old.used={};old.choices={"Replicate Magic Item":choose};
+      for (const id of choose.slice(0,cap)) artificerCreateReplica(old,id);
+      for (const item of old.inv) delete item.artificerOrigin.replicaOrder;
+      const restored=pcEnsure(JSON.parse(JSON.stringify(old))), migrateOld=artificerReplicas(restored)[0];
+      const at=restored.inv.indexOf(migrateOld);restored.inv.splice(at,1);restored.inv.push(migrateOld);
+      artificerCreateReplica(restored,choose[cap]);
+      const t=make();t.inv=[];t.used={};t.choices={"Replicate Magic Item":choose};
+      for (const id of choose.slice(0,cap)) artificerCreateReplica(t,id);
+      const original=artificerReplicas(t)[0];original.artificerOrigin.deathDays=2;
+      artificerTransmute(t,JSON.stringify([original.id,choose[cap]]));
+      const replacement=artificerReplicas(t).find(i=>i.ref===choose[cap]);
+      const timer=replacement.artificerOrigin.deathDays;
+      t.inv.push(t.inv.shift());artificerCreateReplica(t,choose[cap+1]);
+      return {cap, count:active.length, invalidUnchanged, duplicate, expected, firstRemoved:!active.some(i=>i.ref===expected), secondPresent:active.some(i=>i.id===second.id), ordinaryPresent:loaded.inv.some(i=>i.id==="ordinary"), storageCleared:!loaded.artificerStored&&!loaded.used.artificerStored, migratedOldestRemoved:!artificerReplicas(restored).some(i=>i.id===migrateOld.id), timer, transformedOldestRemoved:!artificerReplicas(t).some(i=>i.id===replacement.id)};
+    });
+    assert.match(replicaOrderAudit.duplicate,/not already active/);
+    assert.equal(replicaOrderAudit.cap,3);
+    assert.deepEqual([replicaOrderAudit.count,replicaOrderAudit.invalidUnchanged,replicaOrderAudit.firstRemoved,replicaOrderAudit.secondPresent,replicaOrderAudit.ordinaryPresent,replicaOrderAudit.storageCleared,replicaOrderAudit.migratedOldestRemoved,replicaOrderAudit.timer,replicaOrderAudit.transformedOldestRemoved],[3,true,true,true,true,true,true,2,true]);
+    {
+      const page=await browser.newPage();
+      await page.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      page.setDefaultTimeout(8000);
+      await page.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      const setupArtificerReplacement=async (ed)=>page.evaluate(ed=>{
+        const c=pcEnsure(generateCharacter({seed:"ART-ACTIVE-REPLACEMENT-"+ed,ed,cls:"Artificer",race:"Human",bg:"Sage",subclass:"none",level:2}));
+        c.name="Replacement test "+ed;c.kitMoved=true;c.inv=[];c.used={};
+        let action, selections;
+        if(ed==="2024"){
+          action="Replicate Magic Item";
+          selections=artificerPlanOptions(c).slice(0,4).map(x=>x[0]);
+          c.choices={[action]:selections};
+          const first=itFind(selections[0]);
+          c.inv.push({id:"ordinary",ref:first.id,n:first.n,qty:1});
+        }else{
+          action="Apply Infusion";
+          c.choices={"Infuse Item":["Enhanced Weapon","Returning Weapon","Enhanced Defense"]};
+          const add=(id,n)=>{const gear=eqGear(ed,n);c.inv.push({id,n:gear.n,ref:gear.id,qty:1,eq:true});};
+          add("first","Dagger");add("second","Handaxe");add("third","Shield");
+          selections=[["Enhanced Weapon","first"],["Returning Weapon","second"],["Enhanced Defense","third"]].map(x=>JSON.stringify(x));
+        }
+        PCS.roster.push(c);RC.id=c.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();pcPersist();
+        return {id:c.id,action,selections};
+      },ed);
+      for(const ed of ["2024","2014"]){
+        const fx=await setupArtificerReplacement(ed);
+        const action=page.locator(`[data-act="${fx.action}"]`);
+        const choose=page.locator(`[data-actsel="${fx.action}"]`);
+        const modal=page.locator("#modal");
+        const state=()=>page.evaluate(ed=>{
+          const c=rosterCur(),active=ed==="2024"?artificerReplicaOrder(c,false):artificerInfusions(c).sort((a,b)=>a.artificerInfusion.created-b.artificerInfusion.created);
+          return {active:active.map(i=>[i.id,i.n]),inv:c.inv.map(i=>i.id)};
+        },ed);
+        assert.equal(await choose.selectOption(fx.selections[0]).then(x=>x.length),1);
+        await action.click();assert.equal(await modal.evaluate(m=>m.classList.contains("open")),false);
+        assert.equal((await state()).active.length,1);
+        await choose.selectOption(fx.selections[1]);await action.click();
+        const original=await state();assert.equal(original.active.length,2);
+        // Move the oldest item below the newer one. Replacement must still use creation order.
+        const oldest=original.active[0][0],newer=original.active[1][0];
+        await page.locator(`[data-rmove="down"][data-iid="${oldest}"]`).click();
+        await page.locator('[data-rest="long"]').click();
+        const before=await state();assert.ok(before.inv.indexOf(oldest)>before.inv.indexOf(newer));
+        await choose.selectOption(fx.selections[2]);await action.click();
+        await page.locator("#modal.open").waitFor({state:"visible",timeout:3000});
+        assert.ok((await page.locator("#modalMsg").textContent()).includes(original.active[0][1]));
+        assert.ok((await page.locator("#modalMsg").textContent()).includes(ed==="2024"?"vanish":"lose their current infusion"));
+        assert.deepEqual(await state(),before);
+        await page.locator("#modalNo").click();assert.deepEqual(await state(),before);
+        // Simulate a stale dialog without replacing the entire sheet: choice changed, so confirmation must do nothing.
+        await choose.selectOption(fx.selections[2]);await action.click();
+        await choose.evaluate(el=>{el.selectedIndex=-1;});
+        await page.locator("#modalYes").click();assert.deepEqual(await state(),before);
+        await choose.selectOption(fx.selections[2]);await action.click();await page.locator("#modalYes").click();
+        const after=await state();assert.equal(after.active.length,2);
+        assert.ok(!after.active.some(([id])=>id===oldest)&&after.active.some(([id])=>id===newer));
+        assert.equal(after.inv.includes(oldest),ed==="2014");
+        if(ed==="2024")assert.ok(after.inv.includes("ordinary"));
+        await page.reload({waitUntil:"domcontentloaded"});
+        await page.waitForFunction(id=>typeof rosterCur==="function"&&rosterCur()?.id===id,fx.id);
+        assert.deepEqual(await state(),after);
+      }
+      await page.close();
+      console.log("PASS Artificer infusion and replica replacements confirm, cancel and persist by creation order");
+    }
+    {
+      const sheet=await browser.newPage();
+      await sheet.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      sheet.setDefaultTimeout(8000);
+      await sheet.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      for(const ed of ["2014","2024"]){
+        const fixture=await sheet.evaluate(ed=>{
+          const c=pcEnsure(generateCharacter({seed:"ART-INVENTORY-EFFECTS-"+ed,ed,cls:"Artificer",race:"Human",bg:"Sage",subclass:"none",level:10}));
+          c.kitMoved=true;c.inv=[];c.used={};let target,linked;
+          if(ed==="2014"){
+            const shield=eqGear(ed,"Shield");
+            target={id:"shield",ref:shield.id,n:shield.n,eq:true,qty:1};
+            linked="heart";c.inv=[target,{id:linked,n:"Amethyst",value:"100 gp",qty:1}];
+            c.choices={"Infuse Item":["Repulsion Shield","Homunculus Servant"]};
+            artificerApplyInfusion(c,JSON.stringify(["Repulsion Shield",target.id]));
+            artificerApplyInfusion(c,JSON.stringify(["Homunculus Servant",linked]));
+          }else{
+            const plan=artificerPlanOptions(c).find(([,n])=>n.startsWith("Cloak of Protection ("))[0];
+            c.choices={"Replicate Magic Item":[plan]};
+            artificerCreateReplica(c,plan);target=artificerReplicas(c)[0];target.eq=true;
+            c.inv.push({id:"ordinary",ref:plan,n:target.n,qty:1,eq:false});
+            // Existing identity-bound state must not survive removal of its object.
+            linked=target.id;c.artificerStored={iid:linked,ed,name:"Cure Wounds",max:4};c.used.artificerStored=2;
+          }
+          PCS.roster.push(c);RC.id=c.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();pcPersist();
+          return {id:c.id,target:target.id,linked};
+        },ed);
+        const status=()=>sheet.evaluate(({target})=>{
+          const c=rosterCur();
+          return {ac:c.ac,save:itemSaveBonus(c),attuned:artificerAttunedCount(c),heart:!!companionState(c,"homunculus"),
+            companionRecord:!!c.subCompanions?.homunculus,stored:!!c.artificerStored,storedUses:c.used?.artificerStored??null,
+            target:c.inv.some(i=>i.id===target),ordinary:c.inv.some(i=>i.id==="ordinary")};
+        },fixture);
+        const attune=sheet.locator(`[data-rinv="attuned"][data-iid="${fixture.target}"]`);
+        const equip=sheet.locator(`[data-rinv="eq"][data-iid="${fixture.target}"]`);
+        const before=await status();
+        await attune.click();const active=await status();
+        assert.equal(active.ac,before.ac+1);assert.equal(active.attuned,1);
+        assert.equal(active.save,before.save+(ed==="2024"?1:0));
+        await equip.click();const unequipped=await status();
+        assert.equal(unequipped.save,before.save);assert.equal(unequipped.attuned,1);
+        assert.equal(unequipped.ac,ed==="2024"?before.ac:before.ac-2);
+        await equip.click();await attune.click();
+        assert.equal((await status()).ac,before.ac);
+        await attune.click();
+        assert.ok(ed==="2014"?active.heart&&active.companionRecord:active.stored&&active.storedUses===2);
+        await sheet.locator(`[data-rdel="${fixture.linked}"]`).click();
+        const removed=await status();
+        assert.deepEqual([removed.heart,removed.companionRecord,removed.stored,removed.storedUses],[false,false,false,null]);
+        if(ed==="2014"){assert.equal(removed.ac,active.ac);assert.equal(removed.target,true);}
+        else {assert.equal(removed.ac,before.ac);assert.equal(removed.save,before.save);assert.equal(removed.attuned,0);assert.equal(removed.target,false);assert.equal(removed.ordinary,true);}
+        await sheet.reload({waitUntil:"domcontentloaded"});
+        await sheet.waitForFunction(id=>typeof rosterCur==="function"&&rosterCur()?.id===id,fixture.id);
+        assert.deepEqual(await status(),removed);
+      }
+      await sheet.close();
+      console.log("PASS Artificer equipment, attunement, and identity-bound inventory removal in both editions");
+    }
+    {
+      const armorerSheet=await browser.newPage();
+      await armorerSheet.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      armorerSheet.setDefaultTimeout(8000);
+      await armorerSheet.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      for(const ed of ["2014","2024"]){
+        const id=await armorerSheet.evaluate(ed=>{
+          const c=pcEnsure(generateCharacter({seed:"ARCANE-ARMOR-"+ed,ed,cls:"Artificer",race:"Human",bg:"Sage",subclass:"Armorer",level:3}));
+          c.scores.str=8;c.kitMoved=true;c.choices={"Armor Model":["Infiltrator"]};
+          const gear=(id,n,eq)=>{const x=eqGear(ed,n);return {id,ref:x.id,n:x.n,qty:1,eq};};
+          c.inv=[gear("plate","Plate Armor",true),gear("leather","Leather Armor",false),gear("shield","Shield",true)];
+          PCS.roster.push(c);RC.id=c.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();pcPersist();return c.id;
+        },ed);
+        const st=()=>armorerSheet.evaluate(()=>{
+          const c=rosterCur(),armor=pcAC(c),roll=rollState(c,"check","dex",{skill:"Stealth"});
+          return {arcane:c.armorerArcaneArmor||"",speed:pcSpeed(c).speed,penalty:armor.speedPen,training:armorTraining(c).has("heavy"),
+            untrained:armor.untrained,adv:roll.adv.includes("Infiltrator Arcane Armor"),dis:roll.dis.includes("armor (Stealth)")};
+        });
+        const before=await st();assert.deepEqual([before.training,before.untrained,before.penalty,before.adv,before.dis],[true,false,10,false,true]);
+        await armorerSheet.locator('[data-act="Convert Arcane Armor"]').click();
+        const converted=await st();
+        assert.deepEqual([converted.arcane,converted.penalty,converted.speed-before.speed,converted.adv,converted.dis],["plate",0,15,true,true]);
+        await armorerSheet.reload({waitUntil:"domcontentloaded"});
+        await armorerSheet.waitForFunction(id=>typeof rosterCur==="function"&&rosterCur()?.id===id,id);
+        assert.deepEqual(await st(),converted);
+        const equip=id=>armorerSheet.locator(`[data-rinv="eq"][data-iid="${id}"]`).click();
+        await equip("plate");
+        const doffed=await st();assert.deepEqual([doffed.arcane,doffed.adv,doffed.dis,converted.speed-doffed.speed],["plate",false,false,5]);
+        await equip("leather");
+        assert.equal((await st()).arcane,"");
+        await equip("plate");
+        const otherSuit=await st();assert.deepEqual([otherSuit.arcane,otherSuit.penalty,otherSuit.adv],["",10,false]);
+        await armorerSheet.locator('[data-act="Convert Arcane Armor"]').click();
+        const death=await armorerSheet.evaluate(()=>{
+          const c=rosterCur();c.death={dead:true};pcRecompute(c);return [c.armorerArcaneArmor??null,armorerArcaneArmorOptions(c).length];
+        });
+        assert.deepEqual(death,[null,0]);
+        assert.deepEqual(await armorerSheet.evaluate(ed=>{
+          const c=pcEnsure(generateCharacter({seed:"NON-ARMORER-"+ed,ed,cls:"Artificer",race:"Human",bg:"Sage",subclass:"Battle Smith",level:3}));
+          return [armorTraining(c).has("heavy"),armorerArcaneArmorOptions(c).length];
+        },ed),[false,0]);
+      }
+      await armorerSheet.close();
+      console.log("PASS Armorer heavy training, exact suit conversion, Infiltrator effects, and expiry in both editions");
+    }
+    {
+      const guardian=await browser.newPage();
+      await guardian.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      guardian.setDefaultTimeout(8000);
+      await guardian.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      for(const ed of ["2014","2024"]){
+        await guardian.evaluate(ed=>{
+          const c=pcEnsure(generateCharacter({seed:"GUARDIAN-FIELD-"+ed,ed,cls:"Artificer",race:"Human",bg:"Sage",subclass:"Armorer",level:3}));
+          const ref=eqGear(ed,"Leather Armor");c.kitMoved=true;c.choices={"Armor Model":["Guardian"]};
+          c.inv=[{id:"guardian-suit",ref:ref.id,n:ref.n,qty:1,eq:true}];c.hpCur=c.hp;
+          PCS.roster.push(c);RC.id=c.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();pcPersist();
+        },ed);
+        const field=guardian.locator('[data-act="Armorer Defensive Field"]');
+        const equip=guardian.locator('[data-rinv="eq"][data-iid="guardian-suit"]');
+        assert.equal(await field.count(),0);
+        await guardian.locator('[data-act="Convert Arcane Armor"]').click();
+        if(ed==="2024"){
+          assert.equal(await field.count(),0);
+          await guardian.evaluate(()=>{const c=rosterCur();c.hpCur=Math.floor(c.hp/2);renderRosterMain();});
+        }
+        await field.click();
+        const snap=()=>guardian.evaluate(()=>{
+          const c=rosterCur(), r=pcResources(c).find(x=>x.key==="armorerField");
+          return [+c.hpTemp||0,c.armorerFieldSuit||null,r?resLeft(c,r):null];
+        });
+        assert.deepEqual(await snap(),[3,"guardian-suit",ed==="2014"?1:null]);
+        await equip.click();assert.deepEqual(await snap(),[0,null,ed==="2014"?1:null]);
+        await equip.click();await field.click();
+        assert.deepEqual(await snap(),[3,"guardian-suit",ed==="2014"?0:null]);
+        if(ed==="2014")assert.ok(await field.isDisabled());
+        // A higher unrelated pool replaces the field, so doffing won't erase it.
+        await guardian.evaluate(()=>{giveTemp(rosterCur(),8);renderRosterMain();});
+        await equip.click();assert.deepEqual(await snap(),[8,null,ed==="2014"?0:null]);
+        await guardian.locator('[data-rest="long"]').click();
+        assert.deepEqual(await snap(),[0,null,ed==="2014"?2:null]);
+      }
+      await guardian.close();
+      console.log("PASS Guardian Defensive Field follows edition limits and removes only its own temporary HP");
+    }
+    {
+      const weaponSheet=await browser.newPage();
+      await weaponSheet.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      weaponSheet.setDefaultTimeout(8000);
+      await weaponSheet.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      const weaponCases=await weaponSheet.evaluate(()=>{
+        const check=(ed,level,model,int=18,str=8,dex=10)=>{
+          const c=pcEnsure(generateCharacter({seed:"ARMORER-WEAPON-"+ed+model+level,ed,cls:"Artificer",race:"Human",bg:"Sage",subclass:"Armorer",level}));
+          const suit=eqGear(ed,"Leather Armor");c.scores.int=int;c.scores.str=str;c.scores.dex=dex;
+          c.kitMoved=true;c.choices={"Armor Model":[model]};c.inv=[{id:"suit",n:suit.n,ref:suit.id,qty:1,eq:true}];pcRecompute(c);
+          const before=armorerModelAttack(c);
+          armorerSetArcaneArmor(c,"suit");pcRecompute(c);
+          const attack=c.attacks.find(a=>a.iid==="suit");
+          c.inv[0].eq=false;pcRecompute(c);
+          return {name:attack?.name,die:attack?.die,hitAboveProf:attack?.hit-c.prof,mod:attack?.mod,ab:attack?.ab,before:!!before,doff:!!c.attacks.find(a=>a.iid==="suit")};
+        };
+        return [
+          check("2014",3,"Guardian"),check("2014",15,"Infiltrator"),check("2014",3,"Dreadnaught"),
+          check("2024",3,"Dreadnaught",10,16),check("2024",9,"Guardian"),check("2024",15,"Guardian"),
+          check("2024",15,"Infiltrator",10,8,18),check("2024",15,"Dreadnaught")];
+      });
+      assert.deepEqual(weaponCases.map(x=>[x.name??null,x.die??null,x.hitAboveProf||0,x.mod??0,x.ab??null]),[
+        ["Thunder Gauntlets","1d8",4,4,"int"],["Lightning Launcher","1d6",4,4,"int"],[null,null,0,0,null],
+        ["Force Demolisher","1d10",3,3,"str"],["Thunder Pulse","1d8",5,5,"int"],["Thunder Pulse","1d10",5,5,"int"],
+        ["Lightning Launcher","2d6",5,5,"dex"],["Force Demolisher","2d6",5,5,"int"]]);
+      assert.ok(weaponCases.every(x=>!x.before&&!x.doff));
+      await weaponSheet.evaluate(()=>{
+        const c=pcEnsure(generateCharacter({seed:"ARMORER-DREADNAUGHT-ATTACK",ed:"2024",cls:"Artificer",race:"Human",bg:"Sage",subclass:"Armorer",level:15}));
+        const ref=eqGear("2024","Leather Armor");c.choices={"Armor Model":["Dreadnaught"]};c.kitMoved=true;c.inv=[{id:"plate",n:ref.n,ref:ref.id,qty:1,eq:true}];
+        PCS.roster.push(c);RC.id=c.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();
+      });
+      await weaponSheet.locator('[data-act="Convert Arcane Armor"]').click();
+      const attackRow=weaponSheet.locator("#rcAtk .atk-row").filter({hasText:"Force Demolisher"});
+      assert.match(await attackRow.textContent(),/Reach.*up to 10 feet/is);
+      await attackRow.locator('[data-roll^="atk:"]').click();
+      assert.match(await weaponSheet.evaluate(()=>rosterCur().rollLog[0].label||rosterCur().rollLog[0].name||JSON.stringify(rosterCur().rollLog[0])),/Force Demolisher/i);
+      await weaponSheet.close();
+      console.log("PASS actual Armorer model attack roll, both edition names, and damage upgrade gates");
+    }
+    {
+      const defenderSheet=await browser.newPage();
+      await defenderSheet.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      defenderSheet.setDefaultTimeout(8000);
+      await defenderSheet.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      for(const [ed,level,key] of [["2014",5,"steel"],["2024",3,"steel24"],["2024",5,"steel24"]]){
+        await defenderSheet.evaluate(([ed,level])=>{
+          const c=pcEnsure(generateCharacter({seed:"STEEL-REND-"+ed+level,ed,cls:"Artificer",race:"Human",bg:"Sage",subclass:"Battle Smith",level}));
+          PCS.roster.push(c);RC.id=c.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();
+        },[ed,level]);
+        const selector=op=>`[data-companion-op="${op}"][data-companion-key="${key}"]`;
+        await defenderSheet.locator(selector("summon")).click();
+        const rend=defenderSheet.locator(selector("attack"));
+        assert.equal(await rend.textContent(),"Roll Rend");
+        await rend.click();
+        const result=await defenderSheet.locator("#toast").textContent();
+        assert.match(result,/Force-Empowered Rend.*Bonus Action.*within 5 feet/is);
+        assert.match(result,ed==="2014"?/just after your turn/i:/during your turn/i);
+        assert.equal(/replace one of your Attack-action attacks/.test(result),ed==="2024"&&level>=5);
+        await defenderSheet.locator(selector("deflect")).click();
+        assert.match(await defenderSheet.locator("#toast").textContent(),/attack roll.*another creature.*within 5 feet.*Reaction/is);
+        assert.equal(await defenderSheet.locator(selector("mending")).count(),ed==="2014"?1:0);
+      }
+      await defenderSheet.close();
+      console.log("PASS Steel Defender card rolls use exact edition command timing and level-5 options");
+    }
+    {
+      const cannonSheet=await browser.newPage();
+      await cannonSheet.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      cannonSheet.setDefaultTimeout(8000);
+      await cannonSheet.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      const effects=await cannonSheet.evaluate(()=>{
+        const make=(ed,level,type,subclass="Artillerist")=>{
+          const c=pcEnsure(generateCharacter({seed:"CANNON-"+ed+level+type,ed,cls:"Artificer",race:"Human",bg:"Sage",subclass,level}));
+          c.scores.int=8;c.choices={"Eldritch Cannon":[type]};pcRecompute(c);return c;
+        };
+        const a=make("2014",9,"Flamethrower"), b=make("2024",9,"Flamethrower");
+        const opts=c=>artilleristCannonRollOptions(c).map(([id])=>id);
+        const burn=actRun(a,"Roll Eldritch Cannon","flame"), old=actRun(a,"Roll Eldritch Cannon","detonate"), now=actRun(b,"Roll Eldritch Cannon","detonate");
+        const legacyProtector=actRun(make("2014",9,"Protector"),"Roll Eldritch Cannon","protect");
+        const revisedProtector=actRun(make("2024",9,"Protector"),"Roll Eldritch Cannon","protect");
+        const capped=make("2024",15,"Flamethrower");
+        const lv3=make("2024",3,"Force Ballista");
+        return {burn:[burn.expr,burn.save,burn.dc],expectedDC:8+a.prof+a.mods.int, old:[old.expr,old.desc],now:[now.expr,now.desc],
+          legacyProtector:legacyProtector.msg,revisedProtector:revisedProtector.msg,
+          early:opts(lv3),advanced:opts(capped),wrong:opts(make("2024",9,"Protector","Battle Smith")),
+          invalid:actRun(lv3,"Roll Eldritch Cannon","detonate")};
+      });
+      assert.deepEqual(effects.burn,["3d8","dex",effects.expectedDC]);
+      assert.equal(effects.old[0],"3d8");assert.match(effects.old[1],/Use an action/);
+      assert.equal(effects.now[0],"3d10");assert.match(effects.now[1],/React when the cannon takes damage/);
+      assert.match(effects.legacyProtector,/1d8\+1/);assert.match(effects.revisedProtector,/2d8\+1/);
+      assert.deepEqual(effects.early,["ballistaAttack","ballistaDamage"]);
+      assert.deepEqual(effects.advanced,["flame","ballistaAttack","ballistaDamage","protect","detonate"]);
+      assert.deepEqual(effects.wrong,[]);assert.match(effects.invalid,/unavailable/i);
+      await cannonSheet.evaluate(()=>{
+        const c=pcEnsure(generateCharacter({seed:"CANNON-CONTROL-UI",ed:"2024",cls:"Artificer",race:"Human",bg:"Sage",subclass:"Artillerist",level:3}));
+        c.choices={"Eldritch Cannon":["Force Ballista"]};PCS.roster.push(c);RC.id=c.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();
+      });
+      await cannonSheet.locator('[data-actsel="Roll Eldritch Cannon"]').selectOption("ballistaAttack");
+      await cannonSheet.locator('[data-act="Roll Eldritch Cannon"]').click();
+      assert.match(await cannonSheet.locator("#toast").textContent(),/Force Ballista.*ranged spell attack.*120 feet/is);
+      const create='[data-act="Create Eldritch Cannon"]', remove='[data-act="Remove tracked Eldritch Cannon"]';
+      await cannonSheet.locator(create).click();
+      await cannonSheet.locator(remove).waitFor();
+      assert.match(await cannonSheet.locator('#toast').textContent(),/created: AC 18, 15 maximum HP/);
+      assert.equal(await cannonSheet.locator(create).count(),0);
+      const cannonHP=cannonSheet.getByRole("spinbutton",{name:"Cannon 1 current HP"});
+      assert.equal(await cannonHP.inputValue(),"15");
+      await cannonHP.fill("9");await cannonHP.press("Tab");
+      await cannonSheet.locator('#toast').filter({hasText:/at 9 \/ 15 HP/}).waitFor();
+      await cannonSheet.reload({waitUntil:"commit"});
+      await cannonSheet.locator(remove).waitFor({timeout:20000});
+      assert.equal(await cannonHP.inputValue(),"9");
+      await cannonHP.fill("16");await cannonHP.press("Tab");
+      await cannonSheet.locator('#toast').filter({hasText:/whole HP value/}).waitFor();
+      assert.equal(await cannonHP.inputValue(),"9");
+      await cannonHP.fill("0");await cannonHP.press("Tab");
+      await cannonSheet.locator('#toast').filter({hasText:/vanished at 0 HP/}).waitFor();
+      assert.equal(await cannonHP.count(),0);
+      await cannonSheet.locator(create).waitFor();
+      assert.match(await cannonSheet.locator('[data-actsel="Create Eldritch Cannon"]').textContent(),/spend/i);
+
+      const tracking=await cannonSheet.evaluate(()=>{
+        const make=(ed,level)=>pcEnsure(generateCharacter({seed:"TRACK-CANNON-"+ed+level,ed,cls:"Artificer",
+          race:"Human",bg:"Sage",subclass:"Artillerist",level}));
+        return ["2014","2024"].map(ed=>{
+          const c=make(ed,15), pick=type=>artilleristCreateCannonOptions(c).find(([id])=>JSON.parse(id)[0]===type)?.[0];
+          const first=pick("Protector"), paid=()=>pick("Force Ballista");
+          actRun(c,"Create Eldritch Cannon",first);
+          const rejected=artilleristCreateCannon(c,first);
+          const slot=JSON.parse(paid())[1];
+          actRun(c,"Create Eldritch Cannon",paid());
+          const count=artilleristTrackedCannons(c).length, atCap=artilleristCreateCannonOptions(c).length;
+          const rollEffects=artilleristCannonRollOptions(c).map(([id])=>JSON.parse(id)[1]);
+          const [a,b]=artilleristTrackedCannons(c);
+          actRun(c,"Remove tracked Eldritch Cannon",a.id);
+          const retained=artilleristTrackedCannons(c)[0]?.id===b.id;
+          pcRest(c,"short");
+          const short=[artilleristTrackedCannons(c).length,c.used.artilleristFreeCannon,c.used[slot]];
+          pcRest(c,"long");
+          const long=[artilleristTrackedCannons(c).length,c.used.artilleristFreeCannon,c.used[slot]];
+          actRun(c,"Create Eldritch Cannon",pick("Flamethrower"));
+          c.artilleristCannons.owner="another-character";
+          pcRecompute(c);
+          return {rejected,count,atCap,rollEffects,retained,short,long,foreign:!!c.artilleristCannons};
+        });
+      });
+      for(const entry of tracking){
+        assert.match(entry.rejected,/unavailable/);assert.equal(entry.count,2);assert.equal(entry.atCap,0);
+        assert.deepEqual(entry.rollEffects,["protect","detonate","ballistaAttack","ballistaDamage","detonate"]);
+        assert.equal(entry.retained,true);assert.deepEqual(entry.short,[1,1,1]);assert.deepEqual(entry.long,[0,0,0]);
+        assert.equal(entry.foreign,false);
+      }
+      await cannonSheet.close();
+      console.log("PASS Artillerist cannon rolls respect edition, model, and level");
+    }
+    {
+      const toolSheet=await browser.newPage();
+      await toolSheet.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      await toolSheet.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      const tools=await toolSheet.evaluate(()=>{
+        const make=(ed,subclass,level=3)=>pcEnsure(generateCharacter({seed:"TOOLS-"+ed+subclass+level,ed,cls:"Artificer",
+          race:"Human",bg:"Sage",subclass,level}));
+        const legacy=make("2014","Alchemist"), revised=make("2024","Alchemist");
+        const good=c=>profInfo(c).tools.filter(t=>t.endsWith("("+c.subclass+")"));
+        const first=[good(legacy),good(revised)];
+        revised.toolsChosen="Alchemist’s supplies; Herbalism kit, Smith's tools";
+        const state=artificerSpecialistTools(revised,profInfo(revised,true).tools);
+        revised.choices={...(revised.choices||{}),[state.key]:["Woodcarver's tools","Woodcarver's tools","Smith's tools","Calligrapher's supplies","Cook's utensils"]};
+        const replacements=good(revised);
+        revised.subclass="Cartographer";
+        const changed=good(revised), pre=good(make("2024","Artillerist",2));
+        const arm=make("2024","Armorer"),smith=make("2014","Battle Smith"),cannon=make("2014","Artillerist");
+        arm.toolsChosen="Smith’s tools";
+        const armState=artificerSpecialistTools(arm,profInfo(arm,true).tools);
+        PCS.roster.push(arm);RC.id=arm.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();
+        return {first,n:state.n,allowed:state.available,replacements,changed,pre,smith:good(smith),cannon:good(cannon),key:armState.key};
+      });
+      assert.deepEqual(tools.first,[["Alchemist's supplies (Alchemist)"],["Alchemist's supplies (Alchemist)","Herbalism kit (Alchemist)"]]);
+      assert.equal(tools.n,2);assert.ok(!tools.allowed.includes("Smith's tools")&&!tools.allowed.includes("Alchemist's supplies"));
+      assert.deepEqual(tools.replacements,["Woodcarver's tools (Alchemist)","Cook's utensils (Alchemist)"]);
+      assert.deepEqual(tools.changed,["Cartographer's tools (Cartographer)"]);
+      assert.deepEqual(tools.pre,[]);assert.deepEqual(tools.smith,["Smith's tools (Battle Smith)"]);
+      assert.deepEqual(tools.cannon,["Woodcarver's tools (Artillerist)"]);
+      const selector='[data-choice="'+tools.key+'"]';
+      await toolSheet.locator(selector).selectOption("Potter's tools");
+      await toolSheet.getByText("Potter's tools (Armorer)",{exact:false}).first().waitFor();
+      await toolSheet.reload({waitUntil:"commit"});
+      await toolSheet.getByText("Potter's tools (Armorer)",{exact:false}).first().waitFor({timeout:20000});
+      await toolSheet.close();
+      console.log("PASS exact Artificer specialist tools and nonduplicating replacement choices");
+    }
+    {
+      const expertiseSheet=await browser.newPage();
+      await expertiseSheet.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      await expertiseSheet.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      const t=await expertiseSheet.evaluate(()=>{
+        const build=(ed,level)=>pcEnsure(generateCharacter({seed:"EXPERT-TOOL-"+ed+level,ed,cls:"Artificer",race:"Human",bg:"Sage",subclass:"Armorer",level}));
+        const c=build("2014",6);
+        c.scores.int=16;c.toolsChosen="Potter’s tools, Thieves' tools";pcRecompute(c);
+        const key=JSON.stringify(["Tinker's tools","int"]), weapon=JSON.stringify(["Longsword","int"]);
+        const options=artificerToolExpertiseOptions(c).map(([id])=>JSON.parse(id)[0]);
+        const value=artificerRollToolExpertise(c,weapon),random=Math.random;
+        let outcome;
+        try{Math.random=()=>0.45;outcome=artificerRollToolExpertise(c,key);}finally{Math.random=random;}
+        const multiclass=ed=>{
+          const next=pcEnsure(generateCharacter({seed:"MCTOOL"+ed,ed,cls:"Fighter",race:"Human",bg:"Sage",level:2}));
+          next.multi=[{cls:"Artificer",lv:6,subclass:"Armorer"}];pcRecompute(next);return next;
+        };
+        const multi=multiclass("2014");
+        const classTools=character=>{const known=artificerKnownToolNames({},profInfo(character).tools);return ["thieves' tools","tinker's tools"].filter(x=>known.has(x));};
+        const revisedTools=[classTools(build("2024",6)),classTools(multiclass("2024"))];
+        PCS.roster.push(c);RC.id=c.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();
+        return {key,outcome,expected:10+c.mods.int+2*c.prof,options:[...new Set(options)],value,
+          oldBelow:artificerToolExpertiseOptions(build("2014",5)).length,revised:artificerToolExpertiseOptions(build("2024",6)).length,
+          multi:artificerToolExpertiseOptions(multi).some(([id])=>id===key),revisedTools};
+      });
+      assert.match(t.outcome,new RegExp(": "+t.expected+" .*double proficiency"));
+      assert.match(t.value,/choose a proficient tool/i);assert.equal(t.oldBelow,0);assert.equal(t.revised,0);assert.equal(t.multi,true);
+      assert.deepEqual(t.revisedTools,[["thieves' tools","tinker's tools"],["tinker's tools"]]);
+      assert.ok(["Tinker's tools","Thieves' tools","Potter's tools","Smith's tools"].every(x=>t.options.includes(x)));
+      await expertiseSheet.locator('[data-actsel="Tool Expertise"]').selectOption(t.key);
+      await expertiseSheet.locator('[data-act="Tool Expertise"]').click();
+      assert.match(await expertiseSheet.locator("#toast").textContent(),/Tool Expertise.*Tinker.s tools.*double proficiency/s);
+      await expertiseSheet.close();
+      console.log("PASS legacy Artificer Tool Expertise rolls and starting/multiclass tools");
+    }
+    {
+      const giantSheet=await browser.newPage();
+      await giantSheet.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      giantSheet.setDefaultTimeout(8000);
+      await giantSheet.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      for(const level of [3,15]){
+        await giantSheet.evaluate(level=>{
+          const c=pcEnsure(generateCharacter({seed:"GIANT-STATURE-"+level,ed:"2024",cls:"Artificer",race:"Human",bg:"Sage",subclass:"Armorer",level}));
+          c.scores.int=8;c.choices={"Armor Model":["Dreadnaught"]};c.kitMoved=true;
+          const armor=eqGear("2024","Leather Armor");c.inv=[{id:"armor",ref:armor.id,n:armor.n,qty:1,eq:true}];
+          PCS.roster.push(c);RC.id=c.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();
+        },level);
+        const name="Dreadnaught Giant Stature",act=giantSheet.locator(`#rcAbl button.btn[data-act="${name}"]`),sel=giantSheet.locator(`[data-actsel="${name}"]`);
+        assert.equal(await act.count(),0);
+        await giantSheet.locator('[data-act="Convert Arcane Armor"]').click();
+        assert.equal(await sel.locator('option[value="Huge"]').count(),level===15?1:0);
+        await sel.selectOption(level===15?"Huge":"Large");await act.click();
+        const stats=()=>giantSheet.evaluate(()=>{
+          const c=rosterCur(),st=armorerGiantStature(c);
+          return {size:characterSpeciesSize(c),reach:st?.reach||0,spent:c.used.armorerGiantStature||0,
+            check:rollState(c,"check","str").adv.includes("Dreadnaught Giant Stature"),
+            save:rollState(c,"save","str").adv.includes("Dreadnaught Giant Stature"),
+            attack:c.attacks.find(x=>x.name==="Force Demolisher")?.alt||""};
+        });
+        const st=await stats(),perfected=level===15;
+        assert.deepEqual([st.size,st.reach,st.spent,st.check,st.save],[perfected?"Huge":"Large",perfected?10:5,1,perfected,perfected]);
+        assert.ok(st.attack.includes("+"+(perfected?10:5)+" feet reach"));
+        await giantSheet.locator('[data-rinv="eq"][data-iid="armor"]').click();
+        assert.equal((await stats()).reach,0);assert.equal((await stats()).spent,1);
+        await giantSheet.locator('[data-rinv="eq"][data-iid="armor"]').click();
+        assert.ok(await act.isDisabled());
+        await giantSheet.locator('[data-rest="long"]').click();assert.equal((await stats()).spent,0);
+        await sel.selectOption("same");await act.click();assert.equal((await stats()).size,"Medium");
+        await act.click();assert.equal((await stats()).reach,0);
+      }
+      await giantSheet.close();
+      console.log("PASS Dreadnaught Giant Stature size, reach, rest recovery, and Strength gates");
+    }
+    {
+      const elixirSheet=await browser.newPage();
+      await elixirSheet.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      elixirSheet.setDefaultTimeout(8000);
+      await elixirSheet.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      const t=await elixirSheet.evaluate(()=>{
+        const make=(ed,level,subclass="Alchemist")=>{
+          const c=pcEnsure(generateCharacter({seed:"ELIXIR-"+ed+level,ed,cls:"Artificer",race:"Human",bg:"Sage",subclass,level}));
+          c.scores.int=16;pcRecompute(c);return c;
+        };
+        const find=c=>pcResources(c).find(r=>r.key==="alchemistElixirs");
+        const caseAt=(ed,l)=>{
+          const c=make(ed,l), table=alchemistElixirTable(c,alchemistElixirOwner(c));
+          const first=actRun(c,"Roll Experimental Elixirs");
+          const depleted=!resLeft(c,find(c)),blocked=actRun(c,"Roll Experimental Elixirs");
+          pcRest(c,"short");const afterShort=resLeft(c,find(c)),saved=alchemistTrackedElixirs(c).length;
+          pcRest(c,"long");const afterLong=resLeft(c,find(c)),expired=alchemistTrackedElixirs(c).length;
+          return {count:first.split("; ").length,table,depleted,blocked,afterShort,afterLong,saved,expired};
+        };
+        return {old:[3,5,6,9,15].map(l=>caseAt("2014",l)),now:[3,5,9,15].map(l=>caseAt("2024",l)),
+          wrong:!!find(make("2024",9,"Battle Smith"))};
+      });
+      assert.deepEqual(t.old.map(x=>x.count),[1,1,2,2,3]);assert.deepEqual(t.now.map(x=>x.count),[2,3,4,5]);
+      assert.ok([...t.old,...t.now].every(x=>x.depleted&&/not enough/i.test(x.blocked)&&x.afterShort===0&&x.afterLong===1&&x.saved===x.count&&x.expired===0));
+      assert.match(t.old[4].table[0],/2d4\+3/);assert.match(t.old[4].table[5],/Alter Self/);
+      assert.match(t.now[2].table[0],/3d8\+3/);assert.match(t.now[3].table[0],/4d8\+3/);
+      assert.match(t.now[3].table[1],/20 feet/);assert.match(t.now[3].table[2],/8 hours/);
+      assert.match(t.now[3].table[3],/1 hour/);assert.match(t.now[3].table[4],/30 feet/);
+      assert.match(t.now[3].table[5],/first five/);assert.equal(t.wrong,false);
+      await elixirSheet.evaluate(()=>{
+        const c=pcEnsure(generateCharacter({seed:"ELIXIR-SHEET",ed:"2024",cls:"Artificer",race:"Human",bg:"Sage",subclass:"Alchemist",level:3}));
+        PCS.roster.push(c);RC.id=c.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();
+      });
+      const button=elixirSheet.locator('[data-act="Roll Experimental Elixirs"]');
+      await button.click();assert.match(await elixirSheet.locator("#toast").textContent(),/Experimental Elixirs.*Vials recorded/is);
+      assert.ok(await button.isDisabled());
+      const brew='[data-act="Brew another Experimental Elixir"]', remove='[data-act="Remove Experimental Elixir"]';
+      await elixirSheet.locator(brew).click();
+      assert.match(await elixirSheet.locator("#toast").textContent(),/Elixir recorded.*Healing/is);
+      const used=await elixirSheet.evaluate(()=>({slots:rosterCur().used.slot1,ids:alchemistTrackedElixirs(rosterCur()).map(x=>x.id)}));
+      assert.equal(used.slots,1);assert.equal(used.ids.length,3);
+      await elixirSheet.reload({waitUntil:"commit"});
+      await elixirSheet.locator(remove).waitFor({timeout:20000});
+      assert.equal(await elixirSheet.locator('[data-actsel="Remove Experimental Elixir"] option').count(),3);
+      await elixirSheet.locator(remove).click();
+      assert.deepEqual(await elixirSheet.evaluate(()=>alchemistTrackedElixirs(rosterCur()).map(x=>x.id)),used.ids.slice(1));
+      const choice=await elixirSheet.evaluate(()=>{
+        const build=ed=>pcEnsure(generateCharacter({seed:"ELIXIR-SIX-"+ed,ed,cls:"Artificer",race:"Human",bg:"Sage",subclass:"Alchemist",level:3}));
+        return ["2014","2024"].map(ed=>{
+          const c=build(ed),backup=Math.random;
+          try{Math.random=()=>0.999;actRun(c,"Roll Experimental Elixirs");}finally{Math.random=backup;}
+          const before=alchemistTrackedElixirs(c).map(x=>x.effect),pick=alchemistChooseElixirOptions(c);
+          if(pick.length)actRun(c,"Choose a rolled Elixir effect",pick[0][0]);
+          return [before,pick.length,alchemistTrackedElixirs(c).map(x=>x.effect)];
+        });
+      });
+      assert.deepEqual(choice,[[[6],0,[6]],[[6,6],10,[1,6]]]);
+      const outcomes=await elixirSheet.evaluate(()=>{
+        const samples=[["2014",9],["2024",9],["2024",15]];
+        return samples.map(([ed,level])=>{
+          const c=pcEnsure(generateCharacter({seed:"ELIXIR-DRINK-"+ed+level,ed,cls:"Artificer",race:"Human",bg:"Sage",subclass:"Alchemist",level}));
+          c.scores.int=16;pcRecompute(c);c.hpCur=c.hp-5;c.hpTemp=2;
+          alchemistAddElixirs(c,alchemistElixirOwner(c),[1,2,6]);
+          const [first,second]=alchemistTrackedElixirs(c);
+          const before=[c.hpCur,c.hpTemp], eligible=alchemistDrinkElixirOptions(c).map(([id])=>id);
+          const random=Math.random;
+          try{
+            Math.random=()=>0;
+            const note=actRun(c,"Drink or administer Experimental Elixir",first.id);
+            const repeated=alchemistDrinkElixir(c,first.id);
+            return {note,repeated,before,after:[c.hpCur,c.hpTemp],count:alchemistTrackedElixirs(c).length,retained:alchemistTrackedElixirs(c)[0].id===second.id,choices:eligible.length};
+          }finally{Math.random=random;}
+        });
+      });
+      assert.match(outcomes[0].note,/2d4\+3.*restore 5 HP.*2d6\+3.*5 temporary HP/is);
+      assert.match(outcomes[1].note,/3d8\+3.*restore 6 HP/is);
+      assert.match(outcomes[2].note,/4d8\+3.*restore 7 HP/is);
+      assert.ok(outcomes.slice(1).every(o=>!/Restorative Reagents/.test(o.note)));
+      for(const o of outcomes){assert.deepEqual(o.before,o.after);assert.equal(o.count,2);assert.ok(o.retained);assert.match(o.repeated,/confirm the drinker first/i);}
+      assert.deepEqual(outcomes.map(o=>o.choices),[3,2,2]);
+      const drink="Drink or administer Experimental Elixir";
+      await elixirSheet.locator('[data-actsel="'+drink+'"]').selectOption(used.ids[2]);
+      await elixirSheet.locator('[data-act="'+drink+'"]').click();
+      assert.match(await elixirSheet.locator("#toast").textContent(),/Vial consumed.*Healing.*No character sheet effects were applied/s);
+      assert.deepEqual(await elixirSheet.evaluate(()=>alchemistTrackedElixirs(rosterCur()).map(x=>x.id)),[used.ids[1]]);
+      await elixirSheet.close();
+      console.log("PASS Alchemist free and funded elixirs, exact effects, persistence, and expiration");
+    }
+    {
+      const cartographer=await browser.newPage();
+      await cartographer.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      cartographer.setDefaultTimeout(8000);
+      await cartographer.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      const id=await cartographer.evaluate(()=>{
+        const c=pcEnsure(generateCharacter({seed:"ATLAS-SHEET",ed:"2024",cls:"Artificer",race:"Human",bg:"Sage",subclass:"Cartographer",level:9}));
+        c.scores.int=14;c.speed=31;c.speedManual=true;c.kitMoved=true;
+        PCS.roster.push(c);RC.id=c.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();pcPersist();return c.id;
+      });
+      const act=name=>cartographer.locator(`#rcAbl [data-act="${name}"]`), select=name=>cartographer.locator(`#rcAbl [data-actsel="${name}"]`);
+      const atlas="Record Adventurer’s Atlas",move="Mapping Magic teleport";
+      assert.deepEqual(await select(atlas).locator("option").evaluateAll(x=>x.map(e=>e.value)),["2:self","2:other","3:self","3:other"]);
+      assert.deepEqual(await select(move).locator("option").evaluateAll(x=>x.map(e=>e.value)),["near"]);
+      await select(atlas).selectOption("3:self");await act(atlas).click();
+      assert.ok(await act(atlas).isDisabled());
+      await select(move).selectOption("holder");await act(move).click();
+      assert.match(await cartographer.locator("#toast").textContent(),/Spend 15 feet.*within 5 feet.*within 30 feet/i);
+      await cartographer.locator('[data-roll="init"]').click();
+      assert.match(await cartographer.evaluate(()=>rosterCur().rollLog[0].note),/Adventurer’s Atlas: \+[1-4]/);
+      await act("Put away your Atlas map").click();
+      await cartographer.locator('[data-roll="init"]').click();
+      assert.doesNotMatch(await cartographer.evaluate(()=>rosterCur().rollLog[0].note),/Adventurer’s Atlas/);
+      await act("Record carrying your Atlas map").click();
+      await cartographer.reload({waitUntil:"domcontentloaded"});
+      await cartographer.waitForFunction(id=>typeof rosterCur==="function"&&rosterCur()?.id===id,id);
+      assert.equal(await cartographer.evaluate(()=>cartographerAtlasActive(rosterCur()).carrying),true);
+      const controls=await cartographer.evaluate(()=>{
+        const c=rosterCur();c.speed=0;const zero=cartographerMovementOptions(c).length;
+        c.speed=1;const one=cartographerMovementCost(c);c.speed=31;
+        const asOther=generateCharacter({seed:"NOT-ATLAS",ed:"2024",cls:"Artificer",race:"Human",bg:"Sage",subclass:"Battle Smith",level:9});
+        const notMine=!!cartographerAtlasActive({...asOther,cartographerAtlas:c.cartographerAtlas});
+        const genius=actRun(c,"Flash of Genius");
+        pcRest(c,"long");cartographerRecordAtlas(c,"2:other");
+        const assigned=pcAbilities(c).some(x=>x.name==="Record carrying your Atlas map");
+        c.death={dead:true};companionOnOwnerDeath(c);
+        return {zero,one,notMine,genius,assigned,cleared:!c.cartographerAtlas};
+      });
+      assert.deepEqual([controls.zero,controls.one,controls.notMine,controls.assigned,controls.cleared],[0,0,false,false,true]);
+      assert.match(controls.genius,/Ingenious Movement.*within 30 feet.*teleport up to 30 feet/i);
+      await cartographer.close();
+      console.log("PASS Cartographer atlas ownership, initiative dice, movement rules, and expiry");
+    }
+    {
+      const haven=await browser.newPage();
+      await haven.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      haven.setDefaultTimeout(8000);
+      await haven.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+      const id=await haven.evaluate(()=>{
+        const c=pcEnsure(generateCharacter({seed:"CARTO-SAFE-HAVEN",ed:"2024",cls:"Artificer",race:"Human",bg:"Sage",subclass:"Cartographer",level:15}));
+        c.kitMoved=true;c.hpCur=c.hp;c.speed=30;cartographerRecordAtlas(c,"2:self");
+        PCS.roster.push(c);RC.id=c.id;pcShow("sheet");document.querySelector("#forgeBox").open=false;renderRosterMain();pcPersist();return c.id;
+      });
+      const use=haven.locator('[data-act="Safe Haven (your Atlas map)"]');
+      assert.equal(await use.count(),0);
+      await haven.evaluate(()=>{const c=rosterCur();c.hpCur=0;c.death={s:0,f:0};c.conds={unconscious:true};c.condAuto=true;renderRosterMain();});
+      await use.click();
+      const state=()=>haven.evaluate(()=>{
+        const c=rosterCur(),a=cartographerAtlasActive(c);
+        return [c.hpCur,a?.count,a?.self,a?.carrying,condOn(c,"unconscious"),cartographerMovementOptions(c).some(([id])=>id==="holder")];
+      });
+      assert.deepEqual(await state(),[30,1,false,false,false,true]);assert.equal(await use.count(),0);
+      assert.match(await haven.locator("#toast").textContent(),/map vanishes.*HP now 30.*Teleport/is);
+      await haven.reload({waitUntil:"commit"});
+      await haven.waitForFunction(id=>typeof rosterCur==="function"&&rosterCur()?.id===id,id);
+      assert.deepEqual(await state(),[30,1,false,false,false,true]);
+      assert.deepEqual(await haven.evaluate(()=>{
+        const c=rosterCur();c.hpCur=0;const noMap=cartographerSafeHavenOptions(c).length;
+        cartographerRecordAtlas(c,"2:self");c.death={dead:true,f:3};const dead=cartographerSafeHavenOptions(c).length;
+        return [noMap,dead];
+      }),[0,0]);
+      await haven.close();
+      console.log("PASS Cartographer Safe Haven consumes only the carried map on a qualifying drop");
+    }
     const invocationLifecycleAudit=await page.evaluate(()=>{
       const w=pcEnsure(generateCharacter({seed:"WAR-REMAIN",ed:"2024",cls:"Warlock",level:9,race:"Human",bg:"Sage",subclass:"none"}));
       w.choices={"Eldritch Invocations":["chain","investment","depths","vigor","armor","shadows","leap"],"Chain Master Movement":["Fly 40 feet"]};syncGrantedSpells(w);
@@ -1132,16 +2588,41 @@ const { chromium } = require("playwright");
       const before=[aOpt("Speak with Animals"),aOpt("Thunderwave"),aOpt("Fog Cloud")];
       animal.choices={"Animal Lord Affinity":["Air"]};
       const after=[aOpt("Thunderwave"),aOpt("Fog Cloud"),animal.prepared.some(p=>p.n==="Druidcraft")];
-      const hunt=make("2014","Cleric","Hunt Domain",1);
-      const huntList=hunt.prepared.map(x=>[x.n,x.l]);
-      return {status:source.featureSourceReview.status,sourceEdition:original.subEdition,compatible:source.compatibility,
-        wind:[level(wind,"Blur"),level(windBelow,"Blur")??null,level(revised,"Blur"),level(windBelow,"Message")],restrict,known,dragonOption,dragonPrepared,before,after,huntList};
+      const earthPool=["2014","2024"].map(ed=>{
+        const tester=make(ed,"Warlock","Animal Lords",9), below=make(ed,"Warlock","Animal Lords",8);
+        const has=(c,n)=>pcSpellPool(c,ed).some(s=>s.n===n&&s.l===5);
+        tester.choices={"Animal Lord Affinity":["Earth"]};below.choices={"Animal Lord Affinity":["Earth"]};
+        syncGrantedSpells(tester);
+        const earth=[has(tester,"Tree Stride"),has(tester,"Hold Monster"),has(below,"Tree Stride"),tester.prepared.some(s=>s.n==="Tree Stride")];
+        tester.choices["Animal Lord Affinity"]=["Water"];
+        return {earth,water:[has(tester,"Tree Stride"),has(tester,"Cloudkill")]};
+      });
+      const huntList=["2014","2024"].map(ed=>{
+        const hunt=make(ed,"Cleric","Hunt Domain",ed==="2014"?1:3);
+        hunt.prepared.push({n:"Bloodbound",l:1,ed,bookGrant:true,sources:[{kind:"subclass",name:"Hunt Domain",cls:"Cleric",book:"toh"}]});
+        syncGrantedSpells(hunt);
+        const refs=hunt.prepared.filter(p=>p.sources?.some(s=>s.name==="Hunt Domain"&&s.book==="toh"));
+        const spell=refs.find(x=>x.n==="Bloodhound");
+        const old=refs.some(x=>/bloodbound/i.test(x.n));
+        return {reference:spell?.reference===true,level:spell?.l,catalogKey:spell?.catalogKey??null,old,
+          reviewed:subclassEntry(ed,"Cleric","Hunt Domain").featureSourceReview.primaryVerified};
+      });
+      return {status:source.featureSourceReview.status,runtimeVerified:source.featureSourceReview.runtimeVerified,sourceEdition:original.subEdition,compatible:source.compatibility,
+        wind:[level(wind,"Blur"),level(windBelow,"Blur")??null,level(revised,"Blur"),level(windBelow,"Message")],restrict,known,dragonOption,dragonPrepared,before,after,earthPool,huntList};
     });
-    assert.deepEqual([openSubclassAudit.status,openSubclassAudit.sourceEdition,openSubclassAudit.compatible],["provider_snapshot_matched","2014",true]);
+    assert.deepEqual([openSubclassAudit.status,openSubclassAudit.sourceEdition,openSubclassAudit.compatible,openSubclassAudit.runtimeVerified],["published_source_text_reviewed","2014",true,false]);
     assert.deepEqual(openSubclassAudit.wind,[2,null,2,0]);
     assert.deepEqual([openSubclassAudit.restrict,openSubclassAudit.known,openSubclassAudit.dragonOption,openSubclassAudit.dragonPrepared],["snakes only",true,true,false]);
     assert.deepEqual([openSubclassAudit.before,openSubclassAudit.after],[[true,false,false],[true,false,true]]);
-    assert.ok(openSubclassAudit.huntList.some(([name,lv])=>/bloodbound/i.test(name)&&lv===1));
+    assert.deepEqual(openSubclassAudit.earthPool,["2014","2024"].map(()=>({earth:[true,true,false,false],water:[false,true]})));
+    assert.deepEqual(openSubclassAudit.huntList,["2014","2024"].map(()=>({reference:true,level:1,catalogKey:null,old:false,reviewed:true})));
+    const huntReferenceText=await page.evaluate(async()=>{
+      const hit=(await compendiumMatches({query:"Hunt Domain",ed:"2014",type:"Subclass"})).rows.find(row=>row.name==="Hunt Domain"&&row.source.includes("Tome of Heroes"));
+      if(!hit)throw Error("Hunt Domain reference not found");
+      hit.open(null);const d=document.querySelector("#characterReference"),text=d.textContent;d.close();return text;
+    });
+    assert.match(huntReferenceText,/Hunt Domain Spells.*bloodhound.*illuminate spoor.*maim/is);
+    assert.doesNotMatch(huntReferenceText,/bloodbound/i);
     const speciesTraits=await page.evaluate(()=>{
       const build=(ed,race,sub,level=1)=>pcEnsure(generateCharacter({
         seed:"SPECIES-TRAITS",ed,race,sub,level,cls:"Fighter",bg:"Sage",subclass:"none"
@@ -1310,6 +2791,107 @@ const { chromium } = require("playwright");
     assert.equal(training.heavyReasons[1],null);
     assert.deepEqual([training.luck,training.legacyLuck,training.declined,training.savage],[9,5,1,7]);
     console.log("PASS Shifter and Gnome devices, Gith training and psionics, species saves, size and weapon rules");
+    // Halfling Luck in encounter saves is independent of the sheet roll implementation.
+    const halflingEncounterLuck = await page.evaluate(() => {
+      return ["2014", "2024"].map(ed => {
+        const make = race => pcEnsure(JSON.parse(JSON.stringify(pcEnsure(generateCharacter({
+          seed: "ENCOUNTER-LUCK-REGRESSION", ed, race,
+          sub: ed === "2014" && race === "Halfling" ? "Lightfoot Halfling" : "none",
+          cls: "Fighter", level: 1, bg: "Sage", subclass: "none",
+        })))));
+        const halfling = make("Halfling"), human = make("Human");
+        const save = (pc, mode, values) => {
+          const before = JSON.stringify(pc);
+          const spec = fightSaveTargetSpec(null, null, {t: "pc", pc}, "wis", 10);
+          let consumed = 0;
+          const result = fightSavePreview(spec, mode, () => {
+            if (consumed >= values.length) throw new Error("Unexpected encounter save reroll");
+            return values[consumed++];
+          });
+          return { dice: result.text.match(/^WIS save: ([0-9 /]+) \(/)?.[1],
+            ok: result.ok, consumed, unchanged: JSON.stringify(pc) === before };
+        };
+        const cases = [
+          save(halfling, "normal", [1, 20]),
+          save(halfling, "normal", [1, 1]),
+          save(halfling, "adv", [1, 4, 20]),
+          save(halfling, "dis", [1, 4, 20]),
+          save(human, "normal", [1]),
+        ];
+        halfling.halflingLuck = false;
+        cases.push(save(pcEnsure(JSON.parse(JSON.stringify(halfling))), "normal", [1]));
+        return { trait: ed === "2014" ? halfling.traits.includes("Lucky") : halfling.traits.includes("Luck"), cases };
+      });
+    });
+    for (const {trait, cases} of halflingEncounterLuck) {
+      assert.ok(trait);
+      assert.deepEqual(cases.map(x => [x.dice, x.ok, x.consumed, x.unchanged]), [
+        ["20", true, 2, true], ["1", false, 2, true],
+        ["20 / 4", true, 3, true], ["20 / 4", false, 3, true],
+        ["1", false, 1, true], ["1", false, 1, true],
+      ]);
+    }
+    console.log("PASS: both editions retain the Halfling encounter-save reroll, including another 1 and persisted opt-out");
+    // Dwarven Resilience through the exact Standard-sheet damage entry point.
+    const dwarfPoisonRuntime = await page.evaluate(() => {
+      const before = PCS.roster;
+      try {
+        return ["2014", "2024"].map(ed => {
+          const make = race => pcEnsure(generateCharacter({
+            seed: "DWARVEN-RESILIENCE-DAMAGE", ed, race,
+            sub: ed === "2014" && race === "Dwarf" ? "Hill Dwarf" : "none",
+            cls: "Fighter", level: 5, bg: "Sage", subclass: "none",
+          }));
+          const fresh = make("Dwarf"), human = make("Human");
+          const dwarf = pcEnsure(JSON.parse(JSON.stringify(fresh)));
+          PCS.roster = [...before, dwarf, human];
+          const apply = (c, options) => {
+            c.hpCur = c.hp; c.hpTemp = 0;
+            const text = actApply("pc:" + c.id, 9, "damage", options);
+            return [c.hp - c.hpCur, text];
+          };
+          return { ed, poison: apply(dwarf, { damageType: "poison" }), cold: apply(dwarf, { damageType: "cold" }),
+            final: apply(dwarf, {}), humanPoison: apply(human, { damageType: "poison" }) };
+        });
+      } finally { PCS.roster = before; pcPersist(); }
+    });
+    for (const sample of dwarfPoisonRuntime) {
+      assert.deepEqual([sample.poison[0], sample.cold[0], sample.final[0], sample.humanPoison[0]], [4, 9, 9, 9], sample.ed);
+      assert.match(sample.poison[1], /takes 4 damage poison after recorded defenses/);
+    }
+    console.log("PASS: Dwarven Resilience halves applied poison damage in both editions without modifying cold or final damage");
+    // Dwarven Toughness through the Standard-sheet multiclass dialog.
+    const dwarfToughnessMulticlass = await page.evaluate(() => {
+      const original = PCS.roster;
+      try {
+        return ["2014", "2024"].flatMap(ed => {
+          const cases = ed === "2014" ?
+            [["Dwarf", "Hill Dwarf", 1], ["Dwarf", "Mountain Dwarf", 0]] :
+            [["Dwarf", "none", 1], ["Gnome", "Rock Gnome", 0]];
+          return cases.map(([race, sub, bonus]) => {
+            const c = pcEnsure(generateCharacter({ seed: "DWARVEN-TOUGHNESS-MULTICLASS",
+              ed, race, sub, cls: "Fighter", level: 1, bg: "Sage", subclass: "none", method: "array", bonus: "fixed" }));
+            const before = c.hp, con = c.mods.con;
+            c.hpCur = before - 2;
+            PCS.roster = [...original, c];
+            mcDialog(c);
+            document.querySelector('#actModal input[name="mcPick"][value="Wizard"]').click();
+            const override = document.querySelector("#mcOverride");
+            if (document.querySelector("#actModal [data-mcgo]").disabled) override.click();
+            const go = document.querySelector("#actModal [data-mcgo]");
+            if (go.disabled) throw new Error("Expected Wizard 1 to be selectable in the multiclass dialog.");
+            go.click();
+            const stored = JSON.parse(localStorage.getItem(PC_KEY)).roster.find(r => r.id === c.id);
+            const saved = pcEnsure(stored);
+            const result = [totalLv(saved), clsLv(saved, "Wizard"), saved.hp - before,
+              saved.hp - saved.hpCur, saved.traits.includes("Dwarven Toughness"), saved.mods.con];
+            return { ed, race, sub, result, expected: [2, 1, Math.max(1, 4 + con) + bonus, 2, !!bonus, con] };
+          });
+        });
+      } finally { actClose(); PCS.roster = original; pcPersist(); }
+    });
+    for (const sample of dwarfToughnessMulticlass) assert.deepEqual(sample.result, sample.expected, `${sample.ed} ${sample.race} ${sample.sub}`);
+    console.log("PASS: Dwarven Toughness applies once to a multiclass level and preserves missing HP in both editions");
     // Core species regression: conditional saves, spell gates and source ownership.
     const coreSpecies=await page.evaluate(()=>{
       const build=(ed,race,sub,level=5,cls="Fighter")=>pcEnsure(generateCharacter({
@@ -1609,7 +3191,7 @@ const { chromium } = require("playwright");
         const K=spellCaster(c,sp,source.free,"2014"),S=spellOf("2014",extra),r=pcResources(c).find(r=>r.key===source.free);
         const first=build(race,sub),saved=pcEnsure(JSON.parse(JSON.stringify(c)));pcLevelTo(saved,4);
         const scores=[first.scores[ab],first.scores.str,AB.reduce((sum,a)=>sum+first.scores[a]-10,0)];
-        c.used={...c.used,[r.key]:1};pcRest(c,"short");const short=c.used[r.key];pcRest(c,"long");
+        c.used={...c.used,[r.key]:1};pcRest(c,"short");const short=c.used[r.key]||0;pcRest(c,"long");
         return {sub,ab:K.ab,innate:source.innate,free:r.max,short,long:c.used[r.key]||0,expanded:legacyMarkSpellList(c,S,"2014"),scores,chosen:saved.customData?.markPlus1,
           skill:legacyMarkChecks(c).skills[0],noMaterial:!!K.noMaterial,restriction:K.restriction||"",noConcentration:!!K.noConcentration,duration:K.duration||"",speed:raceInfo("2014",race,sub).speed,
           invalid:humanSpeciesFeatOptions(c).length};
@@ -1631,8 +3213,30 @@ const { chromium } = require("playwright");
       return {defaultHumans,summary,marks,early:spellPreparationSources(detection,"See Invisibility","2014").length,see:[see?.ab,see?.noMaterial],handling:hs?.restriction,tool,selected,normal,slotOverride:!!regular.noConcentration,
         makingOverride:grant?.noConcentration,oldElfSkills:raceInfo("2014","Half-Elf","Mark of Detection").extraSkills};
     });
+    const legacyEberronRecharge=await page.evaluate(()=>{
+      const make=(ed,race,sub,bg="Sage")=>pcEnsure(generateCharacter({seed:"ERLW-REST-CONTRACT",ed,race,sub,level:3,cls:"Wizard",bg,subclass:"none"}));
+      const run=(c,names,mark)=>{
+        const ed=edOf(c);
+        if(ed==="2024"){c.choices={...c.choices,["Feat casting ability: "+mark]:["int"]};syncGrantedSpells(c);}
+        const keys=names.map(name=>ed==="2024"?c.prepared.find(p=>p.n===name)?.sources?.find(g=>g.name===mark&&g.free)?.free:
+          spellPreparationSources(c,name,ed).find(g=>g.free)?.free);
+        if(keys.some(k=>!k)||new Set(keys).size!==keys.length)throw new Error("Missing separate mark resources: "+names);
+        const recharge=keys.map(k=>pcResources(c).find(r=>r.key===k)?.recharge);
+        c.used||={};
+        for(const k of keys)c.used[k]=1;
+        pcRest(c,"short");const afterShort=keys.map(k=>c.used[k]||0);
+        for(const k of keys)c.used[k]=1;
+        pcRest(c,"long");return [recharge,afterShort,keys.map(k=>c.used[k]||0)];
+      };
+      return [run(make("2014","Human","Mark of Handling"),["Animal Friendship","Speak with Animals"]),
+        run(make("2014","Gnome","Mark of Scribing"),["Comprehend Languages","Magic Mouth"]),
+        run(make("2024","Human","none","House Vadalis Heir"),["Animal Friendship"],"Mark of Handling"),
+        run(make("2024","Gnome","none","House Sivis Heir"),["Comprehend Languages"],"Mark of Scribing")];
+    });
+    assert.deepEqual(legacyEberronRecharge,[[["short","short"],[0,0],[0,0]],
+      [["short","long"],[0,1],[0,0]],[["long"],[1],[0]],[["long"],[1],[0]]]);
     for(const [i,m] of finalLegacyMarks.marks.entries()){
-      assert.deepEqual([m.ab,m.innate,m.free,m.short,m.long,m.expanded,m.chosen,m.invalid],[["wis","wis","int","dex"][i],true,1,1,0,true,"str",0]);
+      assert.deepEqual([m.ab,m.innate,m.free,m.short,m.long,m.expanded,m.chosen,m.invalid],[["wis","wis","int","dex"][i],true,1,i===1?0:1,0,true,"str",0]);
       assert.deepEqual(m.scores,[12,11,3]);
     }
     assert.deepEqual(finalLegacyMarks.marks.map(m=>m.noMaterial),[true,true,false,false]);
@@ -2055,6 +3659,26 @@ const { chromium } = require("playwright");
     });
     for(const x of tomeVitalityAudit){for(const state of x.states)assert.deepEqual(state,[6,true,false,true,true,false,true]);assert.ok(x.keen&&x.labyrinth,x.ed);}
     console.log("PASS Tome of Heroes dormancy, Erina skill and Minotaur navigation");
+    const coreSleepAudit=await page.evaluate(()=>{
+      const make=(ed,race,sub)=>pcEnsure(generateCharacter({seed:"CORE-SPECIES-SLEEP",ed,race,sub,level:5,cls:"Fighter",bg:"Sage",subclass:"none"}));
+      const elves=["2014","2024"].flatMap(ed=>["High Elf","Wood Elf","Drow"].map(sub=>make(ed,"Elf",sub)));
+      const half=make("2014","Half-Elf","Standard Half-Elf"), human=make("2024","Human","none");
+      const checks=[...elves,half].map(original=>{
+        const c=pcEnsure(JSON.parse(JSON.stringify(original))),e={enemies:[]},w={t:"pc",id:"sleep-test",pc:c};
+        const label=speciesMagicalSleepProtection(c);
+        const blocked=fightAddCond({},e,w,{k:"unconscious",cause:"magicalSleep"})===null&&!e.pcConds&&!condOn(c,"unconscious");
+        const ordinary=fightAddCond({},e,w,{k:"unconscious",cause:"other"});
+        const applied=!!ordinary&&condOn(c,"unconscious");if(ordinary)fightRemoveCond({},e,w,ordinary.id);
+        c.hpCur=0;pcDamaged(c,1,false);
+        return [label,blocked,applied,condOn(c,"unconscious")];
+      });
+      human.traits=[...(human.traits||[]),"Fey Ancestry","Trance"];
+      return {checks,unrelated:!speciesMagicalSleepProtection(human)};
+    });
+    assert.deepEqual(coreSleepAudit.checks.map(x=>x[0]),["Fey Ancestry","Fey Ancestry","Fey Ancestry","Trance","Trance","Trance","Fey Ancestry"]);
+    assert.ok(coreSleepAudit.checks.every(x=>x.slice(1).every(Boolean)));
+    assert.ok(coreSleepAudit.unrelated);
+    console.log("PASS core Elf and legacy Half-Elf sleep protection is distinct from other unconsciousness");
     const tomeFeyAudit=await page.evaluate(()=>{
       const build=(ed,id,sub)=>{const race=Object.keys(PC_RACES[ed]).find(k=>PC_RACES[ed][k]?.catalogEntry?.id==="book-toh_"+id);return pcEnsure(generateCharacter({seed:"TOME-FEY",ed,race,sub,level:5,cls:"Fighter",bg:"Sage",bonus:"fixed",subclass:"none"}));};
       return ["2014","2024"].map(ed=>{
@@ -2891,6 +4515,95 @@ const { chromium } = require("playwright");
     });
     for(const [key,value] of Object.entries(phase4GreaterHandlingPassageAudit))assert.ok(value,"Phase 4 greater Handling/Passage "+key);
     console.log("PASS Phase 4 greater Handling and Passage");
+    // The other seven Greater Marks (owner's pick, 2026-12-08): the d6 intuition die, their once-per-rest uses, the level 3
+    // free casts of Magic Weapon and Invisibility, and the casting notes, all gone again when the feat is removed.
+    const greaterSevenAudit=await page.evaluate(()=>{
+      const make=(bg,name,lv=4,ab="wis")=>{const c=pcEnsure(generateCharacter({seed:"GREATER-SEVEN-"+name,ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:lv,bonus:"fixed"}));c.feats.push({f:"Feat: Greater "+name});c.choices={...c.choices,["Feat casting ability: "+name]:[ab]};syncGrantedSpells(c);return c;};
+      const marks={"Mark of Hospitality":"House Ghallanda Heir","Mark of Making":"House Cannith Heir","Mark of Scribing":"House Sivis Heir","Mark of Sentinel":"House Deneith Heir","Mark of Shadow":"House Phiarlan Heir","Mark of Storm":"House Lyrandar Heir","Mark of Warding":"House Kundarak Heir"};
+      const pc={};for(const [name,bg] of Object.entries(marks))pc[name]=make(bg,name);
+      const out={};
+      out.gates=Object.entries(marks).every(([name,bg])=>revisedGreaterMark(pc[name],name)&&revisedMarkIntuitionDie(pc[name],REVISED_DRAGONMARKS[name])===6&&!revisedGreaterMark(make(bg,name,3),name));
+      const free=(c,base,spell)=>spellPreparationSources(c,spell).find(g=>g.name===base&&g.free);
+      const res=(c,key)=>pcResources(c).find(r=>r.key===key),ability=(c,n)=>pcAbilities(c).find(a=>a.name===n);
+      const making=pc["Mark of Making"],shadow=pc["Mark of Shadow"],storm=pc["Mark of Storm"],scribing=pc["Mark of Scribing"],hosp=pc["Mark of Hospitality"],sentinel=pc["Mark of Sentinel"],warding=pc["Mark of Warding"];
+      out.levelThree=free(making,"Mark of Making","Magic Weapon")?.castLevel===3&&free(shadow,"Mark of Shadow","Invisibility")?.castLevel===3
+        &&castSlotLevel(making,spellOf("2024","Magic Weapon"),free(making,"Mark of Making","Magic Weapon").free)===3;
+      const gust=spellOf("2024","Gust of Wind"),gustKey=free(storm,"Mark of Storm","Gust of Wind")?.free;
+      out.storm=!!gustKey&&greaterMarkCastNote(storm,gust,gustKey).includes("Fly Speed of 60 feet")&&!greaterMarkCastNote(storm,gust,"slot2");
+      const comp=spellOf("2024","Comprehend Languages");
+      out.scribing=res(scribing,"greaterScribing")?.max===1&&res(scribing,"greaterScribing")?.recharge==="long"&&!!ability(scribing,"Inspired Scribing")
+        &&greaterMarkCastNote(scribing,comp,"slot1").includes("Inspired Scribing")&&!greaterMarkCastNote(sentinel,comp,"slot1");
+      hosp.choices={...hosp.choices,"Greater Mark of Hospitality ability":["cha"]};
+      const purify=spellOf("2024","Purify Food and Drink");
+      out.hospitality=res(hosp,"greaterHospitality")?.max===1&&(ability(hosp,"Improved Hospitality")?.text||"").includes((hosp.prof+hosp.mods.cha)+" temporary HP")
+        &&greaterMarkCastNote(hosp,purify,"slot1").includes("Improved Hospitality")&&CHOICES["Greater Mark of Hospitality ability"].n(hosp)===1&&CHOICES["Greater Mark of Hospitality ability"].n(sentinel)===0;
+      out.sentinel=(ability(sentinel,"Vigilant Guardian")?.text||"").includes("one attack with a weapon or an Unarmed Strike")&&!(ability(make("House Deneith Heir","Mark of Sentinel",3),"Vigilant Guardian")?.text||"").includes("Unarmed Strike");
+      const w=()=>res(warding,"greaterWarding");
+      out.warding=w()?.max===warding.prof&&w()?.recharge==="long"&&!!actRun(warding,"Improved Warding","confirm")&&warding.used.greaterWarding===1;
+      pcRest(warding,"short");const short=warding.used.greaterWarding===1;pcRest(warding,"long");out.wardingRest=short&&!warding.used.greaterWarding;
+      actRun(scribing,"Inspired Scribing","confirm");pcRest(scribing,"short");const kept=scribing.used.greaterScribing===1;pcRest(scribing,"long");out.scribingRest=kept&&!scribing.used.greaterScribing;
+      for(const [name,c] of Object.entries(pc)){c.feats=c.feats.filter(x=>x.f!=="Feat: Greater "+name);syncGrantedSpells(c);}
+      out.removed=!revisedGreaterMark(making,"Mark of Making")&&free(making,"Mark of Making","Magic Weapon")?.castLevel!==3&&!greaterMarkCastNote(storm,gust,gustKey)
+        &&!res(scribing,"greaterScribing")&&!res(hosp,"greaterHospitality")&&!w()&&!greaterMarkCastNote(scribing,comp,"slot1")
+        &&!(ability(sentinel,"Vigilant Guardian")?.text||"").includes("Unarmed Strike")&&revisedMarkIntuitionDie(warding,REVISED_DRAGONMARKS["Mark of Warding"])===4;
+      return out;
+    });
+    for(const [key,value] of Object.entries(greaterSevenAudit))assert.ok(value,"Greater Marks (seven) "+key);
+    console.log("PASS the other seven Greater Marks");
+    // Potent Dragonmark and Boon of Siberys (owner's pick, 2026-12-08).
+    const potentSiberysAudit=await page.evaluate(()=>{
+      const out={};
+      const make=(lv,feats,choices={})=>{const c=pcEnsure(generateCharacter({seed:"POTENT-SIBERYS",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"House Cannith Heir",level:lv,bonus:"fixed"}));
+        for(const f of feats)c.feats.push({f:"Feat: "+f});c.choices={...c.choices,"Feat casting ability: Mark of Making":["int"],...choices};syncGrantedSpells(c);return c;};
+      const prepared=(c,n,feat)=>c.prepared.some(p=>p.n===n&&p.sources?.some(s=>s.name===feat));
+      // Potent Dragonmark at level 5: a level 3 Dragonmark slot (half the level, rounded up) that comes back on a Short Rest,
+      // the Mark of Making's whole list always prepared (review, 2026-12-08: no level limit), and the slot casts only those spells
+      // of its level or lower.
+      const p=make(5,["Potent Dragonmark"]),slot=()=>pcResources(p).find(r=>r.key==="potentDragonmark");
+      out.slot=potentDragonmark(p)&&slot()?.max===1&&slot()?.recharge==="short"&&/level 3/.test(slot()?.name||"")&&potentSlotLevel(p)===3;
+      out.prepared=prepared(p,"Identify","Potent Dragonmark")&&prepared(p,"Elemental Weapon","Potent Dragonmark")&&prepared(p,"Fabricate","Potent Dragonmark")&&prepared(p,"Creation","Potent Dragonmark")
+        &&!castOpts(p,spellOf("2024","Fabricate")).some(o=>o[0]==="potentDragonmark");
+      const identify=spellOf("2024","Identify"),weapon=spellOf("2024","Magic Weapon"),opt=(c,sp)=>castOpts(c,sp).find(o=>o[0]==="potentDragonmark");
+      out.cast=!!opt(p,identify)&&!opt(p,identify)[3]&&!!opt(p,weapon)&&castSlotLevel(p,identify,"potentDragonmark")===3&&spellCaster(p,identify,"potentDragonmark").ab==="int";
+      p.used={...p.used,potentDragonmark:1};out.spent=!!opt(p,identify)?.[3];pcRest(p,"short");out.shortRest=!p.used.potentDragonmark;
+      out.levels=potentSlotLevel(make(9,["Potent Dragonmark"]))===5&&potentSlotLevel(make(10,["Potent Dragonmark"]))===5&&!potentDragonmark(make(3,["Potent Dragonmark"]));
+      p.feats=p.feats.filter(x=>x.f!=="Feat: Potent Dragonmark");syncGrantedSpells(p);
+      out.removed=!slot()&&!prepared(p,"Identify","Potent Dragonmark")&&!opt(p,identify);
+      // Boon of Siberys: one Sorcerer spell of level 8 or lower or a Siberys Dragonmark spell, always prepared, free once per
+      // Short Rest, with the chosen spellcasting ability; an epic boon, so its ability score goes up to 30.
+      const b=make(19,["Boon of Siberys"],{"Boon of Siberys spell":["Teleport"],"Boon of Siberys ability":["cha"]});
+      const ids=CHOICES["Boon of Siberys spell"].opts(b).map(o=>o[0]);
+      out.choices=ids.includes("Teleport")&&ids.includes("Fireball")&&ids.includes("Heroes' Feast")&&!ids.includes("Wish")&&!ids.includes("Cure Wounds")&&!ids.includes("Fire Bolt")
+        &&CHOICES["Boon of Siberys spell"].n(b)===1&&CHOICES["Boon of Siberys spell"].n(p)===0&&featSpellChoiceKeys(b,"Boon of Siberys").length===2;
+      const teleport=spellOf("2024","Teleport"),src=spellPreparationSources(b,"Teleport").find(g=>g.name==="Boon of Siberys");
+      out.siberys=!!src&&src.ab==="cha"&&src.free==="boonSiberys"&&pcResources(b).find(r=>r.key==="boonSiberys")?.recharge==="short"
+        &&castOpts(b,teleport).some(o=>o[0]==="boonSiberys"&&!o[3])&&greaterMarkCastNote(b,teleport,"boonSiberys").includes("without a spell slot or components");
+      out.cap=featInfo("2024","Boon of Siberys")?.[4]==="b";
+      b.used={...b.used,boonSiberys:1};pcRest(b,"short");out.siberysRest=!b.used.boonSiberys;
+      b.feats=b.feats.filter(x=>x.f!=="Feat: Boon of Siberys");syncGrantedSpells(b);
+      out.siberysRemoved=!spellPreparationSources(b,"Teleport").some(g=>g.name==="Boon of Siberys")&&!pcResources(b).some(r=>r.key==="boonSiberys");
+      return out;
+    });
+    for(const [key,value] of Object.entries(potentSiberysAudit))assert.ok(value,"Potent Dragonmark / Boon of Siberys "+key);
+    console.log("PASS Potent Dragonmark and Boon of Siberys");
+    // C4 QA (2026-12-09): Boon of Spell Recall's prerequisite text names Level 19 and Pact Magic, like the other epic boons.
+    const recallReq=await page.evaluate(()=>featReqText(featInfo("2024","Boon of Spell Recall")));
+    assert.match(recallReq,/Level 19/,"Boon of Spell Recall shows Level 19");
+    assert.match(recallReq,/Spellcasting or Pact Magic/,"Boon of Spell Recall names Pact Magic");
+    console.log("PASS Boon of Spell Recall prerequisite text");
+    // C4 QA (2026-12-09): an older book's background under the 2024 rules asks for an Origin feat, and keeps it on level-up.
+    const legacyOrigin=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"LEGACY-ORIGIN",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Sentry",level:1,bonus:"fixed"}));
+      const q=backgroundSelectionRules(c).find(r=>r.id==="origin-feat"),asked=characterReadiness(c).some(x=>x[0]==="Background · Origin feat");
+      const picked=!!q&&q.options.includes("Tough")&&!q.options.includes("Grappler")&&backgroundSelectionChange(c,q.key,"Tough");
+      pcLevelTo(c,4);
+      const sage=pcEnsure(generateCharacter({seed:"LEGACY-ORIGIN",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Sage",level:1,bonus:"fixed"}));
+      return {asked,picked,kept:c.feats.some(f=>f.f==="Feat: Tough"&&f.bgFeat),done:!characterReadiness(c).some(x=>/Origin feat/.test(x[0])),
+        count:bgList("2024").filter(n=>legacyOriginFeatBackground("2024",n)).length,core:!backgroundSelectionRules(sage).some(r=>r.id==="origin-feat"),
+        older:!legacyOriginFeatBackground("2014","Sentry"),line:bgLines("2024","Sentry").some(x=>x[0]==="Origin feat")};
+    });
+    for(const [key,value] of Object.entries(legacyOrigin))assert.ok(key==="count"?value===24:value,"Legacy background Origin feat "+key+" "+value);
+    console.log("PASS older backgrounds choose an Origin feat under the 2024 rules");
     const phase4AberrantAudit=await page.evaluate(()=>{
       const c=pcEnsure(generateCharacter({seed:"PHASE4-ABERRANT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg:"Aberrant Heir",level:4,bonus:"fixed"}));
       const source=!!revisedAberrantMark(c),can=CHOICES["Aberrant cantrip"].opts(c)[0]?.[0],one=CHOICES["Aberrant spell"].opts(c)[0]?.[0];
@@ -2956,13 +4669,13 @@ const { chromium } = require("playwright");
     const phase4EquipmentOriginAudit=await page.evaluate(()=>{
       const build=(bg,gold=false)=>pcEnsure(generateCharacter({seed:"PHASE4-EQUIPMENT",ed:"2024",race:"Human",sub:"none",cls:"Fighter",bg,level:1,subclass:"none",bonus:"fixed",bgGold50:gold}));
       const a=build("Artisan");pcInvUpgrade(a);const q=backgroundSelectionRules(a).find(x=>x.id==="artisan");
-      const before=!a.inv.some(i=>i.n==="Artisan's Tools")&&backgroundEquipmentPlan(a)?.ready===false&&(+a.coins?.gp||0)===0;
+      const before=!a.inv.some(i=>i.n==="Artisan's Tools")&&backgroundEquipmentPlan(a)?.ready===false&&(+a.coins?.gp||0)===4; /* the Fighter kit's own 4 gp (C7) */
       const select=backgroundSelectionChange(a,q.key,"Smith's tools");const plan=backgroundEquipmentPlan(a);
       const claim=select&&plan.ready&&plan.gear.includes("Smith's tools")&&backgroundEquipmentClaim(a);
       const copy=pcEnsure(JSON.parse(JSON.stringify(a))),count=copy.inv.length,gp=copy.coins.gp;pcLevelTo(copy,2);
-      const once=claim&&!backgroundEquipmentClaim(copy)&&copy.inv.length===count&&copy.coins.gp===gp&&gp===32&&!backgroundSelectionChange(copy,q.key,"Smith's tools",true);
+      const once=claim&&!backgroundEquipmentClaim(copy)&&copy.inv.length===count&&copy.coins.gp===gp&&gp===36&&!backgroundSelectionChange(copy,q.key,"Smith's tools",true);
       const gold=build("Artisan",true);pcInvUpgrade(gold);
-      const cash=gold.coins.gp===50&&!backgroundEquipmentPlan(gold)&&backgroundSelectionRules(gold).some(r=>r.id==="artisan");
+      const cash=gold.coins.gp===54&&!backgroundEquipmentPlan(gold)&&backgroundSelectionRules(gold).some(r=>r.id==="artisan");
       const old=build("Artisan");delete old.backgroundEquipmentOrigin;pcInvUpgrade(old);const imported=build("Artisan");imported.importedFrom="fixture";pcInvUpgrade(imported);
       const noRetro=!backgroundEquipmentPlan(old)&&!backgroundEquipmentPlan(imported);
       const way=build("Wayfarer");pcInvUpgrade(way);const wg=backgroundSelectionRules(way).find(x=>x.id==="kit-gaming");const equipmentOnly=!!wg&&backgroundSelectionChange(way,wg.key,"Dice Set")&&backgroundEquipmentClaim(way)&&!backgroundSelectionEffects(way).tool.includes("Dice Set");
@@ -3072,7 +4785,7 @@ const { chromium } = require("playwright");
         .map(d=>[d.opts.race,d.opts.sub,d.report.matched.some(item=>item.startsWith("Species printing:")),d.report.differ.some(item=>item.startsWith("Species source"))]);
       const noPrinting=sample("Earth Genasi",undefined);
       const reviewPrinting=noPrinting.opts.race==="Genasi"&&noPrinting.report.differ.some(item=>item.startsWith("Species printing needs review."));
-      return {firstSeason,directChange,summer,spent,shortChange,afterShort,otherSeasons,lowAlly,lowSelf,sea,wardRef:wardRef?.reference,
+      return {firstSeason,directChange,summer,spent,shortChange,afterShort,otherSeasons,lowAlly,lowSelf,sea,wardRef:[!!wardRef?.reference,JSON.parse(wardRef?.catalogKey||"[]")[0],castOpts(earth,spellByCatalogKey("2014",wardRef?.catalogKey)).some(([key])=>key==="free")],
         shadarShort,shadarLong,shadarGates,genasi,wardSpent,wardShort,wardLong,cleaned,imported,reviewPrinting};
     });
     assert.equal(elvesAndGenasi.firstSeason,true);
@@ -3104,7 +4817,8 @@ const { chromium } = require("playwright");
     assert.equal(air.walk,35);
     assert.ok(water.movement.includes("Swim 40 ft"));
     assert.deepEqual(water.language,["Common","Primordial"]);
-    assert.equal(elvesAndGenasi.wardRef,true);
+    /* C5 (2026-12-07): Blade Ward has full Player's Handbook rules now, so the grant is a playable printing with its free use */
+    assert.deepEqual(elvesAndGenasi.wardRef,[false,"phb-2014",true]);
     assert.match(elvesAndGenasi.wardSpent,/Not enough/);
     assert.deepEqual([elvesAndGenasi.wardShort,elvesAndGenasi.wardLong,elvesAndGenasi.cleaned],[3,0,true]);
     assert.deepEqual(elvesAndGenasi.imported,[["Elf","Sea Elf",true,false],["Genasi","Water Genasi",true,false],
@@ -3245,7 +4959,7 @@ const { chromium } = require("playwright");
     assert.deepEqual(legacySpecies.genasi.flatMap(g=>g.spells),[
       ["Levitate","con",true,2,["speciesSpell"]],["Pass Without Trace","con",true,2,["speciesSpell"]],
       ["Burning Hands","con",false,1,["speciesSpell"]],["Produce Flame","con",false,0,["free"]],
-      ["Create or Destroy Water","con",false,2,["speciesSpell"]],["Shape Water","con",false,0,[]]
+      ["Create or Destroy Water","con",false,2,["speciesSpell"]],["Shape Water","con",false,0,["free"]] /* a playable cantrip since C5 gave Xanathar's Shape Water full rules (2026-12-07), like Produce Flame */
     ]);
     assert.deepEqual(legacySpecies.genasi.map(g=>g.asi),[{con:2,dex:1},{con:2,str:1},{con:2,int:1},{con:2,wis:1}]);
     assert.deepEqual(legacySpecies.genasi.map(g=>g.resistance),[[],[],["fire"],["acid"]]);
@@ -3260,9 +4974,9 @@ const { chromium } = require("playwright");
     assert.ok(!legacySpecies.sourceIssues.includes("Shape Water"));
     assert.equal(legacySpecies.waterProgress[0][0],"Create or Destroy Water");
     assert.equal(legacySpecies.shapeWater.source,"xge");
-    assert.equal(legacySpecies.shapeWater.incomplete,true);
+    assert.equal(legacySpecies.shapeWater.incomplete,false); /* full rules since C5 (2026-12-07); its effects stay manual */
     assert.equal(legacySpecies.shapeWater.manual,true);
-    assert.match(legacySpecies.shapeWater.text,/5-foot cube[\s\S]*5 feet[\s\S]*for an hour[\s\S]*no creatures[\s\S]*two.*effects/i);
+    assert.match(legacySpecies.shapeWater.text,/5-foot cube[\s\S]*5 feet[\s\S]*1 hour[\s\S]*no creatures[\s\S]*two.*effects/i);
 
     await page.evaluate(()=>{
       actClose();
@@ -3313,6 +5027,297 @@ const { chromium } = require("playwright");
       return result;
     },createWaterKey),[1,"L2",0]);
     await page.evaluate(()=>actClose());
+    {
+      const comparison=await page.evaluate(async ()=>{
+        const source=dmBook("mpmm").name, ee=dmBook("eepc").name;
+        const found=(await compendiumMatches({ed:"2014",type:"Species",query:"Aarakocra"})).rows;
+        const details=label=>{
+          const row=found.find(x=>x.source===label);
+          if(!row)return null;
+          row.open(null);
+          const dialog=document.querySelector("#characterReference"), detail=dialog.textContent;
+          dialog.close();
+          return detail;
+        };
+        const byAlias=(await compendiumMatches({ed:"2014",type:"Species",query:"Genasi (Air)"})).rows.filter(r=>r.source===source);
+        const all=(await compendiumMatches({ed:"2014",type:"Species",query:"Genasi"})).rows;
+        return {modern:details(source),legacy:details(ee),allSources:found.length,chooser:campaignRaceChoices("2014").some(k=>/aarakocra/i.test(k)),
+          genasi:all.filter(r=>r.source===source).map(r=>r.name).sort(),genasiLegacy:all.some(r=>r.source===ee),
+          alias:byAlias.map(r=>[r.name,r.group]),literal:compendiumSpeciesReferenceName("eepc","Genasi (Air)")};
+      });
+      assert.equal(comparison.allSources,3);
+      assert.equal(comparison.chooser,false);
+      assert.match(comparison.modern,/Reference only.*30 feet.*flying speed equal to your walking speed.*1d6.*Wind Caller.*3rd level.*long rest.*Intelligence, Wisdom, or Charisma/is);
+      assert.doesNotMatch(comparison.modern,/flying speed of 50 feet/i);
+      assert.match(comparison.legacy,/Reference only.*Dexterity \+2.*25 feet.*flying speed of 50 feet.*1d4.*Auran/is);
+      assert.doesNotMatch(comparison.legacy,/Wind Caller/i);
+      assert.deepEqual(comparison.genasi,["Air Genasi","Earth Genasi","Fire Genasi","Genasi","Water Genasi"]);
+      assert.equal(comparison.genasiLegacy,true);
+      assert.deepEqual(comparison.alias,[["Air Genasi","Genasi"]]);
+      assert.equal(comparison.literal,"Genasi (Air)");
+    }
+    {
+      const referenceOnly=await page.evaluate(async titles=>{
+        const source=dmBook("mpmm").name;
+        const texts=[];
+        for(const name of titles){
+          const match=(await compendiumMatches({ed:"2014",type:"Species",query:name})).rows.find(r=>r.name===name&&r.source===source);
+          if(!match)throw new Error("Missing exact Multiverse species "+name);
+          match.open(null);
+          const dialog=document.querySelector("#characterReference");
+          texts.push({name,group:match.group,text:dialog.textContent});
+          dialog.close();
+        }
+        return texts;
+      },["Aasimar","Bugbear","Centaur","Changeling","Deep Gnome"]);
+      assert.ok(referenceOnly.every(x=>x.group==="Book reference"&&/Reference only/i.test(x.text)));
+      const [aasimar,bugbear,centaur,changeling,gnome]=referenceOnly.map(x=>x.text);
+      assert.match(aasimar,/Healing Hands.*d4s equal to your proficiency bonus.*Necrotic Shroud.*Radiant Consumption.*Radiant Soul/is);
+      assert.match(bugbear,/Long-Limbed.*5 feet.*Sneaky.*without squeezing.*Surprise Attack.*2d6 damage if it hasn't taken a turn yet/is);
+      assert.match(centaur,/40 feet.*30 feet straight.*4 extra feet.*1d6/is);
+      assert.match(changeling,/Fey.*Medium or Small.*two of the following skills.*basic arrangement of limbs.*equipment/is);
+      assert.match(gnome,/120 feet.*3rd level.*5th level.*nondetection.*Intelligence, Wisdom, and Charisma saving throws against spells/is);
+    }
+    {
+      const texts=await page.evaluate(async names=>{
+        const output=[];
+        for(const name of names){
+          const rows=(await compendiumMatches({ed:"2014",type:"Species",query:name})).rows;
+          const row=rows.find(r=>r.name===name&&r.source===dmBook("mpmm").name);
+          if(!row)throw new Error("Missing Multiverse printing for "+name);
+          row.open(null);
+          const dialog=document.querySelector("#characterReference");
+          output.push([row.group,dialog.textContent]);
+          dialog.close();
+        }
+        return output;
+      },["Duergar","Eladrin","Fairy","Firbolg","Githyanki","Githzerai"]);
+      assert.ok(texts.every(([group,text])=>group==="Book reference"&&/Reference only/i.test(text)));
+      const [duergar,eladrin,fairy,firbolg,githyanki,githzerai]=texts.map(([,text])=>text);
+      assert.match(duergar,/120 feet.*enlarge\/reduce spell on yourself.*invisibility spell on yourself.*Charmed or Stunned/is);
+      assert.match(eladrin,/Autumn.*up to two creatures of your choice that you can see.*Winter.*before you teleport.*Spring.*teleports instead of you.*Summer.*Fire damage.*long rest in 4 hours/is);
+      assert.match(fairy,/Fey.*Druidcraft.*Faerie Fire.*Enlarge\/Reduce.*medium or heavy armor/is);
+      assert.match(firbolg,/3 feet shorter or taller.*until the start of your next turn.*make a damage roll.*Charisma checks you make to influence/is);
+      assert.match(githyanki,/one skill of your choice and with one weapon or tool.*invisible.*Jump.*Misty Step.*None of these spells require spell components/is);
+      assert.match(githzerai,/invisible.*Shield.*Detect Thoughts.*charmed and frightened.*Psychic damage/is);
+    }
+    {
+      const texts=await page.evaluate(async speciesNames=>{
+        const output=[];
+        for(const title of speciesNames){
+          const options=(await compendiumMatches({ed:"2014",type:"Species",query:title})).rows;
+          const entry=options.find(row=>row.name===title&&row.source===dmBook("mpmm").name);
+          if(!entry)throw new Error("Missing Multiverse book reference: "+title);
+          entry.open(null);
+          const d=document.querySelector("#characterReference");
+          output.push([entry.group,d.textContent]);d.close();
+        }
+        return output;
+      },["Goblin","Goliath","Harengon","Hobgoblin","Kenku","Kobold"]);
+      assert.ok(texts.every(([group,text])=>group==="Book reference"&&/Reference only/i.test(text)));
+      const [goblin,goliath,harengon,hobgoblin,kenku,kobold]=texts.map(([,text])=>text);
+      assert.match(goblin,/Fury of the Small.*larger than yours.*no more than once per turn.*Nimble Escape/is);
+      assert.match(goliath,/20,000 feet.*Stone's Endurance.*roll a d12.*Constitution/is);
+      assert.match(harengon,/Hare-Trigger.*Perception.*roll a d4.*Prone.*five times your proficiency bonus.*without provoking/is);
+      assert.match(hobgoblin,/Fey Gift.*3rd level.*Hospitality.*1d6.*Passage.*Spite.*next attack roll.*maximum bonus of \+3/is);
+      assert.match(kenku,/copy writing or craftwork.*two skills.*Before rolling.*DC of 8.*Charisma modifier/is);
+      assert.match(kobold,/Draconic Cry.*10 feet.*could hear you.*Defiance.*Draconic Sorcery.*sorcerer spell list/is);
+    }
+    {
+      const exact=await page.evaluate(async printings=>{
+        const result=[];
+        for(const name of printings) {
+          const rows=(await compendiumMatches({ed:"2014",type:"Species",query:name})).rows;
+          const row=rows.find(r=>r.name===name&&r.source===dmBook("mpmm").name);
+          if(!row)throw new Error("Missing Multiverse species reference "+name);
+          row.open(null);const dialog=document.querySelector("#characterReference");
+          result.push([row.group,dialog.textContent]);dialog.close();
+        }
+        return result;
+      },["Lizardfolk","Minotaur","Orc","Satyr","Sea Elf","Shadar-Kai","Shifter","Tabaxi","Tortle","Triton","Yuan-Ti"]);
+      assert.ok(exact.every(([group,t])=>group==="Book reference"&&/Reference only/i.test(t)));
+      const [li,mi,orc,sa,se,sh,shift,tab,tor,tri,yuan]=exact.map(([,text])=>text);
+      assert.match(li,/swimming speed.*Hungry Jaws.*temporary hit points.*13 \+ Dexterity modifier/is);
+      assert.match(mi,/Dash.*20 feet.*Hammering Horns.*up to 10 feet.*Labyrinthine Recall/is);
+      assert.match(orc,/Adrenaline Rush.*long rest.*0 hit points.*1 hit point/is);
+      assert.match(sa,/Medium.*35 feet.*Fey.*against spells.*roll a d8.*costs movement/is);
+      assert.match(se,/Cold damage.*Friend of the Sea.*any Beast that has a swimming speed.*long rest in 4 hours/is);
+      assert.match(sh,/30 feet.*3rd level.*Resistance to all damage.*Necrotic Resistance.*long rest in 4 hours/is);
+      assert.match(shift,/2 × your proficiency bonus.*Beasthide.*Longtooth.*Swiftstride.*Wildhunt.*30 feet.*Incapacitated/is);
+      assert.match(tab,/climbing speed equal to your walking speed.*double your speed.*move 0 feet/is);
+      assert.match(tor,/base AC of 17.*shield.*Shell Defense.*\+4 bonus to your AC.*Bonus Action to emerge/is);
+      assert.match(tri,/Fog Cloud.*Gust of Wind.*5th level.*Water Walk.*Beast, Elemental, or Monstrosity/is);
+      assert.match(yuan,/Poison Resilience.*animal friendship.*target only snakes.*3rd level.*Suggestion/is);
+    }
+    {
+      const volo=await page.evaluate(async printings=>{
+        const rows=[];
+        for(const name of printings){
+          const item=(await compendiumMatches({ed:"2014",type:"Species",query:name})).rows
+            .find(r=>r.name===name&&r.source===dmBook("vgm").name);
+          if(!item)throw new Error("Missing exact Volo printing "+name);
+          item.open(null);const dialog=document.querySelector("#characterReference");
+          rows.push([item.group,dialog.textContent]);dialog.close();
+        }
+        return rows;
+      },["Bugbear","Firbolg","Goblin","Goliath","Hobgoblin","Kenku","Kobold"]);
+      assert.ok(volo.every(([g,t])=>g==="Book reference"&&/Reference only/i.test(t)));
+      const [bug,fir,gob,gol,hob,ken,kob]=volo.map(([,t])=>t);
+      assert.match(bug,/surprise a creature.*first turn.*2d6.*Once per combat/is);
+      assert.match(fir,/disguise self with this trait, using Wisdom.*Short or Long Rest.*3 feet shorter/is);
+      assert.match(gob,/Fury of the Small.*equals your level.*Short or Long Rest/is);
+      assert.match(gol,/Stone's Endurance.*roll a d12.*Short or Long Rest.*Mountain Born.*resistance to cold damage/is);
+      assert.match(hob,/Martial Training.*Saving Face.*maximum bonus of \+5/is);
+      assert.match(ken,/Kenku Training.*Wisdom \(Insight\) check opposed by your Charisma \(Deception\).*only speak using your Mimicry/is);
+      assert.match(kob,/Dexterity \+2.*Pack Tactics.*Sunlight Sensitivity/is);
+    }
+    {
+      const legacyVolo=await page.evaluate(async names=>{
+        const out=[];
+        for(const name of names){
+          const item=(await compendiumMatches({ed:"2014",type:"Species",query:name})).rows.find(r=>r.name===name&&r.source===dmBook("vgm").name);
+          if(!item)throw new Error("Missing exact Volo printing "+name);
+          item.open(null);const dialog=document.querySelector("#characterReference");
+          out.push([item.group,dialog.textContent]);dialog.close();
+        }
+        return out;
+      },["Lizardfolk","Orc","Tabaxi","Triton","Yuan-ti Pureblood"]);
+      assert.ok(legacyVolo.every(([g,t])=>g==="Book reference"&&/Reference only/i.test(t)));
+      const [li,orc,tab,tri,yuan]=legacyVolo.map(([,t])=>t);
+      assert.match(li,/Bite.*Piercing.*Hunter's Lore.*Hungry Jaws.*Constitution modifier/is);
+      assert.match(orc,/Strength \+2.*Aggressive.*Primal Intuition.*two of the following skills/is);
+      assert.match(tab,/Feline Agility.*0 feet.*climbing speed of 20 feet.*1d4/is);
+      assert.match(tri,/Fog Cloud.*Wall of Water.*Charisma.*Darkvision.*resistance to cold damage/is);
+      assert.match(yuan,/animal friendship.*target only snakes.*Suggestion.*other magical effects.*Poison Immunity/is);
+    }
+    {
+      const aasimar=await page.evaluate(async()=>{
+        const book=dmBook("vgm").name;
+        const all=(await compendiumMatches({ed:"2014",type:"Species"})).rows.filter(r=>r.source===book);
+        const byAlias=(await compendiumMatches({ed:"2014",type:"Species",query:"Aasimar (Fallen)"})).rows.filter(r=>r.source===book);
+        const matched=(await compendiumMatches({ed:"2014",type:"Species",query:"Aasimar"})).rows;
+        return {n:all.length,refs:all.filter(x=>x.group==="Book reference").length,aliases:byAlias.map(x=>[x.name,x.group]),other:matched.some(x=>x.source===dmBook("mpmm").name),
+          literal:compendiumSpeciesReferenceName("mpmm","Aasimar (Fallen)")};
+      });
+      assert.deepEqual(aasimar,{n:16,refs:12,aliases:[["Fallen Aasimar","Aasimar"]],other:true,literal:"Aasimar (Fallen)"});
+    }
+    {
+      const oldRavenloft=await page.evaluate(async names=>{
+        const out=[];
+        for(const name of names){
+          const result=(await compendiumMatches({ed:"2014",type:"Species",query:name})).rows.find(x=>x.name===name&&x.source===dmBook("vrgr").name);
+          if(!result)throw new Error("Missing original Ravenloft reference "+name);
+          result.open(null);const d=document.querySelector("#characterReference");out.push([result.group,d.textContent]);d.close();
+        }
+        return out;
+      },["Dhampir","Hexblood","Reborn"]);
+      assert.ok(oldRavenloft.every(([g,t])=>g==="Book reference"&&/Reference only/i.test(t)));
+      const [dh,hx,rb]=oldRavenloft.map(([,t])=>t);
+      assert.match(dh,/Walking 35 feet.*Spider Climb.*3rd level.*Vampiric Bite.*next ability check/is);
+      assert.match(hx,/Fey.*Ancestral Legacy.*Eerie Token.*10 miles.*twenty-five words.*Hex Magic/is);
+      assert.match(rb,/Deathless Nature.*4 hours.*Knowledge from a Past Life.*roll a d6 immediately after seeing the number on the d20/is);
+    }
+    {
+      const fizz=await page.evaluate(async names=>{
+        const out=[];
+        for(const name of names){
+          const result=(await compendiumMatches({ed:"2014",type:"Species",query:name})).rows.find(x=>x.name===name&&x.source===dmBook("ftd").name);
+          if(!result)throw new Error("Missing original Fizban Dragonborn reference "+name);
+          result.open(null);const d=document.querySelector("#characterReference");out.push([result.group,d.textContent]);d.close();
+        }
+        return out;
+      },["Dragonborn (Chromatic)","Dragonborn (Gem)","Dragonborn (Metallic)"]);
+      assert.ok(fizz.every(([group,t])=>group==="Book reference"&&/Reference only/i.test(t)));
+      const [ch,gem,met]=fizz.map(([,t])=>t);
+      assert.match(ch,/30-foot line that is 5 feet wide.*17th level \(4d10\).*Chromatic Warding.*become immune/is);
+      assert.match(gem,/Topaz \| Necrotic.*15-foot cone.*Psionic Mind.*30 feet.*Gem Flight.*Bonus Action.*hover/is);
+      assert.match(met,/Brass \| Fire.*Metallic Breath Weapon.*Constitution saving throw.*Incapacitated.*Strength saving throw.*20 feet.*Prone/is);
+    }
+    {
+      const tomeSpeciesAliases=await page.evaluate(async pairs=>{
+        const source=dmBook("mtf").name, modern=dmBook("mpmm").name;
+        return await Promise.all(pairs.map(async ([oldName,canonical])=>{
+          const all=(await compendiumMatches({ed:"2014",type:"Species",query:oldName})).rows;
+          const exact=all.filter(r=>r.source===source);
+          const sameName=(await compendiumMatches({ed:"2014",type:"Species",query:canonical})).rows;
+          const match=exact.find(r=>r.name===canonical);let text="";
+          if(match){match.open(null);const d=document.querySelector("#characterReference");text=d.textContent;d.close();}
+          return {canonical:!!match,old:exact.some(r=>r.name===oldName),modern:sameName.some(r=>r.name.toLowerCase()===canonical.toLowerCase()&&r.source===modern),text,
+            route:compendiumSpeciesReferenceName("mtf",oldName),foreign:compendiumSpeciesReferenceName("mpmm",oldName)};
+        }));
+      },[["Elf (Eladrin)","Eladrin"],["Elf (Sea)","Sea Elf"],["Elf (Shadar-kai)","Shadar-kai"],["Gith (Githyanki)","Githyanki"],["Gith (Githzerai)","Githzerai"]]);
+      for(const row of tomeSpeciesAliases){
+        assert.ok(row.canonical&&!row.old&&row.modern);
+        assert.notEqual(row.route,row.foreign);assert.doesNotMatch(row.text,/Reference only/i);
+      }
+      assert.match(tomeSpeciesAliases[0].text,/Fey Step/);
+      assert.match(tomeSpeciesAliases[3].text,/Githyanki Psionics|invisible Mage Hand/i);
+      assert.match(tomeSpeciesAliases[4].text,/Githzerai Psionics|Detect Thoughts/i);
+    }
+    {
+      const mtfDetails=await page.evaluate(async names=>{
+        const exact=dmBook("mtf").name,out=[];
+        for(const name of names){
+          const results=(await compendiumMatches({ed:"2014",type:"Species",query:name})).rows;
+          const row=results.find(r=>r.name===name&&r.source===exact);
+          if(!row)throw new Error("Missing original Tome of Foes reference "+name);
+          row.open(null);const d=document.querySelector("#characterReference");
+          out.push([row.group,d.textContent,results.some(r=>r.source===dmBook("scag").name)]);d.close();
+        }
+        return out;
+      },["Dwarf (Duergar)","Gnome (Deep)","Tiefling (Asmodeus)","Tiefling (Baalzebul)","Tiefling (Dispater)","Tiefling (Fierna)",
+        "Tiefling (Glasya)","Tiefling (Levistus)","Tiefling (Mammon)","Tiefling (Mephistopheles)","Tiefling (Zariel)"]);
+      assert.ok(mtfDetails.every(([group,t])=>group==="Book reference"&&/Reference only/i.test(t)));
+      assert.equal(mtfDetails[0][2],true);
+      const [dwarf,gnome,...tieflings]=mtfDetails.map(([,body])=>body);
+      assert.match(dwarf,/120 feet.*Illusions.*Undercommon.*using only the spell's enlarge option.*Direct sunlight.*Disadvantage/is);
+      assert.match(gnome,/120 feet.*hide in rocky terrain.*Undercommon/is);
+      const checks=[/Player's Handbook.*hellish rebuke spell as a 2nd-level spell.*Darkness/is,/ray of sickness spell as a 2nd-level spell.*Crown of Madness/is,
+        /Disguise Self.*Detect Thoughts/is,/Friends.*charm person spell as a 2nd-level spell.*Suggestion/is,
+        /Minor Illusion.*Disguise Self.*Invisibility/is,/Ray of Frost.*armor of Agathys spell as a 2nd-level spell.*Darkness/is,
+        /Floating Disk.*Short or Long Rest.*arcane lock spell once with this trait, requiring no material component/is,
+        /burning hands spell as a 2nd-level spell.*Flame Blade/is,/searing smite spell as a 2nd-level spell.*Branding Smite/is];
+      for(let i=0;i<checks.length;i++)assert.match(tieflings[i],checks[i]);
+      console.log("PASS eleven original Tome of Foes species references preserve printing and spell timings");
+    }
+    {
+      const scagVariantRefs=await page.evaluate(async names=>{
+        const source=dmBook("scag").name,out=[];
+        for(const name of names){
+          const all=(await compendiumMatches({ed:"2014",type:"Species",query:name})).rows;
+          const row=all.find(r=>r.name===name&&r.source===source);
+          if(!row)throw new Error("Missing original Sword Coast reference "+name);
+          row.open(null);const d=document.querySelector("#characterReference");out.push([row.group,d.textContent]);d.close();
+        }
+        const ghost=(await compendiumMatches({ed:"2014",type:"Species",query:"Halfling (Ghostwise)"})).rows.filter(r=>r.source===source);
+        const canonical=ghost.find(r=>r.name==="Ghostwise Halfling");if(!canonical)throw new Error("Missing Ghostwise alias redirect");
+        canonical.open(null);const dialog=document.querySelector("#characterReference"),ghostText=dialog.textContent;dialog.close();
+        return {out,ghost:ghost.map(r=>r.name),ghostText,other:compendiumSpeciesReferenceName("mpmm","Halfling (Ghostwise)")};
+      },["Half-Elf (Variant; Aquatic Elf Descent)","Half-Elf (Variant; Drow Descent)","Half-Elf (Variant; Moon Elf or Sun Elf Descent)",
+        "Half-Elf (Variant; Wood Elf Descent)","Tiefling (Variant; Infernal Legacy)","Tiefling (Variant; Devil's Tongue)","Tiefling (Variant; Hellfire)","Tiefling (Variant; Winged)"]);
+      assert.ok(scagVariantRefs.out.every(([group,t])=>group==="Book reference"&&/Reference only/i.test(t)));
+      assert.ok(scagVariantRefs.out.slice(0,4).every(([,t])=>/Exchange Skill Versatility/i.test(t)&&!/Keen Senses/i.test(t)));
+      const checks=[/swimming speed of 30 ft/is,/Dancing Lights.*3rd level.*faerie fire.*5th level.*darkness/is,
+        /Choose 1.*wizard spell list. Intelligence is your spellcasting ability/is,/Choose 1.*increases to 35 feet.*lightly obscured/is,
+        /Dexterity \+2 instead.*hellish rebuke spell as a 2nd-level spell.*Darkness/is,/Vicious Mockery.*charm person spell as a 2nd-level spell.*Enthrall/is,
+        /Hellfire in place of Infernal Legacy.*thaumaturgy.*burning hands spell once per day as a 2nd-level spell.*darkness/is,
+        /Fly 30 feet.*flying speed of 30 feet while you aren't wearing heavy armor/is];
+      for(let i=0;i<checks.length;i++)assert.match(scagVariantRefs.out[i][1],checks[i]);
+      assert.deepEqual(scagVariantRefs.ghost,["Ghostwise Halfling"]);assert.match(scagVariantRefs.ghostText,/Silent Speech.*30 ft/is);
+      assert.equal(scagVariantRefs.other,"Halfling (Ghostwise)");
+      console.log("PASS original Sword Coast half-elf and tiefling options and exact Ghostwise alias");
+    }
+    {
+      const wardingPreview=await page.evaluate(async()=>{
+        const result=await compendiumMatches({ed:"2014",type:"Species",query:"Dwarf (Mark of Warding)"});
+        const row=result.rows.find(r=>r.name==="Dwarf (Mark of Warding)"&&r.source===dmBook("erlw").name);
+        if(!row)throw new Error("Missing original Warding reference");
+        row.open(null);const d=document.querySelector("#characterReference");const value=[row.group,d.textContent];d.close();return value;
+      });
+      assert.equal(wardingPreview[0],"Book reference");
+      assert.match(wardingPreview[1],/Warder's Intuition.*Investigation.*thieves' tools.*d4.*alarm and mage armor spells.*3rd level.*arcane lock.*Intelligence.*material components.*Spells of the Mark/is);
+      console.log("PASS original Warding reference shows verified innate spells without adding grants");
+    }
     console.log("PASS legacy Genasi and Sword Coast traits, senses, sunlight restrictions, and source-specific Compendium results");
 
     const sporesSpawn=await page.evaluate(()=>{
@@ -3437,6 +5442,1097 @@ const { chromium } = require("playwright");
     assert.deepEqual([samuraiDeathAudit.safe,samuraiDeathAudit.declined],[[1,null,false,0,0,false],[0,null,true,0,0,false]]);
     assert.match(samuraiDeathAudit.fatal,/massive damage/);
     assert.deepEqual([samuraiDeathAudit.massive,samuraiDeathAudit.dead,samuraiDeathAudit.healed],[[0,null,false,0,0,true],[0,null,false,1,3,true],[5,null,false,1,0,false]]);
+    const artificerDeathAudit=await page.evaluate(()=>{
+      return ["2014","2024"].map(ed=>{
+        const revised=ed==="2024",name=revised?"Cheat Death":"Soul of Artifice survival";
+        const create=()=>{
+          const c=pcEnsure(generateCharacter({seed:"ARTIFICER-FATAL-HIT",ed,cls:"Artificer",subclass:"none",level:20,race:"Human",bg:"Sage"}));
+          c.hp=90;c.hpCur=4;c.kitMoved=true;c.inv=[];c.used={};
+          if(revised){
+            const plan=artificerPlanOptions(c).map(([id])=>id).find(id=>["uncommon","rare"].includes(itFind(id)?.r?.toLowerCase()));
+            c.choices={"Replicate Magic Item":[plan]};
+            artificerCreateReplica(c,plan);
+          }else{
+            c.inv=[{id:"shield",n:"Shield",qty:1,eq:true}];
+            c.choices={"Infuse Item":["Enhanced Defense"]};
+            artificerApplyInfusion(c,JSON.stringify(["Enhanced Defense","shield"]));
+          }
+          const item=c.inv[0].id;
+          const selection=revised?JSON.stringify([item]):item;
+          PCS.roster.push(c);pcPersist();
+          return {c,selection};
+        };
+        const hit=(c,n)=>actApply("pc:"+c.id,n,"damage");
+        const held=c=>revised?artificerReplicas(c).length:artificerInfusions(c).length;
+        const fatal=create(),fatalResult=hit(fatal.c,94);
+        const fatalChoices=actChoices(fatal.c,ACT[name]).length;
+        actRun(fatal.c,name,fatal.selection);
+        const survivable=create();hit(survivable.c,93);
+        const liveChoices=actChoices(survivable.c,ACT[name]).map(([id])=>id);
+        actRun(survivable.c,name,survivable.selection);
+        const shielded=create();shielded.c.hpTemp=1;hit(shielded.c,94);
+        return {ed,fatalResult,fatal:[fatal.c.hpCur,!!fatal.c.death?.dead,held(fatal.c),fatalChoices],
+          success:[survivable.c.hpCur,!!survivable.c.death?.dead,held(survivable.c),liveChoices.length,liveChoices[0]===survivable.selection,survivable.c.inv.length],
+          shielded:[shielded.c.hpCur,!!shielded.c.death?.dead,held(shielded.c),actChoices(shielded.c,ACT[name]).length]};
+      });
+    });
+    for(const a of artificerDeathAudit){
+      assert.match(a.fatalResult,/massive damage/);
+      assert.deepEqual(a.fatal,[0,true,1,0]);
+      assert.deepEqual(a.success,a.ed==="2014"?[1,false,0,1,true,1]:[20,false,0,1,true,0]);
+      assert.deepEqual(a.shielded,[0,false,1,1]);
+    }
+    console.log("PASS: both Artificer editions reject capstone recovery from massive damage without sacrificing items");
+    // Core Relentless Endurance: adjudicate recorded damage, not manual edits to HP.
+    const coreOrcLethalAudit=await page.evaluate(()=>{
+      return [["2014","Half-Orc"],["2024","Orc"]].map(([ed,race])=>{
+        const make=(species=race)=>{
+          const c=pcEnsure(generateCharacter({seed:"CORE-ORC-RECORDED-DAMAGE",ed,cls:"Fighter",subclass:"none",level:1,race:species,bg:"Soldier"}));
+          c.id=uid("pc");c.hp=20;c.hpCur=4;c.hpTemp=0;c.conds={};c.used={};
+          PCS.roster.push(c);
+          return c;
+        };
+        const hit=(c,n)=>actApply("pc:"+c.id,n,"damage");
+        const choices=c=>actChoices(c,ACT["Relentless Endurance"]).length;
+        const resolve=c=>actRun(c,"Relentless Endurance","confirm");
+        const state=c=>[c.hpCur,!!c.death?.dead,c.used.relent||0];
+        const fatal=make(),message=hit(fatal,24),fatalChoices=choices(fatal);
+        resolve(fatal);
+        const less=make();hit(less,23);const lessChoices=choices(less);resolve(less);
+        const shielded=make();shielded.hpTemp=1;hit(shielded,24);
+        const alreadyDown=make();hit(alreadyDown,4);hit(alreadyDown,20);
+        const human=make("Human");hit(human,23);resolve(human);
+        return {ed,message,fatal:state(fatal),fatalChoices,less:state(less),lessChoices,shielded:state(shielded),
+          shieldedChoices:choices(shielded),alreadyDown:state(alreadyDown),unrelated:state(human)};
+      });
+    });
+    for(const a of coreOrcLethalAudit){
+      assert.match(a.message,/massive damage/);
+      assert.deepEqual([a.fatal,a.fatalChoices],[[0,true,0],0]);
+      assert.deepEqual([a.less,a.lessChoices],[[1,false,1],1]);
+      assert.deepEqual([a.shielded,a.shieldedChoices],[[0,false,0],1]);
+      assert.deepEqual(a.alreadyDown,[0,true,0]);
+      assert.deepEqual(a.unrelated,[0,false,0]);
+    }
+    console.log("PASS: core Orc and Half-Orc Relentless Endurance excludes recorded fatal damage");
+    // Book overview starter entries: ensure lore never replaces the exact rules or applies to a different printing.
+    const bookDialogs=["Wizard","Dwarf","Cat"];
+    for(const ed of ["2014","2024"]){
+      for(const [i,name] of bookDialogs.entries()){
+        const didOpen=await page.evaluate(async ({ed,name,i})=>{
+          const type=["Class","Species","Monster"][i];
+          const {rows}=await compendiumMatches({ed,type,query:name});
+          const row=rows.find(x=>x.name===name);
+          if(!row)return false;
+          await row.open(null);
+          return !!document.querySelector("#characterReference[open]");
+        },{ed,name,i});
+        assert.ok(didOpen, name+" Compendium reference opens");
+        const dialog=page.locator("#characterReference[open]");
+        const about=dialog.getByRole("tab",{name:"Overview",exact:true});
+        const rules=dialog.getByRole("tab",{name:i===2?"Stat block":"Progression",exact:true});
+        assert.equal(await about.getAttribute("aria-selected"),"true");
+        const content=await dialog.getByRole("tabpanel").textContent();
+        assert.match(content,i===0?/spellbook/i:i===1?/four to five feet/i:/does not specify a breed, coat color/);
+        const label=await dialog.getByRole("tabpanel").getByRole("link").textContent();
+        assert.match(label,i===2?(ed==="2024"?/Revised Cat/:/2014 Basic Rules: Cat/):new RegExp(ed+" Basic Rules: "+name));
+        if(i===2) assert.match(content,ed==="2024"?/see in darkness/:/sense of smell/);
+        await about.focus();
+        await page.keyboard.press("ArrowRight");
+        assert.equal(await rules.getAttribute("aria-selected"),"true");
+        assert.equal(await rules.evaluate(el=>el===document.activeElement),true);
+        if(i===2) assert.match(await dialog.getByRole("tabpanel").textContent(),ed==="2024"?/Jumper/:/Keen Smell/);
+        else assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+        await page.keyboard.press("Home");
+        assert.equal(await about.getAttribute("aria-selected"),"true");
+        await dialog.getByRole("button",{name:"Close",exact:true}).click();
+      }
+    }
+    for(const ed of ["2014","2024"]){
+      for(const [name,words,action] of [
+        ["Wolf",ed==="2014"?/acute hearing and smell/:/can follow prey in darkness/,/Bite/],
+        ["Brown Bear",ed==="2014"?/keen sense of smell/:/claw can knock a Large/,/Claw/],
+        ["Owl",ed==="2014"?/keen hearing and sight/:/long-range darkvision/,/Talons/],
+        ["Giant Eagle",ed==="2014"?/speak its own language/:/is a Celestial, not a Beast/,ed==="2014"?/Keen Sight/:/Rend/],
+        ["Giant Wolf Spider",ed==="2014"?/pinpoint creatures touching the same web/:/bite deals poison damage on a hit/,ed==="2014"?/Web Sense/:/Spider Climb/],
+        ["Riding Horse",ed==="2014"?/carrying riders over land/:/fast land mount/,/Hooves/],
+        ["Raven",ed==="2014"?/simple noise it can repeat/:/repeat simple sounds/,/Mimicry/],
+        ["Spider",ed==="2014"?/target fails a saving throw/:/poison on a hit/,ed==="2014"?/Web Sense/:/Web Walker/]
+      ]){
+        const found=await page.evaluate(async ({ed,name})=>{
+          const {rows}=await compendiumMatches({ed,type:"Monster",query:name});
+          const row=rows.find(x=>x.name===name&&x.source.startsWith("SRD"));
+          if(row)await row.open(null);
+          return !!row;
+        },{ed,name});
+        assert.ok(found);
+        const dialog=page.locator("#characterReference[open]");
+        assert.match(await dialog.getByRole("tabpanel").textContent(),words);
+        assert.equal(await dialog.getByRole("tabpanel").getByRole("link").textContent(),ed+" Basic Rules: "+name);
+        await dialog.getByRole("tab",{name:"Stat block",exact:true}).click();
+        assert.match(await dialog.getByRole("tabpanel").textContent(),action);
+        if(name==="Raven"||name==="Spider") assert.match(await dialog.locator(".sb-sub").textContent(),/^Tiny beast/);
+        await dialog.getByRole("button",{name:"Close",exact:true}).click();
+      }
+    }
+    // Exact 2014 core subclass Overviews stay separate from the revised and alternate printings.
+    for (const [cls, name, overviewPattern, feature] of [
+      ["Cleric", "Life Domain", /begins at Cleric level 1/, /Disciple of Life/],
+      ["Fighter", "Champion", /longer running long jump/, /Remarkable Athlete/],
+      ["Rogue", "Thief", /opening a lock/, /Fast Hands/],
+      ["Wizard", "School of Evocation", /begins at Wizard level 2/, /Sculpt Spells/],
+      ["Barbarian", "Path of the Berserker", /leaves the Barbarian exhausted/, /Frenzy/],
+      ["Bard", "College of Lore", /at Bard level 6/i, /Additional Magical Secrets/],
+      ["Druid", "Circle of the Land", /restores some spent spell slots during a short rest/, /Natural Recovery/],
+      ["Monk", "Way of the Open Hand", /prevent their reactions/, /Open Hand Technique/],
+      ["Paladin", "Oath of Devotion", /turn fiends and undead/, /Sacred Weapon/],
+      ["Ranger", "Hunter", /choose a technique instead of granting them all/, /Colossus Slayer/],
+      ["Sorcerer", "Draconic Bloodline", /chooses a dragon ancestor at level 1/, /Dragon Ancestor/],
+      ["Warlock", "The Fiend", /this Warlock brings a hostile creature to 0 HP/, /Dark One.s Blessing/],
+    ]) {
+      const found = await page.evaluate(async ({cls, name}) => {
+        const {rows} = await compendiumMatches({ed:"2014",type:"Subclass",query:name});
+        const row = rows.find(r => r.name===name && r.group===cls && r.source.startsWith("SRD"));
+        if (row) await row.open(null);
+        return !!row;
+      }, {cls,name});
+      assert.ok(found, `legacy core Compendium row: ${cls} / ${name}`);
+      const dialog = page.locator("#characterReference[open]");
+      assert.match(await dialog.getByRole("tabpanel").textContent(), overviewPattern);
+      /* since 2026-12-07 the summary also names the printed page */
+      assert.match(await dialog.getByRole("tabpanel").getByRole("link").textContent(), new RegExp(`^2014 ${cls}: ${name} \\(printed in Player’s Handbook \\(2014\\), p\\. \\d+\\)$`));
+      await dialog.getByRole("tab", {name:"Progression",exact:true}).click();
+      assert.equal(await dialog.locator(".progression-table tbody tr").count(), 20);
+      assert.match(await dialog.getByRole("tabpanel").textContent(), feature);
+      await dialog.getByRole("button", {name:"Close",exact:true}).click();
+    }
+    const legacyUnresolved = await page.evaluate(() => {
+      openProgression("2014", "subclass", "Fighter", "Champion", null, {printing:"unresolved-alternate",overviewFirst:true});
+      const d = document.querySelector("#characterReference[open]");
+      const leaks = !!d.querySelector("[data-book-overview]");
+      d.close();
+      return leaks;
+    });
+    assert.equal(legacyUnresolved, false);
+    // Original non-SRD PHB reading panes use that book, not a similarly named option.
+    for (const [cls, name, pageNumber, expected, feature] of [
+      ["Bard", "College of Valor", "55", /extra weapon damage/, /Combat Inspiration/],
+      ["Druid", "Circle of the Moon", "69", /heal while transformed/, /Combat Wild Shape/],
+      ["Fighter", "Battle Master", "73–74", /limited selection of maneuvers/, /Combat Superiority/],
+      ["Fighter", "Eldritch Knight", "74–75", /action cantrip/, /Weapon Bond/],
+      ["Paladin", "Oath of the Ancients", "86–87", /damage from spells/, /Aura of Warding/],
+      ["Paladin", "Oath of Vengeance", "87–88", /one chosen foe/, /Relentless Avenger/],
+      ["Ranger", "Beast Master", "93", /qualifying beast/, /Ranger.s Companion/],
+      ["Rogue", "Arcane Trickster", "97–98", /enchantment or illusion/, /Mage Hand Legerdemain/],
+    ]) {
+      const found = await page.evaluate(async ({cls, name}) => {
+        const {rows} = await compendiumMatches({ed: "2014", type: "Subclass", query: name});
+        const matching = rows.filter(r => r.name === name && r.group === cls);
+        const exact = matching.filter(r => r.source === dmBook("phb-2014").name);
+        if (exact.length === 1) await exact[0].open(null);
+        return { count: exact.length, generic: matching.some(r => r.source.startsWith("SRD")) };
+      }, {cls, name});
+      assert.deepEqual(found, { count: 1, generic: false }, "Original PHB printing: " + cls + " / " + name);
+      const dialog = page.locator("#characterReference[open]");
+      assert.match(await dialog.getByRole("tabpanel").textContent(), expected);
+      const link = dialog.getByRole("tabpanel").getByRole("link");
+      assert.equal(await link.textContent(), "2014 Player’s Handbook, " + (pageNumber.includes("–") ? "pp. " : "p. ") + pageNumber + ": " + name);
+      assert.equal(await link.getAttribute("href"), "https://www.dndbeyond.com/sources/dnd/phb-2014");
+      await dialog.getByRole("tab", {name:"Progression", exact:true}).click();
+      assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+      assert.match(await dialog.getByRole("tabpanel").textContent(), feature);
+      await dialog.getByRole("button", {name:"Close", exact:true}).click();
+    }
+    assert.deepEqual(await page.evaluate(() => [
+      legacyCoreSubclassOverview("2024", "Ranger", "Beast Master", ["Beast Master"]),
+      legacyCoreSubclassOverview("2014", "Ranger", "Beast Master", ["Beast Master"], "tasha", {src:"tce", ed:"2014"}),
+      legacyCoreSubclassOverview("2014", "Bard", "College of Valor", ["College of Valor", "", true]),
+    ]), [null, null, null]);
+    console.log("PASS: exact non-SRD 2014 PHB subclass Overviews link the book and retain Progression");
+    // Finish the 2014 PHB built-in roster without misattributing any PHB row to the SRD.
+    for (const [cls, name, printedPages, expected] of [
+      ["Barbarian", "Path of the Totem Warrior", "p. 50", /first animal/],
+      ["Cleric", "Knowledge Domain", "pp. 59–63", /temporary proficiency/],
+      ["Cleric", "Light Domain", "pp. 59–63", /sudden flare/],
+      ["Cleric", "Nature Domain", "pp. 59–63", /Druid cantrip/],
+      ["Cleric", "Tempest Domain", "pp. 59–63", /maximize a roll/],
+      ["Cleric", "Trickery Domain", "pp. 59–63", /apparent origin/],
+      ["Cleric", "War Domain", "pp. 59–63", /ally’s attack/],
+      ["Monk", "Way of Shadow", "pp. 80–81", /places of dim light or darkness/],
+      ["Monk", "Way of the Four Elements", "pp. 80–81", /selected techniques/],
+      ["Rogue", "Assassin", "pp. 97–98", /not the same thing/],
+      ["Sorcerer", "Wild Magic", "pp. 103–104", /DM’s call/],
+      ["Warlock", "The Archfey", "pp. 108–110", /rather than automatic spells/],
+      ["Warlock", "The Great Old One", "pp. 108–110", /matching reply/],
+      ["Wizard", "School of Abjuration", "pp. 115–119", /before the wizard/],
+      ["Wizard", "School of Conjuration", "pp. 115–119", /temporary copy/],
+      ["Wizard", "School of Divination", "pp. 115–119", /records rolls in advance/],
+      ["Wizard", "School of Enchantment", "pp. 115–119", /spends actions to sustain/],
+      ["Wizard", "School of Illusion", "pp. 115–119", /one inanimate part/],
+      ["Wizard", "School of Necromancy", "pp. 115–119", /signature animation spell/],
+      ["Wizard", "School of Transmutation", "pp. 115–119", /selected benefit/],
+    ]) {
+      const attributed = await page.evaluate(async ({cls, name}) => {
+        const {rows} = await compendiumMatches({ed:"2014", type:"Subclass", query:name});
+        const matching = rows.filter(row=>row.group===cls && row.name===name);
+        const native = matching.filter(row=>row.source===dmBook("phb-2014").name);
+        if (native.length === 1) await native[0].open(null);
+        return [native.length, matching.some(row=>row.source==="SRD 5.1")];
+      }, {cls, name});
+      assert.deepEqual(attributed, [1,false], cls + " / " + name);
+      const dialog = page.locator("#characterReference[open]");
+      assert.match(await dialog.getByRole("tabpanel").textContent(), expected);
+      const sourceLink = dialog.getByRole("tabpanel").getByRole("link");
+      assert.equal(await sourceLink.textContent(), "2014 Player’s Handbook, " + printedPages + ": " + name);
+      assert.equal(await sourceLink.getAttribute("href"), "https://www.dndbeyond.com/sources/dnd/phb-2014");
+      await dialog.getByRole("tab", {name:"Progression", exact:true}).click();
+      assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+      await dialog.getByRole("button", {name:"Close", exact:true}).click();
+    }
+    const coreLegacyOverviewRoster = await page.evaluate(() => {
+      const builtIns=Object.entries(SUBCLASSES["2014"]).flatMap(([cls, subs])=>subs.map(([name])=>cls+"|"+name));
+      const allCovered=builtIns.every(key=>Object.hasOwn(LEGACY_CORE_SUBCLASS_OVERVIEWS,key));
+      return {count: builtIns.length, phb: builtIns.filter(key=>LEGACY_CORE_SUBCLASS_OVERVIEWS[key]?.phbOnly).length, allCovered};
+    });
+    assert.deepEqual(coreLegacyOverviewRoster, {count:40, phb:28, allCovered:true});
+    console.log("PASS: all 40 original built-in subclass Overviews distinguish the 12 public rules entries and 28 other Handbook printings");
+    // Handbook labels must also respect the actual campaign book selection.
+    assert.deepEqual(await page.evaluate(async () => {
+      const previous=activeId, id="c-legacy-handbook-proof";
+      const measure=async books=>{
+        Store.cache.set(id,{id,sourceRules:{edition:"2014",books,homebrew:false,strict:true}});
+        const {rows}=await compendiumMatches({ed:"2014",type:"Subclass"});
+        return {
+          champion:rows.some(r=>r.group==="Fighter"&&r.name==="Champion"&&r.source==="SRD 5.1"),
+          battleMaster:rows.some(r=>r.group==="Fighter"&&r.name==="Battle Master"&&r.source===dmBook("phb-2014").name),
+          roleplayChoice:campaignSubclassChoices("2014","Fighter").some(([n])=>n==="Battle Master"),
+        };
+      };
+      try { activeId=id; return [await measure([]),await measure(["phb-2014"])]; }
+      finally { activeId=previous; Store.cache.delete(id); }
+    }),[
+      {champion:true,battleMaster:false,roleplayChoice:true},
+      {champion:true,battleMaster:true,roleplayChoice:true},
+    ]);
+    console.log("PASS: legacy Handbook-only references respect enabled campaign books without changing character-builder choices");
+    // Distinguish the 36 Handbook-only subclasses from the 12 revised public SRD printings.
+    const allRevisedSubclasses = await page.evaluate(async () => {
+      const pick = await compendiumMatches({ed:"2024",type:"Subclass",query:""});
+      const entries=Object.entries(SUBCLASSES["2024"]).flatMap(([cls, rows])=>rows.map(([name])=>({cls,name})));
+      const result=[];
+      for (const {cls,name} of entries) {
+        const srd=Object.hasOwn(SRD_REVISED_SUBCLASS_SOURCES,name);
+        const matches=pick.rows.filter(row=>row.group===cls && row.name===name);
+        const correct=matches.filter(row=>row.source===(srd?"SRD 5.2":dmBook("phb-2024").name));
+        if (correct.length!==1) throw Error("Native subclass source is missing or duplicated: "+cls+" / "+name);
+        if (!srd && matches.some(row=>row.source==="SRD 5.2")) throw Error("Handbook subclass also mislabeled SRD: "+name);
+        await correct[0].open(null);
+        const dialog=document.querySelector("#characterReference[open]");
+        const tabs=[...dialog.querySelectorAll('[role="tab"]')];
+        const link=dialog.querySelector('[role="tabpanel"]:not([hidden]) a');
+        const words=dialog.querySelector('[role="tabpanel"]:not([hidden])')?.textContent || "";
+        const progress=tabs.find(tab=>tab.textContent==="Progression");
+        progress?.click();
+        result.push({ name, srd, tabs:tabs.map(t=>t.textContent), label:link?.textContent || "", href:link?.href || "",
+          enough:words.trim().length>140, rows:dialog.querySelectorAll(".progression-table tbody tr").length,
+          progress:progress?.getAttribute("aria-selected")==="true" });
+        dialog.close();
+      }
+      return result;
+    });
+    assert.equal(allRevisedSubclasses.length,48);
+    assert.equal(allRevisedSubclasses.filter(row=>row.srd).length,12);
+    for (const row of allRevisedSubclasses) {
+      assert.deepEqual(row.tabs,["Overview","Progression"], row.name);
+      assert.ok(row.enough && row.rows===20 && row.progress, row.name);
+      /* since 2026-12-07 the label also gives the page */
+      if (!row.srd) assert.deepEqual([row.label.replace(/ \(p\. \d+\)$/,""),row.href],["2024 Player’s Handbook: "+row.name,"https://www.dndbeyond.com/sources/dnd/phb-2024"]);
+      if (!row.srd) assert.match(row.label,/ \(p\. \d+\)$/);
+    }
+    assert.deepEqual(await page.evaluate(()=>[
+      revisedPHBSubclassOverview("2014","Fighter","Battle Master",["Battle Master"]),
+      revisedPHBSubclassOverview("2024","Ranger","Fey Wanderer",["Fey Wanderer"],"original-tasha",{src:"tce",ed:"2014"}),
+      revisedPHBSubclassOverview("2024","Fighter","Battle Master",["Battle Master"],"unknown-alternate",null),
+      revisedPHBSubclassOverview("2024","Fighter","Battle Master",["Battle Master","",true]),
+      revisedPHBSubclassOverview("2024","Fighter","Champion",["Champion"]),
+    ]),Array(5).fill(null));
+    console.log("PASS: all 48 revised built-in subclass Overviews differentiate SRD and Handbook sources");
+    // Revised Handbook references also inherit the campaign’s source selection.
+    assert.deepEqual(await page.evaluate(async () => {
+      const previous=activeId, id="c-revised-handbook-proof";
+      const measure=async books=>{
+        Store.cache.set(id,{id,sourceRules:{edition:"2024",books,homebrew:false,strict:true}});
+        const {rows}=await compendiumMatches({ed:"2024",type:"Subclass"});
+        return {
+          champion:rows.some(r=>r.group==="Fighter"&&r.name==="Champion"&&r.source==="SRD 5.2"),
+          battleMaster:rows.some(r=>r.group==="Fighter"&&r.name==="Battle Master"&&r.source===dmBook("phb-2024").name),
+          builderChoice:campaignSubclassChoices("2024","Fighter").some(([n])=>n==="Battle Master"),
+        };
+      };
+      try { activeId=id; return [await measure(["phb-2014"]),await measure(["phb-2024"])]; }
+      finally { activeId=previous; Store.cache.delete(id); }
+    }),[
+      {champion:true,battleMaster:false,builderChoice:true},
+      {champion:true,battleMaster:true,builderChoice:true},
+    ]);
+    console.log("PASS: revised Handbook-only references follow the actual enabled edition and book");
+    const bookTabsScope=await page.evaluate(()=>{
+      bsLoad();
+      const cat=BS.data["2024"].find(x=>x.n==="Cat"&&!x.src);
+      openProgression("2024","class","Wizard","Evoker",null);
+      const dialog=document.querySelector("#characterReference");
+      const actionButtonDefault=dialog.querySelector('[aria-selected="true"]').textContent;
+      const comparison=dialog.querySelector("[data-progression-compare]").value;
+      dialog.close();
+      const eagle=BS.data["2024"].find(x=>x.n==="Giant Eagle"&&!x.src);
+      return [actionButtonDefault,comparison,
+        bsReadingHTML({...cat,id:"custom-0"},"2024").includes("data-book-overview"),
+        bsReadingHTML({...eagle,src:"xmm"},"2024").includes("data-book-overview"),
+        bsReadingHTML({...eagle,type:"beast"},"2024").includes("data-book-overview")];
+    });
+    assert.deepEqual(bookTabsScope,["Progression","Evoker",false,false,false]);
+    const oldOverviewViewport=page.viewportSize();
+    try{
+      await page.setViewportSize({width:390,height:844});
+      await page.evaluate(()=>{ CB.ed="2024"; CB.gestalt=false; cbStart(); });
+      await page.locator('[data-cbrace="Dwarf"]').click();
+      const guide=page.locator("#characterReference[open]");
+      assert.equal(await guide.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
+      await guide.locator("[data-reference-next]").click();
+      await page.locator('[data-cbcls="Wizard"]').click();
+      assert.equal(await guide.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
+      assert.equal(await guide.evaluate(el=>el.getBoundingClientRect().width<=document.documentElement.clientWidth),true);
+      await guide.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await guide.locator(".progression-table tbody tr").count(),20);
+      await guide.locator("[data-reference-next]").click();
+      assert.match(await page.locator("#pcOut [aria-current=step]").textContent(),/Background/);
+      await page.locator("[data-cbquit]").click();
+    }finally{ if(oldOverviewViewport)await page.setViewportSize(oldOverviewViewport); }
+    for(const ed of ["2014","2024"]){
+      for(const [name,phrasing] of [["Fighter",ed==="2024"?/Weapon Mastery/:/shield-bearing defender/],["Cleric",ed==="2024"?/another immortal power/:/divine power through devotion/],["Rogue",ed==="2024"?/a shortbow/:/thieves’ tools/],["Barbarian",ed==="2024"?/primal energy/:/intense fury/],["Bard",ed==="2024"?/through performance/:/sounds of creation/],["Druid",ed==="2024"?/herbalism kit/:/nonmetal/],["Monk",ed==="2024"?/Focus Points/:/harness ki/],["Paladin",ed==="2024"?/binding promise/:/sacred oath/],["Ranger",ed==="2024"?/wilderness specialist/:/boundary between settled places and the wild/],["Sorcerer",ed==="2024"?/Innate Sorcery/:/magic comes from within/],["Warlock",ed==="2024"?/supernatural patron/:/Pact Boon/]]){
+        await page.evaluate(({ed,name})=>openProgression(ed,"class",name,"",null,{overviewFirst:true}),{ed,name});
+        const dialog=page.locator("#characterReference[open]");
+        assert.equal(await dialog.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
+        assert.match(await dialog.getByRole("tabpanel").textContent(),phrasing);
+        assert.match(await dialog.getByRole("tabpanel").getByRole("link").textContent(),new RegExp("^"+ed+" Basic Rules: "+name+" \\(printed in Player.s Handbook \\("+ed+"\\), p\\. \\d+\\)$"));
+        await dialog.getByRole("tab",{name:"Progression",exact:true}).click();
+        assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+        await dialog.getByRole("button",{name:"Close",exact:true}).click();
+      }
+    }
+    for(const [name,words,variant] of [["Dragonborn",/wingless dragons/,"Red"],["Elf",/pointed ears/,"Wood Elf"],["Halfling",/two to three feet/,""],["Gnome",/large eyes and pointed ears/,"Rock Gnome"],["Goliath",/seven to eight feet/,"Stone Giant"],["Human",/City of Doors/,""],["Orc",/little tusks/,""],["Tiefling",/gold-colored eyes/,"Chthonic"]]){
+      await page.evaluate(({name,variant})=>openProgression("2024","species",name,variant,null,{overviewFirst:true}),{name,variant});
+      const dialog=page.locator("#characterReference[open]");
+      assert.equal(await dialog.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
+      assert.match(await dialog.getByRole("tabpanel").textContent(),words);
+      assert.match(await dialog.getByRole("tabpanel").getByRole("link").textContent(),new RegExp("^2024 Basic Rules: "+name+" \\(printed in Player's Handbook \\(2024\\), p\\. \\d+\\)$"));
+      await dialog.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+      await dialog.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    for(const [name,words,variant] of [
+      ["Dragonborn",/neither a tail nor wings/,"Red"],["Elf",/finely defined features/,""],
+      ["Gnome",/carefully shaped beard/,""],["Half-Elf",/can also grow a beard/,"Standard Half-Elf"],
+      ["Half-Orc",/gray-toned skin/,""],["Halfling",/wavy brown or sandy hair/,""],
+      ["Human",/no single physical template/,"Variant Human"],["Tiefling",/pact that left the influence of Asmodeus/,""]
+    ]){
+      await page.evaluate(({name,variant})=>openProgression("2014","species",name,variant,null,{overviewFirst:true}),{name,variant});
+      const dialog=page.locator("#characterReference[open]");
+      assert.equal(await dialog.getByRole("tab",{name:"Overview",exact:true}).getAttribute("aria-selected"),"true");
+      assert.match(await dialog.getByRole("tabpanel").textContent(),words);
+      assert.match(await dialog.getByRole("tabpanel").getByRole("link").textContent(),new RegExp("^2014 Basic Rules: "+name+" \\(printed in Player’s Handbook \\(2014\\), p\\. \\d+\\)$"));
+      await dialog.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+      await dialog.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    await page.evaluate(()=>openProgression("2024","species","Aasimar","",null,{overviewFirst:true}));
+    const aasimarCore=page.locator("#characterReference[open]");
+    assert.match(await aasimarCore.getByRole("tabpanel").textContent(),/light streaming from the eyes and mouth/);
+    assert.match(await aasimarCore.getByRole("tabpanel").getByRole("link").textContent(),/Player’s Handbook, p. 186/);
+    await aasimarCore.getByRole("tab",{name:"Progression",exact:true}).click();
+    assert.equal(await aasimarCore.locator(".progression-table tbody tr").count(),20);
+    await aasimarCore.getByRole("button",{name:"Close",exact:true}).click();
+    for(const [species,words] of [["Aarakocra",/Wind Dukes of Aaqa/],["Aasimar",/metallic freckles/],
+      ["Bugbear",/coarse hair, sharp teeth/],["Centaur",/upper half resembles an elf/],
+      ["Changeling",/natural form has a faded look/],["Deep Gnome",/magical camouflage/],
+      ["Duergar",/experiments by mind flayers/],["Eladrin",/Seasonal affinity can shape/],
+      ["Firbolg",/distant relatives of giants/],["Kenku",/ravenlike feathered people/],
+      ["Tabaxi",/no fur at all/],["Tortle",/decorate the shell/],
+      ["Fairy",/small elves with insect wings/],
+      ["Githyanki",/tall, lean build/],
+      ["Githzerai",/speckled skin/],
+      ["Goblin",/Queen of Air and Darkness/],
+      ["Goliath",/seven to eight feet tall/],
+      ["Harengon",/long feet associated with rabbits/],
+      ["Hobgoblin",/noses that can flush/],
+      ["Kobold",/Rust is a common scale color/],
+      ["Lizardfolk",/Scale colors and patterns vary widely/],
+      ["Minotaur",/split hooves and tufted tails/],
+      ["Orc",/In Eberron, that included protection/],
+      ["Satyr",/legs end in cloven hooves/],
+      ["Sea Elf",/followed currents across worlds/],
+      ["Shadar-Kai",/more wizened appearance/],
+      ["Shifter",/does not fully transform/],
+      ["Triton",/fins along the calves/],
+      ["Yuan-Ti",/snake-like eyes/]]){
+      const entries=await page.evaluate(async species=>{
+        const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:species});
+        const found=[];
+        for(const row of rows.filter(r=>r.name===species&&r.group==="Book reference")){
+          await row.open(null);
+          const dialog=document.querySelector("#characterReference[open]");
+          const pane=dialog.querySelector('[role="tabpanel"]:not([hidden])');
+          found.push({source:row.source,body:pane?.textContent||""});
+          dialog.close();
+        }
+        return found;
+      },species);
+      assert.equal(entries.filter(x=>words.test(x.body)&&/Monsters of the Multiverse/.test(x.source)).length,1,species+": "+JSON.stringify(entries));
+      assert.ok(entries.filter(x=>!/Monsters of the Multiverse/.test(x.source)).every(x=>!words.test(x.body)),species+" does not inherit the other book's Overview");
+    }
+    for (const [name, pageNumber, words] of [
+      ["Genasi",16,/each have their own features/],["Air Genasi",16,/look like vapor/],
+      ["Earth Genasi",17,/flecks like ground gems/],["Fire Genasi",17,/ember-like markings/],
+      ["Water Genasi",17,/sheen like fine scales/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:name});
+        const row=rows.find(r=>r.name===name&&r.source===dmBook("mpmm").name&&r.group!=="Book reference");
+        if (!row) throw new Error("Missing playable Multiverse printing "+name);
+        row.open(null);
+      },name);
+      const genasi=page.locator("#characterReference[open]");
+      assert.match(await genasi.getByRole("tabpanel").textContent(),words);
+      assert.equal(await genasi.getByRole("tabpanel").getByRole("link").textContent(),"Monsters of the Multiverse, p. "+pageNumber+": "+name);
+      await genasi.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await genasi.locator(".progression-table tbody tr").count(),20);
+      await genasi.locator("[data-progression-compare]").selectOption(name==="Air Genasi"?"Water Genasi":"Air Genasi");
+      await genasi.getByRole("tab",{name:"Overview",exact:true}).click();
+      assert.match(await genasi.getByRole("tabpanel").textContent(),name==="Air Genasi"?/sheen like fine scales/:/look like vapor/);
+      await genasi.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    for (const [ancestry, mustShow] of [["Cloud Giant",/up to 30 ft to an unoccupied space you can see/],["Fire Giant",/After dealing damage with a hit from an attack roll/],["Storm Giant",/within 60 ft damages you/]]) {
+      await page.evaluate(ancestry=>openProgression("2024","species","Goliath",ancestry,null), ancestry);
+      const giant=page.locator("#characterReference[open]");
+      assert.match(await giant.getByRole("tabpanel").textContent(),mustShow);
+      assert.equal(await giant.locator(".progression-table tbody tr").count(),20);
+      await giant.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    for (const [ed, source, words, progression] of [
+      ["2014","tce",/infusions let them/,/Infuse Item/],
+      ["2024","efota",/learned plan into a replicated magic item/,/Replicate Magic Item/]
+    ]) {
+      await page.evaluate(async ([ed,source])=>{
+        const {rows}=await compendiumMatches({ed,type:"Class",query:"Artificer"});
+        const entry=rows.find(r=>r.name==="Artificer"&&r.source===dmBook(source).name&&r.group!=="Book reference");
+        if (!entry) throw new Error("Missing playable Artificer printing "+source);
+        entry.open(null);
+      },[ed,source]);
+      const inventor=page.locator("#characterReference[open]");
+      assert.match(await inventor.getByRole("tabpanel").textContent(),words);
+      await inventor.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await inventor.locator(".progression-table tbody tr").count(),20);
+      assert.match(await inventor.getByRole("tabpanel").textContent(),progression);
+      await inventor.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    const artificerPrintingGuards=await page.evaluate(()=>[
+      artificerBookOverview("2014","Artificer",classData("2024","Artificer")),
+      artificerBookOverview("2024","Artificer",classData("2014","Artificer")),
+      artificerBookOverview("2014","Artificer",{hbx:{ed:"2014",id:"reference-tce-artificer",src:"tce"}}),
+      artificerBookOverview("2014","Artificer",{hbx:{book:true,ed:"2014",id:"reference-tce-artificer",src:"erlw"}})
+    ]);
+    assert.deepEqual(artificerPrintingGuards,Array(4).fill(null));
+    const genasiPrintingGuards=await page.evaluate(()=>[
+      multiverseGenasiBookOverview("2024","Genasi","Air Genasi",PC_RACES["2014"].Genasi),
+      multiverseGenasiBookOverview("2014",ELEMENTAL_EVIL_GENASI,"Air Genasi",PC_RACES["2014"][ELEMENTAL_EVIL_GENASI]),
+      multiverseGenasiBookOverview("2014","Genasi","Air Genasi",{src:"mpmm",hb:true,subs:{}}),
+      multiverseGenasiBookOverview("2014","Genasi","Air Genasi",{src:"mpmm",subs:{"Air Genasi":{src:"eepc"}}})
+    ]);
+    assert.deepEqual(genasiPrintingGuards,Array(4).fill(null));
+    for (const [name, pageNumber, words] of [
+      ["Firbolg",107,/firbolg strongholds/],["Goliath",109,/rock carved from a mountainside/],
+      ["Kenku",111,/lost freedom of flight/],["Lizardfolk",113,/colorful frills/],
+      ["Tabaxi",115,/Maztica/],["Triton",117,/averaging about five feet in height/],
+      ["Bugbear",119,/groups of relatives/],["Goblin",119,/between three and four feet/],
+      ["Hobgoblin",119,/record their history/],["Kobold",119,/two to three feet tall/],
+      ["Orc",120,/leave home as an ambassador/],["Yuan-ti Pureblood",120,/appearance is closest to human/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:name});
+        const row=rows.find(r=>r.name===name&&r.source===dmBook("vgm").name&&r.group==="Book reference");
+        if (!row) throw new Error("Missing exact Volo book reference "+name);
+        row.open(null);
+      },name);
+      const volo=page.locator("#characterReference[open]");
+      assert.match(await volo.getByRole("tabpanel").textContent(),words);
+      assert.equal(await volo.getByRole("tabpanel").getByRole("link").textContent(),"Volo’s Guide to Monsters, p. "+pageNumber+": "+name);
+      await volo.getByRole("tab",{name:"Rules",exact:true}).click();
+      assert.match(await volo.getByRole("tabpanel").textContent(),/Reference only/i);
+      await volo.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    for (const [name, pageNumber, words] of [
+      ["Centaur",15,/Ravnican centaurs/],["Goblin",16,/warty texture/],
+      ["Loxodon",17,/breathe like a snorkel/],["Minotaur",18,/decorate them with rings/],
+      ["Simic Hybrid",20,/Guardian Project/],["Vedalken",21,/no external ears/]
+    ]) {
+      const exactSources=await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:name});
+        const result=[];
+        for (const row of rows.filter(r=>r.name===name&&r.group==="Book reference")) {
+          row.open(null);
+          const dialog=document.querySelector("#characterReference[open]");
+          const pane=dialog.querySelector('[role="tabpanel"]:not([hidden])');
+          result.push([row.source===dmBook("ggr").name,pane?.textContent||"",pane?.querySelector("a")?.textContent||""]);
+          dialog.close();
+        }
+        return result;
+      },name);
+      const ravnica=exactSources.filter(([match])=>match);
+      assert.equal(ravnica.length,1,"Expected exactly one Ravnica reference for "+name);
+      assert.match(ravnica[0][1],words);
+      assert.equal(ravnica[0][2],"Guildmasters’ Guide to Ravnica, p. "+pageNumber+": "+name);
+      assert.ok(exactSources.filter(([match])=>!match).every(([,body])=>!words.test(body)),name+" leaked a Ravnica Overview to another printing");
+    }
+    for (const [name, pageNumber, words] of [
+      ["Aasimar",104,/send advice through dreams/],["Protector Aasimar",105,/wings can carry them aloft/],
+      ["Scourge Aasimar",105,/streams from their eyes and mouth/],["Fallen Aasimar",105,/skeletal wings appear/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:name});
+        const row=rows.find(r=>r.name===name&&r.source===dmBook("vgm").name&&r.group!=="Book reference");
+        if (!row) throw new Error("Missing playable Volo Aasimar "+name);
+        row.open(null);
+      },name);
+      const aasimar=page.locator("#characterReference[open]");
+      assert.match(await aasimar.getByRole("tabpanel").textContent(),words);
+      assert.equal(await aasimar.getByRole("tabpanel").getByRole("link").textContent(),"Volo’s Guide to Monsters, p. "+pageNumber+": "+name);
+      await aasimar.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await aasimar.locator(".progression-table tbody tr").count(),20);
+      await aasimar.locator("[data-progression-compare]").selectOption(name==="Protector Aasimar"?"Fallen Aasimar":"Protector Aasimar");
+      await aasimar.getByRole("tab",{name:"Overview",exact:true}).click();
+      assert.match(await aasimar.getByRole("tabpanel").textContent(),name==="Protector Aasimar"?/skeletal wings appear/:/wings can carry them aloft/);
+      await aasimar.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    await page.evaluate(()=>openProgression("2014","species","Elf","Drow",null));
+    const darkElf=page.locator("#characterReference[open]");
+    const drowRules=await darkElf.getByRole("tabpanel").textContent();
+    assert.match(drowRules,/if you or your target are in direct sunlight/);
+    assert.match(drowRules,/if you or what you are trying to see are in direct sunlight/);
+    assert.match(drowRules,/Charisma is the spellcasting ability/);
+    await darkElf.getByRole("button",{name:"Close",exact:true}).click();
+    for (const [species, variant, words] of [
+      ["Elf","Drow",/The original Drow draws innate magic from the Underdark/],
+      ["Elf","High Elf",/sun elves often have bronze complexions/],
+      ["Elf","Wood Elf",/wood elf’s speed/],
+      ["Gnome","Forest Gnome",/keep woodland settlements hidden/],
+      ["Halfling","Lightfoot Halfling",/crowded place/],
+      ["Halfling","Stout Halfling",/possible dwarven connection/]
+    ]) {
+      await page.evaluate(([species, variant])=>openProgression("2014","species",species,variant,null,{overviewFirst:true}),[species,variant]);
+      const lineage=page.locator("#characterReference[open]");
+      assert.match(await lineage.getByRole("tabpanel").textContent(),words);
+      await lineage.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await lineage.locator(".progression-table tbody tr").count(),20);
+      await lineage.locator("[data-progression-compare]").selectOption("");
+      await lineage.getByRole("tab",{name:"Overview",exact:true}).click();
+      const parent=lineage.getByRole("tabpanel");
+      assert.doesNotMatch(await parent.textContent(),words);
+      assert.match(await parent.getByRole("link").textContent(),new RegExp("^2014 Basic Rules: "+species+" \\(printed in Player’s Handbook \\(2014\\), p\\. \\d+\\)$"));
+      await lineage.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    for (const [name, num, words, rule] of [
+      ["Changeling",42,/pass from one Changeling to another/,/different basic arrangement of limbs/],
+      ["Kalashtar",43,/renegade quori spirit/,/reply for an hour/],
+      ["Khoravar",44,/between worlds such as Thelanis/,/1d4 Long Rests/],
+      ["Shifter",45,/does not turn them into an animal/,/return to normal early as a Bonus Action/],
+      ["Warforged",46,/cordlike muscles/,/Dehydration, malnutrition, and suffocation/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2024",type:"Species",query:name});
+        const r=rows.find(x=>x.name===name&&x.source===dmBook("efota").name&&x.group!=="Book reference");
+        if (!r) throw new Error("Missing playable Eberron printing "+name);
+        r.open(null);
+      },name);
+      const origin=page.locator("#characterReference[open]");
+      assert.match(await origin.getByRole("tabpanel").textContent(),words);
+      assert.equal(await origin.getByRole("tabpanel").getByRole("link").textContent(),"Eberron: Forge of the Artificer, p. "+num+": "+name);
+      await origin.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await origin.locator(".progression-table tbody tr").count(),20);
+      assert.match(await origin.getByRole("tabpanel").textContent(),rule);
+      await origin.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    for (const [name, printedPage, words] of [
+      ["Dracthyr",70,/Forbidden Reach/],["Draenei",72,/aboard the Exodar/],
+      ["Dwarf (Azeroth)",74,/carved out Ironforge/],["Earthen",75,/fine mineral growth/],
+      ["Elf (Azeroth)",76,/Great Sundering/],["Forsaken",78,/Desolate Council/],
+      ["Gnome (Azeroth)",80,/Gnomeregan/],["Goblin (Azeroth)",81,/island of Kezan/],
+      ["Haranir",83,/ears shaped like a bat’s/],["Human (Azeroth)",84,/kingdom of Arathor/],
+      ["Mechagnome",80,/experiments in fully reversing/],["Orc (Azeroth)",86,/mountain called Grond/],
+      ["Pandaren",87,/August Celestials/],["Tauren",88,/plains of Mulgore/],
+      ["Troll",91,/beings called loa/],["Vulpera",92,/alpaca-drawn wagons/],["Worgen",93,/Ritual of Balance/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2024",type:"Species",query:name});
+        const r=rows.find(x=>x.name===name&&x.source===dmBook("wow").name&&x.group!=="Book reference");
+        if (!r) throw new Error("Missing playable Warcraft printing "+name);
+        r.open(null);
+      },name);
+      const result=page.locator("#characterReference[open]");
+      assert.match(await result.getByRole("tabpanel").textContent(),words);
+      assert.equal(await result.getByRole("tabpanel").getByRole("link").textContent(),"D&D: World of Warcraft Gameplay Expansion, p. "+printedPage+": "+name);
+      await result.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await result.locator(".progression-table tbody tr").count(),20);
+      await result.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    assert.deepEqual(await page.evaluate(()=>[
+      azerothSpeciesBookOverview("2024","",PC_RACES["2024"].Elf),
+      azerothSpeciesBookOverview("2014","",{catalogEntry:{ed:"2014",book:true,src:"wow",id:"reference-wow-species-dwarf",name:"Dwarf (Azeroth)",page:74}}),
+      azerothSpeciesBookOverview("2024","",{catalogEntry:{ed:"2024",src:"wow",id:"reference-wow-species-dwarf",name:"Dwarf (Azeroth)",page:74}})
+    ]),Array(3).fill(null));
+    const exactWarcraftTraitText=await page.evaluate(()=>{
+      const fromBook=(name)=>Object.values(PC_RACES["2024"]).find(r=>r.catalogEntry?.src==="wow"&&r.catalogEntry?.name===name)?.catalogEntry;
+      return {
+        ranges:["Dracthyr","Draenei","Earthen","Forsaken","Goblin (Azeroth)","Haranir","Pandaren","Troll","Vulpera","Worgen"].map(name=>catalogSpeciesDarkvision(fromBook(name))),
+        data:["Earthen","Forsaken","Mechagnome","Pandaren","Vulpera"].map(name=>(fromBook(name)?.traits||[]).filter(t=>["Ingest Minerals","Everlasting","Specialized Design","Bouncy","Vulpera Nimbleness"].includes(t.n)).map(t=>t.d).join(" "))
+      };
+    });
+    assert.deepEqual(exactWarcraftTraitText.ranges,[60,60,120,60,60,120,60,60,60,60]);
+    for(const [text,expected] of exactWarcraftTraitText.data.map((text,i)=>[text,[/Exhaustion from malnutrition/,/four hours still and inactive/,/Choose two tool proficiencies/,/bludgeoning damage caused by falling/,/cannot stop within its space/][i]]))assert.match(text,expected);
+    const remainingWarcraftRules=await page.evaluate(()=>{
+      const fromBook=(name)=>Object.values(PC_RACES["2024"]).find(r=>r.catalogEntry?.src==="wow"&&r.catalogEntry?.name===name)?.catalogEntry;
+      return {
+        rules:[["Dracthyr","Gliding Wings"],["Draenei","Eredar Lineage"],["Earthen","Azerite Surge"],["Tauren","Tauren Lineage"],["Troll","Troll Lineage"],["Worgen","Instinctual Shift"]].map(([name,trait])=>fromBook(name)?.traits.find(t=>t.n===trait)?.d||""),
+        tracks:[...Object.entries(EREDAR_LINEAGES)].map(([name,info])=>[name,info.res,info.track[3][0],info.track[5][0]])
+      };
+    });
+    for(const [i,pattern] of [/100 fewer feet/,/Guiding Bolt and Aid/,/2d10, 3d10 and 4d10/,/Taunka: \+1 AC and cold resistance/,/natural 1 on your D20 Test/,/without taking an action/].entries()) assert.match(remainingWarcraftRules.rules[i],pattern);
+    assert.deepEqual(remainingWarcraftRules.tracks,[
+      ["Draenei","necrotic","Healing Word","Prayer of Healing"],["Krokul","poison","Ray of Sickness","Hold Person"],
+      ["Lightforged","radiant","Guiding Bolt","Aid"],["Man’ari","fire","Hellish Rebuke","Darkness"]]);
+    for (const ed of ["2014","2024"]) {
+      for (const [name,words] of [
+        ["Alseid",/lower body of a deer/],["Catfolk",/mobile feline ears/],["Darakhul",/former life/],
+        ["Derro",/small people shaped by life underground/],["Drow",/Delver’s training/],["Erina",/sharp quills/],
+        ["Gearforged",/soul gem/],["Minotaur",/bovine heads/],["Mushroomfolk",/distinct caps/],
+        ["Satarre",/not as a form of dragonborn/],["Shade",/less solid/]
+      ]) {
+        await page.evaluate(async ([ed,name])=>{
+          const {rows}=await compendiumMatches({ed,type:"Species",query:name});
+          const row=rows.find(x=>x.name===name&&x.group!=="Book reference"&&x.source===dmBook("toh").name);
+          if(!row) throw Error("Missing exact Tome species "+ed+":"+name);
+          row.open(null);
+        },[ed,name]);
+        const origin=page.locator("#characterReference[open]");
+        assert.match(await origin.getByRole("tabpanel").textContent(),words);
+        const label=await origin.getByRole("tabpanel").getByRole("link").textContent();
+        assert.ok(/^Tome of Heroes, p[.] [0-9]+: /.test(label)&&label.endsWith(": "+name));
+        await origin.getByRole("tab",{name:"Progression",exact:true}).click();
+        assert.equal(await origin.locator(".progression-table tbody tr").count(),20);
+        await origin.getByRole("button",{name:"Close",exact:true}).click();
+      }
+    }
+    assert.deepEqual(await page.evaluate(()=>{
+      const base={book:true, ed:"both", src:"toh", id:"book-toh_catfolk", name:"Catfolk"};
+      return [
+        tomeSpeciesBookOverview("2024","",{catalogEntry:{...base, src:"core"}}),
+        tomeSpeciesBookOverview("2014","",{catalogEntry:{...base, pend:true}}),
+        tomeSpeciesBookOverview("2014","",{catalogEntry:{...base, name:"Tabaxi"}}),
+        tomeSpeciesBookOverview("2024","Not a lineage",{catalogEntry:base})
+      ];
+    }),Array(4).fill(null));
+    for (const [name,words] of [
+      ["Blood Domain",/2 ounces of blood spilled within the past week/],
+      ["Path of the Juggernaut",/advance 5 feet into the space it left/],
+      ["Runechild",/six charged runes/],
+      ["Way of the Cerulean Spirit",/prints this tradition as Way of the Cobalt Soul/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2014",type:"Subclass",query:name});
+        const row=rows.find(x=>x.name===name && x.source===dmBook("tdcs").name);
+        if (!row) throw Error("Missing original Tal’Dorei reference for "+name);
+        row.open(null);
+      },name);
+      const exact=page.locator("#characterReference[open]");
+      assert.match(await exact.textContent(),words);
+      assert.equal(await exact.locator(".progression-table tbody tr").count(),20);
+      await exact.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    const gearforgedChassis=await page.evaluate(()=>{
+      const expected=["Dwarf Chassis","Gnome Chassis","Human Chassis","Kobold Chassis"];
+      return ["2014","2024"].map(ed=>{
+        const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id==="book-toh_gearforged");
+        const generate=sub=>pcEnsure(generateCharacter({seed:"CHASSIS",ed,race,sub,level:1,cls:"Fighter",subclass:"none",bg:"Sage",bonus:"fixed"}));
+        const result=expected.map(sub=>{
+          const c=generate(sub);
+          const copy=pcEnsure(JSON.parse(JSON.stringify(c)));
+          pcLevelTo(copy,2);
+          const rows=progressionRows(ed,"species",race,sub)[0];
+          return [characterSpeciesSize(c),c.speed,speciesSenses(c),characterSpeciesSize(copy),copy.speed,speciesSenses(copy),
+            rows.find(([name])=>name==="Size")?.[1],rows.find(([name])=>name==="Walking speed")?.[1]];
+        });
+        const fallback=raceInfo(ed,race,"Unknown Chassis").speed;
+        const otherRace=raceInfo(ed,"Human","Dwarf Chassis").speed;
+        return {result,fallback,otherRace};
+      });
+    });
+    for(const {result,fallback,otherRace} of gearforgedChassis){
+      assert.deepEqual(result,[
+        ["Medium",25,["Darkvision 60 ft"],"Medium",25,["Darkvision 60 ft"],"Medium","25 ft"],
+        ["Small",25,["Darkvision 60 ft"],"Small",25,["Darkvision 60 ft"],"Small","25 ft"],
+        ["Medium",30,[],"Medium",30,[],"Medium","30 ft"],
+        ["Small",30,["Darkvision 60 ft"],"Small",30,["Darkvision 60 ft"],"Small","30 ft"]
+      ]);
+      assert.equal(fallback,30);
+      assert.equal(otherRace,30);
+    }
+    const gearforgedTongues=await page.evaluate(()=>{
+      const make=(ed,sub)=>{
+        const race=Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key]?.catalogEntry?.id==="book-toh_gearforged");
+        return pcEnsure(generateCharacter({seed:"CHASSIS-LANG",ed,race,sub,level:1,cls:"Fighter",subclass:"none",bg:"Sage",bonus:"fixed"}));
+      };
+      const old=["Dwarf Chassis","Gnome Chassis","Human Chassis","Kobold Chassis"].map(sub=>make("2014",sub));
+      const fixed=old.map(c=>profInfo(c).langs);
+      const c=old[2], choice="Legacy extra language";
+      const counts=old.map(c=>CHOICES[choice].n(c));
+      c.choices={...c.choices,[choice]:["Common","Machine Speech","Elvish","Draconic"]};
+      c.langs="Celestial (imported)";
+      const saved=pcEnsure(JSON.parse(JSON.stringify(c)));
+      pcLevelTo(saved,2);
+      const selected=recordedOriginLanguages(saved,choice), printed=sheetText(saved);
+      saved.sub="Dwarf Chassis";
+      const changed=profInfo(saved).langs;
+      const modern=make("2024","Human Chassis");
+      modern.choices={...modern.choices,"Origin languages":["Gnomish","Elvish"],[choice]:["Draconic"]};
+      return {fixed,counts,selected,printed,changed,modern:profInfo(modern).langs,modernCount:CHOICES[choice].n(modern)};
+    });
+    assert.deepEqual(gearforgedTongues.fixed,[
+      ["Common","Machine Speech","Dwarvish"],["Common","Machine Speech","Gnomish"],
+      ["Common","Machine Speech"],["Common","Machine Speech","Draconic"]
+    ]);
+    assert.deepEqual(gearforgedTongues.counts,[0,0,1,0]);
+    assert.deepEqual(gearforgedTongues.selected,["Elvish"]);
+    assert.match(gearforgedTongues.printed,/Languages: Common, Machine Speech, Elvish, Celestial \(imported\)/);
+    assert.deepEqual(gearforgedTongues.changed,["Common","Machine Speech","Dwarvish"]);
+    assert.deepEqual(gearforgedTongues.modern,["Common","Gnomish","Elvish"]);
+    assert.equal(gearforgedTongues.modernCount,0);
+    const tomeDarakhulBonuses=await page.evaluate(()=>{
+      const find=ed=>Object.keys(PC_RACES[ed]).find(key=>PC_RACES[ed][key].catalogEntry?.id==="book-toh_darakhul");
+      return ["2014","2024"].map(ed=>{
+        const race=find(ed), entries=PC_RACES[ed][race].subs;
+        const heritage=sub=>raceInfo(ed,race,sub).asi;
+        return [heritage("Dwarf Heritage"),heritage("Tiefling Heritage"),
+          /Wisdom score increases by 2/.test(entries["Dwarf Heritage"].d),
+          /Charisma score increases by 2/.test(entries["Tiefling Heritage"].d)];
+      });
+    });
+    assert.deepEqual(tomeDarakhulBonuses,[
+      [{con:1,wis:2},{con:1,cha:2},true,true],[{},{},true,true]
+    ]);
+    for (const [name, mark, pageNo, intro, rule, other] of [
+      ["Elf","Mark of Shadow",49,/Phiarlan and House Thuranni/,/Minor Illusion/,"Drow"],
+      ["Dwarf","Mark of Warding",51,/House Kundarak/,/Arcane Lock/,"Duergar"]
+    ]) {
+      await page.evaluate(([name,mark])=>openProgression("2014","species",name,mark,null,{overviewFirst:true}),[name,mark]);
+      const dialog=page.locator("#characterReference[open]");
+      const pane=dialog.getByRole("tabpanel");
+      assert.match(await pane.textContent(),intro);
+      assert.equal(await pane.getByRole("link").textContent(),"Eberron: Rising from the Last War, p. "+pageNo+": "+mark);
+      await dialog.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.match(await pane.textContent(),rule);
+      assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
+      await dialog.locator("[data-progression-compare]").selectOption(other);
+      const tab=dialog.getByRole("tab",{name:"Overview",exact:true});
+      if (await tab.count()) {
+        await tab.click();
+        assert.doesNotMatch(await pane.textContent(),intro);
+      }
+      await dialog.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    assert.deepEqual(await page.evaluate(()=>[
+      coreSpeciesBookOverview("2024","Elf","Mark of Shadow",PC_RACES["2024"].Elf),
+      coreSpeciesBookOverview("2014","Dwarf","Mark of Shadow",PC_RACES["2014"].Dwarf),
+      coreSpeciesBookOverview("2014","Elf","Mark of Shadow",{...PC_RACES["2014"].Elf})
+    ]),Array(3).fill(null));
+    for (const [src, name, words, rule] of [
+      ["rthw","Dhampir",/Fangs can reveal/,/other than a Construct or Undead/],
+      ["rthw","Hexblood",/a window into a place/,/up to 25 words/],
+      ["rthw","Lupin",/a pounce can push/,/saving throws until your next turn starts/],
+      ["rthw","Reborn",/Traces of an earlier life/,/four hours/],
+      ["lfl","Boggart",/Mudbutton/,/Walking speed 30 ft/],
+      ["lfl","Faerie",/insectlike characteristics/,/Walking speed 30 ft/],
+      ["lfl","Flamekin",/Mount Tanufel/,/Damage resistances fire/i],
+      ["lfl","Kithkin",/Dundoolin draws scholars/,/Walking speed 30 ft/],
+      ["lfl","Lorwyn Changeling",/persona-focused changelings of Eberron/,/four-legged Beast shape/],
+      ["lfl","Rimekin",/an icy blade/,/cold instead of fire damage/]
+    ]) {
+      await page.evaluate(async ([src,name])=>{
+        const {rows}=await compendiumMatches({ed:"2024",type:"Species",query:name});
+        const r=rows.find(x=>x.name===name&&x.source===dmBook(src).name&&x.group!=="Book reference");
+        if (!r) throw new Error("Missing exact playable species "+src+":"+name);
+        r.open(null);
+      },[src,name]);
+      const origin=page.locator("#characterReference[open]");
+      assert.match(await origin.getByRole("tabpanel").textContent(),words);
+      const label=await origin.getByRole("tabpanel").getByRole("link").textContent();
+      assert.ok(label.startsWith(src==="rthw"?"Ravenloft: The Horrors Within":"Lorwyn: First Light"));
+      await origin.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await origin.locator(".progression-table tbody tr").count(),20);
+      assert.match(await origin.getByRole("tabpanel").textContent(),rule);
+      const rules = origin.locator("[data-adapted-source-rules]");
+      const expected = {
+        Boggart: [/Fury of the Small/, /once per turn/, /Long Rest/],
+        Faerie: [/medium or heavy armor/, /Enlarge\/Reduce at level 5/, /Shadowmoor faerie has Darkvision 120 feet/],
+        Flamekin: [/Burning Hands at level 3/, /waives Flame Blade’s material component/, /Long Rest/],
+        Kithkin: [/Frightened/, /natural 1 on a D20 Test/, /Shadowmoor kithkin has Darkvision 120 feet/]
+      };
+      if (src === "lfl" && Object.hasOwn(expected, name)) {
+        await rules.locator("summary").click();
+        assert.equal(await rules.getAttribute("open"), "");
+        const description = await rules.innerText();
+        assert.match(description, /does not apply them to the character/);
+        for (const pattern of expected[name]) assert.match(description, pattern);
+      } else {
+        assert.equal(await rules.count(), 0);
+      }
+      await origin.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    assert.equal(await page.evaluate(()=>ravenloftLorwynBookOverview("2024","",{catalogEntry:{book:true,ed:"2024",src:"lfl",name:"Elf",id:"reference-lfl-species-elf"}})),null);
+    assert.deepEqual(await page.evaluate(() => {
+      const base = {book:true, ed:"2024", src:"lfl", id:"reference-lfl-species-boggart", name:"Boggart"};
+      return [
+        lorwynAdaptedRules("2014",{catalogEntry:base}),
+        lorwynAdaptedRules("2024",{catalogEntry:{...base, src:"mpmm"}}),
+        lorwynAdaptedRules("2024",{catalogEntry:{...base, name:"Goblin"}}),
+        lorwynAdaptedRules("2024",{catalogEntry:{...base, pend:true}}),
+        lorwynAdaptedRules("2024",{catalogEntry:{...base, id:"reference-lfl-species-elf", name:"Elf"}})
+      ];
+    }), Array(5).fill(null));
+    await page.evaluate(async()=>{
+      const {rows}=await compendiumMatches({ed:"2014",type:"Species",query:"Warforged"});
+      const row=rows.find(x=>x.name==="Warforged"&&x.source===dmBook("erlw").name&&x.group==="Book reference");
+      if (!row) throw new Error("Missing original Eberron Warforged reference");
+      row.open(null);
+    });
+    const originalWarforged=page.locator("#characterReference[open]");
+    assert.match(await originalWarforged.getByRole("tabpanel").textContent(),/a life apart from their creators/);
+    assert.equal(await originalWarforged.getByRole("tabpanel").getByRole("link").textContent(),"Eberron: Rising from the Last War, p. 35: Warforged");
+    await originalWarforged.getByRole("tab",{name:"Rules",exact:true}).click();
+    assert.match(await originalWarforged.getByRole("tabpanel").textContent(),/Integrated Protection/);
+    await originalWarforged.getByRole("button",{name:"Close",exact:true}).click();
+    for (const [ed, source, options] of [
+      ["2014","tce",[["Alchemist",/mixtures and reagents/],["Armorer",/wearing a second skin/],["Artillerist",/woodcarver/i],["Battle Smith",/two legs or four/]]],
+      ["2024","efota",[["Alchemist",/herbalism kit/],["Armorer",/new Dreadnaught/],["Artillerist",/separate inventions/],["Battle Smith",/fights alongside a Steel Defender/],["Cartographer",/magical atlas links companions/]]]
+    ]) {
+      for(const [name,words] of options){
+        await page.evaluate(async ([ed,source,name])=>{
+          const {rows}=await compendiumMatches({ed,type:"Subclass",query:name});
+          const r=rows.find(x=>x.name===name&&x.group==="Artificer"&&x.source===dmBook(source).name);
+          if (!r) throw new Error("Missing exact Artificer specialist "+source+":"+name);
+          r.open(null);
+        },[ed,source,name]);
+        const specialist=page.locator("#characterReference[open]");
+        assert.match(await specialist.getByRole("tabpanel").textContent(),words);
+        const label=await specialist.getByRole("tabpanel").getByRole("link").textContent();
+        assert.ok(label.startsWith(ed==="2014"?"Tasha’s Cauldron of Everything":"Eberron: Forge of the Artificer"));
+        await specialist.getByRole("tab",{name:"Progression",exact:true}).click();
+        assert.equal(await specialist.locator(".progression-table tbody tr").count(),20);
+        await specialist.getByRole("button",{name:"Close",exact:true}).click();
+      }
+    }
+    assert.deepEqual(await page.evaluate(()=>[
+      artificerSpecialistBookOverview("2024","Artificer","Armorer",{ed:"2014",src:"tce",id:"reference-tce-artificer-armorer",cls:"Artificer"}),
+      artificerSpecialistBookOverview("2014","Wizard","Armorer",{ed:"2014",src:"tce",id:"reference-tce-artificer-armorer",cls:"Artificer"}),
+      artificerSpecialistBookOverview("2024","Artificer","Reanimator",{ed:"2024",src:"rthw",id:"reference-rthw-reanimator",cls:"Artificer"})
+    ]),Array(3).fill(null));
+    for (const [name,words] of [
+      ["Death Knight",/Knights of the Ebon Blade/],["Demon Hunter",/unnatural sense/],["Evoker",/all five dragonflights/],
+      ["Hunter",/favored tool/],["Mage",/enchantments rather than armor/],["Priest",/Light and the Void/],
+      ["Shaman",/negotiates with elemental forces/],["Warrior",/different weapon style/]
+    ]) {
+      await page.evaluate(async name=>{
+        const {rows}=await compendiumMatches({ed:"2024",type:"Class",query:name});
+        const row=rows.find(r=>r.name===name&&r.source===dmBook("wow").name&&r.group!=="Book reference");
+        if (!row) throw new Error("Missing playable Azeroth class "+name);
+        row.open(null);
+      },name);
+      const hero=page.locator("#characterReference[open]");
+      assert.match(await hero.getByRole("tabpanel").textContent(),words);
+      assert.match(await hero.getByRole("tabpanel").getByRole("link").textContent(),new RegExp("^D&D: World of Warcraft Gameplay Expansion: "+name+" \\(p\\. \\d+\\)$"));
+      await hero.getByRole("tab",{name:"Progression",exact:true}).click();
+      assert.equal(await hero.locator(".progression-table tbody tr").count(),20);
+      await hero.getByRole("button",{name:"Close",exact:true}).click();
+    }
+    assert.deepEqual(await page.evaluate(()=>[
+      azerothClassBookOverview("2014","Mage",classData("2024","Mage")),
+      azerothClassBookOverview("2024","Wizard",classData("2024","Wizard")),
+      azerothClassBookOverview("2024","Mage",{hbx:{src:"wow",book:false,ed:"2024",id:"book-wow-class-mage",name:"Mage",bookBase:"Wizard"}})
+    ]),Array(3).fill(null));
+    const efotaOverviewGuards=await page.evaluate(()=>[
+      revisedEberronBookOverview("2014","",{catalogEntry:{ed:"2014",book:true,id:"reference-efota-warforged",name:"Warforged",src:"efota",page:46}}),
+      revisedEberronBookOverview("2024","",{catalogEntry:{ed:"2024",id:"reference-efota-warforged",name:"Warforged",src:"efota",page:46}}),
+      revisedEberronBookOverview("2024","",{catalogEntry:{ed:"2024",book:true,id:"reference-efota-warforged",name:"Warforged",src:"efota",page:45}}),
+      revisedEberronBookOverview("2024","",{catalogEntry:{ed:"2024",book:true,id:"reference-efota-warforged",name:"Warforged",src:"erlw",page:46}})
+    ]);
+    assert.deepEqual(efotaOverviewGuards,Array(4).fill(null));
+    const voloAasimarGuards=await page.evaluate(()=>[
+      playableSpeciesBookOverview("2024","Aasimar","",PC_RACES["2024"].Aasimar),
+      playableSpeciesBookOverview("2014","Aasimar","",{src:"mpmm"}),
+      playableSpeciesBookOverview("2014","Aasimar","Fallen Aasimar",{src:"vgm",subs:{"Fallen Aasimar":{src:"homebrew"}}})
+    ]);
+    assert.deepEqual(voloAasimarGuards,Array(3).fill(null));
+    const multiverseIdentityGuards=await page.evaluate(()=>[
+      supplementalSpeciesBookOverview("2024",{name:"Fairy",kind:"Species",src:"mpmm",page:14}),
+      supplementalSpeciesBookOverview("2014",{name:"Fairy",kind:"Species",src:"wbw",page:14}),
+      supplementalSpeciesBookOverview("2014",{name:"Fairy",kind:"Species",src:"mpmm",page:15}),
+      supplementalSpeciesBookOverview("2014",{name:"Fairy",kind:"Monster",src:"mpmm",page:14}),
+      supplementalSpeciesBookOverview("2014",{name:"Genasi (Air)",kind:"Species",src:"mpmm",page:16})
+    ]);
+    assert.deepEqual(multiverseIdentityGuards,Array(5).fill(null));
+    const revisedSpeciesGuards=await page.evaluate(()=>[
+      coreSpeciesBookOverview("2014","Tiefling","Abyssal",{}),
+      coreSpeciesBookOverview("2014","Half-Elf","Mark of Detection",{}),
+      coreSpeciesBookOverview("2024","Aasimar","Unknown lineage",{}),
+      coreSpeciesBookOverview("2024","Goliath","Stone Giant",{src:"MPMM"}),
+      coreSpeciesBookOverview("2024","Goliath","Stone Giant",{subs:{"Stone Giant":{src:"homebrew"}}}),
+      coreSpeciesBookOverview("2024","Human","",{hb:true}),
+      coreSpeciesBookOverview("2024","Tiefling","Custom",{})
+    ]);
+    assert.deepEqual(revisedSpeciesGuards,Array(7).fill(null));
+    const remainingOverviewPilot=[
+      ["Subclass","Life Domain","Cleric",/restores and protects life/],
+      ["Subclass","Path of the Berserker","Barbarian",/fighting recklessly/],
+      ["Subclass","College of Lore","Bard",/forgotten knowledge to be heard/],
+      ["Subclass","Circle of the Land","Druid",/Arid, polar, temperate and tropical/],
+      ["Subclass","Champion","Fighter",/athletic contest/],
+      ["Subclass","Warrior of the Open Hand","Monk",/well-placed open-handed strike/],
+      ["Subclass","Oath of Devotion","Paladin",/honesty, courage and responsibility/],
+      ["Subclass","Hunter","Ranger",/read.*responding to an opponent/],
+      ["Subclass","Thief","Rogue",/Fast hands and practiced climbing/],
+      ["Subclass","Draconic Sorcery","Sorcerer",/manifested wings/],
+      ["Subclass","Fiend Patron","Warlock",/as nearby enemies fall/],
+      ["Subclass","Evoker","Wizard",/protected space/],
+      ["Background","Acolyte",null,/prayer book/i],
+      ["Feat","Alert",null,/exchange their Initiative/],
+      ["Background","Criminal",null,/small crew for protection/],
+      ["Background","Sage",null,/manor libraries and monasteries/],
+      ["Background","Soldier",null,/healer’s kit/],
+      ["Feat","Magic Initiate",null,/two cantrips and a first-level spell/],
+      ["Feat","Savage Attacker",null,/second roll of the weapon’s damage dice/],
+      ["Feat","Skilled",null,/three chosen proficiencies/],
+      ["Spell","Magic Missile",null,/particular color/],
+      ["Spell","Cure Wounds",null,/caster can touch/],
+      ["Spell","Eldritch Blast",null,/energy crackles/],
+      ["Spell","Fire Bolt",null,/small piece of flame/],
+      ["Spell","Fireball",null,/roaring explosion/],
+      ["Spell","Healing Word",null,/uses a spoken component/],
+      ["Spell","Mage Hand",null,/floating, ghostlike hand/],
+      ["Spell","Minor Illusion",null,/does not|produces no sound/],
+      ["Spell","Shield",null,/barrier itself is imperceptible/],
+      ["Spell","Aid",null,/current Hit Points/],
+      ["Spell","Bane",null,/not ability checks/],
+      ["Spell","Bless",null,/not just the first/],
+      ["Spell","Command",null,/fixed set of options/],
+      ["Spell","Guidance",null,/one skill selected/],
+      ["Spell","Guiding Bolt",null,/next attack against the creature/],
+      ["Spell","Hold Person",null,/creature’s type matters/],
+      ["Spell","Lesser Restoration",null,/uses a bonus action/],
+      ["Spell","Counterspell",null,/Constitution save/],
+      ["Spell","Detect Magic",null,/visible aura/],
+      ["Spell","Dispel Magic",null,/already running/],
+      ["Spell","Feather Fall",null,/ends separately/],
+      ["Spell","Fly",null,/take off and hover/],
+      ["Spell","Invisibility",null,/deals damage/],
+      ["Spell","Mirror Image",null,/one d6 per surviving/],
+      ["Spell","Misty Step",null,/unoccupied destination/],
+      ["Item","Backpack",null,/serve as a saddlebag/],
+      ["Item","Bedroll",null,/one Small or Medium traveler/],
+      ["Item","Grappling Hook",null,/does not make any wall climbable/],
+      ["Item","Healer's Kit",null,/does not itself restore Hit Points/],
+      ["Item","Rope",null,/tying a knot, breaking the rope/],
+      ["Item","Thieves' Tools",null,/opening a lock and disarming a trap/],
+      ["Item","Potion of Healing",null,/liquid inside the vial as red/],
+      ["Other rules","Disadvantage","Rules glossary",/keep the lower result/],
+      ["Other rules","Concentration","Rules glossary",/cannot maintain two/],
+      ["Other rules","Cover","Rules glossary",/low wall can shield/],
+      ["Other rules","Difficult Terrain","Rules glossary",/costs 10 feet of movement/],
+      ["Other rules","Temporary Hit Points","Rules glossary",/not the same thing as being healed/],
+      ["Other rules","Prone [Condition]","Rules glossary",/to crawl or spend/],
+      ["Other rules","Grappled [Condition]","Rules glossary",/does not mean helpless/],
+      ["Other rules","Help [Action]","Rules glossary",/two distinct uses/],
+      ["Other rules","Dodge [Action]","Rules glossary",/getting through the next exchange/],
+      ["Other rules","Advantage","Rules glossary",/higher result/],
+    ];
+    for(const [type,name,group,expected] of remainingOverviewPilot){
+      const results=await page.evaluate(async ({type,name,group})=>{
+        const {rows}=await compendiumMatches({ed:"2024",type,query:name});
+        const entries=rows.filter(r=>r.name===name&&(!group||r.group===group));
+        const details=[];
+        for(const r of entries){
+          await r.open(null);
+          const dialog=document.querySelector("#characterReference[open]");
+          const tabs=[...dialog.querySelectorAll('[role="tab"]')].map(b=>b.textContent);
+          /* read the Overview panel whichever tab opens first (spells open on Rules since 2026-12-07) */
+          const overviewTab=[...dialog.querySelectorAll('[role="tab"]')].find(b=>b.textContent==="Overview");
+          const current=overviewTab?document.getElementById(overviewTab.getAttribute("aria-controls")):dialog.querySelector('[role="tabpanel"]:not([hidden])');
+          const opened=dialog.querySelector('[role="tab"][aria-selected="true"]')?.textContent||"";
+          details.push({group:r.group,source:r.source,tabs,opened,lore:current?.textContent.trim()||"",progression:!!dialog.querySelector('.progression-table')});
+          dialog.close();
+        }
+        return details;
+      },{type,name,group});
+      assert.equal(results.filter(row=>row.tabs.includes("Overview")&&expected.test(row.lore)).length,1,JSON.stringify({type,name,results}));
+      assert.ok(results.some(row=>row.tabs.includes(type==="Subclass"?"Progression":"Rules")), name+" rules remain available");
+      if(type==="Spell") assert.ok(results.filter(row=>row.tabs.includes("Overview")).every(row=>row.tabs[0]==="Rules"&&row.opened==="Rules"), name+": spells open on Rules, with Overview second (owner, 2026-12-07)");
+      else assert.ok(results.filter(row=>row.tabs.includes("Overview")).every(row=>row.opened==="Overview"), name+": other kinds still open on Overview");
+      if(type==="Item"&&name==="Potion of Healing") assert.ok(results.some(row=>!/SRD/.test(row.source)&&!row.tabs.includes("Overview")), "same-name DMG item does not inherit the equipment text");
+    }
+    assert.deepEqual(await page.evaluate(()=>[
+      revisedCoreBookOverview("2014","Background","Sage",true),
+      revisedCoreBookOverview("2024","Background","Sage",false),
+      revisedCoreBookOverview("2014","Feat","Skilled",true),
+      revisedCoreBookOverview("2024","Feat","Magic Initiate",false),
+      revisedCoreBookOverview("2014","Spell","Fireball",true),
+      revisedCoreBookOverview("2024","Spell","Shield",false),
+      revisedCoreBookOverview("2014","Spell","Guidance",true),
+      revisedCoreBookOverview("2024","Spell","Lesser Restoration",false),
+      revisedCoreBookOverview("2014","Subclass","Fighter|Champion",true),
+      revisedCoreBookOverview("2024","Subclass","Mage|Evoker",true),
+      revisedCoreBookOverview("2024","Subclass","Wizard|Evoker",false)
+    ]),Array(11).fill(null));
+    const revisedUtilitySpells = await page.evaluate(async names => {
+      const receipts = [];
+      for (const name of names) for (const ed of ["2014", "2024"]) {
+        const { rows } = await compendiumMatches({ ed, type: "Spell", query: name });
+        for (const row of rows.filter(r => r.name === name)) {
+          await row.open(null);
+          const dialog = document.querySelector("#characterReference[open]");
+          const tabs = [...dialog.querySelectorAll('[role="tab"]')];
+          const overview = tabs.find(tab => tab.textContent === "Overview");
+          /* spells open on Rules since 2026-12-07, so read the link from the Overview's own panel */
+          const link = overview && document.getElementById(overview.getAttribute("aria-controls"))?.querySelector("a");
+          const rules = tabs.find(tab => tab.textContent === "Rules");
+          const href = link?.href || null;
+          const label = link?.textContent || null;
+          if (overview && rules) rules.click();
+          const rulesOpen = !!rules && rules.getAttribute("aria-selected") === "true" &&
+            !!dialog.querySelector('[role="tabpanel"]:not([hidden])');
+          receipts.push({ name, ed, href, label, rulesOpen, overview: !!overview });
+          dialog.close();
+        }
+      }
+      return receipts;
+    }, ["Counterspell", "Detect Magic", "Dispel Magic", "Feather Fall", "Fly", "Invisibility", "Mirror Image", "Misty Step"]);
+    for (const name of ["Counterspell", "Detect Magic", "Dispel Magic", "Feather Fall", "Fly", "Invisibility", "Mirror Image", "Misty Step"]) {
+      const legacy = revisedUtilitySpells.filter(r => r.name === name && r.ed === "2014");
+      const revised = revisedUtilitySpells.filter(r => r.name === name && r.ed === "2024").filter(r => r.overview);
+      assert.ok(legacy.length > 0 && legacy.every(r => !r.overview), name + " keeps legacy separate");
+      assert.deepEqual(revised.map(r => [r.href, r.label, r.rulesOpen]), [
+        ["https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions#" + name.replaceAll(" ", ""),
+          "2024 Basic Rules: " + name, true],
+      ]);
+    }
+    console.log("PASS: eight revised spell Overviews match exact publisher links and retain Rules tabs");
+    console.log("PASS: edition-matched book Overview tabs retain Wizard and Dwarf progression and Cat stat blocks");
     const warcraftSubclassAudit=await page.evaluate(()=>{
       const make=(cls,name,level)=>{
         const c=pcEnsure(generateCharacter({seed:"AZEROTH-SUBCLASS",ed:"2024",cls,subclass:name,level,race:"Human",bg:"Sage"}));
@@ -3791,7 +6887,7 @@ const { chromium } = require("playwright");
       allDescribed: true,
       armorerSlots: [4, 2],
       artificerCanPrepare: true,
-      armorerSummary: "Choose Guardian or Infiltrator and switch after a short or long rest with smith’s tools.",
+      armorerSummary: "Choose Guardian or Infiltrator when customizing the suit. You gain its benefits while wearing it and can use Intelligence in place of Strength or Dexterity for the model weapon’s attack and damage rolls. To change models, finish a short or long rest with Smith’s Tools in hand.",
       runeOptions: ["Cloud", "Fire", "Frost", "Stone", "Hill", "Storm"],
       runeLimit: 3,
       scoutFeature: true,
@@ -3867,6 +6963,1448 @@ const { chromium } = require("playwright");
     assert.deepEqual(evoker.features.sort(),["Draconic Resilience","Evoker Spells","Elemental Affinity","Dragon Wings","Dragon Companion"].sort());
     assert.equal(evoker.source,"Evoker");assert.equal(evoker.resistance,true);assert.deepEqual(evoker.wings,[1,60]);assert.deepEqual(evoker.restored,[0,3]);
     assert.equal(evoker.free,true);assert.deepEqual(evoker.cast,["Fly",1,0]);
+    const armorAndDefender = await page.evaluate(() => {
+      const text = (ed, sub, level, key) => progressionRows(ed,"subclass","Artificer",sub)[level-1].find(([name])=>name===key)?.[1]||"";
+      return ["2014","2024"].map(ed=>({
+        armor:text(ed,"Armorer",3,"Arcane Armor"),
+        field:text(ed,"Armorer",3,ed==="2014"?"Defensive Field":"Guardian"),
+        improvement:text(ed,"Armorer",9,ed==="2014"?"Armor Modifications":"Improved Armorer"),
+        perfected:text(ed,"Armorer",15,ed==="2014"?"Guardian":"Perfected Armor"),
+        defender:text(ed,"Battle Smith",3,"Steel Defender"),
+        extraAttack:text(ed,"Battle Smith",5,"Extra Attack"),
+        improvedDefender:text(ed,"Battle Smith",15,"Improved Defender"),
+      }));
+    });
+    const [legacyDefense,revisedDefense] = armorAndDefender;
+    assert.match(legacyDefense.armor,/missing limbs/);
+    assert.match(revisedDefense.armor,/Utilize action/);
+    assert.match(legacyDefense.field,/proficiency bonus/);
+    assert.match(revisedDefense.field,/while Bloodied/i);
+    assert.match(legacyDefense.improvement,/active infusion limit increases by two/);
+    assert.match(revisedDefense.improvement,/Replicate Magic Item plan from the Armor category/);
+    assert.match(legacyDefense.perfected,/ends its turn within 30 feet.*up to 25 feet.*proficiency bonus/);
+    assert.match(revisedDefense.perfected,/2d6 force.*1d10 thunder.*fly speed equal to twice your Speed/s);
+    assert.match(legacyDefense.defender,/acts just after you.*Mending restores 2d6 HP/s);
+    assert.match(revisedDefense.defender,/acts during your turn.*Steel Bond.*touch it as a Magic action/s);
+    assert.doesNotMatch(revisedDefense.defender,/Mending restores/);
+    assert.doesNotMatch(legacyDefense.extraAttack,/Rend/);
+    assert.match(revisedDefense.extraAttack,/forgo one.*Force-Empowered Rend/i);
+    assert.match(legacyDefense.improvedDefender,/\+2 AC/);
+    assert.match(revisedDefense.improvedDefender,/No bonus AC/);
+
+    const xanathar = await page.evaluate(async () => {
+      const read = (cls, sub, lv, f) => progressionRows("2014", "subclass", cls, sub)[lv-1].find(row=>row[0]===f)?.[1]||"";
+      const storm = "Path of the Storm Herald";
+      const guardian = "Path of the Ancestral Guardian";
+      const candidates = [
+        ["Barbarian", guardian, 6, "Spirit Shield"],
+        ["Barbarian", storm, 3, "Sea"], ["Barbarian", storm, 6, "Sea"], ["Barbarian", storm, 14, "Sea"],
+        ["Barbarian", "Path of the Zealot", 14, "Rage beyond Death"],
+        ["Bard", "College of Glamour", 3, "Mantle of Inspiration"],
+        ["Bard", "College of Swords", 3, "Mobile Flourish"],
+        ["Bard", "College of Whispers", 6, "Mantle of Whispers"],
+      ];
+      const keys = candidates.map(([cls,sub]) => subclassEntry("2014",cls,sub)?.src);
+      const sheet = { ed:"2014", cls:"Barbarian", subclass:storm, level:14 };
+      const sheetSea = subclassCharacterFeatures("2014","Barbarian",storm,14).filter(f=>f.f==="Sea").map(f=>featDesc("Sea",sheet,f));
+      const choice = (await compendiumMatches({query:storm,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===storm&&r.source.includes("Xanathar")&&r.group==="Barbarian");
+      if (choice) {
+        choice.open(null);
+        const dialog=document.querySelector("#characterReference");
+        const rendered=dialog.textContent;
+        dialog.close();
+        return {keys,sheetSea,rules:candidates.map(row=>read(...row)), rendered};
+      }
+      return {keys,sheetSea,rules:candidates.map(row=>read(...row)),rendered:""};
+    });
+    assert.deepEqual(xanathar.keys,Array(8).fill("xge"));
+    assert.deepEqual(xanathar.sheetSea,xanathar.rules.slice(1,4));
+    for(const [i, pattern] of [
+      /reaction.*2d6.*3d6.*4d6/s,/Dexterity save.*1d6 lightning.*4d6/s,/breathe underwater.*30-foot swimming/s,
+      /reaction.*Strength save.*falls prone/s,/die when your rage ends.*still have 0 hit points/s,
+      /5 temporary hit points.*reaction.*8 at Bard level 5, 11 at 10, and 14 at 15/s,
+      /5 feet plus the roll.*reaction.*unoccupied space/s,/shadow as a reaction.*long rest.*not secrets.*[+]5/s,
+    ].entries()) assert.match(xanathar.rules[i],pattern);
+    assert.match(xanathar.rendered,/Xanathar.*Storm Heralds draw on.*breathe underwater.*falls prone/s);
+
+    const xanatharDivine = await page.evaluate(async () => {
+      const entries = [
+        ["Cleric","Forge Domain",2,"Channel Divinity: Artisan's Blessing"],
+        ["Cleric","Grave Domain",2,"Channel Divinity: Path to the Grave"],
+        ["Druid","Circle of Dreams",14,"Walker in Dreams"],
+        ["Druid","Circle of the Shepherd",2,"Spirit Totem"],
+        ["Druid","Circle of the Shepherd",14,"Faithful Summons"],
+      ];
+      const rules=entries.map(([cls,sub,lv,n])=>progressionRows("2014","subclass",cls,sub)[lv-1].find(f=>f[0]===n)?.[1]||"");
+      const keys=entries.map(([cls,sub])=>subclassEntry("2014",cls,sub)?.src);
+      const details=[];
+      for (const name of ["Forge Domain","Grave Domain"]) {
+        const result=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Cleric"&&r.source.includes("Xanathar"));
+        if(!result){details.push("");continue;}
+        result.open(null);
+        const dialog=document.querySelector("#characterReference"); details.push(dialog.textContent); dialog.close();
+      }
+      return {keys,rules,details};
+    });
+    assert.deepEqual(xanatharDivine.keys,Array(5).fill("xge"));
+    for(const [i,rx] of [
+      /1-hour ritual.*100 gp.*metal of equal value.*unoccupied surface within 5 feet/s,
+      /Channel Divinity.*within 30 feet.*until the end of your next turn.*vulnerable to all damage/s,
+      /short rest.*Teleportation Circle.*current plane.*fails without using the feature/s,
+      /30-foot-radius.*Bear Spirit.*Hawk Spirit.*Unicorn Spirit.*inside or outside the aura/s,
+      /2014 Conjure Animals.*9th-level.*four beasts of CR 2 or lower.*without concentration/s,
+    ].entries())assert.match(xanatharDivine.rules[i],rx);
+    assert.match(xanatharDivine.details[0],/Xanathar.*Identify, Searing Smite.*Animate Objects, Creation/s);
+    assert.match(xanatharDivine.details[1],/Xanathar.*Bane, False Life.*Antilife Shell, Raise Dead/s);
+
+    const tashasClerics=await page.evaluate(async()=>{
+      const names=["Order Domain","Peace Domain","Twilight Domain"];
+      const keys=["order-domain","peace-domain","twilight-domain"];
+      const details=[];
+      for(const name of names.slice(1)){
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Cleric"&&r.source.includes("Tasha"));
+        if(!choice){details.push("");continue;}
+        choice.open(null);const dialog=document.querySelector("#characterReference");details.push(dialog.textContent);dialog.close();
+      }
+      const rows=names.map((name,i)=>{
+        const row=subclassEntry("2014","Cleric",name,true,"reference-tce-cleric-"+keys[i]);
+        return {id:row?.id,src:row?.src,desc:row?.desc,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))};
+      });
+      const ravnica=subclassEntry("2014","Cleric","Order Domain",true,"reference-ggr-cleric-order-domain");
+      return {rows,details,ravnica:ravnica?.src};
+    });
+    assert.deepEqual(tashasClerics.rows.map(x=>x.src),["tce","tce","tce"]);
+    assert.deepEqual(tashasClerics.rows.map(x=>x.id),["reference-tce-cleric-order-domain","reference-tce-cleric-peace-domain","reference-tce-cleric-twilight-domain"]);
+    assert.equal(tashasClerics.ravnica,"ggr");
+    const [tceOrder,tcePeace,tceTwilight]=tashasClerics.rows;
+    assert.match(tceOrder.desc,/Command and Heroism.*Hold Person and Zone of Truth.*Mass Healing Word and Slow.*Compulsion and Locate Creature.*Commune and Dominate Person/s);
+    assert.match(tcePeace.desc,/Heroism and Sanctuary.*Aid and Warding Bond.*Beacon of Hope and Sending.*Aura of Purity and Otiluke.*Greater Restoration and Rary/s);
+    assert.match(tceTwilight.desc,/Faerie Fire and Sleep.*Moonbeam and See Invisibility.*Aura of Vitality and Leomund.*Aura of Life and Greater Invisibility.*Circle of Power and Mislead/s);
+    assert.match(tceOrder.features["Voice of Authority"],/spell slot of level 1.*reaction immediately.*one weapon attack.*creature you choose and can see/s);
+    assert.match(tceOrder.features["Channel Divinity: Order's Demand"],/see or hear.*Wisdom saves.*takes damage.*drop what it is holding/s);
+    assert.match(tceOrder.features["Order's Wrath"],/start of your next turn.*one of your allies.*2d8 psychic/s);
+    assert.match(tcePeace.features["Protective Bond"],/reaction to teleport.*within 5 feet.*all that damage/);
+    assert.match(tcePeace.features["Expansive Bond"],/60 feet.*5 feet.*resistance to that damage/s);
+    assert.match(tceTwilight.features["Vigilant Blessing"],/next initiative roll.*when you grant it again/);
+    assert.match(tceTwilight.features["Steps of Night"],/dim light or darkness.*walking speed.*1 minute.*proficiency bonus/s);
+    assert.match(tashasClerics.details[0],/Tasha.*Emboldening Bond.*10 minutes.*once per turn.*Balm of Peace.*2d6/s);
+    assert.match(tashasClerics.details[1],/Tasha.*Eyes of Night.*300 feet.*Twilight Sanctuary.*30-foot-radius.*incapacitated.*ends its turn.*charmed or frightened.*half cover/s);
+
+    // Exact 2014-rule Tasha overview pairs.
+    const tashaOverviewPairs = await page.evaluate(async () => {
+      const cases = [
+        ["Fighter", "Psi Warrior"], ["Fighter", "Rune Knight"],
+        ["Monk", "Way of Mercy"], ["Monk", "Way of the Astral Self"],
+        ["Paladin", "Oath of Glory"], ["Paladin", "Oath of the Watchers"],
+        ["Ranger", "Fey Wanderer"], ["Ranger", "Swarmkeeper"],
+        ["Rogue", "Phantom"], ["Rogue", "Soulknife"],
+      ];
+      const out = [];
+      for (const [cls, name] of cases) {
+        const choice = (await compendiumMatches({ query: name, ed: "2014", type: "Subclass" })).rows
+          .find(r => r.name === name && r.group === cls && r.source.includes("Tasha"));
+        choice?.open(null);
+        const modal = document.querySelector("#characterReference");
+        const about = modal?.querySelector('[role="tab"]');
+        const panel = about && document.getElementById(about.getAttribute("aria-controls"));
+        const progression = about?.nextElementSibling;
+        const startsInOverview = about?.getAttribute("aria-selected");
+        progression?.click();
+        out.push({ name, label: panel?.querySelector("a")?.textContent, startsInOverview,
+          progression: progression?.textContent, rows: modal?.querySelectorAll("tbody tr").length,
+          visible: progression?.getAttribute("aria-selected") });
+        modal?.close();
+      }
+      const tce = subclassEntry("2014", "Paladin", "Oath of Glory", true, "reference-tce-paladin-oath-of-glory");
+      const theros = subclassEntry("2014", "Paladin", "Oath of Glory", true, "reference-mot-paladin-oath-of-glory");
+      const negative = [tashaSubclassBookOverview("2014", "Paladin", "Oath of Glory", theros),
+        tashaSubclassBookOverview("2024", "Paladin", "Oath of Glory", tce),
+        tashaSubclassBookOverview("2014", "Paladin", "Oath of Glory", { ...tce, id: "custom" }),
+        tashaSubclassBookOverview("2014", "Ranger", "Oath of Glory", tce)];
+      return { out, negative };
+    });
+    assert.equal(tashaOverviewPairs.out.length, 10);
+    for (const row of tashaOverviewPairs.out) {
+      assert.match(row.label, /^Tasha’s Cauldron of Everything, pp\. /);
+      assert.ok(row.label.endsWith(": " + row.name));
+      assert.equal(row.startsInOverview, "true");
+      assert.equal(row.progression, "Progression");
+      assert.equal(row.visible, "true");
+      assert.equal(row.rows, 20);
+    }
+    assert.deepEqual(tashaOverviewPairs.negative, [null, null, null, null]);
+    // End exact 2014-rule Tasha overview pairs.
+
+    const tceFighters=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Psi Warrior","reference-tce-fighter-psi-warrior"],["Rune Knight","reference-tce-fighter-rune-knight"]]){
+        const row=subclassEntry("2014","Fighter",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Fighter"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceFighters.map(x=>[x.id,x.src]),[["reference-tce-fighter-psi-warrior","tce"],["reference-tce-fighter-rune-knight","tce"]]);
+    assert.match(tceFighters[0].features["Psionic Power"],/twice your proficiency bonus.*Fighter 17.*bonus action.*short or long rest/s);
+    assert.match(tceFighters[0].features["Telekinetic Movement"],/visible loose object.*another willing visible creature within 30 feet.*vacant space.*Tiny object.*short or long rest/s);
+    assert.match(tceFighters[0].features["Telekinetic Master"],/no components.*concentrate.*casting turn.*long rest/s);
+    assert.match(tceFighters[0].text,/Tasha.*Protective Field.*at least 1 point.*Telekinetic Master/s);
+    assert.match(tceFighters[1].features["Rune Carver"],/two runes at Fighter 3.*five at 15.*One of your runes.*Cloud:.*Fire:.*Frost:.*Stone:.*Hill.*Storm/s);
+    assert.match(tceFighters[1].text,/Tasha.*Giant.s Might.*Runic Shield.*Master of Runes.*Runic Juggernaut/s);
+
+    const tceMonks=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Way of Mercy","reference-tce-monk-way-of-mercy"],["Way of the Astral Self","reference-tce-monk-way-of-the-astral-self"]]){
+        const row=subclassEntry("2014","Monk",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Monk"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceMonks.map(x=>[x.id,x.src]),[["reference-tce-monk-way-of-mercy","tce"],["reference-tce-monk-way-of-the-astral-self","tce"]]);
+    assert.match(tceMonks[0].features["Physician's Touch"],/one disease.*Blinded.*Stunned.*Poisoned until the end of your next turn/s);
+    assert.match(tceMonks[0].features["Flurry of Healing and Harm"],/each strike.*extra ki.*once per turn.*does not remove the cost/s);
+    assert.match(tceMonks[0].text,/Tasha.*Hand of Healing.*herbalism kit.*raven.*Hand of Ultimate Mercy.*24 hours.*4d10/s);
+    assert.match(tceMonks[1].features["Visage of the Astral Self"],/magical and ordinary darkness within 120 feet.*within 60 feet.*within 600 feet/s);
+    assert.match(tceMonks[1].features["Body of the Astral Self"],/Acid.*Thunder.*1d10 plus Wisdom.*Once on each of your turns/s);
+    assert.match(tceMonks[1].text,/Tasha.*Arms of the Astral Self.*two Martial Arts dice.*5 feet of extra reach.*Awakened Astral Self.*5 ki points.*make three instead/s);
+
+    const tcePaladins=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Oath of Glory","reference-tce-paladin-oath-of-glory"],["Oath of the Watchers","reference-tce-paladin-oath-of-the-watchers"]]){
+        const row=subclassEntry("2014","Paladin",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Paladin"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tcePaladins.map(x=>[x.id,x.src]),[["reference-tce-paladin-oath-of-glory","tce"],["reference-tce-paladin-oath-of-the-watchers","tce"]]);
+    assert.match(tcePaladins[0].features["Oath Spells"],/Guiding Bolt, Heroism.*Compulsion, Freedom of Movement.*Commune, Flame Strike/s);
+    assert.match(tcePaladins[0].features["Aura of Alacrity"],/walking speed.*within 5 feet.*through the end of that turn.*radius becomes 10 feet/s);
+    assert.match(tcePaladins[0].text,/Tasha.*Inspiring Smite.*2d8 plus your Paladin level.*Living Legend.*turn one missed weapon attack into a hit/s);
+    assert.match(tcePaladins[1].features["Oath Spells"],/Alarm, Detect Magic.*Counterspell, Nondetection.*Hold Monster, Scrying/s);
+    assert.match(tcePaladins[1].features["Abjure the Extraplanar"],/able to hear.*Wisdom saves.*1 minute or until damaged.*Dash.*Dodge/s);
+    assert.match(tcePaladins[1].text,/Tasha.*Aura of the Sentinel.*proficiency bonus.*radius becomes 30 feet.*Mortal Bulwark.*120-foot truesight.*24 hours/s);
+
+    const tceRangers=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Fey Wanderer","reference-tce-ranger-fey-wanderer"],["Swarmkeeper","reference-tce-ranger-swarmkeeper"]]){
+        const row=subclassEntry("2014","Ranger",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Ranger"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceRangers.map(x=>[x.id,x.src]),[["reference-tce-ranger-fey-wanderer","tce"],["reference-tce-ranger-swarmkeeper","tce"]]);
+    assert.match(tceRangers[0].features["Fey Wanderer Magic"],/9, Dispel Magic.*17, Mislead.*fey gift/s);
+    assert.match(tceRangers[0].features["Fey Reinforcements"],/Ranger 11.*Summon Fey.*material component.*one casting per long rest.*Concentration.*1 minute/s);
+    assert.match(tceRangers[0].text,/Tasha.*Dreadful Strikes.*same creature.*once per turn.*Beguiling Twist.*120 feet.*Misty Wanderer.*willing creature/s);
+    assert.match(tceRangers[1].features["Swarmkeeper Magic"],/Mage Hand.*3, Faerie Fire.*17, Insect Plague/s);
+    assert.match(tceRangers[1].features["Gathered Swarm"],/until you die.*1d6 Piercing.*15 feet.*Strength save.*yourself 5 feet/s);
+    assert.match(tceRangers[1].text,/Tasha.*Writhing Tide.*10 feet with hover.*Mighty Swarm.*1d8.*half cover.*Swarming Dispersal.*resistance.*30 feet/s);
+
+    const tceRogues=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Phantom","reference-tce-rogue-phantom"],["Soulknife","reference-tce-rogue-soulknife"]]){
+        const row=subclassEntry("2014","Rogue",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Rogue"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceRogues.map(x=>[x.id,x.src]),[["reference-tce-rogue-phantom","tce"],["reference-tce-rogue-soulknife","tce"]]);
+    assert.match(tceRogues[0].features["Wails from the Grave"],/different creature.*30 feet.*rounded up.*Necrotic damage.*long rest/s);
+    assert.match(tceRogues[0].features["Tokens of the Departed"],/free hand.*proficiency bonus.*Constitution saves.*wherever it is.*need not tell the truth/s);
+    assert.match(tceRogues[0].text,/Tasha.*Ghost Walk.*fly at 10 feet.*difficult terrain.*1d10 Force.*Death.s Friend/s);
+    assert.match(tceRogues[1].features["Psychic Whispers"],/As an action.*1 mile.*No shared language.*at least one language/s);
+    assert.match(tceRogues[1].features["Psychic Blades"],/Attack action.*normal range 60 feet; no long range.*other free hand.*1d4/s);
+    assert.match(tceRogues[1].text,/Tasha.*Psionic Power.*twice your proficiency bonus.*bonus action.*Psychic Veil.*worn and carried gear.*Rend Mind.*three Psionic Energy dice/s);
+
+    const tceSorcerers=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Aberrant Mind","reference-tce-sorcerer-aberrant-mind"],["Clockwork Soul","reference-tce-sorcerer-clockwork-soul"]]){
+        const row=subclassEntry("2014","Sorcerer",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Sorcerer"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceSorcerers.map(x=>[x.id,x.src]),[["reference-tce-sorcerer-aberrant-mind","tce"],["reference-tce-sorcerer-clockwork-soul","tce"]]);
+    assert.match(tceSorcerers[0].features["Psionic Spells"],/1, Arms of Hadar.*Mind Sliver.*9, Rary.*Telekinesis.*same-level Divination or Enchantment.*Sorcerer, Warlock or Wizard/s);
+    assert.match(tceSorcerers[0].features["Revelation in Flesh"],/10 minutes.*total cover.*hover.*twice.*1 inch without squeezing.*5 feet of movement/s);
+    assert.match(tceSorcerers[0].text,/Tasha.*Psionic Sorcery.*Material components the spell would not consume.*Warping Implosion.*120 feet.*3d10 Force.*5 Sorcery Points/s);
+    assert.match(tceSorcerers[1].features["Clockwork Magic"],/1, Alarm and Protection from Evil and Good.*9, Greater Restoration and Wall of Force.*same-level Abjuration or Transmutation/s);
+    assert.match(tceSorcerers[1].features["Bastion of Law"],/1–5 Sorcery Points.*30 feet.*one d8 per point.*next long rest or use/s);
+    assert.match(tceSorcerers[1].text,/Tasha.*Restore Balance.*60 feet.*Trance of Order.*Clockwork Cavalcade.*30-foot cube.*100 hit points.*level 6 or lower.*7 Sorcery Points/s);
+
+    const tceWarlocks=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["The Fathomless","reference-tce-warlock-the-fathomless"],["The Genie","reference-tce-warlock-the-genie"]]){
+        const row=subclassEntry("2014","Warlock",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Warlock"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceWarlocks.map(x=>[x.id,x.src]),[["reference-tce-warlock-the-fathomless","tce"],["reference-tce-warlock-the-genie","tce"]]);
+    assert.match(tceWarlocks[0].text,/Tasha.*not spells learned automatically.*Summon Elemental \(Water only\).*Cone of Cold.*Tentacle of the Deeps/s);
+    assert.match(tceWarlocks[0].features["Tentacle of the Deeps"],/60 feet.*1 minute.*melee spell attack.*1d8 Cold.*2d8 at Warlock level 10.*long rest/s);
+    assert.match(tceWarlocks[0].features["Fathomless Plunge"],/five willing creatures.*30 feet.*1 mile.*pond.*short or long rest/s);
+    assert.match(tceWarlocks[1].text,/Tasha.*9, Wish.*Dao, Sanctuary.*Wall of Stone.*Djinni, Thunderwave.*Seeming.*Efreeti, Burning Hands.*Flame Strike.*Marid, Fog Cloud.*Cone of Cold/s);
+    assert.match(tceWarlocks[1].features["Bottled Respite"],/20 feet high and 20 feet in radius.*twice your proficiency bonus.*nearest free space.*long rest/s);
+    assert.match(tceWarlocks[1].features["Limited Wish"],/casting time of 1 action.*6 or lower.*costly components.*1d4 long rests/s);
+
+    const tceWizards=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [name,id] of [["Bladesinging","reference-tce-wizard-bladesinging"],["Order of Scribes","reference-tce-wizard-order-of-scribes"]]){
+        const row=subclassEntry("2014","Wizard",name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group==="Wizard"&&r.source.includes("Tasha"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(tceWizards.map(x=>[x.id,x.src]),[["reference-tce-wizard-bladesinging","tce"],["reference-tce-wizard-order-of-scribes","tce"]]);
+    assert.match(tceWizards[0].features["Bladesong"],/bonus action.*1 minute.*two hands.*at least \+1.*10 feet.*proficiency bonus.*long rest/s);
+    assert.match(tceWizards[0].features["Extra Attack"],/Attack action on your turn.*two attacks.*cantrips in place of one/s);
+    assert.match(tceWizards[0].text,/Tasha.*Song of Defense.*5 times the slot.*Song of Victory.*melee weapon attacks/s);
+    assert.match(tceWizards[1].features["Awakened Spellbook"],/different spell.*level equals the slot.*extra 10 minutes.*short rest.*old copy loses the spells/s);
+    assert.match(tceWizards[1].features["Manifest Mind"],/60-foot darkvision.*proficiency bonus.*30 feet.*300 feet.*Dispel Magic.*slot of any level/s);
+    assert.match(tceWizards[1].text,/Tasha.*Master Scrivener.*one level higher.*halve both the gold cost/s);
+    assert.match(tceWizards[1].features["One with the Word"],/prevent all that damage.*3d6.*0 hit points.*1d6 long rests.*cannot cast them from any source/s);
+
+    const scagRows=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [cls,name,id] of [
+        ["Barbarian","Path of the Battlerager","reference-scag-barbarian-path-of-the-battlerager"],
+        ["Cleric","Arcana Domain","reference-scag-cleric-arcana-domain"],
+        ["Fighter","Purple Dragon Knight (Banneret)","reference-scag-fighter-purple-dragon-knight-banneret"]
+      ]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Sword Coast"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.l+"|"+x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(scagRows.map(x=>[x.id,x.src]),[["reference-scag-barbarian-path-of-the-battlerager","scag"],["reference-scag-cleric-arcana-domain","scag"],["reference-scag-fighter-purple-dragon-knight-banneret","scag"]]);
+    assert.match(scagRows[0].text,/Sword Coast.*Battlerager Armor.*bonus action.*1d4 Piercing.*successful grapple.*3 Piercing.*DM can waive/s);
+    assert.match(scagRows[1].text,/Sword Coast.*1, Detect Magic and Magic Missile.*9, Planar Binding and Teleportation Circle.*always prepared.*Arcane Abjuration/s);
+    assert.match(scagRows[1].features["2|Channel Divinity: Arcane Abjuration"],/30 feet.*Wisdom save.*1 minute.*Dodge.*plane of origin.*CR 1\/2.*17, CR 4/s);
+    assert.match(scagRows[2].text,/Sword Coast.*Cormyr.*Rallying Cry.*up to three allies.*Inspiring Surge.*At Fighter level 18.*Bulwark/s);
+    assert.match(scagRows[2].features["15|Bulwark"],/Indomitable.*60 feet.*same effect.*must use the new result/s);
+
+    const scagMonksAndCrown=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [cls,name,id] of [
+        ["Monk","Way of the Long Death","reference-scag-monk-way-of-the-long-death"],
+        ["Monk","Way of the Sun Soul","reference-scag-monk-way-of-the-sun-soul"],
+        ["Paladin","Oath of the Crown","reference-scag-paladin-oath-of-the-crown"]
+      ]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Sword Coast"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(scagMonksAndCrown.map(x=>[x.id,x.src]),[["reference-scag-monk-way-of-the-long-death","scag"],["reference-scag-monk-way-of-the-sun-soul","scag"],["reference-scag-paladin-oath-of-the-crown","scag"]]);
+    assert.match(scagMonksAndCrown[0].text,/Sword Coast.*Touch of Death.*5 feet.*Hour of Reaping.*Every creature within 30 feet.*Mastery of Death.*1 ki point.*no action/s);
+    assert.match(scagMonksAndCrown[1].features["Searing Sunburst"],/150 feet.*20-foot-radius.*opaque total cover.*on success it takes none.*up to 3 ki points/s);
+    assert.match(scagMonksAndCrown[1].text,/Sword Coast.*Radiant Sun Bolt.*d4.*Martial Arts die.*two more as a bonus action.*Searing Arc Strike.*half your Monk level/s);
+    assert.match(scagMonksAndCrown[2].text,/Sword Coast.*Champion Challenge.*ever more than 30 feet.*Oath Spells.*Command, Compelled Duel.*Circle of Power, Geas.*Divine Allegiance.*cannot be prevented or reduced/s);
+    assert.match(scagMonksAndCrown[2].features["Exalted Champion"],/1 hour.*nonmagical weapons.*death saving throws.*Wisdom saves.*incapacitated or die.*long rest/s);
+
+    const sunSoulPrints=await page.evaluate(async()=>{
+      const found=(await compendiumMatches({query:"Way of the Sun Soul",ed:"2014",type:"Subclass"})).rows
+        .filter(r=>r.name==="Way of the Sun Soul"&&r.group==="Monk");
+      return found.map(row=>{
+        row.open(null);
+        const dialog=document.querySelector("#characterReference"), text=dialog.textContent;
+        dialog.close();
+        return {source:row.source,text};
+      });
+    });
+    assert.equal(sunSoulPrints.filter(x=>x.source.includes("Sword Coast")).length,1);
+    assert.equal(sunSoulPrints.filter(x=>x.source.includes("Xanathar")).length,1);
+    assert.match(sunSoulPrints.find(x=>x.source.includes("Sword Coast")).text,/Sword Coast.*inner radiance/s);
+    assert.match(sunSoulPrints.find(x=>x.source.includes("Xanathar")).text,/Xanathar.*Radiant Sun Bolt/s);
+    assert.doesNotMatch(sunSoulPrints.find(x=>x.source.includes("Xanathar")).text,/inner radiance/s);
+
+    const restrictedSunSoul=await page.evaluate(async()=>{
+      const previous=activeId,id="test-original-printing-reference";
+      Store.cache.set(id,{id,sourceRules:{edition:"2014",books:["scag"],homebrew:false}});
+      activeId=id;
+      try {
+        return (await compendiumMatches({query:"Way of the Sun Soul",ed:"2024",type:"Subclass"})).rows
+          .filter(row=>row.name==="Way of the Sun Soul").map(row=>[row.source,row.ed]);
+      } finally {
+        activeId=previous;
+        Store.cache.delete(id);
+      }
+    });
+    assert.equal(restrictedSunSoul.length,1);
+    assert.match(restrictedSunSoul[0][0],/Sword Coast/);
+    assert.equal(restrictedSunSoul[0][1],"2014");
+
+    const scagFinal=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [cls,name,id] of [
+        ["Rogue","Mastermind","reference-scag-rogue-mastermind"],
+        ["Rogue","Swashbuckler","reference-scag-rogue-swashbuckler"],
+        ["Sorcerer","Storm Sorcery","reference-scag-sorcerer-storm-sorcery"],
+        ["Warlock","The Undying","reference-scag-warlock-the-undying"],
+        ["Wizard","Bladesinging","reference-scag-wizard-bladesinging"]
+      ]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Sword Coast"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(scagFinal.map(x=>x.src),Array(5).fill("scag"));
+    assert.deepEqual(scagFinal.map(x=>x.id),["reference-scag-rogue-mastermind","reference-scag-rogue-swashbuckler","reference-scag-sorcerer-storm-sorcery","reference-scag-warlock-the-undying","reference-scag-wizard-bladesinging"]);
+    assert.match(scagFinal[0].text,/Sword Coast.*criminal rings.*Master of Tactics.*bonus action.*30 feet.*Insightful Manipulator.*outside combat/s);
+    assert.match(scagFinal[1].text,/Sword Coast.*Panache.*shares? one of your languages/s);
+    assert.match(scagFinal[1].features.Panache,/hear you.*share one of your languages.*hostile.*60 feet apart.*nonhostile.*friendly acquaintance.*harmful/s);
+    assert.match(scagFinal[2].text,/Sword Coast.*Heart of the Storm.*level 1 or higher.*within 10 feet.*Wind Soul.*60 feet.*Charisma modifier.*short or long rest/s);
+    assert.match(scagFinal[3].text,/Sword Coast.*False Life and Ray of Sickness.*Contagion and Legend Lore.*Among the Dead.*area effect.*24 hours/s);
+    assert.match(scagFinal[4].text,/Sword Coast.*elves and half-elves.*Bladesong.*Use it twice.*short or long rest.*Extra Attack.*does not let you replace an attack with a cantrip/s);
+    assert.match(tceWizards[0].features["Extra Attack"],/cast one of your cantrips/s);
+
+
+
+
+    const dmGuideVillainOptions=await page.evaluate(async()=>{
+      const found=[];
+      for(const [cls,name,id] of [["Cleric","Death Domain","book-dmg14-death-domain"],["Paladin","Oathbreaker","book-dmg14-oathbreaker"]]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Dungeon Master"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        found.push({id:row?.id,levels:row?.features.map(f=>f.l),text});
+      }
+      return found;
+    });
+    assert.deepEqual(dmGuideVillainOptions.map(x=>[x.id,x.levels]),[["book-dmg14-death-domain",[1,1,1,2,6,8,17]],["book-dmg14-oathbreaker",[3,3,3,7,15,20]]]);
+    assert.match(dmGuideVillainOptions[0].text,/Death Domain.*DM approval.*False Life and Ray of Sickness.*Antilife Shell and Cloudkill.*5 plus twice your cleric level.*does not bypass immunity.*2d8.*consumed materials for both/s);
+    assert.match(dmGuideVillainOptions[1].text,/Oathbreaker.*evil Paladin of at least level 3.*dangerous quest or trial.*not to another atonement.*Contagion and Dominate Person.*24 hours.*more than 30 feet away.*whether friendly or hostile.*4d10 Psychic.*3d10/s);
+
+
+
+    {
+      const tomeBarbarians=await page.evaluate(async specs=>{
+        const out=[];
+        for(const [id,count] of specs){
+          const base="book-toh_path-of-"+id;
+          const search=(await compendiumMatches({query:"Path of "+id.replaceAll("-"," "),ed:"2014",type:"Subclass"})).rows
+            .filter(r=>r.group==="Barbarian"&&r.source.includes("Tome of Heroes"));
+          const found=search.find(r=>r.name.toLowerCase()==="path of "+id.replaceAll("-"," "));
+          if(!found)throw new Error("Missing Tome path "+id);
+          const legacy=subclassEntry("2014","Barbarian",found.name,true,base), revised=subclassEntry("2024","Barbarian",found.name,true,base);
+          found.open(null);const dialog=document.querySelector("#characterReference"), detail=dialog.textContent;dialog.close();
+          out.push({id:legacy.id,count:legacy.features.length,review:legacy.featureSourceReview,revised:revised?.id,detail});
+        }
+        return out;
+      },[["booming-magnificence",5],["hellfire",4],["mistwood",5],["the-dragon",5],["the-herald",5],["the-inner-eye",4],["thorns",5]]);
+      assert.deepEqual(tomeBarbarians.map(r=>r.count),[5,4,5,5,5,4,5]);
+      for(const row of tomeBarbarians){
+        assert.equal(row.id,row.revised);
+        assert.equal(row.review.primaryVerified,true);
+        assert.equal(row.review.runtimeVerified,false);
+      }
+      const [roar,fire,mist,dragon,herald,inner,thorns]=tomeBarbarians.map(r=>r.detail);
+      assert.match(roar,/during this Rage.*Running Leap.*10-foot.*Lion.s Glory.*Resonant Bellow.*Victorious Roar/is);
+      assert.match(fire,/Hellish Aspect.*1d6 Fire damage.*Hell.s Vengeance.*Hellfire Shield.*warm version.*Devilish Essence/is);
+      assert.match(mist,/Stealth proficiency.*Reckless Attack.*Misty Step.*same Bonus Action.*Mist Dance.*two willing creatures/is);
+      assert.match(dragon,/black or copper.*1d8.*second use.*Heart.*Hide.*Sight.*Wings.*60-foot cone.*12d8/is);
+      assert.match(herald,/another Rage use.*History and Performance.*Identify as a ritual.*three times.*2d6 Thunder/is);
+      assert.match(inner,/before your first turn.*one extra Reaction on each of your turns.*limited to this path.*move 5 feet.*Foretelling Tactics.*lower result/is);
+      assert.match(thorns,/1d8 at level 14.*grapple check.*drops that weapon.*Poisoned.*4d6 Piercing/is);
+    }
+
+    {
+      const bards=await page.evaluate(async keys=>{
+        const out=[];
+        for(const key of keys){
+          const title="College of "+key.replaceAll("-"," "),id="book-toh_college-of-"+key;
+          const result=(await compendiumMatches({query:title,ed:"2014",type:"Subclass"})).rows.find(r=>r.name.toLowerCase()===title.toLowerCase()&&r.group==="Bard"&&r.source.includes("Tome of Heroes"));
+          if(!result)throw new Error("Missing Tome college "+key);
+          const legacy=subclassEntry("2014","Bard",result.name,true,id), revised=subclassEntry("2024","Bard",result.name,true,id);
+          result.open(null);const dialog=document.querySelector("#characterReference"), detail=dialog.textContent;dialog.close();
+          out.push({id:legacy?.id,revised:revised?.id,levels:legacy?.features.map(f=>f.l),review:legacy?.featureSourceReview,detail});
+        }
+        return out;
+      },["echoes","investigation","shadows","sincerity","tactics","the-cat"]);
+      assert.equal(bards.length,6);
+      for (const bard of bards) {
+        assert.ok(bard.id);
+        assert.equal(bard.id,bard.revised);
+        assert.deepEqual(bard.levels,[3,3,6,14]);
+        assert.equal(bard.review.primaryVerified,true);
+        assert.equal(bard.review.runtimeVerified,false);
+      }
+      const [echoes,investigation,shadows,sincerity,tactics,cat]=bards.map(r=>r.detail);
+      assert.match(echoes,/concentration check.*Blindsight.*6d6.*falls Prone/is);
+      assert.match(investigation,/Intelligence is 3 or less.*twice the roll.*1 inch of lead/is);
+      assert.match(shadows,/dim light or darkness.*condition immunities.*Greater Restoration/is);
+      assert.match(sincerity,/Guard.*Spy or Veteran.*Charisma save.*Font of Inspiration/is);
+      assert.match(tactics,/Indirect Approach.*spell or another area effect.*every friendly creature within 10 feet/is);
+      assert.match(cat,/climb speed.*two-weapon fighting.*no uses left/is);
+    }
+
+    {
+      const domains=await page.evaluate(async keys=>{
+        const out=[];
+        for(const key of keys){
+          const title=key.charAt(0).toUpperCase()+key.slice(1)+" Domain", id="book-toh_"+key+"-domain";
+          const result=(await compendiumMatches({query:title,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===title&&r.group==="Cleric"&&r.source.includes("Tome of Heroes"));
+          if(!result)throw new Error("Missing Tome domain "+key);
+          const old=subclassEntry("2014","Cleric",title,true,id), revised=subclassEntry("2024","Cleric",title,true,id);
+          result.open(null);const dialog=document.querySelector("#characterReference"), detail=dialog.textContent;dialog.close();
+          out.push({id:old?.id,revised:revised?.id,count:old?.features.length,review:old?.featureSourceReview,detail});
+        }
+        return out;
+      },["mercy","portal","serpent","shadow","vermin","wind"]);
+      assert.deepEqual(domains.map(row=>row.count),[7,8,7,7,6,6]);
+      for(const row of domains){
+        assert.ok(row.id);assert.equal(row.id,row.revised);
+        assert.equal(row.review.primaryVerified,true);
+        assert.equal(row.review.runtimeVerified,false);
+      }
+      const [mercy,portal,serpent,shadow,vermin,wind]=domains.map(r=>r.detail);
+      assert.match(mercy,/wounded creature within 30 feet.*damage actually dealt.*half the damage dealt/is);
+      assert.match(portal,/nearest free space.*not as always prepared.*Replace its destination/is);
+      assert.match(serpent,/snakes only.*below half your maximum HP/is);
+      assert.match(shadow,/Restrained on failure or Grappled on success.*until the end of your next turn/is);
+      assert.match(vermin,/Disease-immune targets.*cannot transmit lycanthropy/is);
+      assert.match(wind,/as a bonus action to end Grappled.*use an action to raise a 20-foot-radius tornado/is);
+    }
+
+    {
+      const circles=await page.evaluate(async pairs=>{
+        const out=[];
+        for(const [key,title] of pairs){
+          const id="book-toh_circle-of-"+key;
+          const result=(await compendiumMatches({query:title,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===title&&r.group==="Druid"&&r.source.includes("Tome of Heroes"));
+          if(!result)throw new Error("Missing Tome circle "+key);
+          const legacy=subclassEntry("2014","Druid",title,true,id), revised=subclassEntry("2024","Druid",title,true,id);
+          result.open(null);const dialog=document.querySelector("#characterReference"), detail=dialog.textContent;dialog.close();
+          out.push({id:legacy?.id,revised:revised?.id,count:legacy?.features.length,review:legacy?.featureSourceReview,detail});
+        }
+        return out;
+      },[["ash","Circle of Ash"],["bees","Circle of Bees"],["crystals","Circle of Crystals"],["sand","Circle of Sand"],["the-green","Circle of the Green"],["the-shapeless","Circle of the Shapeless"],["wind","Circle of Wind"]]);
+      assert.deepEqual(circles.map(row=>row.count),[5,6,4,5,5,5,7]);
+      for(const row of circles){
+        assert.ok(row.id);assert.equal(row.id,row.revised);
+        assert.equal(row.review.primaryVerified,true);
+        assert.equal(row.review.runtimeVerified,false);
+      }
+      const [ash,bees,crystals,sand,green,ooze,wind]=circles.map(r=>r.detail);
+      assert.match(ash,/Covered in Ash.*temporary HP.*before it takes that damage.*half maximum HP/is);
+      assert.match(bees,/Bee Bond.*Bee Stinger.*Hive Mind.*Mantle of Bees/is);
+      assert.match(crystals,/Clarity.*Cleansing.*Focus.*Healing.*Vitality/is);
+      assert.match(sand,/Sand Dervish.*unoccupied space within 30 feet/is);
+      assert.match(green,/ten fruit.*Thorn Attack.*1d8/is);
+      assert.match(ooze,/total cover from outside you.*Strength.*Athletics/is);
+      assert.match(wind,/Message.*air elemental only.*regain HP/is);
+    }
+
+    {
+      const fighters=await page.evaluate(async pairs=>{
+        const out=[];
+        for(const [key,title] of pairs){
+          const id="book-toh_"+key;
+          const result=(await compendiumMatches({query:title,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===title&&r.group==="Fighter"&&r.source.includes("Tome of Heroes"));
+          if(!result)throw new Error("Missing Tome Fighter "+key);
+          const legacy=subclassEntry("2014","Fighter",title,true,id), revised=subclassEntry("2024","Fighter",title,true,id);
+          result.open(null);const dialog=document.querySelector("#characterReference"), detail=dialog.textContent;dialog.close();
+          out.push({id:legacy?.id,revised:revised?.id,count:legacy?.features.length,review:legacy?.featureSourceReview,detail});
+        }
+        return out;
+      },[["chaplain","Chaplain"],["legionary","Legionary"],["pugilist","Pugilist"],["radiant-pikeman","Radiant Pikeman"],["timeblade","Timeblade"],["tunnel-watcher","Tunnel Watcher"]]);
+      assert.deepEqual(fighters.map(row=>row.count),[6,7,6,6,5,7]);
+      for(const row of fighters){
+        assert.ok(row.id);assert.equal(row.id,row.revised);
+        assert.equal(row.review.primaryVerified,true);
+        assert.equal(row.review.runtimeVerified,false);
+      }
+      const [chaplain,legionary,pugilist,pikeman,timeblade,tunnel]=fighters.map(r=>r.detail);
+      assert.match(chaplain,/Field Medic.*recover half your total Hit Dice plus one.*Hospitaler.*quarter/is);
+      assert.match(legionary,/Vigilance.*drops to 0 HP.*move up to your speed toward it/is);
+      assert.match(pugilist,/Opportunistic Brawler.*special Reaction.*not an Opportunity Attack.*at most once per creature/is);
+      assert.match(pikeman,/Harassing Strike.*Shove.*Radiant Fighting.*Formation Tactics/is);
+      assert.match(timeblade,/Continuity Rift.*8d8 Psychic.*Temporal Warrior.*1d4 \+ 1 turns/is);
+      assert.match(tunnel,/Cave-In.*three-quarters cover.*Against the Tide/is);
+    }
+
+    {
+      const monks=await page.evaluate(async pairs=>{
+        const out=[];
+        for(const [key,title] of pairs){
+          const id="book-toh_way-of-"+key;
+          const result=(await compendiumMatches({query:title,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===title&&r.group==="Monk"&&r.source.includes("Tome of Heroes"));
+          if(!result)throw new Error("Missing Tome Monk "+key);
+          const legacy=subclassEntry("2014","Monk",title,true,id), revised=subclassEntry("2024","Monk",title,true,id);
+          result.open(null);const dialog=document.querySelector("#characterReference"), detail=dialog.textContent;dialog.close();
+          out.push({id:legacy?.id,revised:revised?.id,count:legacy?.features.length,review:legacy?.featureSourceReview,detail});
+        }
+        return out;
+      },[["concordant-motion","Way of Concordant Motion"],["the-dragon","Way of the Dragon"],["the-humble-elephant","Way of the Humble Elephant"],["the-still-waters","Way of the Still Waters"],["the-tipsy-monkey","Way of the Tipsy Monkey"],["the-unerring-arrow","Way of the Unerring Arrow"],["the-wildcat","Way of the Wildcat"]]);
+      assert.deepEqual(monks.map(row=>row.count),[4,5,4,5,5,5,5]);
+      for(const row of monks){
+        assert.ok(row.id);assert.equal(row.id,row.revised);
+        assert.equal(row.review.primaryVerified,true);
+        assert.equal(row.review.runtimeVerified,false);
+      }
+      const [motion,dragon,elephant,waters,tipsy,arrow,wildcat]=monks.map(r=>r.detail);
+      assert.match(motion,/Deflect Strike.*Concordant Mind.*5 ki.*same Reaction/is);
+      assert.match(dragon,/Draconic Affiliation.*Lightning.*Conquering Wyrm.*4d6/is);
+      assert.match(elephant,/Unyielding Step.*minimum speed of 15 feet.*Thick Hide/is);
+      assert.match(waters,/expend only dice showing 1 or 2.*Duality of Water/is);
+      assert.match(tipsy,/Adaptive Fighting.*rare.*Jester Style.*Stumbling Stance/is);
+      assert.match(arrow,/Steel Rain Blossom.*total cover automatically passes.*Improbable Shot.*extradimensional space/is);
+      assert.match(wildcat,/Hundred Step Strike.*speed 0.*after a miss it provokes normally/is);
+    }
+
+    const tohCompanions=await page.evaluate(async cases=>{
+      const found=[];
+      for(const [cls,name,id] of cases){
+        const entry=subclassEntry("2014",cls,name,true,id);
+        const item=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows
+          .find(r=>r.name===name&&r.group===cls&&r.source.includes("Tome of Heroes"));
+        let text="";
+        if(item){item.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        found.push({id:entry?.id,review:entry?.featureSourceReview,text});
+      }
+      return found;
+    },[["Druid","Circle of the Green","book-toh_circle-of-the-green"],["Ranger","Haunted Warden","book-toh_haunted-warden"]]);
+    assert.deepEqual(tohCompanions.map(x=>[x.id,x.review.status,x.review.primaryVerified,x.review.runtimeVerified]),[
+      ["book-toh_circle-of-the-green","published_source_text_reviewed",true,false],
+      ["book-toh_haunted-warden","published_source_text_reviewed",true,false]]);
+    assert.match(tohCompanions[0].text,/Summon Green Spirit.*spend Wild Shape.*Tiny plant.*AC 13.*HP 5 \+ five times your Druid level.*Plant Camouflage.*Thorn Attack.*30 feet.*1d8 \+ PB piercing damage/is);
+    assert.match(tohCompanions[1].text,/Spirit Usher.*chill touch.*after 1 minute.*Small or Medium undead.*AC 10 \+ your PB.*HP 3 \+ three times your Ranger level.*hover.*Ethereal Sight.*1d10 force damage.*save DC 10 \+ your PB.*Mage Hand.*Border Ethereal/is);
+
+    const partialVariants=await page.evaluate(async cases=>{
+      const found=[];
+      for(const [cls,name,id,source] of cases){
+        const entry=subclassEntry("2024",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows
+          .find(row=>row.name===name&&row.group===cls&&row.source.includes(source));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        found.push({id:entry?.id,text,names:entry?.features.map(f=>[f.l,f.n]),source:entry?.featureSourceReview});
+      }
+      return found;
+    }, [["Monk","Warrior of the Mystic Arts","reference-au-warrior-of-the-mystic-arts","Arcana Unleashed"],
+      ["Artificer","Reanimator","reference-rthw-reanimator","Ravenloft"]]);
+    assert.deepEqual(partialVariants.map(x=>x.id),["reference-au-warrior-of-the-mystic-arts","reference-rthw-reanimator"]);
+    for(const result of partialVariants){
+      assert.equal(result.source.status,"published_source_text_partial");
+      assert.equal(result.source.primaryVerified,false);
+      assert.equal(result.source.runtimeVerified,false);
+    }
+    assert.deepEqual(partialVariants[0].names.map(x=>x[0]),[3,6,6,11,17]);
+    assert.match(partialVariants[0].text,/Sorcerer cantrips.*Monk level 10.*five spells.*Wisdom is your spellcasting ability.*one-third.*Community reference: Mystic Arts spell progression/is);
+    assert.match(partialVariants[0].text,/Slot level 1: 2 Focus Points \(Monk 6\+\).*Slot level 2: 3 Focus Points \(Monk 7\+\).*Slot level 3: 5 Focus Points \(Monk 13\+\).*Slot level 4: 6 Focus Points \(Monk 19\+\).*Focused Strike/is);
+    assert.deepEqual(partialVariants[1].names.map(x=>x[0]),[3,3,3,5,9,9,15]);
+    assert.match(partialVariants[1].text,/Reanimated Companion.*Magic action.*within 5 feet.*harmlessly collapses.*acts during your turn.*Dodge limit/is);
+    assert.match(partialVariants[1].text,/False Life, Spare the Dying, Witch Bolt.*Antilife Shell, Raise Dead.*Jolt to Life/is);
+    assert.match(partialVariants[1].text,/Arcane Conduit.*your own senses.*within 120 feet.*Ferocity.*d6.*Death Burst deals 4d4.*ignores Resistance.*Life Transfer.*current Hit Points/is);
+    assert.match(partialVariants[1].text,/interfere with Opportunity Attacks, absorb Lightning damage, and harm nearby creatures in a Death Burst/is);
+    assert.match(partialVariants[1].text,/Publisher example:.*Small Undead.*30-foot Speed.*Blindsight to 60 feet.*Lightning damage.*Death Burst.*within 10 feet.*Dexterity save.*Dreadful Swipe.*5-foot reach.*Opportunity Attacks/is);
+    assert.match(partialVariants[1].text,/level-3 example does not verify the full published stat block or the companion’s scaling statistics/i);
+    assert.match(partialVariants[0].text,/Monk 3: 3 prepared; slots 2 \/ 0 \/ 0 \/ 0.*Monk 7: 5 prepared; slots 4 \/ 2 \/ 0 \/ 0.*Monk 20: 13 prepared; slots 4 \/ 3 \/ 3 \/ 1/is);
+    assert.equal((partialVariants[0].text.match(/Monk \d+: \d+ prepared; slots/g)||[]).length,18);
+    assert.match(partialVariants[1].text,/Publisher example:.*Crem’s companion is a Small Undead.*Community reference: General Reanimated Companion.*Medium Undead.*5 × your Artificer level.*2d4 Necrotic damage.*4d4.*1d4 \+ your Intelligence modifier/is);
+
+    const tohErrata=await page.evaluate(async cases=>{
+      const found=[];
+      for(const [cls,name,id] of cases){
+        const entry=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows
+          .find(row=>row.name===name&&row.group===cls&&row.source.includes("Tome of Heroes"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        found.push({id:entry?.id,text});
+      }
+      return found;
+    }, [["Bard","College of Tactics","book-toh_college-of-tactics"],["Cleric","Wind Domain","book-toh_wind-domain"],
+      ["Fighter","Pugilist","book-toh_pugilist"],["Paladin","Oath of the Hearth","book-toh_oath-of-the-hearth"],
+      ["Ranger","Wasteland Strider","book-toh_wasteland-strider"],["Warlock","Hunter in Darkness","book-toh_hunter-in-darkness"]]);
+    assert.deepEqual(tohErrata.map(x=>x.id),["book-toh_college-of-tactics","book-toh_wind-domain","book-toh_pugilist",
+      "book-toh_oath-of-the-hearth","book-toh_wasteland-strider","book-toh_hunter-in-darkness"]);
+    assert.match(tohErrata[0].text,/Ablative Inspiration.*another area effect.*as a reaction.*saving throw against that spell or effect.*within 10 feet/is);
+    assert.match(tohErrata[1].text,/Grasp Not the Wind.*as a bonus action.*flying speed equals your walking speed.*provoke opportunity attacks.*Dire Tempest.*use an action.*within 120 feet.*8d6/is);
+    assert.match(tohErrata[2].text,/Opportunistic Brawler.*advantage on initiative rolls.*special reaction.*unarmed strike.*not an Opportunity Attack.*at most once per creature/is);
+    assert.doesNotMatch(tohErrata[2].text,/make one opportunity attack against the creature/i);
+    assert.match(tohErrata[3].text,/Cease Hostility.*Charisma save.*Turn Boreal Creatures.*Wisdom save.*Aura of the Hearth.*takes none instead.*Icewalker/is);
+    assert.match(tohErrata[3].text,/Roaring Fire.*use an action.*for 1 minute.*bright light.*2d8 fire damage.*extra 1d6/is);
+    {
+      const hearth=await page.evaluate(()=>["2014","2024"].map(ed=>{
+        const entry=subclassEntry(ed,"Paladin","Oath of the Hearth",true,"book-toh_oath-of-the-hearth");
+        return [entry.id,entry.sourceEdition,entry.openSpellTracks[0].spells.length,entry.featureSourceReview.primaryVerified,entry.featureSourceReview.runtimeVerified];
+      }));
+      assert.deepEqual(hearth,["2014","2024"].map(()=>["book-toh_oath-of-the-hearth","2014",10,true,false]));
+    }
+    assert.match(tohErrata[4].text,/Call the Otherworldly.*unoccupied space you can see within 30 feet.*1 hour.*short or long rest.*rating of 5/is);
+    assert.match(tohErrata[5].text,/Step Into Shadow.*bonus action.*within 30 feet.*within 5 feet.*frightened.*next attack roll against it before your next turn starts.*short or long rest/is);
+
+    {
+      const oaths=await page.evaluate(async names=>{
+        const out=[];
+        for(const [title,key] of names){
+          const id="book-toh_oath-of-"+key;
+          const legacy=subclassEntry("2014","Paladin",title,true,id);
+          const revised=subclassEntry("2024","Paladin",title,true,id);
+          const choice=(await compendiumMatches({query:title,ed:"2014",type:"Subclass"})).rows.find(row=>row.name===title&&row.group==="Paladin"&&row.source.includes("Tome of Heroes"));
+          if(!choice)throw new Error("Missing exact Tome oath "+id);
+          choice.open(null);
+          const d=document.querySelector("#characterReference"), text=d.textContent;
+          d.close();
+          out.push([legacy?.id,revised?.id,legacy?.openSpellTracks?.[0]?.spells.length??0,legacy?.featureSourceReview?.primaryVerified,legacy?.featureSourceReview?.runtimeVerified,text]);
+        }
+        return out;
+      },[["Oath of Justice","justice"],["Oath of Safeguarding","safeguarding"],["Oath of the Elements","the-elements"],["Oath of the Guardian","the-guardian"],["Oath of the Plaguetouched","the-plaguetouched"]]);
+      for(const [legacy,revised,slots,primary,runtime] of oaths){
+        assert.ok(legacy);assert.equal(legacy,revised);assert.equal(primary,true);assert.equal(runtime,false);
+        assert.equal(slots,legacy.endsWith("-justice")?0:10);
+      }
+      const texts=oaths.map(row=>row[5]);
+      assert.match(texts[0],/Tether of Righteousness.*Printed Oath Spells.*Color Spray.*does not grant spells.*Avatar of Perfect Order/is);
+      assert.match(texts[1],/Insurmountable Passage.*up to ten creatures.*Aura of Preservation.*Redoubtable Defender.*four adjoining 10-foot-square/is);
+      assert.match(texts[2],/Primordial.*Elemental Companion.*CR 2 or lower.*Elemental Champion.*90-foot flight/is);
+      assert.match(texts[3],/Inspired Leadership.*Intelligence 4 or less.*Hold the Line.*Band of Heroes/is);
+      assert.match(texts[4],/Protective Aura.*Undead.*Non-Darakhul.*Scourge of Undeath.*sunlight/is);
+    }
+
+    {
+      const rangerTexts=await page.evaluate(async names=>{
+        const out=[];
+        for(const [id,name] of names) {
+          const row=(await compendiumMatches({ed:"2014",type:"Subclass",query:name})).rows.find(r=>r.name===name&&r.group==="Ranger"&&r.source.includes("Tome of Heroes"));
+          if(!row)throw new Error("Missing Tome Ranger "+id);
+          row.open(null);const dialog=document.querySelector("#characterReference"), text=dialog.textContent;dialog.close();
+          const a=subclassEntry("2014","Ranger",name,true,id);
+          const b=subclassEntry("2024","Ranger",name,true,id);
+          out.push([a?.id,b?.id,a?.sourceEdition,a?.featureSourceReview.primaryVerified,a?.featureSourceReview.runtimeVerified,a?.openSpellTracks?.[0]?.spells.length??0,text]);
+        }
+        return out;
+      },[["book-toh_beast-trainer","Beast Trainer"],["book-toh_grove-warden","Grove Warden"],["book-toh_haunted-warden","Haunted Warden"],["book-toh_snake-speaker","Snake Speaker"],["book-toh_spear-of-the-weald","Spear of the Weald"],["book-toh_wasteland-strider","Wasteland Strider"]]);
+      assert.deepEqual(rangerTexts.map(r=>r[5]),[0,5,5,5,0,5]);
+      for(const [a,b,ed,primary,runtime] of rangerTexts){assert.ok(a);assert.equal(a,b);assert.deepEqual([ed,primary,runtime],["2014",true,false]);}
+      const [beast,grove,haunted,snake,spear,waste]=rangerTexts.map(r=>r[6]);
+      assert.match(beast,/DC 10 Wisdom.*CR 0 counts as 1\/8.*1 hour daily.*Primal Whirlwind/is);
+      assert.match(grove,/Whispers of the Forest.*Primeval Awareness.*Intruder.s Bane.*15 feet.*Living Bulwark.*1d8/is);
+      assert.match(haunted,/Spirit Usher.*1 minute.*Border Ethereal.*Merge Spirit.*Exhaustion.*Guardian Geist.*half of the damage/is);
+      assert.match(snake,/Scaly Transition.*two starting at Ranger 11.*Serpent Shape.*Giant Constrictor Snake.*Decoy Skin.*50%/is);
+      assert.match(spear,/Alseid.*20\/60 feet.*d10.*d12.*Canopy.*Ranger 18.*Overwhelm/is);
+      assert.match(waste,/Chaotic Strikes.*8 Force.*Call the Otherworldly.*within 30 feet.*Dimensional Step.*Dimension Door/is);
+    }
+
+    {
+      const checked=await page.evaluate(async rows=>{
+        const out=[];
+        for(const [id,name] of rows){
+          const row=(await compendiumMatches({ed:"2014",type:"Subclass",query:name})).rows.find(r=>r.name===name&&r.group==="Rogue"&&r.source.includes("Tome of Heroes"));
+          if(!row)throw new Error("Missing Tome Rogue "+name);
+          row.open(null);const dialog=document.querySelector("#characterReference"),detail=dialog.textContent;dialog.close();
+          const legacy=subclassEntry("2014","Rogue",name,true,id),revised=subclassEntry("2024","Rogue",name,true,id);
+          out.push([legacy.id,revised.id,legacy.sourceEdition,legacy.featureSourceReview.primaryVerified,legacy.featureSourceReview.runtimeVerified,detail]);
+        }
+        return out;
+      },[["book-toh_cat-burglar","Cat Burglar"],["book-toh_dawn-blade","Dawn Blade"]]);
+      for(const [a,b,...fields] of checked){assert.equal(a,b);assert.deepEqual(fields.slice(0,3),["2014",true,false]);}
+      assert.match(checked[0][5],/Artful Dodger.*half your maximum HP.*normal travel pace.*Constructs or Undead.*1 hour.*proficiency bonus/is);
+      assert.match(checked[1][5],/Dawn Strike.*existing Darkvision by 30 feet.*different visible creature.*2d6 at Rogue 10.*Dawn Flare.*10d6.*24 hours/is);
+    }
+
+    {
+      const casterRogues=await page.evaluate(async titles=>{
+        const out=[];
+        for(const [id,title] of titles){
+          const row=(await compendiumMatches({ed:"2014",type:"Subclass",query:title})).rows.find(r=>r.name===title&&r.source.includes("Tome of Heroes"));
+          if(!row)throw new Error("Missing Tome caster Rogue "+title);
+          row.open(null);const dialog=document.querySelector("#characterReference"),text=dialog.textContent;dialog.close();
+          const a=subclassEntry("2014","Rogue",title,true,id),b=subclassEntry("2024","Rogue",title,true,id);
+          out.push([a.id,b.id,a.sourceEdition,a.featureSourceReview.primaryVerified,a.featureSourceReview.runtimeVerified,a.openSpellTracks??null,text]);
+        }
+        return out;
+      },[["book-toh_smuggler","Smuggler"],["book-toh_soulspy","Soulspy"]]);
+      for(const [a,b,...fields] of casterRogues){assert.equal(a,b);assert.deepEqual(fields.slice(0,4),["2014",true,false,null]);}
+      assert.match(casterRogues[0][6],/Illusion and Transmutation.*Arcanist’s Magic Aura.*level-2 casting.*Slippery as an Eel/is);
+      assert.match(casterRogues[1][6],/Divine Symbol.*4d8 at 17.*Abjuration or Necromancy.*Level 4.*Life Thief/is);
+    }
+
+    {
+      const underfoot=await page.evaluate(async()=>{
+        const id="book-toh_underfoot",title="Underfoot";
+        const row=(await compendiumMatches({ed:"2014",type:"Subclass",query:title})).rows.find(r=>r.name===title&&r.source.includes("Tome of Heroes"));
+        row.open(null);const dialog=document.querySelector("#characterReference"),text=dialog.textContent;dialog.close();
+        return ["2014","2024"].map(ed=>{
+          const o=subclassEntry(ed,"Rogue",title,true,id);
+          return {id:o.id,source:o.sourceEdition,features:o.features.map(f=>f.l),runtime:o.featureSourceReview.runtimeVerified,grants:o.openSpellTracks??null,text};
+        });
+      });
+      assert.deepEqual(underfoot[0],underfoot[1]);
+      assert.equal(underfoot[0].source,"2014");
+      assert.equal(underfoot[0].runtime,false);
+      assert.equal(underfoot[0].grants,null);
+      assert.ok(underfoot[0].features.every(l=>l>=3));
+      assert.match(underfoot[0].text,/Erina.*Shillelagh.*fourth-level slot at Rogue 19 and 20.*Versatile Shillelagh.*Death From Below/is);
+    }
+
+    {
+      const sorcerers=await page.evaluate(async printings=>{
+        const out=[];
+        for(const [id,name] of printings){
+          const r=(await compendiumMatches({ed:"2014",type:"Subclass",query:name})).rows.find(x=>x.name===name&&x.group==="Sorcerer"&&x.source.includes("Tome of Heroes"));
+          r.open(null);const d=document.querySelector("#characterReference"),text=d.textContent;d.close();
+          const a=subclassEntry("2014","Sorcerer",name,true,id),b=subclassEntry("2024","Sorcerer",name,true,id);
+          out.push([a.id,b.id,a.sourceEdition,a.featureSourceReview.primaryVerified,a.featureSourceReview.runtimeVerified,a.openSpellTracks??null,text]);
+        }
+        return out;
+      },[["book-toh_cold-blooded","Cold-Blooded"],["book-toh_hungering","Hungering"],["book-toh_resonant-body","Resonant Body"],["book-toh_rifthopper","Rifthopper"],["book-toh_spore-sorcery","Spore Sorcery"],["book-toh_wastelander","Wastelander"]]);
+      for(const [a,b,...f] of sorcerers){assert.equal(a,b);assert.deepEqual(f.slice(0,4),["2014",true,false,null]);}
+      const [cold,hunger,sound,rift,spore,waste]=sorcerers.map(r=>r[6]);
+      assert.match(cold,/Ophidian Metabolism.*starvation.*Insinuating Serpent.*Spirit Venom.*6d4.*Mirrored Lamina/is);
+      assert.match(hunger,/Hungry Eyes.*three-quarters cover.*Feast of Arcana.*one spent sorcery point.*Greedy Heart/is);
+      assert.match(sound,/tremorsense.*Signature Sound.*Sonic Savant.*Sound and Fury.*2d12 Force/is);
+      assert.match(rift,/Shift Space.*960 feet.*4d6 Force.*Tactical Swap.*Familiar Locations.*Dimensional Ambler/is);
+      assert.match(spore,/Speak with Plants.*Spore Transmission.*24 hours.*36 hours.*third target.*Spore Form/is);
+      assert.match(waste,/Aberrant Physiology.*Binary Mind.*Caustic Tentacle.*2d6 Acid.*Absorb Arcana.*Spontaneous Transformation/is);
+    }
+
+    {
+      const warlocks=await page.evaluate(async printings=>{
+        const out=[];
+        for(const [id,name] of printings){
+          const r=(await compendiumMatches({ed:"2014",type:"Subclass",query:name})).rows.find(x=>x.name===name&&x.group==="Warlock"&&x.source.includes("Tome of Heroes"));
+          if(!r)throw new Error("Missing Tome Warlock "+name);
+          r.open(null);const d=document.querySelector("#characterReference"),text=d.textContent;d.close();
+          const a=subclassEntry("2014","Warlock",name,true,id),b=subclassEntry("2024","Warlock",name,true,id);
+          out.push([a.id,b.id,a.sourceEdition,a.featureSourceReview.primaryVerified,a.featureSourceReview.runtimeVerified,a.openSpellTracks.find(t=>t.mode==="expanded").spells.length,text]);
+        }
+        return out;
+      },[["book-toh_hunter-in-darkness","Hunter in Darkness"],["book-toh_old-wood","Old Wood"],["book-toh_primordial","Primordial"],["book-toh_wyrdweaver","Wyrdweaver"],["book-toh_ancient-dragons","Ancient Dragons"],["book-toh_animal-lords","Animal Lords"]]);
+      for(const [i,[a,b,...f]] of warlocks.entries()){assert.equal(a,b);assert.deepEqual(f.slice(0,4),["2014",true,false,i===5?20:10]);}
+      assert.match(warlocks[0][6],/Shadow.*next attack roll.*Avatar of Death.*Stunned/is);
+      assert.match(warlocks[1][6],/Sap Magic.*25%.*Pact Boons.*Avatar of the Wood.*50%/is);
+      assert.match(warlocks[2][6],/Convulsion of the Worldbuilder.*4d8.*Redirection.*DC 12.*10d10 Force/is);
+      assert.match(warlocks[3][6],/Probability Wellspring.*d12.*Inconceivable Channeling.*Favored Soul.*loses Advantage.*Disadvantage/is);
+      assert.match(warlocks[4][6],/Wyrmling Blessing.*sensor.*Ascended Blessing.*one spent spell slot.*Draconic Manifestation.*without Concentration/is);
+      assert.match(warlocks[5][6],/phantom steed.*tree stride.*Patron Companion.*CR 1\/4.*24 hours.*Call the Legions.*7th-level/is);
+      assert.doesNotMatch(warlocks[5][6],/phantom seed/i);
+    }
+
+    {
+      const wizards=await page.evaluate(async printings=>{
+        const out=[];
+        for(const [id,name] of printings){
+          const r=(await compendiumMatches({ed:"2014",type:"Subclass",query:name})).rows.find(x=>x.name===name&&x.group==="Wizard"&&x.source.includes("Tome of Heroes"));
+          if(!r)throw new Error("Missing Tome Wizard "+name);
+          r.open(null);const d=document.querySelector("#characterReference"),text=d.textContent;d.close();
+          const a=subclassEntry("2014","Wizard",name,true,id),b=subclassEntry("2024","Wizard",name,true,id);
+          out.push([a.id,b.id,a.sourceEdition,a.featureSourceReview.primaryVerified,a.featureSourceReview.runtimeVerified,a.openSpellTracks?.length??0,text]);
+        }
+        return out;
+      },[["book-toh_cantrip-adept","Cantrip Adept"],["book-toh_courser-mage","Courser Mage"],["book-toh_familiar-master","Familiar Master"],["book-toh_gravebinding","Gravebinding"],["book-toh_school-of-liminality","School of Liminality"],["book-toh_spellsmith","Spellsmith"]]);
+      for(const [a,b,...f] of wizards){assert.equal(a,b);assert.deepEqual(f.slice(0,4),["2014",true,false,0]);}
+      const [cantrip,courser,familiar,grave,liminal,smith]=wizards.map(row=>row[6]);
+      assert.match(cantrip,/Arcane Alacrity.*Wizard level 10.*Cantrip Polymath.*Empowered Cantrips/is);
+      assert.match(courser,/Unseen Assailant.*60 feet.*Spell Arrow.*2d4 Force.*Multitudinous Arrows/is);
+      assert.match(familiar,/Familiar Savant.*CR 1.*Greater Familiar.*Strengthened Bond.*100 feet.*Companion Concentration/is);
+      assert.match(grave,/Hunter of the Dead.*Heart to Heart at Wizard level 2.*Lay to Rest at 9.*Restriction: The Dead Must Rest.*Radiant Nimbus/is);
+      assert.match(liminal,/Mulligan.*lower result.*Otherworldly Sense.*Liminal Adept.*Threshold Slip.*Forced Transition/is);
+      assert.match(smith,/Spell Transformation.*Spell Honing.*Spell Duality.*two spells.*one Constitution save/is);
+    }
+
+    const hofReviewed=await page.evaluate(async cases=>{
+      const found=[];
+      for(const [cls,name,id] of cases){
+        const entry=subclassEntry("2024",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Heroes of Faer"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        found.push({id:entry?.id,text,features:Object.fromEntries((entry?.features||[]).map(f=>[f.n,f.d]))});
+      }
+      return Object.fromEntries(found.map(row=>[row.id,row]));
+    }, [["Paladin","Oath of the Noble Genies","reference-hof-oath-of-the-noble-genies"],["Ranger","Winter Walker","reference-hof-winter-walker"],["Sorcerer","Spellfire Sorcery","reference-hof-spellfire-sorcery"]]);
+    const winterReviewed=hofReviewed["reference-hof-winter-walker"];
+    assert.match(winterReviewed.text,/Heroes of Faer.*1d6 at Ranger level 11.*cannot take the Disengage.*Cone of Cold.*Wisdom modifier.*15-foot Emanation.*nearest unoccupied space/is);
+    assert.match(winterReviewed.features["Frozen Haunt"],/level 4 or higher spell slot.*2d4 Cold damage.*1d10 Force damage/s);
+    const fireReviewed=hofReviewed["reference-hof-spellfire-sorcery"];
+    assert.match(fireReviewed.text,/Heroes of Faer.*Cure Wounds, Guiding Bolt, Lesser Restoration, Scorching Ray.*Aura of Vitality, Dispel Magic.*Fire Shield, Wall of Fire.*Greater Restoration, Flame Strike/is);
+    assert.match(fireReviewed.features["Crown of Spellfire"],/5 Sorcery Points.*60-foot Fly Speed.*Incapacitated/s);
+    const genieReviewed=hofReviewed["reference-hof-oath-of-the-noble-genies"];
+    assert.match(genieReviewed.text,/Heroes of Faer.*Their quests.*Genie Spells.*Contact Other Plane.*Noble Scion/is);
+    assert.match(genieReviewed.features["Elemental Smite"],/after casting Divine Smite.*one Channel Divinity use.*exactly one option/s);
+    assert.match(genieReviewed.features["Efreeti's Fury"],/another creature you can see within 30 feet of you/i);
+
+    {
+      const officialFaerun=await page.evaluate(async cases=>{
+        const out=[];
+        for(const [cls,name,id] of cases){
+          const e=subclassEntry("2024",cls,name,true,id);
+          const r=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows.find(x=>x.name===name&&x.group===cls&&x.source.includes("Heroes of Faer"));
+          if(!r||!e)throw Error("Missing official Faerûn subclass "+name);
+          r.open(null);const d=document.querySelector("#characterReference"), text=d.textContent;d.close();
+          out.push({id:e.id,text,proof:e.featureSourceReview.primaryVerified,runtime:e.featureSourceReview.runtimeVerified,
+            features:e.features.map(f=>f.l),tracks:e.openSpellTracks?.length??0});
+        }
+        return out;
+      },[["Bard","College of the Moon","reference-hof-college-of-the-moon"],["Cleric","Knowledge Domain","reference-hof-knowledge-domain"],["Rogue","Scion of the Three","reference-hof-scion-of-the-three"]]);
+      assert.deepEqual(officialFaerun.map(x=>x.features),[[3,3,6,14],[3,3,3,6,17],[3,3,9,13,17]]);
+      assert.ok(officialFaerun.every(x=>x.proof&&!x.runtime&&x.tracks===0));
+      assert.match(officialFaerun[0].text,/Inspired Eclipse.*attack roll.*Lunar Vitality.*Primal Lore.*Moonbeam.*Eventide/is);
+      assert.match(officialFaerun[1].text,/Divination choices for Mind Magic.*Legend Lore and Scrying at 9.*Channel Divinity.*without a spell slot or Material components.*Divine Foreknowledge/is);
+      assert.match(officialFaerun[2].text,/Bloodthirst.*30 feet.*5 feet.*each of its turns.*regain one expended Bloodthirst use.*die showing 1 or 2 as a 3/is);
+    }
+
+    const wowInheritedReferences=await page.evaluate(async cases=>{
+      const found=[];
+      for(const [cls,name,id] of cases){
+        const choice=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("World of Warcraft"));
+        const adapted=subclassEntry("2024",cls,name,true,id);
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        const core=subFeatsOf("2024",adapted?.baseSubclass).map(([l,n,d])=>({l,n,d}));
+        const newChoice=campaignSubclassChoices("2024",cls).some(row=>row[0]===name);
+        const historical=campaignSubclassChoices("2024",cls,{includeLegacyReferences:true}).some(row=>row[0]===name);
+        const saved=subclassEntry("2024",cls,name)?.features;
+        found.push({id:adapted?.id,core,adapted:adapted?.features,text,reference:adapted?.featureSourceReview?.reference,newChoice,historical,saved});
+      }
+      return found;
+    }, [["Hunter","Beast Master","book-wow-subclass-hunter-beast-master"],["Hunter","Hunter","book-wow-subclass-hunter-hunter"],["Mage","Evoker","book-wow-subclass-mage-evoker"],["Priest","Life Domain","book-wow-subclass-priest-life-domain"],["Priest","War Domain","book-wow-subclass-priest-war-domain"],["Shaman","Path of the Berserker","book-wow-subclass-shaman-path-of-the-berserker"],["Shaman","Path of the World Tree","book-wow-subclass-shaman-path-of-the-world-tree"],["Warrior","Battle Master","book-wow-subclass-warrior-battle-master"],["Warrior","Champion","book-wow-subclass-warrior-champion"]]);
+    const linkedText=[/Beast Master.*Pet Specialization replaces.*within 60 feet.*Bloodied companion.*Freedom of Movement.*Stoneskin/is,
+      /Marksmanship uses.*recommendations.*Short or Long Rest/is,
+      /Fire Mage.*Overchannel.*Kirin Tor Renown/is,
+      /Holy Priest.*Thaumaturge.*not replace Life Domain/is,
+      /holy Paladin.*not a separate Priest specialization/is,
+      /fury Warrior.*not as a separate Shaman specialization/is,
+      /Restoration.*Totems feature replaces.*Primal Knowledge/is,
+      /Arms and Protection.*Battle Shout.*Demoralizing Shout.*Heroic Leap.*Mortal Strike.*Warding Maneuver.*hit by an attack roll.*Resistance/is,
+      /Fury Warrior.*scimitar.*not prerequisites/is];
+    assert.equal(wowInheritedReferences.length, linkedText.length);
+    wowInheritedReferences.forEach((link,i)=>{
+      assert.ok(link.id?.startsWith("book-wow-subclass-") && link.core.length>0);
+      assert.deepEqual(link.adapted,[...link.core].sort((a,b)=>a.l-b.l),link.id);
+      assert.match(link.text,linkedText[i],link.id);
+      assert.equal(link.newChoice, i!==4 && i!==5, link.id);
+      assert.equal(link.historical, true, link.id);
+      assert.deepEqual(link.saved,link.adapted,link.id);
+      if(i===4||i===5)assert.match(link.text,/Historical reference.*Existing characters keep their features.*not an option for new characters/is);
+    });
+    assert.match(wowInheritedReferences[4].reference,/Paladin.*War Clerics sidebar/);
+    assert.match(wowInheritedReferences[5].reference,/Warrior.*Berserker Barbarians sidebar/);
+
+    const petReference=wowInheritedReferences[0].text;
+    for(const [form,count] of [["Land",33],["Sky",9],["Sea",4],["Land or Sea",1]]){
+      const heading=`${form} (${count}): `;
+      const start=petReference.indexOf(heading);
+      assert.ok(start>=0,`Missing Pet Families section: ${heading}`);
+      const end=petReference.indexOf(".",start);
+      assert.equal(petReference.slice(start+heading.length,end).split("; ").length,count,heading);
+    }
+    assert.match(petReference,/Basilisk: Cunning, Slow.*Direhorn \(triceratops\) \[unusual\]: Tenacity, Cleave/is);
+    assert.match(petReference,/Ray: Ferocity, Vex.*Frenzy \(piranha-like fish\): Ferocity, Cleave.*Serpent: Cunning, Graze/is);
+    assert.equal(petReference.match(/\[unusual\]/g)?.length,5);
+    assert.match(petReference,/special taming ability.*magical tome.*the app does not apply the setting-specific pet rules/is);
+
+    const wowEvokerOverlay=await page.evaluate(async()=>{
+      const row=subclassEntry("2024","Evoker","Draconic Sorcery",true,"book-wow-subclass-evoker-draconic-sorcery");
+      const normal=progressionRows("2024","subclass","Sorcerer","Draconic Sorcery").flat().map(x=>x[0]);
+      const choice=(await compendiumMatches({query:"Draconic Sorcery",ed:"2024",type:"Subclass"})).rows.find(r=>r.name==="Draconic Sorcery"&&r.group==="Evoker"&&r.source.includes("World of Warcraft"));
+      let text="";
+      if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+      return {id:row?.id,levels:row?.features.map(x=>[x.l,x.n]),normal,text,tracks:row?.spellTracks};
+    });
+    assert.equal(wowEvokerOverlay.id,"book-wow-subclass-evoker-draconic-sorcery");
+    assert.deepEqual(wowEvokerOverlay.levels,[[3,"Evoker Spells"],[3,"Draconic Resilience"],[6,"Elemental Affinity"],[14,"Dragon Wings"],[18,"Dragon Companion"]]);
+    assert.ok(wowEvokerOverlay.normal.includes("Draconic Spells")&&!wowEvokerOverlay.normal.includes("Evoker Spells"));
+    assert.deepEqual(Object.keys(wowEvokerOverlay.tracks),["All","Augmentation","Devastation","Preservation"]);
+    assert.deepEqual(Object.values(wowEvokerOverlay.tracks).map(track=>track["9"][0]),["Summon Dragon","Breath of Eons","Shattering Star","Dream Flight"]);
+    assert.match(wowEvokerOverlay.text,/World of Warcraft.*replacing only Draconic Spells.*one specialization column.*Chromatic Orb.*Time Dilation.*Dream Flight.*Dragon Wings.*3 Sorcery Points.*Dragon Companion.*Concentration/s);
+
+    // The publisher digital source is also the fixture origin for Open5e Originals.
+    // Keep this reference test separate from runtime or edition conversion.
+    const openOriginals = await page.evaluate(async cases => {
+      const entries=[];
+      for (const [ed,cls,name,id,src,count] of cases) {
+        const row = subclassEntry(ed,cls,name,true,id);
+        const entry = (await compendiumMatches({query:name,ed,type:"Subclass"})).rows.find(
+          x=>x.group===cls && x.name===name && x.source.includes("Open5e"));
+        let text="";
+        if(entry){entry.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        const shown = (row?.features||[]).map(f=>[
+          f.n, f.l, text.includes(f.d.replace(/\r\n?/g,"\n")),
+        ]);
+        entries.push({id:row?.id,source:row?.src,sourceEdition:row?.sourceEdition,count,text,shown});
+      }
+      return entries;
+    }, [
+      ["2014","Fighter","Arcane Warrior","book-open5e_arcane-warrior","open5e",6],
+      ["2014","Druid","Circle of the Many","book-open5e_circle-of-the-many","open5e",5],
+      ["2014","Bard","College of Skalds","book-open5e_college-of-skalds","open5e",4],
+      ["2014","Cleric","Demise Domain","book-open5e_demise-domain","open5e",7],
+      ["2014","Rogue","Eldritch Trickster","book-open5e_eldritch-trickster","open5e",5],
+      ["2014","Cleric","Mischief Domain","book-open5e_mischief-domain","open5e",6],
+      ["2014","Paladin","Oathless Betrayer","book-open5e_oathless-betrayer","open5e",6],
+      ["2014","Wizard","School of Abjuring and Warding","book-open5e_school-of-abjuring-and-warding","open5e",5],
+      ["2014","Wizard","School of Necrotic Arts","book-open5e_school-of-necrotic-arts","open5e",5],
+      ["2014","Wizard","School of Divining and Soothsaying","book-open5e_school-of-divining-and-soothsaying","open5e",5],
+      ["2014","Wizard","School of Illusions and Phantasms","book-open5e_school-of-illusions-and-phantasms","open5e",5],
+      ["2014","Cleric","Storm Domain","book-open5e_storm-domain","open5e",7],
+      ["2014","Warlock","The Ancient Fey Court","book-open5e_the-ancient-fey-court","open5e",5],
+      ["2014","Warlock","The Great Elder Thing","book-open5e_the-great-elder-thing","open5e",5],
+      ["2014","Monk","Way of Shadowdancing","book-open5e_way-of-shadowdancing","open5e",4],
+      ["2014","Sorcerer","Wyrd Magic","book-open5e_wyrd-magic","open5e",5],
+      ["2024","Wizard","Abjurationist","book-open5e_abjurationist","open5e-2024",5]
+    ]);
+    assert.equal(openOriginals.length,17);
+    for (const result of openOriginals) {
+      assert.equal(result.shown.length,result.count,result.id);
+      assert.ok(result.shown.every(x=>x[1]>=1&&x[1]<=20&&x[2]),result.id);
+      assert.match(result.text,/Open5e/);
+      assert.equal(result.sourceEdition,result.source==="open5e"?"2014":"2024",result.id);
+    }
+    assert.deepEqual(openOriginals.find(x=>x.id==="book-open5e_oathless-betrayer").shown.filter(x=>/^Oath Spells|^Tenets/.test(x[0])).map(x=>x[1]),[3,3]);
+    assert.equal(openOriginals.find(x=>x.id==="book-open5e_eldritch-trickster").shown.find(x=>x[0]==="Sleight of Mage Hand")[1],3);
+    assert.match(openOriginals.find(x=>x.id==="book-open5e_wyrd-magic").text,/Flood of Chaos.*99-00/s);
+    const necroticText = openOriginals.find(x=>x.id==="book-open5e_school-of-necrotic-arts").text;
+    assert.match(necroticText,/Expert Necromancer.*abjuration school.*Source note.*Ask your DM.*app does not apply this discount/is);
+    assert.match(openOriginals.find(x=>x.id==="book-open5e_abjurationist").text,/Aegis Extension.*Vulnerabilities or Resistances.*Anti-Magician.*Dispel Magic/s);
+
+    const fizbanSubclasses=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [cls,name,id] of [
+        ["Monk","Way of the Ascendant Dragon","reference-ftd-monk-way-of-the-ascendant-dragon"],
+        ["Ranger","Drakewarden","reference-ftd-ranger-drakewarden"]
+      ]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Fizban"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(fizbanSubclasses.map(x=>[x.id,x.src]),[["reference-ftd-monk-way-of-the-ascendant-dragon","ftd"],["reference-ftd-ranger-drakewarden","ftd"]]);
+    assert.match(fizbanSubclasses[0].features["Breath of the Dragon"],/20-foot cone.*30-foot line 5 feet wide.*two Martial Arts dice.*three dice at Monk level 11.*half.*2 ki points/s);
+    assert.match(fizbanSubclasses[0].features["Ascendant Aspect"],/1 additional ki.*60-foot cone.*90-foot line.*four Martial Arts dice.*Blindsight.*total cover.*Explosive Fury.*3d10/s);
+    assert.match(fizbanSubclasses[0].text,/Fizban.*Bahamut.*Draconic Presence.*Only turning a failure into a success.*Frightful Presence.*end of each of its turns.*3 ki points/s);
+    assert.match(fizbanSubclasses[1].features["Drake Companion"],/free space within 30 feet.*immediately after you.*Dodges.*incapacitated.*spell slot of level 1 or higher.*Small Dragon.*AC 14 \+ your proficiency bonus.*one d10 Hit Die.*Infused Strikes.*weapon attack/s);
+    assert.match(fizbanSubclasses[1].features["Perfected Bond"],/Large.*flight while you ride.*2d6 extra total.*within 30 feet.*resistance to that instance/s);
+    assert.match(fizbanSubclasses[1].text,/Fizban.*Thaumaturgy.*cannot use this flying speed while you ride.*30-foot cone.*8d6.*10d6 at Ranger 15.*slot of level 3 or higher/s);
+
+    const ravenloftSubclasses=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [cls,name,id] of [
+        ["Bard","College of Spirits","reference-vrgr-bard-college-of-spirits"],
+        ["Warlock","The Undead","reference-vrgr-warlock-the-undead"]
+      ]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Van Richten"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,text,features:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))});
+      }
+      return rows;
+    });
+    assert.deepEqual(ravenloftSubclasses.map(x=>[x.id,x.src]),[["reference-vrgr-bard-college-of-spirits","vrgr"],["reference-vrgr-warlock-the-undead","vrgr"]]);
+    assert.match(ravenloftSubclasses[0].features["Tales from Beyond"],/spell save DC.*1, Clever Animal.*2, Renowned Duelist.*3, Beloved Friends.*4, Runaway.*5, Avenger.*6, Traveler.*7, Beguiler.*8, Phantom.*9, Brute.*10, Dragon.*11, Angel.*12, Mind-Bender/s);
+    assert.match(ravenloftSubclasses[0].features["Spirit Session"],/1-hour ritual.*short or long rest.*including you.*Divination or Necromancy.*level cannot exceed.*start of your next long rest/s);
+    assert.match(ravenloftSubclasses[0].text,/Van Richten.*Guidance.*60 feet.*one of its damage or healing rolls.*Mystical Connection.*both dice match/s);
+    assert.match(ravenloftSubclasses[1].features["Spirit Projection"],/1 hour.*concentration.*teleport your body.*Conjuration and Necromancy.*without a gold cost.*hover.*difficult terrain.*1d10 Force.*once on each of your turns.*half.*long rest/s);
+    assert.match(ravenloftSubclasses[1].text,/Van Richten.*not automatic grants.*Bane and False Life.*Antilife Shell and Cloudkill.*Form of Dread.*Grave Touched.*Necrotic Husk.*1d4 long rests/s);
+
+    const ravnicaAndGiant=await page.evaluate(async()=>{
+      const rows=[];
+      for(const [cls,name,id,src,source] of [
+        ["Cleric","Order Domain","reference-ggr-cleric-order-domain","ggr","Ravnica"],
+        ["Druid","Circle of Spores","reference-ggr-druid-circle-of-spores","ggr","Ravnica"],
+        ["Barbarian","Path of the Giant","reference-bgg-barbarian-path-of-the-giant","bgg","Giants"]
+      ]){
+        const row=subclassEntry("2014",cls,name,true,id);
+        const matches=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.filter(r=>r.name===name&&r.group===cls);
+        const choice=matches.find(r=>r.source.includes(source));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:row?.id,src:row?.src,expected:src,text,sources:matches.map(r=>r.source)});
+      }
+      return rows;
+    });
+    assert.deepEqual(ravnicaAndGiant.map(x=>x.src),ravnicaAndGiant.map(x=>x.expected));
+    assert.match(ravnicaAndGiant[0].text,/Ravnica.*Command and Heroism.*Commune and Dominate Person.*spend their reaction.*fail.*drop.*not part of the Ravnica original/s);
+    assert.match(ravnicaAndGiant[1].text,/Ravnica.*Chill Touch.*1d4 Necrotic.*1d10.*4 temporary hit points.*1d6 Poison.*10 minutes.*10-foot cube.*once per turn/s);
+    assert.ok(ravnicaAndGiant[1].sources.some(source=>source.includes("Tasha")));
+    assert.match(ravnicaAndGiant[2].text,/Giants.*Druidcraft or Thaumaturgy.*Rage Damage bonus.*20-foot normal range.*60-foot long range.*returns to your hand.*DC is 8.*Large or Huge.*2d6/s);
+
+    const revisedArcana=await page.evaluate(async()=>{
+      const targets=[
+        ["Cleric","Arcana Domain","arcana-domain"],["Fighter","Arcane Archer","arcane-archer"],
+        ["Warlock","Vestige Patron","vestige-patron"],["Wizard","Conjurer","conjurer"],
+        ["Wizard","Enchanter","enchanter"],["Wizard","Necromancer","necromancer"],["Wizard","Transmuter","transmuter"]
+      ];
+      const results=[];
+      for(const [cls,name,key] of targets){
+        const id="reference-au-"+key;
+        const option=subclassEntry("2024",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows.find(row=>row.name===name&&row.group===cls&&row.source.includes("Arcana Unleashed"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        results.push({id:option?.id,expected:id,source:option?.src,text});
+      }
+      return results;
+    });
+    assert.ok(revisedArcana.every(x=>x.id===x.expected&&x.source==="au"));
+    [
+      /Arcana Unleashed.*Nystul.*2d8.*first save.*Dispell.*one Wizard spell of each of levels 6, 7, 8 and 9/is,
+      /Arcana Unleashed.*d8 at Fighter 10, d10 at 15 and d12 at 18.*Piercing.*Seeking.*120-foot vine.*Indomitable Teleport/is,
+      /Arcana Unleashed.*1-minute ceremony.*AC 13.*30 feet with hover.*Life, Light, Trickery or War.*Pact Magic slot.*capped at 9/is,
+      /Arcana Unleashed.*30 feet.*60 feet.*except Force, Necrotic, Psychic and Radiant.*half its normal maximum.*level 5 or higher/is,
+      /Arcana Unleashed.*Charmed.*incapacitated.*effective level by one.*same roll.*Intelligence save/is,
+      /Arcana Unleashed.*Skeleton, Zombie.*60 feet.*Arcane Recovery.*Animate Dead.*Bloodied.*remaining Hit Dice/is,
+      /Arcana Unleashed.*Constitution saving throw proficiency.*2d6.*Tremorsense.*Polymorph.*level 7.*Raise Dead.*3d10/is
+    ].forEach((pattern,index)=>assert.match(revisedArcana[index].text,pattern,revisedArcana[index].expected));
+
+    const revisedRavenloft=await page.evaluate(async()=>{
+      const targets=[
+        ["Bard","College of Spirits","college-of-spirits"],["Cleric","Grave Domain","grave-domain"],
+        ["Ranger","Hollow Warden","hollow-warden"],["Rogue","Phantom","phantom"],
+        ["Sorcerer","Shadow Sorcery","shadow-sorcery"],["Warlock","Undead Patron","undead-patron"]
+      ];
+      const results=[];
+      for(const [cls,name,key] of targets){
+        const id="reference-rthw-"+key;
+        const option=subclassEntry("2024",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows.find(row=>row.name===name&&row.group===cls&&row.source.includes("Horrors Within"));
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        results.push({id:option?.id,expected:id,source:option?.src,text});
+      }
+      return results;
+    });
+    assert.ok(revisedRavenloft.every(x=>x.id===x.expected&&x.source==="rthw"));
+    [
+      /Horrors Within.*Guidance.*60 feet.*1 Beloved.*8 Shade.*12 Priest.*Spirit Guardians.*Half Cover/is,
+      /Horrors Within.*1d4 Necrotic.*1d6.*Spare the Dying.*Disadvantage on attacks and saves.*halve.*costly or consumed/is,
+      /Horrors Within.*Wrathful Smite.*Steel Wind Strike.*Favored Enemy.*\+2 at Ranger level 11.*1d10.*Sap or Slow.*twice your Ranger level/is,
+      /Horrors Within.*Dexterity modifier.*Tiny soul trinkets.*four at 17.*Speak with Dead.*1d10 Force.*Initiative/is,
+      /Horrors Within.*Blindsight out to 10 feet.*DC 5 \+ damage taken.*Hunger of Hadar.*Summon Beast.*1 minute.*120 feet.*Force and Radiant/is,
+      /Horrors Within.*1d10 \+ Warlock level.*Summon Undead.*resistance.*2d10.*one Exhaustion level.*priced or consumed materials/is
+    ].forEach((pattern,index)=>assert.match(revisedRavenloft[index].text,pattern,revisedRavenloft[index].expected));
+
+    const warcraftText=await page.evaluate(async()=>{
+      const targets=[
+        ["Paladin","Oath of the Ebon Blade","oath-of-the-ebon-blade","Death Knight","deathknight"],
+        ["Ranger","Demon Hunter","demon-hunter","Demon Hunter","demonhunter"],
+        ["Paladin","Oath of the Holy","oath-of-the-holy"],
+        ["Cleric","Discipline Domain","discipline-domain","Priest","priest"],
+        ["Cleric","Shadow Domain","shadow-domain","Priest","priest"],
+        ["Barbarian","Path of the Elements","path-of-the-elements","Shaman","shaman"],
+        ["Monk","Warrior of Mystic Brews","warrior-of-mystic-brews"],
+        ["Rogue","Swashbuckler","swashbuckler"],
+        ["Barbarian","Path of the Spiritual Guardian","path-of-the-spiritual-guardian","Shaman","shaman"]
+      ];
+      const rows=[];
+      for(const [cls,name,key,aliasClass,aliasKey] of targets){
+        const id="reference-wow-"+key;
+        const option=subclassEntry("2024",cls,name,true,id);
+        const choice=(await compendiumMatches({query:name,ed:"2024",type:"Subclass"})).rows.find(row=>row.name===name&&row.group===cls&&row.source.includes("World of Warcraft"));
+        const alias=aliasClass?subclassEntry("2024",aliasClass,name,true,"book-wow-subclass-"+aliasKey+"-"+key):null;
+        let text="";
+        if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");text=dialog.textContent;dialog.close();}
+        rows.push({id:option?.id,expected:id,source:option?.src,text,aliasKey,aliasId:alias?.id,aliasDesc:alias?.desc,desc:option?.desc,aliasRules:alias?.features?.map(f=>f.d),rules:option?.features?.map(f=>f.d)});
+      }
+      return rows;
+    });
+    assert.ok(warcraftText.every(row=>row.id===row.expected&&row.source==="wow"));
+    for(const row of warcraftText.filter(row=>row.aliasKey)){
+      assert.equal(row.aliasId,"book-wow-subclass-"+row.aliasKey+"-"+row.expected.slice("reference-wow-".length));
+      assert.equal(row.aliasDesc,row.desc);
+      assert.deepEqual(row.aliasRules,row.rules);
+    }
+    [
+      /World of Warcraft.*Death Grip.*Bonestorm.*Cone of Cold.*1d4 Cold.*8d6 Cold.*level 4 slot/is,
+      /World of Warcraft.*Throw Glaive.*Devourer.*Sigil of Chains.*Feather Fall.*10-foot emanation.*30 feet.*Counterspell.*2d12/is,
+      /World of Warcraft.*Channel Divinity.*1 minute.*Mass Cure Wounds.*extra 1d6.*Radiant damage.*Bright Light/is,
+      /World of Warcraft.*blessed.*Arcane Vigor.*2d10.*1d10.*resists all damage.*extra bolt per slot level/is,
+      /World of Warcraft.*1d10 Necrotic.*Shadow Word: Pain.*Void Eruption.*Hide.*1d6.*40-foot Fly Speed/is,
+      /World of Warcraft.*Icefury.*Lava Burst.*Lightning Bolt.*Elementalism.*Wind Wall.*resistance to Cold, Fire and Lightning/is,
+      /World of Warcraft.*Brewer’s Supplies.*5 feet of movement.*Cinnamon Dragon.*Blue Lightning.*two different Mystic Brew/is,
+      /World of Warcraft.*Cunning Strike.*Awe costs 3d6.*Parrying Stance.*another attack against the same creature/is,
+      /World of Warcraft.*Distract.*Hinder.*1d4.*Rage Damage bonus.*Augury or Clairvoyance.*18–20/is
+    ].forEach((pattern,index)=>assert.match(warcraftText[index].text,pattern,warcraftText[index].expected));
+
+    const tceDruids=await page.evaluate(async()=>{
+      const names=["Circle of Spores","Circle of Stars","Circle of Wildfire"];
+      const keys=["spores","stars","wildfire"];
+      const rows=names.map((name,i)=>{
+        const row=subclassEntry("2014","Druid",name,true,"reference-tce-druid-circle-of-"+keys[i]);
+        return {id:row?.id,src:row?.src,rules:Object.fromEntries((row?.features||[]).map(x=>[x.n,x.d]))};
+      });
+      const ravnica=subclassEntry("2014","Druid",names[0],true,"reference-ggr-druid-circle-of-spores");
+      const choice=(await compendiumMatches({query:names[2],ed:"2014",type:"Subclass"})).rows.find(r=>r.name===names[2]&&r.group==="Druid"&&r.source.includes("Tasha"));
+      let preview="";
+      if(choice){choice.open(null);const dialog=document.querySelector("#characterReference");preview=dialog.textContent;dialog.close();}
+      return {rows,preview,ravnica:ravnica?.src};
+    });
+    assert.deepEqual(tceDruids.rows.map(x=>[x.src,x.id]),[
+      ["tce","reference-tce-druid-circle-of-spores"],["tce","reference-tce-druid-circle-of-stars"],["tce","reference-tce-druid-circle-of-wildfire"],
+    ]);
+    assert.equal(tceDruids.ravnica,"ggr");
+    const [tceSpores,tceStars,tceFire]=tceDruids.rows.map(x=>x.rules);
+    assert.match(tceSpores["Circle Spells"],/Chill Touch.*Gentle Repose.*Gaseous Form.*Cloudkill and Contagion/s);
+    assert.match(tceSpores["Symbiotic Entity"],/4 temporary hit points per Druid level.*extra 1d6 necrotic.*10 minutes.*Wild Shape again/s);
+    assert.match(tceSpores["Fungal Infestation"],/Small or Medium.*1 hit point.*one melee attack.*1 hour.*minimum one/s);
+    assert.match(tceSpores["Spreading Spores"],/10-foot cube.*once per turn.*cannot use your Halo of Spores reaction/s);
+    assert.match(tceStars["Star Map"],/While holding.*Guidance.*Guiding Bolt.*proficiency bonus.*one-hour ceremony/s);
+    assert.match(tceStars.Dragon,/Intelligence or Wisdom.*Constitution saving throw to keep concentration.*20-foot fly speed with hover/s);
+    assert.match(tceStars["Cosmic Omen"],/even roll gives Weal.*odd roll gives Woe.*about to make.*add it with Weal or subtract it with Woe/s);
+    assert.match(tceStars["Twinkling Constellations"],/2d8 instead of 1d8.*start of each of your turns/s);
+    assert.match(tceFire["Summon Wildfire Spirit"],/Wild Shape use.*30 feet.*2d6 fire damage.*Dodges.*Fiery Teleportation.*15 feet.*departure space/s);
+    assert.match(tceFire["Enhanced Bond"],/add 1d8 to one.*range is not Self.*either you or the spirit/s);
+    assert.match(tceFire["Cauterizing Flames"],/Small or larger.*30 feet.*use your reaction.*2d10.*proficiency bonus/s);
+    assert.match(tceFire["Blazing Revival"],/unconscious.*120 feet.*half your maximum hit points.*long rest/s);
+    assert.match(tceDruids.preview,/Tasha.*Burning Hands and Cure Wounds.*Flame Strike and Mass Cure Wounds.*Fiery Teleportation/s);
+
+    const tashasMartialBard = await page.evaluate(async () => {
+      const entries = [
+        ["Barbarian","Path of the Beast","barbarian-path-of-the-beast",["Form of the Beast","Bestial Soul","Infectious Fury","Call the Hunt"]],
+        ["Barbarian","Path of Wild Magic","barbarian-path-of-wild-magic",["Magic Awareness","Wild Surge","Bolstering Magic","Unstable Backlash","Controlled Surge"]],
+        ["Bard","College of Creation","bard-college-of-creation",["Mote of Potential","Performance of Creation","Animating Performance","Creative Crescendo"]],
+        ["Bard","College of Eloquence","bard-college-of-eloquence",["Silver Tongue","Unsettling Words","Unfailing Inspiration","Universal Speech","Infectious Inspiration"]],
+      ];
+      const exact = entries.map(([cls,name,id,features]) => {
+        const row=subclassEntry("2014",cls,name,true,"reference-tce-"+id);
+        return {id:row?.id,source:row?.src, rules:features.map(n=>row?.features.find(f=>f.n===n)?.d||"")};
+      });
+      const theros=subclassEntry("2014","Bard","College of Eloquence",true,"reference-mot-bard-college-of-eloquence");
+      const printed=(await compendiumMatches({query:"Path of Wild Magic",ed:"2014",type:"Subclass"})).rows.find(r=>r.source.includes("Tasha")&&r.group==="Barbarian"&&r.name==="Path of Wild Magic");
+      let opened="";
+      if(printed){printed.open(null);const dialog=document.querySelector("#characterReference");opened=dialog.textContent;dialog.close();}
+      return {exact, theros:theros?.id, opened};
+    });
+    assert.deepEqual(tashasMartialBard.exact.map(x=>[x.source,x.id]),[
+      ["tce","reference-tce-barbarian-path-of-the-beast"],["tce","reference-tce-barbarian-path-of-wild-magic"],
+      ["tce","reference-tce-bard-college-of-creation"],["tce","reference-tce-bard-college-of-eloquence"],
+    ]);
+    assert.equal(tashasMartialBard.theros,"reference-mot-bard-college-of-eloquence");
+    const therosComparisons=await page.evaluate(async cases=>{
+      const out=[];
+      for(const [cls,name,key] of cases){
+        const legacy=subclassEntry("2014",cls,name,true,"reference-mot-"+key);
+        const tasha=subclassEntry("2014",cls,name,true,"reference-tce-"+key);
+        const found=(await compendiumMatches({query:name,ed:"2014",type:"Subclass"})).rows.find(r=>r.name===name&&r.group===cls&&r.source.includes("Theros"));
+        if(!found)throw new Error("Missing Theros compendium result for "+name);
+        found.open(null);const dialog=document.querySelector("#characterReference"), text=dialog.textContent;dialog.close();
+        out.push({id:legacy.id,src:legacy.src,tasha:tasha.id,review:legacy.featureSourceReview,text});
+      }
+      return out;
+    },[["Bard","College of Eloquence","bard-college-of-eloquence"],["Paladin","Oath of Glory","paladin-oath-of-glory"]]);
+    for(const row of therosComparisons){
+      assert.equal(row.src,"mot");assert.notEqual(row.id,row.tasha);
+      assert.equal(row.review.status,"community_comparison");assert.equal(row.review.primaryVerified,false);assert.equal(row.review.runtimeVerified,false);
+      assert.match(row.text,/Community comparison/i);
+    }
+    assert.match(therosComparisons[0].text,/Silver Tongue.*9 or less.*Unsettling Words.*within 60 feet.*Unfailing Inspiration.*keep the die.*Universal Speech.*1 hour.*Infectious Inspiration.*minimum one/is);
+    assert.match(therosComparisons[1].text,/Guiding Bolt, Heroism.*Commune, Flame Strike.*Inspiring Smite.*2d8 \+ your Paladin level.*Peerless Athlete.*10 minutes.*Aura of Alacrity.*within 5 feet.*reaches 10 feet.*Glorious Defense.*Living Legend.*level 5 spell slot/is);
+
+    const [tceBeast,tceWild,tceCreation,tceEloquence]=tashasMartialBard.exact.map(x=>x.rules);
+    assert.ok([tceBeast,tceWild,tceCreation,tceEloquence].every(r=>r.every(Boolean)));
+    assert.match(tceBeast[0],/below half.*empty hand.*Attack action.*10 feet.*1d8 to your AC/s);
+    assert.match(tceBeast[1],/short or long rest.*underwater breathing.*ceilings.*once per turn.*Athletics/s);
+    assert.match(tceBeast[2],/Constitution modifier.*Wisdom|Wisdom.*Constitution modifier.*2d12 psychic/s);
+    assert.match(tceBeast[3],/5 temporary hit points.*1d6.*each of its own turns/s);
+    assert.match(tceWild[1],/1:.*necrotic.*2:.*Teleport.*3:.*spirit.*4:.*20\/60.*5:.*1d6 force.*6:.*AC.*7:.*terrain.*8:.*blinded/s);
+    assert.match(tceWild[2],/10-minute.*1d3.*slot.*recipient.*long rest/s);
+    assert.match(tceWild[4],/Matching dice.*select any result/s);
+    assert.match(tceCreation[0],/Constitution saves.*temporary hit points.*does not require a hit/s);
+    assert.match(tceCreation[1],/20 gp.*Large at Bard level 6.*Huge at level 14.*slot of level 2/s);
+    assert.match(tceCreation[2],/Dodges.*share the bonus action.*slot of level 3.*1d10/s);
+    assert.match(tceCreation[3],/no gold limit.*two.*Small or Tiny/s);
+    assert.match(tceEloquence[1],/60 feet.*first saving throw before your next turn/s);
+    assert.match(tceEloquence[2],/still fails.*retain the die/s);
+    assert.match(tceEloquence[4],/60 feet.*different creature.*hear you.*no normal Inspiration use/s);
+    assert.match(tashasMartialBard.opened,/Tasha.*Wild Surge.*20\/60 feet.*blinded/s);
+
+    const xanatharFighter=await page.evaluate(async()=>{
+      const text=(sub,l,n)=>progressionRows("2014","subclass","Fighter",sub)[l-1].find(f=>f[0]===n)?.[1]||"";
+      const choice=(await compendiumMatches({query:"Arcane Archer",ed:"2014",type:"Subclass"})).rows.find(x=>x.name==="Arcane Archer"&&x.group==="Fighter"&&x.source.includes("Xanathar"));
+      let rendered="";
+      if(choice){
+        choice.open(null);
+        const d=document.querySelector("#characterReference");rendered=d.textContent;d.close();
+      }
+      return {
+        keys:["Arcane Archer","Cavalier","Samurai"].map(s=>subclassEntry("2014","Fighter",s)?.src),
+        shot:text("Arcane Archer",3,"Arcane Shot"), options:text("Arcane Archer",3,"Arcane Shot Options"),
+        learns:[7,10,15,18].map(l=>text("Arcane Archer",l,"Additional Arcane Shot Option")),
+        mark:text("Cavalier",3,"Unwavering Mark"), defender:text("Cavalier",18,"Vigilant Defender"),
+        spirit:text("Samurai",3,"Fighting Spirit"), last:text("Samurai",18,"Strength before Death"),rendered,
+      };
+    });
+    assert.deepEqual(xanatharFighter.keys,["xge","xge","xge"]);
+    assert.match(xanatharFighter.shot,/shortbow or longbow.*need not be magical.*short or long rest/s);
+    assert.match(xanatharFighter.options,/8 [+] proficiency bonus [+] Intelligence modifier/);
+    assert.equal(xanatharFighter.options.split("\n").filter(x=>/Arrow:/.test(x)).length,8);
+    assert.match(xanatharFighter.options,/Grasping Arrow:.*Athletics.*Piercing Arrow:.*30-foot line.*Seeking Arrow:.*reveals its location/s);
+    for(const [i,threshold] of ["third","fourth","fifth","sixth"].entries())assert.ok(xanatharFighter.learns[i].includes(threshold));
+    assert.match(xanatharFighter.mark,/Within 5 feet.*bonus action on your next turn.*Strength modifier/s);
+    assert.match(xanatharFighter.defender,/opportunity attack only.*same turn as your normal reaction/s);
+    assert.match(xanatharFighter.spirit,/5 temporary hit points.*10 at Fighter level 10 and 15 at level 15.*three uses/s);
+    assert.match(xanatharFighter.last,/0 hit points.*extra turn.*three failures.*long rest/s);
+    assert.match(xanatharFighter.rendered,/Xanathar.*Banishing Arrow.*Shadow Arrow/s);
+
+    const xanatharMonkPaladin=await page.evaluate(()=>{
+      const specs=[
+        ["Monk","Way of the Drunken Master",17,"Intoxicated Frenzy"],
+        ["Monk","Way of the Kensei",3,"Path of the Kensei"],
+        ["Monk","Way of the Sun Soul",11,"Searing Sunburst"],
+        ["Paladin","Oath of Conquest",3,"Oath Spells"],
+        ["Paladin","Oath of Conquest",7,"Aura of Conquest"],
+        ["Paladin","Oath of Redemption",3,"Oath Spells"],
+        ["Paladin","Oath of Redemption",7,"Aura of the Guardian"],
+        ["Paladin","Oath of Redemption",20,"Emissary of Redemption"],
+      ];
+      return specs.map(([cls,sub,l,n])=>[
+        subclassEntry("2014",cls,sub)?.src,
+        progressionRows("2014","subclass",cls,sub)[l-1].find(r=>r[0]===n)?.[1]||"",
+      ]);
+    });
+    assert.deepEqual(xanatharMonkPaladin.map(x=>x[0]),Array(8).fill("xge"));
+    for(const [i,match] of [
+      /maximum of five.*different creature/s,/longbows are allowed.*levels 6, 11, and 17.*calligrapher/s,
+      /150 feet.*20 feet.*Opaque total cover.*up to 3 ki/s,/Armor of Agathys, Command.*Cloudkill, Dominate Person/s,
+      /30 feet at Paladin level 18.*total cover.*speed 0.*starts its turn/s,
+      /Sanctuary, Sleep.*Hold Monster, Wall of Force/s,/Other effects stay.*cannot be reduced in any way.*30 feet/s,
+      /other creatures.*both benefits stop working against that creature/s,
+    ].entries())assert.match(xanatharMonkPaladin[i][1],match);
+
+    const xanatharRangerRogue=await page.evaluate(()=>{
+      const specs=[
+        ["Ranger","Gloom Stalker",3,"Dread Ambusher"],["Ranger","Gloom Stalker",3,"Gloom Stalker Magic"],
+        ["Ranger","Horizon Walker",11,"Distant Strike"],["Ranger","Horizon Walker",3,"Horizon Walker Magic"],
+        ["Ranger","Monster Slayer",15,"Slayer's Counter"],["Ranger","Monster Slayer",3,"Monster Slayer Magic"],
+        ["Rogue","Inquisitive",3,"Insightful Fighting"],["Rogue","Mastermind",3,"Master of Tactics"],
+        ["Rogue","Scout",17,"Sudden Strike"],["Rogue","Swashbuckler",9,"Panache"],
+      ];
+      const revised=progressionRows("2024","subclass","Ranger","Gloom Stalker")[2].find(r=>r[0]==="Dread Ambusher")?.[1]||"";
+      return {revised, rows:specs.map(([cls,sub,l,n])=>[
+        subclassEntry("2014",cls,sub)?.src,
+        progressionRows("2014","subclass",cls,sub)[l-1].find(r=>r[0]===n)?.[1]||"",
+      ])};
+    });
+    assert.deepEqual(xanatharRangerRogue.rows.map(x=>x[0]),Array(10).fill("xge"));
+    for(const [i,match] of [
+      /first turn in combat.*one extra weapon attack.*extra 1d8/s,/Disguise Self.*Greater Invisibility.*Seeming/s,
+      /up to 10 feet before each attack.*two different creatures.*a third creature/s,/Misty Step.*Haste.*Teleportation Circle/s,
+      /reaction.*before you roll the save.*succeeds automatically/s,/Zone of Truth.*Magic Circle.*Hold Monster/s,
+      /Insight.*Deception.*not if your attack has disadvantage.*1 minute/s,
+      /Help action as a bonus action.*30 feet.*can see or hear you/s,
+      /one more attack as a bonus action.*same target more than once/s,
+      /share a language.*more than 60 feet apart.*nonhostile.*charmed/s,
+    ].entries())assert.match(xanatharRangerRogue.rows[i][1],match);
+    assert.doesNotMatch(xanatharRangerRogue.revised,/one extra weapon attack/);
+
+    const xanatharCasters=await page.evaluate(()=>{
+      const specs=[
+        ["Sorcerer","Divine Soul",1,"Divine Magic"],["Sorcerer","Shadow Magic",6,"Hound of Ill Omen"],
+        ["Sorcerer","Storm Sorcery",18,"Wind Soul"],["Warlock","The Celestial",1,"Healing Light"],
+        ["Warlock","The Hexblade",1,"Hex Warrior"],["Wizard","War Magic",6,"Power Surge"],
+      ];
+      return specs.map(([cls,sub,l,n])=>{
+        const e=subclassEntry("2014",cls,sub);
+        return [e?.src, progressionRows("2014","subclass",cls,sub)[l-1].find(r=>r[0]===n)?.[1]||"",e?.desc||""];
+      });
+    });
+    assert.deepEqual(xanatharCasters.map(x=>x[0]),Array(6).fill("xge"));
+    for(const [i,match] of [
+      /Cleric or Sorcerer.*good, Cure Wounds.*neutrality, Protection from Evil and Good.*only with a Cleric spell/s,
+      /3 sorcery points.*Medium monstrosity.*within 5 feet of the target.*after 5 minutes/s,
+      /60 feet.*30 feet for 1 hour.*3 [+] your Charisma modifier.*short or long rest/s,
+      /1 [+] your Warlock level.*within 60 feet.*Charisma modifier.*long rest/s,
+      /lacks the two-handed property.*Charisma instead of Strength or Dexterity.*regardless of its type/s,
+      /long rest resets.*short rest grants one only if you have none.*Counterspell or Dispel Magic.*extra force damage/s,
+    ].entries())assert.match(xanatharCasters[i][1],match);
+    assert.match(xanatharCasters[3][2],/not automatically known.*Cure Wounds.*Greater Restoration/s);
+    assert.match(xanatharCasters[4][2],/not automatically known.*Wrathful Smite.*Cone of Cold/s);
+
+    const specialistRules = await page.evaluate(() => {
+      const text = (ed, sub, level, key) => progressionRows(ed,"subclass","Artificer",sub)[level-1].find(([name])=>name===key)?.[1]||"";
+      return ["2014", "2024"].map(ed=>({
+        elixir:text(ed,"Alchemist",3,"Experimental Elixir"),
+        alchemy:text(ed,"Alchemist",5,"Alchemical Savant"),
+        restorative:text(ed,"Alchemist",9,"Restorative Reagents"),
+        mastery:text(ed,"Alchemist",15,"Chemical Mastery"),
+        cannon:text(ed,"Artillerist",3,"Eldritch Cannon"),
+        firearm:text(ed,"Artillerist",5,"Arcane Firearm"),
+        detonate:text(ed,"Artillerist",9,"Explosive Cannon"),
+        cover:text(ed,"Artillerist",15,"Fortified Position"),
+      }));
+    });
+    const [legacySpecialist, revisedSpecialist] = specialistRules;
+    assert.match(legacySpecialist.elixir,/incapacitated creature takes an action.*2d4.*Alter Self/s);
+    assert.match(revisedSpecialist.elixir,/bonus action.*5 feet.*2d8.*choose one of the first five/s);
+    assert.match(legacySpecialist.alchemy,/necrotic/);
+    assert.doesNotMatch(revisedSpecialist.alchemy,/necrotic/);
+    assert.match(legacySpecialist.restorative,/2d6.*temporary HP/);
+    assert.doesNotMatch(revisedSpecialist.restorative,/temporary HP/);
+    assert.match(legacySpecialist.mastery,/Greater Restoration and Heal/);
+    assert.match(revisedSpecialist.mastery,/2d8 force.*Bubbling Cauldron/);
+    assert.match(legacySpecialist.cannon,/ability scores as 10.*move it up to 15 feet by walking or climbing.*Force Ballista/s);
+    assert.match(revisedSpecialist.cannon,/legs or wheels.*15 feet before or after.*Protector/s);
+    assert.doesNotMatch(legacySpecialist.firearm,/martial ranged weapon/i);
+    assert.match(revisedSpecialist.firearm,/martial ranged weapon/i);
+    assert.match(legacySpecialist.detonate,/As an action.*3d8/);
+    assert.match(revisedSpecialist.detonate,/Protector.*takes damage.*reaction.*3d10/);
+    assert.match(legacySpecialist.cover,/half cover.*not with the same spell slot/);
+    assert.match(revisedSpecialist.cover,/half cover.*own slot/);
+
+    const artRules = await page.evaluate(() => {
+      const referenceText = (ed,kind,level,name,sub="") => progressionRows(ed,kind,"Artificer",sub)[level-1].find(([label])=>label===name)?.[1]||"";
+      return {
+        legacyCast: referenceText("2014","class",1,"Spellcasting"),
+        legacyInfuse: referenceText("2014","class",2,"Infuse Item"),
+        revisedCast: referenceText("2024","class",1,"Spellcasting"),
+        revisedReplicate: referenceText("2024","class",2,"Replicate Magic Item"),
+        atlas: referenceText("2024","subclass",3,"Adventurer's Atlas","Cartographer"),
+        mapping: referenceText("2024","subclass",3,"Mapping Magic","Cartographer"),
+        spells: referenceText("2024","subclass",3,"Cartographer Spells","Cartographer"),
+        superior: referenceText("2024","subclass",15,"Superior Atlas","Cartographer"),
+      };
+    });
+    assert.match(artRules.legacyCast,/rounded up/);
+    assert.match(artRules.legacyCast,/Purify Food and Drink/);
+    assert.match(artRules.legacyInfuse,/Tasha’s infusion options/);
+    assert.doesNotMatch(artRules.legacyInfuse,/1d4 days/);
+    assert.match(artRules.revisedCast,/Start with two prepared/);
+    assert.match(artRules.revisedReplicate,/noncursed Rare wondrous item/);
+    assert.match(artRules.revisedReplicate,/1d4 days/);
+    assert.match(artRules.atlas,/1d4 to initiative.*same plane.*despite lack of sight or cover/s);
+    assert.match(artRules.mapping,/half your Speed.*within 30 feet.*Speed 0/s);
+    assert.match(artRules.spells,/Faerie Fire.*Scrying, Teleportation Circle/s);
+    assert.match(artRules.superior,/twice your Artificer level.*If you carry one of your own atlas maps, you can cast Find the Path/s);
     const revised = await page.evaluate(() => {
       const c = pcEnsure(generateCharacter({ seed: "EBERRON", ed: "2024", cls: "Artificer",
         race: "Warforged", bg: "House Lyrandar Heir", subclass: "Armorer", level: 5 }));
@@ -4399,6 +8937,134 @@ const { chromium } = require("playwright");
     assert.deepEqual(expandedGrants.legacy, ["phb-2014", "DEX"]);
     await page.locator('[data-choice="Spell Mastery (2nd level)"]').selectOption("Scorching Ray");
     assert.match(await spellChip("Scorching Ray").textContent(), /Always prepared.*Spell Mastery/s);
+    {
+    const replicaPlanRemovalIds=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({ed:"2024",cls:"Artificer",race:"Human",bg:"Sage",subclass:"none",level:11,seed:"REPLICA-PLAN-REMOVAL"}));
+      c.inv=[];c.kitMoved=true;c.used={};
+      const options=artificerPlanOptions(c), active=options.find(([,n])=>n.startsWith("Wand of Magic Missiles (")), other=options.find(([,n])=>n.startsWith("Bag of Holding (")), spare=options.find(([id])=>id!==active[0]&&id!==other[0]);
+      c.choices={"Replicate Magic Item":[active[0],other[0],spare[0]]};
+      artificerCreateReplica(c,active[0]);artificerCreateReplica(c,other[0]);
+      const replica=artificerReplicas(c)[0], keep=artificerReplicas(c)[1];
+      c.inv.push({id:"permanent",n:replica.n,ref:replica.ref,qty:1});c.artificerStored={ed:"2024",name:"Cure Wounds",iid:replica.id,max:8};c.used.artificerStored=1;
+      currentPC=null;PCS.roster=[c];RC.id=c.id;pcPersist();renderRosterTab();
+      return {id:c.id,active:active[0],spare:spare[0],replica:replica.id,keep:keep.id};
+    });
+    const state=()=>page.evaluate(({id,replica,keep})=>{
+      const c=JSON.parse(localStorage.getItem(PC_KEY)).roster.find(c=>c.id===id);
+      return {plans:c.choices["Replicate Magic Item"],active:c.inv.some(i=>i.id===replica),other:c.inv.some(i=>i.id===keep),ordinary:c.inv.some(i=>i.id==="permanent"),stored:!!c.artificerStored,used:c.used.artificerStored};
+    },replicaPlanRemovalIds);
+    const remove=id=>page.locator('#rosterMain [data-choicerm="Replicate Magic Item|'+id+'"]');
+    const modal=page.locator('#modal.open');
+    const before=await state();
+    await remove(replicaPlanRemovalIds.active).click();
+    assert.equal(await modal.count(),1,"An active plan must not disappear on the first click");
+    assert.match(await modal.textContent(),/Wand of Magic Missiles.*vanish/s);
+    assert.deepEqual(await state(),before);
+    await modal.locator("#modalNo").click();
+    assert.deepEqual(await state(),before);
+    await remove(replicaPlanRemovalIds.active).click();
+    await modal.locator("#modalYes").click();
+    const confirmed=await state();
+    assert.deepEqual(confirmed,{plans:before.plans.filter(id=>id!==replicaPlanRemovalIds.active),active:false,other:true,ordinary:true,stored:false,used:undefined});
+    await remove(replicaPlanRemovalIds.spare).click();
+    assert.equal(await modal.count(),0);
+    assert.deepEqual((await state()).plans,confirmed.plans.filter(id=>id!==replicaPlanRemovalIds.spare));
+    await page.reload({waitUntil:"domcontentloaded",timeout:30000});
+    await page.waitForFunction(()=>typeof rosterCur==="function"&&typeof PC_KEY==="string");
+    assert.deepEqual(await state(),{...confirmed,plans:confirmed.plans.filter(id=>id!==replicaPlanRemovalIds.spare)});
+    console.log("PASS active-plan confirmation and cancel, exact replica cleanup, unused edit, reload");
+    }
+
+    {
+      await page.setViewportSize({width:1440,height:1000});
+      await page.goto(`http://127.0.0.1:${server.address().port}/#roster`,{waitUntil:"domcontentloaded"});
+      await page.waitForSelector("#view-roster.active");
+      const forge=page.locator("#forgeBox[open] > summary");if(await forge.count())await forge.click();
+      const seedSwap=async mode=>page.evaluate(mode=>{
+        const multiclass=mode==="multi", legacy=mode==="legacy", quick=mode==="quick";
+        const c=pcEnsure(generateCharacter({ed:legacy?"2014":"2024",cls:multiclass?"Fighter":"Artificer",race:"Human",bg:"Sage",subclass:multiclass?"Champion":quick?"none":"Alchemist",level:multiclass?3:quick?2:10,seed:"ARTIFICER-ADVANCEMENT-"+mode}));
+        if(multiclass){c.multi=[{cls:"Artificer",lv:2,subclass:null},{cls:"Wizard",lv:2,subclass:null}];pcLevelTo(c,c.level);}
+        const options=artificerPlanOptions(c);
+        const [active,other,replace,second]=options.map(r=>r[0]);
+        c.inv=[];c.kitMoved=true;c.used={};
+        c.choices={"Replicate Magic Item":legacy?[]:[active,other]};
+        artificerCreateReplica(c,active);artificerCreateReplica(c,other);
+        const actual=artificerReplicas(c)[0], keep=artificerReplicas(c)[1];
+        if(actual){
+          c.inv.push({id:"earned-permanent",n:actual.n,ref:actual.ref,qty:1});
+          c.artificerStored={ed:"2024",name:"Cure Wounds",iid:actual.id,max:8};c.used.artificerStored=1;
+        }
+        currentPC=null;PCS.roster=[c];RC.id=c.id;pcPersist();renderRosterTab();
+        return {id:c.id,active,other,replace,second,replica:actual?.id,keep:keep?.id};
+      },mode);
+      const saved=input=>page.evaluate(args=>{
+        const c=JSON.parse(localStorage.getItem(PC_KEY)).roster.find(c=>c.id===args.id);
+        return {level:c.level,artificer:+clsLv(c,"Artificer"),plans:c.choices["Replicate Magic Item"],active:c.inv.some(i=>i.id===args.replica),other:c.inv.some(i=>i.id===args.keep),ordinary:c.inv.some(i=>i.id==="earned-permanent"),stored:!!c.artificerStored};
+      },input);
+      const lv=page.locator("#lvModal.open"), mc=page.locator("#actModal.open");
+      const choice=async (box,oldPlan,newPlan)=>{
+        await box.locator("[data-advplan-from]").selectOption(oldPlan);
+        await box.locator("[data-advplan-to]").selectOption(newPlan);
+      };
+      const levelUp=id=>page.locator('#rosterMain [data-lvup="'+id+'"]').first().click();
+      const start=await seedSwap("primary"), before=await saved(start);
+      await levelUp(start.id);
+      await choice(lv,start.active,start.replace);
+      assert.equal(await lv.locator("[data-lvyes]").isEnabled(),false);
+      await lv.locator("[data-advplan-ack]").check();
+      assert.deepEqual(await saved(start),before);
+      await lv.locator("[data-lvno]").click();
+      assert.deepEqual(await saved(start),before);
+      await levelUp(start.id);
+      await choice(lv,start.active,start.replace);
+      await lv.locator("[data-advplan-ack]").check();
+      await lv.locator("[data-lvyes]").click();
+      assert.deepEqual(await saved(start),{level:11,artificer:11,plans:[start.replace,start.other],active:false,other:true,ordinary:true,stored:false});
+
+      const chained=await seedSwap("chain"), chainBefore=await saved(chained);
+      await page.evaluate(()=>lvChain(rosterCur(),12));
+      await choice(lv,chained.active,chained.replace);
+      await lv.locator("[data-advplan-ack]").check();
+      await lv.locator("[data-lvyes]").click();
+      assert.equal(await lv.locator("[data-advplan-from]").isVisible(),true);
+      assert.deepEqual(await saved(chained),chainBefore);
+      await lv.locator("[data-lvno]").click();
+      assert.deepEqual(await saved(chained),chainBefore);
+      await page.reload({waitUntil:"domcontentloaded",timeout:30000});
+      await page.waitForFunction(()=>typeof rosterCur==="function"&&typeof PC_KEY==="string");
+      assert.deepEqual(await saved(chained),chainBefore);
+
+      const multi=await seedSwap("multi"), multiBefore=await saved(multi);
+      await page.locator('#rosterMain [data-mcup="'+multi.id+'"]').first().click();
+      await mc.locator('[name="mcPick"][value="Artificer"]').check();
+      await choice(mc,multi.active,multi.replace);
+      await mc.locator('[name="mcPick"][value="Wizard"]').check();
+      assert.equal(await mc.locator("[data-advplan-from]").count(),0);
+      await mc.locator('[name="mcPick"][value="Artificer"]').check();
+      assert.equal(await mc.locator("[data-advplan-from]").inputValue(),"");
+      await choice(mc,multi.active,multi.replace);
+      await mc.locator("#mcOverride").check();
+      await mc.locator("#mcSubSel").selectOption("Alchemist");
+      assert.equal(await mc.locator("[data-mcgo]").isEnabled(),false);
+      await mc.locator("[data-advplan-ack]").check();
+      assert.deepEqual(await saved(multi),multiBefore);
+      await mc.locator("[data-mcgo]").click();
+      assert.deepEqual(await saved(multi),{level:3,artificer:3,plans:[multi.replace,multi.other],active:false,other:true,ordinary:true,stored:false});
+      const quick=await seedSwap("quick"), quickBefore=await saved(quick);
+      await levelUp(quick.id);
+      await lv.locator('[data-progression-option="Alchemist"]').click();
+      await page.locator("#characterReference").getByRole("button",{name:/^Next/}).click();
+      assert.equal(await lv.locator("[data-advplan-from]").isVisible(),true);
+      assert.deepEqual(await saved(quick),quickBefore);
+      await lv.locator("[data-lvyes]").click();
+      assert.deepEqual(await saved(quick),{...quickBefore,level:3,artificer:3});
+      const legacy=await seedSwap("legacy");
+      await levelUp(legacy.id);
+      assert.equal(await lv.locator("[data-advplan-from]").count(),0);
+      await lv.locator("[data-lvno]").click();
+      console.log("PASS earned Artificer plan replacement, replica acknowledgement, chain rollback, multiclass and legacy boundaries");
+    }
+
     assert.deepEqual(errors, []);
     console.log("PASS edition-aware progression, expansion subclass choices, item stats and attunement");
   } finally {

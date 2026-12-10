@@ -12,7 +12,10 @@ const specs=ed=>({
  "Wand of Magic Missiles":{spellChargeCosts:spellLevels("Magic Missile",1,ed==="2014"?7:3)},
  "Wand of Paralysis":{chargeActions:{"Paralyzing ray (Constitution DC 15)":1},spellcaster:true},
  "Wand of Polymorph":{spellChargeCosts:{"Polymorph":1},spellSaveDC:15,spellcaster:true},
- "Wand of Web":{spellChargeCosts:{"Web":1},spellSaveDC:ed==="2014"?15:13,spellcaster:true}
+ "Wand of Web":{spellChargeCosts:{"Web":1},spellSaveDC:ed==="2014"?15:13,spellcaster:true},
+ "Wand of Wonder":{chargeActions:{"Roll on the Wand of Wonder Effects table (d100; resolve the effect manually)":1},spellSaveDC:15,spellcaster:ed==="2014",
+  rulesSource:ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1",rulesSourcePage:ed==="2014"?212:251,
+  sourcePattern:/regains? 1d6 \+ 1 expended charges daily at dawn[\s\S]*?last charge[\s\S]*?roll (?:a )?(?:d20|1d20)[\s\S]*?on a 1[\s\S]*?crumbles?[\s\S]*?destroyed/i}
 });
 export function addSrdWandChargeContracts(items){
  const out={...items};
@@ -20,15 +23,41 @@ export function addSrdWandChargeContracts(items){
   const entries=specs(ed),rows=items[ed].mi;
   for(const [name,spec] of Object.entries(entries)){
    const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
-   if(found.length!==1||found[0].cat!=="Wand"||!found[0].d?.includes((spec.maxCharges||7)+" charges")||!found[0].d?.includes("1d"+(spec.maxCharges?3:6)))throw Error("SRD wand charge source mismatch: "+ed+" "+name);
+   if(found.length!==1||found[0].cat!=="Wand"||!found[0].d?.includes((spec.maxCharges||7)+" charges")||!found[0].d?.includes("1d"+(spec.maxCharges?3:6))||spec.sourcePattern&&!spec.sourcePattern.test(found[0].d))throw Error("SRD wand charge source mismatch: "+ed+" "+name);
   }
   const mi=rows.map(x=>{
    if(x.src||!Object.hasOwn(entries,x.n))return x;
-   const {spellcaster,...spec}=entries[x.n],maxCharges=spec.maxCharges||7;
+   const {spellcaster,sourcePattern,...spec}=entries[x.n],maxCharges=spec.maxCharges||7;
    return {...x,...spec,maxCharges,chargeRecharge:{at:"dawn",dice:maxCharges===3?3:6,add:maxCharges===3?0:1},lastChargeVanish:maxCharges===7,
     ...(ed==="2024"&&spellcaster?{att:"Required by a Spellcaster"}:{})};
   });
   out[ed]={...items[ed],mi};
+ }
+ return out;
+}
+
+// Complete the revised Wand of Fear table from SRD 5.2.1 p. 250. The item
+// effects remain spell/table resolved; the shared engine tracks its charges.
+export function addSrdWandFearChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Wand of Fear"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const source=found[0]?.d||"";
+  const common=found.length===1&&found[0].cat==="Wand"&&found[0].att==="Required"&&
+   /7 charges/i.test(source)&&/save DC 15/i.test(source);
+  const valid=ed==="2014"
+   ? common&&/regains? 1d6 \+ 1 expended charges daily at dawn/i.test(source)&&/last charge[\s\S]*?d20[\s\S]*?on a 1[\s\S]*?destroyed/i.test(source)&&/Command[\s\S]*?expend 1 charge/i.test(source)&&/Cone of Fear[\s\S]*?expend 2 charges/i.test(source)
+   : common&&/spells[\s\S]*?following table[\s\S]*?Charge/i.test(source);
+  if(!valid)throw Error("SRD Wand of Fear source mismatch: "+ed);
+  const summary=ed==="2024"?"This wand has seven charges. While holding it, you can cast Command (1 charge) or Fear (3 charges) from it (save DC 15). It regains 1d6 + 1 charges daily at dawn. If you expend its last charge, roll a d20; on a 1, it crumbles into dust and is destroyed.":found[0].d;
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,d:summary,maxCharges:7,chargeRecharge:{at:"dawn",dice:6,add:1},
+   ...(ed==="2014"?{chargeActions:{"Command (1 charge)":1,"Cone of Fear (2 charges)":2}}:{spellChargeCosts:{Command:1,Fear:3}}),
+   spellSaveDC:15,lastChargeVanish:true,
+   rulesSource:ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1",
+   rulesSourcePage:ed==="2014"?210:250
+  }:x)};
  }
  return out;
 }
@@ -46,6 +75,12 @@ const accessorySpecs=ed=>({
  "Helm of Teleportation":{cat:"Wondrous Item",spellChargeCosts:{Teleport:1}},
  "Mace of Terror":{cat:"Weapon",chargeActions:{"Wave of terror (Wisdom DC 15; 1 minute)":1}},
  "Pipes of Haunting":{cat:"Wondrous Item",chargeActions:{[ed==="2014"?"Haunting tune (confirm wind instrument proficiency; Wisdom DC 15)":"Haunting tune (Wisdom DC 15)"]:1}},
+ "Pipes of the Sewers":{cat:"Wondrous Item",att:"Required",rulesSource:ed==="2014"?"SRD 5.1":"SRD 5.2.1",rulesSourcePage:ed==="2014"?232:234,
+  sourcePattern:ed==="2014"?/proficient with wind instruments[\s\S]*?play the pipes as an action[\s\S]*?bonus action[\s\S]*?expend 1 to 3 charges[\s\S]*?one swarm of rats/i:/3 charges and regain 1d3[\s\S]*?Magic action[\s\S]*?Bonus Action[\s\S]*?1 to 3 charges[\s\S]*?Swarm ?of Rats/i,
+  chargeActions:Object.fromEntries([1,2,3].map(cost=>[ed==="2014"?`After playing (Action): call ${cost} swarm${cost===1?"":"s"} (Bonus Action; confirm wind-instrument proficiency and enough rats with DM)`: `After playing (Magic action): call ${cost} swarm${cost===1?"":"s"} (Bonus Action; confirm enough rats with DM)`,cost]))},
+ "Robe of Scintillating Colors":{cat:"Wondrous Item",att:"Required",rulesSource:ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1",...(ed==="2014"?{rulesSourcePage:194}:{}),
+  sourcePattern:/3 charges[\s\S]*?regains? 1d3 expended charges daily at dawn[\s\S]*?(?:use an action|take a Magic action)[\s\S]*?expend 1 charge[\s\S]*?until the end of your next turn[\s\S]*?disadvantage on attack rolls against you[\s\S]*?DC 15/i,
+  chargeActions:{[ed==="2014"?"Dazzling pattern (Action; DC 15; effects resolved manually)":"Dazzling pattern (Magic action; DC 15; effects resolved manually)"]:1}},
  "Ring of Animal Influence":{cat:"Ring",spellSaveDC:13,spellChargeCosts:{"Animal Friendship":1,[ed==="2014"?"Fear (Beasts with Intelligence 3 or lower)":"Fear (Beasts only)"]:1,"Speak with Animals":1}},
  "Ring of the Ram":{cat:"Ring",chargeActions:ramActions}
 });
@@ -57,14 +92,263 @@ export function addSrdAccessoryChargeContracts(items){
    const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
    const rules=found[0]?.d||"";
    const recharge=spec.all?/regains? all expended charges daily at dawn/i:/regains? 1d3\s+expended charges daily at dawn/i;
-   if(found.length!==1||found[0].cat!==spec.cat||!/\b3 charges\b/.test(rules)||!recharge.test(rules))
+   if(found.length!==1||found[0].cat!==spec.cat||!/\b3 charges\b/.test(rules)||!recharge.test(rules)||spec.sourcePattern&&!spec.sourcePattern.test(rules))
     throw Error("SRD accessory charge source mismatch: "+ed+" "+name);
   }
   out[ed]={...items[ed],mi:rows.map(x=>{
    if(x.src||!Object.hasOwn(specs,x.n))return x;
-   const {cat,all,...contract}=specs[x.n];
+   const {cat,all,sourcePattern,...contract}=specs[x.n];
    return {...x,...contract,maxCharges:3,chargeRecharge:{at:"dawn",dice:all?0:3,add:all?3:0},lastChargeVanish:false};
   })};
+ }
+ return out;
+}
+
+// Luck Blade Wish is a charged use with its own once-per-dawn limit in both
+// printings. The Luck reroll is a separate daily property and remains manual.
+export function addSrdLuckBladeChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi,found=rows.filter(x=>x.n==="Luck Blade"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary),rules=found[0]?.d||"";
+  const valid=ed==="2014"? /1d4\s*-\s*1 charges/i.test(rules)&&/expend 1 charge and cast the wish spell/i.test(rules)&&/property can't be used again until the next dawn/i.test(rules):
+   /1d3 charges/i.test(rules)&&/expend 1 charge and cast Wish/i.test(rules)&&/property can['’]t be used again until the next dawn/i.test(rules);
+  if(found.length!==1||found[0].cat!=="Weapon"||!valid||/regains? .*charges/i.test(rules))throw Error("Luck Blade charge source mismatch: "+ed);
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:3,chargeRecharge:{at:"none",dice:0,add:0},
+   chargeDailyCosts:{"Wish (Action; once per dawn)":1},
+   rulesSource:ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1",
+   rulesSourcePage:ed==="2014"?179:228
+  }:x)};
+ }
+ return out;
+}
+
+// SRD 5.2.1, Winged Boots: charge tracking uses the same physical-item
+// resource engine as wands and staffs. Flight duration and movement remain
+// table-resolved; the contract never grants a permanent Fly Speed.
+export function addSrdWearableChargeContracts(items){
+ const rows=items["2024"].mi;
+ const found=rows.filter(x=>x.n==="Winged Boots"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+ const rules=found[0]?.d||"";
+ if(found.length!==1||found[0].cat!=="Wondrous Item"||found[0].att!=="Required"||
+    !/4 charges and regain 1d4 expended charges daily at dawn/i.test(rules)||
+    !/expend 1 charge, gaining a Fly Speed of 30 feet for 1 hour/i.test(rules))
+  throw Error("SRD wearable charge source mismatch: 2024 Winged Boots");
+ return {...items,"2024":{...items["2024"],mi:rows.map(x=>x===found[0]?{
+  ...x,maxCharges:4,chargeRecharge:{at:"dawn",dice:4,add:0},
+  chargeActions:{"Fly Speed 30 ft (1 hour; resolve duration manually)":1}
+ }:x)}};
+}
+
+// Complete SRD 5.1/5.2.1 printings with one charge per activation. The shared
+// resource engine records charges; spell effects and reaction outcomes are
+// resolved at the table after their trigger is confirmed.
+export function addSrdSimpleChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const specs={
+   "Medallion of Thoughts":{cat:"Wondrous Item",max:ed==="2014"?3:5,die:ed==="2014"?3:4,
+    action:{spellChargeCosts:{"Detect Thoughts":1},spellSaveDC:13},
+    use:/expend 1 charge to cast (?:the )?detect thoughts/i},
+   "Ring of Evasion":{cat:"Ring",max:3,die:3,
+    action:{chargeActions:{"Reaction after failed Dexterity save: succeed instead":1}},
+    use:/fail a Dexterity saving throw[\s\S]*?(?:reaction|Reaction) to expend 1 (?:of its )?charge/i},
+   "Trident of Fish Command":{cat:"Weapon",max:3,die:3,
+    action:{spellChargeCosts:{"Dominate Beast":1},spellSaveDC:15,chargeUseWhileCarried:true},
+    use:/while you carry it[\s\S]*?expend 1 charge to cast (?:the )?dominate beast/i}
+  };
+  const rows=items[ed].mi,matched=new Map();
+  for(const [name,spec] of Object.entries(specs)){
+   const found=rows.filter(x=>x.n===name&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+   const rules=found[0]?.d||"";
+   if(found.length!==1||found[0].cat!==spec.cat||found[0].att!=="Required"||
+      !new RegExp(`\\b${spec.max} charges\\b`,"i").test(rules)||
+      !new RegExp(`regains? 1d${spec.die} expended charges daily at dawn`,"i").test(rules)||
+      !spec.use.test(rules))throw Error("SRD simple charge source mismatch: "+ed+" "+name);
+   matched.set(found[0],spec);
+  }
+  out[ed]={...items[ed],mi:rows.map(x=>{
+   const spec=matched.get(x);
+   return spec?{...x,maxCharges:spec.max,chargeRecharge:{at:"dawn",dice:spec.die,add:0},...spec.action}:x;
+  })};
+ }
+ return out;
+}
+
+// SRD 5.2.1 p. 250 restores the second spell lost by the revised PDF table
+// extractor. SRD 5.1 retains its separate Assisted Escape property.
+// https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf
+export function addSrdBindingWandContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Wand of Binding"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  const common=/7 charges/i.test(rules)&&/save DC 17/i.test(rules)&&/Hold Person\s*(?:\(2 charges\)|2)/i.test(rules)&&/regains 1d6\s*\+\s*1 expended charges daily at dawn/i.test(rules)&&/last charge[\s\S]*?on a 1,[\s\S]*?destroyed/i.test(rules);
+  const editionRule=ed==="2014"?/hold monster \(5 charges\)/i.test(rules)&&/Assisted Escape/i.test(rules):
+   /Spell\s+ChargeCostHold Person\s+2/i.test(rules)&&!/Hold Monster/i.test(rules);
+  if(found.length!==1||found[0].cat!=="Wand"||!common||!editionRule)
+   throw Error("SRD binding wand source mismatch: "+ed);
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:7,chargeRecharge:{at:"dawn",dice:6,add:1},lastChargeVanish:true,spellSaveDC:17,
+   spellChargeCosts:{"Hold Monster":5,"Hold Person":2},
+   ...(ed==="2014"?{chargeActions:{"Assisted Escape (confirm eligible save or grapple check)":1}}:{
+    d:"The wand has 7 charges. While holding it, cast Hold Monster by spending 5 charges or Hold Person by spending 2 charges; the spell save DC is 17. At dawn, it regains 1d6 + 1 expended charges. If you spend its last charge, roll 1d20; on a 1, it crumbles to ashes and is destroyed.",
+    rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:250
+   })
+  }:x)};
+ }
+ return out;
+}
+
+// SRD 5.1/5.2.1: a Ring of Three Wishes has a finite pool. The third use
+// leaves the physical ring in inventory as a nonmagical object.
+export function addSrdFiniteChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Ring of Three Wishes"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  if(found.length!==1||found[0].cat!=="Ring"||!/expend 1 of its 3 charges to cast (?:the )?wish/i.test(rules)||
+     !/ring becomes nonmagical when you use the last charge/i.test(rules))
+   throw Error("SRD finite charge source mismatch: "+ed+" Ring of Three Wishes");
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:3,chargeRecharge:{at:"none",dice:0,add:0},
+   spellChargeCosts:{Wish:1},lastChargeNonmagical:true
+  }:x)};
+ }
+ return out;
+}
+
+// The Cubic Gate spends from one physical pool for either keyed-plane spell.
+// Destination planes are campaign data; this contract tracks only the charge.
+export function addSrdCubicGateChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Cubic Gate"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  const spendsCharge=ed==="2014"?/each use of the cube expends 1 charge/i.test(rules):/expend 1 of the cube's charges to cast one/i.test(rules);
+  if(found.length!==1||found[0].cat!=="Wondrous Item"||
+     !/3 charges/.test(rules)||!/regains? 1d3 expended charges daily at dawn/i.test(rules)||
+     !spendsCharge||!/Gate/i.test(rules)||!/Plane Shift/i.test(rules)||
+     ed==="2014"&&!/Plane Shift spell \(save DC 17\)/i.test(rules))
+   throw Error("SRD Cubic Gate source mismatch: "+ed);
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:3,chargeRecharge:{at:"dawn",dice:3,add:0},
+   chargeUseWhileCarried:true,...(ed==="2014"?{spellSaveDC:17}:{}),
+   spellChargeCosts:{Gate:1,"Plane Shift":1}
+  }:x)};
+ }
+ return out;
+}
+
+// The edition-specific Cube of Force records share the resource engine while
+// retaining their different charge caps and activation tables.
+export function addSrdCubeForceChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Cube of Force"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  const max=ed==="2014"?36:10,dice=ed==="2014"?20:6;
+  const recharge=new RegExp("regains? 1d"+dice+" expended charges daily at dawn","i");
+  if(found.length!==1||found[0].cat!=="Wondrous Item"||found[0].att!=="Required"||
+     !new RegExp("\\b"+max+" charges\\b","i").test(rules)||!recharge.test(rules))
+   throw Error("Cube of Force source mismatch: "+ed);
+  if(ed==="2014"){
+   const faces=[1,2,3,4,5,6].every(face=>new RegExp("\\|\\s*"+face+"\\s*\\|\\s*"+(face===6?0:face)+"\\s*\\|").test(rules));
+   if(!faces||!/barrier[\s\S]*?1 minute/i.test(rules)||!/Cube of Force Faces/i.test(rules))
+    throw Error("Cube of Force face table mismatch: 2014");
+   const names=["Face 1 — block gases, wind, and fog","Face 2 — block nonliving matter","Face 3 — block living matter","Face 4 — block spell effects","Face 5 — block all passage","Face 6 — deactivate barrier"];
+   const costs=[1,2,3,4,5,0];
+   out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+    ...x,maxCharges:max,chargeRecharge:{at:"dawn",dice,add:0},
+    chargeActions:Object.fromEntries(names.map((name,index)=>[name,costs[index]]))
+   }:x)};
+  }else{
+   const costs={"Mage Armor":1,Shield:1,"Tiny Hut":3,"Private Sanctum":4,"Resilient Sphere":4,"Wall of Force":5};
+   if(!/save DC 17/i.test(rules)||Object.entries(costs).some(([spell,cost])=>!new RegExp(spell+"\\s*"+cost,"i").test(rules)))
+    throw Error("Cube of Force spell table mismatch: 2024");
+   out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+    ...x,maxCharges:max,chargeRecharge:{at:"dawn",dice,add:0},spellSaveDC:17,spellChargeCosts:costs
+   }:x)};
+  }
+ }
+ return out;
+}
+
+// A failed-save reaction consumes one non-recharging charge; its last charge
+// destroys the physical scarab in either printing.
+export function addSrdScarabProtectionChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Scarab of Protection"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  if(found.length!==1||found[0].cat!=="Wondrous Item"||found[0].att!=="Required"||
+    !/12 charges/i.test(rules)||!/reaction/i.test(rules)||!/crumble[sd]? into powder/i.test(rules)||
+    !/saving throw against (?:a )?necromancy spell/i.test(rules)||!/harmful effect originating from an undead/i.test(rules))
+   throw Error("Scarab of Protection source mismatch: "+ed);
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:12,chargeRecharge:{at:"none",dice:0,add:0},
+   chargeReactionActions:{"Reaction: turn a failed save against a necromancy spell or undead effect into a success":1},
+   chargeUseWhileCarried:true,lastChargeDestroy:true,
+   rulesSource:ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1",
+   rulesSourcePage:ed==="2014"?198:243
+  }:x)};
+ }
+ return out;
+}
+
+// Both editions share one rechargeable pool while retaining the variable-cost
+// Shooting Stars choices and the revised printing's Lightning Spheres name.
+export function addSrdRingOfShootingStarsChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Ring of Shooting Stars"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  if(found.length!==1||found[0].cat!=="Ring"||!/^Required\b/i.test(found[0].att||"")||
+    !/6 charges/i.test(rules)||!/regains? 1d6 expended charges daily at dawn/i.test(rules)||
+    !/Faerie Fire[\s\S]{0,120}?1 charge/i.test(rules)||
+    !/(?:Ball Lightning|Lightning Spheres)[\s\S]{0,120}?2 charges/i.test(rules)||
+    !/Shooting Stars[\s\S]{0,160}?1 to 3 charges/i.test(rules)||!/DC 15/i.test(rules))
+   throw Error("Ring of Shooting Stars source mismatch: "+ed);
+  const actions={"Faerie Fire":1,"Ball Lightning / Lightning Spheres":2,"Shooting Stars (1 charge)":1,"Shooting Stars (2 charges)":2,"Shooting Stars (3 charges)":3};
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:6,chargeRecharge:{at:"dawn",dice:6,add:0},chargeActions:actions,spellSaveDC:15,
+   rulesSource:ed==="2014"?"Dungeon Master's Guide (2014)":"SRD 5.2.1",
+   rulesSourcePage:ed==="2014"?192:238
+  }:x)};
+ }
+ return out;
+}
+
+// SRD 5.1 and SRD 5.2.1 p. 223 (CC BY 4.0):
+// https://media.dndbeyond.com/compendium-images/srd/5.1/SRD-OGL_V5.1.pdf
+// https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf
+// Both open SRD printings share a 50-charge pool. Exhausting it leaves a
+// physical, nonmagical jewel; the inventory row stays and records its printed value.
+export function addSrdGemOfBrightnessChargeContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi;
+  const found=rows.filter(x=>x.n==="Gem of Brightness"&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+  const rules=found[0]?.d||"";
+  const end=/when all (?:of )?the gem['’]s charges (?:are )?expended[\s\S]*?nonmagical jewel worth 50 gp/i.test(rules);
+  if(found.length!==1||found[0].cat!=="Wondrous Item"||!/50 charges/i.test(rules)||
+    !/first command word[\s\S]{0,180}(?:doesn't|doesn’t) expend a charge/i.test(rules)||
+    !/second command word[\s\S]{0,180}expends? 1 charge/i.test(rules)||
+    !/third command word[\s\S]{0,180}expends? 5 charges/i.test(rules)||!end)
+   throw Error("Gem of Brightness source mismatch: "+ed);
+  out[ed]={...items[ed],mi:rows.map(x=>x===found[0]?{
+   ...x,maxCharges:50,chargeRecharge:{at:"none",dice:0,add:0},
+   chargeActions:{"First Command Word: turn light on (Action)":0,"First Command Word: turn light off (Bonus Action)":0,
+    "Second Command Word: beam (Constitution DC 15)":1,"Third Command Word: 30-foot cone (Constitution DC 15)":5},
+   lastChargeNonmagical:true,lastChargeNonmagicalValue:"50 gp",
+   rulesSource:ed==="2014"?"SRD 5.1":"SRD 5.2.1",rulesSourcePage:223
+  }:x)};
  }
  return out;
 }
@@ -182,6 +466,29 @@ export function addSrdStaffRodChargeContracts(items){
     d:revisedStaffDescription(x.n,contract,fix),att:fix.att,rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:fix.page
    }:ed==="2024"&&x.n==="Staff of Charming"?{att:"Required by a Bard, Cleric, Druid, Sorcerer, Warlock, or Wizard",rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:245}:ed==="2024"&&x.n==="Staff of the Woodlands"?{att:"Required by a Druid",rulesSource:"SRD 5.2.1 (2024 rules)",rulesSourcePage:247}:{})};
   })};
+ }
+ return out;
+}
+
+// SRD 5.1 and SRD 5.2.1 (magic item QA ideas, 2026-12-08): Necklace of Fireballs beads (a finite pool of
+// 1d6 + 3, gone with the last bead), Ring of Spell Storing levels (up to 5 stored, 1d6 - 1 when found; the
+// wearer refills it by hand when someone casts into it) and Pearl of Power (one use until the next dawn).
+export function addSrdTrackedPoolContracts(items){
+ const out={...items};
+ for(const ed of ["2014","2024"]){
+  const rows=items[ed].mi,one=n=>{
+   const f=rows.filter(x=>x.n===n&&!x.src&&!x.ref&&!x.referenceOnly&&!x.rulesSummary&&!x.referenceSummary);
+   if(f.length!==1)throw Error("SRD tracked pool source mismatch: "+ed+" "+n);return f[0];};
+  const neck=one("Necklace of Fireballs"),ring=one("Ring of Spell Storing"),pearl=one("Pearl of Power");
+  if(!/1d6 \+ 3 beads/.test(neck.d)||!/save DC 15/.test(neck.d)||!/hurl multiple beads/i.test(neck.d))throw Error("SRD Necklace of Fireballs text: "+ed);
+  if(!/up to 5 levels worth of spells/.test(ring.d)||!/1d6 [-−] 1 levels/.test(ring.d))throw Error("SRD Ring of Spell Storing text: "+ed);
+  if(!/regain one expended spell slot/i.test(pearl.d)||!/until the next dawn/i.test(pearl.d))throw Error("SRD Pearl of Power text: "+ed);
+  const beads=Object.fromEntries([1,2,3,4,5,6,7,8,9].map(n=>[n===1?"Throw 1 bead (Fireball, DC 15)":"Throw "+n+" beads at once (one bigger Fireball, DC 15)",n]));
+  const levels=Object.fromEntries([1,2,3,4,5].map(n=>["Cast a stored level "+n+" spell",n]));
+  out[ed]={...items[ed],mi:rows.map(x=>
+   x===neck?{...x,maxCharges:9,chargeRecharge:{at:"none",dice:0,add:0},chargeActions:beads,chargeStart:{dice:6,add:3},lastChargeDestroy:true,chargeUnit:"bead"}:
+   x===ring?{...x,maxCharges:5,chargeRecharge:{at:"none",dice:0,add:0},chargeActions:levels,chargeStart:{dice:6,add:-1},chargeUnit:"stored spell level"}:
+   x===pearl?{...x,dailyAbilities:{regain:ed==="2014"?"Regain one expended spell slot (level 4 or higher comes back as level 3)":"Regain one expended spell slot of level 3 or lower"}}:x)};
  }
  return out;
 }

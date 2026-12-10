@@ -64,7 +64,7 @@ function pcIncoming(d) {
   pcNums(d);
   return d;
 }
-function pcEnsure(c) { if (pcUsesStandardRules(c)) { pcNums(c); if(c.death?.dead)companionOnOwnerDeath(c); if (c.bgV === undefined && c.cls) { c.bgV = 1; if (c.ed === "2024") c.bgAsiLegacy = true; } if (!c.id) c.id = uid("pc"); if (c.subclass === undefined) { const f = (c.feats || []).find(x => String(x.f).startsWith("Subclass: ") && x.f !== "Subclass: not chosen yet"); c.subclass = f ? f.f.slice(10) : null; } if (!Array.isArray(c.prepared)) c.prepared = []; wizardBookUpgrade(c); syncGrantedSpells(c); syncDragonbornBreath(c); syncClockworkDevices(c); withTraitRes(c); raceLvUpgrade(c); hookUpgrade(c); } return c; }
+function pcEnsure(c) { if (pcUsesStandardRules(c)) { pcNums(c); if(c.death?.dead)companionOnOwnerDeath(c); if (c.bgV === undefined && c.cls) { c.bgV = 1; if (c.ed === "2024") c.bgAsiLegacy = true; } if (!c.id) c.id = uid("pc"); if(edOf(c)==="2024"&&c.inv?.length)artificerReplicaOrder(c); if (c.subclass === undefined) { const f = (c.feats || []).find(x => String(x.f).startsWith("Subclass: ") && x.f !== "Subclass: not chosen yet"); c.subclass = f ? f.f.slice(10) : null; } if (!Array.isArray(c.prepared)) c.prepared = []; wizardBookUpgrade(c); syncGrantedSpells(c); syncDragonbornBreath(c); syncClockworkDevices(c); withTraitRes(c); raceLvUpgrade(c); hookUpgrade(c); } return c; }
 function pcPersist() {
   PCS.cur = currentPC; PCS.updated = Date.now();
   if (currentPC) { const i = PCS.roster.findIndex(x => x.id === currentPC.id); if (i >= 0) PCS.roster[i] = currentPC; }
@@ -284,6 +284,101 @@ function wizardBookAdd(c,selection){
   c.wizardBook.spells.push(wizardBookEntry(spell));
   return true;
 }
+const LEGACY_WIZARD_SAVANT_SCHOOLS = new Set(["Abjuration","Conjuration","Divination","Enchantment","Evocation","Illusion","Necromancy","Transmutation"]);
+// Exact ordinary Wizard tradition; special source/edition rules stay manual.
+function wizardBookCopyContext(c){
+  if(!wizardBookActive(c)||!clsLv(c,"Wizard")||CharacterProgression.isGestalt(c)||c.death?.dead)return null;
+  const ed=edOf(c),legacy=ed==="2014",level=clsLv(c,"Wizard");
+  const sub=c.cls==="Wizard"?c.subclass:c.multi?.find(row=>row.cls==="Wizard")?.subclass;
+  let school="";
+  if(sub&&sub!=="none"){
+    const printing=characterSubclassPrinting(c,"Wizard"),entry=subclassEntry(ed,"Wizard",sub,false,printing);
+    if(printing&&entry?.id!==printing)return null;
+    if(entry&&(!entry.book||entry.compatibility))return null;
+    if(legacy){
+      school=sub.startsWith("School of ")?sub.slice(10):"";
+      if(!LEGACY_WIZARD_SAVANT_SCHOOLS.has(school)||entry&&entry.src!=="phb-2014")return null;
+    }else if(!["Abjurer","Diviner","Evoker","Illusionist"].includes(sub))return null;
+  }
+  return {ed,legacy,level,school};
+}
+function wizardBookCopyQuote(c,key){
+  const context=wizardBookCopyContext(c);if(!context)return null;
+  const {ed,legacy,level,school}=context,spell=spellByCatalogKey(ed,key);
+  if(!wizardBookEligible(c,spell)||spell.hb||!(spell.c||[]).includes("Wizard")||wizardBookContains(c,spell))return null;
+  const savant=legacy&&level>=2&&school===spell.s;
+  return {spell,gp:(savant?25:50)*spell.l,hours:(savant?1:2)*spell.l,savant};
+}
+function wizardBookCopy(c,key){
+  const quote=wizardBookCopyQuote(c,key);
+  if(!quote)return "That spell is not eligible for ordinary paid copying.";
+  const wallet={coins:c.coins};
+  if(!payCoins(wallet,quote.gp))return "Not enough coins to copy this spell.";
+  if(!wizardBookAdd(c,key))return "The spellbook changed. Choose a spell again.";
+  c.coins=wallet.coins;
+  return "";
+}
+// The backup is a separate, optional book. It never supplies spells until it replaces a lost book.
+function wizardBackupEntries(c){return Array.isArray(c.wizardBook?.backup)?c.wizardBook.backup:[];}
+function wizardBookPreparedPrints(c){
+  const ed=edOf(c),list=c.prepared||[];
+  return [...new Set(list.flatMap(p=>{
+    if(p.ed!==ed||p.src||p.l<=0)return [];
+    const spell=savedSpellRecord(p);
+    if(!wizardBookEligible(c,spell,ed)||spell.hb||!(spell.c||[]).includes("Wizard")||
+      wizardBookOtherClass(c,spell,ed)||list.filter(q=>preparedMatchesSpell(q,spell,ed)).length!==1)return [];
+    return [spellCatalogKey(spell)];
+  }))];
+}
+function wizardBookOwnCopyQuote(c,key,from){
+  const context=wizardBookCopyContext(c);if(!context)return null;
+  const spell=spellByCatalogKey(context.ed,key);
+  if(!wizardBookEligible(c,spell,context.ed)||spell.hb||!(spell.c||[]).includes("Wizard"))return null;
+  if(from==="backup"){
+    if(!wizardBookContains(c,spell)||wizardBackupEntries(c).some(x=>wizardBookRecord(c,x)===spell))return null;
+  }else if(from==="recovery"){
+    if(!Array.isArray(c.wizardBook.recovery)||!c.wizardBook.recovery.includes(key)||
+      !wizardBookPreparedPrints(c).includes(key)||wizardBookContains(c,spell))return null;
+  }else return null;
+  return {spell,hours:spell.l,gp:spell.l*10};
+}
+function wizardBookOwnCopy(c,key,from){
+  const q=wizardBookOwnCopyQuote(c,key,from);if(!q)return "That spell is no longer eligible to transcribe.";
+  const wallet={coins:c.coins};if(!payCoins(wallet,q.gp))return "Not enough coins to copy this spell.";
+  if(from==="backup")c.wizardBook.backup=[...wizardBackupEntries(c),wizardBookEntry(q.spell)];
+  else{
+    if(!wizardBookAdd(c,key))return "The spellbook changed. Choose a spell again.";
+    c.wizardBook.recovery=c.wizardBook.recovery.filter(x=>x!==key);
+  }
+  c.coins=wallet.coins;
+  return "";
+}
+function wizardBookLossSnapshot(c){
+  if(!wizardBookCopyContext(c)||!c.wizardBook.spells.length)return "";
+  return JSON.stringify([edOf(c),c.wizardBook.spells,wizardBackupEntries(c),wizardBookPreparedPrints(c)]);
+}
+function wizardBookReplaceLost(c,expected){
+  if(!expected||wizardBookLossSnapshot(c)!==expected)return false;
+  const formerlyPrepared=wizardBookPreparedPrints(c);
+  c.wizardBook.spells=wizardBackupEntries(c).map(entry=>typeof entry==="string"?entry:{...entry});
+  delete c.wizardBook.backup;
+  c.wizardBook.recovery=formerlyPrepared.filter(key=>!wizardBookContains(c,spellByCatalogKey(edOf(c),key)));
+  delete c.wizardMemorizeReady;
+  return true;
+}
+function wizardBookBackupHTML(c,label){
+  if(!wizardBookCopyContext(c))return "";
+  const backup=wizardBackupEntries(c),pending=Array.isArray(c.wizardBook.recovery)?c.wizardBook.recovery:[];
+  const choices=(keys,from,title)=>{
+    const options=[...new Set(keys)].flatMap(key=>{
+      const q=wizardBookOwnCopyQuote(c,key,from);if(!q)return [];
+      return ['<option value="'+esc(key)+'">'+esc(label(q.spell)+" · "+q.gp+" GP, "+q.hours+(q.hours===1?" hour":" hours"))+'</option>'];
+    });
+    return options.length?'<div data-wizard-own-copy-controls><label class="field">'+title+'<select data-wizard-own-pick><option value="">Choose…</option>'+options.join("")+'</select></label><button type="button" class="btn sm" data-wizard-own-copy="'+from+'" disabled>Pay and transcribe</button></div>':"";
+  };
+  const names=backup.map(entry=>wizardBookRecord(c,entry)).filter(Boolean).map(s=>esc(label(s))).join("; ");
+  return '<details data-wizard-backup-panel><summary>Backup and lost spellbook</summary><p class="hint">Record spells in one separate backup book. Only the active spellbook supplies spells. Confirm you have a separate book and have finished copying before paying.</p><p class="hint" data-wizard-backup-list>Backup: '+(names||"No recorded spells")+'</p>'+choices(c.wizardBook.spells.map(wizardBookToken),"backup","Spell to copy into backup")+(pending.length?'<p class="hint">Spells shared with another class stay manual when the sheet cannot tell which class prepared them.</p>'+choices(pending,"recovery","Prepared Wizard spell to restore"):"")+(wizardBookLossSnapshot(c)?'<button type="button" class="btn sm" data-wizard-book-lost>Replace a lost spellbook</button>':"")+'</details>';
+}
 function wizardBookRemove(c,selection){
   if(!wizardBookActive(c))return false;
   const spells=c.wizardBook.spells;
@@ -296,6 +391,40 @@ function wizardBookRemove(c,selection){
   if(WIZARD_SPELL_CHOICES.some(x=>choiceOf(c,x.choice).includes(name)))return false;
   c.wizardBook.spells=spells.filter(p=>p!==entry);
   return true;
+}
+// Revised Wizard level 5. Old manual rows have no owning-class marker:
+// when another caster can also prepare that printing, leave the swap manual.
+function wizardMemorizeEligible(c){
+  return edOf(c)==="2024"&&!CharacterProgression.isGestalt(c)&&clsLv(c,"Wizard")>=5&&!c.death?.dead&&wizardBookActive(c);
+}
+function wizardMemorizeOptions(c){
+  if(c.wizardMemorizeReady!==true||!wizardMemorizeEligible(c))return {out:[],in:[]};
+  const ed=edOf(c),prepared=c.prepared||[];
+  const valid=s=>wizardBookEligible(c,s,ed)&&wizardBookContains(c,s)&&!wizardBookOtherClass(c,s,ed);
+  const out=prepared.flatMap(p=>{
+    if(p.ed!==ed||p.src||!p.l)return [];
+    const s=savedSpellRecord(p);
+    if(!valid(s)||prepared.filter(q=>preparedMatchesSpell(q,s,ed)).length!==1)return [];
+    return [[preparedEntryKey(p),s]];
+  });
+  const incoming=[...new Set(c.wizardBook.spells.map(entry=>wizardBookRecord(c,entry)))].filter(s=>valid(s)&&!prepared.some(p=>preparedMatchesSpell(p,s,ed)));
+  return {out,in:incoming.map(s=>[spellCatalogKey(s),s])};
+}
+function wizardMemorizeSwap(c,from,to){
+  const options=wizardMemorizeOptions(c),s=options.in.find(([key])=>key===to)?.[1];
+  if(!s||!options.out.some(([key])=>key===from))return false;
+  const at=c.prepared.findIndex(p=>preparedEntryKey(p)===from);
+  if(at<0)return false;
+  c.prepared.splice(at,1,{n:s.n,l:s.l,ed:edOf(c),catalogKey:spellCatalogKey(s)});
+  delete c.wizardMemorizeReady;
+  return true;
+}
+function wizardMemorizeHTML(c,label){
+  if(!wizardMemorizeEligible(c)||c.wizardMemorizeReady!==true)return "";
+  const options=wizardMemorizeOptions(c);
+  if(!options.out.length||!options.in.length)return '<p class="hint">Memorize Spell is available after your short rest. Record an unprepared spell in your book and prepare an eligible Wizard spell to swap. Shared multiclass preparations without a known owner must be adjusted manually.</p>';
+  const select=(key,title,list)=>'<label class="field">'+title+'<select data-wizard-memorize-'+key+'><option value="">Choose…</option>'+list.map(([id,s])=>'<option value="'+esc(id)+'">'+esc(label(s))+'</option>').join("")+'</select></label>';
+  return '<div class="choice" data-wizard-memorize><b>Memorize Spell</b><p class="hint">Swap one prepared Wizard spell after your short rest. This does not spend a spell slot.</p>'+select("out","Wizard spell to replace",options.out)+select("in","Spellbook replacement",options.in)+'<button class="btn sm" type="button" data-wizard-memorize-swap>Swap Wizard spell</button></div>';
 }
 function wizardBookHTML(c){
   const level=classFeatureLevel(c,"Wizard");if(!level)return "";
@@ -317,7 +446,7 @@ function wizardBookHTML(c){
     const cast=s?'<button type="button" class="prep-b" data-wizard-book-cast="'+esc(spellCatalogKey(s))+'">'+esc(name)+'</button>':esc(name);
     return '<span class="prep-chip">'+cast+'<button type="button" class="prep-x" data-wizard-book-remove="'+esc(wizardBookToken(entry))+'" aria-label="Remove '+esc(name)+' from spellbook">✕</button></span>';
   });
-  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record copying expenses and special subclass additions manually.</p><label class="field">Record a spell<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(s=>'<option value="'+esc(spellCatalogKey(s))+'">'+esc(label(s))+'</option>').join("")+'</select></label><div class="prep-row">'+rows.join("")+'</div></div>';
+  return '<div class="choice"><b>Wizard spellbook</b><p class="hint">'+spells.length+' recorded · '+minimum+' spells from normal Wizard level advancement before additional copied spells. Record advancement or a spell already paid for without deducting coins. Special traditions may need manual tracking.</p><div data-wizard-book-controls><label class="field">Spell to add<select data-wizard-book-add aria-label="Add spell to spellbook"><option value="">Choose…</option>'+opts.map(s=>'<option value="'+esc(spellCatalogKey(s))+'">'+esc(label(s))+'</option>').join("")+'</select></label><p class="hint" data-wizard-book-quote aria-live="polite"></p><button type="button" class="btn sm" data-wizard-book-record disabled>Record without charging</button> <button type="button" class="btn sm" data-wizard-book-copy hidden disabled>Pay and record copy</button></div><div class="prep-row">'+rows.join("")+'</div>'+wizardBookBackupHTML(c,label)+wizardMemorizeHTML(c,label)+'</div>';
 }
 function togglePrep(c, s, ed) {
   pcEnsure(c);
@@ -451,7 +580,7 @@ function preparedHTML(c, cast) {
   const counts = L ? prepCountsHTML(c, L) || `<div class="prep-count">${L.cantrips ? `<span>Cantrips <b class="${can > L.cantrips ? "over" : ""}">${can} / ${L.cantrips}</b></span>` : ""}<span>Spells ${L.word} <b class="${lev > L.n ? "over" : ""}">${lev} / ${L.n}</b></span>${c.cls === "Wizard" ? `<span class="muted">Wizards prepare from their spellbook.</span>` : ""}</div>` : "";
   const list = P.length ? lvls.map(l => `<div class="prep-lv">${l === 0 ? "Cantrips" : ordinal(l)}${cast && l ? prepSlotsText(c, l) : ""}</div><div class="prep-row"${cast ? ` data-oscope="spells-${l}"` : ""}>${(() => { const S = byL[l].slice().sort((a, b) => a.n.localeCompare(b.n)); if (!cast) return S.map(p => prepBubble(p)).join(""); const O = orderList(c, "spells", S, p => p.catalogKey?preparedEntryKey(p):p.ed+"|"+p.n); return O.map(([p, key], at) => prepBubble(p, true, orderBtns("spells", key, at, O.length, true), key)).join(""); })()}</div>`).join("")
     : L ? `<p class="muted" style="margin:8px 0 0">No spells ${L.word} yet. Use Prepare spells to search the ${esc(pcCastNames(c))} list, or pick spells from the Spells tab.</p>` : "";
-  return counts + list;
+  return counts + list + (cast ? itemSpellsHTML(c) : "");
 }
 function prepPanelHTML(c, pre = "pc") {
   const lvOpts = (c.spell.cantrips ? `<option value="0">Cantrips</option>` : "") + Array.from({ length: c.spell.max }, (_, i) => `<option value="${i + 1}">Level ${i + 1}</option>`).join("");
@@ -459,6 +588,7 @@ function prepPanelHTML(c, pre = "pc") {
     <div class="row" style="flex-wrap:wrap"><input type="search" id="${pre}PrepQ" autocomplete="off" placeholder="Search ${esc(pcCastNames(c))} spells, e.g. cure" style="flex:2 1 200px" aria-label="Search spells">
       <select id="${pre}PrepLv" style="flex:1 1 110px" aria-label="Spell level"><option value="">All levels</option>${lvOpts}</select>
       <select id="${pre}PrepEd" style="flex:1 1 110px" aria-label="Rules edition"><option value="2024">2024 rules</option><option value="2014">2014 rules</option></select></div>
+    <p class="hint prep-info-hint">Select a spell name to read its details, or use Prepare to add it.</p>
     <div class="prep-res" id="${pre}PrepList"></div></div>`;
 }
 function renderPrepList(c = currentPC, pre = "pc") {
@@ -469,8 +599,8 @@ function renderPrepList(c = currentPC, pre = "pc") {
   const list = pcSpellPool(c, ed).filter(s => canBrowse(s)&&(!words.length || words.every(w => s.hay.includes(w))) && (lv === "" || s.l === +lv)).sort((a, b) => a.l - b.l || a.n.localeCompare(b.n));
   box.innerHTML = list.length ? list.slice(0, 150).map(s => {
     const on = isPrep(c,s.n,ed,s), locked=c.prepared.some(p=>p.src&&preparedMatchesSpell(p,s,ed));
-    return `<div class="prep-row"><details><summary><b>${esc(s.n)}</b> <span class="muted">${s.l ? "Lv " + s.l : "Cantrip"} · ${esc(s.s)}${s.src?` · ${esc(dmBook(s.src).short||s.src)}`:""}${s.co ? " · Concentration" : ""}${s.ri ? " · Ritual" : ""}</span></summary>
-      <div class="sp-desc"><div class="muted" style="font-size:13.5px">${esc(s.t)} · ${esc(s.r)} · ${esc(s.du)}</div>${spFormat(s.d)}</div></details>
+    return `<div class="prep-row prep-spell-result"><div class="prep-spell-label">${prepSpellInfoButton(s)}
+      <span class="muted prep-spell-meta">${s.l ? "Lv " + s.l : "Cantrip"} · ${esc(s.s)}${s.src?` · ${esc(dmBook(s.src).short||s.src)}`:""}${s.co ? " · Concentration" : ""}${s.ri ? " · Ritual" : ""}</span></div>
       <button type="button" class="btn sm ${on ? "" : "primary"}" data-prep="${s.id}" style="flex:0 0 auto" ${locked ? "disabled" : ""}>${locked ? "✓ Granted" : on ? "✓ Prepared" : "+ Prepare"}</button></div>`;
   }).join("") + (list.length > 150 ? `<p class="hint">Showing 150 of ${list.length}. Narrow the search to see more.</p>` : "")
     : `<p class="muted" style="margin:8px 0">${!manual.length&&explicit.length?"Choose your subclass’s known spells under Features & Traits.":`No ${esc(pcCastNames(c))} spells match.`}</p>`;
@@ -570,7 +700,7 @@ function sheetDoc(c) {
   <div class="cols">
     <div>
       <div class="abil">
-        <div class="abs">${AB.map(a => `<div class="ab"><div class="lab">${AB_FULL[a]}</div><div class="m">${sgn(c.mods[a])}</div><div class="s">${c.scores[a]}</div></div>`).join("")}</div>
+        <div class="abs">${AB.map(a => `<div class="ab"><div class="lab">${AB_FULL[a]}</div><div class="m">${sgn(c.mods[a])}</div><div class="s">${c.itemScores?.[a] || c.scores[a]}</div></div>`).join("")}</div>
         <div>
           <div class="pill"><span class="num"></span><span class="lab">Inspiration</span></div>
           <div class="pill"><span class="num">${sgn(c.prof)}</span><span class="lab">Proficiency bonus</span></div>

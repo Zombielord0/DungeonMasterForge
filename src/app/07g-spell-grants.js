@@ -14,7 +14,7 @@ const SUBCLASS_SPELL_GRANTS = {
   "2014": {
     "Cleric|Life Domain": {
       1: ["Bless", "Cure Wounds"], 3: ["Lesser Restoration", "Spiritual Weapon"],
-      5: ["Beacon of Hope", "Revivify"], 7: ["Death Ward", "Freedom of Movement"],
+      5: ["Beacon of Hope", "Revivify"], 7: ["Death Ward", "Guardian of Faith"],
       9: ["Mass Cure Wounds", "Raise Dead"],
     },
     "Cleric|Knowledge Domain": {
@@ -1403,6 +1403,7 @@ function openSubclassGrantContract(ed,book,name,level){
   return contracts&&Object.hasOwn(contracts,key)?contracts[key]:null;
 }
 function syncGrantedSpells(c) {
+  syncWarlockLessonFeats(c);
   const ed = edOf(c), grants = new Map();
   if(c.highElfCantripSwap&&!isRevisedHighElf(c))delete c.highElfCantripSwap;
   if(!revisedEberronSpecies(c,"khoravar"))delete c.efotaFeyGiftSwap;
@@ -1502,6 +1503,12 @@ function syncGrantedSpells(c) {
         const selected=choiceOf(c,key).filter(name=>choice.opts(c).some(([id])=>id===name)).slice(0,1);
         addChoice(selected,0,{...classSource,feature},()=>({known:true}),sp=>(sp.c||[]).includes(baseClassOf(cls)));
       }
+    }
+    /* 2024 Blessed Warrior and Druidic Warrior: two cantrips that count as this class's spells */
+    if(ed==="2024"&&styleAltChosen(c,baseClassOf(cls))){
+      const [style,list]=STYLE_ALTS_2024[baseClassOf(cls)],key=style+" Cantrips";
+      const selected=choiceOf(c,key).filter(name=>CHOICES[key].opts(c).some(([id])=>id===name)).slice(0,2);
+      addChoice(selected,0,{...classSource,feature:style},()=>({known:true}),sp=>(sp.c||[]).includes(list));
     }
     if(cls==="Warlock"){
       if(warlockPact(c,"chain")){
@@ -1694,7 +1701,8 @@ function syncGrantedSpells(c) {
         if (c.race === "Tiefling" && spell.l) return { free: "speciesSpell:2014:" + encodeURIComponent(spell.n), uses: 1, castLevel: 2 };
         if(legacyMarkChecks(c)){
           if(["Dwarf|Mark of Warding","Half-Elf|Mark of Detection"].includes(key))return {...freeCast(spell),noMaterial:true};
-          if(key==="Human|Mark of Handling")return {...freeCast(spell),noMaterial:true,restriction:level>=3?"Use normal targets, or a beast or monstrosity with Intelligence 3 or lower under The Bigger They Are; confirm eligibility":"Use normal spell targeting"};
+          if(key==="Human|Mark of Handling")return {...freeCast(spell),recharge:"short",noMaterial:true,restriction:level>=3?"Use normal targets, or a beast or monstrosity with Intelligence 3 or lower under The Bigger They Are; confirm eligibility":"Use normal spell targeting"};
+          if(key==="Gnome|Mark of Scribing"&&spell.n==="Comprehend Languages")return {...freeCast(spell),recharge:"short"};
           if(key==="Human|Mark of Making"&&spell.n==="Magic Weapon")return {...freeCast(spell),noConcentration:true,duration:"1 hour"};
         }
         if (key === "Dwarf|Duergar") return { ...freeCast(spell), noMaterial: true, blockedInSunlight: true,
@@ -1758,6 +1766,8 @@ function syncGrantedSpells(c) {
     addFixedCore({1:["True Strike"]},level,{...source,feature:"Calculating Insanity (bonus action)"},()=>({free:"tomeCalculatingInsanity",uses:"charisma",castingTime:"Bonus action",sharedResource:"Calculating Insanity · True Strike (bonus action)"}));
   }
   if(lorwynSpecies(c,"rimekin"))addBoundTrack({1:["Ray of Frost"],3:["Ice Knife"],5:["Flame Blade"]},level,{...species,book:"lfl",feature:"Cold Fire Magic"},spell=>freeCast(spell,1,"Cold Fire Magic"));
+  if(lorwynSpecies(c,"faerie"))addBoundTrack({1:["Druidcraft"],3:["Faerie Fire"],5:["Enlarge/Reduce"]},level,{...species,book:"lfl",feature:"Fairy Magic"},spell=>freeCast(spell,1,"Fairy Magic"));
+  if(lorwynSpecies(c,"flamekin"))addBoundTrack({1:["Produce Flame"],3:["Burning Hands"],5:["Flame Blade"]},level,{...species,book:"lfl",feature:"Reach to the Blaze"},spell=>freeCast(spell,1,"Reach to the Blaze"));
   if(azerothSpecies(c,"haranir"))addBoundTrack({1:["Druidcraft","Thorn Whip"],3:["Entangle"],5:["Spike Growth"]},level,{...species,book:"wow",feature:"Haranir Magic"},spell=>freeCast(spell,1,"Haranir Magic"));
   const eredar=eredarLineage(c);
   if(eredar)addBoundTrack(EREDAR_LINEAGES[eredar].track,level,{...species,book:"wow",feature:"Eredar Lineage"},spell=>freeCast(spell,1,"Eredar Lineage "+eredar));
@@ -1775,10 +1785,22 @@ function syncGrantedSpells(c) {
       addInitiate([can],[one],"Sorcerer",source,details);
       continue;
     }
+    if(name==="Potent Dragonmark"){
+      /* Dragonmark Preparation: the mark's whole Spells of the Mark list (Aberrant Dragonmark has none); the Dragonmark slot
+         casts only those of its level or lower (potentDragonmarkSource, 13c) */
+      const markName=potentDragonmark(c)?potentDragonmarkMark(c):"",list=REVISED_DRAGONMARKS[markName]?.list,ab=list?revisedDragonmarkAbility(c,markName):"";
+      if(list&&ab)addBoundTrack({1:Object.values(list).flat()},level,{kind:"feat",name,book:"efota",feature:"Dragonmark Preparation",ab},()=>({}));
+      continue;
+    }
+    if(name==="Boon of Siberys"){
+      const n=boonSiberys(c)?boonSiberysSpell(c):"",ab=choiceOf(c,"Boon of Siberys ability")[0];
+      if(n&&["int","wis","cha"].includes(ab))add({1:[n]},level,{kind:"feat",name,book:"efota",feature:"Aberrant Magic",ab},spell=>spell.l?{free:"boonSiberys",uses:1,recharge:"short"}:{});
+      continue;
+    }
     const mark=revisedDragonmarkDefinition(c,name);
     if(mark){
       const ab=revisedDragonmarkAbility(c,name);
-      if(ab)addBoundTrack(mark.track,level,{kind:"feat",name,book:"efota",feature:mark.feature,ab},spell=>spell.l?{free:"featSpell:"+encodeURIComponent(name+"|"+spell.n),uses:revisedMarkFreeUses(c,name,spell.n)}:{});
+      if(ab)addBoundTrack(mark.track,level,{kind:"feat",name,book:"efota",feature:mark.feature,ab},spell=>spell.l?{free:"featSpell:"+encodeURIComponent(name+"|"+spell.n),uses:revisedMarkFreeUses(c,name,spell.n),...(revisedMarkCastLevel(c,name,spell.n)?{castLevel:revisedMarkCastLevel(c,name,spell.n)}:{})}:{});
       continue;
     }
     const key = featSpellKey(name);

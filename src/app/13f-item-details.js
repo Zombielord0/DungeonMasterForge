@@ -112,33 +112,79 @@ function inventoryNeedsAttunement(i, ref) {
   return Boolean(i.att || ref?.att || (i.artificerInfusion && LEGACY_INFUSION_CONTRACTS[i.artificerInfusion.name]?.att));
 }
 
+/* A character's alignment as typed in the free-text box: "Lawful good", "LG", "neutral-good",
+   "Good" or "True neutral". Unknown parts stay null; a blank box gives both null. */
+function characterAlignment(text) {
+  const raw = String(text || "").trim().toLowerCase().replace(/[-_/]+/g, " ").replace(/\s+/g, " ");
+  if (/\b(?:not|non|no|any|un)\b|\bnon(?=[a-z])|\bun(?=aligned)/.test(raw)) return { law: null, moral: null }; /* "not good", "nonlawful", "any": not a single alignment */
+  const short = raw.replace(/\s/g, "").match(/^([lnc])([gne])$/);
+  if (short) return { law: { l: "lawful", n: "neutral", c: "chaotic" }[short[1]], moral: { g: "good", n: "neutral", e: "evil" }[short[2]] };
+  if (/^(?:true |pure )?neutral$|^tn$|^n$/.test(raw)) return { law: "neutral", moral: "neutral" };
+  const law = raw.match(/\b(lawful|chaotic)\b/)?.[1] || (/\bneutral (?:good|evil)\b/.test(raw) || /^neutral\b/.test(raw) && /\b(?:good|evil)\b/.test(raw) ? "neutral" : null);
+  const moral = raw.match(/\b(good|evil)\b/)?.[1] || (/\b(?:lawful|chaotic) neutral\b/.test(raw) ? "neutral" : null);
+  return { law, moral };
+}
+
+/* Requirements the sheet can't judge (a deity, a sword's own alignment, its creator):
+   attunement is allowed and this note tells the player to check with the DM. */
+function inventoryAttunementNote(c, ref) {
+  if (!c || ref?.kind !== "magic" || itemRulesIncomplete(ref)) return "";
+  const requirement = String(ref.att || "").trim().match(/^(?:Required )?by (?:a |an )?(.+)$/i)?.[1];
+  if (!requirement || inventoryAttunementRule(requirement)) return "";
+  return `Ask your DM: ${ref.n} requires attunement by ${/^(?:a|an|its|the)\b/i.test(requirement) ? "" : /^[aeiou]/i.test(requirement) ? "an " : "a "}${requirement}.`;
+}
+
+/* The requirement as a check the sheet can make, or null when it can't. */
+function inventoryAttunementRule(requirement) {
+  const req = String(requirement || "").trim();
+  if (/^spellcaster$/i.test(req)) return { kind: "spellcaster" };
+  if (/^humanoid$/i.test(req)) return { kind: "any" };
+  if (/^dwarf(?: or a creature attuned to a belt of dwarvenkind)?$/i.test(req)) return { kind: "dwarf", belt: /belt/i.test(req) };
+  const moral = req.match(/^(?:creature of (good|evil) alignment|(good|evil) creature)$/i);
+  if (moral) return { kind: "moral", moral: (moral[1] || moral[2]).toLowerCase() };
+  if (/^nonlawful creature$/i.test(req)) return { kind: "nonlawful" };
+  const elf = req.match(/^(lawful|neutral|chaotic) (good|neutral|evil) elf or half-elf$/i);
+  if (elf) return { kind: "elf", law: elf[1].toLowerCase(), moral: elf[2].toLowerCase() };
+  if (/\b(?:creature|alignment|worshiper|creator|its)\b/i.test(req)) return null;
+  const names = req.split(/,|\bor\b/i).map(name => name.trim().replace(/^(?:a|an)\s+/i, "")).filter(Boolean);
+  const classes = names.map(name => Object.keys(CLASS_DATA).find(cls => cls.toLowerCase() === name.toLowerCase()));
+  return classes.length && classes.every(Boolean) ? { kind: "class", classes } : null;
+}
+
 function inventoryAttunementIssue(c, ref) {
   if (!c || ref?.kind !== "magic" || itemRulesIncomplete(ref)) return "";
   const requirement = String(ref.att || "").trim().match(/^(?:Required )?by (?:a |an )?(.+)$/i)?.[1];
-  if (!requirement) return "";
-  if (/^spellcaster$/i.test(requirement)) {
+  const rule = requirement && inventoryAttunementRule(requirement);
+  if (!rule || rule.kind === "any") return "";
+  // Tasha's Artificer 14: Magic Item Savant waives only class, species,
+  // spell and level requirements. It does not waive alignment or the item cap.
+  // Revised Advanced Artifice dropped the prerequisite exception.
+  const legacySavant = edOf(c) === "2014" && clsLv(c, "Artificer") >= 14;
+  const align = characterAlignment(c.align), blank = !String(c.align || "").trim();
+  const alignHint = blank ? " Fill in the character's alignment first." : "";
+  const lawHint = blank ? alignHint : !align.law ? " Give a full alignment, like Chaotic good." : "";
+  if (rule.kind === "spellcaster") {
     const classSpell = pcCastClasses(c).some(cls => cls.cantrips || cls.max > 0);
     const featureSpell = (c.prepared || []).some(prepared => {
       if (!prepared.bookGrant || prepared.reference || prepared.ed !== edOf(c)) return false;
       if (!(prepared.sources || []).some(source => ["class", "subclass", "species", "feat"].includes(source.kind))) return false;
       return !spellRulesIncomplete(savedSpellRecord(prepared));
     });
-    return classSpell || featureSpell ? "" : "Requires the ability to cast a spell from a trait or feature.";
+    return legacySavant || classSpell || featureSpell ? "" : "Requires the ability to cast a spell from a trait or feature.";
   }
-  if (/^dwarf$/i.test(requirement)) return c.race === "Dwarf" ? "" : "Requires a Dwarf character.";
-  const alignmentRequirement = requirement.match(/^creature of (good|evil) alignment$/i);
-  if (alignmentRequirement) {
-    const alignment = String(c.align || "").trim().toLowerCase().replace(/\s+/g, " ");
-    const moral = alignmentRequirement[1].toLowerCase();
-    const suffix = moral === "good" ? "g" : "e";
-    const eligible = new RegExp(`^(?:lawful|neutral|chaotic) ${moral}$|^[lnc]${suffix}$`).test(alignment);
-    return eligible ? "" : `Requires a character of ${moral} alignment.`;
+  if (rule.kind === "dwarf") {
+    const belt = rule.belt && (c.inv || []).some(i => i.attuned && +i.qty > 0 && /^belt of dwarvenkind$/i.test(String(inventoryCatalogItem(i, edOf(c))?.n || i.n || "").trim()));
+    return legacySavant || c.race === "Dwarf" || belt ? "" : rule.belt ? "Requires a Dwarf character, or one attuned to a Belt of Dwarvenkind." : "Requires a Dwarf character.";
   }
-  if (/\b(?:creature|alignment|worshiper|creator)\b/i.test(requirement)) return "";
-  const names = requirement.split(/,|\bor\b/i).map(name => name.trim().replace(/^(?:a|an)\s+/i, "")).filter(Boolean);
-  const classes = names.map(name => Object.keys(CLASS_DATA).find(cls => cls.toLowerCase() === name.toLowerCase()));
-  if (!classes.length || classes.some(cls => !cls)) return "";
-  return classes.some(cls => clsLv(c, cls) > 0) ? "" : `Requires a ${classes.join(", ").replace(/, ([^,]+)$/, " or $1")} class level.`;
+  if (rule.kind === "moral") return align.moral === rule.moral ? "" : `Requires a character of ${rule.moral} alignment.${alignHint}`;
+  if (rule.kind === "nonlawful") return align.law && align.law !== "lawful" ? "" : `Requires a character who isn't lawful.${lawHint}`;
+  if (rule.kind === "elf") {
+    const species = legacySavant || ["Elf", "Half-Elf"].includes(c.race);
+    const fits = align.law === rule.law && align.moral === rule.moral;
+    const named = (rule.law === "neutral" && rule.moral === "neutral" ? "true neutral" : rule.law + " " + rule.moral);
+    return species && fits ? "" : !species ? "Requires an Elf or Half-Elf character." : `Requires a ${named} character.${alignHint}`;
+  }
+  return legacySavant || rule.classes.some(cls => clsLv(c, cls) > 0) ? "" : `Requires a ${rule.classes.join(", ").replace(/, ([^,]+)$/, " or $1")} class level.`;
 }
 
 function inventoryAttunementControl(i, ed) {
@@ -149,6 +195,76 @@ function inventoryAttunementControl(i, ed) {
 
 function inventoryEffectActive(i, ref) {
   return !itemRulesIncomplete(ref) && +i.qty > 0 && i.eq && (!inventoryNeedsAttunement(i, ref) || i.attuned);
+}
+
+function inventoryActiveRuleText(i, ref, ed) {
+  if (!inventoryEffectActive(i, ref)) return "";
+  // Core 2024 catalog rows use the SRD. Explicitly cited SRD contracts may use either edition;
+  // sourced DMG/supplement records stay manual until rights and transcription are certified.
+  const rulesSource = String(ref?.rulesSource || "");
+  const certified2014 = ed === "2014" && /^SRD 5\.1(?:\s|$)/i.test(rulesSource);
+  const certified2024 = ed === "2024" && (/^SRD 5\.2\.1(?:\s|$)/i.test(rulesSource) || !ref?.src);
+  if (ref?.kind !== "custom" && !certified2014 && !certified2024) return "";
+  let text = String(ref?.d || "").replace(/<[^>]*>/g, " ").replace(/[*_]/g, "");
+  // Multi-variant records (for example, Ioun Stones) need a selected variant name;
+  // otherwise a benefit belonging to one variant would apply to every item copy.
+  const variants = [...text.matchAll(/(^|\n)\s*([A-Z][^.\n]{1,45})\s+\((?:Common|Uncommon|Rare|Very Rare|Legendary|Artifact)\)\./g)];
+  if (variants.length > 1) {
+    const label = (String(i.n || "") + " " + String(i.variant || "")).toLowerCase(), selected = variants.find(m => label.includes(m[2].trim().toLowerCase()));
+    if (!selected) return "";
+    const next = variants.find(m => m.index > selected.index);
+    text = text.slice(selected.index, next?.index ?? text.length);
+  }
+  // The revised Ring of Elemental Command has one wearer benefit per linked plane.
+  // Never read all four sections as simultaneous effects: require an explicit plane in the inventory name.
+  if (/^ring of elemental command$/i.test(String(ref?.n || "").trim())) {
+    const entries = [...text.matchAll(/^\s*(Air|Earth|Fire|Water):\s*/gim)];
+    if (entries.length > 1) {
+      const plane = String(i.n || "").match(/\((air|earth|fire|water)\)/i)?.[1];
+      const selected = entries.find(m => m[1].toLowerCase() === plane?.toLowerCase());
+      if (!selected) return "";
+      const prefix = text.slice(0, entries[0].index), next = entries.find(m => m.index > selected.index);
+      text = prefix + text.slice(selected.index, next?.index ?? text.length);
+    }
+  }
+  return text;
+}
+
+function inventoryInitiativeAdvantageSources(c, ed = edOf(c)) {
+  return (c.inv || []).flatMap(i => {
+    const ref = inventoryCatalogItem(i, ed), text = inventoryActiveRuleText(i, ref, ed);
+    if (!text) return [];
+    const direct = /\b(?:gain|gains|has|have)\s+advantage\s+on\s+(?:(?:your|its)\s+)?initiative(?:\s+rolls?)?\b/i;
+    const combined = /\b(?:gain|gains|has|have)\s+advantage\s+on\b[^.!?;\n]{0,140}\band\s+on\s+(?:(?:your|its)\s+)?(?:rolls?\s+for\s+)?initiative(?:\s+rolls?)?\b/i;
+    return direct.test(text) || combined.test(text)
+      ? [String(i.n || ref.n || "Magic item")]
+      : [];
+  });
+}
+
+function inventorySkillAdvantageSources(c, skill, ability, ed = edOf(c)) {
+  if (!skill || SKILLS[skill] !== ability) return [];
+  const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const direct = new RegExp(`\\badvantage on [A-Z][a-z]+ \\(${escaped}\\) checks(?=\\s*(?:[.,;]|and\\b|or\\b|$))`, "i");
+  const continued = new RegExp(`\\badvantage on [^.!?;]{0,140}\\band\\s+[A-Z][a-z]+ \\(${escaped}\\) checks(?=\\s*(?:[.,;]|and\\b|or\\b|$))`, "i");
+  return (c.inv || []).flatMap(i => {
+    const ref = inventoryCatalogItem(i, ed), text = inventoryActiveRuleText(i, ref, ed);
+    // No inventory form selector exists yet. Do not apply an advantage clause that is
+    // explicitly granted only in one or more named item forms (e.g. a transforming staff).
+    const formScoped = text && (/\bforms?\s+(?:only\s+)?(?:grant|give|provide)\s+advantage on\b/i.test(text) ||
+      /\badvantage on\b[^.!?;]{0,100}\b(?:only\s+)?in (?:the )?[^.!?;]{0,40}\bforms?\b/i.test(text));
+    return text && !formScoped && (direct.test(text) || continued.test(text))
+      ? [String(i.n || ref.n || "Magic item")]
+      : [];
+  });
+}
+
+function inventorySpellSaveAdvantageSources(c, ed = edOf(c)) {
+  const pattern = /\badvantage on (?:saving throws|saves) against spells\b/i;
+  return (c.inv || []).flatMap(i => {
+    const ref = inventoryCatalogItem(i, ed), text = inventoryActiveRuleText(i, ref, ed);
+    return text && pattern.test(text) ? [String(i.n || ref.n || "Magic item")] : [];
+  });
 }
 
 function inventoryEnhancement(i, ref, target) {
@@ -163,7 +279,7 @@ function inventoryEnhancement(i, ref, target) {
   if(ref?.manualEffects)return 0;
   const rules = String(ref?.d || "");
   const match = target === "weapon"
-    ? rules.match(/\+([1-3]) bonus to (?:weapon )?attack (?:rolls )?and damage rolls/i)
+    ? rules.match(/\+([1-3]) bonus to (?:its |weapon )?attack (?:rolls )?and damage rolls/i)
     : rules.match(/\+([1-3]) bonus to (?:Armor Class|AC)(?=\s*(?:[.,]|while))/i);
   const named = (String(i.n || "") + " " + (i.note || "")).match(/\+([1-3])\b/);
   return Number(match?.[1] || named?.[1] || 0);
@@ -175,16 +291,19 @@ function inventoryEnhancement(i, ref, target) {
 function itemChargeContract(ref){
  if(!ref||itemRulesIncomplete(ref)||!Number.isSafeInteger(ref.maxCharges)||ref.maxCharges<1||ref.maxCharges>100)return null;
  const recharge=ref.chargeRecharge;
- if(!recharge||recharge.at!=="dawn"||![0,3,4,6,8].includes(recharge.dice)||!Number.isSafeInteger(recharge.add)||recharge.add<0||recharge.add>ref.maxCharges)return null;
+ const finite=recharge?.at==="none";
+ if(!recharge||!finite&&recharge.at!=="dawn"||!finite&&(![0,2,3,4,6,8,10,12,20].includes(recharge.dice)||!Number.isSafeInteger(recharge.add)||recharge.add<0||recharge.add>ref.maxCharges)||finite&&(recharge.dice!==0||recharge.add!==0))return null;
  const count=recharge.count??(recharge.dice?1:0);
  if(!Number.isSafeInteger(count)||count<0||count>10||(recharge.dice?count<1:count!==0))return null;
  const recovery=ref.lastChargeRecovery;
  if(recovery&&(![3,4,6,8,10,12,20].includes(recovery.dice)||!Number.isSafeInteger(recovery.add)||recovery.add<0||recovery.add>ref.maxCharges))return null;
- if([ref.lastChargeVanish,ref.lastChargeQuarterstaff,ref.lastChargePlusTwo].filter(Boolean).length>1)return null;
- const actions=[...Object.entries(ref.chargeActions||{}).map(([name,cost])=>({name,cost,kind:"action"})),...Object.entries(ref.spellChargeCosts||{}).map(([name,cost])=>({name,cost,kind:"spell"}))];
+ if(ref.lastChargeNonmagicalValue!=null&&(!ref.lastChargeNonmagical||typeof ref.lastChargeNonmagicalValue!=="string"||!/^\d+(?:\.\d+)? gp$/i.test(ref.lastChargeNonmagicalValue)))return null;
+ if([ref.lastChargeVanish,ref.lastChargeQuarterstaff,ref.lastChargePlusTwo,ref.lastChargeNonmagical,ref.lastChargeDestroy].filter(Boolean).length>1)return null;
+ const actions=[...Object.entries(ref.chargeActions||{}).map(([name,cost])=>({name,cost,kind:"action"})),...Object.entries(ref.chargeReactionActions||{}).map(([name,cost])=>({name,cost,kind:"reaction"})),...Object.entries(ref.spellChargeCosts||{}).map(([name,cost])=>({name,cost,kind:"spell"}))];
  if(typeof ref.chargeDailyAction==="string"&&ref.chargeDailyAction.trim())actions.push({name:ref.chargeDailyAction,cost:0,kind:"daily"});
+ if(ref.chargeDailyCosts&&typeof ref.chargeDailyCosts==="object")for(const [name,cost] of Object.entries(ref.chargeDailyCosts))actions.push({name,cost,kind:"dailyCharge"});
  if(!actions.length||actions.some(a=>!a.name||!Number.isSafeInteger(a.cost)||a.cost<0||a.cost>ref.maxCharges))return null;
- return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,ref.maxCharges]),max:ref.maxCharges,recharge,actions,vanish:ref.lastChargeVanish===true,quarterstaff:ref.lastChargeQuarterstaff===true,plusTwo:ref.lastChargePlusTwo===true,recovery,count,strike:ref.chargeRetributiveStrike===true,absorb:ref.chargeAbsorption===true,dc:ref.spellSaveDC};
+ return {key:JSON.stringify([ref.id,ref.ed,ref.src,ref.n,ref.maxCharges]),max:ref.maxCharges,recharge,actions,vanish:ref.lastChargeVanish===true,destroy:ref.lastChargeDestroy===true,quarterstaff:ref.lastChargeQuarterstaff===true,plusTwo:ref.lastChargePlusTwo===true,nonmagical:ref.lastChargeNonmagical===true,nonmagicalValue:ref.lastChargeNonmagicalValue||"",recovery,count,strike:ref.chargeRetributiveStrike===true,absorb:ref.chargeAbsorption===true,dc:ref.spellSaveDC};
 }
 function itemChargeState(i,ref){
  const q=itemChargeContract(ref);
@@ -195,7 +314,16 @@ function itemChargeState(i,ref){
 function itemChargeInitialize(i,ref,left){
  const q=itemChargeContract(ref);
  if(!q||+i.qty!==1||itemChargeState(i,ref)||!Number.isSafeInteger(left)||left<0||left>q.max)return false;
+ if(left===0&&q.nonmagical){itemChargeNonmagical(i,ref);return true;}
  i.itemCharge={key:q.key,left};return true;
+}
+function itemChargeAdjust(i,ref,left){
+ const q=itemChargeContract(ref),s=itemChargeState(i,ref);
+ if(!q||!s||+i.qty!==1||!Number.isSafeInteger(left)||left<0||left>q.max||left===s.left)return null;
+ const before=s.left;s.left=left;
+ const becameNonmagical=q.nonmagical&&left===0;
+ if(becameNonmagical)itemChargeNonmagical(i,ref);
+ return {before,left,delta:left-before,...(becameNonmagical?{becameNonmagical:true}:{})};
 }
 // Replace the physical inventory object in place, keeping its row identity and historical note.
 function itemChargeOrdinaryStaff(i,ref){
@@ -217,18 +345,26 @@ function itemChargePlusTwoStaff(i,ref){
  for(const k of ["itemRules","itemCharge","baseArmor","artificerOrigin","artificerInfusion","artificerTinkering"])delete i[k];
  return true;
 }
+function itemChargeNonmagical(i,ref){
+ const old={name:i.n,note:i.note||"",ref:i.ref};
+ Object.assign(i,{ref:"",n:ref.n+" (nonmagical)",value:ref.lastChargeNonmagicalValue||"",att:false,attuned:false,note:"",depletedFrom:old});
+ for(const k of ["itemRules","itemCharge","baseWeapon","baseArmor","artificerOrigin","artificerInfusion","artificerTinkering"])delete i[k];
+}
 function itemChargeRoll(die,count,roll){
  let total=0;
  for(let k=0;k<count;k++){const v=roll(die);if(!Number.isSafeInteger(v)||v<1||v>die)return null;total+=v;}
  return total;
 }
 function itemChargeAvailable(i,ref,s,a){
- return !!(s&&a&&inventoryEffectActive(i,ref)&&s.left>=a.cost&&(a.kind!=="daily"||!s.dailyUsed));
+ const active=ref?.chargeUseWhileCarried===true
+  ? !itemRulesIncomplete(ref)&&+i.qty>0&&(!inventoryNeedsAttunement(i,ref)||i.attuned)
+  : inventoryEffectActive(i,ref);
+ return !!(s&&a&&active&&s.left>=a.cost&&(a.kind!=="daily"||!s.dailyUsed)&&(a.kind!=="dailyCharge"||!(s.dailyChargeUsed===true||s.dailyChargeUsed?.includes(a.name))));
 }
 function itemChargeUse(i,ref,index,roll){
  const q=itemChargeContract(ref),s=itemChargeState(i,ref),a=q?.actions[index];
  if(!itemChargeAvailable(i,ref,s,a))return null;
- let vanished=false,converted=false,retainedPlusTwo=false,recovered=0,lastRoll=null;
+ let vanished=false,converted=false,retainedPlusTwo=false,becameNonmagical=false,recovered=0,lastRoll=null;
  if((q.vanish||q.quarterstaff||q.plusTwo||q.recovery)&&a.cost>0&&s.left===a.cost){
   lastRoll=roll(20);
   if(!Number.isSafeInteger(lastRoll)||lastRoll<1||lastRoll>20)return null;
@@ -239,17 +375,72 @@ function itemChargeUse(i,ref,index,roll){
  }
  s.left=s.left-a.cost+recovered;
  if(a.kind==="daily")s.dailyUsed=true;
+ if(a.kind==="dailyCharge"){if(!Array.isArray(s.dailyChargeUsed))s.dailyChargeUsed=[];s.dailyChargeUsed.push(a.name);}
  if(vanished){i.qty=0;i.eq=false;i.attuned=false;}
- return {name:a.name,kind:a.kind,cost:a.cost,left:s.left,vanished,converted,retainedPlusTwo,recovered,lastRoll,dc:q.dc};
+ const destroyed=q.destroy&&s.left===0;
+ if(destroyed){i.qty=0;i.eq=false;i.attuned=false;}
+ if(q.nonmagical&&s.left===0){itemChargeNonmagical(i,ref);becameNonmagical=true;}
+ return {name:a.name,kind:a.kind,cost:a.cost,left:s.left,vanished,destroyed,converted,retainedPlusTwo,becameNonmagical,recovered,lastRoll,dc:q.dc};
 }
 function itemChargeDawn(i,ref,roll){
  const q=itemChargeContract(ref),s=itemChargeState(i,ref);
- if(!s||(s.left>=q.max&&!s.dailyUsed))return null;
- const needsCharges=s.left<q.max,r=needsCharges?itemChargeRoll(q.recharge.dice,q.count,roll):0;
+ if(!s||(q.recharge.at!=="dawn"&&!(q.recharge.at==="none"&&(s.dailyChargeUsed===true||s.dailyChargeUsed?.length)))||(s.left>=q.max&&!s.dailyUsed&&!(s.dailyChargeUsed===true||s.dailyChargeUsed?.length)))return null;
+ const needsCharges=q.recharge.at==="dawn"&&s.left<q.max,r=needsCharges?itemChargeRoll(q.recharge.dice,q.count,roll):0;
  if(r===null)return null;
  const gained=needsCharges?Math.min(q.max-s.left,r+q.recharge.add):0;s.left+=gained;
  const dailyReset=!!s.dailyUsed;delete s.dailyUsed;
- return {gained,left:s.left,dailyReset};
+ const dailyChargeReset=!!(s.dailyChargeUsed===true||s.dailyChargeUsed?.length);delete s.dailyChargeUsed;
+ return {gained,left:s.left,dailyReset,dailyChargeReset};
+}
+
+/* Charged items with no tracked charges yet (IDEA-2): new items from the Items tab or loot start full, and the
+   inventory offers to fill the rest. Imported and hand-typed items wait, since their charges may be partly spent. */
+function itemChargeUnset(c){
+ return (c?.inv||[]).filter(i=>{if(!i||+i.qty!==1)return false;const ref=inventoryCatalogItem(i,edOf(c));return !!itemChargeContract(ref)&&!itemChargeState(i,ref);});
+}
+function itemChargeStartFull(i,ref,roll=n=>1+Math.floor(Math.random()*n)){
+ const q=itemChargeContract(ref);
+ if(!q||+i.qty!==1||itemChargeState(i,ref))return false;
+ /* items found with a rolled amount (Necklace of Fireballs 1d6 + 3 beads, Ring of Spell Storing 1d6 - 1 levels) */
+ const st=ref.chargeStart,dice=[4,6,8,10,12,20].includes(st?.dice)&&Number.isSafeInteger(st.add)?itemChargeRoll(st.dice,1,roll):null;
+ return itemChargeInitialize(i,ref,dice===null?q.max:Math.max(0,Math.min(q.max,dice+st.add)));
+}
+async function itemChargeFillAsk(c){
+ const L=itemChargeUnset(c);if(!L.length)return;
+ if(!await confirmBox("Fill item charges?","Set "+(L.length===1?L[0].n+"'s charges":"the charges of "+L.length+" items")+" to full? Items found with a rolled amount, like a Necklace of Fireballs, roll it. Check with your DM if an item was found partly used.","Fill charges"))return;
+ const n=L.filter(i=>itemChargeStartFull(i,inventoryCatalogItem(i,edOf(c)))).length;
+ pcPersist();renderRosterMain();toast(n===1?"1 item's charges set to full.":n+" items' charges set to full.");
+}
+
+/* A new dawn for every magic item a character carries (IDEA-1, 2026-12-08): charged items roll their recharge,
+   once-per-dawn uses come back. Dawn is a campaign event, not a rest, so the sheet always asks first. */
+function itemDawnTargets(c){
+ return (c?.inv||[]).filter(i=>{
+  if(!i||+i.qty<=0)return false;
+  const ref=inventoryCatalogItem(i,edOf(c)),q=itemChargeContract(ref),s=itemChargeState(i,ref),d=itemDailyState(i,ref);
+  const charges=!!(q&&s&&(q.recharge.at==="dawn"&&s.left<q.max||s.dailyUsed||s.dailyChargeUsed===true||s.dailyChargeUsed?.length));
+  return charges||!!(d&&d.used.length);
+ });
+}
+function itemDawnAll(c,roll=n=>1+Math.floor(Math.random()*n)){
+ const lines=[];
+ for(const i of itemDawnTargets(c)){
+  const ref=inventoryCatalogItem(i,edOf(c)),bits=[];
+  const r=itemChargeState(i,ref)?itemChargeDawn(i,ref,roll):null;
+  if(r?.gained)bits.push("+"+r.gained+" charge"+(r.gained===1?"":"s")+" ("+r.left+" now)");
+  if(r?.dailyReset||r?.dailyChargeReset)bits.push("daily use back");
+  if(itemDailyDawn(i,ref))bits.push("daily powers back");
+  if(bits.length)lines.push((i.n||ref?.n||"Item")+": "+bits.join(", "));
+ }
+ return lines;
+}
+async function itemDawnAsk(c,afterRest){
+ const n=itemDawnTargets(c).length;if(!n)return false;
+ const yes=await confirmBox(afterRest?"Has a new dawn come?":"Record a new dawn?",
+  (afterRest?"Magic items recharge at dawn, not after a rest. ":"")+"Recharge "+(n===1?"1 magic item":n+" magic items")+" now? Charges are rolled for you.","Recharge items");
+ if(!yes)return false;
+ const lines=itemDawnAll(c);if(!lines.length)return false;
+ pcPersist();renderRosterMain();toast("New dawn. "+lines.join(" · ")+".");return true;
 }
 
 // Effects on creatures are intentionally DM-resolved; these functions commit only
@@ -382,7 +573,7 @@ function inventoryItemResourceHTML(i,ref){
  if(q){
   if(+i.qty!==1)html='<p class="hint">Charge tracking requires one physical item per inventory row. Separate multiple copies before tracking charges.</p>';
   else if(!s)html='<div class="actions"><label>Current charges (confirm with DM)<input type="number" min="0" max="'+q.max+'" step="1" data-item-charge-start value="'+q.max+'"></label><button class="btn sm" type="button" data-item-init>Set current charges</button></div>';
-  else html='<div><p><b>Charges: '+s.left+' / '+q.max+'</b></p><p class="hint">Resolve the effect using the item rules. These controls track charges only, not spell slots, targeting, concentration, or duration. Dawn is a campaign event, not a long rest.</p><div class="actions">'+q.actions.map((a,k)=>'<button class="btn sm" type="button" data-item-use="'+k+'" '+(itemChargeAvailable(i,ref,s,a)?'':'disabled')+'>'+esc(a.name)+' ('+(a.kind==="daily"?(s.dailyUsed?"used until dawn":"once per dawn"):a.cost+' charges')+')</button>').join("")+'<button class="btn sm" type="button" data-item-dawn '+(s.left===q.max&&!s.dailyUsed?'disabled':'')+'>Record dawn recharge</button></div></div>';
+  else html='<div><p><b>Charges: '+s.left+' / '+q.max+'</b></p><p class="hint">Resolve the effect using the item rules. These controls track charges only, not spell slots, targeting, concentration, or duration.'+(q.recharge.at==="dawn"?' Dawn is a campaign event, not a long rest.':' These charges do not recharge.')+'</p><div class="actions">'+q.actions.map((a,k)=>'<button class="btn sm" type="button" data-item-use="'+k+'" '+(itemChargeAvailable(i,ref,s,a)?'':'disabled')+'>'+esc(a.name)+' ('+(a.kind==="daily"?(s.dailyUsed?"used until dawn":"once per dawn"):a.kind==="dailyCharge"?((s.dailyChargeUsed===true||s.dailyChargeUsed?.includes(a.name))?"used until dawn":a.cost+(a.cost===1?' charge':' charges')+', once per dawn'):a.cost+(a.cost===1?' charge':' charges'))+')</button>').join("")+(q.recharge.at==="dawn"||q.actions.some(a=>a.kind==="dailyCharge")?'<button class="btn sm" type="button" data-item-dawn '+(s.left===q.max&&!s.dailyUsed&&!(s.dailyChargeUsed===true||s.dailyChargeUsed?.length)?'disabled':'')+'>'+(q.recharge.at==="dawn"?"Record dawn recharge":"Record dawn reset")+'</button>':'')+'<label>DM-confirmed current charges<input type="number" min="0" max="'+q.max+'" step="1" value="'+s.left+'" data-item-charge-adjust></label><button class="btn sm" type="button" data-item-adjust>Record manual charge change</button></div></div>';
  }
  if(s&&(q.strike||q.absorb)){
   const disabled=inventoryEffectActive(i,ref)?"":"disabled";
@@ -421,6 +612,7 @@ function inventoryEffectsHTML(c) {
     const needsAttunement = inventoryNeedsAttunement(i, ref) && !i.attuned;
     return [`<details><summary><b>${esc(i.n)}</b>${needsAttunement ? ' <span class="tag">Requires attunement</span>' : ""}</summary>
       ${itemRuleNotice(ref) ? `<p class="hint">${esc(itemRuleNotice(ref))}</p>` : ""}
+      ${inventoryEffectActive(i, ref) && ref.kind !== "custom" && !inventoryActiveRuleText(i, ref, edOf(c)) ? '<p class="hint">The sheet adds this item\'s armor, score and spell bonuses for you. Apply its other benefits (advantage, resistances and the like) by hand.</p>' : ""}
       ${spFormat(String(ref.d))}
       ${inventoryDetailsButton(i, "Item details")}
     </details>`];
@@ -495,8 +687,11 @@ function openInventoryDetails(c, i, trigger) {
   const choices = weaponChoices.length ? weaponChoices : armorChoices;
   const base = weaponChoices.length ? weapon : armor;
   const field = weaponChoices.length ? "baseWeapon" : "baseArmor";
+  const variants = itemVariantChoices(ref), litRule = itemRuleOf(i, ref)?.toggle === "lit";
   const dialog = characterReference(i.n || "Item details", `
     <p class="hint">${esc(status)}${needsAttunement ? " · Requires attunement" : ""}</p>
+    ${variants.length ? `<label class="field">Kind<select data-item-variant><option value="">Choose its kind</option>${variants.map(v => `<option value="${esc(v)}" ${itemVariant(i) === v.toLowerCase() ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label>` : ""}
+    ${litRule ? `<label class="chk"><input type="checkbox" data-item-lit ${i.lit ? "checked" : ""}> Ablaze: +2d6 fire on a hit (a bonus action to light or put out)</label>` : ""}
     ${choices.length > 1 ? `<label class="field">${weaponChoices.length ? "Base weapon" : "Base armor"}<select data-item-base><option value="">Choose base gear</option>${choices.map(x => `<option value="${esc(x.n)}" ${base?.n === x.n ? "selected" : ""}>${esc(x.n)}</option>`).join("")}</select></label>` : ""}
     <div class="sp-stats">${stats.filter(([, value]) => value !== "" && value != null).map(([label, value]) => `<div><span>${esc(label)}</span>${esc(value)}</div>`).join("")}</div>
     ${itemRuleNotice(ref)?'<p class="hint">'+esc(itemRuleNotice(ref))+'</p>':""}
@@ -520,15 +715,23 @@ function openInventoryDetails(c, i, trigger) {
   });
   $$("[data-item-use]",dialog).forEach(b=>b.addEventListener("click",async()=>{
     const q=itemChargeContract(resourceItem()),a=q?.actions[+b.dataset.itemUse];if(!a)return;
-    if(!await confirmItem("Record item use?",a.name+" — resolve the effect manually and "+(a.kind==="daily"?"record the daily use.":"spend "+a.cost+" item charges."),"Record use"))return;
+    if(!await confirmItem("Record item use?",a.name+" — resolve the effect manually and "+(a.kind==="daily"?"record the daily use.":"spend "+a.cost+" item charge"+(+a.cost===1?"":"s")+"."),"Record use"))return;
     const current=resourceItem();
     const r=itemChargeContract(current)?.key===q.key?itemChargeUse(i,current,+b.dataset.itemUse,roll):null;
     if(!r){refresh();return;}
-    refresh();toast(r.name+": "+r.left+" charges left"+(r.lastRoll!==null?" · final-charge d20: "+r.lastRoll+(r.vanished?" — item destroyed":r.converted?" — now a nonmagical quarterstaff":r.retainedPlusTwo?" — now a +2 quarterstaff":r.recovered?" — recovered "+r.recovered+" charges":""):"")+".");
+    refresh();toast(r.name+": "+r.left+" charge"+(+r.left===1?"":"s")+" left"+(r.becameNonmagical?" — item is now nonmagical":"")+(r.destroyed?" — item destroyed":"")+(r.lastRoll!==null?" · final-charge d20: "+r.lastRoll+(r.vanished?" — item destroyed":r.converted?" — now a nonmagical quarterstaff":r.retainedPlusTwo?" — now a +2 quarterstaff":r.recovered?" — recovered "+r.recovered+" charges":""):"")+".");
   }));
+  $("[data-item-adjust]",dialog)?.addEventListener("click",()=>{
+    const value=$("[data-item-charge-adjust]",dialog)?.value;
+    if(value?.trim()!==""){
+      const result=itemChargeAdjust(i,resourceItem(),Number(value));
+      if(result)refresh();
+    }
+  });
   $("[data-item-dawn]",dialog)?.addEventListener("click",async()=>{
-    if(!await confirmItem("Record dawn recharge?","Confirm that a new dawn has occurred in the campaign and this item has not already recharged for that dawn.","Recharge"))return;
-    const r=itemChargeDawn(i,resourceItem(),roll);refresh();if(r)toast(r.gained+" charges regained."+(r.dailyReset?" Daily ability restored.":""));
+    const ref=resourceItem(),q=itemChargeContract(ref),resetOnly=q?.recharge.at==="none";
+    if(!await confirmItem(resetOnly?"Record dawn reset?":"Record dawn recharge?",resetOnly?"Confirm that a new dawn has occurred in the campaign and this item's daily charged use is available again.":"Confirm that a new dawn has occurred in the campaign and this item has not already recharged for that dawn.",resetOnly?"Reset daily use":"Recharge"))return;
+    const r=itemChargeDawn(i,resourceItem(),roll);refresh();if(r)toast(r.gained+" charge"+(+r.gained===1?"":"s")+" regained."+((r.dailyReset||r.dailyChargeReset)?" Daily use restored.":""));
   });
   $("[data-item-absorb]",dialog)?.addEventListener("click",async()=>{
     const current=resourceItem(),q=itemChargeContract(current),s=itemChargeState(i,current),input=$("[data-item-absorb-level]",dialog)?.value;
@@ -538,7 +741,7 @@ function openInventoryDetails(c, i, trigger) {
     if(!await confirmItem("Record spell absorption?", "Confirm a valid Reaction and a spell targeting only you. "+(overflow?"This exceeds the charge limit and destroys the staff. Resolve the explosion manually before confirming.":"Cancel the spell and add "+level+" charges."),"Record absorption"))return;
     const now=resourceItem(),live=itemChargeState(i,now);
     const result=itemChargeContract(now)?.key===q.key&&live?.left===before?itemChargeAbsorb(i,now,level):null;
-    refresh();if(result)toast(result.destroyed?"Staff destroyed by overflow ("+result.previous+" + "+result.absorbed+" charges). Resolve the printed Retributive Strike rules.":"Absorbed spell: "+result.left+" charges remaining.");
+    refresh();if(result)toast(result.destroyed?"Staff destroyed by overflow ("+result.previous+" + "+result.absorbed+" charges). Resolve the printed Retributive Strike rules.":"Absorbed spell: "+result.left+" charge"+(+result.left===1?"":"s")+" remaining.");
   });
   $("[data-item-strike]",dialog)?.addEventListener("click",async()=>{
     const current=resourceItem(),q=itemChargeContract(current),s=itemChargeState(i,current);
@@ -589,6 +792,19 @@ function openInventoryDetails(c, i, trigger) {
     if(!await confirmItem("Record consumption?","Confirm this item was expended under its rules. No spell slot, healing, or other effect is applied automatically.","Consume one"))return;
     itemConsume(i,inventoryCatalogItem(i,edOf(c)));refresh();
   });
+  /* the kind of a many-kind item (2024 Belt of Giant Strength, Ioun Stone) and Flame Tongue's flames */
+  const setItem = (key, value, focus) => {
+    const live = rosterCur(), item = live?.inv?.find(x => x.id === i.id);
+    if (live?.id !== c.id || !item) return;
+    if (value === "" || value === false) Reflect.deleteProperty(item, key); else item[key] = value;
+    if (currentPC?.id === live.id && currentPC !== live) currentPC = live;
+    pcRecompute(live); pcPersist(); renderRosterMain();
+    const fresh = rosterCur(), freshItem = fresh?.inv?.find(x => x.id === i.id);
+    const nextTrigger = $$("[data-item-details]", $("#rosterMain")).find(b => b.dataset.itemDetails === i.id);
+    if (fresh?.id === live.id && freshItem) { openInventoryDetails(fresh, freshItem, nextTrigger); $(focus)?.focus(); }
+  };
+  $("[data-item-variant]", dialog)?.addEventListener("change", e => { const v = e.target.value; if (v && !variants.includes(v)) return; setItem("variant", v, "[data-item-variant]"); });
+  $("[data-item-lit]", dialog)?.addEventListener("change", e => setItem("lit", !!e.target.checked, "[data-item-lit]"));
   $("[data-item-base]", dialog)?.addEventListener("change", e => {
     const value=e.target.value,live=rosterCur(),item=live?.inv?.find(x=>x.id===i.id);
     if(live?.id!==c.id||!item)return;

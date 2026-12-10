@@ -24,6 +24,9 @@ function gestaltHeaderHTML(c) {
     <div class="gen-sub" data-gbtags>${tracks.map(trackTag).join("")}<span class="tag">Level ${c.characterLevel}</span>
       <span class="tag" data-gbvariant title="${esc(variantText)}">Gestalt · ${esc(gbVariantName(c.gestaltVariant))}</span><span class="tag" data-gbrules title="Rules interpretation version ${+c.rulesVersion || 1}">Gestalt rules v${+c.rulesVersion || 1}</span>
       <span class="tag">2024 rules</span><span class="tag">${esc(subLabel("2024", c.race, c.sub))}</span><span class="tag">${esc(c.bg)}</span></div>
+    <div class="actions" role="group" aria-label="Class progressions" data-gbprogressions>
+      ${tracks.map(t => progressionButton("2024", "class", t.classId, gbSubclassName(t.subclassId), t.classId + " progression")).join("")}
+    </div>
     <p class="hint" data-gbvarianttext>${esc(gbVariantName(c.gestaltVariant))}: ${esc(variantText)}</p>`;
 }
 function gestaltQuickSheetHTML(c, S) {

@@ -40,7 +40,7 @@ function foldify(box) {
     fresh.push(s);
   }
   if (fresh.length) {
-    const q = FOLD_SEARCH[box.id] && document.getElementById(FOLD_SEARCH[box.id]), searching = !!(q && q.value.trim());
+    const q = FOLD_SEARCH[box.id] && document.getElementById(FOLD_SEARCH[box.id]), searching = !!(q && q.value.trim()) || (box.id === "spList" && SP.levels.size > 0); /* a picked spell level shows its spells open */
     const startFolded = pre !== "sheet" && box.querySelectorAll(":scope > .sec.foldable").length >= FOLD_ALL_MIN;
     fresh.forEach(s => { const k = s.dataset.foldk; foldSet(s, !searching && (FOLD.has(k) ? FOLD.get(k) : startFolded)); });
   }

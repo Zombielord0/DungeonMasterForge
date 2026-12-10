@@ -138,3 +138,21 @@ Verified preceding exact-head Checks run 46506042096 passed all 56 suites on 67d
 - The EFOTA Greater registry now addresses six of thirteen marks including Greater Aberrant. Handling adds a proficiency-scaled long-rest Subdue Animal counter, Wisdom-based DC and mounted-hit confirmation. Passage adds the Inspired Passage note exclusively to the mark's own slot-free Misty Step. Matching source and level-4 gates, d6 intuition and removal behavior retained. Source cross-check (secondary, EFOTA p. 54): https://ems.glyphforged.com/catalog/eberron-forge-2025-ability-greater-mark-of-handling and https://ems.glyphforged.com/catalog/eberron-forge-2025-ability-greater-mark-of-passage .
 - Changed feat catalog, sheet abilities/resources, casting notes, character-reference browser assertions, NEWS and both development ledgers. Static unique-anchor, rebase and self-review checks only; direct local checkout unavailable (DNS/network). Earlier isolated candidate checks do not substitute for integrated browser/CI evidence. Full build, cumulative CI and exact-head preview pending; no certification credit.
 - Mount actions, target selection, saving throws, conditions, movement, reactions and duration are table-resolved; optional intuition opt-out and full source/printing review remain open. Next: Hospitality, Making, Scribing, Sentinel, Shadow, Storm, Warding, Potent and Siberys. No production or CLAUDE.md edits.
+
+### Phase 4 — the last seven Greater Marks, Potent Dragonmark and Boon of Siberys (2026-12-08, owner's pick)
+
+- **Greater Hospitality, Making, Scribing, Sentinel, Shadow, Storm and Warding** join `GREATER_MARK_TEXT` (07b), so `revisedGreaterMark` gives them the level-4 and base-mark gates and the d6 intuition die.
+  - Making and Shadow: the mark's slot-free Magic Weapon or Invisibility is its level 3 version (`revisedMarkCastLevel`, the grant's `castLevel`).
+  - Storm: a "Fly Speed of 60 feet" note on the mark's slot-free Gust of Wind.
+  - Scribing and Hospitality: a once-per-Long-Rest counter (`greaterScribing`, `greaterHospitality`) and a note on every cast of Comprehend Languages or Purify Food and Drink. Hospitality's temporary HP use the ability picked in `Greater Mark of Hospitality ability`, or the mark's own spellcasting ability until one is picked (`greaterHospitalityAbility`).
+  - Sentinel: Vigilant Guardian's text adds the one attack.
+  - Warding: an Improved Warding reaction, proficiency bonus uses per Long Rest (`greaterWarding`).
+- **Potent Dragonmark** (`potentDragonmark`, needs level 4 and a Dragonmark feat):
+  - the mark's whole Spells of the Mark list is always prepared (no level limit; the review caught an early limit);
+  - one Dragonmark slot (`potentDragonmark`, level `potentSlotLevel` = half the level rounded up, at most 5) comes back on a Short Rest and casts only spells from the Dragonmark feat or this feat (`potentDragonmarkSource`, `potentCastOptions`).
+  - Aberrant Dragonmark has no list, so its slot casts only the Aberrant spell.
+- **Boon of Siberys** (`boonSiberys`):
+  - one spell, a Sorcerer spell of level 1 to 8 or one from the Siberys Dragonmark Spells table (`SIBERYS_SPELLS`), picked in `Boon of Siberys spell`, with `Boon of Siberys ability`;
+  - always prepared, and cast free once per Short Rest (`boonSiberys` counter);
+  - its ability score goes up to 30, like every epic boon.
+- Checks: "the other seven Greater Marks" and "Potent Dragonmark and Boon of Siberys" in `test:character-reference`. Targets, movement, reactions and the shared effects are still applied at the table.

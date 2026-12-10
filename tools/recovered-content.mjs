@@ -110,9 +110,9 @@ export function appendReferenceSpells(data,core,legacy,refs,told,books) {
  const out=data.slice(),added=[];
  const AB={strength:"STR",dexterity:"DEX",constitution:"CON",intelligence:"INT",wisdom:"WIS",charisma:"CHA"},cap=t=>String(t||"").replace(/\b\w/g,ch=>ch.toUpperCase());
  function make(row,referenceOnly) {
-  const f=Object.fromEntries(row.details||[]),book=books[row.src]?.name||row.src,summary=told[row.name];
-  return {n:row.name,l:f.Level==="Cantrip"?0:+f.Level||0,s:f.School||"",c:[],t:f["Casting time"]||"",r:f.Range||"",
-    cp:String(f.Components||"").replace(/[^VSM]/g,""),m:"",du:cap(f.Duration),co:/concentration/i.test(f.Duration||"")?1:0,ri:f.Ritual?1:0,
+  const f=Object.fromEntries(row.details||[]),book=books[row.src]?.name||row.src,exact=told[row.name+"|"+row.src],summary=exact||told[row.name];
+  return {n:row.name,l:f.Level==="Cantrip"?0:+f.Level||0,s:f.School||"",c:[],t:f["Casting time"]||"",r:exact?.r||f.Range||"",
+    cp:String(f.Components||"").replace(/[^VSM]/g,""),m:exact?.m||"",du:cap(f.Duration),co:/concentration/i.test(f.Duration||"")?1:0,ri:f.Ritual?1:0,
     d:summary?summary.d+"\n\nFrom "+book+", page "+row.page+".":"From "+book+", page "+row.page+". The Forge lists this spell's details but not its rules text: see the book.",
     h:summary?.h||"",dt:summary?.dt||cap(String(f["Damage types"]||"").split(/,\s*/)[0]),at:"",sv:AB[String(f["Saving throws"]||"").split(/,\s*/)[0].toLowerCase()]||"",
     src:row.src,ref:true,page:row.page,ed:row.ed||"2014",referenceSummary:!!summary,
@@ -132,7 +132,9 @@ export function appendReferenceSpells(data,core,legacy,refs,told,books) {
 
 // Append exact printing shells only after existing aliases and approved recovery have run.
 // Never copy a description or class list from another printing merely because its name matches.
-export function appendExactSpellReferences(data,core,legacy,refs,links,books){
+// A summary in our own words reaches a printing only through its own "Name|book" key in data/reference-spell-text.json
+// (owner, 2026-12-01), never through a plain name that may belong to a different spell from another book.
+export function appendExactSpellReferences(data,core,legacy,refs,links,books,told={}){
  const out=data.slice(),added=[];
  const key=(ed,src,name,page)=>JSON.stringify([ed,src||"srd",name,page??null]);
  const existing=new Set();
@@ -145,8 +147,8 @@ export function appendExactSpellReferences(data,core,legacy,refs,links,books){
   if(row.kind!=="Spell")continue;
   const ed=row.ed||"2014",id=key(ed,row.src,row.name,row.page);
   if(!EDS.includes(ed)||existing.has(id)||linked.has(id))continue;
-  const f=Object.fromEntries(row.details||[]),level=f.Level==="Cantrip"?0:Number(f.Level);
-  const p={n:row.name,src:row.src,ed,page:row.page,l:Number.isInteger(level)&&level>=0&&level<=9?level:0,s:f.School||"",c:[],t:f["Casting time"]||"",r:f.Range||"",cp:String(f.Components||"").replace(/[^VSM]/g,""),m:"",du:f.Duration||"",co:/concentration/i.test(f.Duration||"")?1:0,ri:f.Ritual?1:0,d:"From "+(books[row.src]?.name||row.src)+", page "+row.page+". Complete rules for this exact printing are not included; see the sourcebook.",h:"",dt:String(f["Damage types"]||"").split(/,\s*/)[0],at:"",sv:AB[String(f["Saving throws"]||"").split(/,\s*/)[0].toLowerCase()]||"",ref:true,referenceOnly:true,referenceSummary:false};
+  const f=Object.fromEntries(row.details||[]),level=f.Level==="Cantrip"?0:Number(f.Level),summary=told[row.name+"|"+row.src];
+  const p={n:row.name,src:row.src,ed,page:row.page,l:Number.isInteger(level)&&level>=0&&level<=9?level:0,s:f.School||"",c:[],t:f["Casting time"]||"",r:summary?.r||f.Range||"",cp:String(f.Components||"").replace(/[^VSM]/g,""),m:summary?.m||"",du:f.Duration||"",co:/concentration/i.test(f.Duration||"")?1:0,ri:f.Ritual?1:0,d:summary?summary.d+"\n\nFrom "+(books[row.src]?.name||row.src)+", page "+row.page+".":"From "+(books[row.src]?.name||row.src)+", page "+row.page+". Complete rules for this exact printing are not included; see the sourcebook.",h:summary?.h||"",dt:summary?.dt||String(f["Damage types"]||"").split(/,\s*/)[0],at:"",sv:AB[String(f["Saving throws"]||"").split(/,\s*/)[0].toLowerCase()]||"",ref:true,referenceOnly:true,referenceSummary:!!summary,...(summary?.manualEffects?{manualEffects:true}:{})};
   out.push(p);added.push(p);existing.add(id);
  }
  return {data:out,added};

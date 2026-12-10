@@ -2,22 +2,73 @@
 
 /* ======================= Campaign tracker ======================= */
 let activeId = null, subTab = "overview";
+const trackerPhoneLayout = matchMedia("(max-width:600px), (pointer:coarse) and (max-width:950px)");
+const TRACKER_PRIMARY = new Set(["overview", "session", "encounters", "party"]);
+let trackerMoreCamp = null;
+let trackerMoreOpen = false;
+
+function trackerSectionsHTML(tabs, campaign) {
+  if (trackerMoreCamp !== campaign) {
+    trackerMoreCamp = campaign;
+    trackerMoreOpen = false;
+  }
+  const activeExtra = tabs.find(([key]) => key === subTab && !TRACKER_PRIMARY.has(key));
+  return `<div class="subtabs tracker-sections" role="group" aria-label="Campaign sections">
+    ${tabs.map(([key, label, n], i) => `<button type="button" data-sub="${key}" data-tracker-order="${i}"${TRACKER_PRIMARY.has(key) ? "" : " data-tracker-extra"} class="${subTab === key ? "on" : ""}"${subTab === key ? ' aria-current="true"' : ""}>${label}${n !== undefined ? `<span class="n">${n}</span>` : ""}</button>`).join("")}
+    <button type="button" data-tracker-more aria-expanded="${trackerMoreOpen}"${activeExtra && !trackerMoreOpen ? ' aria-current="true"' : ""}>More sections${activeExtra ? ` <span class="tracker-section-current">· ${activeExtra[1]}</span>` : ""}<span class="tracker-more-marker" aria-hidden="true">▾</span></button>
+  </div>`;
+}
+
+function arrangeTrackerSections() {
+  const nav = $("#campMain .tracker-sections");
+  if (!nav) return;
+  const more = nav.querySelector("[data-tracker-more]"), current = document.activeElement;
+  const index = el => el === more ? 90 : +el.dataset.trackerOrder;
+  const mobileIndex = el => el === more ? 40 : index(el) + (el.hasAttribute("data-tracker-extra") ? 50 : 0);
+  const at = trackerPhoneLayout.matches ? mobileIndex : index;
+  const ordered = [...nav.children].sort((a, b) => at(a) - at(b));
+  ordered.forEach((el, i) => { if (nav.children[i] !== el) nav.insertBefore(el, nav.children[i]); });
+  if (nav.contains(current) && (!current.getClientRects().length || document.activeElement !== current)) {
+    const fallback = trackerPhoneLayout.matches ? more : nav.querySelector("[data-sub].on");
+    (current.getClientRects().length ? current : fallback)?.focus({ preventScroll: true });
+  }
+}
+trackerPhoneLayout.addEventListener("change", arrangeTrackerSections);
+
+function setTrackerMore(nav, open) {
+  trackerMoreOpen = open;
+  const button = nav.querySelector("[data-tracker-more]");
+  button.setAttribute("aria-expanded", String(open));
+  if (!open && nav.querySelector("[data-tracker-extra].on")) button.setAttribute("aria-current", "true");
+  else button.removeAttribute("aria-current");
+}
+
 function blankCampaign(name = "New Campaign") {
   return { id: uid("c"), name, created: Date.now(), updated: Date.now(), currentLevel: 1, gen: null, chapters: [], encounters: [], sessions: [], party: [], npcs: [], lore: [], quests: [], loot: [], maps: [], notes: "", secrets: "" };
 }
-/* The account setup and both ways of starting a blank Tracker campaign use the same choices. */
-function campaignCreationFields() {
+const CAMPAIGN_DEFAULTS_KEY = "dmforge.campaignDefaults.v1";
+function campaignDefaults() {
+  const stored = window.Portal?.signedIn() ? Portal.campaignDefaults() : lsJSON(CAMPAIGN_DEFAULTS_KEY);
+  return CharacterProgression.normalizeCampaignDefaults(stored);
+}
+/* Account setup, Tracker, and the defaults editor use the same choices and compatibility rules. */
+function campaignCreationFields(defaults = campaignDefaults(), editingDefaults = false) {
+  const { edition, mode, variant } = defaults;
+  const pick = (want, value) => want === value ? " selected" : "";
   return `<div class="field"><label>Rules edition <select name="campaignEdition">
-    <option value="">Open selection</option><option value="2014">2014 (original 5e)</option><option value="2024">2024 (revised 5e)</option>
+    <option value=""${pick(edition, "")}>Open selection</option><option value="2014"${pick(edition, "2014")}>2014 (original 5e)</option><option value="2024"${pick(edition, "2024")}>2024 (revised 5e)</option>
   </select></label></div>
-  <div class="field"><label>Character rules <select name="campaignMode" disabled>
-    <option value="standard">Standard only</option><option value="mixed">Standard and Gestalt</option><option value="gestalt">Gestalt only</option>
+  <div class="field"><label>Character rules <select name="campaignMode"${edition !== "2024" ? " disabled" : ""}>
+    <option value="standard"${pick(mode, "standard")}>Standard only</option><option value="mixed"${pick(mode, "mixed")}>Standard and Gestalt</option><option value="gestalt"${pick(mode, "gestalt")}>Gestalt only</option>
   </select></label></div>
-  <div class="field" data-campaign-variant hidden><label>Gestalt variant <select name="campaignVariant" disabled>
-    <option value="">Any supported variant</option>
-    ${Object.keys(CharacterProgression.GESTALT_VARIANTS).map(x => `<option value="${esc(x)}">${esc(cap1(x))}</option>`).join("")}
+  <div class="field" data-campaign-variant${mode === "standard" ? " hidden" : ""}><label>Gestalt variant <select name="campaignVariant"${mode === "standard" ? " disabled" : ""}>
+    <option value=""${pick(variant, "")}>Any supported variant</option>
+    ${Object.keys(CharacterProgression.GESTALT_VARIANTS).map(x => `<option value="${esc(x)}"${pick(variant, x)}>${esc(cap1(x))}</option>`).join("")}
   </select></label></div>
-  <p class="hint">Select the 2024 rules to enable Gestalt. You can change the campaign’s rules later under DM Settings.</p>`;
+  <p class="hint">Select the 2024 rules to enable Gestalt.${editingDefaults ? "" : " These choices start from DM Settings; you can override them for this campaign."}</p>`;
+}
+function refreshCampaignCreationFields() {
+  $$("#newCampFields, [data-newcamp-fields]").forEach(box => { box.innerHTML = campaignCreationFields(); });
 }
 function campaignCreationRefresh(form) {
   const { campaignEdition, campaignMode, campaignVariant } = form.elements;
@@ -27,13 +78,20 @@ function campaignCreationRefresh(form) {
   campaignVariant.closest("[data-campaign-variant]").hidden = campaignVariant.disabled;
   if (campaignVariant.disabled) campaignVariant.value = "";
 }
-function campaignCreationRules(form) {
+function campaignDefaultsFromForm(form) {
   campaignCreationRefresh(form);
   const { campaignEdition, campaignMode, campaignVariant } = form.elements;
+  return CharacterProgression.normalizeCampaignDefaults({ edition: campaignEdition.value, mode: campaignMode.value, variant: campaignVariant.value });
+}
+function campaignRulesFromDefaults(defaults = campaignDefaults()) {
+  const { edition, mode, variant } = defaults;
   return {
-    sourceRules: normalizeSourceRules({ edition: campaignEdition.value, books: Object.keys(dmBooks()), homebrew: true, strict: true }),
-    gestaltRules: CharacterProgression.normalizeGestaltRules({ mode: campaignMode.value, variants:campaignVariant.value?[campaignVariant.value]:[] }),
+    sourceRules: normalizeSourceRules({ edition, books: Object.keys(dmBooks()), homebrew: true, strict: true }),
+    gestaltRules: CharacterProgression.normalizeGestaltRules({ mode, variants: variant ? [variant] : [] }),
   };
+}
+function campaignCreationRules(form) {
+  return campaignRulesFromDefaults(campaignDefaultsFromForm(form));
 }
 function createBlankTracker(form, keepSection = false) {
   const c = { ...blankCampaign(), ...campaignCreationRules(form) };
@@ -49,7 +107,7 @@ $("#newCampForm").addEventListener("change", e => campaignCreationRefresh(e.curr
 $("#newCampForm").addEventListener("submit", e => { e.preventDefault(); createBlankTracker(e.currentTarget); });
 
 function saveGenAsCampaign(g) {
-  const c = blankCampaign(g.core.title);
+  const c = { ...blankCampaign(g.core.title), ...campaignRulesFromDefaults() };
   c.gen = g; c.currentLevel = g.settings.min;
   c.chapters = g.outline.kind === "campaign"
     ? g.outline.chapters.map((ch, i) => ({ id: uid("ch"), title: `${ch.title} (Lv ${ch.level})`, done: false, note: chapterBrief(g, i) }))
@@ -59,6 +117,27 @@ function saveGenAsCampaign(g) {
   c.quests = [{ id: uid("q"), title: g.core.objective, status: "Active", giver: g.npcs[0].name, notes: g.core.premise }];
   c.secrets = `Twist: ${g.twist}`;
   Store.save(c); activeId = c.id; subTab = "overview"; location.hash = "tracker"; renderTracker(); toast("Campaign saved");
+}
+function saveManualAdventure(g, campaignId, baseline) {
+  if (Store.readOnly) return false;
+  const previous = campaignId ? Store.get(campaignId) : null;
+  if (campaignId && (!previous || previous.gen?.mode !== "manual" || JSON.stringify(previous.gen) !== baseline)) {
+    toast("The saved adventure changed. Copy your edits before reopening it."); return false;
+  }
+  const c = previous ? { ...previous } : { ...blankCampaign(g.core.title), ...campaignRulesFromDefaults() };
+  c.gen = g;
+  if (previous && previous.name === previous.gen.core.title) c.name = g.core.title;
+  if (!previous) {
+    c.currentLevel = g.settings.min;
+    const outline = g.outline.kind === "oneshot" ? g.outline.scenes : g.outline.chapters;
+    c.chapters = outline.map((step, i) => ({ id:uid("ch"), title:step.title || `${g.outline.kind === "oneshot" ? "Scene" : "Chapter"} ${i + 1}`, done:false, note:step.text }));
+    c.npcs = g.npcs.filter(n => n.name).map(n => ({ id:uid("n"), name:n.name, role:[n.race,n.role].filter(Boolean).join(" "), attitude:"Unknown", notes:[n.trait && "Quirk: " + n.trait,n.secret && "Secret: " + n.secret].filter(Boolean).join("\n") }));
+    if (g.core.objective) c.quests = [{ id:uid("q"), title:g.core.objective, status:"Active", giver:"", notes:g.core.premise }];
+    if (g.twist) c.secrets = "Twist: " + g.twist;
+  }
+  Store.save(c); activeId = c.id; subTab = "overview"; location.hash = "tracker"; renderTracker();
+  toast(previous ? "Adventure updated" : "Adventure saved to Campaign Tracker");
+  return true;
 }
 const LISTS = {
   sessions: { label: "Sessions", add: "Log session", fields: [["title", "text", "Session title"], ["num", "number", "#"], ["date", "date", "Date"], ["players", "select", "Players see it", ["Yes", "No"]], ["summary", "textarea", "What happened? Key decisions, loot, cliffhanger…"]] },
@@ -90,11 +169,11 @@ function renderTrackerMain() {
   if (!c) {
     /* a section picked from the side menu (Loot, Lore…) with no campaign yet: say where it lives, and start one on that section (QA idea, 2026-11-24) */
     const sec = window.sideReady && subTab !== "overview" ? (SIDE_SECTIONS.tracker.find(([k]) => k === subTab) || [])[1] : "";
-    main.innerHTML = `<div class="card empty"><h2>No campaign yet</h2><p>${sec ? `${esc(sec)} is kept in a campaign. ` : ""}Start a blank campaign, or forge an adventure in the Generator and save it here.</p><form data-newcamp-form>${campaignCreationFields()}<button type="submit" class="btn primary" data-newcamp="1">+ Start a blank campaign</button></form><a class="btn" href="#generate" style="text-decoration:none;display:inline-block">Go to Generator</a></div>`;
+    main.innerHTML = `<div class="card empty"><h2>No campaign yet</h2><p>${sec ? `${esc(sec)} is kept in a campaign. ` : ""}Start a blank campaign, or forge an adventure in the Generator and save it here.</p><form data-newcamp-form><div data-newcamp-fields>${campaignCreationFields()}</div><button type="submit" class="btn primary" data-newcamp="1">+ Start a blank campaign</button></form><a class="btn" href="#generate" style="text-decoration:none;display:inline-block">Go to Generator</a></div>`;
     return;
   }
   activeId = c.id; renderCampList();
-  if (c.gen && c.gen.outline) {
+  if (c.gen && c.gen.mode !== "manual" && c.gen.outline) {
     // Upgrade short auto-generated chapter notes (from older saves) to full briefs; notes the DM edited are left alone.
     let changed = false;
     if (c.gen.outline.kind === "campaign") c.gen.outline.chapters.forEach((gc, i) => { const t = c.chapters.find(x => x.title === `${gc.title} (Lv ${gc.level})`); if (t && t.note === `${gc.goal}. ${gc.location}.`) { t.note = chapterBrief(c.gen, i); changed = true; } });
@@ -113,10 +192,11 @@ function renderTrackerMain() {
       <div style="flex:1;min-width:200px"><div class="row" style="justify-content:space-between;font-size:14px" ><span class="muted">Story progress</span><span><b id="pctTxt">${pct}%</b> <span class="muted">(${done}/${tot} ${c.gen && c.gen.outline.kind === "oneshot" ? "scenes" : "chapters"})</span></span></div><div class="progress"><div id="pctBar" style="width:${pct}%"></div></div></div>
     </div>
     <div class="stats"><span><b>${c.sessions.length}</b> sessions played</span><span><b>${active}</b> active quests</span><span><b>${c.party.length}</b> heroes</span><span><b>${c.npcs.length}</b> NPCs</span></div>
-    <div class="subtabs">${tabs.map(([k, l, n]) => `<button data-sub="${k}" class="${subTab === k ? "on" : ""}">${l}${n !== undefined ? `<span class="n">${n}</span>` : ""}</button>`).join("")}</div>
+    ${trackerSectionsHTML(tabs, c.id)}
     <div id="subBody">${renderSub(c)}</div></div>`;
-  if (subTab === "overview" && c.gen) h += `<div style="margin-top:6px">${renderAdventure(c.gen, { rerolls: false })}</div>`;
+  if (subTab === "overview" && c.gen) h += `<div style="margin-top:6px">${renderAdventure(c.gen, { rerolls: false, campaignId:c.id })}</div>`;
   main.innerHTML = h;
+  arrangeTrackerSections();
   $$("textarea.ch-note", main).forEach(autoGrow);
   fightBarSync();
 }
@@ -227,7 +307,7 @@ function renderSub(c) {
   if (subTab === "overview") {
     return `<div class="sec-h"><h3>${c.gen && c.gen.outline.kind === "oneshot" ? "Scenes" : "Chapters"}</h3><span class="sp"></span><button class="btn sm" data-add="chapters">+ Add</button></div>
       ${c.chapters.length ? c.chapters.map(ch => `<div class="chapter ${ch.done ? "done" : ""}"><input type="checkbox" data-list="chapters" data-id="${ch.id}" data-key="done" ${ch.done ? "checked" : ""} aria-label="Completed"><div class="body"><input type="text" class="ch-title" data-list="chapters" data-id="${ch.id}" data-key="title" value="${esc(ch.title)}" placeholder="Chapter title" style="font-weight:600"><textarea data-list="chapters" data-id="${ch.id}" data-key="note" placeholder="Notes for this chapter" class="ch-note" style="min-height:90px;margin-top:6px">${esc(ch.note)}</textarea><button class="btn sm" type="button" data-goenc="${ch.id}" style="margin-top:6px">⚔ Encounters (${(c.encounters || []).filter(x => x.chId === ch.id).length})</button></div><button class="icon-btn" data-del="chapters" data-id="${ch.id}" title="Remove">✕</button></div>`).join("") : `<p class="muted">Add chapters or story beats and tick them off as the party completes them.</p>`}
-      ${c.gen ? `<p class="hint">The generated adventure is below for reference.</p>` : ""}`;
+      ${c.gen ? `<p class="hint">The adventure is available in the Overview.</p>` : ""}`;
   }
   if (subTab === "notes") {
     return `<div class="field"><label>Campaign notes</label><textarea data-field="notes" style="min-height:220px" placeholder="World lore, house rules, running threads…">${esc(c.notes)}</textarea></div>
@@ -261,9 +341,12 @@ document.addEventListener("change", e => {
   if (!it || !p || !camp.party?.some(entry => entry.pcId === p.id)) return;
   itLoad(); const ref = (it.ref && itFind(it.ref)) || [...itCustomList(), ...IT.data[edOf(p)]].find(x => x.n.toLowerCase() === String(it.item || "").toLowerCase());
   p.inv = p.inv || [];
-  const ex = p.inv.find(i => i.n.toLowerCase() === String(it.item || "").toLowerCase());
+  /* only plain gear stacks: a magic item keeps its own row, so its charges, attunement and base weapon stay its own (C7 QA-11) */
+  const plain = x => !x || (x.kind !== "magic" && x.kind !== "custom" && !itemChargeContract(x));
+  const ex = plain(ref) && p.inv.find(i => i.n.toLowerCase() === String(it.item || "").toLowerCase() && plain(inventoryCatalogItem(i, edOf(p))) && !i.itemCharge && !i.itemDaily && !i.rodEnergy);
   if (ex) ex.qty = (+ex.qty || 1) + 1;
   else p.inv.push({ id: uid("i"), ref: ref ? ref.id : it.ref, itemRules: it.itemRules || inventoryRulesSnapshot(ref), n: it.item || "Loot", qty: 1, w: ref ? ref.w || 0 : 0, att: !!(ref && ref.att), attuned: false, value: it.value || (ref ? ref.c : ""), note: String(it.notes || "").slice(0, 120) });
+  if (!ex && ref) itemChargeStartFull(p.inv[p.inv.length - 1], ref); /* a new charged item starts full (IDEA-2) */
   it.holder = p.name; it.givenTo = p.name; Store.save(camp); pcPersist();
   toast(`${it.item || "Loot"} given to ${p.name}`); renderTracker();
 });
@@ -345,7 +428,16 @@ function updateProgress(c) {
   const done = c.chapters.filter(x => x.done).length, tot = c.chapters.length, pct = tot ? Math.round(done / tot * 100) : 0;
   const b = $("#pctBar"), t = $("#pctTxt"); if (b) b.style.width = pct + "%"; if (t) t.textContent = pct + "%";
 }
-$("#campList").addEventListener("click", e => { const b = e.target.closest("[data-camp]"); if (b) { activeId = b.dataset.camp; subTab = "overview"; renderTracker(); } });
+$("#campList").addEventListener("click", e => {
+  const b = e.target.closest("[data-camp]");
+  if (!b) return;
+  activeId = b.dataset.camp;
+  subTab = "overview";
+  trackerMoreOpen = false;
+  renderTracker();
+  if (trackerPhoneLayout.matches)
+    $("#campList").querySelector(`[data-camp="${CSS.escape(activeId)}"]`)?.focus({ preventScroll: true });
+});
 $("#importFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   let j = null; try { j = JSON.parse(await f.text()); } catch { }
@@ -765,9 +857,18 @@ campMain.addEventListener("submit", event => {
   const entry = sessionEntries(c, type).find(x => x.id === parts.join("|"));
   if (entry) { enqueueSession(c, { type, ref: entry.id, name: sessionName(entry) }); renderTracker(); }
 });
+campMain.addEventListener("keydown", e => {
+  const nav = e.target.closest(".tracker-sections");
+  if (!nav || e.key !== "Escape" || !trackerPhoneLayout.matches || !trackerMoreOpen) return;
+  e.stopPropagation();
+  setTrackerMore(nav, false);
+  nav.querySelector("[data-tracker-more]").focus();
+});
 campMain.addEventListener("click", async e => {
   const c = curCamp(); if (!c) return;
   const t = e.target;
+  const more = t.closest("[data-tracker-more]");
+  if (more) { setTrackerMore(more.parentElement, !trackerMoreOpen); return; }
   const add = t.closest("[data-session-add]");
   if (add && Object.hasOwn(SESSION_TYPES, add.dataset.sessionAdd)) {
     const type = add.dataset.sessionAdd;
@@ -792,7 +893,21 @@ campMain.addEventListener("click", async e => {
     (moved || $("#nextSessionForm select"))?.focus();
     return;
   }
-  const sb = t.closest("[data-sub]"); if (sb) { subTab = sb.dataset.sub; renderTracker(); return; }
+  const sb = t.closest("[data-sub]");
+  if (sb) {
+    const phoneNav = trackerPhoneLayout.matches;
+    if (phoneNav) trackerMoreOpen = false;
+    subTab = sb.dataset.sub;
+    renderTracker();
+    if (phoneNav) {
+      const nav = campMain.querySelector(".tracker-sections");
+      const target = nav?.querySelector(TRACKER_PRIMARY.has(subTab) ? "[data-sub].on" : "[data-tracker-more]");
+      target?.focus({ preventScroll: true });
+      if (!sb.parentElement.matches(".tracker-sections"))
+        nav?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+    return;
+  }
   const resume = t.closest("[data-resume-encounter]");
   if (resume) {
     subTab = "encounters";
@@ -840,6 +955,8 @@ campMain.addEventListener("click", async e => {
   }
   const om = t.closest("[data-openmap]");
   if (om) { const m = (c.maps || []).find(x => x.id === om.dataset.openmap); if (m) mapOpenSaved(m, c.id); return; }
+  const manual = t.closest("[data-manual-edit]");
+  if (manual) { if (c.id === manual.dataset.manualEdit && !Store.readOnly) openManualAdventure(c.id); return; }
   const mk = t.closest("[data-mkmap]");
   if (mk && c.gen) { openMapForLocation(c.gen, +mk.dataset.mkmap); return; }
   if (t.id === "delCamp") {
@@ -879,8 +996,8 @@ function foeInit(stat, c, edition, ref) {
   const d = dmData("monsterData");
   const matches = ref && official ? d[edition].filter(x => bsPrintingRef(x, edition) === ref) : null;
   const m = matches ? (matches.length === 1 ? matches[0] : null) :
-    d[official ? edition : "2014"].find(x => x.n === stat) ||
-    (!official && d["2024"].find(x => x.n === stat));
+    monByName(d[official ? edition : "2014"], stat) ||
+    (!official && monByName(d["2024"], stat));
   return !m ? 0 : m.init !== undefined && m.init !== null && m.init !== "" ? +m.init || 0 : mod(+(m.scores || [])[1] || 10);
 }
 const MSTAT = {
@@ -1020,13 +1137,39 @@ function parseEncText(text) {
   while ((m = re.exec(text))) out.push({ name: m[2], stat: m[2], cr: crNum(m[3]), count: +m[1], boss: false });
   return out;
 }
+/* the AC a caster keeps up: "12 (15 with mage armor)" counts as 15, as the hand-written table always had it */
+const foeAC = m => +(/(\d+) with _?mage armor/i.exec(m.acd || "")?.[1]) || m.ac;
+/* a campaign with chosen rules gets AC, HP and XP from that edition's stat block, so the row matches the stat block the
+   fight window shows (C6 QA-5, 2026-12-08); otherwise the hand-written 2014 table as before */
+/* the rules a campaign's encounters use: its chosen rules, else its party's (when every character with a sheet uses the same),
+   else 2014 (C6 round 2) */
+function campaignEdition(c) {
+  const rules = normalizeSourceRules(c?.sourceRules); if (rules) return rules.edition;
+  const eds = [...new Set(partyChars(c || {}).map(x => x.pc && edOf(x.pc)).filter(Boolean))];
+  return eds.length === 1 && eds[0] === "2024" ? "2024" : "2014";
+}
+/* 2014 monsters whose free 2024 version has a new name (C6.4); the encounter keeps the old name */
+const RENAMED_2024 = { "acolyte": "Priest Acolyte", "androsphinx": "Sphinx of Valor", "azer": "Azer Sentinel", "bugbear": "Bugbear Warrior", "centaur": "Centaur Trooper", "cult fanatic": "Cultist Fanatic",
+  "flying sword": "Animated Flying Sword", "giant poisonous snake": "Giant Venomous Snake", "giant sea horse": "Giant Seahorse", "gnoll": "Gnoll Warrior", "goblin": "Goblin Warrior", "gynosphinx": "Sphinx of Lore",
+  "hobgoblin": "Hobgoblin Warrior", "kobold": "Kobold Warrior", "merfolk": "Merfolk Skirmisher", "minotaur": "Minotaur of Baphomet", "poisonous snake": "Venomous Snake", "rug of smothering": "Animated Rug of Smothering",
+  "sahuagin": "Sahuagin Warrior", "sea horse": "Seahorse", "shrieker": "Shrieker Fungus", "succubus/incubus": "Succubus", "swarm of beetles": "Swarm of Insects", "swarm of centipedes": "Swarm of Insects",
+  "swarm of spiders": "Swarm of Insects", "swarm of wasps": "Swarm of Insects", "swarm of poisonous snakes": "Swarm of Venomous Snakes", "swarm of quippers": "Swarm of Piranhas", "thug": "Tough",
+  "tribal warrior": "Warrior Infantry", "veteran": "Warrior Veteran" };
+const renamed2024 = stat => RENAMED_2024[String(stat || "").toLowerCase()] || null;
+function editionFoe(c, stat) {
+  const ed = c ? campaignEdition(c) : null, pool = ed && dmData("monsterData")[ed];
+  const m = ed && !campaignCreature(c, stat) ? monByName(pool, stat) || (ed === "2024" && renamed2024(stat) ? monByName(pool, renamed2024(stat)) : null) : null;
+  return m && !monsterReferenceOnly(m) && m.hp > 0 ? { m, ed } : null;
+}
 function makeEnemies(groups, c) {
   const rows = [];
   groups.forEach(g => {
-    const stored = campaignCreature(c, g.stat);
-    const cr = stored?.cr ?? g.cr;
-    const st = quickFoeStats(g.stat, c) || [12, 10 + Math.round(cr * 15)];
-    for (let k = 1; k <= g.count; k++) rows.push({ id: uid("m"), name: g.count > 1 ? `${g.name} ${k}` : g.name, stat: g.stat, cr, ...(Number.isFinite(stored?.xp)?{xp:stored.xp}:{}), ac: st[0], hp: st[1], max: st[1], init: "", cond: "", boss: !!g.boss });
+    const stored = campaignCreature(c, g.stat), book = editionFoe(c, g.stat);
+    const cr = stored?.cr ?? book?.m.cr ?? g.cr;
+    const st = book ? [foeAC(book.m), book.m.hp] : quickFoeStats(g.stat, c) || [12, 10 + Math.round(cr * 15)];
+    const xp = Number.isFinite(stored?.xp) ? stored.xp : Number.isFinite(book?.m.xp) ? book.m.xp : null;
+    const from = book ? { statEdition: book.ed, statRef: bsPrintingRef(book.m, book.ed) } : {};
+    for (let k = 1; k <= g.count; k++) rows.push({ id: uid("m"), name: g.count > 1 ? `${g.name} ${k}` : g.name, stat: g.stat, cr, ...(xp != null ? { xp } : {}), ...from, ac: st[0], hp: st[1], max: st[1], init: "", cond: "", boss: !!g.boss });
   });
   return rows;
 }
@@ -1040,44 +1183,73 @@ let RAND_MON = null;
 function randMonsters() { if (!RAND_MON) { const d = dmData("monsterData"); RAND_MON = (d["2014"] || []).filter(m => !monsterReferenceOnly(m) && (m.env || []).length && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0); } return RAND_MON; }
 function randHook(hook, n) { return n > 1 ? hook : RAND_HOOKS_ONE[RAND_HOOKS.indexOf(hook)]; }
 function randMonster(name) { return randMonsters().find(m => m.n === name) || null; }
-function randomEncounter(r, env, level, party, diff, poolForCampaign = randMonsters()) {
-  level = clamp(level, 1, 20); const target = partyThr(level, party, diff), cap = target * 1.5, lo = level <= 3 ? 0 : level / 4, hi = level + (diff === "deadly" ? 4 : 2);
+/* sized to the difficulty asked for: at or over its line and under the next one where any group can be (C6 QA-6);
+   2024 campaigns spend an XP budget with no multiplier (low / moderate / high) */
+function randomEncounter(r, env, level, party, diff, poolForCampaign = randMonsters(), ed = "2014") {
+  level = clamp(level, 1, 20);
+  const revised = ed === "2024" && DIFF_2024.includes(diff), steps = revised ? DIFF_2024 : ["easy", "medium", "hard", "deadly"];
+  const line = d => revised ? partyBudget(level, party, d) : partyThr(level, party, d), next = steps[steps.indexOf(diff) + 1];
+  /* 2014: at least this line, under the next; 2024: within this budget, over the one below */
+  const below = revised ? steps[steps.indexOf(diff) - 1] : null;
+  const floor = revised ? (below ? line(below) + 1 : Math.round(line(diff) / 2)) : line(diff), cap = revised ? line(diff) : next ? line(next) - 1 : line(diff) * 1.5;
+  const target = revised ? line(diff) : floor, lo = level <= 3 ? 0 : level / 4, hi = level + (diff === "deadly" || diff === "high" ? 4 : 2);
   const here = poolForCampaign.filter(m => m.env.includes(env)); if (!here.length) return null;
   let pool = here.filter(m => m.cr >= lo && m.cr <= hi); if (pool.length < 2) pool = here.filter(m => m.cr <= hi); if (!pool.length) pool = here;
+  /* some groups mix in a second kind from the same place: a stronger one leading them, or a weaker one tagging along (C6 round 2) */
   let best = null;
-  for (let a = 0; a < 40; a++) { const m = r.pick(pool); for (let n = 1; n <= 8; n++) { const adj = n * monsterXP(m) * mult(n); if (adj > cap) break; const score = Math.abs(adj - target); if (!best || score < best.score) best = { m, n, score }; } }
-  if (!best) best = { m: pool.reduce((a, b) => (a.cr <= b.cr ? a : b)), n: 1 }; // nothing fits: the weakest thing that lives here
-  return { groups: [{ name: best.m.n, stat: best.m.n, cr: best.m.cr, count: best.n, boss: false }], monster: best.m, hook: `${best.n > 1 ? best.n + " × " + best.m.n : "A lone " + best.m.n}, ${randHook(r.pick(RAND_HOOKS), best.n)}.` };
+  for (let a = 0; a < 40; a++) {
+    const m = r.pick(pool), others = pool.filter(x => x.n !== m.n), o = others.length && r.chance(.4) ? r.pick(others) : null;
+    for (let n = 1; n <= 8; n++) {
+      const k = n + (o ? 1 : 0), raw = n * monsterXP(m) + (o ? monsterXP(o) : 0), adj = raw * (revised ? 1 : mult(k, party));
+      if (adj > cap) break;
+      const score = (adj >= floor ? 0 : 1e9) + Math.abs(adj - target) + (o ? 0 : 1);
+      if (!best || score < best.score) best = { m, n, o, score };
+    }
+  }
+  if (!best) best = { m: pool.reduce((a, b) => (a.cr <= b.cr ? a : b)), n: 1, o: null }; // nothing fits: the weakest thing that lives here
+  const kinds = [[best.m, best.n], ...(best.o ? [[best.o, 1]] : [])].sort((a, b) => b[0].cr - a[0].cr);
+  const groups = kinds.map(([m, n]) => ({ name: m.n, stat: m.n, cr: m.cr, count: n, boss: false })), total = best.n + (best.o ? 1 : 0);
+  const who = kinds.map(([m, n]) => n > 1 ? n + " × " + m.n : (total > 1 ? (/^[aeiou]/i.test(m.n) ? "an " : "a ") : "A lone ") + m.n).join(" with ");
+  return { groups, monster: best.m, mons: Object.fromEntries(kinds.map(([m]) => [m.n, m])), hook: `${who[0].toUpperCase() + who.slice(1)}, ${randHook(r.pick(RAND_HOOKS), total)}.` };
 }
 function randRoll(c) {
-  const lv = c.currentLevel || 1, rules = normalizeSourceRules(c.sourceRules);
+  const lv = c.currentLevel || 1, rules = normalizeSourceRules(c.sourceRules), ed = campaignEdition(c);
   let pool = randMonsters();
-  if (rules) {
+  if (!rules && ed === "2024") {
+    const raw = dmData("monsterData"), habitats = new Map(raw["2014"].filter(m => m.env?.length).map(m => [m.n, m.env]));
+    pool = raw["2024"].filter(m => !m.src && !monsterReferenceOnly(m) && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0).map(m => m.env?.length ? m : { ...m, env: habitats.get(m.n) || [] });
+  } else if (rules) {
     const raw = dmData("monsterData");
     const habitats = new Map(raw["2014"].filter(m => m.env?.length).map(m => [m.n, m.env]));
     pool = raw[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false) && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0)
       .map(m => m.env?.length ? m : { ...m, env: habitats.get(m.n) || [] });
   }
-  const res = randomEncounter(makeRng("rand", Date.now(), Math.random()), RAND.env, lv, gbEncPartySize(c, lv, RAND.diff), RAND.diff, pool);
+  const diff = ed === "2024" ? ({ easy: "low", medium: "low", hard: "moderate", deadly: "high" }[RAND.diff] || RAND.diff) : ({ low: "medium", moderate: "hard", high: "deadly" }[RAND.diff] || RAND.diff);
+  const res = randomEncounter(makeRng("rand", Date.now(), Math.random()), RAND.env, lv, gbEncPartySize(c, lv, diff), diff, pool, ed);
   if (!res) { toast("No monsters live there in the Monster Manual. Try another place."); return; }
-  const g = res.groups[0], label = (RAND_ENVS.find(x => x[0] === RAND.env) || [0, RAND.env])[1];
-  const e = newEncounter(null, `Random: ${label} — ${g.count > 1 ? g.count + " × " : ""}${g.name}`, lv, res.groups, { notes: res.hook, kind: "random" });
-  e.enemies.forEach(m => { m.ac = res.monster.ac; m.hp = m.max = res.monster.hp; m.statEdition=rules?.edition||"2014"; m.statRef=bsPrintingRef(res.monster,m.statEdition); if(Number.isFinite(res.monster.xp))m.xp=res.monster.xp; });
+  const label = (RAND_ENVS.find(x => x[0] === RAND.env) || [0, RAND.env])[1];
+  const e = newEncounter(null, `Random: ${label} — ${res.groups.map(g => (g.count > 1 ? g.count + " × " : "") + g.name).join(" + ")}`, lv, res.groups, { notes: res.hook, kind: "random" });
+  e.enemies.forEach(m => { const mon = res.mons?.[m.stat] || res.monster; m.ac = foeAC(mon); m.hp = m.max = mon.hp; m.statEdition = ed; m.statRef = bsPrintingRef(mon, ed); if (Number.isFinite(mon.xp)) m.xp = mon.xp; });
   c.encounters = c.encounters || []; c.encounters.push(e); Store.save(c); renderTracker();
   const el = document.getElementById("enc-" + e.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   toast(`Rolled: ${res.hook}`);
 }
+/* the difficulty choices by the active campaign's rules (2024: Low, Moderate, High) */
+const randEd = () => currentSourceRules()?.edition || campaignEdition(curCamp() || Store.list()[0]);
+const randDiffs = () => randEd() === "2024" ? DIFF_2024 : ["easy", "medium", "hard", "deadly"];
+const randDiffNow = () => randDiffs().includes(RAND.diff) ? RAND.diff : randEd() === "2024" ? ({ easy: "low", medium: "low", hard: "moderate", deadly: "high" }[RAND.diff] || "moderate") : ({ low: "medium", moderate: "hard", high: "deadly" }[RAND.diff] || "medium");
 function randHTML() {
   return `<div class="card rand-enc"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><b style="font-family:Cinzel,serif">🎲 Random encounter</b>
     <select id="randEnv" aria-label="Where" style="width:auto;flex:0 0 auto">${RAND_ENVS.map(([k, v]) => `<option value="${k}" ${k === RAND.env ? "selected" : ""}>${v}</option>`).join("")}</select>
-    <select id="randDiff" aria-label="Difficulty" style="width:auto;flex:0 0 auto">${["easy", "medium", "hard", "deadly"].map(k => `<option value="${k}" ${k === RAND.diff ? "selected" : ""}>${k[0].toUpperCase() + k.slice(1)}</option>`).join("")}</select>
+    <select id="randDiff" aria-label="Difficulty" style="width:auto;flex:0 0 auto">${randDiffs().map(k => `<option value="${k}" ${k === randDiffNow() ? "selected" : ""}>${k[0].toUpperCase() + k.slice(1)}</option>`).join("")}</select>
     <button class="btn sm primary" type="button" id="randRoll" style="flex:0 0 auto">Roll</button><span class="muted" style="font-size:14px">Monsters that live there, sized for your party's level. It's added below.</span></div></div>`;
 }
 function newEncounter(chId, name, level, groups, extra = {}, c) {
   return Object.assign({ id: uid("e"), chId, name, status: "Planned", level, enemies: makeEnemies(groups, c), round: 0, turn: null, pcInit: {}, notes: "" }, extra);
 }
 function partySize(c) { return (c.gen && c.gen.settings && c.gen.settings.party) || (c.party || []).length || 4; }
-function encMath(c, e) {
+/* opts.classic: the 2014 multiplied total even in a 2024 campaign (the Gestalt rating needs it; C6 review fix) */
+function encMath(c, e, opts = {}) {
   const enemies=e.enemies.filter(m=>!encounterAlly(m));
   const xp = m => {
     if (Number.isFinite(m.xp)) return monsterXP(m);
@@ -1090,12 +1262,14 @@ function encMath(c, e) {
     return xpOf(m.cr);
   };
   const values=enemies.map(xp),raw=values.reduce((sum,v)=>sum+v,0), n=values.filter(v=>v>0).length;
-  const adj = Math.round(raw * mult(n)), lv = clamp(+e.level || c.currentLevel || 1, 1, 20), p = partySize(c);
+  const lv = clamp(+e.level || c.currentLevel || 1, 1, 20), p = partySize(c);
+  if (!opts.classic && campaignEdition(c) === "2024") return { raw, adj: raw, rating: n ? rateXP2024(raw, lv, p) : "—", lv, p, revised: true };
+  const adj = Math.round(raw * mult(n, p));
   return { raw, adj, rating: n ? rateXP(adj, lv, p) : "—", lv, p };
 }
 function seedEncounters(c) {
   if (!Array.isArray(c.encounters)) c.encounters = [];
-  if (!c.gen || !c.gen.outline || c.encSeeded) return false;
+  if (!c.gen || c.gen.mode === "manual" || !c.gen.outline || c.encSeeded) return false;
   const g = c.gen, o = g.outline;
   if (o.kind === "campaign") {
     o.chapters.forEach((ch, i) => {
@@ -1103,14 +1277,14 @@ function seedEncounters(c) {
       const chId = t ? t.id : null, loc = g.locations[ch.loc] || g.locations[0];
       const r = makeRng(g.seed, "skirmish", i);
       const sk = buildEncounter(r, ch.level, g.settings.party, i === 0 ? "easy" : r.pick(["easy", "medium"]), TAGMAP[loc.mapTheme]);
-      c.encounters.push(newEncounter(chId, i === 0 ? `First blood: trouble on the way to ${ch.location}` : `Skirmish: on the road to ${ch.location}`, ch.level, parseEncText(sk.text), { kind: "skirmish", loc: ch.loc, ci: i }));
-      if (ch.enc) c.encounters.push(newEncounter(chId, `${ch.enc.climax ? "Boss fight" : "Main encounter"}: ${ch.location}`, ch.level, parseEncText(ch.enc.text), { kind: ch.enc.climax ? "boss" : "main", loc: ch.loc, ci: i }));
+      c.encounters.push(newEncounter(chId, i === 0 ? `First blood: trouble on the way to ${ch.location}` : `Skirmish: on the road to ${ch.location}`, ch.level, parseEncText(sk.text), { kind: "skirmish", loc: ch.loc, ci: i }, c));
+      if (ch.enc) c.encounters.push(newEncounter(chId, `${ch.enc.climax ? "Boss fight" : "Main encounter"}: ${ch.location}`, ch.level, parseEncText(ch.enc.text), { kind: ch.enc.climax ? "boss" : "main", loc: ch.loc, ci: i }, c));
     });
   } else {
     o.scenes.forEach((sc, i) => {
       if (!sc.enc) return;
       const t = c.chapters.find(x => x.title === sc.title) || c.chapters[i];
-      c.encounters.push(newEncounter(t ? t.id : null, `${sc.title}${sc.loc !== undefined && g.locations[sc.loc] ? ": " + g.locations[sc.loc].name : ""}`, o.level, parseEncText(sc.enc.text), { kind: sc.enc.climax ? "boss" : "main", loc: sc.loc !== undefined ? sc.loc : 2, ci: i }));
+      c.encounters.push(newEncounter(t ? t.id : null, `${sc.title}${sc.loc !== undefined && g.locations[sc.loc] ? ": " + g.locations[sc.loc].name : ""}`, o.level, parseEncText(sc.enc.text), { kind: sc.enc.climax ? "boss" : "main", loc: sc.loc !== undefined ? sc.loc : 2, ci: i }, c));
     });
   }
   c.encSeeded = true; return true;
@@ -1133,9 +1307,12 @@ function encGuide(c, e) {
   if (e.kind === "boss" && boss) setup += `${boss.name} should be visible from the start, ideally talking, so the heroes know exactly who they are fighting.`;
   P.push(["Setup", setup]);
   P.push(["Enemies and tactics", types.map((t, i) => {
-    const s = quickFoeStats(t.stat, c);
-    const head = `${t.boss ? `${t.name} (uses the ${t.stat} stat block)` : t.name} ×${t.n}, CR ${crLabel(t.cr)}`;
-    return s ? `${head}: AC ${s[0]}, HP ${s[1]} (${s[2]}), speed ${s[4]}, init ${s[3] >= 0 ? "+" : ""}${s[3]}. Attacks: ${s[5]}. Traits: ${s[6]}. How it fights: ${ROLE_TAC[s[7]]}` : `${head}. Use the stat block from the Monster Manual or SRD.`;
+    const s = quickFoeStats(t.stat, c), book = editionFoe(c, t.stat);
+    const head = `${t.boss ? `${t.name} (uses the ${t.stat} stat block)` : t.name} ×${t.n}, CR ${crLabel(t.cr)}${book && book.m.n.toLowerCase() !== String(t.stat).toLowerCase() ? ` (2024 stat block: ${book.m.n})` : ""}`;
+    /* a stat block whose AC counts mage armor says what it is without it (C6 round 2) */
+    const acText = book ? (foeAC(book.m) !== book.m.ac ? `${foeAC(book.m)} (${book.m.ac} without mage armor)` : foeAC(book.m)) : s?.[0];
+    if (book && book.ed === "2024") { const b = book.m, i = Number.isFinite(+b.init) ? +b.init : mod(+(b.scores || [])[1] || 10); return `${head}: AC ${acText}, HP ${b.hp}${b.hd ? ` (${b.hd})` : ""}, speed ${b.speed || "30 ft."}, init ${i >= 0 ? "+" : ""}${i}. Attacks and traits: see its stat block in the fight window. How it fights: ${ROLE_TAC[s?.[7] || b.role] || ROLE_TAC.brute}`; }
+    return s ? `${head}: AC ${acText}, HP ${s[1]} (${s[2]}), speed ${s[4]}, init ${s[3] >= 0 ? "+" : ""}${s[3]}. Attacks: ${s[5]}. Traits: ${s[6]}. How it fights: ${ROLE_TAC[s[7]]}` : `${head}. Use the stat block from the Monster Manual or SRD.`;
   })]);
   const tkey = loc ? loc.mapTheme : "open";
   P.push(["Battlefield", `Use 2 or 3 of these at ${loc ? loc.name : "the site"}: ` + (TERRAIN[tkey] || TERRAIN.open).join("; ") + "."]);
@@ -1147,18 +1324,20 @@ function encGuide(c, e) {
   P.push(["Morale", mindless ? "These creatures never flee or surrender; the fight ends when they are destroyed or the heroes escape."
     : `Enemies try to flee or surrender when ${boss ? `${boss.name} falls, or ` : ""}half their number are down. A captured survivor is a great source of information for the next chapter.`]);
   const base = types.filter(t => !t.boss).sort((a, b) => b.n - a.n)[0];
-  P.push(["Scaling", `Rated ${M.rating} for ${M.p} heroes of level ${M.lv} (adjusted XP ${M.adj.toLocaleString()}). Too easy? ${base ? `Add 1–2 more enemies of the ${base.name} type, or ` : ""}give the enemies maximum HP and a terrain advantage. Too hard? ${base && base.n > 1 ? `Remove one ${base.name}, ` : ""}have one enemy hold back or flee early, or let an ally NPC arrive in round 3.`]);
+  P.push(["Scaling", `Rated ${M.rating} for ${M.p} heroes of level ${M.lv} (${M.revised ? "2024 XP budget, " + M.raw.toLocaleString() + " XP" : "adjusted XP " + M.adj.toLocaleString()}). Too easy? ${base ? `Add 1–2 more enemies of the ${base.name} type, or ` : ""}give the enemies maximum HP and a terrain advantage. Too hard? ${base && base.n > 1 ? `Remove one ${base.name}, ` : ""}have one enemy hold back or flee early, or let an ally NPC arrive in round 3.`]);
   const gb = gbEncGuide(c, e, M); if (gb) P.push(gb); /* Phase 11: a party with Gestalt characters */
   P.push(["Rewards", `${M.raw.toLocaleString()} XP total (${Math.floor(M.raw / M.p).toLocaleString()} each for ${M.p} heroes). Add a clue, a key, or a coin pouch worth about ${Math.max(5, Math.round(M.raw / 10 / 5) * 5)} gp on the bodies.`]);
   return P;
 }
 const openGuides = new Set();
 function encOrder(c, e) {
-  const rows = e.enemies.filter(m => !encounterAlly(m) && m.init !== "" && m.init !== null).map(m => ({ key: m.id, name: m.name, init: +m.init, foe: true, down: m.hp <= 0, dex: foeInit(m.stat, c, m.statEdition, m.statRef) }));
+  /* allies that roll their own initiative (familiars, animated dead, 2014 conjured groups; C6.3) take their own place */
+  const ownTurn = m => m.summoned?.ownInit && encounterCreaturePresent(m, e, c);
+  const rows = e.enemies.filter(m => (!encounterAlly(m) || ownTurn(m)) && m.init !== "" && m.init !== null).map(m => ({ key: m.id, name: m.name, init: +m.init, foe: true, ...(encounterAlly(m) ? { ally: true } : {}), down: m.hp <= 0, dex: foeInit(m.stat, c, m.statEdition, m.statRef) }));
   (c.party || []).forEach(p => { const v = e.pcInit && e.pcInit[p.id]; if (v !== undefined && v !== "") rows.push({ key: p.id, name: p.name || "Hero", init: +v, foe: false, down: false, dex: 99 }); });
   rows.sort((a, b) => b.init - a.init || b.dex - a.dex);
   const allies=e.enemies.filter(m=>encounterAlly(m)&&encounterCreaturePresent(m,e,c));
-  return rows.flatMap(row=>row.foe?[row]:[row,...allies.filter(m=>encounterAllyOwner(m)===row.key&&!m.summoned?.duringOwner)
+  return rows.flatMap(row=>row.foe?[row]:[row,...allies.filter(m=>encounterAllyOwner(m)===row.key&&!m.summoned?.duringOwner&&!m.summoned?.ownInit)
     .map(m=>({key:m.id,name:m.name,init:row.init,foe:true,ally:true,down:m.hp<=0}))]);
 }
 function campaignBestiaryEntryAllowed(c, b) {
@@ -1196,7 +1375,7 @@ function encCard(c, e) {
       <button class="btn sm" type="button" data-ea="hoard" data-eid="${e.id}" title="Roll treasure for this encounter, for the campaign's Loot">💰 Hoard</button>
       <button class="icon-btn" data-ea="delEnc" data-eid="${e.id}" title="Delete encounter">✕</button>
     </div>
-    <div class="enc-meta"><span class="r ${M.rating}">${M.rating}</span> <span>Adjusted XP <b>${M.adj.toLocaleString()}</b> · ${M.raw.toLocaleString()} XP to award</span> <span class="lvl-in">Level <input type="number" min="1" max="20" data-ef="level" data-eid="${e.id}" value="${M.lv}"></span>${e.kind ? `<span class="tag">${e.kind === "boss" ? "Boss" : e.kind === "skirmish" ? "Skirmish" : "Main"}</span>` : ""}</div>
+    <div class="enc-meta"><span class="r ${M.rating}">${M.rating}</span> <span>${M.revised ? "2024 XP budget" : "Adjusted XP"} <b>${M.adj.toLocaleString()}</b> · ${M.raw.toLocaleString()} XP to award</span> <span class="lvl-in">Level <input type="number" min="1" max="20" data-ef="level" data-eid="${e.id}" value="${M.lv}"></span>${e.kind ? `<span class="tag">${e.kind === "boss" ? "Boss" : e.kind === "skirmish" ? "Skirmish" : "Main"}</span>` : ""}</div>
     ${gbEncMetaHTML(c, e, M)}
     <div class="enc-bar">
       ${(c.maps || []).length ? `<label>Encounter map <select data-ef="map" data-eid="${esc(e.id)}">
@@ -1222,7 +1401,7 @@ function encCard(c, e) {
         <td><b>${m.ac}</b></td>
         <td style="min-width:110px"><div class="row" style="gap:4px;align-items:center"><input type="number" data-ef="hp" data-eid="${e.id}" data-mid="${m.id}" value="${m.hp}" style="width:64px" aria-label="Current HP"><span class="muted">/ ${m.max}</span></div><div class="hpbar"><i style="width:${hpPct(m)}%;background:${hpPct(m) > 50 ? "var(--green)" : hpPct(m) > 0 ? "var(--gold)" : "var(--red)"}"></i></div></td>
         <td><div class="row" style="gap:4px"><input type="number" min="0" data-amt="${m.id}" placeholder="0" style="width:58px" aria-label="Amount"><button class="btn sm danger" data-ea="dmg" data-eid="${e.id}" data-mid="${m.id}" title="Apply damage">−</button><button class="btn sm" data-ea="heal" data-eid="${e.id}" data-mid="${m.id}" title="Heal">+</button></div></td>
-        <td>${m.summoned?.duringOwner?"Owner’s turn":encounterAlly(m)?"After owner":`<input type="number" data-ef="init" data-eid="${e.id}" data-mid="${m.id}" value="${m.init}" style="width:56px" aria-label="Initiative">`}</td>
+        <td>${m.summoned?.duringOwner?"Owner’s turn":encounterAlly(m)&&!m.summoned?.ownInit?"After owner":`<input type="number" data-ef="init" data-eid="${e.id}" data-mid="${m.id}" value="${m.init}" style="width:56px" aria-label="Initiative">`}</td>
         <td>${(m.conds || []).length || m.conc ? `<div class="enc-conds">${m.conc ? `<span class="fight-chip conc">◎ ${esc(m.conc.spell)}</span>` : ""}${(m.conds || []).map(cd => `<span class="fight-chip">${esc(fightCondLabel(cd.k))}</span>`).join("")}</div>` : ""}<input type="text" data-ef="cond" data-eid="${e.id}" data-mid="${m.id}" value="${esc(m.cond)}" placeholder="prone, poisoned…" aria-label="Conditions"></td>
         <td><button class="icon-btn" data-ea="delMon" data-eid="${e.id}" data-mid="${m.id}" title="Remove">✕</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No enemies yet. Add some below.</td></tr>`}
     </tbody></table>
@@ -1286,13 +1465,13 @@ function renderEncounters(c) {
   if (orphans.length || !c.chapters.length) h += group(null, orphans, 0) + (c.chapters.length ? "" : `<button class="btn sm" data-ea="addEnc" data-ch="">+ Add encounter</button>`);
   return h;
 }
-const COMBAT_FIELDS = ["hp", "init", "cond", "conds", "conc", "fungal", "summoned", "legendaryResistanceUsed"];
-const ENCOUNTER_STATE_FIELDS = ["status", "round", "turn", "pcInit", "prompts", "casts", "bossKit", "shadarBlessingEnds"];
+const COMBAT_FIELDS = ["hp", "init", "cond", "conds", "conc", "fungal", "summoned", "legendaryResistanceUsed", "econ"];
+const ENCOUNTER_STATE_FIELDS = ["status", "round", "turn", "pcInit", "prompts", "casts", "bossKit", "shadarBlessingEnds", "pcEcon"];
 const combatCopy = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
 function combatSnapshot(e) {
   return {
     state: Object.fromEntries(ENCOUNTER_STATE_FIELDS.map(key => [key, key === "pcInit" ? { ...e.pcInit } : combatCopy(e[key])])),
-    enemies: e.enemies.map(m => ({ id: m.id, hp: m.hp, init: m.init ?? "", cond: m.cond ?? "", conds: combatCopy(m.conds || []), conc: combatCopy(m.conc), fungal: combatCopy(m.fungal), summoned:combatCopy(m.summoned), legendaryResistanceUsed:combatCopy(m.legendaryResistanceUsed) }))
+    enemies: e.enemies.map(m => ({ id: m.id, hp: m.hp, init: m.init ?? "", cond: m.cond ?? "", conds: combatCopy(m.conds || []), conc: combatCopy(m.conc), fungal: combatCopy(m.fungal), summoned:combatCopy(m.summoned), legendaryResistanceUsed:combatCopy(m.legendaryResistanceUsed), econ:combatCopy(m.econ) }))
   };
 }
 function combatHistory(e) {
@@ -1623,7 +1802,7 @@ async function encClick(ev) {
     }else if (a === "dmg") {
       const type=b.closest(".fight-row")?.querySelector("[data-fdamage-type]")?.value||"";
       const amount=fightTypedFoeDamage(type?fightCreatureDamageProfile(m,c):null,v,type);
-      if(amount===null){toast("Defense or damage type needs DM adjudication. Select Final damage (manual) and enter the adjusted amount.");return;}
+      if(amount===null){toast("Defense or damage type needs DM adjudication. Pick Final (manual) as the damage type and enter the adjusted amount.");return;}
       if(amount===0){toast(m.name+" takes no damage after defenses.");return;}
       fightApplyFoeDamage(c,e,m,amount);
       if(amount!==v)toast(m.name+" takes "+amount+" "+type+" damage after defenses ("+v+" before).");

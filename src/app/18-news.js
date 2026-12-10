@@ -2,6 +2,222 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-09-home-rooms-spells", date:"2026-12-09", title:"A home page, a room behind every tab, and a tidier Spells tab", go:"home", items:[
+    "New home page over the dungeon corridor. Signed out, it asks: are you the creator of worlds or the champion of legends? Signed in, it shows your current campaign, lets you switch campaigns or weave a new one, and has buttons for DMs and players that take you straight to the right tab. The side menu waits until you've picked where to start.",
+    "Each tab now sits in its own room of the dungeon, with live candle and torch light: a library for Spells, the Compendium, Feats and Homebrew, a beast hall for Monsters, a war room for the Tracker and Adventure, an armoury for Characters and Items, a tavern for NPCs and a map room for the World and Dungeon Map (on phones).",
+    "The site opens on the tab you used last. Home is at the top of the side menu.",
+    "The Spells tab is smaller: search, rules edition and level buttons sit on top, and the other filters fold under More filters. The list starts as one line; pick a level or search to see those spells, or press Open all."
+  ] },
+  { id:"2026-12-09-c5-qa", date:"2026-12-09", title:"Rules tables and casting times tidied", go:"compendium", items:[
+    "The 2014 rules glossary (Exhaustion, Ability Scores, Travel Pace and more) now shows its tables as real tables.",
+    "2024 spells that said just \"Bonus\" now say \"Bonus Action\", and Hindsight and Dueling Ground say \"10 minutes\".",
+    "A rule that only says something is \"prone to\" a thing no longer offers the Prone condition."
+  ] },
+  { id:"2026-12-09-subclass-text", date:"2026-12-09", title:"Subclass spell tables read cleanly on the sheet", go:"roster", items:[
+    "Book subclasses with spell or progression tables (Tome of Heroes domains, circles and oaths, Open5e domains and more) now show them as plain lines on your character sheet, like \"1st: divine favor, healing word\", instead of raw table code.",
+    "Fixed feature names: Mischief Domain and Demise Domain spells no longer carry a typo or the wrong domain name, and the 2024 Battle Master's level 18 feature is Ultimate Combat Superiority."
+  ]},
+  { id:"2026-12-09-lorwyn-species-traits", date:"2026-12-09", title:"Boggart, Faerie, Flamekin and Kithkin now work on the sheet", go:"roster", items:[
+    "These four Lorwyn species used to add nothing to a character. Now the sheet shows their traits: Boggart (darkvision, Fey Ancestry, Fury of the Small, Nimble Escape), Faerie and Flamekin (their spells, Flamekin darkvision and fire resistance), and Kithkin (Brave, Halfling Nimbleness, Luck, Naturally Stealthy). Shadowmoor darkvision, Faerie flight and Luck rerolls stay manual. Azeroth Dwarf, Elf, Gnome, Human and Orc also show their World of Warcraft traits now (Dwarven Toughness hit points and the Elf lineage choice stay manual)."
+  ] },
+  { id:"2026-12-09-monster-qa", date:"2026-12-09", title:"Monsters: Legendary Resistance, top-level XP and defenses", go:"tracker", items:[
+    "Strahd, Lord Soth, Cthulhu and 16 other monsters whose Legendary Resistance mentions their Domain now get the Legendary Resistance button in the fight window.",
+    "Monsters of CR 25 to 29 (Cthulhu, Zaratan, the Ancient Cave and Imperial Dragons and more) are now worth their XP, so encounters rate correctly and random encounters can pick them.",
+    "Nightgarm is vulnerable to silvered weapons the right way round, and five Tome of Beasts 3 monsters (Infernal Tutor, Peat Mummy, Nautiloid, Obsidian Ophidian, Phoenixborn Sorcerer) no longer show broken defense text."
+  ]},
+  { id:"2026-12-09-boon-recall-prereq", date:"2026-12-09", title:"Origin feats for older backgrounds, and Boon of Spell Recall's level", go:"roster", items:[
+    "Boon of Spell Recall now lists Level 19 with its Spellcasting or Pact Magic requirement in the feat picker and the Compendium, like the other epic boons.",
+    "Older books' backgrounds (Sentry, Court Servant, Con Artist and others) now ask for an Origin feat when used with the 2024 rules. Pick it under Background choices on the sheet."
+  ] },
+  { id:"2026-12-08-item-qa", date:"2026-12-08", title:"Magic items: dawn recharges, starting charges and attunement checks", go:"roster", items:[
+    "🌅 New dawn: after a long rest the sheet asks whether a new day has dawned and recharges every magic item at once, rolling the dice for you. There's a New dawn button in the Inventory too.",
+    "Charged items you give from the Items tab or the Tracker's loot start with their charges. ⚡ Fill charges sets the rest. The Necklace of Fireballs counts its beads, the Ring of Spell Storing its stored spell levels, and the Pearl of Power its daily use.",
+    "Attunement checks the item's needs in both rule sets: a Holy Avenger needs a Paladin, a 2024 wand of Fireballs a spellcaster. Alignments like \"NG\" or just \"Good\" count, and items the sheet can't judge (Wave's sea god) remind you to ask your DM.",
+    "The attuned count sits beside the Inventory heading, with a warning if you're over the limit, and the sheet says why an item stopped being attuned.",
+    "More 2014 items work by themselves: Robe of the Archmagi and Staff of the Magi give advantage on saves against spells, the Rings of Resistance their resistance, the Rod of Alertness advantage on initiative. The 2024 Staff of the Magi now does too.",
+    "Spells cast from items show the right save DC: the item's own, yours, or 8 plus your proficiency bonus if you can't cast spells."
+  ]},
+  { id:"2026-12-08-c8-combat", date:"2026-12-08", title:"Area effects in the fight window, and heroes' turns", go:"tracker", items:[
+    "💥 Area effect in the fight window: a breath weapon, a Fireball or a trap rolls one save for every creature you tick, then uses each one's resistance, immunity and vulnerability. Rogues and Monks with Evasion take half or nothing.",
+    "A monster with Legendary Resistance can turn a failed save into a success right there, and the 2014 Lucky feat rolls another d20 after a save.",
+    "Each hero has Action, Bonus action and Reaction buttons in the fight; they come back at the start of that hero's turn. Concentration cast from a sheet shows in the fight too.",
+    "Cast a spell by mistake? ↶ Undo on the Spells box gives the slot back.",
+    "Area spells cast from a character sheet now use each monster's damage resistances and immunities."] },
+  { id:"2026-12-08-c7-magic-items", date:"2026-12-08", title:"Magic items now work on the character sheet", go:"roster", items:[
+    "Items that change your scores now count: Gauntlets of Ogre Power, Headbands, Amulet of Health, the Belts of Giant Strength, Belt of Dwarvenkind and the Ioun Stones. The score box says where the bonus comes from, and hit points follow a Constitution item. For the 2024 belt and Ioun Stone, pick the kind in Item details.",
+    "Robe of the Archmagi, Staff of Power, Staff of the Magi and Wand of the War Mage add to AC, spell save DC and spell attacks. Elven Chain and Mithral armor work as written, and barding no longer counts as your own armor.",
+    "Sun Blade, Flame Tongue (tick Ablaze in Item details), Frost Brand and Mace of Disruption show their extra damage. +1, +2 and +3 arrows and bolts get their own attack line. Winged Boots give a fly speed.",
+    "Spells from magic items: wands and staffs that cast spells now show under Spells → From magic items, even on characters who can't cast. Cast spends the item's charges, never a spell slot. Set the item's charges in Item details first.",
+    "2024 characters start with their class's real starting equipment and gold. Magic weapons and armor weigh what their base item weighs, and AC and attack lines name the base item, for example Armor, +1 (Chain Mail). The 2014 Shield, +1, +2 and +3 are in the item list.",
+    "Shops: buy several of the same thing at once. Characters imported from the Companion App keep their magic items, and loot from the Tracker no longer merges two wands into one stack."] },
+  { id:"2026-12-08-c1-lessons-alert-tough", date:"2026-12-08", title:"Warlock Lessons can grant Alert and Tough", go:"roster", items:[
+    "Revised Standard Warlocks can take Alert for the initiative bonus and swap reminder, or Tough to increase maximum hit points without instantly healing.",
+    "These apply only once and disappear if you remove that Lesson."] },
+  { id:"2026-12-08-c1-wizard-backup", date:"2026-12-08", title:"Keep a backup Wizard spellbook", go:"roster", items:[
+    "Standard Wizards can copy spells into a separate backup book. If the original is lost, the backup can become the active book and prepared Wizard spells can be transcribed into it.",
+    "Both rules editions charge 10 GP and one hour per spell level for this kind of copying. Confirm when the work is finished."] },
+  { id:"2026-12-08-c1-artificer-file", date:"2026-12-08", title:"Artificer items stay linked when you import a character file", go:"roster", items:[
+    "Importing a Forge character file as a new Standard sheet keeps that Artificer’s own infused and created items linked to the new sheet.",
+    "This restores saved item effects and expiration on the imported copy. It does not move items between players or carry over campaign loans."] },
+  { id:"2026-12-08-c1-wizard-copying", date:"2026-12-08", title:"Copy Wizard spells into your spellbook", go:"roster", items:[
+    "Standard Wizards can see the time and gold required to copy an eligible spell and pay when the copying is finished.",
+    "For 2014 school Wizards, the matching school’s Savant discount applies at Wizard level 2. Advancement and spells already paid for can still be recorded without a charge."] },
+  { id:"2026-12-08-book-monster-standins", date:"2026-12-08", title:"Book monsters: short descriptions and free stand-ins", go:"compendium", items:[
+    "All 1,008 monsters from the older Wizards of the Coast books in the Compendium (Monsters of the Multiverse, Volo's, Fizban's, Eberron and others) now have a short description written for the Forge. Their book stat blocks still can't be shown here, so look up the full rules in your copy of the book.",
+    "Most of them (963) also show a free stand-in: the closest free monster by type, challenge rating and size, with its full stat block, so you can run the fight without the book. For example, a Duergar Soulblade uses the free Duergar. It's not the book's monster, and the window says so."] },
+  { id:"2026-12-08-c6-finish", date:"2026-12-08", title:"Fight window: silvered weapons, monster turns and more summons", go:"tracker", items:[
+    "When you enter damage in the fight window, say what hit: a nonmagical weapon, a magical one or a spell, and whether the weapon is silvered, adamantine or cold iron. Werewolves, golems, fey and other monsters with “from nonmagical attacks” defenses now get the right damage without you working it out.",
+    "Defenses like “see Swarm Resilience” now read the trait they point to.",
+    "Each monster in the fight window has a turn tracker: Action, Bonus action and Reaction, and its limited powers (like a dragon's breath or a spell it can cast once a day). A used-up power can't be used again until it recharges; recharge powers roll a d6 by themselves at the start of the monster's turn.",
+    "One summoning spell can bring different creatures: for example 2 skeletons and 3 zombies from Animate Dead, or wolves and badgers from Conjure Animals.",
+    "Summoning spells from the extra books (like Conjure Undead, Conjure Fey Hound and Summon Eldritch Servitor) can add their creatures to a fight, with the right numbers for the spell slot."] },
+  { id:"2026-12-08-c6-lair-summons", date:"2026-12-08", title:"Lair actions, 2024 monster names, and summons in fights", go:"tracker", items:[
+    "The Boss & Lair box can fill in three suggested lair actions for initiative 20, written by the Forge for the boss's creature type, with a save DC and damage that fit its challenge rating. Change them as you like.",
+    "In a 2024 campaign, monsters the free 2024 rules renamed (Goblin, Thug, Veteran and others) use their 2024 stat block. When a foe still uses 2014 stats, the fight window says so.",
+    "Casting Animate Dead, Create Undead, Find Familiar, the 2014 Find Steed or the 2014 Conjure spells from a sheet offers to add the creatures to the active fight, as allies who give no XP. Familiars and animated dead roll their own initiative; steeds act on their rider's turn.",
+    "Familiars, steeds and beast companions from the Companions box have an “Add to fight” button."] },
+  { id:"2026-12-08-c1-warlock-lessons", date:"2026-12-08", title:"Choose Origin feats through Warlock Lessons", go:"roster", items:[
+    "On a revised Standard character sheet, choose a different supported Origin feat for each Lessons of the First Ones invocation, starting at Warlock level 2.",
+    "Lessons keeps its Magic Initiate and Skilled choices separate from other feats. Removing a Lesson removes only what it granted.",
+    "Alert, Tough, and supplemental Origin feats are not automated through Lessons yet. Existing manual records remain intact."] },
+  { id:"2026-12-08-c6-monsters", date:"2026-12-08", title:"Monsters, encounter difficulty and companions", go:"tracker", items:[
+    "2024 monsters now have the damage vulnerabilities, resistances and condition immunities from the free 2024 rules (for example, Skeletons take double from bludgeoning and Mummies from fire), and the fight window counts them.",
+    "Monsters like the Fire Elemental or the Wraith still get their plain resistances and immunities in the fight window, even when another part of their defenses depends on magic weapons.",
+    "Campaigns using the 2024 rules rate encounters with the 2024 XP budget: Low, Moderate or High, without the old multiplier. Random encounters there offer those three choices.",
+    "2014 encounters use the bigger or smaller multiplier for parties under 3 or of 6 and more, as the rules say.",
+    "Generated encounters use the stat block from your campaign's rules (a 2024 Mummy Lord has 187 HP), and every generated monster opens its stat block in the fight window.",
+    "Random encounters now reach the difficulty you ask for, and some mix in a second kind of monster: a stronger one leading the group, or a weaker one tagging along.",
+    "Campaigns with no rules chosen follow their party: if every character uses the 2024 rules, encounters use the 2024 budget and stat blocks.",
+    "The Generate tab shows each planned fight's 2024 budget rating next to the 2014 one, and one-shot adventures added to a 2024 campaign use its stat blocks.",
+    "In a 2024 campaign, a Gestalt party's encounter line says its Standard rating is the 2014 one, and the 2014 Mage's notes say its AC is 12 without mage armor.",
+    "Monsters such as the 2024 Mage show “Medium or Small”, and the Monster Manual's size filter finds them under both. Some leftover link codes are gone from stat blocks.",
+    "Companions: only 2014 Beast Master rangers get the beast companion list; 2024 Find Steed shows the Otherworldly Steed's stat block for each slot level and can join a fight with “Track summoned ally”; Pact of the Chain warlocks see their special familiars (like the Imp and the Quasit); and the companion list opens on your character's rules."] },
+  { id:"2026-12-08-sheet-speed", date:"2026-12-08", title:"Faster spell choices on high-level sheets", go:"roster", items:[
+    "Picking a spell in a choice on the sheet (like a level 18 Wizard's Spell Mastery) no longer freezes the page for several seconds."] },
+  { id:"2026-12-08-rules-fixes-3", date:"2026-12-08", title:"Four Elements disciplines, and more species fixes", go:"roster", items:[
+    "2014 Way of the Four Elements monks pick their elemental disciplines under Features (one at level 3, more at 6, 11 and 17), each with its ki cost. Use them from Abilities: Water Whip and Fist of Unbroken Air roll their damage, and the spell ones give your save DC.",
+    "2014 Elemental Attunement no longer costs ki or turns on the 2024 version's longer reach.",
+    "The Level 1–20 preview for species now shows what comes later: Gith and Genasi spells, Dragonmark spells, Eladrin seasons, Shadar-kai resistance, the Aasimar transformations at level 3, and the 2014 Dragonborn's bigger breath weapon at 6, 11 and 16.",
+    "2014 Githzerai and Duergar show their advantage on saves at the top of the sheet.",
+    "Extra-book species like the Erina and the Minotaur get their languages, with a pick when the book gives a choice.",
+    "Importing a character whose species comes from a book the Forge doesn't have (like a Goblin from another setting) now makes that species as homebrew, instead of using a different book's species with the same name."] },
+  { id:"2026-12-08-rules-fixes-2", date:"2026-12-08", title:"Use counters for 24 subclass features, and Blessed and Druidic Warrior", go:"roster", items:[
+    "24 subclass features now have use counters under Abilities, with the right rest: for example Hexblade's Curse, Bladesong, Steps of Night, Emboldening Bond, Bottled Respite, The Third Eye, Swarming Dispersal and Master Duelist.",
+    "2024 Paladins and Rangers can take Blessed Warrior or Druidic Warrior instead of a Fighting Style feat, and choose their two Cleric or Druid cantrips under Features.",
+    "2014 rules: a spell from a feat or your species (like Magic Initiate, Fey Touched or a Tiefling's Thaumaturgy) now counts as being able to cast a spell, so you can take War Caster, Spell Sniper and Elemental Adept.",
+    "Extra-book backgrounds that came with a pouch of gold now give you that gold, and their gear lists no longer break apart at commas inside brackets.",
+    "Importing a character: “Mark of Sentinel Human” and other dragonmarks become the built-in species and mark; “Dragonborn (Red)” keeps its colour (and the import says when the colour was a random pick); a 2014 “Drow” is the Player's Handbook Elf (Drow)."] },
+  { id:"2026-12-08-rules-fixes-1", date:"2026-12-08", title:"Rules fixes for subclasses and feats", go:"roster", items:[
+    "Subclasses now give their armor and weapon training (2014 rules): Forge, Order and Twilight Domains get heavy armor; Twilight and Death Domains get martial weapons; the Hexblade gets medium armor, shields and martial weapons; the College of Swords gets medium armor and the scimitar at level 3.",
+    "The 2014 Life Domain's level 7 spells are Death Ward and Guardian of Faith.",
+    "2024 rests: War Priest comes back on a short rest, and Warding Flare does too from level 6. Archfey's Misty Escape no longer has its own counter in 2024.",
+    "Feats: your background's feat counts as taken when you level up; Fey Touched and Shadow Touched show once each; the 2024 Boon of Spell Recall needs spellcasting; under 2014 rules only Elemental Adept can be taken twice; multiclass characters get a Fighting Style from each class that gives one.",
+    "Gestalt: a Dwarf in heavy armor without enough Strength loses 10 feet of speed, like everyone else under the 2024 rules."] },
+  { id:"2026-12-07-c1-sheet-rules", date:"2026-12-07", title:"Class rules fixes for Standard character sheets", go:"roster", items:[
+    "Revised Wizards with a tracked spellbook can swap one eligible prepared Wizard spell after a Short Rest starting at Wizard level 5, without spending a slot.",
+    "Legacy Warlocks can no longer bond artifacts or sentient weapons through Pact of the Blade. Invocation choices show the rules for the character's edition.",
+    "Legacy Artificers at class level 14 can attune to supported class- or species-restricted magic items. Alignment and attunement limits still apply.",
+    "Revised Cleric and Paladin multiclass characters start a newly earned Channel Divinity pool at full uses without refreshing the older pool. Correcting levels no longer transfers or refills spent uses."] },
+  { id:"2026-12-08-eberron-feats", date:"2026-12-08", title:"The rest of the Eberron Dragonmark feats now work on your sheet", go:"roster", items:[
+    "Greater Mark of Hospitality, Making, Scribing, Sentinel, Shadow, Storm and Warding: your mark's bonus die becomes a d6, and each feat's extra power shows under Abilities or in the spell window. Making and Shadow cast their free spell at level 3; Storm gives you a 60-foot fly speed during your free Gust of Wind; Warding gives you reactions to impose Disadvantage.",
+    "Potent Dragonmark: your mark's spells are always prepared, and you get an extra Dragonmark spell slot (half your level, up to level 5) that comes back on a short rest.",
+    "Boon of Siberys: pick one powerful spell and a casting ability under Features. It's always prepared, and you can cast it free once per short rest."] },
+  { id:"2026-12-07-reference-fixes", date:"2026-12-07", title:"Small fixes to the rules windows", go:"compendium", items:[
+    "Your own homebrew subclasses, backgrounds and feats now say \"Homebrew\" on their Overview, instead of \"Summary of Homebrew\" with a link to the credits page.",
+    "A homebrew subclass with no description yet still opens on an Overview, which lists what it gives.",
+    "If you switch a background's window to its Rules tab while the book's text is still loading, it now stays there instead of jumping back to the Overview."] },
+  { id:"2026-12-07-class-full-text-2", date:"2026-12-07", title:"Full book text for every class and subclass you can pick", go:"compendium", items:[
+    "Every class and subclass from a printed book now shows the book's full rules under its Level 1–20 table: the 2024 Player's Handbook classes and subclasses, the Sword Coast, Heroes of Faerûn, Arcana Unleashed, Ravenloft, Fizban's, Bigby's, Ravnica, Theros, the Eberron Artificer and the World of Warcraft classes.",
+    "Classes show their hit points, proficiencies, starting equipment and every feature; subclasses every feature by level.",
+    "The text loads the first time you open one of these windows, so it appears a moment after the window does.",
+    "Nine World of Warcraft subclasses are core subclasses the book reuses for its own classes (like the Priest's Life Domain); they show the core subclass's features in the table as before."] },
+  { id:"2026-12-07-class-full-text", date:"2026-12-07", title:"The books' full class and subclass rules", go:"compendium", items:[
+    "The 2014 Player's Handbook classes and the Player's Handbook, Xanathar's and Tasha's subclasses now show the book's full rules in the Compendium, instead of \"a short summary, see the sourcebook\".",
+    "A class's book reference has its hit points, proficiencies, starting equipment and every feature, level by level.",
+    "When you open one of those subclasses to choose it, the book's full text now appears under its Level 1–20 table too.",
+    "The 2019 Eberron Artificer and its three specialists still show a summary for now."] },
+  { id:"2026-12-07-campaign-stored-spell-handoff", date:"2026-12-07", title:"Share an Artificer’s stored spell with the campaign party", go:"roster", items:[
+    "In Abilities, open Campaign stored spells to offer use to another signed-in character in the party. After they accept, their sheet can record uses against your one shared pool. You can recall the offer without recharging.",
+    "The physical item remains in your inventory. Confirm who is holding it, spell effects, and Concentration at the table."] },
+  { id:"2026-12-07-subclass-overviews", date:"2026-12-07", title:"Every subclass now opens on an Overview", go:"compendium", items:[
+    "In the Compendium, every class and subclass now opens on an Overview: the book's own opening description of the subclass, and what it gives you at each level.",
+    "That covers every book the Forge has: Xanathar's, Tasha's, the Sword Coast, Heroes of Faerûn, Ravenloft, World of Warcraft, Tome of Heroes, Tal'Dorei, Open5e and the rest.",
+    "Each Overview names the book and page it quotes. The older Overviews, written as summaries, now name their printed page too.",
+    "Nothing changes on your characters: this is reading material."] },
+  { id:"2026-12-07-class-pages", date:"2026-12-07", title:"Every class and subclass now shows its book and page", go:"compendium", items:[
+    "Open any class or subclass in the Compendium, or its Level 1–20 preview while building a character, and it now says which book it comes from and on which page.",
+    "When you compare a subclass in a class's window, that subclass's book and page show too.",
+    "Open5e's subclasses only exist online, so they name their class page on open5e.com instead, with a link.",
+    "Nothing changes on your characters: this is reading material."] },
+  { id:"2026-12-07-background-feat-overviews", date:"2026-12-07", title:"Every background and feat now has an Overview and its book page", go:"compendium", items:[
+    "In the Compendium, every background now opens on an Overview with the book's own description of who your character was, and what the background gives you.",
+    "Every feat now opens on an Overview that says what it does and who can take it: its category, its prerequisite and its benefits.",
+    "Tome of Heroes and Tal'Dorei Campaign Setting species, backgrounds, feats and spells now show their page numbers too.",
+    "Lorwyn: First Light and Open5e Originals only exist online, so they have no page numbers. Their entries now name the chapter or section instead, with a link to it.",
+    "Both now show the book and page they come from, and the book's full rules: the background's feature and its personality, ideal, bond and flaw tables, and the feat's full text. The 2024 Player's Handbook backgrounds and feats are new references, and so are the 2024 backgrounds from Heroes of Faerûn, Eberron, Arcana Unleashed and Ravenloft.",
+    "Nothing changes on your characters: this is reading material, and the character builder offers the same choices as before."] },
+  { id:"2026-12-07-species-overviews", date:"2026-12-07", title:"Every species, subrace and lineage now has an Overview", go:"compendium", items:[
+    "In the Compendium, every species, subrace and lineage now opens on an Overview tab that says what the people are like, what the option does for a character, and how they look. That includes the Eberron dragonmarks, the gith, shifters, the Tome of Foes tieflings and the monsters the Dungeon Master’s Guide lets you play.",
+    "The Rules or Progression tab now shows the book and page each one comes from. All 160 species book references now show each trait's full rules from the book, instead of a list of trait names or a short summary.",
+    "Nothing changes on your characters: this is reading material, and the character builder offers the same choices as before."] },
+  { id:"2026-12-08-c5-2014-rules-glossary", date:"2026-12-08", title:"A rules glossary for the 2014 rules", go:"compendium", items:[
+    "With the 2014 rules, the Compendium's Other rules now has 98 rules entries from the free SRD 5.1 next to the conditions: ability checks, advantage, resting, travel, vision and light, each combat action, opportunity attacks, grappling, cover, death saves, concentration, areas of effect and more.",
+    "Each entry has the full rules text, the section it comes from and its pages, and stays apart from the 2024 glossary, so the two rule sets don't mix."] },
+  { id:"2026-12-08-c5-condition-rules", date:"2026-12-08", title:"Full condition rules, for each rule set", go:"compendium", items:[
+    "Every condition now has its full rules in the right rule set: the 2014 rules from the free SRD 5.1, the 2024 rules from the free SRD 5.2.1 glossary. With the 2014 rules, the Compendium's Other rules now lists the 15 conditions as well.",
+    "On your character sheet, each condition you have, and Exhaustion, has a Full rules section under its short note.",
+    "A spell's rules now list the conditions it names, such as Frightened or Paralyzed, each with its full rules in the spell's rule set.",
+    "Feats, class and subclass progressions, and a feature's full description on your sheet do the same: Stunning Strike links Stunned, Grappler links Grappled.",
+    "With the 2024 rules, every General feat's prerequisite now says Level 4, as the book does (the Forge already held them back until level 4)."] },
+  { id:"2026-12-08-c5-2024-book-spells", date:"2026-12-08", title:"Every 2024 book spell now has its full rules", go:"spells", items:[
+    "The last spells that showed only a short summary now have their full rules, in the Forge's own words, with the book and page: 33 from Arcana Unleashed (such as Battle Familiar, Summon Dinosaur, Summon Plant and Illusory Dragon), 19 from Heroes of Faerûn (such as Spellfire Flare, Holy Star of Mystra and Syluné's Viper, with their Circle spell rules) and Homunculus Servant from Forge of the Artificer.",
+    "With the 2024 rules, the classes each book lists can prepare and cast them. Summon spells list their creature's statistics in the spell's rules."] },
+  { id:"2026-12-08-c5-phb2024-spells", date:"2026-12-08", title:"27 more 2024 Player's Handbook spells have full rules", go:"spells", items:[
+    "The 2024 Player's Handbook spells that showed only a short summary now have their full rules, in the Forge's own words, with the page: the smites (Banishing, Blinding, Staggering, Thunderous and Wrathful), the auras (Purity, Vitality, Crusader's Mantle, Circle of Power), Armor of Agathys, Hunger of Hadar, Hail of Thorns, Lightning Arrow, Swift Quiver, Cordon of Arrows, Arcane Gate and more.",
+    "Encode Thoughts from Guildmasters' Guide to Ravnica is playable too. The book gives it no class list, so every spellcasting class can take it."] },
+  { id:"2026-12-08-c5-ftd-scc-scag-spells", date:"2026-12-08", title:"Fizban's, Strixhaven and Sword Coast spells are playable", go:"spells", items:[
+    "Sixteen more spells that showed only a short summary now have their full rules, in the Forge's own words, with the book and page: Fizban's Treasury of Dragons (Ashardalon's Stride, Draconic Transformation, Fizban's Platinum Shield, Nathair's Mischief, Raulothim's Psychic Lance, Rime's Binding Ice, Summon Draconic Spirit), Strixhaven: A Curriculum of Chaos (Borrowed Knowledge, Kinetic Jaunt, Silvery Barbs, Vortex Warp, Wither and Bloom) and the Sword Coast Adventurer's Guide printings of Booming Blade, Green-Flame Blade, Lightning Lure and Sword Burst.",
+    "With the 2014 rules, the classes each book lists (and Artificers, where they can use them) can prepare and cast them."] },
+  { id:"2026-12-07-c5-tce-spells", date:"2026-12-07", title:"Tasha's Cauldron spells are playable", go:"spells", items:[
+    "Twenty spells from Tasha's Cauldron of Everything that showed only a short summary now have their full rules, in the Forge's own words, with the book and page: the summon spells (each with its creature's statistics), Booming Blade, Green-Flame Blade, Spirit Shroud, Tasha's Mind Whip and more. Each opens on its Rules in the Compendium, with an Overview on the second tab.",
+    "With the 2014 rules, the classes the book lists (and Artificers, where they can use them) can prepare and cast them."] },
+  { id:"2026-12-07-c5-xge-spells", date:"2026-12-07", title:"All 93 Xanathar's Guide spells are playable", go:"spells", items:[
+    "Every spell from Xanathar's Guide to Everything that showed only a short summary now has its full rules, written in the Forge's own words, with the book and page: Shadow Blade, Toll the Dead, Healing Spirit, Synaptic Static, Summon Greater Demon, Tiny Servant and the rest. Each opens on its Rules in the Compendium, with a plain-words Overview on the second tab.",
+    "With the 2014 rules, the classes the book lists (and Artificers, where they can use them) can prepare and cast them. A few, like Snare, Shape Water and Transmute Rock, still ask you to play out their effects at the table."] },
+  { id:"2026-12-07-spells-open-on-rules", date:"2026-12-07", title:"Spells open on their Rules", go:"compendium", items:[
+    "In the Compendium, a spell now opens on its Rules tab. Where a spell has an Overview, it's the second tab."] },
+  { id:"2026-12-07-c5-phb-spells", date:"2026-12-07", title:"Twelve more 2014 Player's Handbook spells are playable", go:"spells", items:[
+    "Arcane Gate, Beast Sense, Blade Ward, Circle of Power, Cloud of Daggers, Elemental Weapon, Feign Death, Phantasmal Force, Power Word Heal, Telepathy, Thorn Whip and Tsunami now have their full rules, written in the Forge's own words, with the book and page. In the Compendium each opens on its Rules, with a plain-words Overview of what the spell does on the second tab.",
+    "With the 2014 rules, the right classes can now prepare and cast them. Before, they showed only a short summary and couldn't be prepared."] },
+  { id:"2026-12-07-local-stored-spell-handoff", date:"2026-12-07", title:"Lend a stored spell in your offline roster", go:"roster", items:[
+    "From the Artificer’s Abilities, assign Spell-Storing Item use to another saved Standard character in this browser. The holder logs uses on their sheet. The item and its one charge pool stay on the Artificer’s sheet.",
+    "This does not move inventory, and it is not available across signed-in campaign accounts."] },
+  { id:"2026-12-07-subclass-source-switch", date:"2026-12-07", title:"Subclass source switches follow campaign settings", go:"roster", items:[
+    "When you pick a subclass during multiclass advancement or switch between versions on the sheet, the Forge keeps the exact book the DM has enabled. If an existing character uses a version from a book that is later turned off, the saved version stays on the sheet."] },
+  { id:"2026-12-07-magic-item-charges", date:"2026-12-07", title:"More magic items track their own charges and defenses", go:"roster", items:[
+    "Wands, staffs, rings and other charged items such as the Wand of Wonder, Cube of Force, Ring of Shooting Stars, Gem of Brightness and Luck Blade now keep count of their charges on your sheet and recharge as their rules say.",
+    "Items that give resistance, immunity, vulnerability or a bonus to saving throws, such as Boots of the Winterlands, or the 2024 Armor of Invulnerability, now count on your sheet while you wear them (and are attuned, if they need it). Taking them off removes the effect.",
+    "Effects that depend on a choice or a situation are still left for the DM to decide at the table."] },
+  { id:"2026-12-07-manual-adventures", date:"2026-12-07", title:"Write your own adventure from scratch", go:"generate", items:[
+    "On the Adventure tab, Write from scratch gives you a blank one-shot or campaign to fill in yourself, then saves it to the Campaign Tracker, where you can open and edit it later.",
+    "DMs can now set defaults for new campaigns in DM Settings: the rules edition, and Standard or Gestalt characters. New campaigns start with these choices, and you can still change them when you make one. Your existing campaigns are not changed."] },
+  { id:"2026-12-07-phone-dm-settings", date:"2026-12-07", title:"Jump straight to DM Settings on phones", go:"dm-settings", items:[
+    "Use the shortcut buttons to reach the current campaign’s edition and Gestalt rules or the defaults for future campaigns. The forms still save separately."] },
+  { id:"2026-12-07-phone-spell-browser", date:"2026-12-07", title:"Browse spells more easily on phones", go:"spells", items:[
+    "Level filters, group controls and preparation buttons are easier to tap. Spell cards keep their full names and details readable on narrow screens."] },
+  { id:"2026-12-07-tracker-phone-navigation", date:"2026-12-07", title:"Reach campaign sections more easily on phones", go:"tracker", items:[
+    "Overview, Open Session, Encounters, and Party stay up front. More sections brings the rest into reach and shows which section is open."] },
+  { id:"2026-12-07-sheet-drag-resize", date:"2026-12-07", title:"Drag to resize character-sheet panels", go:"roster", items:[
+    "In Layout Edit on a wider screen, drag a panel’s resize handle or adjust it with the keyboard. The width snaps to the sheet grid and stays in this browser."] },
+  { id:"2026-12-07-personal-sheet-layout", date:"2026-12-07", title:"Arrange your character sheet with Layout Edit", go:"roster", items:[
+    "On a wider screen, choose panel widths, reorder sections, hide what you don’t use, and restore the default layout whenever you want.",
+    "Standard and Gestalt layouts are saved separately in your browser. Layout Edit doesn’t change the character or your phone’s Table View."] },
+  { id:"2026-12-07-mobile-compendium-browsing", date:"2026-12-07", title:"Browse the Compendium more easily on phones", go:"compendium", items:[
+    "Search and filters fit the screen. Pages are shorter on phones, and you can move to the next page from either end.",
+    "Reference dialogs use the available screen space, with larger controls for opening and closing details."] },
+  { id:"2026-12-06-revised-support-spell-overviews", date:"2026-12-06", title:"Read more about eight revised support and control spells", go:"compendium", items:[
+    "Open the Compendium Overview to see how spells like Bless, Guidance and Lesser Restoration fit into play. The Rules tab, casting, and prepared spell lists stay as they were."
+  ] },
   { id:"2026-12-06-live-dm-settings", date:"2026-12-06", title:"Change campaign rules in DM Settings", go:"dm-settings", items:[
     "DMs can change an active campaign’s edition and Gestalt rules without converting existing sheets. A locked edition limits new choices, and the DM can approve individual compatible legacy species for a 2024 campaign."
   ] },
@@ -20,6 +236,343 @@ const NEWS = [
   { id:"2026-12-06-private-character-library", date:"2026-12-06", title:"Keep private characters and share a campaign copy", go:"roster", items:[
     "Open Private characters from your account. Save a sheet there, then use Add to campaign by code. The party gets only that character’s separate copy; the original stays in your account."
   ] },
+  { id: "2026-12-06-gearforged-legacy-languages", date: "2026-12-06", title: "Legacy Gearforged chassis grant their printed languages", go: "compendium", items: [
+    "In the 2014 rules view, Gearforged speak Common, Machine Speech, and the language for their chassis. Human Chassis gets a choice. The revised origin language rules are unchanged."
+  ] },
+  { id: "2026-12-06-gearforged-chassis-stats", date: "2026-12-06", title: "Gearforged chassis show the correct movement and senses", go: "compendium", items: [
+    "Dwarf and Gnome chassis walk 25 feet. The Forge now uses the printed chassis size and shows darkvision for the Dwarf, Gnome and Kobold options, not the Human one."
+  ] },
+  { id: "2026-12-06-tome-heritage-source-check", date: "2026-12-06", title: "Corrected two legacy Darakhul heritage bonuses", go: "compendium", items: [
+    "New 2014 Dwarf Heritage characters get +2 Wisdom and Tiefling Heritage characters get +2 Charisma. Revised characters still use their background for ability bonuses.",
+    "All eleven playable Tome of Heroes species also have an Overview in both rules views."
+  ] },
+  { id: "2026-12-06-legacy-eberron-mark-overviews", date: "2026-12-06", title: "Compare two original Eberron dragonmarks", go: "compendium", items: [
+    "In a legacy Elf or Dwarf progression, choose the Mark of Shadow or Mark of Warding for its own book-matched Overview. The modern feats are separate."
+  ] },
+  { id: "2026-12-06-lorwyn-adapted-rules", date: "2026-12-06", title: "Open the adapted Lorwyn species rules", go: "compendium", items: [
+    "Boggart, Faerie, Flamekin and Kithkin have an expandable rules reference in Progression. Read their spell timing, flight and Shadowmoor differences without changing a character."
+  ] },
+  { id: "2026-12-06-azeroth-class-overviews", date: "2026-12-06", title: "Read all eight playable Azeroth class Overviews", go: "compendium", items: [
+    "Warcraft classes such as Death Knight, Mage and Shaman now have their own Overviews alongside their existing Progression tables."
+  ] },
+  { id: "2026-12-06-artificer-specialist-overviews", date: "2026-12-06", title: "Compare the original and revised Artificer specialties", go: "compendium", items: [
+    "Nine specialist printings have their own Overviews. See how the revised Cartographer or Dreadnaught differs from the options in Tasha’s without changing your character’s rules."
+  ] },
+  { id: "2026-12-06-original-eberron-warforged-overview", date: "2026-12-06", title: "Find the original Eberron Warforged", go: "compendium", items: [
+    "The Rising from the Last War book reference has its own Overview, separate from the playable revised Warforged."
+  ] },
+  { id: "2026-12-06-ravenloft-lorwyn-species-overviews", date: "2026-12-06", title: "Read the revised Ravenloft and Lorwyn species", go: "compendium", items: [
+    "Ten species now have book-matched Overviews, including Lupin and Rimekin. Previously abbreviated rules show more of their timing, uses and choices."
+  ] },
+  { id: "2026-12-06-azeroth-rules-clarifications", date: "2026-12-06", title: "Read more of the Azeroth species rules in the Forge", go: "compendium", items: [
+    "Previously abbreviated traits now explain their timing, uses, and exceptions. Eredar lineages list their different resistances and spells."
+  ] },
+  { id: "2026-12-06-azeroth-species-overviews", date: "2026-12-06", title: "Read all 17 Azeroth species Overviews", go: "compendium", items: [
+    "All 17 Warcraft expansion species have separate Overviews, without changing rules or character options."
+  ] },
+  { id: "2026-12-06-revised-eberron-species-overviews", date: "2026-12-06", title: "Read the five revised Eberron species Overviews", go: "compendium", items: [
+    "Changelings, Kalashtar, Khoravar, Shifters and Warforged now have book-matched Overviews. Some abbreviated rules text now includes the original conditions, timing and choices."
+  ] },
+  { id: "2026-12-06-original-core-lineage-overviews", date: "2026-12-06", title: "See more about original Elf, Gnome and Halfling lineages", go: "compendium", items: [
+    "Change lineage in the original rules’ Progression dialog to read the matching Overview while keeping the full level-by-level table."
+  ] },
+  { id: "2026-12-06-player-screen-picture-order", date: "2026-12-06", title: "Player Screen keeps the latest picture", go: "map", items: [
+    "A map picture that takes longer to load can no longer cover a handout the TV already received."
+  ] },
+  { id: "2026-12-06-volo-aasimar-overviews", date: "2026-12-06", title: "Compare the three original Aasimar lineages", go: "compendium", items: [
+    "Protector, Scourge and Fallen Aasimar from Volo’s Guide now have separate Overviews. Each shows how that version’s transformation looks without changing its rules."
+  ] },
+  { id: "2026-12-06-ravnica-species-overviews", date: "2026-12-06", title: "Explore six original Ravnica species", go: "compendium", items: [
+    "Read what Loxodons, Simic Hybrids, Vedalken and three other species look like in the Ravnica sourcebook. The separate rules and character options are unchanged."
+  ] },
+  { id: "2026-12-06-volo-species-overviews-complete", date: "2026-12-06", title: "More original Volo species Overviews", go: "compendium", items: [
+    "The last six book-only species from Volo’s Guide have their own Overviews, separate from their rules and any newer printings."
+  ] },
+  { id: "2026-12-06-artificer-book-overviews", date: "2026-12-06", title: "Read both playable Artificer Overviews", go: "compendium", items: [
+    "The legacy Tasha Artificer and the revised Forge of the Artificer versions each have an Overview that explains their gear and approach to invention. Their Progression and spell lists stay separate."
+  ] },
+  { id: "2026-12-06-volo-species-overviews", date: "2026-12-06", title: "Read the original Volo species Overviews", go: "compendium", items: [
+    "Six reference-only species, including Tabaxi, Firbolg, and Triton, now have their own Volo’s Guide Overview. The Monsters of the Multiverse printings are still listed separately."
+  ] },
+  { id: "2026-12-06-genasi-overviews", date: "2026-12-06", title: "Explore all four Genasi lineages", go: "compendium", items: [
+    "Read separate Overviews for Air, Earth, Fire and Water Genasi from Monsters of the Multiverse. Switch lineages in Progression to see the matching Overview without changing an existing character."
+  ] },
+  { id: "2026-12-06-multiverse-species-overviews", date: "2026-12-06", title: "Read about Monsters of the Multiverse species", go: "compendium", items: [
+    "The book’s reference-only species entries now have a separate Overview. Search Compendium → Species to read about their origins and appearance alongside the existing Rules."
+  ] },
+  { id: "2026-12-05-cartographer-safe-haven", date: "2026-12-05", title: "Use Safe Haven with your own Cartographer map", go: "roster", items: [
+    "At Artificer level 15, a qualifying drop to 0 HP lets you destroy your carried map and restore HP on the sheet. The party’s other maps and the teleport remain separate."
+  ] },
+  { id: "2026-12-05-cartographer-atlas-initiative", date: "2026-12-05", title: "Record a Cartographer’s Atlas and roll its initiative die", go: "roster", items: [
+    "Record your map set and whether you carry one. The sheet rolls the initiative die and shows the Mapping Magic movement cost; other maps and teleport positions still need table confirmation."
+  ] },
+  { id: "2026-12-05-alchemist-elixir-rolls", date: "2026-12-05", title: "Roll an Alchemist’s free elixirs after resting", go: "roster", items: [
+    "The long-rest batch uses the original or revised roll table and the right Artificer level. Record the rolled vials and their effects at the table."
+  ] },
+  { id: "2026-12-05-artificer-giant-stature", date: "2026-12-05", title: "Track Dreadnaught Giant Stature on the sheet", go: "roster", items: [
+    "Revised Dreadnaught Armorers can track Giant Stature’s size, melee reach, and level-15 Strength advantages. Confirm room to grow and end the effect after one minute."
+  ] },
+  { id: "2026-12-05-artillerist-cannon-rolls", date: "2026-12-05", title: "Roll Eldritch Cannon effects from the sheet", go: "roster", items: [
+    "Artillerists can roll Flamethrower, Force Ballista, Protector, and detonation with the correct edition and level dice. Confirm the cannon, its position, and action timing at the table."
+  ] },
+  { id: "2026-12-05-steel-defender-rend-controls", date: "2026-12-05", title: "Steel Defender rolls now show the right command timing", go: "roster", items: [
+    "Roll Rend from your companion card. The result distinguishes original and revised Defender turns and shows the revised option to give up an attack starting at Artificer level 5."
+  ] },
+  { id: "2026-12-05-legacy-eberron-mark-recharge", date: "2026-12-05", title: "Corrected short-rest recovery for two original Eberron marks", go: "roster", items: [
+    "Mark of Handling’s two innate spells and Mark of Scribing’s Comprehend Languages now refresh on short or long rests. Magic Mouth and revised marks are unchanged."
+  ] },
+  { id: "2026-12-05-artificer-model-attacks", date: "2026-12-05", title: "Armorer model weapons appear under Attacks", go: "roster", items: [
+    "Equip your converted Arcane Armor to roll the correct model weapon. The sheet applies the stronger permitted ability and the revised level-9 and level-15 weapon upgrades."
+  ] },
+  { id: "2026-12-05-armorer-guardian-field", date: "2026-12-05", title: "Activate Guardian Defensive Field on the sheet", go: "roster", items: [
+    "While wearing Guardian Arcane Armor, use Defensive Field to gain temporary hit points. The sheet tracks 2014 uses and the revised Bloodied requirement."
+  ] },
+  { id: "2026-12-05-armorer-arcane-armor", date: "2026-12-05", title: "Artificer Armorers can convert the suit they’re wearing", go: "roster", items: [
+    "Armorers get heavy armor training. Use Convert Arcane Armor to ignore your suit’s Strength requirement. An Infiltrator suit adds 5 feet of speed and gives advantage on Stealth checks while worn."
+  ] },
+  { id: "2026-12-05-artificer-inventory-cleanup", date: "2026-12-05", title: "Artificer inventory removal clears linked effects", go: "roster", items: [
+    "Removing a Homunculus Servant’s heart ends the linked companion record. Removing a stored-magic object clears its old resource without affecting other items."
+  ] },
+  { id: "2026-12-05-artificer-active-item-confirm", date: "2026-12-05", title: "See which Artificer item will be replaced", go: "roster", items: [
+    "At your active item limit, the sheet identifies which old infusion ends or which replica vanishes before you make the replacement. Cancel to keep everything as-is."
+  ] },
+  { id: "2026-12-04-artificer-earned-plan-swap", date: "2026-12-04", title: "Swap one revised Artificer plan when you level up", go: "roster", items: [
+    "When you gain an Artificer class level after learning plans, keep them or replace one. If an active replica would vanish, the level-up dialog names it and asks you to confirm."
+  ] },
+  { id: "2026-12-05-toh-barbarian-text", date: "2026-12-05", title: "Seven fuller Tome of Heroes Barbarian paths", go: "roster", items: [
+    "See all four Hellfire features, the Dragon path’s four aspects, and detailed triggers and uses for the other five paths."
+  ] },
+  { id: "2026-12-05-theros-community-comparison", date: "2026-12-05", title: "Clearer legacy Eloquence and Glory references", go: "roster", items: [
+    "Theros entries show fuller Bardic Inspiration rules and Glory oath details, marked as a community comparison. Tasha’s and revised options stay separate."
+  ] },
+  { id: "2026-12-04-community-subclass-references", date: "2026-12-04", title: "More Mystic Arts and Reanimator reference details", go: "roster", items: [
+    "The two subclass references show a community-sourced Monk spell table and a labeled general Reanimated Companion block. These are reference notes, not automated spells or companion stats."
+  ] },
+  { id: "2026-12-04-animal-lords-earth-errata", date: "2026-12-04", title: "Corrected a Tome of Heroes Warlock spell option", go: "roster", items: [
+    "Earth-aligned Animal Lords can pick Tree Stride when they unlock fifth-level Warlock spells. Hold Monster is still on the normal Warlock spell list."
+  ] },
+  { id: "2026-12-04-artificer-plan-removal", date: "2026-12-04", title: "See what a removed Artificer plan affects", go: "roster", items: [
+    "Before removing a revised Artificer plan, the sheet warns you if one of its replicas will disappear. Cancel to keep both the plan and its item."
+  ] },
+  { id: "2026-12-04-artificer-replica-age", date: "2026-12-04", title: "Artificer replicas keep their creation order", go: "roster", items: [
+    "Rearranging your inventory no longer changes which replica vanishes when a revised Artificer creates an item at the active limit."
+  ] },
+  { id: "2026-12-04-legacy-artificer-spell-references", date: "2026-12-04", title: "Find legacy Artificer spell references", go: "spells", items: [
+    "In the 2014 Compendium, filter spells by Artificer to find seven Tasha's references with their source and rules details. Reference entries are not available in the preparation picker."
+  ] },
+  { id: "2026-12-04-revised-artificer-spell-choices", date: "2026-12-04", title: "More revised Artificer spell choices", go: "roster", items: [
+    "The revised Artificer can now pick the missing cantrips and prepare additional spells from the class list, including Dragon's Breath, Create Food and Water, and Secret Chest, when their spell level unlocks."
+  ] },
+  { id: "2026-12-04-adjustable-sheet-sections", date: "2026-12-04", title: "Adjust character sheet sections", go: "roster", items: [
+    "Set Abilities, Magic Items, Features and other text sections to Auto, Half or Full width on larger screens. Descriptions wrap and sections grow as needed, including in phone Table View."
+  ] },
+  { id: "2026-12-04-gestalt-phone-table", date: "2026-12-04", title: "Phone Table View for Gestalt sheets", go: "roster", items: [
+    "Gestalt characters now use the Play, Spells, Skills, Gear, and More tabs on phones, with quick access to hit points and combat status. The desktop sheet stays the same."
+  ] },
+  { id: "2026-12-04-spell-preparation-details", date: "2026-12-04", title: "Read a spell before preparing it", go: "roster", items: [
+    "Select a spell name while preparing spells to see its casting time, range, components, and rules. Use the separate Prepare button when you’re ready to add it."
+  ] },
+  { id: "2026-12-03-atlas-still-water", date: "2026-12-03", title: "Still water on generated maps", go: "world", items: [
+    "Seas and lakes use a muted color and a fine coastline in 2D. The 3D preview shows still water at sea level."
+  ] },
+  { id: "2026-12-03-atlas-terrain-detail", date: "2026-12-03", title: "Sharper mountains and forests", go: "world", items: [
+    "Generated world and region maps now draw terrain at full atlas resolution. Mountain ridges have shaded rock and snow, and forests have irregular canopy clusters."
+  ] },
+  { id: "2026-12-03-map-3d-previews", date: "2026-12-03", title: "See your maps in 3D", go: "map", items: [
+    "Dungeon Map models the walls and torchlight of your dungeon. World Builder and the atlas show raised terrain.",
+    "Open 3D preview to orbit, zoom or pause the animation. The preview is private to your screen."
+  ] },
+  { id:"2026-12-03-warcraft-subclass-reference", date:"2026-12-03", title:"Expanded Azeroth subclass rules", go:"roster", items:[
+    "Find every Death Knight rune and Demon Hunter specialization, the Mystic Brews options, and the other Warcraft subclass rules in the Compendium."
+  ]},
+  { id:"2026-12-03-ravenloft-revised-subclass-reference", date:"2026-12-03", title:"Expanded revised Ravenloft subclass rules", go:"roster", items:[
+    "Read the revised College of Spirits table, all five Hollow Warden spell tiers, the Phantom’s soul trinkets, and expanded Grave, Shadow and Undead rules."
+  ]},
+  { id:"2026-12-03-arcana-unleashed-subclass-reference", date:"2026-12-03", title:"Expanded Arcana Unleashed subclass rules", go:"roster", items:[
+    "Read the revised Arcane Archer’s eight shots, the Vestige companion’s stats and forms, Arcana Domain spells, and four Wizard traditions."
+  ]},
+  { id:"2026-12-03-ravnica-bigby-subclass-reference", date:"2026-12-03", title:"Expanded Ravnica and Bigby subclass rules", go:"roster", items:[
+    "Look up the original Order Domain spells and Circle of Spores rules, plus Path of the Giant’s size, throwing and elemental damage rules."
+  ]},
+  { id:"2026-12-03-van-richten-subclass-reference", date:"2026-12-03", title:"Expanded Van Richten’s subclass rules", go:"roster", items:[
+    "Read all twelve Spirit Tales and how Spirit Session spells work. The original Undead patron lists its spell choices and Spirit Projection rules."
+  ]},
+  { id:"2026-12-03-fizban-subclass-reference", date:"2026-12-03", title:"Expanded Fizban’s subclass reference", go:"roster", items:[
+    "Ascendant Dragon shows each breath, flight, and aura rule. Drakewarden now includes the drake’s full base stat line alongside its commands, mount rules and scaling."
+  ]},
+  { id:"2026-12-03-sword-coast-original-finale", date:"2026-12-03", title:"Full Sword Coast subclass reference pass", go:"roster", items:[
+    "Find the original Bladesinging’s short-rest uses and different Extra Attack, plus expanded rules for two rogues, Storm Sorcery, and the Undying."
+  ]},
+  { id:"2026-12-03-sword-coast-monks-and-crown", date:"2026-12-03", title:"Original Sword Coast monk and Crown oath rules", go:"roster", items:[
+    "Read the original Long Death and Sun Soul ki costs and the Oath of the Crown’s challenge, healing, and protection limits."
+  ]},
+  { id:"2026-12-03-original-sword-coast-subclasses", date:"2026-12-03", title:"Fuller original Sword Coast subclass rules", go:"roster", items:[
+    "Battlerager shows its original dwarf restriction and armor attacks. Arcana Domain lists its domain spells, and the original Purple Dragon Knight explains how allies benefit."
+  ]},
+  { id:"2026-12-03-tashas-wizard-subclasses", date:"2026-12-03", title:"Original Tasha’s Wizard subclass rules", go:"roster", items:[
+    "The original Bladesinging explains exactly what ends the song. Order of Scribes covers its awakened book, spectral mind, scrolls, and protective reaction."
+  ]},
+  { id:"2026-12-03-tashas-warlock-subclasses", date:"2026-12-03", title:"Original Tasha’s Warlock patron rules", go:"roster", items:[
+    "The Fathomless and the Genie now show every expanded spell choice, along with the tentacle, vessel, teleport, and wish rules."
+  ]},
+  { id:"2026-12-03-tashas-sorcerer-subclasses", date:"2026-12-03", title:"Original Tasha’s Sorcerer subclass rules", go:"roster", items:[
+    "Aberrant Mind and Clockwork Soul now show their original level 1 spell choices and the full rules for psionic transformations, wards, and capstone abilities."
+  ]},
+  { id:"2026-12-03-tashas-rogue-subclasses", date:"2026-12-03", title:"Original Tasha’s Rogue subclass rules", go:"roster", items:[
+    "Phantom now explains its soul trinkets, and the original Soulknife shows its own energy recovery, psychic blades, and telepathy."
+  ]},
+  { id:"2026-12-03-tashas-ranger-subclasses", date:"2026-12-03", title:"Original Tasha’s Ranger subclass rules", go:"roster", items:[
+    "The original Fey Wanderer and Swarmkeeper now show their complete spell tiers, targeting rules, and resource limits."
+  ]},
+  { id:"2026-12-03-tashas-paladin-subclasses", date:"2026-12-03", title:"Original Tasha’s Paladin oath rules", go:"roster", items:[
+    "The original Oath of Glory and Oath of the Watchers now spell out their aura ranges, Channel Divinity options, and level 20 abilities."
+  ]},
+  { id:"2026-12-03-tashas-monk-subclasses", date:"2026-12-03", title:"Original Tasha’s Monk rules", go:"roster", items:[
+    "Way of Mercy shows what its healing and harm remove or inflict, and Way of the Astral Self explains each form and its ki cost."
+  ]},
+  { id:"2026-12-03-tashas-fighter-subclasses", date:"2026-12-03", title:"Original Tasha’s Fighter rules", go:"roster", items:[
+    "The original Psi Warrior explains its die pool and recovery, and Rune Knight lists its original rune progression and conditions."
+  ]},
+  { id:"2026-12-03-revised-wizard-subclasses", date:"2026-12-03", title:"Fuller 2024 Wizard school rules", go:"roster", items:[
+    "Abjurer explains how the ward absorbs damage and recharges, Diviner clarifies Portent and the Third Eye, and Illusionist spells out what its illusions can do."
+  ]},
+  { id:"2026-12-03-revised-warlock-subclasses", date:"2026-12-03", title:"Fuller 2024 Warlock patron rules", go:"roster", items:[
+    "All patron spell tiers are shown. The new text clarifies Archfey teleport options, Celestial healing, and a Great Old One’s link to its aberration."
+  ]},
+  { id: "2026-12-03-iphone-install", date: "2026-12-03", title: "Install the Forge on iPhone and iPad", items: [
+    "Tap Install app on the sign-in screen or toolbar for steps to add the Forge to your Home Screen."
+  ] },
+  { id:"2026-12-03-revised-sorcerer-subclasses", date:"2026-12-03", title:"Fuller 2024 Sorcerer subclass references", go:"roster", items:[
+    "See the Aberrant and Clockwork spell lists, clearer point costs and limits, and the full 2024 Wild Magic Surge outcomes in the character reference."
+  ]},
+  { id:"2026-12-03-revised-battle-master-maneuvers", date:"2026-12-03", title:"2024 Battle Master maneuver reference", go:"roster", items:[
+    "The character reference now explains all 20 Handbook maneuvers, including the revised Dash, Disengage, and Rally options."
+  ]},
+  { id:"2026-12-03-revised-rogue-subclasses", date:"2026-12-03", title:"Fuller 2024 Arcane Trickster, Assassin, and Soulknife rules", go:"roster", items:[
+    "See every Arcane Trickster spell tier, the Assassin’s first-round and poison limits, and the Soulknife’s complete psionic die progression."
+  ]},
+  { id:"2026-12-03-revised-ranger-subclasses", date:"2026-12-03", title:"Fuller 2024 Fey Wanderer and Gloom Stalker rules", go:"roster", items:[
+    "Both previews list every subclass spell. Fey Wanderer explains who can travel with Misty Step, and Gloom Stalker clarifies where Shadowy Dodge can land."
+  ]},
+  { id:"2026-12-03-revised-monk-subclasses", date:"2026-12-03", title:"Clearer rules for 2024 Monk traditions", go:"roster", items:[
+    "Mercy lists which conditions it can remove. Shadow clarifies how its darkness moves, and Elements explains its damage and movement choices."
+  ]},
+  { id:"2026-12-03-revised-fighter-subclasses", date:"2026-12-03", title:"Clearer 2024 Eldritch Knight and Psi Warrior rules", go:"roster", items:[
+    "Eldritch Knight spells out its spell progression and what War Magic replaces. Psi Warrior lists every die tier and explains when its powers recharge."
+  ]},
+  { id:"2026-12-03-revised-druid-circles", date:"2026-12-03", title:"More detail for the 2024 Druid circles", go:"roster", items:[
+    "Moon and Sea list their full spell tiers and explain their teleport or spray. Stars clarifies when a star chart is required."
+  ]},
+  { id:"2026-12-03-revised-cleric-domains", date:"2026-12-03", title:"Fuller rules for the 2024 Cleric domains", go:"roster", items:[
+    "Light, Trickery, and War now list all their domain spells and clarify how Warding Flare, Invoke Duplicity, and War God’s Blessing work."
+  ]},
+  { id:"2026-12-03-tashas-druid-circles", date:"2026-12-03", title:"Fuller rules for Tasha’s Druid circles", go:"roster", items:[
+    "Spores shows when the fungal effects end, Stars explains all three constellations, and Wildfire lists its circle spells and the spirit’s teleport rules."
+  ]},
+  { id:"2026-12-03-tashas-cleric-domains", date:"2026-12-03", title:"Fuller rules for Tasha’s Cleric domains", go:"roster", items:[
+    "Order, Peace, and Twilight now list all their domain spells and explain who can react, how long the bonds last, and what Twilight Sanctuary protects against."
+  ]},
+  { id:"2026-12-03-revised-bard-colleges", date:"2026-12-03", title:"Clearer rules for the 2024 Bard colleges", go:"roster", items:[
+    "Dance explains who can move and share Evasion, Glamour clarifies how its Mantles work, and Valor spells out when a cantrip or Inspiration die can change an attack."
+  ]},
+  { id:"2026-12-03-revised-barbarian-paths", date:"2026-12-03", title:"Clearer rules for the 2024 Barbarian paths", go:"roster", items:[
+    "Wild Heart explains when you can swap animal gifts, World Tree shows where teleports can land, and Zealot lists its healing dice and divine form limits."
+  ]},
+  { id:"2026-12-03-revised-paladin-oaths", date:"2026-12-03", title:"Fuller rules for three 2024 Paladin oaths", go:"roster", items:[
+    "Glory, Ancients, and Vengeance now list all their oath spells and explain when their auras, reactions, and level 20 abilities apply."
+  ]},
+  { id:"2026-12-03-tashas-barbarian-bard", date:"2026-12-03", title:"Clearer Tasha’s Barbarian and Bard rules", go:"roster", items:[
+    "Beast lists its three natural weapons, Wild Magic explains all eight surges, and Creation and Eloquence clarify when their Inspiration and object rules apply."
+  ]},
+  { id:"2026-12-03-revised-beast-master-commands", date:"2026-12-03", title:"Clearer 2024 Beast Master companion rules", go:"roster", items:[
+    "The preview explains both ways to command the companion, how to revive or replace it, and when Bestial Fury and Share Spells apply."
+  ]},
+  { id:"2026-12-03-xanathar-caster-final", date:"2026-12-03", title:"Finished the original Xanathar’s subclass rules pass", go:"roster", items:[
+    "All 31 Xanathar’s subclass entries have expanded descriptions. The last six explain Sorcerer affinities, the Celestial and Hexblade spell options, and War Magic’s defenses."
+  ]},
+  { id:"2026-12-03-xanathar-ranger-rogue", date:"2026-12-03", title:"Clearer Xanathar’s Ranger and Rogue rules", go:"roster", items:[
+    "The original Ranger previews list their bonus spells and explain when special attacks trigger. Rogue previews clarify Sneak Attack exceptions, reactions, and Panache."
+  ]},
+  { id:"2026-12-03-xanathar-monk-paladin", date:"2026-12-03", title:"Clearer Xanathar’s Monk and Paladin rules", go:"roster", items:[
+    "The original Monk previews spell out weapon choices and ki costs. Conquest and Redemption now show all five oath spell tiers and how their auras work."
+  ]},
+  { id:"2026-12-03-xanathar-fighter", date:"2026-12-03", title:"Clearer Xanathar’s Fighter rules", go:"roster", items:[
+    "Arcane Archer now explains all eight shots. Cavalier and Samurai previews show when their reactions, temporary hit points, and extra attacks apply."
+  ]},
+  { id:"2026-12-03-xanathar-cleric-druid", date:"2026-12-03", title:"More detail for Xanathar’s Clerics and Druids", go:"roster", items:[
+    "The 2014 Forge and Grave previews list each domain’s spells. Dreams and Shepherd previews explain their healing, travel, and spirit choices."
+  ]},
+  { id:"2026-12-03-xanathar-barbarian-bard", date:"2026-12-03", title:"Clearer Xanathar’s Barbarian and Bard rules", go:"roster", items:[
+    "The 2014 subclass previews explain how Spirit Shield scales, what each Storm Herald environment does, and when Bards can use their flourishes and fey magic."
+  ]},
+  { id:"2026-12-03-warcraft-class-rules-second", date:"2026-12-03", title:"More rules for Warcraft class previews", go:"roster", items:[
+    "Evoker lists its Metamagic options, Mage explains its spellbook, Priest shows both Blessed Strikes choices, and Warrior shows when Action Surge and Indomitable gain more uses."
+  ]},
+  { id:"2026-12-03-warcraft-class-rules-first", date:"2026-12-03", title:"Clearer rules for four Warcraft classes", go:"roster", items:[
+    "Death Knight, Demon Hunter, Hunter, and Shaman previews explain what they inherit and which features they replace, including Death Coil, Pet Specialization, and Totems."
+  ]},
+  { id:"2026-12-03-artificer-armorer-battle-smith", date:"2026-12-03", title:"Clearer armor models and Steel Defenders", go:"roster", items:[
+    "The Armorer previews explain how each model improves at level 15. Both Battle Smith previews now distinguish when their Steel Defender acts, how to restore it, and what Extra Attack lets you command."
+  ]},
+  { id:"2026-12-03-artificer-alchemist-artillerist", date:"2026-12-03", title:"Fuller Alchemist and Artillerist rules", go:"roster", items:[
+    "Compare what each edition’s elixirs do, how to use them, and when an Eldritch Cannon can detonate. Both editions now show the costs, ranges, and choices in the subclass preview."
+  ]},
+  { id:"2026-12-03-artificer-printings", date:"2026-12-03", title:"Clearer Artificer and Cartographer rules", go:"roster", items:[
+    "Compare how the two Artificer printings prepare spells and make magic items. The revised Cartographer preview explains what the maps do, where Portal Jump can take you, and who can use Find the Path."
+  ]},
+  { id:"2026-12-03-original-caster-subclasses", date:"2026-12-03", title:"More detail for the original magic subclasses", go:"roster", items:[
+    "The 2014 Wild Magic, Archfey, Great Old One, and Wizard school previews now explain more of their timing, spell choices, and limits. Both original Warlock patrons show all five spell tiers."
+  ]},
+  { id:"2026-12-03-original-monk-rogue-subclasses", date:"2026-12-03", title:"More rules for the original Monk and Rogue subclasses", go:"roster", items:[
+    "Four Elements now lists each discipline and its ki cost. The 2014 Shadow, Assassin, and Arcane Trickster previews explain their timing and limits, including which spells Spell Thief can take."
+  ]},
+  { id:"2026-12-03-original-martial-and-druid-subclasses", date:"2026-12-03", title:"More detail for five original subclasses", go:"roster", items:[
+    "The 2014 Battle Master preview lists all 16 original maneuvers. The original Totem Warrior, Valor Bard, Moon Druid, and Eldritch Knight previews clarify their choices, timing, and exceptions."
+  ]},
+  { id:"2026-12-03-legacy-cleric-domains", date:"2026-12-03", title:"Complete spell lists for the original Cleric domains", go:"roster", items:[
+    "The 2014 Knowledge, Light, Nature, Tempest, Trickery, and War previews now show every domain spell tier and more precise limits for features like Warding Flare and Invoke Duplicity."
+  ]},
+  { id:"2026-12-03-legacy-oaths-and-beast-master", date:"2026-12-03", title:"More detail for 2014 Paladin oaths and Beast Master", go:"roster", items:[
+    "The 2014 Ancients and Vengeance previews show every oath spell tier and the full timing of their Channel Divinity options. Beast Master now explains how to command your companion, what it does on its own, and when it can use Multiattack."
+  ]},
+  { id:"2026-12-03-paladin-ranger-rules", date:"2026-12-03", title:"More rules for Paladins and Rangers", go:"roster", items:[
+    "Compare Channel Divinity and Ranger spellcasting between editions. The original Oath of Devotion includes all its oath spell tiers, and the original Hunter lists every feature choice with its rules."
+  ]},
+  { id:"2026-12-03-barbarian-fighter-wizard-rules", date:"2026-12-03", title:"More rules for Barbarians, Fighters, and Wizards", go:"roster", items:[
+    "The level previews now explain Barbarian weapon mastery, the original Fighter styles, spellbook replacement, and how Evocation features differ between editions."
+  ]},
+  { id:"2026-12-03-bard-sorcerer-warlock-rules", date:"2026-12-03", title:"More rules for Bards, Sorcerers, and Warlocks", go:"roster", items:[
+    "The class previews now explain Bardic Inspiration timing, Metamagic costs and options, and how Pact Boons and invocations differ by edition. Lore, Draconic, and Fiend features also have clearer limits and spell lists."
+  ]},
+  { id:"2026-12-03-cleric-druid-monk-rules", date:"2026-12-03", title:"More rules for Clerics, Druids, and Monks", go:"roster", items:[
+    "The class previews now explain how Turn Undead, Wild Shape, and ki or Focus work in each edition. The Life Domain, Circle of the Land, and Open Hand previews include more detail on spell lists, limits, and when their abilities apply."
+  ]},
+  { id:"2026-12-03-rogue-thief-rules", date:"2026-12-03", title:"Rogue and Thief rules by edition", go:"roster", items:[
+    "The level preview now explains which checks qualify for Reliable Talent, the costs and saves for Cunning Strike, and when a Thief can take a second turn. The 2014 and 2024 rules are shown separately."
+  ]},
+  { id:"2026-12-03-srd-beasts", date:"2026-12-03", title:"Descriptions for SRD beasts", go:"monsters", items:[
+    "Every 2014 and 2024 SRD beast now has an encounter description. Their existing rules and edition-specific versions are unchanged."
+  ]},
+  { id:"2026-12-03-metallic-monsters", date:"2026-12-03", title:"Metallic dragons and underground creatures", go:"monsters", items:[
+    "All metallic dragons and 14 other creatures have new descriptions in both editions. The revised metallic dragons also show their printed spell levels, shapechanging limits, and in-lair XP where applicable."
+  ]},
+  { id: "2026-12-03-monster-descriptions-pilot", date: "2026-12-03", title: "More detail for dragons, aboleths, and owlbears", go: "monsters", items: [
+    "Open a stat block to read a creature description in either edition. Revised aboleths and older chromatic dragons now show their printed in-lair XP and legendary action budget. Five revised Monster Manual creatures, including the Beholder and Banshee, also have descriptions and remain marked Reference only."] },
+  { id: "2026-12-01-party-back", date: "2026-12-01", title: "Party sheets are back for DMs", go: "roster", items: [
+    "After the last update, DMs couldn't see their players' characters. Every sheet that was in a campaign before then is back in its party.",
+    "Feature names and their descriptions on the sheet no longer squash into narrow columns."] },
+  { id: "2026-12-02-spell-summaries-2024", date: "2026-12-02", title: "Better summaries for 2024 book spells", go: "spells", items: [
+    "80 spells from the 2024 Player's Handbook, Heroes of Faerûn, Forge of the Artificer and Arcana Unleashed now explain what they do, with their damage, saves, areas and how they scale, in our own words. They're still marked Reference only, with the page for the exact wording."] },
+  { id: "2026-12-02-compendium-labels", date: "2026-12-02", title: "Compendium marks reference-only entries", go: "compendium", items: [
+    "Magic items and spells whose full rules aren't in the app (about 300 items and 80 spells, mostly from the 2024 books) now say \"Reference only\" in the Compendium list, as monsters already did, so you can tell them apart before opening them."] },
+  { id: "2026-12-02-progression-text", date: "2026-12-02", title: "Class progressions fully described", go: "roster", items: [
+    "In a class's level 1 to 20 progression, features such as Sneak Attack, Action Surge, Lay On Hands, Wild Shape and Mystic Arcanum showed only their names. Every row now says what the feature does, for both rule sets."] },
+  { id: "2026-12-01-spell-summaries", date: "2026-12-01", title: "Every book spell has a summary", go: "spells", items: [
+    "50 spells from other books, such as Toll the Dead, Ice Knife, the Summon spells and some from Tasha's and Xanathar's, showed only their book and page. Each now has a short summary of what it does, in our own words, with the page still listed for the full rules."] },
+  { id: "2026-12-01-boss-preview", date: "2026-12-01", title: "Boss fights: preview the TV", go: "tracker", items: [
+    "In a fight's Boss & lair panel, 👁 Preview TV shows the picture the player screen would get, and lists which clocks and map markers players can see. Hidden ones are only counted.",
+    "When a monster's lair actions aren't in the free rules (dragons, liches and others), the Lair section says so and how to add your own, instead of sitting empty.",
+    "In the fight window on laptops, the damage-type choice now fits inside each row. Its blank choice is now called Final (manual)."] },
   { id: "2026-12-03-legacy-party-restore", date: "2026-12-03", title: "Older party sheets restored", go: "tracker", items: [
     "Older sheets hidden by the party update return when the Forge can identify them safely. Sheets intentionally taken out of a party stay private.",
     "If an older sheet is still missing, its owner can use Add to campaign party on the sheet."
@@ -951,10 +1504,39 @@ if (/^[0-9a-f]{10}$/.test(runningForgeBuild) && /^https?:$/.test(location.protoc
   setInterval(checkForgeUpdate, 30 * 60 * 1000);
 }
 
+const installButton = $("#installBtn");
+const appleInstallAvailable = window.isSecureContext && /^https?:$/.test(location.protocol)
+  && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))
+  && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches;
+
+function showAppleInstallHelp() { $("#installHelp").showModal(); }
+
+installButton.hidden = !appleInstallAvailable;
+if (appleInstallAvailable) installButton.setAttribute("aria-haspopup", "dialog");
 let installEv = null;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; const b = document.getElementById("installBtn"); if (b) b.hidden = false; });
-window.addEventListener("appinstalled", () => { installEv = null; const b = document.getElementById("installBtn"); if (b) b.hidden = true; toast("The Forge is installed. Open it from your home screen or apps list."); });
-document.getElementById("installBtn").addEventListener("click", async () => {
-  if (!installEv) return; installEv.prompt(); const r = await installEv.userChoice.catch(() => null); installEv = null;
-  if (!r || r.outcome !== "accepted") document.getElementById("installBtn").hidden = true;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  installEv = e;
+  installButton.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  installEv = null;
+  installButton.hidden = true;
+  toast("The Forge is installed. Open it from your home screen or apps list.");
+});
+installButton.addEventListener("click", async () => {
+  if (!installEv) {
+    if (appleInstallAvailable) showAppleInstallHelp();
+    return;
+  }
+  const promptEvent = installEv;
+  installEv = null;
+  installButton.disabled = true;
+  try {
+    await promptEvent.prompt();
+    await promptEvent.userChoice;
+  } catch {} finally {
+    installButton.disabled = false;
+    installButton.hidden = !installEv && !appleInstallAvailable;
+  }
 });

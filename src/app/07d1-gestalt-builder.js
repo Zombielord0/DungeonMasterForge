@@ -22,7 +22,7 @@ function gbRulesFor(c) {
 /* A character is the player's own until it's added to the campaign's party (owner, 2026-12-02): anyone may build any
    Gestalt character, and the campaign's Gestalt rules apply only to a character in its party (the server checks them
    when one joins and while it's there). gbPartyRules(c): those rules for c, or null when c isn't in the party. */
-const gbPartyRules = c => c && typeof Portal?.inParty === "function" && Portal.inParty(c.id) ? gbCampaignRules() : null;
+const gbPartyRules = c => c && typeof window.Portal?.inParty === "function" && window.Portal.inParty(c.id) ? gbCampaignRules() : null;
 const gbVariantAllowed = () => true;
 const gbAvailable = () => true;
 /* why this campaign's party wouldn't take c ("" when it would, or when there's no campaign) */

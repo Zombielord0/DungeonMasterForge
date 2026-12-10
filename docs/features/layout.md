@@ -104,3 +104,22 @@ The owner asked for the tabs on the left, scrollable, searchable and foldable, w
   - Each of your own results has a `where` ("Campaign "X" › Lore › …"), shown in a toast when it opens.
 
   A result opens its page, and `sideReveal` finds the words there, opens folded parts, scrolls to them and flashes a gold outline (`.side-flash`). Rules results open the rules window over the page.
+
+## Home page, rooms and the compact Spells tab (2026-12-09)
+
+- **Home page** (`22-home.js`, `#view-home`, `npm run test:home`, port 8889).
+  - **Signed out**, the gate is a full-screen welcome over the corridor (`showWelcome` in `portal.js`, `html.gate-home`): the owner's line "Beyond these gates lies infinite adventure. Are you the creator of worlds or the champion of legends?", then Sign in, Create an account, Install app and Use without an account. Sign in and Forgot password keep the corridor and have a ← Back link.
+  - **Signed in**, a fresh sign-in lands on `#home` (`renderHome`). It shows the current campaign, a Switch campaign list (only with more than one campaign; `Portal.switchCampaign` reloads to `#home`), Weave new destinies (`Portal.newCampaign`: the setup screen with only the create form), Join a campaign with a code, and Sign out.
+  - Both panels show to everyone: Creator of worlds (DM tiles, `HOME_DM`) and Champion of legends (player tiles, `HOME_PC`), the person's own role first and marked "Your role". A player's DM tiles are dimmed (`data-home-off`) and open Weave new destinies.
+  - **Home stands alone** (owner, 2026-12-09): `route()` sets `html.on-home`, which hides the side menu and the phone's bottom bar until a tile is picked.
+  - `route()` opens the tab used last (`dmforge.lastView`, a UI choice, not in backups) when the address has no tab. Home is at the top of the side menu.
+  - `route()` can run before `22-home.js` has loaded, so it only calls `renderHome` once `window.homeReady` is set.
+- **A room behind each tab.** `ROOM_OF` in `14-boot.js` sets `<html data-room>` and fires `forge-room`: library (Spells, Compendium, Feats, Homebrew), beast hall (Monsters), war room (Tracker, Adventure, DM Settings, Party), armoury (Characters, Items), tavern (NPCs), map room (World, Dungeon Map). Every other tab keeps the corridor.
+  - The owner made the pictures. They're in `src/backdrop/room-<name>-wide|tall.webp`, and the build fingerprints them as `backdrop-room-…`.
+  - The map room has only a tall picture, so laptops show the war room there until a wide one exists.
+  - Their lights (`L(x, y, kind)`: torch, fire, candle, lantern, crystal) are in `BACKDROPS` in `15-torch.js`. Only torches and fires get a flame; the others only glow. `npm run test:backdrop` checks every tab's room.
+- **The compact Spells tab** (owner's mock-up, `npm run test:spells`).
+  - The top bar (`#spForm.sp-top`) holds the search, the edition switch and the level chips. Everything else is in `#spFilters`, folded under **More filters** on every screen; its button counts the filters set there.
+  - The list starts as one line ("▸ Spells: N spells. Pick a level or search to see them. Open all"). It shows spells once a level is picked, a search typed, a filter set or Open all pressed (`spBrowsing`, `SP.all`).
+  - `#spShowing` says what's shown, with a Clear link that runs `#spReset`. Picked levels open their groups (`foldify` in `19-fold.js`).
+  - Tests that need spell rows press `#spList .sp-fold-open` first.

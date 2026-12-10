@@ -158,7 +158,8 @@ function gestaltStats(c) {
   if (has("Speedy")) spParts.push(["Speedy", 10]);
   if (has("Boon of Speed")) spParts.push(["Boon of Speed", 30]);
   const strReq = pick.key === "armor" ? +((pick.armor.st.find(([k]) => k === "Strength") || [])[1] || 0) : 0;
-  if (strReq && sc.str < strReq && c.race !== "Dwarf") spParts.push([`${pick.armor.n} needs STR ${strReq}`, -10]);
+  /* the 2024 Dwarf has no heavy-armor speed exception (that was a 2014 trait); Gestalt uses the 2024 rules */
+  if (strReq && sc.str < strReq) spParts.push([`${pick.armor.n} needs STR ${strReq}`, -10]);
   /* carrying more than the capacity (STR × 15, doubled for Powerful Build): speed 5 ft (2024) */
   if (fromInv) { const LD = pcLoad({ ed: "2024", scores: sc, traits: R.traits || [], inv: Array.isArray(c.inv) ? c.inv : [], coins: c.coins || {} }); if (LD.lb > LD.cap) { spParts.length = 0; spParts.push([`Carrying ${LD.lb} lb, over ${LD.cap} lb`, 5]); } }
   /* 2024: initiative is a DEX check, so Jack of All Trades adds to it */
