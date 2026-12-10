@@ -3,7 +3,7 @@
 // Builds the portal with the stand-in sign-in and starts the local copy (app + API + in-memory database) on port 8892.
 const { spawn } = require("child_process"), path = require("path");
 const { chromium, devices } = require("playwright");
-const ROOT = path.join(__dirname, "..", ".."), PORT = 8892, URL = `http://localhost:${PORT}/`;
+const ROOT = path.join(__dirname, "..", ".."), PORT = Number(process.env.FORGE_SIDEBAR_TEST_PORT || 8892), URL = `http://localhost:${PORT}/`;
 let fails = 0;
 const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
 
@@ -23,8 +23,8 @@ async function walk(p, who, phone) {
     }
     if (phone) { await p.click("#mobileMore"); await p.waitForTimeout(250); }
     await p.click(`#fside nav a[data-view="${v}"]`); await p.waitForTimeout(600);
-    const st = await p.evaluate(v => { const s = document.querySelector("section.view.active"); return { id: s && s.id, text: s ? s.innerText.trim().length : 0 }; }, v);
-    check(`${who}: ${v} opens`, st.id === "view-" + v && st.text > 0 && !p.__errs.length, JSON.stringify(st) + " " + p.__errs.join(" | "));
+    const st = await p.evaluate(v => { const s = document.querySelector("section.view.active"); return { id: s && s.id, text: s ? s.innerText.trim().length : 0, w: document.documentElement.scrollWidth, screen: document.documentElement.clientWidth }; }, v);
+    check(`${who}: ${v} opens`, st.id === "view-" + v && st.text > 0 && (!phone || st.w <= st.screen + 1) && !p.__errs.length, JSON.stringify(st) + " " + p.__errs.join(" | "));
     const secs = await p.evaluate(v => [...document.querySelectorAll(`#fside [data-subs-of="${v}"] [data-side-sec]`)].map(b => b.dataset.sideSec), v);
     for (const s of secs) {
       p.__errs.length = 0;
@@ -32,7 +32,12 @@ async function walk(p, who, phone) {
       const arrow = `#fside [data-side-toggle="${v}"]`;
       if (await p.getAttribute(arrow, "aria-expanded") !== "true") await p.click(arrow);
       await p.click(`#fside [data-side-go="${v}"][data-side-sec="${s}"]`); await p.waitForTimeout(450);
-      const ok = await p.evaluate(v => document.querySelector("section.view.active")?.id === "view-" + v, v);
+      const ok = await p.evaluate(({v,s,phone}) => {
+        const selected = document.querySelector(`[data-side-go="${v}"][data-side-sec="${s}"]`);
+        return document.querySelector("section.view.active")?.id === "view-" + v &&
+          selected?.getAttribute("aria-current") === "true" &&
+          (!phone || document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+      }, {v,s,phone});
       check(`${who}: ${v} → ${s} opens`, ok && !p.__errs.length, p.__errs.join(" | "));
     }
   }
@@ -40,8 +45,8 @@ async function walk(p, who, phone) {
 }
 
 (async () => {
-  require("esbuild").buildSync({ absWorkingDir: ROOT, entryPoints: ["src/portal.js"], bundle: true, format: "esm", alias: { "@netlify/identity": "./test/e2e/fake-identity.js" }, outfile: ".dev/portal-sidebar.js", logLevel: "error" });
-  const srv = spawn(process.execPath, ["test/e2e/server.mjs", ".dev/portal-sidebar.js", String(PORT)], { cwd: ROOT });
+  require("esbuild").buildSync({ absWorkingDir: ROOT, entryPoints: ["src/portal.js"], bundle: true, format: "esm", alias: { "@netlify/identity": "./test/e2e/fake-identity.js" }, outfile: `.dev/portal-sidebar-${PORT}.js`, logLevel: "error" });
+  const srv = spawn(process.execPath, ["test/e2e/server.mjs", `.dev/portal-sidebar-${PORT}.js`, String(PORT)], { cwd: ROOT });
   await new Promise((res, rej) => { srv.stdout.on("data", d => { if (/running/.test(String(d))) res(); }); srv.on("exit", c => rej(new Error("server exited " + c))); setTimeout(() => rej(new Error("server didn't start")), 20000); });
   const browser = await chromium.launch();
   try {
@@ -95,17 +100,42 @@ async function walk(p, who, phone) {
       await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
       await p.click("#gateForm button[type=submit]");
     };
-    const dm = await mk();
+    const dm = await mk(true);
     await signUp(dm, "Kit", "kit@example.com"); await dm.waitForSelector("#dmForm");
     await dm.fill("#dCamp", "Velmor"); await dm.click("#dmForm button[type=submit]");
     await dm.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
     check("plain sign-in and campaign setup land on Home", await dm.locator("#view-home.active").isVisible());
     check("signed-in DM: local shortcut hidden; account management retained", await dm.evaluate(() => document.querySelector("#ruHomeOffline").hidden && document.querySelector("#ruHomeSignIn span").textContent === "Account & Campaigns"));
+    // Show the genuine update UI explicitly; no reload is triggered by the test.
+    for (const [width,height] of [[320,568],[390,760],[412,915],[844,390]]) {
+      await dm.setViewportSize({width,height});
+      const state = await dm.evaluate(async () => {
+        const update = document.querySelector("#forgeUpdate");
+        update.hidden = false;
+        const hdr = document.querySelector("body > header");
+        const settle = () => new Promise(r => setTimeout(r, 270));
+        await settle();
+        const banner = update.getBoundingClientRect();
+        const first = document.querySelector("#homeMain .home-camp").getBoundingClientRect();
+        const scrolls = document.documentElement.scrollHeight > innerHeight + 1;
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        await settle();
+        const inFlow = !scrolls || hdr.getBoundingClientRect().top < -1;
+        const reload = document.querySelector("#forgeReload").getBoundingClientRect();
+        const tap = reload.height >= 44 && banner.right <= innerWidth;
+        window.scrollTo(0,0); update.hidden = true;
+        return {inFlow,tap,scrolls,overlap:banner.bottom > first.top+1,width:document.documentElement.scrollWidth};
+      });
+      check(`phone ${width}×${height}: update banner doesn't stay over Home content`,
+        state.inFlow && state.tap && !state.overlap && state.width <= width + 1, JSON.stringify(state));
+    }
+    await dm.setViewportSize({width:320,height:640});
+
     const code = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].code);
     await dm.evaluate(() => { const c = Store.list()[0]; if (c) { c.loot = [{ id: "lt1", name: "Secret dragon hoard", notes: "" }]; Store.save(c); } });
     await dm.waitForTimeout(800);
 
-    const dmLinks = await walk(dm, "DM");
+    const dmLinks = await walk(dm, "DM (phone)", true);
     check("DM: the menu has the Tracker and the Party tab", dmLinks.includes("tracker") && dmLinks.includes("party"));
     check("DM: the Players heading shows", await dm.evaluate(() => [...document.querySelectorAll("#fside .fside-grp")].some(h => !h.hidden && h.textContent === "Players")));
 

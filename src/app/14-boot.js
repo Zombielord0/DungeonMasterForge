@@ -44,6 +44,7 @@ function hdrShrink(y) {
   addEventListener("scroll", () => {
     const y = scrollY, d = y - lastY; lastY = y;
     if (!hdrPhone.matches) { set(false); hdrShrink(y); return; }
+    if (H.classList.contains("on-home")) { set(false); return; }
     if (performance.now() < hdrHold) return;
     if (!document.getElementById("newsPanel").hidden) { set(false); return; } // What's new opens from the header
     if (typing) { set(true); return; }

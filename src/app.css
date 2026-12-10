@@ -2255,3 +2255,14 @@ html.on-home :is(#fside,#mobileNav,#fsideScrim){display:none!important}
   .sp-fold-open b{margin-left:auto}
   #spFiltersBtn{flex:1 1 100%}
 }
+
+/* Keep the request form and long pasted titles within narrow phone screens. */
+@media (max-width:600px){
+  #rqForm .field.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #rqForm .field.row>*{min-width:0}
+  #rqForm :is(input,select,textarea){max-width:100%}
+  #rqForm .rq-devices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #rqForm .rq-shot{flex-wrap:wrap}
+  #rqForm .rq-shot img{max-width:min(180px,100%)}
+  #rqMain{overflow-wrap:anywhere}
+}

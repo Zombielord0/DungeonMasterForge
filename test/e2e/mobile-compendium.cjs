@@ -69,8 +69,11 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     await fireball.tap();
     const reference = mobile.locator("#characterReference[open]");
     const rules = reference.getByRole("tab", { name: "Rules" });
-    assert.equal(await reference.getByRole("tab", { name: "Overview" }).getAttribute("aria-selected"), "true");
+    assert.equal(await rules.getAttribute("aria-selected"), "true", "spells open on Rules by default");
     await size(rules);
+    const overview = reference.getByRole("tab", { name: "Overview" });
+    await overview.tap();
+    assert.equal(await overview.getAttribute("aria-selected"), "true");
     await rules.tap();
     assert.equal(await reference.getByText("Casting time").isVisible(), true);
     assert.equal(await reference.evaluate(el => el.scrollWidth <= el.clientWidth), true);

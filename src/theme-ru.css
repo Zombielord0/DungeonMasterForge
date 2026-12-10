@@ -813,3 +813,14 @@ header > .ru-brand:focus-visible{outline-offset:2px}
 @media(max-width:600px){
   #fightWin.fight-minimized{bottom:calc(var(--mobile-nav-space,60px) + 10px + env(safe-area-inset-bottom))}
 }
+
+/* The landing toolbar (including update/install rows) scrolls with Home on phones.
+   Keep the compact sticky brand on tool pages, where it aids navigation. */
+@media(max-width:600px), (max-width:900px) and (max-height:500px) and (orientation:landscape){
+  html.on-home body > header{position:relative;transform:none}
+  html.on-home #forgeReload{min-height:44px}
+  html.on-home.hdr-away body > header > :not(.ru-brand){visibility:visible}
+  html.on-home.hdr-away body > header > .ru-brand:not([hidden]){
+    position:static;inset:auto;padding-top:0;min-height:44px
+  }
+}
