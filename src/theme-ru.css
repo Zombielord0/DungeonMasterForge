@@ -922,3 +922,27 @@ body:has(#view-roster.active) #sheetTableTabs [role="tab"]:focus-visible{
   outline:2px solid var(--ru-gold-bright);
   outline-offset:-2px;
 }
+
+/* Roll results use the shared toast outside the sheet. Theme its face without
+   changing placement, animation, duration, or the dice and log logic. */
+#toast{
+  background:linear-gradient(145deg,#342219,#1c120e);
+  color:var(--ru-ivory);
+  border:1px solid #a97642;
+  border-image:url("/assets/ru-home-antique-frame.svg") 26 / 12px stretch;
+  border-radius:11px;
+  box-shadow:0 8px 20px #000a;
+  overflow-wrap:anywhere;
+}
+#view-roster.active #rollDock .rd-mode{
+  background:var(--ru-sheet-recess);
+  border-color:var(--ru-sheet-border);
+}
+#view-roster.active #rollDock .rd-mode label:has(input:checked){
+  color:var(--ru-ivory);
+  background:var(--ru-antique-selected);
+}
+#view-roster.active #rollDock .rd-mode label:focus-within{
+  outline:2px solid var(--ru-gold-bright);
+  outline-offset:-2px;
+}

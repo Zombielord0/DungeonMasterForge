@@ -60,6 +60,23 @@ const assert=require("node:assert/strict");
       const healed=await page.evaluate(()=>rosterCur().hpCur);
       assert.ok(before.current<before.max && healed===before.max, ed+" long rest uses the native healing flow");
       console.log("PASS",ed,"header long rest restores actual HP");
+      for(const dims of [null,{width:390,height:760}]){
+        if(dims)await page.setViewportSize(dims);
+        const damage=page.locator('#rosterMain [data-roll^="dmg:"]').first();
+        await damage.click({timeout:5000});
+        const roll=await page.evaluate(()=>{
+          const t=document.querySelector("#toast"), style=getComputedStyle(t), result=rosterCur().rollLog[0];
+          return {text:t.textContent,expected:`${result.total} damage`,dmg:result.dmg,
+            face:style.backgroundImage,rim:style.borderImageSource};
+        });
+        assert.ok(roll.dmg&&roll.text.includes(roll.expected),JSON.stringify(roll));
+        assert.ok(roll.face.includes("rgb(52, 34, 25)")&&roll.rim.includes("ru-home-antique-frame"),JSON.stringify(roll));
+        const rolls=page.locator('#rollDock [data-rdtoggle]');
+        if(await rolls.getAttribute("aria-expanded")==="false")await rolls.click();
+        assert.ok((await page.locator("#rollDock .rd-list .rd-total").first().textContent())===roll.expected.split(" ")[0]);
+        assert.ok(await page.locator("#rollDock .rd-mode label:has(input:checked)").evaluate(el=>getComputedStyle(el).backgroundImage.includes("ru-home-antique-red")));
+        console.log("PASS",ed,dims?"phone":"desktop","damage uses the themed toast and real Rolls total");
+      }
       assert.deepEqual(errors,[]);
       await ctx.close();
     }

@@ -200,6 +200,10 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("Roll to hit shows a d20 roll", /: d20 .*= \d+/.test(await lastToast()), await lastToast());
   await p.click('#rosterMain [data-gbdmgroll="0"]');
   check("Roll damage shows the dice", /slashing damage/.test(await lastToast()), await lastToast());
+  check("Gestalt damage result uses the Realms Unbound toast", await p.evaluate(() => {
+    const s=getComputedStyle(document.querySelector("#toast"));
+    return s.borderImageSource.includes("ru-home-antique-frame") && s.backgroundImage.includes("rgb(52, 34, 25)");
+  }));
   // item spells and effects (9.13)
   await addItem("Wand of Magic Missiles"); await toggle("Wand of Magic Missiles", "eq", true);
   await addItem("Staff of Fire"); await toggle("Staff of Fire", "eq", true);
