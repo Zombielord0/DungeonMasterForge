@@ -1,0 +1,29 @@
+diff --git a/src/theme-ru.css b/src/theme-ru.css
+index 78891b7bb..387ba23a4 100644
+--- a/src/theme-ru.css
++++ b/src/theme-ru.css
+@@ -487,3 +487,24 @@ body:has(#view-roster.active) #fside nav a[data-view].active:not([hidden])::afte
+ }
+ .ru-portrait-dialog:has(.ru-portrait-view-image){width:min(94vw,660px);overflow:auto}
+ .ru-portrait-view-image{display:block;width:100%;height:min(54dvh,520px);object-fit:contain;margin:8px 0 12px;background:#15100b}
++
++/* RU_NATIVE_SHEET_FINISH: same brass frame, crimson selection, and paper-colored
++   text across the existing live panels. No duplicate tabs or controls. */
++body:has(#view-roster.active) #sheetTableTabs{gap:3px;background:#1b140f}
++body:has(#view-roster.active) #sheetTableTabs .btn{
++  background:#25190f;color:#f6e1bd;border:1px solid #87603a;border-radius:4px;
++  min-height:44px;padding-inline:2px;box-shadow:none
++}
++body:has(#view-roster.active) #sheetTableTabs .btn[aria-selected=true]{
++  background:var(--ru-antique-selected);color:#fff2d8;border-color:#d6a76e;
++  box-shadow:inset 0 0 0 1px #4d2010,inset 0 -5px 9px #2c080692
++}
++body:has(#view-roster.active) #sheetTableTabs .btn:focus-visible{
++  outline:2px solid #ffe2a4;outline-offset:-3px
++}
++#view-roster.active #rosterMain :is(.atk-row,.rc-sk,.rc-inv tr,.rd-list li){
++  background-color:#241b14;color:#f2dfc1
++}
++#view-roster.active #rosterMain #sec-attacks{
++  background:linear-gradient(145deg,#2a1e16,#160f0a),var(--ru-antique-face)
++}
