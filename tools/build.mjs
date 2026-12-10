@@ -8,6 +8,7 @@
 //                      (extra-*.json: the open-licensed extra books, joined to the lists by dmData in src/app/01-core.js)
 //   data/extra-books.json  the extra books' credits             -> public/credits.html (the Open Game License asks for it)
 //   src/backdrop/corridor-<name>.webp  the background pictures  -> public/assets/backdrop-<name>.<fingerprint>.webp,
+//   src/backdrop/room-<name>.webp      each tab's room         -> public/assets/backdrop-room-<name>.<fingerprint>.webp,
 //                      named in the styling as /assets/backdrop-<name>.webp (left out of the offline install list, so a
 //                      phone only downloads the picture it shows; the service worker keeps it once it's been seen)
 //   src/sw.js          the offline helper (service worker)      -> public/sw.js, with the list of files above
@@ -264,8 +265,8 @@ ${ccs.length ? `<p>${ccs.map(b => h(b.name)).join(" and ")}: Creative Commons At
 }
 // the background pictures first, so the styling can name them
 const pics = {};
-for (const f of readdirSync(at("src/backdrop/")).filter(f => /^corridor-[\w-]+\.webp$/.test(f)).sort()) {
-  const name = "backdrop-" + f.slice("corridor-".length, -".webp".length);
+for (const f of readdirSync(at("src/backdrop/")).filter(f => /^(corridor|room)-[\w-]+\.webp$/.test(f)).sort()) {
+  const name = "backdrop-" + f.replace(/^corridor-/, "").slice(0, -".webp".length); /* room-library-wide.webp -> backdrop-room-library-wide */
   emit(name, "webp", readFileSync(at(`src/backdrop/${f}`)));
   pics[`/assets/${name}.webp`] = out[`/assets/${name}.webp`];
 }

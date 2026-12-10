@@ -60,6 +60,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </div>
   <div id="sideResults" class="fside-results" role="region" aria-label="Search results" aria-live="polite" hidden></div>
   <nav aria-label="Forge tools">
+    <a href="#home" data-view="home">Home</a>
     <a href="#generate" data-view="generate">Adventure</a>
     <a href="#npc" data-view="npc">NPCs</a>
     <a href="#world" data-view="world">World</a>
@@ -102,6 +103,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 <main>
 <div id="turnBar" hidden aria-live="polite"></div>
 <section class="view" id="view-home">
+ <div id="ruGuestHome">
   <div class="ru-hero">
     <div class="ru-hero-art"><img src="/assets/ru-wordmark.webp" alt="" width="460" height="210"></div>
     <div class="ru-hero-copy">
@@ -126,6 +128,8 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <a class="ru-ornate ru-feature" href="#tracker"><span class="ru-home-tile-icon" data-icon="campaigns" aria-hidden="true"></span><strong>Campaigns</strong><small>Track story, quests, and lore</small></a>
     <a class="ru-ornate ru-feature" href="#homebrew"><span class="ru-home-tile-icon" data-icon="homebrew" aria-hidden="true"></span><strong>Homebrew</strong><small>Create and import your own content</small></a>
   </div>
+ </div>
+ <div id="homeMain" class="home" hidden></div>
 </section>
 <section class="view" id="view-compendium">
   <div class="card">
@@ -551,18 +555,14 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= SPELLS ================= -->
 <section class="view" id="view-spells">
-  <div class="layout">
-    <form class="card side" id="spForm" autocomplete="off" onsubmit="return false">
-      <div class="field"><label>Rules edition</label>
-        <div class="seg"><label class="opt"><input type="radio" name="spEd" value="2024" checked><span>2024 (5.5e)</span></label><label class="opt"><input type="radio" name="spEd" value="2014"><span>2014 (5e)</span></label></div>
-      </div>
-      <div class="field"><label for="spQ">Search</label><input type="search" id="spQ" autocomplete="off" placeholder="Spell name, e.g. fireball">
-        <label class="check" style="margin:6px 0 0"><input type="checkbox" id="spInDesc"><span>Also search descriptions</span></label></div>
-      <button class="btn wide" type="button" id="spFiltersBtn" aria-expanded="false" aria-controls="spFilters">Filters</button>
+  <div class="sp-wrap">
+    <form class="card sp-top" id="spForm" autocomplete="off" onsubmit="return false">
+      <div class="sp-bar"><label class="sr-only" for="spQ">Search spells</label><input type="search" id="spQ" autocomplete="off" placeholder="Search spells, e.g. fireball">
+        <div class="seg sp-ed" role="group" aria-label="Rules edition"><label class="opt"><input type="radio" name="spEd" value="2024" checked><span>2024</span></label><label class="opt"><input type="radio" name="spEd" value="2014"><span>2014</span></label></div></div>
+      <div class="sp-lv"><span class="sp-lbl">Level</span><div class="chips" id="spLevels"><button class="chip" type="button" data-l="0" aria-pressed="false" aria-label="Cantrip">Cantrip</button><button class="chip" type="button" data-l="1" aria-pressed="false" aria-label="Level 1">1</button><button class="chip" type="button" data-l="2" aria-pressed="false" aria-label="Level 2">2</button><button class="chip" type="button" data-l="3" aria-pressed="false" aria-label="Level 3">3</button><button class="chip" type="button" data-l="4" aria-pressed="false" aria-label="Level 4">4</button><button class="chip" type="button" data-l="5" aria-pressed="false" aria-label="Level 5">5</button><button class="chip" type="button" data-l="6" aria-pressed="false" aria-label="Level 6">6</button><button class="chip" type="button" data-l="7" aria-pressed="false" aria-label="Level 7">7</button><button class="chip" type="button" data-l="8" aria-pressed="false" aria-label="Level 8">8</button><button class="chip" type="button" data-l="9" aria-pressed="false" aria-label="Level 9">9</button></div></div>
+      <div class="sp-more"><button class="btn" type="button" id="spFiltersBtn" aria-expanded="false" aria-controls="spFilters">More filters ▾</button><span class="hint" id="spShowing"></span></div>
       <div id="spFilters">
-      <div class="field"><label>Level</label>
-        <div class="chips" id="spLevels"><button class="chip" type="button" data-l="0" aria-pressed="false" aria-label="Cantrip">Cantrip</button><button class="chip" type="button" data-l="1" aria-pressed="false" aria-label="Level 1">1</button><button class="chip" type="button" data-l="2" aria-pressed="false" aria-label="Level 2">2</button><button class="chip" type="button" data-l="3" aria-pressed="false" aria-label="Level 3">3</button><button class="chip" type="button" data-l="4" aria-pressed="false" aria-label="Level 4">4</button><button class="chip" type="button" data-l="5" aria-pressed="false" aria-label="Level 5">5</button><button class="chip" type="button" data-l="6" aria-pressed="false" aria-label="Level 6">6</button><button class="chip" type="button" data-l="7" aria-pressed="false" aria-label="Level 7">7</button><button class="chip" type="button" data-l="8" aria-pressed="false" aria-label="Level 8">8</button><button class="chip" type="button" data-l="9" aria-pressed="false" aria-label="Level 9">9</button></div>
-      </div>
+      <div class="field"><label class="check"><input type="checkbox" id="spInDesc"><span>Also search descriptions</span></label></div>
       <div class="field row">
         <div><label>Class</label><select id="spClass"><option value="">Any</option></select></div>
         <div><label>School</label><select id="spSchool"><option value="">Any</option></select></div>
@@ -588,7 +588,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       </div>
     </form>
     <div>
-      <div class="card" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="spCount" style="flex:1"></span><button class="btn sm" type="button" id="spExpand" style="flex:0 0 auto">Expand all</button></div><div class="sp-target" id="spTargetRow"></div></div>
+      <div class="card" id="spCountCard" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="spCount" style="flex:1"></span><button class="btn sm" type="button" id="spExpand" style="flex:0 0 auto">Expand all</button></div><div class="sp-target" id="spTargetRow"></div></div>
       <div id="spList"></div>
       <p class="hint" style="margin-top:16px">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>, and from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>. Both are licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>. Spell data compiled by the open-source <a href="https://github.com/5e-bits/5e-database">5e-database</a> project. The SRDs hold only part of each edition's spells, so Wizards of the Coast's other spells aren't listed. Spells marked with a book's name come from open-licensed books (Kobold Press's Deep Magic and Tome of Heroes, and Spells That Don't Suck). <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>.</p>
     </div>

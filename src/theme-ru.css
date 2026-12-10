@@ -27,7 +27,8 @@ html{background:var(--ru-bg)}
 body{background:var(--ru-bg) var(--ru-stone) center/256px!important;color:var(--text)}
 /* the old animated torch glow and the corridor picture are retired */
 body::before{display:none;animation:none}
-#bgScene,.torch,.flame-cv{display:none!important}
+body:has(#view-home.active) #bgScene,.torch,.flame-cv{display:none!important}
+body:not(:has(#view-home.active)){background:none!important}
 h1,h2,h3,h4{text-shadow:0 2px 4px #000a;letter-spacing:.02em}
 a{color:var(--gold2)}
 :focus-visible{outline:2px solid #ffe0a1;outline-offset:2px}
@@ -312,7 +313,15 @@ body:has(#view-home.active) .ru-link.active::after,body:has(#view-home.active) .
 /* RU_ROSTER_40: use the approved Home antique assets; preserve the original sheet and all data controls. */
 #ruRosterGallery[hidden],#ruRosterEmpty[hidden]{display:none!important}
 #view-roster.ru-gallery-open>.layout,#view-roster.ru-gallery-open>#ruRosterBack{display:none!important}
-#ruRosterBack{margin:0 0 12px;min-height:44px;color:var(--ru-gold-bright)}
+#ruRosterBack{margin:0 0 8px;color:var(--ru-gold-bright)}
+@media (pointer:coarse){#ruRosterBack{min-height:44px}}
+@media(min-width:901px) and (max-height:940px){
+  #view-roster:has(#forgeBox[open]) #pcSide{padding-block:10px}
+  #view-roster:has(#forgeBox[open]) #forgeBox{margin-top:4px}
+  #view-roster:has(#forgeBox[open]) #pcForm{padding-top:4px}
+  #view-roster:has(#forgeBox[open]) #pcForm .field{margin-bottom:4px}
+}
+@media(min-width:601px){.hdr-auto header>#acctBtn:not([hidden]){display:inline-flex;max-width:15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 #ruRosterGallery{min-width:0;color:var(--ru-ivory);padding:clamp(8px,1.4vw,24px);background:linear-gradient(180deg,#120d09a0,#120d09e0),var(--ru-stone);border:1px solid #73542d;box-shadow:0 8px 24px #0008}
 .ru-roster-heading{min-height:clamp(112px,12vw,210px);display:grid;place-items:center;background:url('/assets/ru-roster-left.webp') left center/auto 100% no-repeat,url('/assets/ru-roster-right.webp') right center/auto 100% no-repeat;position:relative;overflow:hidden}
 .ru-roster-heading-copy{position:relative;text-align:center;padding:14px 12px;background:radial-gradient(ellipse,#100c09e8 40%,#100c0900 80%);width:min(100%,850px)}
@@ -576,4 +585,89 @@ body:has(#view-roster.active) :is(#actModal,#choiceModal,#lvModal,#impCharModal,
 body:has(#view-roster.active) #lvModal .box>.row:has([data-lvyes]){
   background:var(--ru-sheet-face);
   border-color:var(--ru-sheet-border);
+}
+
+/* Home is a landing screen, not a long tool page. Size art and controls to the
+   available height, without locking document scroll for zoom or short windows. */
+body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
+#view-home{padding-block:clamp(8px,1.5svh,24px)}
+#view-home .ru-hero{min-height:clamp(235px,53svh,720px)}
+#view-home .ru-hero-art{padding-bottom:0}
+#view-home .ru-hero-art img{max-height:39svh;object-fit:contain}
+#view-home .ru-hero-copy h2{font-size:clamp(30px,min(3.25vw,6svh),77px)}
+#view-home .ru-intro{margin-block:clamp(7px,1.4svh,16px) clamp(12px,2svh,30px);font-size:clamp(17px,min(1.9vw,3.2svh),40px)}
+#view-home .ru-role{min-height:clamp(62px,11svh,140px)}
+#view-home .ru-feature{min-height:clamp(92px,19svh,290px)}
+#view-home .ru-home-tile-icon{width:clamp(34px,7.2svh,89px);height:clamp(34px,7.2svh,89px)}
+@media(min-width:1000px){#view-home .ru-features{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:760px){
+  #view-home{padding:4px 0 8px}
+  #view-home .ru-hero{min-height:0}
+  #view-home .ru-hero-art{height:clamp(40px,10svh,132px)}
+  #view-home .ru-hero-copy{padding:4px 3px 3px}
+  #view-home .ru-hero-copy h2{font-size:clamp(24px,6.9vw,39px);margin:4px 0}
+  #view-home .ru-rule{margin:4px auto}
+  #view-home .ru-intro{font-size:clamp(15px,4vw,23px);margin-block:5px 9px}
+  #view-home .ru-roles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #view-home .ru-role{min-height:60px;justify-content:center;gap:6px;padding:7px 5px}
+  #view-home .ru-role strong{font-size:clamp(15px,4.15vw,24px)}
+  #view-home .ru-role small{font-size:clamp(10px,2.65vw,13px)}
+  #view-home .ru-home-role-icon{width:clamp(24px,7vw,42px);height:clamp(24px,7vw,42px)}
+  #view-home .ru-features{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #view-home .ru-feature{display:flex;min-height:80px;justify-content:center;text-align:center;padding:5px 3px;gap:3px}
+  #view-home .ru-home-tile-icon{width:clamp(24px,7.2vw,44px);height:clamp(24px,7.2vw,44px)}
+  #view-home .ru-feature strong{font-size:clamp(12px,3.15vw,18px)}
+  #view-home .ru-feature small{font-size:clamp(9px,2.3vw,12px)}
+}
+@media(max-width:600px){
+  body:has(#view-home.active) main{padding-inline:8px;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+}
+#gate:has([data-g=home]){overscroll-behavior:contain}
+@media(min-width:761px) and (max-width:999px) and (orientation:portrait){
+  #view-home .ru-hero{min-height:42svh}
+  #view-home .ru-feature{min-height:clamp(92px,17svh,180px)}
+}
+@media(max-width:375px) and (max-height:620px){
+  #view-home .ru-hero-art{height:9px}
+  #view-home .ru-feature{min-height:67px}
+}
+
+/* The legacy active marker is a rotated square. Reset it before drawing the
+   antique frame so its left corner cannot stack over the sidebar artwork. */
+body:has(#view-roster.active) #fside nav a[data-view].active:not([hidden])::after{
+  width:auto;height:auto;margin:0;transform:none;background:none;box-shadow:none;
+}
+
+/* Fit a complete name to the space left by the portrait and vitals, not to
+   the monitor width. The button gets its own space alongside the details. */
+#view-roster.active .ru-sheet-identity{container-type:inline-size;min-width:0}
+#view-roster.active .ru-sheet-title h2{
+  font-size:clamp(1.2rem,8.5cqi,2.25rem);line-height:1.12;text-wrap:balance;overflow-wrap:anywhere;
+}
+#view-roster.active .ru-sheet-identity-meta{display:flex;align-items:center;gap:4px;margin-top:5px}
+#view-roster.active .ru-sheet-identity-meta p{min-width:0;flex:1 1 auto}
+#view-roster.active .ru-sheet-identity-meta .ru-sheet-edit{flex:0 0 auto}
+
+#ruGuestHome[hidden],#homeMain[hidden]{display:none!important}
+#view-home #homeMain{min-height:0;padding:clamp(6px,1.4svh,20px) 0 8px}
+#view-home .home-emblem{width:clamp(32px,8svh,72px);height:clamp(32px,8svh,72px)}
+#view-home .home-wrap h1{font-size:clamp(1.4rem,4svh,2.5rem);margin-block:3px 10px}
+#view-home :is(.home-camp,.home-path){background:var(--ru-antique-face);border-color:var(--ru-rim);padding:10px}
+#view-home .home-tile{background:var(--ru-antique-face);border-color:var(--ru-line);min-height:44px;padding:6px 8px}
+#view-home .home-tile.go{background:var(--ru-antique-selected);color:var(--ru-ivory)}
+#view-home .home-tile.off{opacity:.7}
+#view-home .home-foot{margin:9px 0 0}
+#view-home .home-menu{background:#251a10}
+@media(max-width:760px){
+  body:has(#view-home.active) main:has(#homeMain:not([hidden])){padding-bottom:env(safe-area-inset-bottom)}
+  #view-home .home-camp{gap:6px;margin-bottom:8px}
+  #view-home .home-paths{gap:6px}
+  #view-home .home-path>p{margin-bottom:4px}
+  #view-home .home-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #view-home .home-tile{font-size:clamp(.74rem,3.1vw,.9rem);gap:4px;overflow-wrap:anywhere}
+  #view-home .home-tile span{font-size:13px;flex:none}
+  #view-home .home-menu{min-width:0;width:min(230px,calc(100vw - 36px))}
+}
+@media(max-width:600px){
+  html.on-home.fside-open #fside{display:flex!important}
 }

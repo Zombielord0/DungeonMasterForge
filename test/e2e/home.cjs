@@ -21,6 +21,18 @@ async function open(browser, URL, vp, hash = "") {
   return { p, ctx };
 }
 const active = p => p.evaluate(() => document.querySelector("section.view.active")?.id);
+async function homeFits(p, width, height) {
+  await p.setViewportSize({width,height});
+  const sizes = await p.evaluate(() => {
+    const doc = document.documentElement, links = [...document.querySelectorAll("#view-home a:not([hidden]), #ruHomeSignIn:not([hidden]), #ruHomeOffline:not([hidden])")];
+    const bar = document.querySelector("#mobileNav");
+    const bottom = bar.getClientRects().length ? bar.getBoundingClientRect().top : innerHeight;
+    return { height: doc.scrollHeight, viewport: doc.clientHeight, width: doc.scrollWidth, viewportWidth: doc.clientWidth,
+      clipped:links.some(el => el.getClientRects().length && el.getBoundingClientRect().bottom > bottom + 1) };
+  });
+  check(`Home fits ${width} × ${height} with all actions visible`,
+    sizes.height <= sizes.viewport + 1 && sizes.width <= sizes.viewportWidth + 1 && !sizes.clipped, JSON.stringify(sizes));
+}
 
 async function checkPortrait(p, phone) {
   const button=p.getByRole("button",{name:"Import character portrait",exact:true});
@@ -60,7 +72,7 @@ async function checkPortrait(p, phone) {
 async function checkInitiative(p, edition, phone) {
   await p.evaluate(edition => {
     if (location.hash !== "#roster") location.hash = "#roster";
-    const c = generateCharacter({seed:"ru-initiative-"+edition,name:"Initiative test "+edition,cls:"Fighter",level:5,ed:edition});
+    const c = generateCharacter({seed:"ru-initiative-"+edition,name:"Adela Willowwhisper",cls:"Fighter",level:5,ed:edition});
     pcEnsure(c); c.rollLog = []; PCS.roster=[c]; currentPC=null; RC.id=c.id;
     forgeOpen(false); renderRosterTab();
     ROLL.mode="adv"; // Check the native mode is honored, not a second independent roller.
@@ -81,6 +93,22 @@ async function checkInitiative(p, edition, phone) {
   check(edition+" native Initiative control remains available",await p.locator('#rosterMain button[data-roll="init"]').count()===1);
   if (!phone) await p.waitForFunction(() => document.activeElement?.matches("#ruSheetSummary button[data-ru-initiative]"));
   if(!phone){
+    for(const width of [1280,1440,1600]){
+      await p.setViewportSize({width,height:900});
+      const frame=p.locator('#fside nav a[data-view="roster"].active');
+      const heading=p.locator('#ruSheetSummary h2');
+      const fitted=await heading.evaluate(h=>{
+        const name=h.firstChild, surname="Willowwhisper", at=name.textContent.indexOf(surname), range=document.createRange();
+        range.setStart(name,at); range.setEnd(name,at+surname.length);
+        return range.getClientRects().length===1 && h.textContent==="Adela Willowwhisper" && h.scrollWidth<=h.clientWidth+1;
+      });
+      check(`desktop ${width}: character surname stays together and edit is accessible`, fitted && await p.getByRole("button",{name:"Edit character name"}).isVisible());
+      check(`desktop ${width}: selected Characters frame stays flush with the row`,await frame.evaluate(a=>{
+        const p=getComputedStyle(a,'::after');
+        return p.transform==="none" && p.marginLeft==="0px" && p.backgroundColor==="rgba(0, 0, 0, 0)" && ['top','right','bottom','left'].every(k=>p[k]==="0px");
+      }));
+    }
+    await p.setViewportSize({width:1440,height:900});
     await p.evaluate(() => {const native=document.querySelector('#rosterMain [data-roll=init]');native.disabled=true;});
     await tile.waitFor({state:"detached"});
     check(edition+" disabled native roll leaves a noninteractive vital",await p.locator('#ruSheetSummary div[data-kind=init]').count()===1);
@@ -96,6 +124,7 @@ async function checkInitiative(p, edition, phone) {
     /* laptop */
     let { p, ctx } = await open(browser, URL, { width: 1440, height: 900 });
     check("Home is the first page", await active(p) === "view-home");
+    for (const [w,h] of [[1920,768],[1366,768],[1024,768],[768,1024],[1440,900]]) await homeFits(p,w,h);
     check("the page is called Realms Unbound", (await p.title()) === "Realms Unbound");
     check("Home's top-bar link is marked", await p.evaluate(() => document.querySelector('.ru-topnav [data-ru="home"]').classList.contains("active")));
     check("Home is full width, without the side menu", await p.evaluate(() => getComputedStyle(document.querySelector("#fside")).display === "none"));
@@ -154,14 +183,18 @@ async function checkInitiative(p, edition, phone) {
     /* phone: More still opens the side menu on Home */
     ({ p, ctx } = await open(browser, URL, { width: 390, height: 844 }));
     check("phone: Home is the first page", await active(p) === "view-home");
+    const homePhoneViewport = p.viewportSize();
+    for (const [w,h] of [[320,568],[390,664],[390,844],[430,932]]) await homeFits(p,w,h);
+    await p.setViewportSize(homePhoneViewport);
     check("phone: nothing scrolls sideways", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     check("phone: centered logo and hamburger", await p.evaluate(() => { const b = document.querySelector(".ru-brand").getBoundingClientRect(), m = document.querySelector("#ruMobileMenu").getBoundingClientRect(); return b.width > 0 && Math.abs((b.left + b.right) / 2 - innerWidth / 2) <= 8 && m.width >= 44 && m.height >= 44; }));
     await p.click("#ruMobileMenu"); await p.waitForTimeout(300);
     check("phone: hamburger opens existing drawer and both controls report it", await p.evaluate(() => document.documentElement.classList.contains("fside-open") && ["ruMobileMenu", "mobileMore"].every(id => document.getElementById(id).getAttribute("aria-expanded") === "true")));
     await p.keyboard.press("Escape"); await p.waitForTimeout(300);
     check("phone: Escape closes drawer and restores focus", await p.evaluate(() => !document.documentElement.classList.contains("fside-open") && document.activeElement.id === "ruMobileMenu" && ["ruMobileMenu", "mobileMore"].every(id => document.getElementById(id).getAttribute("aria-expanded") === "false")));
-    await p.click("#mobileMore"); await p.waitForTimeout(300);
-    check("phone: More opens the side menu on Home", await p.evaluate(() => { const r = document.querySelector("#fside").getBoundingClientRect(); return document.documentElement.classList.contains("fside-open") && r.width > 0 && r.left >= 0; }));
+    check("phone: bottom navigation waits until a tool is open", await p.locator("#mobileNav").isHidden());
+    await p.click("#ruMobileMenu"); await p.waitForTimeout(300);
+    check("phone: the header opens a usable tools drawer from Home", await p.evaluate(() => {const r=document.querySelector("#fside").getBoundingClientRect();return document.documentElement.classList.contains("fside-open") && r.width>120 && r.left>=0;}));
     await p.keyboard.press("Escape");
     await checkInitiative(p, "2024", true);
     await checkPortrait(p, true);

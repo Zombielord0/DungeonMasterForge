@@ -67,7 +67,7 @@ const probe = sel => {
     check(`${size}: a forged creature is on parchment (monsters) or crimson vellum (villains), readable`, r.roots > 0 && !r.faint.length, JSON.stringify(r));
 
     // stone, with the book font: spells, items, the Monster Manual, a character sheet, the Journal
-    await p.goto(URL + "#spells"); await p.waitForFunction(() => document.querySelector("#spList .sp-row"));
+    await p.goto(URL + "#spells"); await p.click("#spList .sp-fold-open"); await p.waitForFunction(() => document.querySelector("#spList .sp-row"));
     await p.goto(URL + "#items"); await p.waitForFunction(() => document.querySelector("#itList .sp-row"));
     await p.goto(URL + "#monsters"); await p.click('label.opt:has(input[value="srd"])'); await p.waitForFunction(() => document.querySelector("#bsList .sp-row"));
     await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof generateCharacter === "function");

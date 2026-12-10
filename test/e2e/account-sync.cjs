@@ -16,13 +16,13 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const ready = p => p.waitForFunction(() => typeof Cloud !== "undefined" && typeof renderTracker === "function");
     const saved = p => p.waitForFunction(() => Cloud.on && !Cloud.offline && !Object.keys(Cloud.meta.dirty).length && !Object.values(Cloud.busy).some(Boolean), null, { timeout: 15000 });
     const signUp = async (p, name, email) => {
-      await p.goto(URL); await ready(p); await p.waitForSelector("#gate.open");
+      await p.goto(URL); await ready(p); await p.click("#ruHomeSignIn"); await p.waitForSelector("#gate.open");
       await p.click("text=New here? Create an account");
       await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
       await p.click("#gateForm button[type=submit]");
     };
     const signIn = async (p, email) => {
-      await p.goto(URL); await ready(p); await p.waitForSelector("#gate.open");
+      await p.goto(URL); await ready(p); await p.click("#ruHomeSignIn"); await p.waitForSelector("#gate.open");
       await p.fill("#gEmail", email); await p.fill("#gPass", "password123"); await p.click("#gateForm button[type=submit]");
     };
     const notNow = async p => { await p.waitForSelector("#gLater"); await p.click("#gLater"); };

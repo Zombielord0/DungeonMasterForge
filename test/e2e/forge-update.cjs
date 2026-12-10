@@ -99,6 +99,7 @@ function nextBuild(dir) {
     staticRoot = PUBLIC;
     const dm = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await dm.goto(url);
+    await dm.click("#ruHomeSignIn");
     await dm.getByText("New here? Create an account").click();
     await dm.fill("#gName", "Kit");
     await dm.fill("#gEmail", "update@example.com");

@@ -105,10 +105,27 @@ function rosterAfterLoad() {
   rosterAutoForge = false;
   if (!CB.on) forgeOpen(false);
 }
+/* Each tab has its own room of the dungeon behind it (owner, 2026-12-09): the pictures are src/backdrop/room-*.webp, the
+   styling picks one from <html data-room>, and the live flames (15-torch.js) follow the "forge-room" event.
+   A tab not listed here shows the corridor. */
+const ROOM_OF = {
+  spells: "library", compendium: "library", feats: "library", homebrew: "library",
+  monsters: "beasthall",
+  tracker: "warroom", generate: "warroom", "dm-settings": "warroom", party: "warroom",
+  roster: "armoury", character: "armoury", items: "armoury",
+  npc: "tavern",
+  world: "maproom", map: "maproom",
+};
+function roomSet(v) {
+  const room = ROOM_OF[v] || "corridor", h = document.documentElement;
+  if (h.dataset.room === room) return;
+  h.dataset.room = room;
+  window.dispatchEvent(new Event("forge-room"));
+}
 function route() {
   if (typeof window.ruRosterBeforeRoute === "function") window.ruRosterBeforeRoute(); // internal routes keep the original sheet
   const views = (window.Portal && Portal.views) || ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
-  let v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : ((window.Portal && Portal.home) || "home");
+  let v = !window.Portal?.homeGuest?.() && views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
   /* Characters and My Characters are one tab (#roster) since 2026-11-19; #character (old links, a player's home) opens it with the forge form */
   if (v === "character") {
     v = "roster";
@@ -122,7 +139,7 @@ function route() {
   if (v === "roster" && location.hash !== "#roster") history.replaceState(null, "", "#roster");
   const previous = $("section.view.active");
   $$("section.view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
-  if (hdrPhone.matches && previous && previous.id !== "view-" + v) {
+  if ((hdrPhone.matches || v === "home") && previous && previous.id !== "view-" + v) {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.documentElement.classList.remove("hdr-away");
   }
@@ -146,6 +163,10 @@ function route() {
   if (v === "whispers" && window.Portal) Portal.renderWhispers();
   if (v === "journal" && window.Portal) Portal.renderJournal();
   if (v === "requests") renderRequests();
+  if (v === "home" && window.homeReady) renderHome(); /* 22-home.js */
+  roomSet(v);
+  /* the Home screen stands alone: no side menu or phone bar until someone picks where to start (owner, 2026-12-09) */
+  document.documentElement.classList.toggle("on-home", v === "home"); if (v === "home") document.documentElement.classList.remove("fside-open");
   hdrSync();
   mobileNavSync(v);
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */

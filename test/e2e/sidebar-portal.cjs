@@ -9,9 +9,18 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
 
 async function walk(p, who, phone) {
   const links = await p.evaluate(() => [...document.querySelectorAll("#fside nav a[data-view]")].filter(a => !a.hidden).map(a => a.dataset.view));
-  await p.evaluate(v => { location.hash = "#" + v; }, links[0]); await p.waitForTimeout(300); /* Home (the first page) has no side menu */
+  /* Home stands alone (2026-12-09): a fresh sign-in lands there with no side menu, so step off it first, and check Home by its address */
+  const away = links.find(v => v !== "home");
+  await p.evaluate(a => { location.hash = a; }, away); await p.waitForTimeout(400);
   for (const v of links) {
     p.__errs.length = 0;
+    if (v === "home") {
+      await p.evaluate(() => { location.hash = "home"; }); await p.waitForTimeout(600);
+      const h = await p.evaluate(() => ({ id: document.querySelector("section.view.active")?.id, menu: getComputedStyle(document.querySelector("#fside")).display }));
+      check(`${who}: home opens, without the side menu`, h.id === "view-home" && h.menu === "none" && !p.__errs.length, JSON.stringify(h) + " " + p.__errs.join(" | "));
+      await p.evaluate(a => { location.hash = a; }, away); await p.waitForTimeout(400);
+      continue;
+    }
     if (phone) { await p.click("#mobileMore"); await p.waitForTimeout(250); }
     await p.click(`#fside nav a[data-view="${v}"]`); await p.waitForTimeout(600);
     const st = await p.evaluate(v => { const s = document.querySelector("section.view.active"); return { id: s && s.id, text: s ? s.innerText.trim().length : 0 }; }, v);
@@ -50,6 +59,17 @@ async function walk(p, who, phone) {
       await p.goto(URL);
       await ready(p);
       const gate = p.locator("#gate.open"), help = p.getByRole("dialog", { name: "Install the Forge" });
+      await p.locator("#ruHomeSignIn").waitFor();
+      check("fresh phone opens Home, not a sign-in wall", await p.locator("#view-home.active").isVisible() && await gate.count() === 0);
+      await p.locator("#ruHomeSignIn").tap();
+      await gate.getByRole("button", {name:"Back to Home"}).tap();
+      check("cancel sign-in restores focus to Home's sign-in shortcut", await gate.count() === 0 && await p.locator("#ruHomeSignIn").evaluate(e => e === document.activeElement));
+      await p.goto(URL + "#roster");
+      await gate.waitFor();
+      check("a signed-out sheet bookmark prompts over Home and retains its destination", await p.locator("#view-home.active").isVisible() && p.url().endsWith("#roster"));
+      await gate.getByRole("button",{name:"Back to Home"}).tap();
+      check("canceling a bookmark prompt does not expose the sheet", p.url().endsWith("#home") && await p.locator("#view-home.active").isVisible());
+      await p.locator("#ruHomeSignIn").tap();
       await gate.getByRole("button", { name: "Install app" }).tap();
       check("iPhone: install help opens before sign-in", (await help.innerText()).includes("Add to Home Screen"));
       await help.getByRole("button", { name: "Done" }).tap();
@@ -70,7 +90,7 @@ async function walk(p, who, phone) {
       check("iPhone: install help remains accessible after leaving sign-in", await help.isVisible());
     } finally { await iphone.close(); }
     const signUp = async (p, name, email) => {
-      await p.goto(URL); await ready(p); await p.waitForSelector("#gate.open");
+      await p.goto(URL); await ready(p); await p.click("#ruHomeSignIn"); await p.waitForSelector("#gate.open");
       await p.click("text=New here? Create an account");
       await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
       await p.click("#gateForm button[type=submit]");
@@ -79,6 +99,7 @@ async function walk(p, who, phone) {
     await signUp(dm, "Kit", "kit@example.com"); await dm.waitForSelector("#dmForm");
     await dm.fill("#dCamp", "Velmor"); await dm.click("#dmForm button[type=submit]");
     await dm.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
+    check("plain sign-in and campaign setup land on Home", await dm.locator("#view-home.active").isVisible());
     check("signed-in DM: local shortcut hidden; account management retained", await dm.evaluate(() => document.querySelector("#ruHomeOffline").hidden && document.querySelector("#ruHomeSignIn span").textContent === "Account & Campaigns"));
     const code = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].code);
     await dm.evaluate(() => { const c = Store.list()[0]; if (c) { c.loot = [{ id: "lt1", name: "Secret dragon hoard", notes: "" }]; Store.save(c); } });

@@ -261,7 +261,7 @@
     const portrait=portraitWidget(c,name);
     const identity=make('div',null,'ru-sheet-identity'),title=make('div',null,'ru-sheet-title');title.append(make('h2',name));
     const edit=make('button',null,'ru-sheet-edit');edit.type='button';edit.setAttribute('aria-label','Edit character name');edit.title='Edit character name';edit.append(icon('edit'));
-    const nameField=()=>main.querySelector('[data-rf="name"], .title-input');edit.hidden=!nameField();edit.addEventListener('click',()=>{const field=nameField();if(field&&field.getClientRects().length){field.scrollIntoView({block:'center'});field.focus({preventScroll:true});}});title.append(edit);identity.append(title,make('p',description));head.append(portrait,identity);content.append(head);
+    const nameField=()=>main.querySelector('[data-rf="name"], .title-input');edit.hidden=!nameField();edit.addEventListener('click',()=>{const field=nameField();if(field&&field.getClientRects().length){field.scrollIntoView({block:'center'});field.focus({preventScroll:true});}});const meta=make('div',null,'ru-sheet-identity-meta');meta.append(make('p',description),edit);identity.append(title,meta);head.append(portrait,identity);content.append(head);
     const vitals=make('div',null,'ru-sheet-vitals');
     for(const [kind,label,value] of [['hp','HP',hp!==''&&max!==''?`${hp} / ${max}`:''],['ac','AC',ac],['init','Initiative',initiative]]){
       const interactive=kind==='init'&&canRollInitiative;

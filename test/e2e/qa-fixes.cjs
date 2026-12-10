@@ -69,7 +69,7 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
   // QA-7: on phones the short header shows the Forge's whole name
   for (const w of [320, 360, 390]) {
     await p.setViewportSize({ width: w, height: 844 }); await p.goto(p.url().replace(/#.*/, "#spells")); await p.waitForTimeout(400);
-    const h = await p.evaluate(() => { const l = document.querySelector(".hdr-mini-label"), t = document.querySelector("#hdrToggle"); return { cut: l.scrollWidth > l.clientWidth + 1, shown: l.getClientRects().length > 0, label: t.getAttribute("aria-label") || t.textContent }; });
+    const h = await p.evaluate(() => { const l = document.querySelector(".ru-brand"), img = l.querySelector("img"), t = document.querySelector("#hdrToggle"), a = l.getBoundingClientRect(), b = img.getBoundingClientRect(); return { cut: b.left < a.left - 1 || b.right > a.right + 1, shown: b.width > 0 && img.naturalWidth > 0 && img.alt === "Realms Unbound", label: t.getAttribute("aria-label") || t.textContent }; });
     check(`QA-7: at ${w} px the header name isn't cut off, and the toolbar button still says what it does`, h.shown && !h.cut && /Show toolbar/.test(h.label), JSON.stringify(h));
   }
 
@@ -257,7 +257,7 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
     !sb.prep.includes("Forge Test Breeze") && !sb.hb.includes("Forge Test Breeze") &&
     sb.dropped.some(line => /Forge Test Breeze.*complete rules required.*saved in notes/i.test(line)) &&
     /Spell to review: Forge Test Breeze \(2014 rules, cantrip\)/.test(sb.notes), JSON.stringify(sb));
-  await p.goto(p.url().replace(/#.*/, "#spells")); await p.waitForFunction(() => document.querySelector("#spList .sp-row"));
+  await p.goto(p.url().replace(/#.*/, "#spells")); await p.click("#spList .sp-fold-open"); await p.waitForFunction(() => document.querySelector("#spList .sp-row"));
   // a DM's own homebrew spell with a reference spell's name can be saved, and wins wherever the spell is looked up
   const hbs = await p.evaluate(() => { spLoad();
     const err = hbBuiltIn("spell", "Forge Test Breeze", "", "2014") ? "built-in" : "";

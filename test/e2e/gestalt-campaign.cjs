@@ -28,7 +28,7 @@ const gestalt = (id, variant = "balanced") => ({
     const lastToast = async p => { await p.waitForTimeout(150); return (p.__toasts || []).slice(-1)[0] || ""; };
     const toastSince = async (p, n) => { await p.waitForTimeout(150); return (p.__toasts || []).slice(n).join(" | "); };
     const signUp = async (p, name, email) => {
-      await p.goto(URL); await ready(p); await p.waitForSelector("#gate.open");
+      await p.goto(URL); await ready(p); await p.click("#ruHomeSignIn"); await p.waitForSelector("#gate.open");
       await p.click("text=New here? Create an account");
       await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
       await p.click("#gateForm button[type=submit]");

@@ -13,7 +13,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
   try {
     const mk = async tag => { const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" }); const p = await ctx.newPage(); p.on("pageerror", e => errs.push(tag + ": " + e.message)); return p; };
     const signUp = async (p, name, email) => {
-      await p.goto(URL); await p.waitForSelector("#gate.open");
+      await p.goto(URL); await p.click("#ruHomeSignIn"); await p.waitForSelector("#gate.open");
       await p.click("text=New here? Create an account");
       await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
       await p.click("#gateForm button[type=submit]");
@@ -132,6 +132,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
 
     const secondDevice = await mk("defaults second device");
     await secondDevice.goto(URL);
+    await secondDevice.click("#ruHomeSignIn");
     await secondDevice.fill("#gEmail", "kit@example.com");
     await secondDevice.fill("#gPass", "password123");
     await secondDevice.click("#gateForm button[type=submit]");

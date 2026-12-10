@@ -263,7 +263,7 @@ const server = http.createServer((req, res) => {
   check("spells, monsters and items all load", r.spells > 600 && r.monsters > 600 && r.items > 600, JSON.stringify(r));
   check("random encounters and imports use the same monster list as the Monster Manual", r.shared && r.rand > 100 && r.idx > 300, JSON.stringify(r));
   check("the text copies are dropped once read", r.dropped);
-  await p.goto(URL + "#spells"); await p.waitForFunction(() => document.querySelectorAll("#view-spells .sp-row, #view-spells [data-sp], #spList > *").length > 5, null, { timeout: 10000 }).then(() => check("Spells tab lists spells", true), () => check("Spells tab lists spells", false));
+  await p.goto(URL + "#spells"); await p.click("#spList .sp-fold-open").catch(() => { }); await p.waitForFunction(() => document.querySelectorAll("#view-spells .sp-row, #view-spells [data-sp], #spList > *").length > 5, null, { timeout: 10000 }).then(() => check("Spells tab lists spells", true), () => check("Spells tab lists spells", false));
 
   // a second visit doesn't download the data again
   await p.evaluate(() => navigator.serviceWorker.ready);

@@ -22,6 +22,7 @@ const url = `http://localhost:${port}/`;
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
       const p = await ctx.newPage(); p.on("pageerror", e => errors.push(e.message));
       await p.goto(url);
+      await p.click("#ruHomeSignIn");
       await p.getByText("New here? Create an account").click();
       await p.locator("#gName").fill(tag);
       await p.locator("#gEmail").fill(tag + "@example.com");
