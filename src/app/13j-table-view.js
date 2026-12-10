@@ -143,7 +143,7 @@ function applyGestaltSheetTable(c, main, state) {
   for (const node of [...original.children]) {
     if (node.hasAttribute("data-gbpending")) { main.insertBefore(node, original); continue; }
     let target = setup;
-    if (node.matches("#sec-gbatk, #sec-gbturn")) target = play;
+    if (node.matches("#sec-gbscores, #sec-gbatk, #sec-gbturn")) target = play;
     else if (node.matches("#sec-gbcombat, #sec-gbres")) target = vitals;
     else if (node.matches("#sec-spells")) target = spells;
     else if (node.matches("[data-table-proficiency]")) target = training;

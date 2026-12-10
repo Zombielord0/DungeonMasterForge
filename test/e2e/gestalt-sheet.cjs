@@ -40,6 +40,24 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const save = (p, r) => p.evaluate(r => { const err = CharacterProgression.gestaltRecordError(r); if (err) return err; PCS.roster = PCS.roster.filter(x => x.id !== r.id); PCS.roster.unshift(r); currentPC = null; RC.id = r.id; forgeOpen(false); pcShow("sheet"); pcPersist(); renderRosterTab(); return ""; }, r);
   const txt = (sel, pg = p) => pg.evaluate(sel => document.querySelector(`#rosterMain ${sel}`)?.textContent.replace(/\s+/g, " ").trim() || "", sel);
 
+  async function checkAbilityPanel(page, label) {
+    const panel = page.locator("#rosterMain #sec-gbscores");
+    check(`Gestalt ${label}: the Ability Scores panel is visible with the saved values`, await panel.isVisible() && await panel.evaluate(el => {
+      const c = rosterCur(), values = gestaltView(c).scores, cells = [...el.querySelectorAll(".ru-gb-ability-grid > div")];
+      return el.querySelector("h3").textContent === "Ability Scores"
+        && cells.length === 6 && cells.every((cell, i) => cell.querySelector("dt").textContent === AB_NAME[AB[i]]
+          && +cell.querySelector("strong").textContent === values[AB[i]]
+          && cell.querySelector("dd span").textContent === "(" + sgn(mod(values[AB[i]])) + ")")
+        && el.querySelector(".ru-gb-ability-meta b").textContent === sgn(CharacterProgression.proficiencyBonus(c.characterLevel))
+        && el.querySelector(".ru-gb-ability-meta").textContent.includes(c.align || "");
+    }));
+    check(`Gestalt ${label}: scores precede Attacks without covering controls`, await panel.evaluate(el => {
+      const attack = document.querySelector("#rosterMain #sec-gbatk"), grid = el.querySelector("dl");
+      return !!(el.compareDocumentPosition(attack) & Node.DOCUMENT_POSITION_FOLLOWING)
+        && grid.scrollWidth <= grid.clientWidth + 1 && !el.querySelector(".ru-gb-ability-grid button");
+    }));
+  }
+
   async function checkPortrait(page, label) {
     const button=page.getByRole("button",{name:"Import character portrait",exact:true});
     await button.click();
@@ -89,6 +107,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const cp = rec({ id: "Brann", A: "Cleric", B: "Paladin", level: 6, subA: "Life Domain", subB: "Oath of Devotion", bg: "Acolyte",
     base: { str: 15, dex: 10, con: 14, int: 8, wis: 15, cha: 13 }, bonus: { wis: 2, cha: 1 }, saves: ["wis", "cha"], skills: ["Medicine", "Persuasion", "Athletics"] });
   check("Cleric/Paladin 6 is valid", (await save(p, cp)) === "");
+  await checkAbilityPanel(p, "desktop");
   const head = await txt("[data-gbhead]"), tags = await txt("[data-gbtags]");
   check("7.1 the header shows both classes and subclasses", /Level 6 Cleric \/ Paladin • Life Domain \/ Oath of Devotion/.test(head) && /Cleric 6 · Life Domain/.test(tags) && /Paladin 6 · Oath of Devotion/.test(tags), head + " | " + tags);
   check("7.2 the variant and the rules version show", /Gestalt · Balanced/.test(tags) && /Gestalt rules v1/.test(tags) && /^Balanced: Two starting saves/.test(await txt("[data-gbvarianttext]")), tags);
@@ -239,6 +258,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
       for (const tab of ["Play", "Spells", "Skills", "More", "Gear"]) {
         await q.getByRole("tab", {name:tab,exact:true}).click();
         await checkWidth(tab);
+        if (tab === "Play") await checkAbilityPanel(q, "phone Play");
       }
       const labels = await q.evaluate(() => { const td = document.querySelector("#rosterMain .rc-inv tbody td:nth-child(2)"); return td ? getComputedStyle(td, "::before").content : ""; });
       check("…the inventory's phone cards say Item, not the party table's AC", labels === '"Item"', labels);
@@ -253,6 +273,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
       check("…the concentration shortcut opens Play and reveals Resources", await q.getByRole("tab", {name:"Play",selected:true}).count() === 1 && await q.isVisible("#sec-gbres"));
     } else {
       await checkWidth("full sheet");
+      await checkAbilityPanel(q, "tablet");
       await q.locator("#ruSheetSummary[data-ru-gestalt]:not([hidden])").waitFor();
       check("…tablets use the shared overview over the native Gestalt sections", await q.locator("#ruSheetSummary").getByRole("button",{name:"Resources",exact:true}).isVisible() && await q.locator("#rosterMain #sheetTablePanels").count() === 0);
     }

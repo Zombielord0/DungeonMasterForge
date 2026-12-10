@@ -391,11 +391,14 @@ function gestaltSheetHTML(c, phone = false) {
   const eq =tracks[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
   const navigation = phone ? gestaltQuickSheetHTML(c, v.S) : gestaltJumpHTML(c, v);
   return `${navigation}<div class="card gb-sheet">
+    <div class="sec ru-gb-abilities" id="sec-gbscores">
+      <div class="sec-h"><h3>Ability Scores</h3></div>
+      <p class="ru-gb-ability-meta">${c.align ? `<span>${esc(c.align)}</span>` : ""}<span title="Proficiency bonus is based on total character level">Proficiency bonus <b>${sgn(GP.proficiencyBonus(c.characterLevel))}</b></span></p>
+      <dl class="ru-gb-ability-grid">${AB.map(a => `<div><dt>${AB_NAME[a]}</dt><dd><strong>${sc[a]}</strong> <span>(${sgn(mod(sc[a]))})</span></dd></div>`).join("")}</dl>
+    </div>
     ${phone ? gestaltHeaderHTML(c) : `<div class="card" data-ru-gestalt-setup aria-label="Character setup">${gestaltHeaderHTML(c)}</div>`}
     ${(() => { const R = window.Portal?.cloud ? gbPartyRules(c) : null, st = R && !pcIsDraft(c) ? GP.gestaltPending(R, c) : ""; return st ? `<p class="hint enc" data-gbpending>${st === "outside" ? "Outside this campaign's current Gestalt rules: waiting for your DM's approval." : "Waiting for your DM's approval."}</p>` : ""; })()}
     ${c.gestaltConvertedFrom && typeof c.gestaltConvertedFrom === "object" ? `<p class="hint" data-gbconverted>Converted from ${esc(String(c.gestaltConvertedFrom.name || "a character"))}${c.gestaltConvertedFrom.was ? ` (${esc(String(c.gestaltConvertedFrom.was))})` : ""}${c.gestaltConvertedFrom.file ? ", from a file" : ""}.</p>` : ""}
-    <p class="hint">${esc(c.align || "")}${c.align ? " · " : ""}proficiency bonus ${sgn(GP.proficiencyBonus(c.characterLevel))} from the character level</p>
-    <div class="chips">${AB.map(a => `<span class="tag">${AB_NAME[a]} ${sc[a]} (${sgn(mod(sc[a]))})</span>`).join("")}</div>
     ${gestaltLevelHTML(c)}
     ${gestaltStatsHTML(c, v.S)}
     ${gestaltAttacksHTML(c)}
