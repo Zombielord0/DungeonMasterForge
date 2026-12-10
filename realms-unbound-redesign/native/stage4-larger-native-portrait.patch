@@ -1,0 +1,173 @@
+diff --git a/src/app/23-ru-roster-gallery.js b/src/app/23-ru-roster-gallery.js
+index ca910cf6a..aa39bb111 100644
+--- a/src/app/23-ru-roster-gallery.js
++++ b/src/app/23-ru-roster-gallery.js
+@@ -98,7 +98,16 @@
+     // Select through the native handler first; never export/delete a different character.
+     if(!kind || typeof rosterCur!=='function' || String(rosterCur()?.id)!==id)return;
+     const main=byId('rosterMain');if(!main)return;
+-    if(kind==='edit'){const field=main.querySelector('[data-rf="name"], .title-input');if(field&&field.getClientRects().length){field.focus({preventScroll:true});field.scrollIntoView({block:'center'});}return;}
++    if(kind==='edit'){
++      if(CharacterProgression.isGestalt(rosterCur())){
++        const edit=main.querySelector('button[data-gbedit]');
++        if(edit&&!edit.disabled&&!edit.hidden){revealSheetTableTarget(edit);edit.click();}
++      }else{
++        const field=main.querySelector('[data-rf="name"], .title-input');
++        if(field){revealSheetTableTarget(field);foldOpen(field);if(field.getClientRects().length){field.focus({preventScroll:true});field.scrollIntoView({block:'center'});}}
++      }
++      return;
++    }
+     const control=main.querySelector(kind==='export'?'[data-pcfile]':kind==='delete'?'[data-delete-character]':'[data-ru-unused]');
+     if(control&&!control.disabled&&!control.hidden)control.click();
+   });
+@@ -108,7 +117,8 @@
+   // Only an explicit click on existing primary navigation opens the gallery.
+   document.addEventListener('click',e=>{
+     if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+-    const a=e.target.closest('#ruTopnav a[href="#roster"], #fside nav a[href="#roster"], #view-home a[href="#roster"], #mobileNavLinks a[href="#roster"]');
++    // The phone's bottom Sheet shortcut resumes play; only Characters tools open the gallery.
++    const a=e.target.closest('#ruTopnav a[href="#roster"], #fside nav a[href="#roster"], #view-home a[href="#roster"]');
+     if(!a||a.hidden)return;
+     if(location.hash==='#roster'&&view.classList.contains('active')) show(true);
+     else pending=true;
+@@ -168,19 +178,28 @@
+       img.addEventListener('error',()=>img.replaceWith(mark),{once:true});
+       outer.append(img);
+     }else outer.append(mark);
+-    if(!edit){outer.setAttribute('role','img');outer.setAttribute('aria-label',url?'Character portrait':'Character portrait placeholder');return outer;}
+-    const open=make('button',phone?'':(url?'Edit portrait':'Import portrait'),'ru-portrait-trigger');
+-    open.type='button';open.dataset.portraitAction='';open.setAttribute('aria-label',url?'Edit character portrait':'Import character portrait');
+-    if(phone){open.title=url?'Edit character portrait':'Import character portrait';const cue=make('span',url?'✎':'+','ru-phone-portrait-cue');cue.setAttribute('aria-hidden','true');open.append(cue);}
++    if(!edit&&!url){outer.setAttribute('role','img');outer.setAttribute('aria-label','Character portrait placeholder');return outer;}
++    const actionLabel=url?'View character portrait':'Import character portrait';
++    const open=make('button',phone?'':(url?'View portrait':'Import portrait'),'ru-portrait-trigger');
++    open.type='button';open.dataset.portraitAction='';open.setAttribute('aria-label',actionLabel);
++    if(phone){open.title=actionLabel;const cue=make('span',url?'View':'+','ru-phone-portrait-cue');cue.setAttribute('aria-hidden','true');open.append(cue);}
+     open.addEventListener('click',()=>{
+-      if(!playing()||rosterCur()!==c||!canEditPortrait(c))return;
++      if(!playing()||rosterCur()!==c||(!url&&!canEditPortrait(c)))return;
+       const dialog=make('dialog',null,'ru-portrait-dialog'),title=make('h2','Character portrait');
+       title.id='ruPortraitDialogTitle';dialog.setAttribute('aria-labelledby',title.id);
++      const controls=make('div',null,'ru-portrait-dialog-actions');
++      const close=make('button','Close','btn');close.type='button';close.autofocus=true;
++      close.addEventListener('click',()=>dialog.close());controls.append(close);
++      dialog.append(title);
++      if(url){
++        const full=make('img',null,'ru-portrait-view-image');
++        full.alt=name+' portrait';full.src=url;dialog.append(full);
++      }
++      dialog.addEventListener('close',()=>{dialog.remove();if(open.isConnected)open.focus({preventScroll:true});},{once:true});
++      if(!canEditPortrait(c)){dialog.append(controls);document.body.append(dialog);dialog.showModal();return;}
+       const note=make('p','Choose a PNG, JPG or WebP. The resized portrait is saved with this character and is visible wherever the sheet is shared.');
+       const input=make('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.setAttribute('aria-label','Choose portrait image');
+       const error=make('p');error.setAttribute('role','status');
+-      const controls=make('div',null,'ru-portrait-dialog-actions');
+-      const close=make('button','Cancel','btn');close.type='button';close.addEventListener('click',()=>dialog.close());controls.append(close);
+       const stillHere=()=>dialog.open&&playing()&&rosterCur()===c&&cScope===rcSessionKey()&&canEditPortrait(c);
+       const save=value=>{
+         if(!stillHere())throw Error('Reopen the current character to edit its portrait.');
+@@ -200,8 +219,7 @@
+         catch(e){error.textContent=e.message||'Could not read that image.';}
+         finally{input.disabled=false;input.value='';}
+       });
+-      dialog.addEventListener('close',()=>{dialog.remove();if(open.isConnected)open.focus({preventScroll:true});},{once:true});
+-      dialog.append(title,note,input,error,controls);document.body.append(dialog);dialog.showModal();
++      dialog.append(note,input,error,controls);document.body.append(dialog);dialog.showModal();
+     });
+     outer.append(open);return outer;
+   }
+@@ -269,7 +287,7 @@
+     content.append(vitals);
+     const jumps=make('div',null,'ru-sheet-jumps');jumps.setAttribute('role','group');jumps.setAttribute('aria-label','Jump to sheet section');
+     const sections=[['Play','[data-table-vitals], #sec-hp'],['Attacks','#sec-attacks'],['Spells','#sec-spells, [data-table-group="spells"]'],['Skills','[data-table-group="skills"]'],['Gear','#sec-gear, [data-table-group="gear"]'],['Features','#sec-features'],['Notes','#sec-notes, [data-table-more="notes"]']];
+-    for(const [label,selector] of sections){if(!main.querySelector(selector))continue;const b=make('button',label,'btn ru-roster-control');b.type='button';b.addEventListener('click',()=>{const dest=main.querySelector(selector);if(dest&&dest.getClientRects().length){dest.scrollIntoView({block:'start',behavior:'instant'});}});jumps.append(b);}
++    for(const [label,selector] of sections){if(!main.querySelector(selector))continue;const b=make('button',label,'btn ru-roster-control');b.type='button';b.addEventListener('click',()=>{const dest=main.querySelector(selector);if(dest){revealSheetTableTarget(dest);foldOpen(dest);if(dest.getClientRects().length)dest.scrollIntoView({block:'start',behavior:'instant'});}});jumps.append(b);}
+     const actions=make('div',null,'ru-sheet-quick');actions.setAttribute('role','group');actions.setAttribute('aria-label','Existing character actions');
+     for(const [label,selector] of [['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
+     const focus=document.activeElement, focusLabel=summary.contains(focus)?focus.textContent:null;
+diff --git a/src/theme-ru.css b/src/theme-ru.css
+index 1ead97927..78891b7bb 100644
+--- a/src/theme-ru.css
++++ b/src/theme-ru.css
+@@ -476,3 +476,14 @@ body:has(#view-roster.active) #fside nav a[data-view].active:not([hidden])::afte
+ .ru-phone-portrait-cue{position:absolute;right:1px;bottom:1px;min-width:12px;border-radius:3px;background:#231710;color:#fff0d3;font:700 10px/12px system-ui}
+ 
+ .ru-gestalt-desktop-portrait{flex-basis:64px;width:64px;height:80px}
++
++/* Make the mobile portrait a visible part of the sheet, not a tiny avatar. */
++@media(max-width:600px){
++  .ru-phone-portrait:not(.ru-gestalt-desktop-portrait){--ru-portrait-width:clamp(72px,23vw,104px);flex-basis:var(--ru-portrait-width);width:var(--ru-portrait-width);height:auto;aspect-ratio:4/5}
++  .ru-phone-portrait:not(.ru-gestalt-desktop-portrait) .ru-roster-monogram{font-size:1.3rem}
++  .ru-phone-portrait-cue{right:3px;bottom:3px;padding:2px 4px;text-align:center}
++  .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],[data-readiness],.rc-grid){scroll-margin-top:calc(var(--hdr-live,52px) + 120px + 1.25 * clamp(72px,23vw,104px))}
++  .hdr-away .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],.rc-grid){scroll-margin-top:calc(env(safe-area-inset-top) + 120px + 1.25 * clamp(72px,23vw,104px))}
++}
++.ru-portrait-dialog:has(.ru-portrait-view-image){width:min(94vw,660px);overflow:auto}
++.ru-portrait-view-image{display:block;width:100%;height:min(54dvh,520px);object-fit:contain;margin:8px 0 12px;background:#15100b}
+diff --git a/test/e2e/gestalt-sheet.cjs b/test/e2e/gestalt-sheet.cjs
+index b0cb09078..8fddad9c6 100644
+--- a/test/e2e/gestalt-sheet.cjs
++++ b/test/e2e/gestalt-sheet.cjs
+@@ -54,7 +54,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
+     const img=page.locator(".ru-character-portrait-img");
+     await page.waitForFunction(()=>document.querySelector(".ru-character-portrait-img")?.naturalHeight===512);
+     check("Gestalt "+label+" portrait renders proportionately",await img.evaluate(e=>e.naturalWidth===307&&getComputedStyle(e).objectFit==="contain"));
+-    await page.getByRole("button",{name:"Edit character portrait",exact:true}).click();
++    await page.getByRole("button",{name:"View character portrait",exact:true}).click();
+     await page.getByRole("button",{name:"Remove portrait",exact:true}).click();
+     await button.waitFor();
+   }
+@@ -222,6 +222,12 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
+     await q.context().close();
+   }
+ 
++  await save(p, cp);
++  await p.click(".ru-brand");
++  await p.click('#view-home .ru-feature[href="#roster"]');
++  await p.locator('[data-ru-card-action="edit"][data-ru-character="Brann"]').click();
++  await p.waitForFunction(()=>CB.on&&CB.editId==="Brann");
++  check("Gestalt gallery Edit opens the native Change build for that character",true);
+   check("no page errors", !errs.length, errs.join(" | "));
+   await browser.close(); server.close();
+   console.log(fails ? `\n${fails} check(s) failed` : "\nAll Gestalt sheet checks passed");
+diff --git a/test/e2e/home.cjs b/test/e2e/home.cjs
+index 71799fbb7..5575b8009 100644
+--- a/test/e2e/home.cjs
++++ b/test/e2e/home.cjs
+@@ -41,7 +41,16 @@ async function checkPortrait(p, phone) {
+   check("Portrait preserves aspect ratio and travels in its Forge sheet file",await avatar.evaluate(e=>e.naturalHeight===256&&getComputedStyle(e).objectFit==="contain")
+     &&await p.evaluate(()=>{const c=rosterCur(), copy=pcFileRead(pcFileMake(c));return pcFileMake(c).character.portrait===c.portrait&&copy.c?.portrait===c.portrait;}));
+   await p.reload();
+-  await p.getByRole("button",{name:"Edit character portrait",exact:true}).click();
++  const view=p.getByRole("button",{name:"View character portrait",exact:true});
++  if(phone){
++    const bounds=await view.boundingBox();
++    check("Phone portrait is wider than the old thumbnail",bounds.width>=72&&bounds.height>=88);
++  }
++  await view.click();
++  const displayed=dialog.locator(".ru-portrait-view-image");
++  const imageSize=await displayed.boundingBox();
++  check("Portrait opens in an uncropped larger viewer",imageSize.width>=250&&imageSize.height>=250
++    &&await displayed.evaluate(e=>getComputedStyle(e).objectFit==="contain"));
+   const remove=p.getByRole("button",{name:"Remove portrait",exact:true});
+   await remove.click();
+   await p.getByRole("button",{name:"Import character portrait",exact:true}).waitFor();
+@@ -156,6 +165,18 @@ async function checkInitiative(p, edition, phone) {
+     await p.keyboard.press("Escape");
+     await checkInitiative(p, "2024", true);
+     await checkPortrait(p, true);
++    await p.goto(URL+"#spells");
++    await p.locator("#mobileNav").getByRole("link",{name:"Sheet",exact:true}).tap();
++    await p.locator("#sheet-tab-play").waitFor({state:"visible"});
++    check("Mobile Sheet shortcut reopens the active native sheet, not the gallery",await p.locator("#ruRosterGallery").isHidden());
++
++    await p.click(".ru-brand");
++    await p.click('#view-home .ru-feature[href="#roster"]');
++    await p.click('[data-ru-card-action="edit"]');
++    const nameInput=p.locator('#rosterMain [data-rf="name"]');
++    await nameInput.waitFor({state:"visible"});
++    check("Mobile gallery Edit opens the native setup and focuses the name field",await nameInput.evaluate(el=>document.activeElement===el));
++
+     check("no page errors on a phone", !p.__errs.length, p.__errs.join(" | "));
+     await ctx.close();
+   } catch (e) { console.error(e); fails++; }

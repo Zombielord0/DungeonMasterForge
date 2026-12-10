@@ -1,5 +1,7 @@
 # Realms Unbound redesign · Character Play view
 
+**For feature review, use the [native Forge sheet candidate](native/NATIVE-SHEET-REVIEW.md).** The HTML below is the earlier isolated design fixture, not a replacement for the Forge sheet.
+
 Open [index.html](index.html) locally. The prototype runs offline, with no build, dependencies, or account. Play opens first; try a Roll button, expand Conditions on mobile, switch characters, then return to the original sheet to see condition isolation. Arrow keys and Home/End move between sheet tabs.
 
 ## What changed from Characters Stage 4
