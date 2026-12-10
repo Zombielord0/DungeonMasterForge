@@ -41,6 +41,11 @@ const server = http.createServer((req, res) => {
 
   // cancel leaves nothing behind
   await p.click("#pcForgeBtn");
+  check("Gestalt creation uses the same framed panel and selected-step palette",await p.evaluate(()=>{
+    const root=document.querySelector("#pcOut"), frame=getComputedStyle(root.querySelector(".card"),"::after");
+    return frame.borderImageSource.includes("ru-home-antique-frame")&&frame.opacity==="1"&&frame.pointerEvents==="none"&&
+      getComputedStyle(root.querySelector(".cb-step.cur")).backgroundImage.includes("ru-home-antique-red");
+  }));
   check("the builder opens in Gestalt mode with seven steps", /Gestalt character/.test(await out(".sheet-h").textContent()) && (await steps()).join() === "Species,Classes,Background,Abilities,Training,Equipment,Review", (await steps()).join());
   await out("[data-cbquit]").click();
   check("cancelling makes no character", await p.evaluate(() => !currentPC && !PCS.roster.length));

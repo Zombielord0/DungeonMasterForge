@@ -83,7 +83,7 @@ function gestaltLevelSummaryHTML(c) {
     </ul>
     ${feats.length ? `<p style="margin:8px 0 4px"><b>New features</b></p><ul class="plain">${feats.map(f => `<li>${esc(f.f)} <small class="muted">(${esc(f.mcsub ? f.mcsub + ", " : "")}${esc(f.mc)} ${f.l})</small></li>`).join("")}</ul>` : `<p class="hint">No new class features at this level.</p>`}
     <p class="hint">Scores, other choices, equipment, notes, damage taken and spent resources are kept. Both classes advance; you stay one character level (§1.2).</p>
-    <div class="row" style="gap:8px"><button class="btn primary" type="button" data-gblvok ${ready ? "" : "disabled"}>⬆ Level up to ${L}</button><button class="btn" type="button" data-gblvcancel>Cancel</button></div>
+    <div class="row" style="gap:8px"><button class="btn primary" type="button" data-gblvok ${ready ? "" : "disabled"}>Level up to ${L}</button><button class="btn" type="button" data-gblvcancel>Cancel</button></div>
   </div>`;
 }
 
@@ -96,7 +96,7 @@ function gestaltLevelHTML(c) {
       <label class="lbl" style="margin:0;flex:0 0 160px">Experience<input type="number" min="0" data-gbxp value="${esc(c.xp ?? "")}" placeholder="XP"></label>
       ${nx === null ? `<span class="hint" style="margin:0">Level 20: the maximum.</span>` : xp >= nx ? `<span class="tag gold lv-ready">✨ Enough XP for level ${L + 1}</span>` : `<span class="hint" style="margin:0">${(nx - xp).toLocaleString()} XP to level ${L + 1}</span>`}
       <span style="flex:1"></span>
-      ${L < 20 ? `<button class="btn primary sm" type="button" data-gblvup>⬆ Level up</button>` : ""}${L > 1 ? `<button class="btn sm" type="button" data-gblvdown>⬇ Level down</button>` : ""}
+      ${L < 20 ? `<button class="btn primary sm" type="button" data-gblvup>Level up to ${L + 1}</button>` : ""}${L > 1 ? `<button class="btn sm" type="button" data-gblvdown>Level down</button>` : ""}
     </div>
     <p class="hint">Level up with experience or by milestone, one level at a time: both tracks advance together (with your DM's permission, a track can take a new class, §16.1). For bigger changes use ✎ Change build.</p>
     ${GL.id === c.id ? gestaltLevelSummaryHTML(c) : ""}

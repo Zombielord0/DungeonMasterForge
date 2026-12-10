@@ -56,6 +56,10 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   // damage taken: 10 below the maximum
   const max4 = await p.evaluate(() => gestaltStats(rosterCur()).hp.max);
   await p.evaluate(m => { rosterCur().hpCur = m - 10; }, max4);
+  check("level-up button announces the next character level clearly",await p.locator("[data-gblvup]").evaluate(el=>{
+    const current=rosterCur().characterLevel, style=getComputedStyle(el);
+    return el.textContent==="Level up to "+(current+1)&&style.textAlign==="center"&&parseFloat(style.lineHeight)>0;
+  }));
   await click("[data-gblvup]");
   const sum = await txt("[data-gblevelup]");
   check("6.18 the summary shows hit points +9, proficiency +2 → +3 and both classes' new features", sum.includes(`Hit points: ${max4} → ${max4 + 9}`) && /Proficiency bonus: \+2 → \+3/.test(sum) && /Extra Attack.*Fighter 5/.test(sum) && /Uncanny Dodge.*Rogue 5/.test(sum), sum);

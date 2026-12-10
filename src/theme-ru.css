@@ -1293,3 +1293,111 @@ body:has(#view-roster.active) :is(#sheetTableTabs,#characterReference,#actModal,
   background:none;
   box-shadow:none;
 }
+
+/* The creator is a different surface from the saved sheet. Give the
+   form, guided steps and level-up choices the same warm treatment. */
+#view-roster.active :is(#pcOut,.gb-levelup[data-gblevelup]),
+body:has(#view-roster.active) #lvModal{
+  --ru-create-rim:url("/assets/ru-home-antique-frame.svg");
+  --ru-create-gold:#efd2a1;
+}
+#view-roster.active #pcOut :is(.card,.sec){
+  position:relative;isolation:isolate;min-inline-size:0;
+  background:var(--ru-sheet-face)!important;border-color:var(--ru-sheet-border)!important;
+  box-shadow:var(--ru-sheet-shadow)!important;backdrop-filter:none;
+}
+#view-roster.active #pcOut :is(.card,.sec)::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  border:15px solid transparent;border-image:var(--ru-create-rim) 26 stretch;
+  background:none;opacity:1!important;mix-blend-mode:normal;border-radius:0;
+}
+#view-roster.active :is(#pcForm,#pcOut) .seg,
+body:has(#view-roster.active) #lvModal .seg{
+  background:var(--ru-sheet-recess);border:1px solid var(--ru-sheet-border);
+  flex-wrap:wrap;max-inline-size:100%;border-radius:8px;
+}
+#view-roster.active :is(#pcForm,#pcOut) .seg .opt,
+body:has(#view-roster.active) #lvModal .seg .opt{
+  min-inline-size:0;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;
+}
+#view-roster.active #pcForm :is(.btn,#pcGestaltWrap),
+#view-roster.active #pcOut :is(.btn,.cb-step),
+body:has(#view-roster.active) #lvModal :is(.btn,.cb-step){
+  border:1px solid var(--ru-sheet-button-rim);border-radius:999px;box-shadow:none;
+  max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;
+}
+#view-roster.active #pcForm #pcGestaltWrap{
+  padding:10px;border-radius:8px;background:var(--ru-sheet-recess);
+}
+#view-roster.active #pcOut .cb-step{
+  background:var(--ru-sheet-recess);color:var(--ru-muted);
+  padding:5px 10px;font-weight:600;line-height:1.2;
+}
+#view-roster.active #pcOut .cb-step.done{color:var(--ru-create-gold)}
+#view-roster.active #pcOut .cb-step.cur{
+  background:var(--ru-antique-selected);color:var(--ru-ivory);
+  border-color:var(--ru-sheet-button-selected-rim);
+}
+#view-roster.active #pcOut .pick,
+body:has(#view-roster.active) #lvModal .pick{
+  min-inline-size:0;
+  background:var(--ru-sheet-face);border-color:var(--ru-sheet-border);
+  border-radius:8px;box-shadow:none;overflow-wrap:anywhere;
+}
+#view-roster.active #pcOut .pick:is(.on,[aria-pressed=true]),
+body:has(#view-roster.active) #lvModal .pick:is(.on,[aria-pressed=true]){
+  background:linear-gradient(145deg,#502319,#261811);border-color:var(--ru-sheet-button-selected-rim);
+  box-shadow:inset 0 0 0 1px #ac7a4550;
+}
+#view-roster.active #pcOut .pick-grid,
+body:has(#view-roster.active) #lvModal .pick-grid{
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,195px),1fr));
+}
+#view-roster.active #pcOut .cb-abil{grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr))}
+#view-roster.active :is(#pcForm,#pcOut) .row,
+body:has(#view-roster.active) #lvModal .row{flex-wrap:wrap;min-inline-size:0}
+#view-roster.active :is(#pcForm,#pcOut) .row>*,
+body:has(#view-roster.active) #lvModal .row>*{min-inline-size:0;max-inline-size:100%}
+#view-roster.active #pcOut :is(.cb-step,.pick,.btn):focus-visible,
+body:has(#view-roster.active) #lvModal :is(.pick,.btn):focus-visible{
+  outline:2px solid var(--ru-gold-bright);outline-offset:-2px;
+}
+#view-roster.active :is([data-lvup],[data-gblvup],[data-gblvok]),
+body:has(#view-roster.active) #lvModal [data-lvyes]{
+  min-block-size:38px;line-height:1.25;text-align:center;vertical-align:middle;
+  padding-block:7px;white-space:normal;overflow-wrap:anywhere;
+}
+body:has(#view-roster.active) #lvModal .box{min-inline-size:0;overflow-wrap:anywhere}
+body:has(#view-roster.active) #lvModal .box>.row:has([data-lvyes]){
+  gap:8px;align-items:center;
+}
+body:has(#view-roster.active) #lvModal :is([data-lvno],[data-lvyes]){
+  display:inline-flex;align-items:center;justify-content:center;line-height:1.25;
+}
+@media(max-width:600px){
+  #view-roster.active #pcOut :is(.pick,.btn,.cb-step[role="button"]),
+  #view-roster.active :is([data-lvup],[data-gblvup],[data-gblvok]),
+  body:has(#view-roster.active) #lvModal :is(.pick,.btn){min-block-size:44px}
+  #view-roster.active #pcOut .cb-step[role="button"]{display:inline-flex;align-items:center}
+  #view-roster.active #pcOut :is(.card,.sec)::after{border-width:12px}
+  body:has(#view-roster.active) #lvModal .box{padding:15px}
+  body:has(#view-roster.active) #lvModal .box>.row:has([data-lvyes]){
+    bottom:-15px;margin-inline:-15px;padding-inline:15px;
+  }
+}
+
+/* The sheet stays constrained when setup is expanded under a level dialog. */
+@media(max-width:600px){
+  #view-roster.active>.layout{grid-template-columns:minmax(0,1fr)}
+  #view-roster.active #rosterMain .mobile-sheet-quick{grid-template-columns:minmax(0,1fr)}
+  #view-roster.active #rosterMain .table-strip-heading h3{
+    white-space:normal;overflow-wrap:anywhere;text-overflow:clip;
+  }
+  #view-roster.active :is(.pc-main,#rosterMain,#sheetTablePanels,[data-sheet-panel],#sheetTablePanels details[data-table-details]){min-inline-size:0}
+  #view-roster.active #sheetTablePanels>[data-sheet-panel]:not([hidden]){grid-template-columns:minmax(0,1fr)}
+  #view-roster.active #rosterMain :is(.rc-grid,.rc-grid2){
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));
+  }
+  #view-roster.active #rosterMain :is(.rc-grid,.rc-grid2) :is(label,input,select,textarea){min-inline-size:0;max-inline-size:100%}
+  body:has(#view-roster.active) #lvModal .box{max-inline-size:100%}
+}

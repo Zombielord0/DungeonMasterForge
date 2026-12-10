@@ -5,7 +5,7 @@
 function lvBarHTML(c, plain) {
   const id = esc(c.id), max = c.level >= 20, sl = subclassLevel(edOf(c), c.cls);
   return `<div class="lv-bar">
-    <button class="btn ${plain ? "" : "primary "}sm" type="button" data-lvup="${id}" ${max || totalLv(c) >= 20 ? "disabled" : ""}>${max || totalLv(c) >= 20 ? "Level 20 (max)" : (c.multi || []).length ? `⬆ ${esc(c.cls)} ${c.level + 1}` : `⬆ Level up to ${c.level + 1}`}</button>
+    <button class="btn ${plain ? "" : "primary "}sm" type="button" data-lvup="${id}" ${max || totalLv(c) >= 20 ? "disabled" : ""}>${max || totalLv(c) >= 20 ? "Level 20 (max)" : (c.multi || []).length ? `Level up ${esc(c.cls)} to ${c.level + 1}` : `Level up to ${c.level + 1}`}</button>
     ${totalLv(c) < 20 ? `<button class="btn sm" type="button" data-mcup="${id}" title="Take a level in another class (multiclassing)">＋ Another class</button>` : ""}
     ${(() => { const nx = xpNext(c), xp = +c.xp || 0; return nx === null ? "" : xp >= nx ? `<span class="tag gold lv-ready">✨ Enough XP for level ${totalLv(c) + 1}</span>` : xp ? `<span class="muted" style="font-size:13px">XP ${xp.toLocaleString()} / ${nx.toLocaleString()}</span>` : ""; })()}
     ${(c.multi || []).filter(x => +x.lv > 0).map(x => `<span class="tag">${esc(x.cls)} ${x.lv}${x.subclass ? ` · ${esc(x.subclass)}` : ""}<button type="button" class="icon-btn" data-mcdown="${id}|${esc(x.cls)}" title="Remove a ${esc(x.cls)} level" aria-label="Remove a ${esc(x.cls)} level">−</button></span>`).join("")}
@@ -351,7 +351,7 @@ function lvRender(focusSel) {
   const preview = !more && !lvMissing().length
     ? { ...c, ...lvBuild({ ...c, subclass: LV.pick || c.subclass }, to, asiPicks), asiPicks }
     : null;
-  const yes = more ? "Next →" : ch && ch.target > ch.start ? `⬆ Level up to ${ch.target}` : LV.change ? "Change subclass" : onlySub ? "Choose subclass" : `⬆ Level up to ${to}`;
+  const yes = more ? "Next →" : ch && ch.target > ch.start ? `Level up to ${ch.target}` : LV.change ? "Change subclass" : onlySub ? "Choose subclass" : `Level up to ${to}`;
   $("#lvBox").innerHTML = `<h3 id="lvTitle">${ch && ch.target > ch.start ? `Level ${esc(c.name)} up to ${ch.target}` : LV.change ? `Change the subclass for ${esc(c.name)}` : onlySub ? `Choose a subclass for ${esc(c.name)}` : `Level up ${esc(c.name)}`}</h3>
     ${ch && ch.steps.length > 1 ? `<p class="hint" style="margin:4px 0 0">Choice ${step} of ${ch.steps.length}. Levels with nothing to choose are applied automatically.</p>` : ""}
     ${onlySub ? "" : `<p style="margin:6px 0 4px"><span class="tag gold">Level ${c.level} → ${to} ${esc(c.cls)}</span></p><ul class="plain lv-gains">${gains.map(x => `<li>${x}</li>`).join("")}</ul>`}
@@ -361,8 +361,8 @@ function lvRender(focusSel) {
     ${ask ? `<div class="sec-h" style="margin-top:14px"><h3>Choose your subclass</h3></div>
       <p class="hint" style="margin:4px 0 0">${esc(c.cls)}s choose a subclass at level ${sl} (${ed} rules). ${LV.change ? `Now: <b>${esc(c.subclass)}</b>. The sheet keeps its level, scores and choices, and swaps in the new subclass's features.` : `This is required to ${onlySub ? "finish the sheet" : "level up"}.`}</p>
       ${searchableChoices("Search subclasses", list.map(([n, d, hb, src]) => `<div class="progression-choice"><button type="button" class="pick ${LV.pick === n ? "on" : ""}" data-lvsub="${esc(n)}" aria-pressed="${LV.pick === n}"><b>${esc(n)}</b><small>${esc(d)}</small>${src || hb ? `<small class="req">${esc(src ? dmBook(src).name : "Homebrew")}</small>` : ""}</button>${progressionButton(ed, "subclass", c.cls, n)}</div>`).join(""))}` : ""}
-    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-lvno style="flex:0">Cancel</button>
-      <button class="btn primary" type="button" data-lvyes style="flex:0 0 auto">${yes}</button></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-lvno style="flex:0 1 auto">Cancel</button>
+      <button class="btn primary" type="button" data-lvyes style="flex:0 1 auto">${yes}</button></div>
     <p class="hint" id="lvMiss" style="text-align:right;margin:6px 0 0" aria-live="polite"></p>`;
   lvFoot();
   if (focusSel) { const f = $(focusSel, $("#lvModal")); if (f) f.focus(); }

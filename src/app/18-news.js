@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-10-ru-creator-and-level", date:"2026-12-10", title:"Character creation and level-up match the sheet", go:"roster", items:["The Forge form, guided Standard and Gestalt builders, and level-up choices use Realms Unbound’s antique frames and warm palette. Level-up labels wrap and align inside their buttons. Character rules and saved data are unchanged."] },
   { id:"2026-12-10-ru-sheet-button-labels", date:"2026-12-10", title:"Character-sheet button labels have room to wrap", go:"roster", items:["Long button labels wrap inside their rounded borders on Standard and Gestalt sheets, including phone conditions, concentration, and controls in narrow layout panels. Sheet actions still work as before."] },
   { id:"2026-12-10-ru-compendium-frames", date:"2026-12-10", title:"Realms Unbound styling across the Compendium", go:"compendium", items:["The Compendium and its separate Spells, Feats, Items, Monster Manual, and Homebrew pages now use the antique outer frame. Spell details and school labels use the warm palette in place of the old bright colors. Rules, artwork uploads, and search work as before."] },
   { id:"2026-12-10-ru-monster-art", date:"2026-12-10", title:"Add your own image to a monster", go:"compendium", items:["Open a monster in the Compendium to add, replace, or remove a JPG, PNG, or WebP. The image stays in this browser, separate from the published stat block and campaign data."] },
