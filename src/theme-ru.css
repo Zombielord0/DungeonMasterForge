@@ -892,7 +892,7 @@ body:has(#view-home.active) :is(.ru-link.active,.ru-drop[open]>summary),
 body:has(#view-roster.active) {
   --ru-sheet-ornate-rim:url("/assets/ru-home-antique-frame.svg");
 }
-#view-roster.active #rosterMain :is(button.btn,button.icon-btn,details[data-table-details]>summary,.sheet-jump [data-jump]),
+#view-roster.active #rosterMain :is(button.btn,a.btn,button.icon-btn,button.roll-b,details[data-table-details]>summary,.sheet-jump [data-jump],.rd-mode .opt>span),
 body:has(#view-roster.active) #sheetTableTabs [role="tab"],
 body:has(#view-roster.active) #characterReference :is(button.btn,[role="tab"]),
 body:has(#view-roster.active) :is(#actModal,#choiceModal,#lvModal,#impCharModal,#featModal) .box button.btn{
@@ -902,7 +902,7 @@ body:has(#view-roster.active) :is(#actModal,#choiceModal,#lvModal,#impCharModal,
   border-image-repeat:stretch;
   border-radius:8px;
 }
-#view-roster.active #rosterMain :is(button.icon-btn,.btn.sm),
+#view-roster.active #rosterMain :is(button.icon-btn,button.roll-b,.btn.sm,.rd-mode .opt>span),
 body:has(#view-roster.active) #sheetTableTabs [role="tab"]{
   border-image-width:6px;
   border-radius:6px;
@@ -917,7 +917,7 @@ body:has(#view-roster.active) :is(#characterReference,:is(#actModal,#choiceModal
   border-image:var(--ru-sheet-ornate-rim) 26 / 12px stretch;
   border-radius:11px;
 }
-#view-roster.active #rosterMain :is(button.btn,button.icon-btn,details[data-table-details]>summary):focus-visible,
+#view-roster.active #rosterMain :is(button.btn,a.btn,button.icon-btn,button.roll-b,details[data-table-details]>summary):focus-visible,
 body:has(#view-roster.active) #sheetTableTabs [role="tab"]:focus-visible{
   outline:2px solid var(--ru-gold-bright);
   outline-offset:-2px;

@@ -288,8 +288,28 @@
     }
     content.append(vitals);
     const jumps=make('div',null,'ru-sheet-jumps');jumps.setAttribute('role','group');jumps.setAttribute('aria-label','Jump to sheet section');
-    const sections=[['Play','[data-table-vitals], #sec-hp'],['Attacks','#sec-attacks'],['Spells','#sec-spells, [data-table-group="spells"]'],['Skills','[data-table-group="skills"]'],['Gear','#sec-gear, [data-table-group="gear"]'],['Features','#sec-features'],['Notes','#sec-notes, [data-table-more="notes"]']];
-    for(const [label,selector] of sections){if(!main.querySelector(selector))continue;const b=make('button',label,'btn ru-roster-control');b.type='button';b.addEventListener('click',()=>{const dest=main.querySelector(selector);if(dest){revealSheetTableTarget(dest);foldOpen(dest);if(dest.getClientRects().length)dest.scrollIntoView({block:'start',behavior:'instant'});}});jumps.append(b);}
+    const sections=[['Play','[data-table-vitals]','#sec-hp'],['Attacks','#sec-attacks'],['Spells','#sec-spells','[data-table-group="spells"]'],['Skills','[data-table-group="skills"]'],['Gear','#sec-gear','[data-table-group="gear"]'],['Features','#sec-features'],['Notes','#sec-notes','[data-table-more="notes"]']];
+    for(const [label,...selectors] of sections){
+      // CSS selector lists return document order, not the preferred selector's order.
+      const target=()=>selectors.map(sel=>main.querySelector(sel)).find(Boolean);
+      if(!target())continue;
+      const b=make('button',label,'btn ru-roster-control');
+      b.type='button';
+      b.addEventListener('click',()=>{
+        const dest=target();
+        if(!dest)return;
+        revealSheetTableTarget(dest);
+        foldOpen(dest);
+        if(!dest.getClientRects().length)return;
+        const heading=dest.querySelector('.sec-h h3, h3, summary')||dest;
+        const toolbar=document.querySelector('body > header')?.getBoundingClientRect().bottom||0;
+        const top=heading.getBoundingClientRect().top;
+        window.scrollBy({top:top-Math.max(0,toolbar)-12,behavior:'instant'});
+        if(!heading.hasAttribute('tabindex'))heading.tabIndex=-1;
+        heading.focus({preventScroll:true});
+      });
+      jumps.append(b);
+    }
     const actions=make('div',null,'ru-sheet-quick');actions.setAttribute('role','group');actions.setAttribute('aria-label','Existing character actions');
     for(const [label,selector] of [['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
     const focus=document.activeElement, focusLabel=summary.contains(focus)?focus.textContent:null;
