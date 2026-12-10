@@ -866,3 +866,22 @@ body:has(#view-home.active) :is(.ru-link.active,.ru-drop[open]>summary),
 #view-roster.active #rosterMain :is(.card,.sec,.ab,.vit,.mobile-sheet-quick,#sec-conditions){
   border-radius:calc(var(--ru-paint-frame,14px) * .92);
 }
+
+/* Option 2: bookish vitals, with the smaller combat numbers in system sans.
+   Self-host only the digit subset, not an extra family for labels or prose. */
+@font-face{
+  font-family:"Literata Numerals";
+  src:url("/assets/ru-literata-numbers-regular.woff2") format("woff2");
+  font-style:normal;font-weight:400;font-display:swap;
+  unicode-range:U+0020,U+002B,U+002D,U+002F-0039;
+}
+#view-roster.active .ru-sheet-vital strong,
+#view-roster.active #rosterMain :is([data-quick-hp],[data-quick-vital="hp"],[data-quick-vital="ac"],[data-rf="hp"],[data-rf="hpCur"],[data-rf="ac"],[data-gbhpcur],.vit-roll[data-roll="init"]){
+  font-family:"Literata Numerals",Georgia,serif;
+  font-weight:400;font-variant-numeric:lining-nums tabular-nums;
+}
+#view-roster.active .ru-sheet-vital .ru-vital-max{font-size:.62em;color:var(--ru-muted)}
+#view-roster.active #rosterMain :is(.rd-total,.sk-roll,.ab .roll-b,.ab-in,.atk-btns [data-roll],#sec-gbatk .btn.sm,.table-stats [data-quick-vital="hpTemp"],.table-stats dd:has([data-quick-vital="speed"])){
+  font-family:system-ui,sans-serif;
+  font-weight:400;font-variant-numeric:lining-nums tabular-nums;
+}

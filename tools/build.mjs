@@ -244,6 +244,7 @@ writeFileSync(at("public/item-content-audit.json"), JSON.stringify(itemContentAu
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/ru-app-192.png">
 <style>body{font:16px/1.55 Georgia,serif;max-width:760px;margin:0 auto;padding:24px 18px;color:#2a2118;background:#f6efe2}h1,h2{font-family:Cinzel,Georgia,serif}li{margin:6px 0}pre{white-space:pre-wrap;font:13px/1.45 Georgia,serif;background:#fffaf0;border:1px solid #d9c9a8;padding:14px}a{color:#7a2e12}.credits-brand{display:inline-block;background:#21140d;padding:6px 12px;border:1px solid #996935;border-radius:5px}.credits-brand img{display:block;width:min(160px,65vw);height:auto}</style></head><body>
 <a class="credits-brand" href="/" aria-label="Realms Unbound home"><img src="/assets/realms-unbound-wordmark-v1.webp" width="477" height="205" alt="Realms Unbound"></a>
+<p>Character-sheet numerals use Literata. <a href="/licenses/literata-ofl.txt">Copyright and SIL Open Font License</a>.</p>
 <h1>Credits and licences</h1>
 <p><a href="/">← Back to Realms Unbound</a></p>
 <h2>Official rules</h2>
@@ -272,8 +273,8 @@ for (const f of readdirSync(at("src/backdrop/")).filter(f => /^(corridor|room)-[
   emit(name, "webp", readFileSync(at(`src/backdrop/${f}`)));
   pics[`/assets/${name}.webp`] = out[`/assets/${name}.webp`];
 }
-// the Realms Unbound pictures (src/theme/), named in the styling and the page as /assets/ru-<name>.<ext>
-for (const f of readdirSync(at("src/theme/")).filter(f => /^[\w-]+\.(webp|svg)$/.test(f)).sort()) {
+// the Realms Unbound visual assets (src/theme/), named in the styling and the page as /assets/ru-<name>.<ext>
+for (const f of readdirSync(at("src/theme/")).filter(f => /^[\w-]+\.(webp|svg|woff2)$/.test(f)).sort()) {
   const ext = f.slice(f.lastIndexOf(".") + 1), name = "ru-" + f.slice(0, -ext.length - 1);
   emit(name, ext, readFileSync(at(`src/theme/${f}`)));
   pics[`/assets/${name}.${ext}`] = out[`/assets/${name}.${ext}`];

@@ -269,7 +269,9 @@
       tile.dataset.kind=kind;
       const caption=make('small',null,'ru-vital-caption');
       caption.append(icon(kind),make('span',label));
-      tile.append(caption,make('strong',value||'—'));
+      const score=make('strong',kind==='hp'&&value?hp:value||'—');
+      if(kind==='hp'&&value)score.append(make('span',` / ${max}`,'ru-vital-max'));
+      tile.append(caption,score);
       if(interactive){
         tile.type='button';
         tile.dataset.ruInitiative='';

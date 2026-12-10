@@ -3,7 +3,7 @@
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "..", "..", "public");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 let fails = 0;
 const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
 const server = http.createServer((req, res) => {
@@ -79,6 +79,15 @@ async function checkInitiative(p, edition, phone) {
   }, edition);
   const tile = p.locator(phone?'#rosterMain .table-play-actions button[data-roll="init"]':"#ruSheetSummary button[data-ru-initiative]");
   await tile.waitFor({state:"visible"});
+  const typography=await p.evaluate(async phone=>{
+    const vital=document.querySelector(phone?'[data-quick-hp]':'#ruSheetSummary [data-kind=hp] strong');
+    const secondary=document.querySelector('#rosterMain [data-roll^="atk:"]');
+    const fonts=await document.fonts.load('400 20px "Literata Numerals"','0123456789+/');
+    const style=getComputedStyle(vital), alt=getComputedStyle(secondary);
+    return fonts.length===1&&fonts[0].status==="loaded"&&style.fontFamily.includes("Literata Numerals")&&style.fontWeight==="400"
+      &&alt.fontFamily.startsWith("system-ui")&&alt.fontWeight==="400";
+  },phone);
+  check(edition+" Literata vitals and regular system sans attack buttons",typography);
   const size=await tile.boundingBox();
   check(edition+" initiative tile is a full-size accessible button",size.width>=44&&size.height>=44&&/^Roll initiative(?: \([+-]\d+\))?$/.test(await tile.getAttribute(phone?"title":"aria-label")));
   if (phone) await tile.tap();
