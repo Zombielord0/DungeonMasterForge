@@ -1364,8 +1364,11 @@ body:has(#view-roster.active) #lvModal :is(.pick,.btn):focus-visible{
 }
 #view-roster.active :is([data-lvup],[data-gblvup],[data-gblvok]),
 body:has(#view-roster.active) #lvModal [data-lvyes]{
-  min-block-size:38px;line-height:1.25;text-align:center;vertical-align:middle;
-  padding-block:7px;white-space:normal;overflow-wrap:anywhere;
+  text-align:center;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;
+}
+#view-roster.active [data-gblvok],
+body:has(#view-roster.active) #lvModal [data-lvyes]{
+  min-height:38px;line-height:1.25;padding-block:7px;
 }
 body:has(#view-roster.active) #lvModal .box{min-inline-size:0;overflow-wrap:anywhere}
 body:has(#view-roster.active) #lvModal .box>.row:has([data-lvyes]){
@@ -1377,7 +1380,7 @@ body:has(#view-roster.active) #lvModal :is([data-lvno],[data-lvyes]){
 @media(max-width:600px){
   #view-roster.active #pcOut :is(.pick,.btn,.cb-step[role="button"]),
   #view-roster.active :is([data-lvup],[data-gblvup],[data-gblvok]),
-  body:has(#view-roster.active) #lvModal :is(.pick,.btn){min-block-size:44px}
+  body:has(#view-roster.active) #lvModal :is(.pick,.btn){min-height:44px}
   #view-roster.active #pcOut .cb-step[role="button"]{display:inline-flex;align-items:center}
   #view-roster.active #pcOut :is(.card,.sec)::after{border-width:12px}
   body:has(#view-roster.active) #lvModal .box{padding:15px}
@@ -1400,4 +1403,24 @@ body:has(#view-roster.active) #lvModal :is([data-lvno],[data-lvyes]){
   }
   #view-roster.active #rosterMain :is(.rc-grid,.rc-grid2) :is(label,input,select,textarea){min-inline-size:0;max-inline-size:100%}
   body:has(#view-roster.active) #lvModal .box{max-inline-size:100%}
+}
+
+/* Use the same selected state in the opening form and the guided steps. */
+#view-roster.active :is(#pcForm,#pcOut) .seg label.opt,
+body:has(#view-roster.active) #lvModal .seg label.opt{
+  background:var(--ru-sheet-recess);color:var(--ru-ivory);box-shadow:none;
+}
+#view-roster.active :is(#pcForm,#pcOut) .seg label.opt:has(input:checked),
+body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
+#view-roster.active #pcForm #pcForgeBtn{
+  background:var(--ru-antique-selected);color:var(--ru-ivory);box-shadow:none;
+}
+
+/* Keep the random forge action in view on short desktop layouts without
+   shrinking the text or applying desktop density to touch controls. */
+@media (min-width:901px) and (max-height:940px) and (pointer:fine){
+  #view-roster.active:has(#forgeBox[open]) #pcSide{padding-block:10px}
+  #view-roster.active #pcForm #pcGestaltWrap{padding-block:4px}
+  #view-roster.active #pcForm #pcGoldWrap{margin-bottom:6px!important}
+  #view-roster.active #pcForm .seg .opt{padding-block:4px}
 }

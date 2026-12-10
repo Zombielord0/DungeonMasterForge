@@ -93,7 +93,16 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     const hb = await p.evaluate(() => ({ h: Math.round(document.querySelector("header").getBoundingClientRect().height), full: !document.documentElement.classList.contains("hdr-auto") && !!document.querySelector(".ru-brand img").getClientRects().length }));
     check("laptop: the full header comes back at the top", hb.full && hb.h >= hs, JSON.stringify(hb)); /* the tabs moved to the side menu (2026-11-24), so the full header is one row */
     await p.goto(URL + "#character"); await p.waitForTimeout(400);
-    check("laptop: Forge Character is on screen without scrolling", await vis("#pcForgeBtn"));
+    const forgeAction = await p.locator("#pcForgeBtn").evaluate(btn => {
+      const rect = btn.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, viewport: innerHeight };
+    });
+    check("laptop: Forge Character is on screen without scrolling", forgeAction.top >= 0 && forgeAction.bottom <= forgeAction.viewport, JSON.stringify(forgeAction));
+    const forgeColors = await p.locator("#pcForm").evaluate(form => {
+      const image = selector => getComputedStyle(form.querySelector(selector)).backgroundImage;
+      return [image("#pcForgeBtn"), image('label:has(input[name="pcEd"]:checked)'), image('label:has(input[name="pcEd"]:not(:checked))')];
+    });
+    check("laptop: Forge action and selected edition share the crimson texture", forgeColors[0].includes("ru-home-antique-red") && forgeColors[1].includes("ru-home-antique-red") && !forgeColors[2].includes("ru-home-antique-red"));
     await p.click("#pcForgeBtn"); await p.waitForTimeout(500);
     /* Characters and My Characters are one tab (2026-11-19): a forged character is a draft on the shared sheet */
     const acts = await p.evaluate(() => { const bar = document.querySelector("#rosterMain .draft-bar"); return { primary: bar ? [...bar.querySelectorAll(".btn.primary")].map(b => b.textContent.trim()) : [], copy: !!document.querySelector('#rosterMain [data-ra="copy"]'), sideDup: !!document.querySelector('#pcSide [data-ra="copy"]') }; });
