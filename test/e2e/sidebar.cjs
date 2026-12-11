@@ -62,7 +62,7 @@ async function walk(p, who, phone) {
     let { p, ctx } = await open(browser, URL, { width: 1280, height: 800 });
     check("the tabs are in the side menu, not the header", await p.evaluate(() => document.querySelectorAll("#fside nav a[data-view]").length > 10 && !document.querySelector("header nav")));
     check("the menu sits on the left beside the page", await p.evaluate(() => { const r = document.querySelector("#fside").getBoundingClientRect(), m = document.querySelector("main").getBoundingClientRect(); return r.left === 0 && r.width > 200 && m.left >= r.right - 1; }));
-    check("group headings show (Players only once signed in)", await p.evaluate(() => [...document.querySelectorAll("#fside .fside-grp")].filter(h => !h.hidden).map(h => h.textContent.trim()).join(",")) === "Prep,Characters,Rules,Forge");
+    check("group headings show (Players only once signed in)", await p.evaluate(() => [...document.querySelectorAll("#fside .fside-grp")].filter(h => !h.hidden).map(h => h.textContent.trim()).join(",")) === "Prep,Characters,Rules,Feedback");
     await p.evaluate(() => { const k = blankCampaign("Side test"); Store.save(k); activeId = k.id; });
     await p.waitForTimeout(700);
     check("Campaign Tracker's sections start folded", await p.evaluate(() => document.querySelector('#fside [data-subs-of="tracker"]').hidden));
