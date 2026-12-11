@@ -670,7 +670,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </div>
   <div class="card">
     <form id="ftForm" class="compendium-filters" autocomplete="off" onsubmit="return false">
-      <label class="compendium-query">Search<input type="search" id="ftQ" placeholder="Search feats or prerequisites" enterkeyhint="search"></label>
+      <label class="compendium-query">Search<input type="search" id="ftQ" autocomplete="off" placeholder="Search feats or prerequisites" enterkeyhint="search"></label>
       <label>Edition<select id="ftEdition" name="ftEd"><option>2024</option><option>2014</option></select></label>
       <label id="ftGrpWrap">Type<select id="ftGrp"></select></label>
       <div class="ft-character">
