@@ -312,11 +312,6 @@ function mountCharacterReference(dialog, host) {
   if (host) dialog.show(); else dialog.showModal();
 }
 function characterReference(title, html, trigger, onNext, { host, compendiumReader = false } = {}) {
-  // Progression and background entries keep their interactive controls in the same reader.
-  if (!compendiumReader && trigger?.matches?.("[data-compendium-result]")) {
-    const kind = trigger.closest("[data-ru-entry-kind]")?.dataset.ruEntryKind;
-    if (kind) ({ host, compendiumReader } = compendiumReaderOptions(trigger, kind));
-  }
   let dialog = $("#characterReference");
   if (!dialog) {
     document.body.insertAdjacentHTML("beforeend", '<dialog id="characterReference" class="character-reference" aria-labelledby="characterReferenceTitle"><div class="character-reference-heading"><h2 id="characterReferenceTitle"></h2><div class="reference-actions"><button type="button" class="btn sm" autofocus>Close</button><button type="button" class="btn sm primary" data-reference-next hidden>Next →</button></div></div><div class="character-reference-body"></div></dialog>');
@@ -350,6 +345,7 @@ function characterReference(title, html, trigger, onNext, { host, compendiumRead
   mountCharacterReference(dialog, host);
   if (host && compendiumReader) $(":scope > .character-reference-heading button", dialog).focus({ preventScroll: true });
   dialog.scrollTop = 0;
+  if (host) $(":scope > .character-reference-heading button", dialog).focus({ preventScroll: true });
   return dialog;
 }
 
@@ -1110,7 +1106,7 @@ function progressionButton(ed, kind, name, option = "", label = "Level 1–20 pr
   return `<button type="button" class="btn sm" data-progression="${kind}" data-progression-ed="${esc(ed)}" data-progression-name="${esc(name)}" data-progression-option="${esc(option)}" aria-label="${esc(label + (name ? " for " + (kind === "subclass" ? option : name) : ""))}">${esc(label)}</button>`;
 }
 
-function openProgression(ed, kind, name, option, trigger, { setLineage, requireLineage, campaign = false, onNext, printing, overviewFirst = false } = {}) {
+function openProgression(ed, kind, name, option, trigger, { setLineage, requireLineage, campaign = false, onNext, printing, overviewFirst = false, referenceOptions } = {}) {
   if (kind === "class" && !classList(ed).includes(name) || kind === "species" && !Object.hasOwn(PC_RACES[ed], name)) {
     toast("Choose a class or species first");
     return;
@@ -1169,7 +1165,7 @@ function openProgression(ed, kind, name, option, trigger, { setLineage, requireL
     <div data-progression-rows></div>
     ${kind === "subclass" || kind === "class" ? `<div data-${kind}-book hidden></div>` : ""}
     ${builtIn ? `<p class="hint">Class progression adapted from the System Reference Document ${source} by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/legalcode">CC BY 4.0</a>. The table is a planning reference.</p>` : ""}`;
-  const dialog = characterReference(title, bookOverviewTabs(bookOverview, rulesHTML, { first: overviewFirst, rulesLabel: "Progression" }), trigger, onNext);
+  const dialog = characterReference(title, bookOverviewTabs(bookOverview, rulesHTML, { first: overviewFirst, rulesLabel: "Progression" }), trigger, onNext, referenceOptions);
   const render = selected => {
     if (bookOverview && species) {
       const about = $('[data-book-overview] [role="tab"]', dialog);
@@ -1237,15 +1233,19 @@ function openBackgroundReference(ed, name, trigger, settings = {}) {
   const dialog = renderBackgroundReference(ed, name, trigger, settings, known ?? null);
   if (known !== undefined || !backgroundBookSrc(ed, name)) return dialog;
   const key = ed + "|" + name;
+  const source = dialog.querySelector("[data-background-source]");
   return backgroundBookRef(ed, name).catch(() => null).then(ref => {
     const body = dialog.querySelector(".character-reference-body");
-    if (!ref || !dialog.open || body?.dataset.background !== key) return dialog;
+    if (!ref || !dialog.open || !source?.isConnected || body?.dataset.background !== key) return dialog;
     const gold = dialog.querySelector('input[name="cbGold"][value="gold"]');
     /* keep the tab the reader picked while the book's text was loading, and where they had scrolled to */
     const tabs = () => [...dialog.querySelectorAll('[data-book-overview] [role="tab"]')];
     const picked = tabs().findIndex(tab => tab.getAttribute("aria-selected") === "true"), focused = dialog.contains(document.activeElement) && document.activeElement.matches('[role="tab"]');
     const scroll = body.scrollTop;
-    const shown = renderBackgroundReference(ed, name, trigger, gold ? { ...settings, gold: gold.checked } : settings, ref);
+    const referenceOptions = settings.referenceOptions?.compendiumReader
+      ? { compendiumReader: true, host: dialog.dataset.compendiumReader === "inline" ? dialog.parentElement : undefined }
+      : settings.referenceOptions;
+    const shown = renderBackgroundReference(ed, name, trigger, { ...settings, referenceOptions, ...(gold ? { gold: gold.checked } : {}) }, ref);
     const again = tabs()[picked];
     if (again) { selectBookOverviewTab(again); if (focused) again.focus({ preventScroll: true }); }
     shown.querySelector(".character-reference-body").scrollTop = scroll;
@@ -1253,7 +1253,7 @@ function openBackgroundReference(ed, name, trigger, settings = {}) {
   });
 }
 
-function renderBackgroundReference(ed, name, trigger, { gold, setGold, onNext } = {}, ref) {
+function renderBackgroundReference(ed, name, trigger, { gold, setGold, onNext, referenceOptions } = {}, ref) {
   const background = bgInfo(ed, name);
   const description = backgroundDescription(ed, name);
   const thin = /See the sourcebook/i.test(description);
@@ -1275,7 +1275,7 @@ function renderBackgroundReference(ed, name, trigger, { gold, setGold, onNext } 
       `<p class="ref-row"><b>${esc(label)}</b> · ${esc(value)}</p>`).join("")}</div>` : ""}`;
   const curated = revisedCoreBookOverview(ed, "Background", name, !homebrew);
   const overview = curated ? withBackgroundPage(curated, ref) : backgroundOverview(ed, name, ref, bgLines(ed, name));
-  const dialog = characterReference(name + " background", bookOverviewTabs(overview, rulesHTML, { first: !onNext }), trigger, onNext);
+  const dialog = characterReference(name + " background", bookOverviewTabs(overview, rulesHTML, { first: !onNext }), trigger, onNext, referenceOptions);
   dialog.querySelector(".character-reference-body").dataset.background = ed + "|" + name;
   if (showEquipment) dialog.querySelectorAll('input[name="cbGold"]').forEach(input => {
     input.addEventListener("change", () => setGold(input.value === "gold"));

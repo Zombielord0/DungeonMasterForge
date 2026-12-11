@@ -2,7 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
-  { id:"2026-12-11-all-category-reader", date:"2026-12-11", title:"Keep your place in the Compendium", go:"compendium", items:["Choose a type to read any of the nine categories beside your results on wide desktop screens. On a phone, close the full-screen entry to return to the list."] },
+  { id:"2026-12-11-all-category-reader", date:"2026-12-11", title:"Keep your place in the Compendium", go:"compendium", items:["Read all nine categories beside your search results on desktop or full-screen on a phone, whether you filter by type or search everything. The result cards no longer repeat decorative image strips. Monster portraits and Stat Block-first behavior are unchanged."] },
   { id:"2026-12-11-painted-light", date:"2026-12-11", title:"Softer firelight throughout the rooms", go:"npc", items:["Torches, lanterns, candles and hearths now flicker within the painted artwork, including Home and the illustrated tab headers. Turn on reduced motion on your device to keep the rooms still."] },
   { id:"2026-12-11-dm-toolkit-nav", date:"2026-12-11", title:"Find your DM tools under DM Toolkit", go:"generate", items:["The sidebar’s Prep section is now DM Toolkit. Its seven tools use the same gold icon style as Characters and Rules, and the Tools dropdown uses matching icons."] },
   { id:"2026-12-11-retire-forge-crest", date:"2026-12-11", title:"Realms Unbound logo on empty screens", go:"home", items:["The Realms Unbound logo replaces the old Forge crest on empty screens and older app icon links."] },

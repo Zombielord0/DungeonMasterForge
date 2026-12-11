@@ -1193,7 +1193,7 @@ body:has(.view.active[id]) #characterReference[open] .compendium-monster-art + .
 }
 .compendium-browser-split :is(.compendium-list,#compendiumFieldReader){min-width:0}
 #view-compendium .compendium-browser-split #compendiumResults{
-  grid-template-columns:minmax(0,1fr);max-height:clamp(275px,58vh,760px);
+  max-height:clamp(275px,58vh,760px);
   overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;padding:2px 5px 2px 2px;
 }
 #view-compendium .compendium-browser-split .compendium-list-controls{flex-wrap:wrap}
@@ -1636,9 +1636,6 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 #view-generate,#view-tracker{--ru-entry-art:url("/assets/backdrop-room-warroom-wide.webp")}
 #view-world,#view-map{--ru-entry-art:url("/assets/backdrop-room-maproom-tall.webp")}
 #view-compendium{--ru-entry-min:155px}
-#view-compendium .compendium-entry[data-ru-entry-kind="Monster"]{--ru-entry-art:url("/assets/backdrop-room-beasthall-wide.webp")}
-#view-compendium .compendium-entry[data-ru-entry-kind="Item"]{--ru-entry-art:url("/assets/backdrop-room-armoury-wide.webp")}
-#view-compendium .compendium-entry[data-ru-entry-kind="Species"]{--ru-entry-art:url("/assets/backdrop-room-tavern-wide.webp")}
 #view-homebrew,#view-world,#view-tracker{--ru-entry-min:125px}
 #view-tracker .enc-ch{--ru-entry-min:400px}
 [data-ru-collection] :is(
@@ -1654,7 +1651,7 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
    remain live text, and nothing is overlaid on the controls. */
 [data-ru-collection] :is(
   #spList .sp-row,#itList .sp-row,#bsList .sp-row,#ftList .ft-card,
-  .compendium-entry>.camp-item,.ru-npc-entries>.npc-lib-row,#npcOut .npc-card,
+  .ru-npc-entries>.npc-lib-row,#npcOut .npc-card,
   #campList>.camp-item,.enc-ch>.encard,#worldTree .wname,
   .ru-hb-entries>.camp-item,#partyCards .party-card,#journalMain>.lore-card>summary,
   #genOut .scenes>li,#rqMain .rq-card
@@ -1905,4 +1902,44 @@ html.ru-fire-paused .ru-fire-patch{animation-play-state:paused!important}
 #hbMain .hb-row{padding:10px;border:1px solid var(--ru-line)}
 @media(max-width:900px){
   #hbSide :is([data-hbnew],[data-hbsel]),#hbMain :is(button,select){min-height:44px}
+}
+
+/* Keep rules content on a quiet surface; Homebrew retains its editor and approval actions. */
+#characterReference[data-compendium-reader] :is(.field,.reference-details,table) {min-width:0;max-width:100%}
+#characterReference[data-compendium-reader] select {max-width:100%}
+#characterReference[data-compendium-reader] :is(th,td) {overflow-wrap:anywhere}
+#view-homebrew.active :is(#hbSide,#hbMain,.hb-pend-box,.ru-hb-entries) {min-width:0;overflow-wrap:anywhere}
+#view-homebrew.active :is(.hb-pend-box,.hb-pend) {background:#21170f;border-color:var(--ru-line)}
+#view-homebrew.active .hb-kind {border-bottom:1px solid var(--ru-line);padding-bottom:6px}
+#view-homebrew.active .camp-item.on {
+  background:var(--ru-antique-selected);color:var(--ru-ivory);
+}
+#view-homebrew.active .camp-item.on small {color:#f1d9b6}
+@media(max-width:600px),(pointer:coarse) and (max-width:950px) {
+  #view-homebrew.active :is(.hb-kind button,[data-hbsel],[data-hbact],#hbBulk) {min-height:44px}
+  #view-homebrew.active :is(.hb-row,.hb-fxrow) :is(input,select,textarea) {min-width:0;max-width:100%}
+}
+
+/* Reserve real space for the frame so neither the sticky title nor its
+   surface can paint over the gold trim, even as the reader scrolls. */
+body:has(#view-compendium.active) #characterReference[data-compendium-reader][open] {
+  --ru-reader-rim-width:14px;
+  border:var(--ru-reader-rim-width) solid transparent;
+  border-image:var(--ru-reference-rim) 26 / 1 stretch;
+  padding-inline:clamp(6px,1.05vw,14px);
+}
+body:has(#view-compendium.active) #characterReference[data-compendium-reader][open] .character-reference-heading {
+  padding-block:8px;
+  min-width:0;
+}
+body:has(#view-compendium.active) #characterReference[data-compendium-reader][open] .character-reference-heading h2 {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+body:has(#view-compendium.active) #characterReference[data-compendium-reader="modal"][open] {
+  --ru-reader-rim-width:10px;
+  padding-inline:max(6px,calc(env(safe-area-inset-left) - 10px)) max(6px,calc(env(safe-area-inset-right) - 10px));
+}
+body:has(#view-compendium.active) #characterReference[data-compendium-reader="modal"][open] .character-reference-heading {
+  padding-top:max(8px,calc(env(safe-area-inset-top) - 10px));
 }

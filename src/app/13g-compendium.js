@@ -6,21 +6,18 @@ const compendium = { rows: [], page: 0, pageSize: COMPENDIUM_PAGE_SIZE, request:
 const compendiumReaderDesktop = matchMedia("(min-width:1100px) and (pointer:fine)");
 const compendiumReaderHost = () => $("#compendiumFieldReader");
 const compendiumReaderCopy = {
-  Class: ["Class reference", "Choose a class to explore its features and level progression."],
-  Subclass: ["Subclass reference", "Choose a subclass to compare its features by level."],
-  Species: ["Species reference", "Choose a species to read its traits and lineage options."],
-  Background: ["Background reference", "Choose a background to review its benefits and starting options."],
-  "Other rules": ["Rules reference", "Choose a rule to read its description and source."],
+  "": ["Compendium reader", "Select any entry to read its details beside your search results."],
+  Class: ["Class reference", "Select a class for its overview and level-by-level progression."],
+  Subclass: ["Subclass reference", "Select a subclass to read the matching printing and its features."],
+  Species: ["Species reference", "Select a species or lineage to read its overview, traits, and progression."],
+  Background: ["Background reference", "Select a background to read its proficiencies, benefits, and source."],
+  "Other rules": ["Rules reference", "Select a glossary or rules entry to read its definition and source."],
   Monster: ["Monster field guide", "Select a monster to read its stat block or overview without losing your place in the list."],
   Spell: ["Spell reference", "Select a spell to read its rules, casting details, or available overview without losing your place in the list."],
   Feat: ["Feat reference", "Compare categories and prerequisites, then select a feat for its overview and rules."],
   Item: ["Item reference", "Compare item types, rarity, and attunement, then open the available rules without losing your place."]
 };
-const compendiumReaderKind = () => {
-  const type = $("#compendiumType").value;
-  return Object.hasOwn(compendiumReaderCopy, type) ? type : "";
-};
-const fromCompendiumList = (trigger, kind) => !!trigger?.closest("#compendiumResults") && compendiumReaderKind() === kind;
+const fromCompendiumList = trigger => !!trigger?.closest("#compendiumResults");
 const compendiumReaderButton = () => $('#compendiumResults [aria-current="true"]');
 function compendiumClearReader() {
   ++compendium.readerIntent;
@@ -29,9 +26,9 @@ function compendiumClearReader() {
   compendiumReaderButton()?.removeAttribute("aria-current");
 }
 function compendiumReaderMode() {
-  const host = compendiumReaderHost(), kind = compendiumReaderKind(), split = !!kind && compendiumReaderDesktop.matches;
+  const host = compendiumReaderHost(), kind = $("#compendiumType").value, split = compendiumReaderDesktop.matches;
   if (split) {
-    const [title, prompt] = compendiumReaderCopy[kind];
+    const [title, prompt] = compendiumReaderCopy[kind] || compendiumReaderCopy[""];
     $(".compendium-reader-empty h3", host).textContent = title;
     $(".compendium-reader-empty p", host).textContent = prompt;
   }
@@ -51,8 +48,8 @@ document.addEventListener("close", event => {
 window.addEventListener("hashchange", () => {
   if (location.hash !== "#compendium") compendiumClearReader();
 });
-function compendiumReaderOptions(trigger, kind) {
-  const inlineCandidate = fromCompendiumList(trigger, kind);
+function compendiumReferenceOptions(trigger) {
+  const inlineCandidate = fromCompendiumList(trigger);
   if (inlineCandidate) {
     compendiumReaderButton()?.removeAttribute("aria-current");
     trigger.setAttribute("aria-current", "true");
@@ -60,11 +57,10 @@ function compendiumReaderOptions(trigger, kind) {
   const host = inlineCandidate && compendiumReaderDesktop.matches ? compendiumReaderHost() : null;
   return { host, compendiumReader: inlineCandidate };
 }
-function openCompendiumReader(kind, name, html, trigger, monsterIdentity) {
-  const options = compendiumReaderOptions(trigger, kind);
-  const dialog = monsterIdentity ? showCompendiumMonster(name, html, trigger, monsterIdentity, options)
+function openCompendiumReader(name, html, trigger, monsterIdentity) {
+  const options = compendiumReferenceOptions(trigger);
+  return monsterIdentity ? showCompendiumMonster(name, html, trigger, monsterIdentity, options)
     : characterReference(name, html, trigger, undefined, options);
-  return dialog;
 }
 const compendiumTypes = ["Class", "Subclass", "Species", "Background", "Feat", "Spell", "Item", "Monster", "Other rules"];
 const compendiumCatalogs = new Map();
@@ -227,9 +223,9 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     const rank = !query ? 0 : normalizedName === query ? 2 : Number(normalizedName.startsWith(query));
     matches.push({ kind, name, source, group, open, ed, rank, detail });
   };
-  const reference = (name, body, trigger, overview = null, rulesFirst = false, monsterIdentity = null, readerKind = "") => {
+  const reference = (name, body, trigger, overview = null, rulesFirst = false, monsterIdentity = null) => {
     const html = bookOverviewTabs(overview, body, { first: true, rulesFirst });
-    return readerKind ? openCompendiumReader(readerKind, name, html, trigger, monsterIdentity) : characterReference(name, html, trigger);
+    return openCompendiumReader(name, html, trigger, monsterIdentity);
   };
   if (wants("Spell")) {
     spLoad();
@@ -241,7 +237,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
       ].filter(Boolean).join(" · ") : "";
       // Rules first, preserving the exact printing and existing Overview where available.
       add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b,
-        revisedCoreBookOverview(ed, "Spell", s.n, !s.src && !s.hb) || c5SpellBookOverview(ed, s), true, null, "Spell"),
+        revisedCoreBookOverview(ed, "Spell", s.n, !s.src && !s.hb) || c5SpellBookOverview(ed, s), true),
         labels, "", null, detail);
     }
   }
@@ -251,12 +247,12 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     for (const item of [...IT.data[ed], ...itCustomList()]) {
       const detail = type === "Item" ? [item.cat, item.kind !== "gear" ? rarName(item) : item.magicRarity, item.att ? "Requires attunement" : ""].filter(Boolean).join(" · ") : "";
       add("Item", item.n, item.src, item.kind === "custom", b => reference(item.n, itDetail(item, false), b,
-        revisedEquipmentBookOverview(ed, item), false, null, "Item"), itemRulesIncomplete(item) ? "Reference only" : "", "", null, detail);
+        revisedEquipmentBookOverview(ed, item), false), itemRulesIncomplete(item) ? "Reference only" : "", "", null, detail);
     }
   }
   if (showMonsters) {
     bsLoad();
-    const monsterDetail = (m, button, custom = false) => openCompendiumReader("Monster", m.n, bsReadingHTML(m, ed, { fieldGuide: true }), button,
+    const monsterDetail = (m, button, custom = false) => openCompendiumReader(m.n, bsReadingHTML(m, ed, { fieldGuide: true }), button,
       custom ? m.key && ["custom", m.key] : ["printing", bsPrintingRef(m, ed)]);
     const pageGroup = page => page == null ? "" : "Page " + page;
     const loaded = new Set();
@@ -288,14 +284,14 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   if (wants("Class") || wants("Subclass")) {
     for (const name of campaignClassChoices(ed)) {
       const entry = classData(ed, name).hbx;
-      if (wants("Class")) add("Class", name, entry?.book ? entry.src : null, classData(ed, name).hb, b => openProgression(ed, "class", name, "", b, { campaign: true, overviewFirst: true }));
+      if (wants("Class")) add("Class", name, entry?.book ? entry.src : null, classData(ed, name).hb, b => openProgression(ed, "class", name, "", b, { campaign: true, overviewFirst: true, referenceOptions: compendiumReferenceOptions(b) }));
       if (wants("Subclass")) for (const [sub, , hb, src] of campaignSubclassChoices(ed, name, { includeLegacyReferences: true })) {
         const printings = new Map();
         for (const entry of namedSubclassPrints(ed, name, sub)) {
           if (!entry.src || !sourceAllowed(rules, entry.src, false) || printings.has(entry.src)) continue;
           printings.set(entry.src, entry.id);
         }
-        const open = (button, printing) => openProgression(ed, "subclass", name, sub, button, { campaign: true, printing, overviewFirst: true });
+        const open = (button, printing) => openProgression(ed, "subclass", name, sub, button, { campaign: true, printing, overviewFirst: true, referenceOptions: compendiumReferenceOptions(button) });
         // Handbook-only built-ins use their true source so campaign book filters apply.
         const key = name + "|" + sub;
         const handbookSource = !src && !hb && (ed === "2014" && LEGACY_CORE_SUBCLASS_OVERVIEWS[key]?.phbOnly
@@ -314,26 +310,26 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   }
   if (wants("Species")) for (const key of campaignRaceChoices(ed)) {
     const species = PC_RACES[ed][key], name = species.catalogEntry?.name || species.name || key;
-    add("Species", name, species.src, species.hb, b => openProgression(ed, "species", key, "", b, { campaign: true, overviewFirst: true }), "", "", species);
+    add("Species", name, species.src, species.hb, b => openProgression(ed, "species", key, "", b, { campaign: true, overviewFirst: true, referenceOptions: compendiumReferenceOptions(b) }), "", "", species);
     for (const lineage of campaignLineageChoices(ed, key)) {
       const entry = species.subs[lineage];
       if (!entry.src) continue;
       const label = entry.label || lineage;
       add("Species", label, entry.src, species.hb,
         b => openProgression(ed, "species", key, lineage, b, {
-          campaign: true, overviewFirst: !!(playableSpeciesBookOverview(ed, key, lineage, species) ?? playableSpeciesLook(ed, key, lineage))
+          campaign: true, referenceOptions: compendiumReferenceOptions(b), overviewFirst: !!(playableSpeciesBookOverview(ed, key, lineage, species) ?? playableSpeciesLook(ed, key, lineage))
         }), name);
     }
   }
   if (wants("Background")) for (const name of bgList(ed)) {
-    add("Background", name, HB_BG[name]?.src, HB_BG[name], b => openBackgroundReference(ed, name, b));
+    add("Background", name, HB_BG[name]?.src, HB_BG[name], b => openBackgroundReference(ed, name, b, { referenceOptions: compendiumReferenceOptions(b) }));
   }
   if (wants("Feat")) {
     const featRefs = featRefIndex(references, ed); /* 07i: the book's page and full text for each feat */
     for (const feat of featList(ed)) {
       const ref = featRefFor(featRefs, ed, feat), curated = revisedCoreBookOverview(ed, "Feat", feat[0], !feat[5] && !feat[6] && feat[4] === "o");
       add("Feat", feat[0], feat[6], feat[5], b => reference(feat[0], featRulesHTML(ed, feat, ref), b,
-        curated ? withBackgroundPage(curated, ref) : featOverview(ed, feat, ref), false, null, "Feat"),
+        curated ? withBackgroundPage(curated, ref) : featOverview(ed, feat, ref), false),
         "", "", null, type === "Feat" ? [FEAT_CATEGORY[feat[4]] || ref?.cat, featReqText(feat)].filter(Boolean).join(" · ") : "");
     }
   }
@@ -360,8 +356,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
         button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry) ?? supplementalSpeciesBookOverview(ed, entry) ?? speciesReferenceLook(ed, entry)
           ?? (entry.kind === "Background" ? backgroundOverview(ed, entry.name, entry, entry.details) : entry.kind === "Feat" ? featReferenceOverview(entry)
             : entry.kind === "Subclass" ? subclassReferenceOverview(ed, entry) : entry.kind === "Class" ? classReferenceOverview(ed, entry) : null), false,
-        entry.kind === "Monster" ? ["printing", bsPrintingRef({ n: entry.name, src: entry.src, page: entry.page }, ed)] : null,
-        Object.hasOwn(compendiumReaderCopy, entry.kind) ? entry.kind : ""), entry.srdGlossary ? "Rules glossary" : "Book reference", "", null, detail);
+        entry.kind === "Monster" ? ["printing", bsPrintingRef({ n: entry.name, src: entry.src, page: entry.page }, ed)] : null), entry.srdGlossary ? "Rules glossary" : "Book reference", "", null, detail);
     }
   }
   matches.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));

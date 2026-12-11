@@ -6,7 +6,7 @@ const { resolve, sep, extname } = require("node:path");
 const { chromium, devices } = require("playwright");
 
 const publicRoot = resolve(__dirname, "../../public");
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp" };
 const server = createServer(async (req, res) => {
   try {
     const pathname = new URL(req.url, "http://localhost").pathname;
@@ -95,7 +95,7 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     await mobile.setViewportSize({ width: 844, height: 390 });
     assert.equal(await query.inputValue(), "fireb");
     await fireball.tap();
-    assert.equal(await reference.evaluate(el => Math.abs(el.clientWidth - innerWidth) <= 1), true);
+    assert.equal(await reference.evaluate(el => Math.abs(el.getBoundingClientRect().width - innerWidth) <= 1), true);
     await size(reference.getByRole("button", { name: "Close" }));
     await mobile.keyboard.press("Escape");
     assert.equal(await reference.isVisible(), false);
@@ -194,7 +194,7 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
       await reader.waitFor({state:"hidden"});
       await pg.locator("#compendiumType").selectOption("");
       await rows.filter({has:pg.getByText("Alert",{exact:true})}).first().click();
-      assert.equal(await reader.getAttribute("data-compendium-reader"),null,"mixed search keeps its original dialog");
+      assert.equal(await reader.getAttribute("data-compendium-reader"),wide ? "inline" : "modal","mixed results use the shared reader");
       await reader.getByRole("button",{name:"Close",exact:true}).click();
       await noHorizontalOverflow(pg);
     }
@@ -205,7 +205,7 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     assert.ok(await standalone.first().isVisible(), "standalone Feats retains its own catalog");
     assert.equal(await desktop.locator("#ftOk").isVisible(), true, "standalone eligibility filter is unchanged");
     await desktop.goto(url);
-    console.log("PASS Feat reader: prerequisites from each printing, Overview default, full Rules, read-only, phone focus and unchanged mixed search.");
+    console.log("PASS Feat reader: prerequisites from each printing, Overview default, full Rules, read-only, phone focus and mixed-search reader.");
     const itemPhone = await open(devices["iPhone 13"]);
     await itemPhone.setViewportSize({ width: 320, height: 690 });
     for (const [pg, wide] of [[desktop, true], [itemPhone, false]]) {
@@ -383,13 +383,54 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
         await pg.locator("#compendiumQuery").fill(query);
         await pg.locator("#compendiumResults [data-compendium-result]").filter({hasText:new RegExp(query,"i")}).first().click();
         const dialog=ref(pg);
-        assert.equal(await dialog.getAttribute("data-compendium-reader"),pg === desktop ? "inline" : "modal",type);
+        const wide = pg === desktop;
+        assert.equal(await dialog.getAttribute("data-compendium-reader"), wide ? "inline" : "modal", type);
+        assert.equal(await dialog.evaluate(el=>el.matches(":modal")), !wide, type);
+        if (wide) assert.equal(await dialog.evaluate(el=>el.parentElement.id),"compendiumFieldReader",type);
         assert.ok(await dialog.evaluate(el=>getComputedStyle(el).borderImageSource.includes("ru-home-antique-frame")),type);
         assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth),type+" has no horizontal dialog overflow");
+        assert.ok(await dialog.evaluate(el=>{
+          const rim=el.getBoundingClientRect(), title=el.querySelector(".character-reference-heading").getBoundingClientRect();
+          const css=getComputedStyle(el);
+          return parseFloat(css.borderTopWidth)>=10 && title.top>=rim.top+parseFloat(css.borderTopWidth)-1
+            && title.left>=rim.left+parseFloat(css.borderLeftWidth) && title.right<=rim.right-parseFloat(css.borderRightWidth);
+        }),type+" title and its sticky surface sit inside the frame");
+        assert.ok(await pg.locator("#compendiumResults .camp-item").evaluateAll(rows=>rows.every(row=>{
+          const art=getComputedStyle(row,"::before");
+          return ["none","normal"].includes(art.content) && art.backgroundImage==="none";
+        })),type+" result rows do not have artwork strips");
         await dialog.getByRole("button",{name:"Close",exact:true}).click();
       }
     }
-    console.log("PASS all nine Compendium categories use framed details on desktop and phone.");
+    for (const [pg,wide] of [[desktop,true],[artPage,false]]) {
+      await pg.locator("#compendiumType").selectOption("");
+      await pg.locator("#compendiumQuery").fill("wizard");
+      const wizard = pg.locator("#compendiumResults [data-compendium-result]").filter({hasText:/Wizard.*Class/}).first();
+      await wizard.click();
+      assert.equal(await ref(pg).getAttribute("data-compendium-reader"), wide ? "inline" : "modal");
+      assert.equal(await wizard.getAttribute("aria-current"),"true");
+      await ref(pg).getByRole("tab",{name:"Progression",exact:true}).click();
+      await ref(pg).locator("[data-progression-rows] tbody th").getByText("20",{exact:true}).waitFor();
+      if (wide) {
+        await pg.setViewportSize({width:920,height:850});
+        await pg.waitForFunction(()=>document.getElementById("characterReference").matches(":modal"));
+        assert.equal(await ref(pg).getByRole("tab",{name:"Progression",exact:true}).getAttribute("aria-selected"),"true");
+        await pg.setViewportSize({width:1280,height:900});
+        await pg.waitForFunction(()=>document.getElementById("characterReference").dataset.compendiumReader==="inline");
+      }
+      await ref(pg).getByRole("button",{name:"Close",exact:true}).click();
+      await pg.waitForFunction(()=>document.activeElement.matches("[data-compendium-result]"));
+      assert.equal(await pg.locator("#compendiumQuery").inputValue(),"wizard");
+    }
+    await desktop.setViewportSize({width:1284,height:1046});
+    await desktop.locator("#compendiumType").selectOption("Feat");
+    await desktop.locator("#compendiumQuery").fill("Aberrant Anatomy");
+    await desktop.locator("#compendiumResults .camp-item").filter({hasText:"Aberrant Anatomy"}).first().click();
+    const annotated = ref(desktop);
+    assert.match(await annotated.locator("h2").textContent(),/Aberrant Anatomy/);
+    await annotated.getByRole("tab",{name:"Overview",exact:true}).waitFor();
+    if (process.env.COMPENDIUM_REVIEW_SHOT) await desktop.screenshot({path:process.env.COMPENDIUM_REVIEW_SHOT});
+    console.log("PASS all nine Compendium categories and mixed search use the shared reader; resize retains progression.");
     assert.deepEqual(errors, []);
     console.log("PASS mobile Compendium paging, filter and reference touch targets, keyboard focus, rotation, campaign filtering, and desktop control.");
   } finally {

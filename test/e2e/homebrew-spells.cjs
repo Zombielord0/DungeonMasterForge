@@ -38,6 +38,17 @@ const server = http.createServer((req, res) => {
   await p.click('#hbMain [data-hbact="save"]'); await p.waitForTimeout(400);
   const saved = await p.evaluate(() => HB.list.find(x => x.name === "Cheers"));
   check("a homebrew spell saves", !!saved && saved.kind === "spell" && saved.l === 0 && JSON.stringify(saved.c) === '["Wizard"]', JSON.stringify(saved));
+  // The matching Homebrew palette holds on a narrow phone and the editor remains usable.
+  await p.setViewportSize({width:320,height:720});
+  const selected = p.locator("#hbSide [data-hbsel]").filter({hasText:"Cheers"});
+  await selected.waitFor();
+  if (!await p.locator('#hbMain [data-hbf="name"]').isVisible()) await selected.click();
+  check("narrow Homebrew keeps the active entry and editor visible",
+    await selected.evaluate(el=>el.classList.contains("on") && getComputedStyle(el).backgroundImage!=="none")
+      && await p.locator('#hbMain [data-hbf="name"]').inputValue()==="Cheers");
+  check("narrow Homebrew layout does not overflow", await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  check("narrow Homebrew save has a touch target", (await p.locator('[data-hbact="save"]').boundingBox()).height>=44);
+  await p.setViewportSize({width:1400,height:1000});
   // 3. it shows in the Spells tab with a Homebrew tag
   await searchSpells("Cheers");
   const rows = await spellRows();
