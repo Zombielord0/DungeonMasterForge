@@ -311,7 +311,7 @@ function mountCharacterReference(dialog, host) {
   if (dialog.parentNode !== parent) parent.append(dialog);
   if (host) dialog.show(); else dialog.showModal();
 }
-function characterReference(title, html, trigger, onNext, { host, monsterReader = false } = {}) {
+function characterReference(title, html, trigger, onNext, { host, compendiumReader = false } = {}) {
   let dialog = $("#characterReference");
   if (!dialog) {
     document.body.insertAdjacentHTML("beforeend", '<dialog id="characterReference" class="character-reference" aria-labelledby="characterReferenceTitle"><div class="character-reference-heading"><h2 id="characterReferenceTitle"></h2><div class="reference-actions"><button type="button" class="btn sm" autofocus>Close</button><button type="button" class="btn sm primary" data-reference-next hidden>Next →</button></div></div><div class="character-reference-body"></div></dialog>');
@@ -321,15 +321,15 @@ function characterReference(title, html, trigger, onNext, { host, monsterReader 
       if (event.key === "Escape") {
         event.stopPropagation();
         // A nonmodal reader has no native Escape-to-close behavior.
-        if (dialog.dataset.monsterReader === "inline") dialog.close();
+        if (dialog.dataset.compendiumReader === "inline") dialog.close();
       }
     });
     dialog.addEventListener("close", () => {
       if (!dialog.open && characterReferenceTrigger?.isConnected) characterReferenceTrigger.focus({ preventScroll: true });
     });
   }
-  if (monsterReader) dialog.dataset.monsterReader = host ? "inline" : "modal";
-  else delete dialog.dataset.monsterReader;
+  if (compendiumReader) dialog.dataset.compendiumReader = host ? "inline" : "modal";
+  else delete dialog.dataset.compendiumReader;
   $("#characterReferenceTitle").textContent = title;
   $(".character-reference-body", dialog).innerHTML = html;
   delete $(".character-reference-body", dialog).dataset.background; /* set again by a background dialog (07h) */

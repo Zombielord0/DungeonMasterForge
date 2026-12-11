@@ -2,43 +2,58 @@
 const COMPENDIUM_PAGE_SIZE = 60;
 const COMPENDIUM_PHONE_PAGE_SIZE = 20;
 const compendiumPhoneLayout = matchMedia("(max-width:600px), (pointer:coarse) and (max-width:950px)");
-const compendium = { rows: [], page: 0, pageSize: COMPENDIUM_PAGE_SIZE, request: 0, monsterIntent: 0, notice: "" };
-const compendiumMonsterDesktop = matchMedia("(min-width:1100px) and (pointer:fine)");
-const compendiumMonsterHost = () => $("#compendiumMonsterReader");
-const isCompendiumMonsterList = trigger => !!trigger?.closest("#compendiumResults") && $("#compendiumType").value === "Monster";
-const compendiumMonsterButton = () => $('#compendiumResults [aria-current="true"]');
-function compendiumClearMonster() {
-  ++compendium.monsterIntent;
-  const dialog = $("#characterReference[data-monster-reader][open]");
+const compendium = { rows: [], page: 0, pageSize: COMPENDIUM_PAGE_SIZE, request: 0, readerIntent: 0, notice: "" };
+const compendiumReaderDesktop = matchMedia("(min-width:1100px) and (pointer:fine)");
+const compendiumReaderHost = () => $("#compendiumFieldReader");
+const compendiumReaderCopy = {
+  Monster: ["Monster field guide", "Select a monster to read its stat block or overview without losing your place in the list."],
+  Spell: ["Spell reference", "Select a spell to read its rules, casting details, or available overview without losing your place in the list."]
+};
+const compendiumReaderKind = () => {
+  const type = $("#compendiumType").value;
+  return Object.hasOwn(compendiumReaderCopy, type) ? type : "";
+};
+const fromCompendiumList = (trigger, kind) => !!trigger?.closest("#compendiumResults") && compendiumReaderKind() === kind;
+const compendiumReaderButton = () => $('#compendiumResults [aria-current="true"]');
+function compendiumClearReader() {
+  ++compendium.readerIntent;
+  const dialog = $("#characterReference[data-compendium-reader][open]");
   if (dialog) dialog.close();
-  compendiumMonsterButton()?.removeAttribute("aria-current");
+  compendiumReaderButton()?.removeAttribute("aria-current");
 }
-function compendiumMonsterMode() {
-  const host = compendiumMonsterHost(), split = $("#compendiumType").value === "Monster" && compendiumMonsterDesktop.matches;
+function compendiumReaderMode() {
+  const host = compendiumReaderHost(), kind = compendiumReaderKind(), split = !!kind && compendiumReaderDesktop.matches;
+  if (split) {
+    const [title, prompt] = compendiumReaderCopy[kind];
+    $(".compendium-reader-empty h3", host).textContent = title;
+    $(".compendium-reader-empty p", host).textContent = prompt;
+  }
   host.hidden = !split;
   host.closest(".compendium-browser").classList.toggle("compendium-browser-split", split);
-  const dialog = $("#characterReference[data-monster-reader][open]");
-  if (!dialog || !compendiumMonsterButton()?.isConnected) return;
-  dialog.dataset.monsterReader = split ? "inline" : "modal";
+  const dialog = $("#characterReference[data-compendium-reader][open]");
+  if (!dialog || !compendiumReaderButton()?.isConnected) return;
+  dialog.dataset.compendiumReader = split ? "inline" : "modal";
   mountCharacterReference(dialog, split ? host : null);
 }
-compendiumMonsterDesktop.addEventListener("change", compendiumMonsterMode);
+compendiumReaderDesktop.addEventListener("change", compendiumReaderMode);
 document.addEventListener("close", event => {
-  if (event.target.matches("#characterReference[data-monster-reader]") && !event.target.open) {
-    compendiumMonsterButton()?.removeAttribute("aria-current");
+  if (event.target.matches("#characterReference[data-compendium-reader]") && !event.target.open) {
+    compendiumReaderButton()?.removeAttribute("aria-current");
   }
 }, true);
 window.addEventListener("hashchange", () => {
-  if (location.hash !== "#compendium") compendiumClearMonster();
+  if (location.hash !== "#compendium") compendiumClearReader();
 });
-function openCompendiumMonster(name, html, trigger, identity) {
-  const inlineCandidate = isCompendiumMonsterList(trigger);
+function openCompendiumReader(kind, name, html, trigger, monsterIdentity) {
+  const inlineCandidate = fromCompendiumList(trigger, kind);
   if (inlineCandidate) {
-    compendiumMonsterButton()?.removeAttribute("aria-current");
+    compendiumReaderButton()?.removeAttribute("aria-current");
     trigger.setAttribute("aria-current", "true");
   }
-  const host = inlineCandidate && compendiumMonsterDesktop.matches ? compendiumMonsterHost() : null;
-  const dialog = showCompendiumMonster(name, html, trigger, identity, { host, monsterReader: inlineCandidate });
+  const host = inlineCandidate && compendiumReaderDesktop.matches ? compendiumReaderHost() : null;
+  const options = { host, compendiumReader: inlineCandidate };
+  const dialog = monsterIdentity ? showCompendiumMonster(name, html, trigger, monsterIdentity, options)
+    : characterReference(name, html, trigger, undefined, options);
   if (host) $(":scope > .character-reference-heading button", dialog).focus({ preventScroll: true });
   return dialog;
 }
@@ -170,9 +185,9 @@ function renderCompendiumPage() {
   $("#compendiumCount").textContent = count + notice;
   const canQueue = (!window.Portal?.views || Portal.views.includes("tracker")) && Store.list().length;
   $("#compendiumResults").scrollTop = 0;
-  $("#compendiumResults").innerHTML = rows.slice(start, end).map(({ kind, name, source, group, ed }, i) =>
+  $("#compendiumResults").innerHTML = rows.slice(start, end).map(({ kind, name, source, group, ed, detail }, i) =>
     `<div class="compendium-entry"><button class="camp-item" type="button" data-compendium-result="${start + i}">
-      <b>${esc(name)}</b><small>${esc([kind, group, ed, source].filter(Boolean).join(" · "))}</small></button>${canQueue ? `<button class="btn sm" type="button" data-compendium-queue="${start + i}" aria-label="Queue ${esc(name)} for next session">+ Next Session</button>` : ""}</div>`).join("");
+      <b>${esc(name)}</b><small>${esc([kind, group, ed, source].filter(Boolean).join(" · "))}</small>${detail ? `<span class="compendium-casting-meta">${esc(detail)}</span>` : ""}</button>${canQueue ? `<button class="btn sm" type="button" data-compendium-queue="${start + i}" aria-label="Queue ${esc(name)} for next session">+ Next Session</button>` : ""}</div>`).join("");
 }
 
 /* The matching rows for a search, without drawing anything: the Compendium tab and the side menu's search
@@ -189,7 +204,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   const [references, monsterIndex] = await Promise.all([getReferences, getMonsterIndex]);
   const words = query ? query.split(" ") : [], matches = [], playable = new Set();
   const wants = kind => !type || type === kind;
-  const add = (kind, name, src, homebrew, open, group = "", sourceName = "", speciesEntry = null) => {
+  const add = (kind, name, src, homebrew, open, group = "", sourceName = "", speciesEntry = null, detail = "") => {
     if (!(speciesEntry ? campaignSpeciesAllowed(rules, speciesEntry) : sourceAllowed(rules, src, homebrew))) return;
     const entryKey = JSON.stringify([kind, name.toLowerCase(), src]);
     if (group === "Book reference" && playable.has(entryKey)) return;
@@ -201,15 +216,25 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     }
     const normalizedName = query ? compendiumText(name) : "";
     const rank = !query ? 0 : normalizedName === query ? 2 : Number(normalizedName.startsWith(query));
-    matches.push({ kind, name, source, group, open, ed, rank });
+    matches.push({ kind, name, source, group, open, ed, rank, detail });
   };
-  const reference = (name, body, trigger, overview = null, rulesFirst = false, monsterIdentity = null) => {
+  const reference = (name, body, trigger, overview = null, rulesFirst = false, monsterIdentity = null, readerKind = "") => {
     const html = bookOverviewTabs(overview, body, { first: true, rulesFirst });
-    return monsterIdentity ? openCompendiumMonster(name, html, trigger, monsterIdentity) : characterReference(name, html, trigger);
+    return readerKind ? openCompendiumReader(readerKind, name, html, trigger, monsterIdentity) : characterReference(name, html, trigger);
   };
   if (wants("Spell")) {
     spLoad();
-    for (const s of SP.data[ed].filter(spell => !spell.pend && !spell.ref)) /* reference spells are listed once, as book references */ add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b, revisedCoreBookOverview(ed, "Spell", s.n, !s.src && !s.hb) || c5SpellBookOverview(ed, s), true) /* spells open on Rules; Overview is second (owner, 2026-12-07) */, [spellRulesIncomplete(s) ? "Reference only" : "", ...(s.aliases || [])].filter(Boolean).join(" · ")); /* incomplete spells say so in the list (issue #34, item 5) */
+    for (const s of SP.data[ed].filter(spell => !spell.pend && !spell.ref)) {
+      const incomplete = spellRulesIncomplete(s);
+      const labels = [incomplete ? "Reference only" : "", ...(s.aliases || [])].filter(Boolean).join(" · ");
+      const detail = type === "Spell" && !incomplete ? [
+        s.l ? "Level " + s.l : "Cantrip", s.t, s.co ? "Concentration" : "", s.ri ? "Ritual" : ""
+      ].filter(Boolean).join(" · ") : "";
+      // Rules first, preserving the exact printing and existing Overview where available.
+      add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b,
+        revisedCoreBookOverview(ed, "Spell", s.n, !s.src && !s.hb) || c5SpellBookOverview(ed, s), true, null, "Spell"),
+        labels, "", null, detail);
+    }
   }
   if (wants("Item")) {
     itLoad();
@@ -218,7 +243,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   }
   if (showMonsters) {
     bsLoad();
-    const monsterDetail = (m, button, custom = false) => openCompendiumMonster(m.n, bsReadingHTML(m, ed, { fieldGuide: true }), button,
+    const monsterDetail = (m, button, custom = false) => openCompendiumReader("Monster", m.n, bsReadingHTML(m, ed, { fieldGuide: true }), button,
       custom ? m.key && ["custom", m.key] : ["printing", bsPrintingRef(m, ed)]);
     const pageGroup = page => page == null ? "" : "Page " + page;
     const loaded = new Set();
@@ -234,9 +259,9 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
         if (monsterEdition && monsterEdition !== ed) continue;
         if (loaded.has(bsPrintingRef({ n: name, src, page }, ed))) continue;
         add("Monster", name, src, false, async button => {
-          const intent = compendium.monsterIntent;
+          const intent = compendium.readerIntent;
           if (!(await dmLoadExtraMonsters())) { toast("Monster details are unavailable. Try again when online."); return; }
-          if (!button.isConnected || isCompendiumMonsterList(button) && intent !== compendium.monsterIntent) return; /* the Compendium list or the side menu's results */
+          if (!button.isConnected || fromCompendiumList(button, "Monster") && intent !== compendium.readerIntent) return; /* the Compendium list or the side menu's results */
           const active = currentSourceRules();
           if (active && (active.edition !== ed || !sourceAllowed(active, src, false))) return;
           const rows = BS.data[ed].filter(row => row.n === name && (row.src || "") === (src || "") &&
@@ -311,7 +336,8 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
         button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry) ?? supplementalSpeciesBookOverview(ed, entry) ?? speciesReferenceLook(ed, entry)
           ?? (entry.kind === "Background" ? backgroundOverview(ed, entry.name, entry, entry.details) : entry.kind === "Feat" ? featReferenceOverview(entry)
             : entry.kind === "Subclass" ? subclassReferenceOverview(ed, entry) : entry.kind === "Class" ? classReferenceOverview(ed, entry) : null), false,
-        entry.kind === "Monster" ? ["printing", bsPrintingRef({ n: entry.name, src: entry.src, page: entry.page }, ed)] : null), entry.srdGlossary ? "Rules glossary" : "Book reference");
+        entry.kind === "Monster" ? ["printing", bsPrintingRef({ n: entry.name, src: entry.src, page: entry.page }, ed)] : null,
+        ["Monster", "Spell"].includes(entry.kind) ? entry.kind : ""), entry.srdGlossary ? "Rules glossary" : "Book reference");
     }
   }
   matches.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
@@ -328,8 +354,8 @@ async function compendiumSearch() {
   const canBrowseMonsters = !window.Portal?.views || Portal.views.includes("monsters");
   typeSelect.querySelector('option[value="Monster"]').hidden = !canBrowseMonsters;
   if (!canBrowseMonsters && typeSelect.value === "Monster") typeSelect.value = "";
-  compendiumClearMonster();
-  compendiumMonsterMode();
+  compendiumClearReader();
+  compendiumReaderMode();
   const results = $("#compendiumResults"), query = $("#compendiumQuery").value;
   compendium.rows = [];
   compendium.page = 0;
@@ -362,7 +388,7 @@ $("#compendiumForm").addEventListener("input", compendiumSearch);
 function changeCompendiumPage(delta) {
   const page = compendium.page + delta;
   if (page < 0 || page * compendium.pageSize >= compendium.rows.length) return;
-  compendiumClearMonster();
+  compendiumClearReader();
   compendium.page = page;
   renderCompendiumPage();
   if (compendiumPhoneLayout.matches) {
@@ -390,5 +416,5 @@ $("#compendiumResults").addEventListener("click", async e => {
     return;
   }
   const button = e.target.closest("[data-compendium-result]");
-  if (button) { ++compendium.monsterIntent; compendium.rows[button.dataset.compendiumResult]?.open(button); }
+  if (button) { ++compendium.readerIntent; compendium.rows[button.dataset.compendiumResult]?.open(button); }
 });

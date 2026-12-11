@@ -74,6 +74,8 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     await noHorizontalOverflow(mobile);
     await fireball.tap();
     const reference = mobile.locator("#characterReference[open]");
+    assert.equal(await reference.getAttribute("data-compendium-reader"),"modal");
+    assert.equal(await reference.evaluate(el=>el.matches(":modal")),true);
     const rules = reference.getByRole("tab", { name: "Rules" });
     assert.ok(await reference.evaluate(el=>getComputedStyle(el).borderImageSource.includes("ru-home-antique-frame")));
     assert.ok(await rules.evaluate(el=>parseFloat(getComputedStyle(el).borderTopLeftRadius)>10 && getComputedStyle(el).borderImageSource==="none"));
@@ -123,6 +125,30 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     await desktop.getByRole("button", { name: "Next page" }).click();
     assert.match(await desktop.locator("#compendiumCount").textContent(), /^Showing 61–120/);
     // The desktop list stays live beside the reader, while the same phone result is full-screen.
+    await desktop.locator("#compendiumType").selectOption("Spell");
+    const dQuery = desktop.locator("#compendiumQuery");
+    const dReader = desktop.locator("#characterReference[open]");
+    await dQuery.fill("fireball");
+    const dSpell = desktop.getByRole("button",{name:/Fireball.*Spell/}).first();
+    assert.match(await dSpell.locator(".compendium-casting-meta").textContent(),/Level 3.*Action/i);
+    await dSpell.click();
+    assert.equal(await dReader.getAttribute("data-compendium-reader"),"inline");
+    const spellRow = await dSpell.boundingBox(), spellReader = await dReader.boundingBox();
+    assert.ok(spellRow.x+spellRow.width < spellReader.x,"the spell list sits beside the reader");
+    assert.equal(await dReader.getByRole("tab",{name:"Rules",exact:true}).getAttribute("aria-selected"),"true");
+    assert.equal(await dReader.locator("[data-sp]").count(),0,"Compendium stays read-only");
+    await dReader.getByRole("tab",{name:"Overview",exact:true}).click();
+    assert.equal(await dReader.getByRole("tabpanel").getByRole("link",{name:"2024 Basic Rules: Fireball"}).isVisible(),true);
+    await dQuery.fill("bless");
+    await dReader.waitFor({state:"hidden"});
+    const bless = desktop.locator("#compendiumResults [data-compendium-result]").filter({has:desktop.getByText("Bless",{exact:true})}).first();
+    assert.match(await bless.locator(".compendium-casting-meta").textContent(),/Level 1.*Concentration/i);
+    await bless.click();
+    assert.equal(await dReader.locator("h2").textContent(),"Bless");
+    assert.equal(await dReader.getByText("Casting time",{exact:true}).isVisible(),true);
+    await desktop.locator("#compendiumType").selectOption("Monster");
+    await dReader.waitFor({state:"hidden"});
+    console.log("PASS Spell reader: casting labels, Rules default, sourced Overview, read-only details, live desktop search.");
     const guidePhone = await open(devices["iPhone 13"]);
     for (const [pg, wide] of [[desktop, true], [guidePhone, false]]) {
       await pg.locator("#compendiumEdition").selectOption("2024");
@@ -132,7 +158,7 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
       const wolf = pg.locator("#compendiumResults [data-compendium-result]").filter({has:pg.getByText("Wolf",{exact:true})}).first();
       await wolf.click();
       const reader = pg.locator("#characterReference[open]");
-      assert.equal(await reader.getAttribute("data-monster-reader"), wide ? "inline" : "modal");
+      assert.equal(await reader.getAttribute("data-compendium-reader"), wide ? "inline" : "modal");
       assert.equal(await reader.evaluate(el=>el.matches(":modal")), !wide);
       assert.equal(await wolf.getAttribute("aria-current"),"true");
       assert.equal(await reader.getByRole("tab",{name:"Stat block"}).getAttribute("aria-selected"),"true");
