@@ -309,7 +309,7 @@ const versionInputs = ["src/portal.js", "package-lock.json", "public/player.html
 const build = fp(JSON.stringify([html, out, swSource, ...versionInputs.map(read)]));
 writeFileSync(at("public/index.html"), html.replace("__FORGE_BUILD__", build));
 writeFileSync(at("public/forge-version.json"), JSON.stringify({ build }) + "\n");
-const files = Object.values(out).filter(f => !f.endsWith(".webp"));
+const files = Object.values(out).filter(f => !f.endsWith(".webp") || f === pics["/assets/ru-wordmark.webp"]);
 const coreFiles = files.filter(f => !/^\/assets\/(extra-monsters|monster-index|book-references-(2014|2024)|subclass-text)\./.test(f));
 const sw = swSource.replace(/^const ASSETS = .*$/m, `const ASSETS = ${JSON.stringify(coreFiles)};`)
   .replace(/^const CACHE = "([\w-]+?)";/m, (_, name) => `const CACHE = "${name}-${fp(files.join())}";`);

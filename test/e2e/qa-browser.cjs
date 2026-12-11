@@ -47,17 +47,28 @@ const server = http.createServer((req, res) => {
     await p.goto(URL + "#compendium"); await p.waitForTimeout(300);
     const noIcon = await p.evaluate(() => [...document.querySelectorAll("#fside nav a[data-view]")].filter(a => !getComputedStyle(a).getPropertyValue("--ic").trim()).map(a => a.dataset.view));
     check("every tab in the side menu has its own icon", !noIcon.length && await p.evaluate(() => document.querySelectorAll("#fside nav a[data-view]").length > 10), noIcon.join());
-    // the app icons and the header emblem (new picture, 2026-11-24): each loads at its stated size
-    const pics = await p.evaluate(async () => {
-      const load = src => new Promise(res => { const i = new Image(); i.onload = () => res([src, i.naturalWidth, i.naturalHeight]); i.onerror = () => res([src, 0, 0]); i.src = src; });
-      const man = await (await fetch("/manifest.webmanifest")).json();
-      const want = [...man.icons.map(x => [x.src, +x.sizes.split("x")[0]]), ["/icons/apple-touch-icon.png", 180], ["/icons/emblem.webp", 144]];
-      const got = await Promise.all(want.map(([src]) => load(src)));
-      return { bad: got.filter(([src, w, h], k) => w !== want[k][1] || h !== w).map(x => x.join(" ")), emblem: (document.querySelector("img.emblem") || {}).naturalWidth };
+    // Empty-state artwork is shared with the header, and legacy icon URLs must not serve the Forge crest.
+    const brand = await p.evaluate(async () => {
+      const logo = new URL(document.querySelector(".ru-brand img").src).pathname;
+      const heads = [...document.querySelectorAll(".empty h2")].filter(h => getComputedStyle(h, "::before").backgroundImage !== "none");
+      const wrong = heads.filter(h => !getComputedStyle(h, "::before").backgroundImage.includes(logo)).map(h => h.textContent);
+      const sameImage = async (a, b) => {
+        const [x, y] = await Promise.all([a, b].map(async url => {
+          const r = await fetch(url);
+          if (!r.ok || !r.headers.get("content-type")?.startsWith("image/")) throw Error("Missing brand art: " + url);
+          return new Uint8Array(await r.arrayBuffer());
+        }));
+        return x.length === y.length && x.every((v, i) => v === y[i]);
+      };
+      const aliases = { "icon-192.png":"ru-app-192.png", "icon-512.png":"ru-app-512.png", "apple-touch-icon.png":"ru-apple-180.png", "maskable-512.png":"ru-maskable-512.png" };
+      const stale = [];
+      for (const [old, current] of Object.entries(aliases)) if (!await sameImage("/icons/" + old, "/icons/" + current)) stale.push(old);
+      if (!await sameImage("/icons/emblem.webp", logo)) stale.push("emblem.webp");
+      const sw = await fetch("/sw.js").then(r => r.text());
+      return { logo, count: heads.length, wrong, stale, offline: sw.includes(JSON.stringify(logo)) };
     });
-    const emptyPic = await p.evaluate(() => { const h = document.querySelector(".empty h2"); return h ? getComputedStyle(h, "::before").backgroundImage : ""; });
-    check("empty pages show the emblem above their heading", /\/icons\/emblem\.webp/.test(emptyPic), emptyPic.slice(0, 80));
-    check("the app icons and header emblem load at their sizes", !pics.bad.length && pics.emblem === undefined, JSON.stringify(pics));
+    check("empty states use the same Realms Unbound logo as the header", brand.count > 1 && !brand.wrong.length, JSON.stringify(brand));
+    check("legacy icon URLs serve new artwork and the wordmark is cached offline", !brand.stale.length && brand.offline, JSON.stringify(brand));
 
     // 4. the Characters tab comes back to the character that was open
     await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof keepPC === "function");

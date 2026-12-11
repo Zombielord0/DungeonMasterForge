@@ -41,7 +41,24 @@ const server = createServer(async (req,res)=>{
         hbSet([{id:"ruH1",kind:"spell",name:"Lantern Spark",desc:"A small light.",ed:"2024"}]);
         renderNpcLib();
       });
-      const go=async name=>{await page.evaluate(v=>{location.hash=v;},name);await page.locator("#view-"+name+".active").waitFor();};
+      const go=async name=>{
+        await page.evaluate(v=>{location.hash=v;},name);
+        await page.locator("#view-"+name+".active").waitFor();
+        const h=page.locator("#view-"+name+" > .ru-collection-hero");
+        assert.ok(await h.evaluate(el=>el.getBoundingClientRect().width>100 &&
+          !!el.querySelector("p")?.textContent.trim() && getComputedStyle(el).backgroundImage.includes("backdrop-room")),
+          name+" has a titled illustrated header");
+      };
+      const filter=async(tab,row,term)=>{
+        const input=page.locator("#ruTabSearch-"+tab);
+        await input.fill("zz-no-matching-catalog-entry");
+        await row.waitFor({state:"hidden"});
+        assert.equal(await input.locator("..").getByRole("status").textContent(),"No matches");
+        await input.fill(term);
+        await row.waitFor({state:"visible"});
+        assert.match(await input.locator("..").getByRole("status").textContent(),/match/);
+        await input.fill("");
+      };
       const button=(tab, mode)=>page.locator("#view-"+tab+" [data-ru-view-picker]").getByRole("button",{name:mode,exact:true});
       const mode=async(tab,v)=>assert.equal(await button(tab,v).getAttribute("aria-pressed"),"true",tab+" defaults/persists as "+v);
       const art=async(row, room)=>{await row.waitFor();const info=await row.evaluate(el=>{
@@ -135,6 +152,13 @@ const server = createServer(async (req,res)=>{
         await art(row,room); await button(tab,"Grid").click();await mode(tab,"Grid");
         assert.equal(await page.locator(search).inputValue(),term);
         if(open){await row.locator(open).locator('.sp-name').click();await row.locator(".sp-detail").waitFor();}
+        if(tab==="feats"){
+          assert.equal(await row.locator(".ft-detail").isVisible(),false);
+          await row.locator(":scope > details > summary").click();
+          await row.locator(".ft-detail").waitFor();
+          await button(tab,"List").click();
+          assert.equal(await row.locator("details[data-ft-details]").getAttribute("open"), "");
+        }
         await fit(tab);
       }
       await go("compendium"); await page.locator("#compendiumType").selectOption("Monster");
@@ -169,16 +193,22 @@ const server = createServer(async (req,res)=>{
       const hb=page.locator("#hbSide [data-hbsel]").filter({hasText:"Lantern Spark"});
       await mode("homebrew","List");await art(hb,"library");
       await button("homebrew","Grid").click();await hb.click();
-      await page.locator('#hbMain [data-hbf="name"]').waitFor();
+      const draftName=page.locator('#hbMain [data-hbf="name"]');
+      await draftName.fill("Unsaved lantern draft");
+      await filter("homebrew",hb,"Lantern Spark");
+      assert.equal(await draftName.inputValue(),"Unsaved lantern draft","collection search doesn't rebuild an active editor");
       await fit("Homebrew");
 
       await go("tracker"); const camp=page.locator("#campList [data-camp]").filter({hasText:"Lantern Coast"});
-      await mode("tracker","List");await art(camp,"warroom");await button("tracker","Grid").click();await camp.click();
+      await mode("tracker","List");await art(camp,"warroom");await button("tracker","Grid").click();
+      await filter("tracker",camp,"Lantern Coast");await camp.click();
       await fit("Campaigns");
 
       await go("map");await page.evaluate(()=>mapMode("list"));
       const map=page.locator(".map-card").filter({hasText:"Lantern Cellar"});
       await mode("map","Grid");await map.locator(".map-thumb canvas").waitFor();
+      await filter("map",map,"Lantern Cellar");
+      assert.ok(await page.locator("#mapLibNew2").isVisible());
       await noReplacement("map",map);await map.locator("[data-mapedit]").click();
       await page.locator("#view-map.map-build").waitFor();
       await fit("Saved maps");
@@ -189,7 +219,12 @@ const server = createServer(async (req,res)=>{
         await mode(tab,"Grid");
         await fit(tab);
       }
-      console.log("PASS illustrated collection views, independent browser persistence and existing actions",phone?"at 320px":"at 1440px");
+      await go("dm-settings");
+      assert.equal(await page.locator("#view-dm-settings [data-ru-view-picker]").count(),0,"a settings form has no Grid/List control");
+      await fit("DM settings");
+      assert.equal(await page.locator("#view-home>.ru-collection-hero,#view-roster>.ru-collection-hero").count(),0,
+        "Home and Characters keep their native headers");
+      console.log("PASS illustrated headers, collection search, desktop and phone views, and existing actions",phone?"at 320px":"at 1440px");
       await context.close();
     }
     assert.deepEqual(errors,[]);

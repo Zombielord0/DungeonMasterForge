@@ -209,7 +209,7 @@ async function checkLogoAtScroll(p, label, phone) {
     check("every destination uses an existing icon and NPCs keeps its accessible label",
       !missingMenuIcons.length && await p.locator(".ru-drop[open]").getByRole("link",{name:"NPCs",exact:true}).isVisible(), missingMenuIcons.join(", "));
     check("menu icons match the existing Home tile or sidebar artwork", await p.evaluate(() => {
-      const tiles={roster:"characters",tracker:"campaigns",compendium:"compendium",spells:"spells",homebrew:"homebrew"};
+      const tiles={roster:"characters",compendium:"compendium",spells:"spells",homebrew:"homebrew"};
       return [...document.querySelectorAll(".ru-menu a")].every(link => {
         const key=link.dataset.view, icon=getComputedStyle(link,"::before");
         if(tiles[key]){
@@ -236,7 +236,7 @@ async function checkLogoAtScroll(p, label, phone) {
       const active=nav.querySelector("a.active"), frame=getComputedStyle(nav);
       const before=key=>getComputedStyle(nav.querySelector(`[data-view="${key}"]`),"::before").maskImage;
       return {frame:frame.borderImageSource, selected:getComputedStyle(active,"::after").borderImageSource,
-        icons:["generate","roster","compendium","spells","items"].map(before), route:active.dataset.view};
+        icons:["generate","npc","world","monsters","map","tracker","dm-settings","roster","compendium","spells","items"].map(before), route:active.dataset.view};
     });
     const frameFace = (sel, min) => p.locator(sel).first().evaluate((el,min) => {
       const style = getComputedStyle(el);
@@ -245,12 +245,36 @@ async function checkLogoAtScroll(p, label, phone) {
         && overlay.borderImageSource.includes("ru-home-antique-frame");
     }, min);
     check("Selected sidebar face tucks under the gold rim", await frameFace('#fside nav a[data-view="spells"].active', 8));
+    const dmToolkitIcons = await p.evaluate(() => {
+      const heads = [...document.querySelectorAll("#fside .fside-grp")];
+      const label = heads.find(el=>el.textContent==="DM Toolkit");
+      const picks = [];
+      for(let a=label?.nextElementSibling; a && !a.classList.contains("fside-grp"); a=a.nextElementSibling){
+        const link=a.querySelector("a[data-view]");
+        if(link) picks.push(link);
+      }
+      const before = a=>getComputedStyle(a,"::before");
+      const ref = before(document.querySelector('#fside nav a[data-view="roster"]')).backgroundImage;
+      return {
+        empty: heads.some(el=>el.textContent==="Prep"),
+        keys:picks.map(x=>x.dataset.view).join(","),
+        distinct:new Set(picks.map(a=>before(a).maskImage)).size,
+        match:picks.every(a=>{
+          const i=before(a), top=before(document.querySelector(`.ru-menu a[data-view="${a.dataset.view}"]`));
+          return i.backgroundImage===ref && top.backgroundImage===ref && top.maskImage===i.maskImage
+            && decodeURIComponent(i.maskImage).includes('fill="black"');
+        }),
+      };
+    });
+    check("DM Toolkit has seven distinct filled brass icons, shared with the Tools menu",
+      !dmToolkitIcons.empty && dmToolkitIcons.keys==="generate,npc,world,monsters,map,tracker,dm-settings" &&
+      dmToolkitIcons.distinct===7 && dmToolkitIcons.match,JSON.stringify(dmToolkitIcons));
     const rulesLook=await sidebarLook();
     await p.click('#fside [data-view="map"]');
     await p.waitForSelector("#view-map.active");
     const prepLook=await sidebarLook();
-    check("Selected Prep frame uses the same rounded face", await frameFace('#fside nav a[data-view="map"].active', 8));
-    check("Prep and Rules share the sidebar frame and the same route icons",
+    check("Selected DM Toolkit frame uses the same rounded face", await frameFace('#fside nav a[data-view="map"].active', 8));
+    check("DM Toolkit and Rules share the sidebar frame and the same route icons",
       [rulesLook,prepLook].every(x=>x.frame.includes("ru-home-antique-frame") && x.selected.includes("ru-home-antique-frame") && x.icons.every(i=>i.startsWith("url("))) &&
       rulesLook.route==="spells" && prepLook.route==="map" && JSON.stringify(rulesLook.icons)===JSON.stringify(prepLook.icons));
 

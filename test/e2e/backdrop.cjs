@@ -138,6 +138,38 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
     await go("world");
     { const b = await look(); check("a phone on the World tab gets the tall map room", b.img.includes("/assets/backdrop-room-maproom-tall."), JSON.stringify(b)); }
     await size(p, 1366, 850);
+    await go("npc");
+    await p.waitForSelector("#view-npc .ru-collection-hero .ru-fire-patch");
+    const aligned = await p.evaluate(() => {
+      const hero = document.querySelector("#view-npc .ru-collection-hero");
+      const layer = hero.querySelector(".ru-fire-layer"), style = getComputedStyle(hero);
+      const scale = Math.max(layer.clientWidth/1672, layer.clientHeight/941);
+      const y = parseFloat(style.backgroundPositionY.split(", ").at(-1))/100;
+      return [...layer.children].every(el => {
+        const cs = getComputedStyle(el);
+        return style.backgroundImage.includes(cs.backgroundImage) &&
+          Math.abs(parseFloat(cs.left)+parseFloat(cs.backgroundPositionX)-(layer.clientWidth-1672*scale)/2)<1 &&
+          Math.abs(parseFloat(cs.top)+parseFloat(cs.backgroundPositionY)-(layer.clientHeight-941*scale)*y)<1;
+      });
+    });
+    check("banner lights use the painted tavern crop", aligned);
+    await p.evaluate(()=>location.hash="home");
+    await p.evaluate(() => {
+      const hero = generateCharacter({seed:"gallery-light",name:"Ivy",cls:"Fighter",level:5,ed:"2024"});
+      pcEnsure(hero); PCS.roster=[hero]; forgeOpen(false); renderRosterTab();
+    });
+    await p.click('#view-home .ru-feature[href="#roster"]');
+    await p.waitForSelector('.ru-roster-heading .ru-fire-patch[style*="roster-right"]');
+    check("the Characters lantern animates once", await p.locator('.ru-roster-heading .ru-fire-patch[style*="roster-right"]').count() === 3);
+    await p.evaluate(()=>location.hash="home");
+    await p.waitForSelector("#ruHomeFire.ru-fire-in-view .ru-fire-patch");
+    await size(p,390,844);
+    await p.waitForFunction(()=>document.querySelector("#ruHomeFire .ru-fire-patch")?.style.backgroundImage.includes("hero-tall-compact"));
+    check("phone firelight matches the Home artwork width", await p.evaluate(()=>
+      [...document.querySelectorAll("#ruHomeFire .ru-fire-patch")].every(el=>Math.abs(parseFloat(el.style.backgroundSize)-innerWidth)<1)));
+    await p.emulateMedia({reducedMotion:"reduce"});
+    await p.waitForFunction(()=>!document.querySelector(".ru-fire-patch"));
+    check("reduced motion removes banner effects and keeps Home art", await p.evaluate(()=>getComputedStyle(document.body).backgroundImage.includes("hero-tall-compact")));
     check("rooms: no page errors", errs.length === 0, errs.join(" | "));
     await ctx.close();
   }

@@ -312,6 +312,11 @@ function mountCharacterReference(dialog, host) {
   if (host) dialog.show(); else dialog.showModal();
 }
 function characterReference(title, html, trigger, onNext, { host, compendiumReader = false } = {}) {
+  // Progression and background entries keep their interactive controls in the same reader.
+  if (!compendiumReader && trigger?.matches?.("[data-compendium-result]")) {
+    const kind = trigger.closest("[data-ru-entry-kind]")?.dataset.ruEntryKind;
+    if (kind) ({ host, compendiumReader } = compendiumReaderOptions(trigger, kind));
+  }
   let dialog = $("#characterReference");
   if (!dialog) {
     document.body.insertAdjacentHTML("beforeend", '<dialog id="characterReference" class="character-reference" aria-labelledby="characterReferenceTitle"><div class="character-reference-heading"><h2 id="characterReferenceTitle"></h2><div class="reference-actions"><button type="button" class="btn sm" autofocus>Close</button><button type="button" class="btn sm primary" data-reference-next hidden>Next →</button></div></div><div class="character-reference-body"></div></dialog>');
@@ -343,6 +348,7 @@ function characterReference(title, html, trigger, onNext, { host, compendiumRead
     onNext();
   } : null;
   mountCharacterReference(dialog, host);
+  if (host && compendiumReader) $(":scope > .character-reference-heading button", dialog).focus({ preventScroll: true });
   dialog.scrollTop = 0;
   return dialog;
 }

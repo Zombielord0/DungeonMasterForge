@@ -6,6 +6,11 @@ const compendium = { rows: [], page: 0, pageSize: COMPENDIUM_PAGE_SIZE, request:
 const compendiumReaderDesktop = matchMedia("(min-width:1100px) and (pointer:fine)");
 const compendiumReaderHost = () => $("#compendiumFieldReader");
 const compendiumReaderCopy = {
+  Class: ["Class reference", "Choose a class to explore its features and level progression."],
+  Subclass: ["Subclass reference", "Choose a subclass to compare its features by level."],
+  Species: ["Species reference", "Choose a species to read its traits and lineage options."],
+  Background: ["Background reference", "Choose a background to review its benefits and starting options."],
+  "Other rules": ["Rules reference", "Choose a rule to read its description and source."],
   Monster: ["Monster field guide", "Select a monster to read its stat block or overview without losing your place in the list."],
   Spell: ["Spell reference", "Select a spell to read its rules, casting details, or available overview without losing your place in the list."],
   Feat: ["Feat reference", "Compare categories and prerequisites, then select a feat for its overview and rules."],
@@ -46,17 +51,19 @@ document.addEventListener("close", event => {
 window.addEventListener("hashchange", () => {
   if (location.hash !== "#compendium") compendiumClearReader();
 });
-function openCompendiumReader(kind, name, html, trigger, monsterIdentity) {
+function compendiumReaderOptions(trigger, kind) {
   const inlineCandidate = fromCompendiumList(trigger, kind);
   if (inlineCandidate) {
     compendiumReaderButton()?.removeAttribute("aria-current");
     trigger.setAttribute("aria-current", "true");
   }
   const host = inlineCandidate && compendiumReaderDesktop.matches ? compendiumReaderHost() : null;
-  const options = { host, compendiumReader: inlineCandidate };
+  return { host, compendiumReader: inlineCandidate };
+}
+function openCompendiumReader(kind, name, html, trigger, monsterIdentity) {
+  const options = compendiumReaderOptions(trigger, kind);
   const dialog = monsterIdentity ? showCompendiumMonster(name, html, trigger, monsterIdentity, options)
     : characterReference(name, html, trigger, undefined, options);
-  if (host) $(":scope > .character-reference-heading button", dialog).focus({ preventScroll: true });
   return dialog;
 }
 const compendiumTypes = ["Class", "Subclass", "Species", "Background", "Feat", "Spell", "Item", "Monster", "Other rules"];

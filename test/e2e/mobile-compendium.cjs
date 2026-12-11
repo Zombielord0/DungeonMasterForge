@@ -383,6 +383,7 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
         await pg.locator("#compendiumQuery").fill(query);
         await pg.locator("#compendiumResults [data-compendium-result]").filter({hasText:new RegExp(query,"i")}).first().click();
         const dialog=ref(pg);
+        assert.equal(await dialog.getAttribute("data-compendium-reader"),pg === desktop ? "inline" : "modal",type);
         assert.ok(await dialog.evaluate(el=>getComputedStyle(el).borderImageSource.includes("ru-home-antique-frame")),type);
         assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth),type+" has no horizontal dialog overflow");
         await dialog.getByRole("button",{name:"Close",exact:true}).click();

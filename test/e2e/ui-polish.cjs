@@ -87,8 +87,15 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     await p.evaluate(() => scrollTo(0, 700)); await p.waitForTimeout(400);
     const hs = await p.evaluate(() => document.querySelector("header").getBoundingClientRect().height);
     check("laptop: the header shrinks to one slim bar after scrolling down", hs < 90, `${Math.round(hs)}px`);
-    const still = await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); scrollTo(0, 0); await wait(300); const el = document.querySelector("#genOut").lastElementChild, doc0 = el.getBoundingClientRect().top + scrollY; scrollTo(0, 600); await wait(300); const doc1 = el.getBoundingClientRect().top + scrollY; return { shrunk: document.documentElement.classList.contains("hdr-auto"), moved: Math.round(doc1 - doc0) }; });
-    check("laptop: nothing below the header moves when it shrinks", still.shrunk && Math.abs(still.moved) <= 1, JSON.stringify(still));
+    // Measure after the scroll handler has applied each layout, even on busy runners.
+    await p.evaluate(() => scrollTo({top:0,behavior:"instant"}));
+    await p.waitForFunction(() => scrollY === 0 && !document.documentElement.classList.contains("hdr-auto"));
+    const docTop = () => p.evaluate(() => document.querySelector("#genOut").lastElementChild.getBoundingClientRect().top + scrollY);
+    const before = await docTop();
+    await p.evaluate(() => scrollTo({top:600,behavior:"instant"}));
+    await p.waitForFunction(() => scrollY > 260 && document.documentElement.classList.contains("hdr-auto"));
+    const still = { moved: Math.round(await docTop() - before) };
+    check("laptop: nothing below the header moves when it shrinks", Math.abs(still.moved) <= 1, JSON.stringify(still));
     await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
     const hb = await p.evaluate(() => ({ h: Math.round(document.querySelector("header").getBoundingClientRect().height), full: !document.documentElement.classList.contains("hdr-auto") && !!document.querySelector(".ru-brand img").getClientRects().length }));
     check("laptop: the full header comes back at the top", hb.full && hb.h >= hs, JSON.stringify(hb)); /* the tabs moved to the side menu (2026-11-24), so the full header is one row */
@@ -181,11 +188,13 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     check("phone: item card buttons are at least 44px tall", !small2.length, JSON.stringify(small2));
     await ctx.close();
   }
-  // ---- laptop: Items filters are not folded
+  // ---- laptop: the compact Items filters use the same disclosure as Spells
   {
     const { ctx, p } = await open(1440, 900);
     await p.goto(URL + "#items"); await p.waitForTimeout(400);
-    check("laptop: Items filters show without the Filters button", await p.evaluate(() => !!document.querySelector("#itGroup").offsetParent && !document.querySelector("#itFiltersBtn").offsetParent));
+    check("laptop: Items uses a compact filter strip like Spells", await p.evaluate(() => !!document.querySelector("#itFiltersBtn").offsetParent && !document.querySelector("#itGroup").offsetParent));
+    await p.click("#itFiltersBtn");
+    check("laptop: item filters are still available", await p.evaluate(() => !!document.querySelector("#itGroup").offsetParent));
     await ctx.close();
   }
 
