@@ -25,7 +25,7 @@ const server = createServer(async (req,res)=>{
       await context.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
       page.on("pageerror",err=>errors.push(err.message));
       await page.goto(url+"#npc");
-      await page.waitForFunction(()=>typeof npcGroups==="function" && !!window.Portal);
+      await page.waitForFunction(()=>typeof npcGroups==="function" && !!window.Portal && document.querySelector("#storeBadge")?.textContent !== "Connecting…");
       await page.evaluate(async()=>{
         const camp=blankCampaign("Lantern Coast");
         const img="collection-npc-test";
@@ -36,6 +36,8 @@ const server = createServer(async (req,res)=>{
         camp.lore.push({id:"ruL1",name:"Lantern Town",type:"place",tags:["town"],desc:"A sea town."});
         camp.maps.push({id:"ruM1",name:"Lantern Cellar",size:"small",rooms:5,level:1,theme:"keep",seed:"cellar"});
         Store.save(camp); activeId=camp.id;
+        if (!await Store.flushForReload() || !Store.lsRead().some(c=>c.id===camp.id))
+          throw Error("The fixture campaign was not persisted before testing navigation.");
         hbSet([{id:"ruH1",kind:"spell",name:"Lantern Spark",desc:"A small light.",ed:"2024"}]);
         renderNpcLib();
       });
@@ -69,8 +71,10 @@ const server = createServer(async (req,res)=>{
       await or.locator('[data-nlf="role"]').blur();
       await fit("NPCs");
       await button("npc","List").click();
+      await page.evaluate(async()=>{ if(!await Store.flushForReload()) throw Error("Could not save NPC fixture"); });
       await page.reload();
       await mode("npc","List");
+      await page.waitForFunction(()=>Store.list().some(c=>c.name==="Lantern Coast"));
 
       await go("monsters");
       await page.locator('label:has(input[name="monMode"][value="srd"])').click();
