@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-11-illustrated-firelight", date:"2026-12-11", title:"Firelight follows the artwork", go:"home", items:["The flames already painted in the room artwork now flicker in place. If your device has reduced motion enabled, you see the still illustration."] },
   { id:"2026-12-11-retire-forge-crest", date:"2026-12-11", title:"Realms Unbound logo on empty screens", go:"home", items:["The Realms Unbound logo replaces the old Forge crest on empty screens and older app icon links."] },
   { id:"2026-12-11-shared-illustrated-headers", date:"2026-12-11", title:"Illustrated headers across Realms Unbound", go:"compendium", items:["Tabs now use the Characters and NPCs header style, with artwork on the sides and a title and description in the middle. Search saved maps, campaigns, homebrew, party sheets, journal entries, and feedback by name. Items and Feats follow the compact Spells layout, with expandable rules and List as the default."] },
   { id:"2026-12-11-npc-card-portraits", date:"2026-12-11", title:"Add a portrait directly to an NPC card", go:"npc", items:["Use Add image on a generated or saved NPC to add a JPG, PNG, or WebP. The image fits the card without stretching and stays with the NPC in this browser when you save it. Change or remove it from the same card."] },

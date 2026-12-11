@@ -25,7 +25,7 @@
 }
 html{background:var(--ru-bg)}
 body{background:var(--ru-bg) var(--ru-stone) center/256px!important;color:var(--text)}
-/* the old animated torch glow and the corridor picture are retired */
+/* The old header torches are retired; illustrated scenes have their own firelight. */
 body::before{display:none;animation:none}
 body:has(#view-home.active) #bgScene,.torch,.flame-cv{display:none!important}
 body:not(:has(#view-home.active)){background:none!important}
@@ -1830,3 +1830,27 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 @media(max-width:600px),(pointer:coarse) and (max-width:950px){
   #ftList .ft-card details>summary,#itForm #itFiltersBtn{min-height:44px}
 }
+
+/* Local copies of the painted fire, aligned to the exact background crop.
+   Only small masked patches change opacity; no full-screen animation loop. */
+#ruHomeFire{display:none;max-width:100%;max-height:100dvh;position:fixed;top:0;left:0;z-index:-1;pointer-events:none}
+body:has(#view-home.active){isolation:isolate}
+body:has(#view-home.active) #ruHomeFire{display:block}
+.ru-collection-hero,.ru-roster-heading{isolation:isolate}
+.ru-fire-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+:is(#bgScene,#ruHomeFire)>.ru-fire-layer{z-index:0}
+.ru-collection-hero>.ru-fire-layer{mask-image:linear-gradient(90deg,#000,transparent 31% 69%,#000)}
+.ru-roster-heading>.ru-fire-layer{mask-image:linear-gradient(90deg,#000 8%,transparent 24% 68%,#000 91%)}
+.ru-fire-patch{
+  position:absolute;background-repeat:no-repeat;filter:brightness(1.34) saturate(1.1);
+  mask-image:radial-gradient(ellipse closest-side,#000 14%,#0009 44%,transparent 100%);
+  opacity:0;animation:ru-firelight 3s ease-in-out infinite paused
+}
+.ru-fire-in-view>.ru-fire-layer>.ru-fire-patch{animation-play-state:running}
+html.ru-fire-paused .ru-fire-patch{animation-play-state:paused!important}
+@keyframes ru-firelight{
+  0%,100%{opacity:.42} 12%{opacity:.16} 23%{opacity:.66}
+  32%{opacity:.38} 47%{opacity:.57} 58%{opacity:.22}
+  71%{opacity:.59} 84%{opacity:.29} 92%{opacity:.53}
+}
+@media(prefers-reduced-motion:reduce),print{.ru-fire-layer{display:none!important}}

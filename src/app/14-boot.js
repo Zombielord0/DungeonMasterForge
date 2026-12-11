@@ -107,7 +107,7 @@ function rosterAfterLoad() {
   if (!CB.on) forgeOpen(false);
 }
 /* Each tab has its own room of the dungeon behind it (owner, 2026-12-09): the pictures are src/backdrop/room-*.webp, the
-   styling picks one from <html data-room>, and the live flames (15-torch.js) follow the "forge-room" event.
+   styling picks one from <html data-room>, and the in-art firelight (15-torch.js) follow the "forge-room" event.
    A tab not listed here shows the corridor. */
 const ROOM_OF = {
   spells: "library", compendium: "library", feats: "library", homebrew: "library",
