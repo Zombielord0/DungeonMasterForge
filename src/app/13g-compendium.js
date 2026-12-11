@@ -24,6 +24,7 @@ function compendiumClearReader() {
   const dialog = $("#characterReference[data-compendium-reader][open]");
   if (dialog) dialog.close();
   compendiumReaderButton()?.removeAttribute("aria-current");
+  $("#ftList [aria-current]")?.removeAttribute("aria-current");
 }
 function compendiumReaderMode() {
   const host = compendiumReaderHost(), kind = $("#compendiumType").value, split = compendiumReaderDesktop.matches;
@@ -40,9 +41,11 @@ function compendiumReaderMode() {
   mountCharacterReference(dialog, split ? host : null);
 }
 compendiumReaderDesktop.addEventListener("change", compendiumReaderMode);
+compendiumReaderDesktop.addEventListener("change", ftReaderMode);
 document.addEventListener("close", event => {
   if (event.target.matches("#characterReference[data-compendium-reader]") && !event.target.open) {
     compendiumReaderButton()?.removeAttribute("aria-current");
+    $("#ftList [aria-current]")?.removeAttribute("aria-current");
   }
 }, true);
 window.addEventListener("hashchange", () => {

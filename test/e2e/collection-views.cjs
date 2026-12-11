@@ -148,16 +148,40 @@ const server = createServer(async (req,res)=>{
         ["feats","#ftQ","Alert","#ftList .ft-card",null,"library"],
       ]){
         await go(tab); await mode(tab,"List"); await page.locator(search).fill(term);
+        if (tab === "feats") {
+          await page.locator(search).fill("");
+          const pager = page.locator("#view-feats .compendium-pages");
+          await pager.getByText("Next page").click();
+          assert.match(await page.locator("#ftCount").innerText(),phone?/Showing 21–/:/Showing 61–/);
+          await pager.getByText("Previous page").click();
+          await page.locator("#ftEdition").selectOption("2014");
+          assert.ok(await page.locator("#ftList small").first().innerText().then(t=>t.includes("2014")));
+          await page.locator("#ftEdition").selectOption("2024");
+          await page.locator(search).fill(term);
+        }
         const row=page.locator(selector).filter({hasText:term}).first();
-        await art(row,room); await button(tab,"Grid").click();await mode(tab,"Grid");
+        if (tab === "feats") assert.equal(await row.evaluate(el=>getComputedStyle(el,"::before").backgroundImage),"none");
+        else await art(row,room);
+        await button(tab,"Grid").click();await mode(tab,"Grid");
         assert.equal(await page.locator(search).inputValue(),term);
         if(open){await row.locator(open).locator('.sp-name').click();await row.locator(".sp-detail").waitFor();}
         if(tab==="feats"){
-          assert.equal(await row.locator(".ft-detail").isVisible(),false);
-          await row.locator(":scope > details > summary").click();
-          await row.locator(".ft-detail").waitFor();
-          await button(tab,"List").click();
-          assert.equal(await row.locator("details[data-ft-details]").getAttribute("open"), "");
+          const entry=row.locator("[data-ft-index]");
+          assert.equal(await row.evaluate(el=>getComputedStyle(el,"::before").backgroundImage),"none");
+          await entry.click();
+          const reader=page.locator("#characterReference[open]");
+          await reader.waitFor();
+          assert.equal(await reader.getAttribute("data-compendium-reader"),phone?"modal":"inline");
+          assert.equal(await entry.getAttribute("aria-current"),"true");
+          await reader.getByRole("tab",{name:"Rules"}).click();
+          await reader.locator("[data-feat-source]").waitFor();
+          if(!phone) {
+            await button(tab,"List").click();
+            assert.ok(await reader.isVisible());
+          }
+          await reader.getByRole("button",{name:"Close",exact:true}).click();
+          if(phone) await button(tab,"List").click();
+          assert.equal(await page.locator(search).inputValue(),term);
         }
         await fit(tab);
       }

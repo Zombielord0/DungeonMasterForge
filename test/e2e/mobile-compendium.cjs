@@ -201,7 +201,7 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     await featPhone.context().close();
     await desktop.goto(url.replace("#compendium", "#feats"));
     await desktop.locator("#ftQ").fill("Grappler");
-    const standalone = desktop.locator("#ftList .ft-card").filter({has:desktop.getByRole("heading",{name:"Grappler",exact:true})});
+    const standalone = desktop.locator("#ftList .ft-card").filter({has:desktop.locator("b").filter({hasText:/^Grappler$/})});
     assert.ok(await standalone.first().isVisible(), "standalone Feats retains its own catalog");
     assert.equal(await desktop.locator("#ftOk").isVisible(), true, "standalone eligibility filter is unchanged");
     await desktop.goto(url);

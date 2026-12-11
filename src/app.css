@@ -443,10 +443,6 @@ textarea[data-list=party]{min-height:150px}
 #choiceModal.open{display:flex}
 #choiceModal .box{border-color:#7a4415;max-width:440px;width:100%;padding:20px}
 #choiceModal .box p{margin:10px 0 12px}
-.ft-card{margin-bottom:10px}
-.ft-card .ft-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.ft-card .ft-h h3{flex:1;margin:0;font-family:Cinzel,serif;font-size:17px;color:var(--gold2)}
-.ft-card p{margin:6px 0 0}
 .ft-why{color:#f2b8ae}
 :is(nav a[data-view=feats],.ru-menu a[data-view=feats]){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='6'/%3E%3Cpath d='M12 6l1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 8.3 11 8z'/%3E%3Cpath d='M8.5 14L7 22l5-3 5 3-1.5-8'/%3E%3C/svg%3E")}
 #featModal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
@@ -1510,31 +1506,31 @@ nav a[hidden]{display:none}
 
 /* Phone Compendium: one scan column, touch-sized filters and a pager at both ends. */
 @media (max-width:600px), (pointer:coarse) and (max-width:950px) {
-  #view-compendium .compendium-filters {
+  :is(#view-compendium,#view-feats) .compendium-filters {
     display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px;
   }
-  #view-compendium .compendium-query { grid-column: 1/-1; }
-  #view-compendium .compendium-filters :is(input,select) { width: 100%; min-width: 0; min-height: 44px; font-size: 1rem; }
-  #view-compendium .compendium-list-controls { display: grid; grid-template-columns: minmax(0,1fr); }
-  #compendiumCount { scroll-margin-top: calc(var(--hdr-h, 64px) + 16px); overflow-wrap: anywhere; }
-  #compendiumCount:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
-  #view-compendium :is(.compendium-pages,.compendium-phone-pages):not([hidden]) {
+  :is(#view-compendium,#view-feats) .compendium-query { grid-column: 1/-1; }
+  :is(#view-compendium,#view-feats) .compendium-filters :is(input,select) { width: 100%; min-width: 0; min-height: 44px; font-size: 1rem; }
+  :is(#view-compendium,#view-feats) .compendium-list-controls { display: grid; grid-template-columns: minmax(0,1fr); }
+  :is(#compendiumCount,#ftCount) { scroll-margin-top: calc(var(--hdr-h, 64px) + 16px); overflow-wrap: anywhere; }
+  :is(#compendiumCount,#ftCount):focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
+  :is(#view-compendium,#view-feats) :is(.compendium-pages,.compendium-phone-pages):not([hidden]) {
     display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px;
   }
-  #view-compendium .compendium-phone-pages { margin-block-start: 12px; }
-  #view-compendium .compendium-results { grid-template-columns: minmax(0,1fr); }
-  #view-compendium .compendium-entry { gap: 2px; overflow-wrap: anywhere; }
-  #view-compendium .compendium-entry .camp-item { margin-bottom: 0; }
-  #view-compendium .compendium-entry > .btn { justify-self: end; }
-  #view-compendium :is(.compendium-pages,.compendium-phone-pages,.compendium-entry) button { min-height: 44px; }
-  body:has(#view-compendium.active) .character-reference {
+  :is(#view-compendium,#view-feats) .compendium-phone-pages { margin-block-start: 12px; }
+  :is(#view-compendium,#view-feats) .compendium-results { grid-template-columns: minmax(0,1fr); }
+  :is(#view-compendium,#view-feats) .compendium-entry { gap: 2px; overflow-wrap: anywhere; }
+  :is(#view-compendium,#view-feats) .compendium-entry .camp-item { margin-bottom: 0; }
+  :is(#view-compendium,#view-feats) .compendium-entry > .btn { justify-self: end; }
+  :is(#view-compendium,#view-feats) :is(.compendium-pages,.compendium-phone-pages,.compendium-entry) button { min-height: 44px; }
+  body:has(:is(#view-compendium,#view-feats).active) .character-reference {
     inset: 0; margin: 0; width: 100%; max-width: none; height: 100%; height: 100dvh;
     max-height: none; border: 0; border-radius: 0; overflow-wrap: anywhere; overscroll-behavior: contain;
     padding: 0 max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));
   }
-  body:has(#view-compendium.active) .character-reference-heading { padding-top: max(.75rem,env(safe-area-inset-top)); }
-  body:has(#view-compendium.active) .character-reference :is(button,select) { min-height: 44px; }
-  html:has(#view-compendium.active):has(.character-reference[open]) { overflow: hidden; }
+  body:has(:is(#view-compendium,#view-feats).active) .character-reference-heading { padding-top: max(.75rem,env(safe-area-inset-top)); }
+  body:has(:is(#view-compendium,#view-feats).active) .character-reference :is(button,select) { min-height: 44px; }
+  html:has(:is(#view-compendium,#view-feats).active):has(.character-reference[open]) { overflow: hidden; }
 }
 
 .combat-history { margin-block: 8px; }

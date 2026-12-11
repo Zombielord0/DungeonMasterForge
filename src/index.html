@@ -668,22 +668,39 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <h1 id="ruTabTitle-feats">Feats</h1>
     <p>Browse benefits and prerequisites for your character’s rules edition.</p>
   </div>
-  <div class="sp-wrap">
-    <form class="card sp-top" id="ftForm" autocomplete="off" onsubmit="return false">
-      <div class="sp-bar">
-        <label class="sr-only" for="ftQ">Search feats</label><input type="search" id="ftQ" autocomplete="off" placeholder="Search feats, e.g. armor or spell">
-        <div class="seg sp-ed" role="group" aria-label="Rules edition"><label class="opt"><input type="radio" name="ftEd" value="2024" checked><span>2024</span></label><label class="opt"><input type="radio" name="ftEd" value="2014"><span>2014</span></label></div>
-      </div>
-      <div class="ru-dense-filters">
-      <div class="field" id="ftGrpWrap"><label for="ftGrp">Type</label><select id="ftGrp"></select></div>
-      <div class="field"><label class="check"><input type="checkbox" id="ftOk"><span>Only feats the chosen character can take</span></label></div>
-      <p class="hint">Feats added here are extra to the ones chosen at level-ups, for example a DM's reward or a background's origin feat. Remove them from the character's Feats section on the Characters tab.</p>
+  <div class="card">
+    <form id="ftForm" class="compendium-filters" autocomplete="off" onsubmit="return false">
+      <label class="compendium-query">Search<input type="search" id="ftQ" placeholder="Search feats or prerequisites" enterkeyhint="search"></label>
+      <label>Edition<select id="ftEdition" name="ftEd"><option>2024</option><option>2014</option></select></label>
+      <label id="ftGrpWrap">Type<select id="ftGrp"></select></label>
+      <div class="ft-character">
+        <div class="sp-target" id="ftTargetRow"></div>
+        <label class="check"><input type="checkbox" id="ftOk"><span>Only feats the chosen character can take</span></label>
       </div>
     </form>
-    <div>
-      <div class="card" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="ftCount" style="flex:1"></span></div><div class="sp-target" id="ftTargetRow"></div></div>
-      <div class="ru-view-picker" role="group" aria-label="Feats view" data-ru-view-picker="list"></div>
-      <div id="ftList"></div>
+    <div class="compendium-browser">
+      <div class="compendium-list">
+        <div class="compendium-list-controls">
+          <p class="muted" id="ftCount" aria-live="polite" tabindex="-1"></p>
+          <div class="compendium-pages" role="group" aria-label="Feat pages" hidden>
+            <button type="button" class="btn sm" data-ft-page="-1" aria-controls="ftList">Previous page</button>
+            <button type="button" class="btn sm" data-ft-page="1" aria-controls="ftList">Next page</button>
+          </div>
+        </div>
+        <div class="ru-view-picker" role="group" aria-label="Feats view" data-ru-view-picker="list"></div>
+        <div id="ftList" class="compendium-results"></div>
+        <div class="compendium-phone-pages" role="group" aria-label="Feat pages after results" hidden>
+          <button type="button" class="btn sm" data-ft-page="-1" aria-controls="ftList">Previous page</button>
+          <button type="button" class="btn sm" data-ft-page="1" aria-controls="ftList">Next page</button>
+        </div>
+      </div>
+      <div id="ftReader" hidden>
+        <div class="compendium-reader-empty">
+          <span aria-hidden="true">✧</span>
+          <h3>Feat reference</h3>
+          <p>Select a feat to read its rules, check prerequisites, or add it to your character.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
