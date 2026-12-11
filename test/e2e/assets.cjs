@@ -217,7 +217,10 @@ const server = http.createServer((req, res) => {
   }
   check("app styling: matches src/app.css and src/theme-ru.css, with the pictures' built names", !!css && css === srcCss);
   check("app styling: every picture it names is fingerprinted", !!css && !/\/assets\/backdrop-[\w-]+\.webp/.test(css));
-  check("the pictures aren't in the install list (phones only fetch the one they show)", !/\.webp/.test(sw));
+  const installWebp = [...sw.matchAll(/"([^"]+\.webp)"/g)].map(([,url]) => url);
+  check("only the offline wordmark is preloaded; room artwork stays on demand",
+    installWebp.length === 1 && /^\/assets\/ru-wordmark\.[a-z0-9]+\.webp$/.test(installWebp[0])
+      && fs.existsSync(path.join(ROOT, installWebp[0])), installWebp.join(", "));
   const picUrl = built.find(x => x.startsWith("backdrop-wide.")) ? "/assets/" + built.find(x => x.startsWith("backdrop-wide.")) : "";
   for (const f of [appJs, appCss]) {
     const t = f ? fs.readFileSync(path.join(ROOT, f), "utf8") : "";
