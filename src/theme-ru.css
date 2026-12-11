@@ -373,6 +373,19 @@ body:has(#view-home.active) .ru-link.active::after,body:has(#view-home.active) .
 @container (min-width:1100px){.ru-roster-toolbar{grid-template-columns:minmax(180px,2fr) repeat(3,minmax(112px,1fr)) auto auto}.ru-roster-search{grid-column:auto}}
 #ruRosterCards.ru-roster-linear{grid-template-columns:1fr}
 .ru-roster-heading{background-image:linear-gradient(90deg,transparent 8%,#100d0a 24%,#100d0a 68%,transparent 91%),url('/assets/ru-roster-left.webp'),url('/assets/ru-roster-right.webp');background-position:center,left center,right center;background-size:100% 100%,auto 100%,auto 100%;background-repeat:no-repeat}
+/* The gallery lantern is painted into the right-aligned 399 × 206 banner. */
+@media screen and (prefers-reduced-motion:no-preference){
+  .ru-roster-heading::before{
+    content:"";position:absolute;right:0;top:0;height:100%;aspect-ratio:399/206;pointer-events:none;
+    background:url('/assets/ru-roster-right.webp') right center/auto 100% no-repeat;
+    mask-image:radial-gradient(ellipse 12% 28% at 84% 66%,black 22%,transparent);
+    filter:brightness(1.38);animation:ruLantern 2.7s ease-in-out infinite;
+  }
+}
+@keyframes ruLantern{
+  0%,100%{opacity:.18} 12%{opacity:.37} 19%{opacity:.22} 33%{opacity:.4}
+  48%{opacity:.09} 59%{opacity:.28} 68%{opacity:.15} 86%{opacity:.35}
+}
 #view-roster.active.ru-gallery-open .ru-roster-toolbar :is(input,select){box-shadow:inset 0 1px 2px #f0b76c28,inset 0 0 0 2px #39230f,0 2px 3px #0007;border-radius:4px}
 /* RU_CHARACTER_STAGE2: native management shortcuts and shared antique character sheet. */
 .ru-roster-entry{position:relative;isolation:isolate;min-width:0;display:flex;flex-direction:column;background:var(--ru-antique-face);border:1px solid #94612b;border-radius:5px;box-shadow:inset 0 0 0 3px #28160b,0 3px 8px #000a}

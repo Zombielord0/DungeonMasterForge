@@ -2,7 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
-  { id:"2026-12-11-painted-light", date:"2026-12-11", title:"Softer firelight throughout the rooms", go:"npc", items:["Torchlight, candles and hearths now flicker within the painted artwork. Turn on reduced motion on your device to keep the rooms still."] },
+  { id:"2026-12-11-painted-light", date:"2026-12-11", title:"Softer firelight throughout the rooms", go:"npc", items:["Torches, lanterns, candles and hearths now flicker within the painted artwork, including the lantern on the Characters banner. Turn on reduced motion on your device to keep the rooms still."] },
   { id:"2026-12-11-npc-card-portraits", date:"2026-12-11", title:"Add a portrait directly to an NPC card", go:"npc", items:["Use Add image on a generated or saved NPC to add a JPG, PNG, or WebP. The image fits the card without stretching and stays with the NPC in this browser when you save it. Change or remove it from the same card."] },
   { id:"2026-12-11-feedback-bug-report", date:"2026-12-11", title:"Report bugs or request features from Feedback", go:"requests", items:["Feedback replaces Requests in navigation. Choose Report a bug to explain what happened, what you expected, and how to make it happen again. You can still attach a screenshot, see replies, and find older requests."] },
   { id:"2026-12-11-illustrated-collection-views", date:"2026-12-11", title:"Browse illustrated collections as a grid or list", go:"npc", items:["NPCs and monsters now start in Grid, while spells and items start in a compact List. Both show artwork. Look for Grid and List in the other collection screens, too. Each tab remembers your choice in this browser."] },
