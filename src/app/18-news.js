@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-11-feedback-bug-report", date:"2026-12-11", title:"Report bugs or request features from Feedback", go:"requests", items:["Feedback replaces Requests in navigation. Choose Report a bug to explain what happened, what you expected, and how to make it happen again. You can still attach a screenshot, see replies, and find older requests."] },
   { id:"2026-12-11-illustrated-collection-views", date:"2026-12-11", title:"Browse illustrated collections as a grid or list", go:"npc", items:["NPCs and monsters now start in Grid, while spells and items start in a compact List. Both show artwork. Look for Grid and List in the other collection screens, too. Each tab remembers your choice in this browser."] },
   { id:"2026-12-11-account-only-appearance", date:"2026-12-11", title:"Appearance & Layout is in your account menu", go:"roster", items:["After signing in, use the account icon in the top-right to open Appearance & Layout. On a wider screen, you can reorder, hide, and resize your sheet panels. Existing layout preferences and phone Table View are unchanged."] },
   { id:"2026-12-11-home-tool-entry", date:"2026-12-11", title:"Start on Home and continue to the tool you chose", go:"home", items:["Choose a tool on Home, then sign in or use it without an account. Realms Unbound remembers your choice, including the Encounters shortcut. Signed-in users go directly to the tools available in their current role."] },

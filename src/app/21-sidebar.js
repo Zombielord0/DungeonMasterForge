@@ -10,7 +10,7 @@ const SIDE_GROUPS = [
   ["Characters", ["roster"]],
   ["Rules", ["compendium", "spells", "feats", "items", "homebrew"]],
   ["Players", ["party", "journal", "whispers"]],
-  ["Forge", ["requests"]]
+  ["Feedback", ["requests"]]
 ];
 const SIDE_SECTIONS = {
   tracker: [["overview", "Overview"], ["session", "Open Session"], ["encounters", "Encounters"], ["sessions", "Sessions"], ["party", "Party"], ["npcs", "NPCs"], ["lore", "Lore"], ["quests", "Quests"], ["loot", "Loot"], ["notes", "Notes"], ["maps", "Maps"], ["calendar", "Calendar"], ["sources", "Sourcebooks"], ["handouts", "Handouts"]],

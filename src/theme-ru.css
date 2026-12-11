@@ -1726,3 +1726,6 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
   border:1px solid #89613c;border-radius:8px;padding:8px;
   background:linear-gradient(150deg,#332317,#1d150f);
 }
+
+.rq-mode{justify-content:flex-start;flex-wrap:wrap}
+#rqSide .rq-mode .btn[aria-pressed="true"]{background:var(--ru-antique-selected);color:#fff0d8;border-color:#d59a61}

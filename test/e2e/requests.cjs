@@ -34,7 +34,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
     await pl.waitForFunction(() => Portal.cloud && /Characters saved/.test(document.getElementById("storeBadge").textContent), null, { timeout: 15000 });
 
     // the player sends a request with a screenshot
-    check("players have a Requests tab", await pl.evaluate(() => !document.querySelector('nav a[data-view="requests"]').hidden));
+    check("players have a Feedback tab", await pl.evaluate(() => !document.querySelector('nav a[data-view="requests"]').hidden && document.querySelector('nav a[data-view="requests"]').textContent==="Send feedback" && document.querySelector('#ruTopnav a[href="#requests"]').textContent==="Feedback"));
     await pl.goto(URL + "#requests"); await pl.waitForSelector("#rqForm");
     check("the form says screenshots make approval more likely", /more likely to be approved/.test(await pl.textContent("#rqSide")));
     await pl.click("#rqSend"); await pl.waitForTimeout(200);
@@ -49,7 +49,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
     await pl.setInputFiles("#rqFile", { name: "shot.png", mimeType: "image/png", buffer: PNG }); await pl.waitForSelector(".rq-shot img");
     check("the screenshot is shrunk to a JPEG and shown before sending", await pl.evaluate(() => /^data:image\/jpeg;base64,/.test(RQ.image)));
     await pl.click("#rqSend"); await pl.waitForFunction(() => (RQ.list || []).length === 1, null, { timeout: 10000 });
-    check("the request shows under Your requests as New", /Your requests/.test(await pl.textContent("#rqMain")) && /New/.test(await pl.textContent("#rqMain .rq-card")));
+    check("the request shows under Your feedback as New", /Your feedback/.test(await pl.textContent("#rqMain")) && /New/.test(await pl.textContent("#rqMain .rq-card")));
     await pl.locator("#view-requests [data-ru-view-picker]").getByRole("button",{name:"Grid",exact:true}).click();
     check("Requests can show the same report in an illustrated Grid", await pl.locator("#rqMain .rq-card").evaluate(el=>
       getComputedStyle(el,"::before").backgroundImage.includes("room-library") &&
@@ -58,7 +58,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
 
     // the owner sees everyone's, with who sent it
     await dm.goto(URL + "#requests"); await dm.waitForFunction(() => RQ.list && RQ.list.length === 1, null, { timeout: 10000 });
-    check("the owner sees All requests", /All requests/.test(await dm.textContent("#rqMain")));
+    check("the owner sees All feedback", /All feedback/.test(await dm.textContent("#rqMain")));
     await dm.click("#rqMain [data-rqopen]"); await dm.waitForTimeout(200);
     const body = await dm.textContent("#rqMain");
     check("…with every part of the request and who sent it", /far too long/.test(body) && /fold away/.test(body) && /Tap a level/.test(body) && /Player's Handbook 2024/.test(body) && /pia@example.com/.test(body), body.slice(0, 400));
@@ -86,8 +86,8 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
     check("…and says it couldn't send", /offline|connection/i.test(await pl.textContent("#toast")), await pl.textContent("#toast"));
     await pl.unroute("**/api/requests");
     // a bug report asks what happened and what should have happened
-    await pl.selectOption("#rqKind", "bug"); await pl.waitForTimeout(100);
-    check("choosing 'Something is broken' asks what happened and what should have", /What happened/.test(await pl.textContent('label[for="rqProblem"]')) && /should have happened/.test(await pl.textContent('label[for="rqIdea"]')) && await pl.inputValue("#rqTitle") === "Offline idea");
+    await pl.getByRole("button",{name:"Report a bug",exact:true}).click(); await pl.waitForTimeout(100);
+    check("choosing Report a bug asks what happened and what should have", /What happened/.test(await pl.textContent('label[for="rqProblem"]')) && /should have happened/.test(await pl.textContent('label[for="rqIdea"]')) && await pl.inputValue("#rqTitle") === "Offline idea");
     // the owner's half-typed reply survives another card changing
     await pl.evaluate(() => { RQ.draft = RQ_BLANK(); rqRenderSide(); });
     await dm.evaluate(() => { RQ.list.push({ ...RQ.list[0], id: "00000000-0000-0000-0000-000000000000", data: { ...RQ.list[0].data, title: "Another" } }); RQ.open.add(RQ.list[0].id); rqRenderMain(); });
@@ -95,14 +95,43 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
     await dm.evaluate(() => rqRenderMain());
     check("an owner's unsaved reply survives the list redrawing", (await dm.inputValue(`#rqMain [data-rqreply="${await dm.evaluate(() => RQ.list[0].id)}"]`)) === "Half-typed thought");
     const brief2 = await dm.evaluate(() => rqBrief({ ...RQ.list[0], data: { ...RQ.list[0].data, devices: [] } }));
-    check("the brief is marked as a user's request and its details are a tidy list", /written by a user of the Forge/i.test(brief2) && /^- \*\*Kind:\*\*/m.test(brief2) && !/\n\n\n/.test(brief2) && !/^- \*\*Kind:\*\*.*\n\n- /m.test(brief2), brief2);
+    check("the brief is marked as a user's request and its details are a tidy list", /written by a user of Realms Unbound/i.test(brief2) && /^- \*\*Kind:\*\*/m.test(brief2) && !/\n\n\n/.test(brief2) && !/^- \*\*Kind:\*\*.*\n\n- /m.test(brief2), brief2);
 
     check("a request without a title still gets a sensible brief", await dm.evaluate(() => /^# Feature request: Untitled$/m.test(rqBrief({ ...RQ.list[0], data: { ...RQ.list[0].data, title: "" } }))));
+
+    // Submit the dedicated bug form through the real request API. Filter it without losing the feature.
+    await pl.setViewportSize({width:320,height:700});
+    await pl.getByRole("button",{name:"Report a bug",exact:true}).click();
+    check("the mobile bug chooser is visibly selected with a 44px target",
+      await pl.getByRole("button",{name:"Report a bug",exact:true}).evaluate(el=>el.getAttribute("aria-pressed")==="true" && el.getBoundingClientRect().height>=44 && document.documentElement.scrollWidth<=innerWidth));
+    await pl.fill("#rqTitle","Gear tab closes when the phone rotates");
+    await pl.selectOption("#rqArea","phone");
+    await pl.fill("#rqProblem","The sheet leaves Gear when I rotate my phone.");
+    await pl.fill("#rqIdea","Gear should stay open while the screen rotates.");
+    await pl.fill("#rqSteps","Open a character, tap Gear, then rotate the phone.");
+    await pl.getByRole("button",{name:"Send bug report",exact:true}).click();
+    await pl.waitForFunction(()=>RQ.list?.some(r=>r.data.kind==="bug"));
+    await pl.selectOption("#rqKindFilter","bug");
+    check("the player can filter to bug reports only", await pl.locator("#rqMain .rq-card").count()===1 &&
+      /Gear tab closes/.test(await pl.textContent("#rqMain .rq-card")));
+    await pl.selectOption("#rqKindFilter","feature");
+    check("existing feature requests remain visible under Feature requests", await pl.locator("#rqMain .rq-card").count()===1 &&
+      /Fold the spell list/.test(await pl.textContent("#rqMain .rq-card")));
+    await dm.click("[data-rqreload]");
+    await dm.waitForFunction(()=>RQ.list?.some(r=>r.data.kind==="bug"));
+    await dm.selectOption("#rqKindFilter","bug");
+    await dm.locator("#rqMain [data-rqopen]").click();
+    const bugDetail = await dm.textContent("#rqMain");
+    const bugBrief = await dm.evaluate(()=>rqBrief(RQ.list.find(r=>r.data.kind==="bug")));
+    check("the owner sees a Bug report badge, actual and expected result, and the saved steps",
+      /Bug report/.test(bugDetail) && /What happened/.test(bugDetail) && /What should have happened/.test(bugDetail) && /tap Gear/.test(bugDetail));
+    check("the exported brief is labeled Bug report and includes reproduction steps",
+      /^# Bug report:/.test(bugBrief) && /## How to make it happen again/.test(bugBrief));
 
     // without signing in, the tab explains instead
     const off = await mk("offline"); await off.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
     await off.goto(URL + "#requests"); await off.waitForTimeout(800);
-    check("without signing in, the tab asks you to sign in", /Sign in to send a request/.test(await off.textContent("#rqSide")));
+    check("without signing in, the tab asks you to sign in", /Sign in to request a feature, report a bug/.test(await off.textContent("#rqSide")));
     check("no page errors", errs.length === 0, errs.join(" | "));
   } finally { await browser.close(); srv.kill(); }
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll request checks passed");
