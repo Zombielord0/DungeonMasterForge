@@ -655,9 +655,33 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       </div>
     </form>
     <div>
-      <div class="card" id="spCountCard" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="spCount" style="flex:1"></span><button class="btn sm" type="button" id="spExpand" style="flex:0 0 auto">Expand all</button></div><div class="sp-target" id="spTargetRow"></div></div>
-      <div class="ru-view-picker" role="group" aria-label="Spells view" data-ru-view-picker="list"></div>
-      <div id="spList"></div>
+      <div class="card catalog-frame">
+        <div class="sp-target" id="spTargetRow"></div>
+        <div class="compendium-browser">
+          <div class="compendium-list">
+            <div class="compendium-list-controls">
+              <p class="muted" id="spCount" aria-live="polite" tabindex="-1"></p>
+              <div class="compendium-pages" role="group" aria-label="Spell pages" hidden>
+              <button type="button" class="btn sm" data-catalog-page="-1" aria-controls="spList">Previous page</button>
+              <button type="button" class="btn sm" data-catalog-page="1" aria-controls="spList">Next page</button>
+            </div>
+            </div>
+            <div class="ru-view-picker" role="group" aria-label="Spells view" data-ru-view-picker="list"></div>
+            <div id="spList" class="compendium-results"></div>
+            <div class="compendium-phone-pages" role="group" aria-label="Spell pages after results" hidden>
+              <button type="button" class="btn sm" data-catalog-page="-1" aria-controls="spList">Previous page</button>
+              <button type="button" class="btn sm" data-catalog-page="1" aria-controls="spList">Next page</button>
+            </div>
+          </div>
+          <div id="spReader" class="catalog-reader" hidden>
+            <div class="compendium-reader-empty">
+              <span aria-hidden="true">✧</span>
+              <h3>Spell reference</h3>
+              <p>Select a spell to read its casting details or prepare it for a character.</p>
+            </div>
+          </div>
+        </div>
+      </div>
       <p class="hint" style="margin-top:16px">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>, and from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>. Both are licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>. Spell data compiled by the open-source <a href="https://github.com/5e-bits/5e-database">5e-database</a> project. The SRDs hold only part of each edition's spells, so Wizards of the Coast's other spells aren't listed. Spells marked with a book's name come from open-licensed books (Kobold Press's Deep Magic and Tome of Heroes, and Spells That Don't Suck). <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>.</p>
     </div>
   </div>
@@ -718,7 +742,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         <label class="sr-only" for="itQ">Search items</label><input type="search" id="itQ" autocomplete="off" placeholder="Search items, e.g. longsword">
         <div class="seg sp-ed" role="group" aria-label="Rules edition"><label class="opt"><input type="radio" name="itEd" value="2024" checked><span>2024</span></label><label class="opt"><input type="radio" name="itEd" value="2014"><span>2014</span></label></div>
       </div>
-      <div class="ru-item-view-row"><button class="btn wide" type="button" id="itFiltersBtn" aria-expanded="false" aria-controls="itFilters">▾ Filters</button><div class="ru-view-picker" role="group" aria-label="Items view" data-ru-view-picker="list"></div></div>
+      <div class="ru-item-view-row"><button class="btn wide" type="button" id="itFiltersBtn" aria-expanded="false" aria-controls="itFilters">▾ Filters</button></div>
       <div id="itFilters" class="ru-dense-filters">
       <div class="field"><label class="check"><input type="checkbox" id="itInDesc"><span>Also search descriptions</span></label></div>
       <div class="field"><label>Show</label>
@@ -751,8 +775,33 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       <div id="itBuilder" class="hidden" style="margin-bottom:14px"></div>
       <div class="card" id="itShop" hidden style="margin-bottom:14px"></div>
       <div class="card hoard" id="itHoard" hidden style="margin-bottom:14px"></div>
-      <div class="card" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="itCount" style="flex:1"></span></div><div class="sp-target" id="itTargetRow"></div></div>
-      <div id="itList"></div>
+      <div class="card catalog-frame">
+        <div class="sp-target" id="itTargetRow"></div>
+        <div class="compendium-browser">
+          <div class="compendium-list">
+            <div class="compendium-list-controls">
+              <p class="muted" id="itCount" aria-live="polite" tabindex="-1"></p>
+              <div class="compendium-pages" role="group" aria-label="Item pages" hidden>
+              <button type="button" class="btn sm" data-catalog-page="-1" aria-controls="itList">Previous page</button>
+              <button type="button" class="btn sm" data-catalog-page="1" aria-controls="itList">Next page</button>
+            </div>
+            </div>
+            <div class="ru-view-picker" role="group" aria-label="Items view" data-ru-view-picker="list"></div>
+            <div id="itList" class="compendium-results"></div>
+            <div class="compendium-phone-pages" role="group" aria-label="Item pages after results" hidden>
+              <button type="button" class="btn sm" data-catalog-page="-1" aria-controls="itList">Previous page</button>
+              <button type="button" class="btn sm" data-catalog-page="1" aria-controls="itList">Next page</button>
+            </div>
+          </div>
+          <div id="itReader" class="catalog-reader" hidden>
+            <div class="compendium-reader-empty">
+              <span aria-hidden="true">✧</span>
+              <h3>Item reference</h3>
+              <p>Select an item to read its rules or give it to a character.</p>
+            </div>
+          </div>
+        </div>
+      </div>
       <p class="hint" style="margin-top:16px">Item rules text includes material from the System Reference Document 5.1 (“SRD 5.1”) and System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a> and <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>. Item data compiled by the open-source <a href="https://github.com/5e-bits/5e-database">5e-database</a> project. Standard items use their listed cost. Magic item prices are suggestions based on rarity (2024 Dungeon Master's Guide values: common 100 gp, uncommon 400 gp, rare 4,000 gp, very rare 40,000 gp, legendary 200,000 gp; consumables half), since the SRD doesn't price magic items. The SRDs hold only part of each edition's items. Items marked with a book's name come from Kobold Press's open-licensed Vault of Magic. <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>.</p>
     </div>
   </div>

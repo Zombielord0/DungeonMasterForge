@@ -264,8 +264,9 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     await desktop.goto(url.replace("#compendium","#items"));
     await desktop.locator("#itQ").fill("Wand of Fireballs");
     await desktop.locator('#itList [data-it="toggle"]').filter({hasText:"Wand of Fireballs"}).first().click();
-    assert.equal(await desktop.locator('#itList [data-it="give"]').first().isVisible(),true);
-    assert.equal(await desktop.locator('#itList [data-it="loot"]').first().isVisible(),true);
+    if(await desktop.locator("#characterReference[open]").getByRole("tab",{name:"Rules"}).count()) await desktop.locator("#characterReference[open]").getByRole("tab",{name:"Rules"}).click();
+    assert.equal(await desktop.locator('#characterReference[open] [data-it="give"]').first().isVisible(),true);
+    assert.equal(await desktop.locator('#characterReference[open] [data-it="loot"]').first().isVisible(),true);
     await desktop.goto(url);
     console.log("PASS Item reader: edition and source, attunement, equipment Overview/Rules, reference-only status, phone focus, standalone item actions.");
     const guidePhone = await open(devices["iPhone 13"]);

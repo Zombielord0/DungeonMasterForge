@@ -207,7 +207,7 @@ async function characterSetup(p) {
       }
       // spells list first
       await go(p, URL, "spells");
-      const sp = await p.evaluate(() => { const r = document.querySelector(".sp-row"); return { top: r ? Math.round(r.getBoundingClientRect().top + scrollY) : 99999, H: innerHeight, btn: !!document.getElementById("spFiltersBtn") }; });
+      const sp = await p.evaluate(() => { const r = document.querySelector("#spList .compendium-entry"); return { top: r ? Math.round(r.getBoundingClientRect().top + scrollY) : 99999, H: innerHeight, btn: !!document.getElementById("spFiltersBtn") }; });
       check("phone: spells list comes first", sp.top < sp.H * 1.5, JSON.stringify(sp));
       check("phone: a Filters button opens the filters", sp.btn && await p.evaluate(() => { const f = document.getElementById("spFilters"), was = getComputedStyle(f).display === "none"; document.getElementById("spFiltersBtn").click(); return was && getComputedStyle(f).display !== "none"; }));
     }

@@ -1117,36 +1117,36 @@ body:has(#view-roster.active) #sheetTableTabs [role="tab"]:focus-visible{
 
 /* Compendium surfaces use the same antique outer frame as the character
    sheet. Controls stay rounded; the frame never covers a clickable target. */
-:is(#view-compendium,#view-feats).active{
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active{
   --ru-reference-rim:url("/assets/ru-home-antique-frame.svg");
   --ru-reference-face:linear-gradient(145deg,#302218,#1c140e 74%);
 }
-:is(#view-compendium,#view-feats).active > .card,
-:is(#view-compendium,#view-feats).active :is(.compendium-filters,.compendium-entry){
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active > .card,
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active :is(.compendium-filters,.compendium-entry){
   position:relative;isolation:isolate;min-width:0;
   background:var(--ru-reference-face);border:1px solid #986f44;border-radius:5px;
 }
-:is(#view-compendium,#view-feats).active > .card{padding:clamp(13px,2vw,22px);--ru-reference-edge:19px}
-:is(#view-compendium,#view-feats).active .compendium-filters{padding:12px;--ru-reference-edge:13px}
-:is(#view-compendium,#view-feats).active .compendium-entry{padding:5px;--ru-reference-edge:10px}
-:is(#view-compendium,#view-feats).active > .card::after,
-:is(#view-compendium,#view-feats).active :is(.compendium-filters,.compendium-entry)::after{
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active > .card{padding:clamp(13px,2vw,22px);--ru-reference-edge:19px}
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active .compendium-filters{padding:12px;--ru-reference-edge:13px}
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active .compendium-entry{padding:5px;--ru-reference-edge:10px}
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active > .card::after,
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active :is(.compendium-filters,.compendium-entry)::after{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
   background:none;opacity:1!important;mix-blend-mode:normal;border-radius:0;
   border:var(--ru-reference-edge) solid transparent;border-image:var(--ru-reference-rim) 26 stretch;
 }
-:is(#view-compendium,#view-feats).active .compendium-entry > .camp-item{
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active .compendium-entry > .camp-item{
   border:0;background:transparent;box-shadow:none;border-radius:6px;margin:0;
 }
-:is(#view-compendium,#view-feats).active .compendium-entry:is(:hover,:focus-within){
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active .compendium-entry:is(:hover,:focus-within){
   background:linear-gradient(145deg,#493022,#2a1a12);border-color:#d1a56a;
 }
-:is(#view-compendium,#view-feats).active .compendium-entry > [data-compendium-queue]{margin:0 4px 4px}
-:is(#view-compendium,#view-feats).active :is(button.btn,.compendium-filters input,.compendium-filters select),
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active .compendium-entry > [data-compendium-queue]{margin:0 4px 4px}
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active :is(button.btn,.compendium-filters input,.compendium-filters select),
 body:has(.view.active[id]) #characterReference[open] :is(button.btn,select){
   border:1px solid #a77d4d;border-radius:999px;box-shadow:none;
 }
-:is(#view-compendium,#view-feats).active :is(button,input,select):focus-visible,
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active :is(button,input,select):focus-visible,
 body:has(.view.active[id]) #characterReference[open] :is(button,select,[role="tabpanel"]):focus-visible{
   outline:2px solid var(--ru-gold-bright);outline-offset:-2px;
 }
@@ -1177,8 +1177,8 @@ body:has(.view.active[id]) #characterReference[open] .compendium-monster-art + .
   margin-top:8px;
 }
 @media(max-width:600px), (pointer:coarse) and (max-width:950px){
-  :is(#view-compendium,#view-feats).active > .card{--ru-reference-edge:15px}
-  :is(#view-compendium,#view-feats).active .compendium-filters{padding:10px;--ru-reference-edge:11px}
+  :is(#view-compendium,#view-feats,#view-spells,#view-items).active > .card{--ru-reference-edge:15px}
+  :is(#view-compendium,#view-feats,#view-spells,#view-items).active .compendium-filters{padding:10px;--ru-reference-edge:11px}
   body:has(.view.active[id]) #characterReference[open]{
     border-image-width:12px;
     padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right));
@@ -1187,21 +1187,21 @@ body:has(.view.active[id]) #characterReference[open] .compendium-monster-art + .
 }
 
 /* Compendium field guide: side-by-side desktop reader, full-screen on smaller screens. */
-:is(#view-compendium,#view-feats) .compendium-browser-split{
+:is(#view-compendium,#view-feats,#view-spells,#view-items) .compendium-browser-split{
   display:grid;grid-template-columns:minmax(205px,.72fr) minmax(0,1.6fr);
   gap:clamp(12px,2vw,24px);align-items:start;margin-top:12px;
 }
-.compendium-browser-split :is(.compendium-list,:is(#compendiumFieldReader,#ftReader)){min-width:0}
-:is(#view-compendium,#view-feats) .compendium-browser-split :is(#compendiumResults,#ftList){
+.compendium-browser-split :is(.compendium-list,:is(#compendiumFieldReader,#ftReader,.catalog-reader)){min-width:0}
+:is(#view-compendium,#view-feats,#view-spells,#view-items) .compendium-browser-split :is(#compendiumResults,#ftList,#spList,#itList){
   max-height:clamp(275px,58vh,760px);
   overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;padding:2px 5px 2px 2px;
 }
-:is(#view-compendium,#view-feats) .compendium-browser-split .compendium-list-controls{flex-wrap:wrap}
-:is(#view-compendium,#view-feats).active .compendium-entry > [aria-current="true"]{
+:is(#view-compendium,#view-feats,#view-spells,#view-items) .compendium-browser-split .compendium-list-controls{flex-wrap:wrap}
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active .compendium-entry > [aria-current="true"]{
   background:var(--ru-antique-selected);border-radius:3px;color:#fff0d8;
 }
-:is(#view-compendium,#view-feats).active .compendium-entry > [aria-current="true"] small{color:#f1d9b6}
-:is(#view-compendium,#view-feats) .compendium-result-meta{
+:is(#view-compendium,#view-feats,#view-spells,#view-items).active .compendium-entry > [aria-current="true"] small{color:#f1d9b6}
+:is(#view-compendium,#view-feats,#view-spells,#view-items) .compendium-result-meta{
   display:block;margin-top:3px;color:#edc48f;font-size:.84em;line-height:1.4;overflow-wrap:anywhere;
 }
 #characterReference[data-compendium-reader] .sp-detail .sp-stats{
@@ -1214,22 +1214,22 @@ body:has(.view.active[id]) #characterReference[open] .compendium-monster-art + .
   padding:24px;color:#ead4b7;background:#21170f;border:1px solid #986f44;
   border-image:url("/assets/ru-home-antique-frame.svg") 26 / 16px stretch;
 }
-:is(#compendiumFieldReader,#ftReader):has(> dialog[open]) .compendium-reader-empty{display:none}
+:is(#compendiumFieldReader,#ftReader,.catalog-reader):has(> dialog[open]) .compendium-reader-empty{display:none}
 .compendium-reader-empty span{color:#d5a267;font-size:1.5rem}
 .compendium-reader-empty h3{margin:5px 0}
 .compendium-reader-empty p{max-width:38ch;margin:5px 0}
-body:has(:is(#view-compendium,#view-feats).active) #characterReference[data-compendium-reader="inline"]{
+body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #characterReference[data-compendium-reader="inline"]{
   position:relative;inset:auto;margin:0;width:100%;max-width:none;
   max-height:clamp(350px,66vh,860px);overscroll-behavior:contain;
 }
-body:has(:is(#view-compendium,#view-feats).active) #characterReference[data-compendium-reader="modal"]{
+body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #characterReference[data-compendium-reader="modal"]{
   inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;
   padding-bottom:max(1rem,env(safe-area-inset-bottom));overscroll-behavior:contain;
 }
-body:has(:is(#view-compendium,#view-feats).active) #characterReference[data-compendium-reader="modal"] .character-reference-heading{
+body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #characterReference[data-compendium-reader="modal"] .character-reference-heading{
   padding-top:max(.75rem,env(safe-area-inset-top));
 }
-body:has(:is(#view-compendium,#view-feats).active) #characterReference[data-compendium-reader="modal"] button{min-height:44px}
+body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #characterReference[data-compendium-reader="modal"] button{min-height:44px}
 #characterReference[data-compendium-reader] .character-reference-body{overflow-wrap:anywhere}
 #characterReference[data-compendium-reader] :is(.character-reference-body,[role="tabpanel"]) > .statblock > .sb-name{display:none}
 #characterReference[data-compendium-reader] .compendium-monster-art .row > button{flex:0 0 auto;padding-inline:14px}
@@ -1282,10 +1282,10 @@ body:has(.view.active[id]) #characterReference[open] .sp-detail{
 body:has(.view.active[id]) #characterReference[open] .sp-stats span{
   color:#e8c793;
 }
-body:has(:is(#view-compendium,#view-feats).active) #characterReference[data-compendium-reader] .sp-detail{
+body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #characterReference[data-compendium-reader] .sp-detail{
   margin:0;
 }
-body:has(:is(#view-compendium,#view-feats).active) #characterReference[data-compendium-reader] [role="tabpanel"] > .sp-detail{
+body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #characterReference[data-compendium-reader] [role="tabpanel"] > .sp-detail{
   border:0!important;border-image:none;padding:0;background:none;
 }
 
@@ -1635,7 +1635,7 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 #view-items,#view-party{--ru-entry-art:url("/assets/backdrop-room-armoury-wide.webp")}
 #view-generate,#view-tracker{--ru-entry-art:url("/assets/backdrop-room-warroom-wide.webp")}
 #view-world,#view-map{--ru-entry-art:url("/assets/backdrop-room-maproom-tall.webp")}
-:is(#view-compendium,#view-feats){--ru-entry-min:155px}
+:is(#view-compendium,#view-feats,#view-spells,#view-items){--ru-entry-min:155px}
 #view-homebrew,#view-world,#view-tracker{--ru-entry-min:125px}
 #view-tracker .enc-ch{--ru-entry-min:400px}
 [data-ru-collection] :is(
@@ -1712,10 +1712,10 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 [data-ru-collection="list"] #mapLibGrid .map-card:not(.map-card-new) .map-thumb{grid-row:1 / span 3;min-height:58px;background:var(--ru-entry-art) center/cover}
 [data-ru-collection="grid"] #mapLibGrid .map-thumb{background:var(--ru-entry-art) center/cover}
 [data-ru-collection="list"] #mapLibGrid .map-card-new{min-height:56px}
-:is(#view-compendium,#view-feats)[data-ru-collection="grid"] :is(#compendiumResults,#ftList){
+:is(#view-compendium,#view-feats,#view-spells,#view-items)[data-ru-collection="grid"] :is(#compendiumResults,#ftList,#spList,#itList){
   grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ru-entry-min)),1fr));
 }
-:is(#view-compendium,#view-feats)[data-ru-collection="list"] :is(#compendiumResults,#ftList){grid-template-columns:minmax(0,1fr)}
+:is(#view-compendium,#view-feats,#view-spells,#view-items)[data-ru-collection="list"] :is(#compendiumResults,#ftList,#spList,#itList){grid-template-columns:minmax(0,1fr)}
 @media(max-width:600px),(pointer:coarse) and (max-width:950px){
   [data-ru-collection]{--ru-entry-min:142px}
   #view-tracker .enc-ch{--ru-entry-min:100%}
@@ -1914,25 +1914,25 @@ html.ru-fire-paused .ru-fire-patch{animation-play-state:paused!important}
 
 /* Reserve real space for the frame so neither the sticky title nor its
    surface can paint over the gold trim, even as the reader scrolls. */
-body:has(:is(#view-compendium,#view-feats).active) #characterReference[data-compendium-reader][open] {
+body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #characterReference[data-compendium-reader][open] {
   --ru-reader-rim-width:14px;
   border:var(--ru-reader-rim-width) solid transparent;
   border-image:var(--ru-reference-rim) 26 / 1 stretch;
   padding-inline:clamp(6px,1.05vw,14px);
 }
-body:has(:is(#view-compendium,#view-feats).active) #characterReference[data-compendium-reader][open] .character-reference-heading {
+body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #characterReference[data-compendium-reader][open] .character-reference-heading {
   padding-block:8px;
   min-width:0;
 }
-body:has(:is(#view-compendium,#view-feats).active) #characterReference[data-compendium-reader][open] .character-reference-heading h2 {
+body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #characterReference[data-compendium-reader][open] .character-reference-heading h2 {
   min-width:0;
   overflow-wrap:anywhere;
 }
-body:has(:is(#view-compendium,#view-feats).active) #characterReference[data-compendium-reader="modal"][open] {
+body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #characterReference[data-compendium-reader="modal"][open] {
   --ru-reader-rim-width:10px;
   padding-inline:max(6px,calc(env(safe-area-inset-left) - 10px)) max(6px,calc(env(safe-area-inset-right) - 10px));
 }
-body:has(:is(#view-compendium,#view-feats).active) #characterReference[data-compendium-reader="modal"][open] .character-reference-heading {
+body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #characterReference[data-compendium-reader="modal"][open] .character-reference-heading {
   padding-top:max(8px,calc(env(safe-area-inset-top) - 10px));
 }
 
@@ -1946,3 +1946,16 @@ body:has(:is(#view-compendium,#view-feats).active) #characterReference[data-comp
 #ftForm .ft-character #ftOk{width:18px;height:18px;min-height:0;flex:none}
 .ft-action{border-top:1px solid var(--ru-line);margin-top:14px;padding-top:12px}
 .ft-action button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+
+#view-spells .catalog-frame,#view-items .catalog-frame{
+  border:14px solid transparent;border-image:var(--ru-reference-rim) 26 / 1 stretch;
+  background:var(--ru-reference-face);padding:clamp(6px,1vw,14px);
+}
+:is(#view-spells,#view-items) .catalog-frame .compendium-list-controls{margin-top:0}
+/* Keep the character / campaign destinations above the shared reader. */
+.catalog-frame .sp-target{margin:0 0 10px;min-width:0}
+.catalog-frame .sp-target select{min-width:0;max-width:100%}
+.catalog-entry .camp-item{overflow-wrap:anywhere}
+body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendium-reader] .actions button {
+  white-space:normal;max-width:100%;overflow-wrap:anywhere;
+}

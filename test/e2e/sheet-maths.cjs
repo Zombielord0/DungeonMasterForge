@@ -291,9 +291,11 @@ const server = http.createServer((req, res) => {
 
   await p.goto(URL + "#items");
   await p.fill("#itQ", "Builder's Cloak");
-  const cloakRow = p.locator(`.it-head[data-id="${cloakRef}"]`);
+  const cloakRow = p.locator(`[data-it="toggle"][data-id="${cloakRef}"]`);
   await cloakRow.waitFor({ state: "visible" });
-  if (await cloakRow.getAttribute("aria-expanded") === "false") await cloakRow.click();
+  await cloakRow.click();
+  const rules = p.locator("#characterReference[open]").getByRole("tab",{name:"Rules"});
+  if(await rules.count()) await rules.click();
   await p.locator(`[data-it="edit"][data-id="${cloakRef}"]`).click();
   await p.locator('[data-ci="baseAC"]').fill("18");
   await p.locator('[data-ci-act="save"]').click();

@@ -85,13 +85,13 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
   await p.selectOption("#spBook", "srd"); await p.waitForTimeout(300);
   check("spells: Official rules shows only SRD spells", await p.evaluate(() => spFiltered().every(s => !s.src) && spFiltered().length === SP.data[SP.ed].filter(s => !s.src && !s.pend).length));
   await p.selectOption("#spBook", ""); await p.fill("#spQ", "abhorrent apparition"); await p.waitForTimeout(400);
-  await p.click(".sp-head[data-sp=toggle]"); await p.waitForTimeout(150);
-  const det = await p.evaluate(() => ({ tag: ($(".sp-row .tag.book") || {}).textContent, line: ($(".sp-row .book-line") || {}).textContent || "", href: ($(".sp-row .book-line a") || {}).href }));
-  check("spells: the row shows its book", det.tag === "Deep Magic", JSON.stringify(det));
+  await p.click("#spList [data-sp=toggle]"); await p.waitForTimeout(150);
+  const det = await p.evaluate(() => ({ tag: ($("#spList .compendium-entry small") || {}).textContent, line: ($("#characterReference[open] .book-line") || {}).textContent || "", href: ($("#characterReference[open] .book-line a") || {}).href }));
+  check("spells: the row shows its book", /Deep Magic for 5th Edition/.test(det.tag), JSON.stringify(det));
   check("spells: the details name the book and link the credits", /Deep Magic for 5th Edition/.test(det.line) && /credits\.html$/.test(det.href || ""), JSON.stringify(det));
   await p.fill("#spQ", "alter weather"); await p.waitForTimeout(400);
-  await p.click(".sp-head[data-sp=toggle]"); await p.waitForTimeout(150);
-  const aw = await p.evaluate(() => ({ tables: $$(".sp-row .sp-table").length, raw: /<t[dr]>|<em>/.test($(".sp-row .sp-detail").textContent) }));
+  await p.click("#spList [data-sp=toggle]"); await p.waitForTimeout(150);
+  const aw = await p.evaluate(() => ({ tables: $$("#characterReference[open] .sp-table").length, raw: /<t[dr]>|<em>/.test($("#characterReference[open] .sp-detail").textContent) }));
   check("spells: a book's tables show as tables", aw.tables >= 3 && !aw.raw, JSON.stringify(aw));
   await p.click("#spReset");
   check("spells: Clear filters clears Book", await p.evaluate(() => $("#spBook").value === ""));

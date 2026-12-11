@@ -331,7 +331,9 @@ function characterReference(title, html, trigger, onNext, { host, compendiumRead
   if (compendiumReader) dialog.dataset.compendiumReader = host ? "inline" : "modal";
   else delete dialog.dataset.compendiumReader;
   $("#characterReferenceTitle").textContent = title;
-  $(".character-reference-body", dialog).innerHTML = html;
+  const body = $(".character-reference-body", dialog);
+  body.onclick = null;
+  body.innerHTML = html;
   delete $(".character-reference-body", dialog).dataset.background; /* set again by a background dialog (07h) */
   characterReferenceTrigger = trigger;
   const next = $("[data-reference-next]", dialog);

@@ -257,7 +257,7 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
     !sb.prep.includes("Forge Test Breeze") && !sb.hb.includes("Forge Test Breeze") &&
     sb.dropped.some(line => /Forge Test Breeze.*complete rules required.*saved in notes/i.test(line)) &&
     /Spell to review: Forge Test Breeze \(2014 rules, cantrip\)/.test(sb.notes), JSON.stringify(sb));
-  await p.goto(p.url().replace(/#.*/, "#spells")); await p.click("#spList .sp-fold-open"); await p.waitForFunction(() => document.querySelector("#spList .sp-row"));
+  await p.goto(p.url().replace(/#.*/, "#spells")); await p.waitForFunction(() => document.querySelector("#spList .compendium-entry"));
   // a DM's own homebrew spell with a reference spell's name can be saved, and wins wherever the spell is looked up
   const hbs = await p.evaluate(() => { spLoad();
     const err = hbBuiltIn("spell", "Forge Test Breeze", "", "2014") ? "built-in" : "";
@@ -275,7 +275,7 @@ const ZOOK = fs.readFileSync(path.join(FIX, "companion-zook.json"), "utf8");
   check("bulk import doesn't treat a reference spell as one the Forge already has", !bulk, String(bulk));
 
   await p.click('label.opt:has(input[name="spEd"][value="2014"])'); await p.fill("#spQ", "forge test breeze"); await p.waitForTimeout(500);
-  const row = await p.evaluate(() => { const r = [...document.querySelectorAll("#spList .sp-row")].find(x => /Forge Test Breeze/.test(x.textContent)); return r ? r.textContent.replace(/\s+/g, " ").slice(0, 200) : null; });
+  const row = await p.evaluate(() => { const r = [...document.querySelectorAll("#spList .compendium-entry")].find(x => /Forge Test Breeze/.test(x.textContent)); return r ? r.textContent.replace(/\s+/g, " ").slice(0, 200) : null; });
   check("reference spells: the Spells tab lists Forge Test Breeze with its book", row && /ERLW|ERftLW|Eberron/i.test(row), String(row));
 
   check("no page errors", !errs.length, errs.join(" | "));

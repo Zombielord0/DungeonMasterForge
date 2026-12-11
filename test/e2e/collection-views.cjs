@@ -143,8 +143,8 @@ const server = createServer(async (req,res)=>{
       await fit("Monsters");
 
       for (const [tab,search,term,selector,open,room] of [
-        ["spells","#spQ","Fireball","#spList .sp-row",'[data-sp="toggle"]',"library"],
-        ["items","#itQ","Wand of Fireballs","#itList .sp-row",'[data-it="toggle"]',"armoury"],
+        ["spells","#spQ","Fireball","#spList .compendium-entry",'[data-sp="toggle"]',"library"],
+        ["items","#itQ","Wand of Fireballs","#itList .compendium-entry",'[data-it="toggle"]',"armoury"],
         ["feats","#ftQ","Alert","#ftList .ft-card",null,"library"],
       ]){
         await go(tab); await mode(tab,"List"); await page.locator(search).fill(term);
@@ -160,11 +160,33 @@ const server = createServer(async (req,res)=>{
           await page.locator(search).fill(term);
         }
         const row=page.locator(selector).filter({hasText:term}).first();
-        if (tab === "feats") assert.equal(await row.evaluate(el=>getComputedStyle(el,"::before").backgroundImage),"none");
+        if (["feats","spells","items"].includes(tab)) assert.equal(await row.evaluate(el=>getComputedStyle(el,"::before").backgroundImage),"none");
         else await art(row,room);
         await button(tab,"Grid").click();await mode(tab,"Grid");
         assert.equal(await page.locator(search).inputValue(),term);
-        if(open){await row.locator(open).locator('.sp-name').click();await row.locator(".sp-detail").waitFor();}
+        if(open){
+          assert.equal(await row.evaluate(el=>getComputedStyle(el,"::before").backgroundImage),"none");
+          const entry=row.locator(open);
+          await entry.click();
+          const ref=page.locator("#characterReference[open]");
+          await ref.waitFor();
+          assert.equal(await ref.getAttribute("data-compendium-reader"),phone?"modal":"inline");
+          if(tab==="items" && await ref.getByRole("tab",{name:"Rules"}).count()) await ref.getByRole("tab",{name:"Rules"}).click();
+          assert.ok(await ref.locator(".sp-detail").isVisible());
+          assert.ok(await ref.locator(tab==="spells"?'[data-sp="fav"]':'[data-it="give"]').isVisible());
+          if(tab==="spells") {
+            await ref.locator('[data-sp="fav"]').click();
+            assert.match(await entry.innerText(), /Favorite/);
+            assert.equal(await ref.locator('[data-sp="fav"]').innerText(), "★ Remove favorite");
+          }
+          if(!phone) {
+            await button(tab,"List").click();
+            assert.ok(await ref.isVisible(),"view mode keeps the active reader");
+          }
+          await ref.getByRole("button",{name:"Close",exact:true}).click();
+          await entry.locator("xpath=..").locator("button:not([aria-current])").waitFor();
+          if(phone) await button(tab,"List").click();
+        }
         if(tab==="feats"){
           const entry=row.locator("[data-ft-index]");
           assert.equal(await row.evaluate(el=>getComputedStyle(el,"::before").backgroundImage),"none");
@@ -185,6 +207,31 @@ const server = createServer(async (req,res)=>{
         }
         await fit(tab);
       }
+
+      await go("items");
+      await page.evaluate(()=>{
+        const c=pcEnsure(generateCharacter({seed:"CATALOG-ITEMS",name:"Aster",ed:"2024",cls:"Fighter",level:3}));
+        c.id="ruItemBuyer";c.coins={gp:50};c.inv=[];
+        PCS.roster.push(c); renderItems();
+      });
+      await page.locator("#itTarget").selectOption("ruItemBuyer");
+      await page.locator("#itQ").fill("dagger");
+      await page.locator("#itList button").filter({has:page.getByText("Dagger",{exact:true})}).first().click();
+      const dagger=page.locator("#characterReference[open]");
+      const daggerRules=dagger.getByRole("tab",{name:"Rules"});
+      if(await daggerRules.count()) await daggerRules.click();
+      const chosen=await dagger.locator('[data-it="give"]').getAttribute("data-id");
+      await dagger.locator('[data-it="give"]').click();
+      await dagger.locator('[data-it="buy"]').click();
+      await dagger.locator('[data-it="loot"]').click();
+      assert.ok(await page.evaluate(ref=>{
+        const pc=standardPCById("ruItemBuyer");
+        const camp=Store.get($("#itCamp").value);
+        return pc.inv.some(item=>item.ref===ref && item.qty===2)
+          && pc.coins.gp<50 && camp?.loot.some(item=>item.ref===ref);
+      },chosen),"Give, Buy, and Campaign Loot retain their exact item and destinations");
+      await go("spells");
+      await dagger.waitFor({state:"hidden"});
       await go("compendium"); await page.locator("#compendiumType").selectOption("Monster");
       await page.locator("#compendiumQuery").fill("owlbear");
       const comp=page.locator(".compendium-entry .camp-item").filter({hasText:"Owlbear"}).first();

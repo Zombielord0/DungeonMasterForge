@@ -18,13 +18,15 @@ const compendiumReaderCopy = {
   Item: ["Item reference", "Compare item types, rarity, and attunement, then open the available rules without losing your place."]
 };
 const fromCompendiumList = trigger => !!trigger?.closest("#compendiumResults");
-const compendiumReaderButton = () => $('#compendiumResults [aria-current="true"]');
+const compendiumReaderButton = () => $$('.compendium-results [aria-current="true"]')
+  .find(button => button.closest('.view.active'));
+const clearReaderSelections = () => $$('.compendium-results [aria-current="true"]')
+  .forEach(button => button.removeAttribute("aria-current"));
 function compendiumClearReader() {
   ++compendium.readerIntent;
   const dialog = $("#characterReference[data-compendium-reader][open]");
   if (dialog) dialog.close();
-  compendiumReaderButton()?.removeAttribute("aria-current");
-  $("#ftList [aria-current]")?.removeAttribute("aria-current");
+  clearReaderSelections();
 }
 function compendiumReaderMode() {
   const host = compendiumReaderHost(), kind = $("#compendiumType").value, split = compendiumReaderDesktop.matches;
@@ -36,7 +38,7 @@ function compendiumReaderMode() {
   host.hidden = !split;
   host.closest(".compendium-browser").classList.toggle("compendium-browser-split", split);
   const dialog = $("#characterReference[data-compendium-reader][open]");
-  if (!dialog || !compendiumReaderButton()?.isConnected) return;
+  if (!dialog || !fromCompendiumList(compendiumReaderButton())) return;
   dialog.dataset.compendiumReader = split ? "inline" : "modal";
   mountCharacterReference(dialog, split ? host : null);
 }
@@ -44,12 +46,13 @@ compendiumReaderDesktop.addEventListener("change", compendiumReaderMode);
 compendiumReaderDesktop.addEventListener("change", ftReaderMode);
 document.addEventListener("close", event => {
   if (event.target.matches("#characterReference[data-compendium-reader]") && !event.target.open) {
-    compendiumReaderButton()?.removeAttribute("aria-current");
-    $("#ftList [aria-current]")?.removeAttribute("aria-current");
+    clearReaderSelections();
   }
 }, true);
 window.addEventListener("hashchange", () => {
-  if (location.hash !== "#compendium") compendiumClearReader();
+  const target = "view-" + location.hash.slice(1);
+  if (!["view-compendium", "view-feats", "view-spells", "view-items"].includes(target) ||
+    $$(".compendium-results [aria-current]").some(button => button.closest(".view")?.id !== target)) compendiumClearReader();
 });
 function compendiumReferenceOptions(trigger) {
   const inlineCandidate = fromCompendiumList(trigger);
@@ -65,6 +68,70 @@ function openCompendiumReader(name, html, trigger, monsterIdentity) {
   return monsterIdentity ? showCompendiumMonster(name, html, trigger, monsterIdentity, options)
     : characterReference(name, html, trigger, undefined, options);
 }
+/* Standalone action catalogs share the reference reader, pagination and result
+   styling. Their own filters and acquisition actions stay in their modules. */
+function catalogBrowser(prefix, noun, rowHTML, detailHTML, emptyHTML) {
+  const list = $("#" + prefix + "List"), host = $("#" + prefix + "Reader"), count = $("#" + prefix + "Count");
+  const browser = list.closest(".compendium-browser");
+  let rows = [], page = 0, size = COMPENDIUM_PAGE_SIZE;
+  const selected = () => $("[aria-current]", list);
+  function mode() {
+    const split = compendiumReaderDesktop.matches;
+    host.hidden = !split;
+    browser.classList.toggle("compendium-browser-split", split);
+    const dialog = $("#characterReference[data-compendium-reader][open]");
+    if (!dialog || !selected()) return;
+    dialog.dataset.compendiumReader = split ? "inline" : "modal";
+    mountCharacterReference(dialog, split ? host : null);
+  }
+  function draw(scroll = true) {
+    const start = page * size, end = Math.min(start + size, rows.length);
+    count.textContent = rows.length ? `Showing ${start + 1}–${end} of ${rows.length} ${noun}${rows.length === 1 ? "" : "s"}` : "0 matches";
+    for (const b of $$("[data-catalog-page]", browser)) {
+      b.parentElement.hidden = rows.length <= size;
+      b.disabled = +b.dataset.catalogPage < 0 ? !start : end >= rows.length;
+    }
+    list.innerHTML = rows.slice(start, end).map(rowHTML).join("") || emptyHTML();
+    if (scroll) list.scrollTop = 0;
+  }
+  function open(entry, trigger) {
+    clearReaderSelections();
+    trigger.setAttribute("aria-current", "true");
+    return characterReference(entry.n, detailHTML(entry), trigger, undefined, {
+      compendiumReader: true, host: compendiumReaderDesktop.matches ? host : null
+    });
+  }
+  compendiumReaderDesktop.addEventListener("change", mode);
+  browser.addEventListener("click", e => {
+    const b = e.target.closest("[data-catalog-page]");
+    if (!b) return;
+    if (selected()) compendiumClearReader();
+    page += +b.dataset.catalogPage;
+    draw();
+    count.focus({ preventScroll: true });
+    if (compendiumPhoneLayout.matches) count.scrollIntoView({ block: "start" });
+  });
+  return {
+    open,
+    set(next, reveal) {
+      if (selected()) compendiumClearReader();
+      rows = next;
+      size = compendiumPhoneLayout.matches ? COMPENDIUM_PHONE_PAGE_SIZE : COMPENDIUM_PAGE_SIZE;
+      const i = reveal ? rows.findIndex(row => row.id === reveal) : -1;
+      page = i < 0 ? 0 : Math.floor(i / size);
+      mode(); draw();
+      const card = i >= 0 ? list.children[i % size] : null;
+      card?.scrollIntoView({ block: "nearest" });
+      return card?.querySelector("button");
+    }
+  };
+}
+const catalogSource = (ed, x, homebrew = false) => homebrew ? "Homebrew" : x.src ? dmBook(x.src).name : ed === "2024" ? "SRD 5.2" : "SRD 5.1";
+const catalogCard = (x, kind, ed, source, meta, action) =>
+  `<div class="compendium-entry catalog-entry"><button type="button" class="camp-item" data-${action}="toggle" data-id="${esc(x.id)}">
+    <b class="catalog-name">${esc(x.n)}</b><small>${esc([kind,ed,source].join(" · "))}</small>
+    ${meta ? `<span class="compendium-result-meta">${esc(meta)}</span>` : ""}</button></div>`;
+const spellReaderOverview = (ed,s) => revisedCoreBookOverview(ed, "Spell", s.n, !s.src && !s.hb) || c5SpellBookOverview(ed,s);
 const compendiumTypes = ["Class", "Subclass", "Species", "Background", "Feat", "Spell", "Item", "Monster", "Other rules"];
 const compendiumCatalogs = new Map();
 function compendiumCatalog(meta, key) {
@@ -240,7 +307,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
       ].filter(Boolean).join(" · ") : "";
       // Rules first, preserving the exact printing and existing Overview where available.
       add("Spell", s.n, s.src, s.hb, b => reference(s.n, spDetail(s, { edition: ed, actions: false }), b,
-        revisedCoreBookOverview(ed, "Spell", s.n, !s.src && !s.hb) || c5SpellBookOverview(ed, s), true),
+        spellReaderOverview(ed, s), true),
         labels, "", null, detail);
     }
   }

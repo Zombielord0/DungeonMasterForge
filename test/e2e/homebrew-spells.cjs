@@ -21,7 +21,7 @@ const server = http.createServer((req, res) => {
   const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
   await p.goto(URL + "#homebrew"); await p.waitForFunction(() => typeof renderHomebrew === "function");
   await p.waitForTimeout(300);
-  const spellRows = () => p.evaluate(() => [...document.querySelectorAll(".sp-row")].map(x => x.textContent));
+  const spellRows = () => p.evaluate(() => [...document.querySelectorAll("#spList .compendium-entry")].map(x => x.textContent));
   const searchSpells = async q => { await p.goto(URL + "#spells"); await p.waitForTimeout(300); await p.evaluate(() => { SP.ed = "2014"; }); await p.fill("#spQ", q); await p.dispatchEvent("#spQ", "input"); await p.waitForTimeout(300); };
 
   // 1. a Spells group

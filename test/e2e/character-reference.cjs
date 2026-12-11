@@ -8551,8 +8551,8 @@ const { chromium } = require("playwright");
     await page.goto(`http://127.0.0.1:${server.address().port}/#items`);
     await page.locator("#itQ").fill("enspelled weapon level 7");
     await page.locator('#itList [data-it="toggle"]').filter({ hasText: "Enspelled Weapon (Level 7)" }).click();
-    assert.match(await page.locator("#itList").textContent(), /Spell save DC 18/);
-    await page.locator('#itList [data-it="give"]').click();
+    assert.match(await page.locator("#characterReference[open]").textContent(), /Spell save DC 18/);
+    await page.locator('#characterReference[open] [data-it="give"]').click();
     assert.equal(await page.evaluate(() => PCS.roster.some(c => c.inv?.some(i => i.n === "Enspelled Weapon (Level 7)" && i.att))), true);
     const warcraft = await page.evaluate(() => {
       const classes = hbBook("class").filter(x => x.src === "wow").map(x => {
