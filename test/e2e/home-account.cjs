@@ -107,6 +107,77 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("on a phone the home page fits the screen", phone.page <= phone.vw, JSON.stringify(phone));
     check("on a phone the home page hides the bottom bar", await ava.locator("#mobileNav").isHidden());
 
+    // Home remembers the exact tool through account choices and doesn't ask twice.
+    const guest = await mk({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await guest.goto(URL);
+    await guest.locator("#ruHomeSignIn").waitFor();
+    await guest.locator('#ruGuestHome .ru-feature[href="#roster"]').tap();
+    const choice = guest.locator("#gate.open");
+    await choice.getByRole("heading", { name: "Continue to Characters" }).waitFor();
+    check("Characters asks for account or local mode over Home, not the roster",
+      await guest.locator("#view-home.active").isVisible() &&
+      await choice.getByRole("button", {name:"Use without an account"}).isVisible() && !await choice.locator("#gEmail").count());
+    await choice.getByRole("button", {name:"Back to Home"}).tap();
+    check("canceling Characters returns focus to its Home tile",
+      await guest.locator('#ruGuestHome .ru-feature[href="#roster"]').evaluate(el=>el===document.activeElement));
+    await guest.locator('#ruGuestHome [data-tracker-section="encounters"]').tap();
+    await choice.getByRole("heading", {name:"Continue to Encounters"}).waitFor();
+    await choice.getByRole("button", {name:"Use without an account"}).tap();
+    await guest.locator("#view-tracker.active").waitFor();
+    check("local play opens the selected Encounters section",
+      await guest.evaluate(()=>subTab==="encounters" && !document.querySelector("#gate.open")));
+    await guest.goto(URL);
+    await guest.locator("#view-home.active").waitFor();
+    await guest.locator('#ruGuestHome .ru-feature[href="#roster"]').tap();
+    await guest.locator("#view-roster.active").waitFor();
+    check("a returning local player starts at Home and can open Characters without another prompt",
+      await choice.count() === 0);
+
+    const returning = await mk();
+    await returning.goto(URL);
+    await returning.locator("#ruHomeSignIn").waitFor();
+    await returning.click('#ruGuestHome .ru-feature[href="#roster"]');
+    await returning.locator("#gate.open").getByRole("button",{name:"Sign in",exact:true}).click();
+    await returning.fill("#gEmail", "mara@example.com");
+    await returning.fill("#gPass", "password123");
+    await returning.click("#gateForm button[type=submit]");
+    await returning.locator("#view-roster.active").waitFor();
+    await returning.waitForFunction(()=>Portal.cloud && Portal.isDM());
+    check("signing in after choosing Characters continues directly to the roster",
+      await returning.locator("#gate.open").count()===0 && await hash(returning)==="#roster");
+    await returning.goto(URL);
+    await returning.locator('#homeMain [data-home-go="spells"]').click();
+    await returning.locator("#view-spells.active").waitFor();
+    check("returning signed-in users land on Home and open tools without another prompt",
+      await returning.locator("#gate.open").count()===0);
+
+    const playerEntry = await mk();
+    await playerEntry.goto(URL);
+    await playerEntry.locator("#ruHomeSignIn").waitFor();
+    await playerEntry.click('#ruGuestHome [data-tracker-section="encounters"]');
+    await playerEntry.locator("#gate.open").getByRole("button",{name:"Sign in",exact:true}).click();
+    await playerEntry.fill("#gEmail","ava@example.com");
+    await playerEntry.fill("#gPass","password123");
+    await playerEntry.click("#gateForm button[type=submit]");
+    await playerEntry.waitForFunction(()=>Portal.cloud && !Portal.isDM());
+    check("a player who chose a DM-only tool returns to Home instead of seeing it",
+      await hash(playerEntry)==="#home" && await playerEntry.locator("#view-home.active").isVisible() &&
+      !await playerEntry.locator("#view-tracker.active").count());
+
+    const firstAccount = await mk();
+    await firstAccount.goto(URL);
+    await firstAccount.locator("#ruHomeSignIn").waitFor();
+    await firstAccount.click('#ruGuestHome .ru-feature[href="#roster"]');
+    await firstAccount.locator("#gate.open").getByRole("button",{name:"Sign in",exact:true}).click();
+    await firstAccount.click('#gate [data-g="up"]');
+    await firstAccount.fill("#gName", "Tess");
+    await firstAccount.fill("#gEmail", "tess@example.com");
+    await firstAccount.fill("#gPass", "password123");
+    await firstAccount.click("#gateForm button[type=submit]");
+    await firstAccount.locator("#view-roster.active").waitFor();
+    check("a new account that picked Characters goes to its private roster without creating a campaign",
+      await firstAccount.evaluate(()=>Portal.privateMode() && !document.querySelector("#gate.open")));
+
     // ---- signing out comes back to the welcome
     await dm.goto(URL + "#home"); await dm.waitForSelector("#view-home.active");
     await dm.click('[data-home-act="out"]'); await dm.locator("#ruHomeSignIn").waitFor({ timeout: 15000 });

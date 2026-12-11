@@ -162,6 +162,38 @@ function gateError(g, msg) { const e = g.querySelector(".gate-err"); if (e) { e.
 function busy(form, on) { form.querySelectorAll("button").forEach(b => b.disabled = on); }
 
 let authReturnFocus = null;
+let homeEntry = null;
+function showEntryChoice() {
+  const g = gate(`
+    <div class="ru-gate-intro"><h3>Continue to ${esc(homeEntry.label)}</h3>
+    <p class="muted">Sign in to use your account and campaigns, or continue with data saved in this browser.</p></div>
+    <button class="btn primary wide" type="button" data-g="in">Sign in</button>
+    <div class="gate-foot ru-gate-offline"><button class="linkish" type="button" data-g="offline">Use without an account</button>
+      <small class="muted">Local play cannot join a shared campaign.</small></div>
+    <div class="gate-links"><button class="linkish" type="button" data-g="home">Back to Home</button></div>`);
+  g.querySelector(".gate-box").onclick = e => {
+    const b = e.target.closest("[data-g]");
+    if (b?.dataset.g === "in") showSignIn();
+    else if (b?.dataset.g === "offline") goOffline();
+    else if (b?.dataset.g === "home") dismissSignIn();
+  };
+  g.querySelector('[data-g="in"]').focus({ preventScroll: true });
+}
+// Intercept only normal in-app clicks on known tools, not external links, bookmarks or other tabs.
+document.addEventListener("click", e => {
+  if (!S.homeGuest || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const link = e.target.closest('#ruGuestHome a[href^="#"], #ruTopnav a[href^="#"]');
+  const view = link?.getAttribute("href").slice(1);
+  if (!view || view === "home" || !ALL_VIEWS.includes(view) || link.hidden || link.target) return;
+  e.preventDefault();
+  e.stopPropagation();
+  authReturnFocus = link;
+  const section = view === "tracker" && ["encounters", "overview"].includes(link.dataset.trackerSection) ? link.dataset.trackerSection : "";
+  homeEntry = { view, section, label: (link.querySelector("strong") || link).textContent.trim() };
+  if (location.hash !== "#" + view) location.hash = view;
+  $("#ruTopnav .ru-drop[open]")?.removeAttribute("open");
+  showEntryChoice();
+}, true);
 function openAccountAppearance(gatePanel, trigger) {
   if (typeof window.openSheetLayoutAppearance !== "function") return;
   closeGate();
@@ -221,6 +253,7 @@ function showSignIn(mode = "in", note = "") {
 function dismissSignIn() {
   if ($("#gateForm button[type=submit]:disabled")) return;
   closeGate();
+  homeEntry = null;
   if (S.homeGuest && location.hash && location.hash !== "#home") {
     // Cancel the requested destination, not the visitor's session or saved local data.
     history.replaceState(history.state, "", "#home");
@@ -350,6 +383,9 @@ function setupLater() {
 }
 
 function goOffline() {
+  const entry = homeEntry;
+  homeEntry = null;
+  if (entry?.section && location.hash === "#tracker") subTab = entry.section;
   localStorage.setItem(OFFLINE_KEY, "1");
   S.homeGuest = false;
   closeGate(); unhide(); applyMode(null); acctButton();
@@ -479,6 +515,8 @@ async function enter() {
     };
     return;
   }
+  const entry = homeEntry?.view === location.hash.slice(1) ? homeEntry : null;
+  homeEntry = null;
   S.homeGuest = false;
   localStorage.removeItem(OFFLINE_KEY);
   S.campaigns = me.data.campaigns;
@@ -487,12 +525,22 @@ async function enter() {
   if (!S.user.name && me.data.user.name) S.user.name = me.data.user.name;
   const want = localStorage.getItem(CAMP_KEY);
   S.camp = S.campaigns.find(c => c.id === want) || S.campaigns[0] || null;
+  const usePrivate = !!localStorage.getItem(PRIVATE_KEY + S.user.id);
+  if (entry && !usePrivate && S.camp?.role === "player" && !PLAYER_VIEWS.includes(entry.view)) {
+    history.replaceState(history.state, "", "#home");
+    toast(`${entry.label} is not available to players in this campaign.`);
+  } else if (entry?.section) subTab = entry.section;
   acctButton();
-  if (localStorage.getItem(PRIVATE_KEY + S.user.id)) {
+  if (usePrivate) {
     await openPrivateCharacters({ navigate: false });
     return;
   }
-  if (!S.camp) { if (localStorage.getItem(LATER_KEY + S.user.id)) { setupLater(); await startDocs(); } else showSetup(); return; }
+  if (!S.camp) {
+    if (entry?.view === "roster") { await openPrivateCharacters({ navigate: false }); return; }
+    if (entry || localStorage.getItem(LATER_KEY + S.user.id)) { setupLater(); await startDocs(); }
+    else showSetup();
+    return;
+  }
   localStorage.setItem(CAMP_KEY, S.camp.id);
   try { localStorage.setItem(LAST_KEY + S.user.id, JSON.stringify(S.camp)); } catch { }
   closeGate(); unhide();
@@ -1689,6 +1737,7 @@ function renderWhispers() {
 
 /* ------------------------------------------------------------ boot */
 (async function boot() {
+  S.homeGuest = localStorage.getItem(OFFLINE_KEY) !== "1";
   applyMode(null);
   let cb = null;
   try { cb = await handleAuthCallback(); } catch (e) { showSignIn("in", authMsg(e)); return; }
@@ -1697,6 +1746,7 @@ function renderWhispers() {
   let user = null;
   try { user = await getUser(); } catch { user = null; }
   if (user) {
+    S.homeGuest = false;
     // Signed in: show the portal from last visit straight away, then fetch the campaign.
     let last = null;
     try { last = JSON.parse(localStorage.getItem(LAST_KEY + user.id) || "null"); } catch { last = null; }
