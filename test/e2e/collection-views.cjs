@@ -103,8 +103,15 @@ const server = createServer(async (req,res)=>{
       await fit("Compendium");
 
       await go("world");
-      await page.locator("#worldQ").fill("Lantern Town");
-      const place=page.locator("#worldTree .wname").filter({hasText:"Lantern Town"});
+      // Seed a real World record directly rather than relying on asynchronous
+      // campaign lore adoption and a debounced search during this layout test.
+      await page.evaluate(() => {
+        if (!W.places.some(p=>p.id==="ru-world-layout-town"))
+          W.places.push({id:"ru-world-layout-town",name:"Lantern Crossing",type:"town",parent:null,tags:[]});
+        W.openT.add("town");
+        renderWorld();
+      });
+      const place=page.locator("#worldTree .wname").filter({hasText:"Lantern Crossing"});
       await mode("world","Grid");await art(place,"maproom");
       await noReplacement("world",place);await place.click();
       await page.locator("#worldMain .title-input").waitFor();

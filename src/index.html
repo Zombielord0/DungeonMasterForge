@@ -642,7 +642,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       </div>
       <div class="field"><label for="itQ">Search</label><input type="search" id="itQ" autocomplete="off" placeholder="Item name, e.g. longsword">
         <label class="check" style="margin:6px 0 0"><input type="checkbox" id="itInDesc"><span>Also search descriptions</span></label></div>
-      <button class="btn wide" type="button" id="itFiltersBtn" aria-expanded="false" aria-controls="itFilters">▾ Filters</button>
+      <div class="ru-item-view-row"><button class="btn wide" type="button" id="itFiltersBtn" aria-expanded="false" aria-controls="itFilters">▾ Filters</button><div class="ru-view-picker" role="group" aria-label="Items view" data-ru-view-picker="list"></div></div>
       <div id="itFilters">
       <div class="field"><label>Show</label>
         <div class="seg"><label class="opt"><input type="radio" name="itMode" value="all" checked><span>All</span></label><label class="opt"><input type="radio" name="itMode" value="gear"><span>Standard</span></label><label class="opt"><input type="radio" name="itMode" value="magic"><span>Magic</span></label><label class="opt"><input type="radio" name="itMode" value="custom"><span>Mine</span></label></div>
@@ -675,7 +675,6 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       <div class="card" id="itShop" hidden style="margin-bottom:14px"></div>
       <div class="card hoard" id="itHoard" hidden style="margin-bottom:14px"></div>
       <div class="card" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="itCount" style="flex:1"></span></div><div class="sp-target" id="itTargetRow"></div></div>
-      <div class="ru-view-picker" role="group" aria-label="Items view" data-ru-view-picker="list"></div>
       <div id="itList"></div>
       <p class="hint" style="margin-top:16px">Item rules text includes material from the System Reference Document 5.1 (“SRD 5.1”) and System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a> and <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>. Item data compiled by the open-source <a href="https://github.com/5e-bits/5e-database">5e-database</a> project. Standard items use their listed cost. Magic item prices are suggestions based on rarity (2024 Dungeon Master's Guide values: common 100 gp, uncommon 400 gp, rare 4,000 gp, very rare 40,000 gp, legendary 200,000 gp; consumables half), since the SRD doesn't price magic items. The SRDs hold only part of each edition's items. Items marked with a book's name come from Kobold Press's open-licensed Vault of Magic. <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>.</p>
     </div>

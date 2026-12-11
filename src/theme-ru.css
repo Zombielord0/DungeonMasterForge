@@ -1609,6 +1609,10 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
    native record controls. The list uses a shallow strip for denser reading. */
 .ru-view-picker{display:flex;justify-content:flex-end;gap:4px;margin:0 0 8px;min-width:0}
 .ru-view-picker button{min-width:56px;white-space:nowrap}
+.ru-item-view-row{display:flex;justify-content:flex-end;gap:6px;align-items:center;margin-bottom:10px}
+.ru-item-view-row #itFiltersBtn{flex:1 1 auto;width:auto;min-width:0;margin:0}
+.ru-item-view-row .ru-view-picker{flex:0 0 auto;margin:0}
+
 .ru-view-picker [aria-pressed="true"]{background:var(--ru-antique-selected);color:#fff0d8;border-color:#d59a61}
 .ru-view-picker button:focus-visible{outline:2px solid #f4c780;outline-offset:2px}
 [data-ru-collection]{
