@@ -1981,3 +1981,14 @@ body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #cha
 body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendium-reader] .actions button {
   white-space:normal;max-width:100%;overflow-wrap:anywhere;
 }
+
+/* One outer frame for Gestalt setup; inside, light rules divide related controls. */
+#view-roster.active #rosterMain .gb-setup-body{display:grid;gap:12px;min-width:0}
+#view-roster.active #rosterMain .gb-setup-group{min-width:0;overflow-wrap:anywhere}
+#view-roster.active #rosterMain .gb-setup-group+.gb-setup-group{border-top:1px solid var(--ru-line);padding-top:9px}
+#view-roster.active #rosterMain .gb-setup-group>.gb-group{margin:0 0 6px}
+#view-roster.active #rosterMain .gb-setup-saves{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-roster.active #rosterMain .gb-setup-jump{margin-block:6px;min-height:44px}
+@container (min-width:450px){
+  #view-roster.active #rosterMain .gb-setup-saves{grid-template-columns:repeat(6,minmax(0,1fr))}
+}

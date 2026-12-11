@@ -90,7 +90,7 @@ function gestaltLevelSummaryHTML(c) {
 function gestaltLevelHTML(c) {
   const L = c.characterLevel, xp = +c.xp || 0, nx = xpNext(c), hist = Array.isArray(c.gestaltHistory) ? c.gestaltHistory.slice(-5).reverse() : [];
   const histText = h => h && typeof h === "object" ? (h.kind === "retrain" ? `Retrained ${h.from} → ${h.to}` : `Level ${h.from} → ${h.to}`) + (typeof h.at === "string" ? ` · ${h.at.slice(0, 10)}` : "") : "";
-  return `<div class="sec" data-gblevel><div class="sec-h"><h3>Level and experience</h3></div>
+  return `<section class="gb-setup-group" data-gblevel aria-labelledby="gbLevelHeading"><h4 class="gb-group" id="gbLevelHeading">Level and experience</h4>
     <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center">
       <span class="tag gold">Level ${L}</span>
       <label class="lbl" style="margin:0;flex:0 0 160px">Experience<input type="number" min="0" data-gbxp value="${esc(c.xp ?? "")}" placeholder="XP"></label>
@@ -100,7 +100,7 @@ function gestaltLevelHTML(c) {
     </div>
     <p class="hint">Level up with experience or by milestone, one level at a time: both tracks advance together (with your DM's permission, a track can take a new class, §16.1). For bigger changes use ✎ Change build.</p>
     ${GL.id === c.id ? gestaltLevelSummaryHTML(c) : ""}
-    ${hist.length ? `<p class="hint">History: ${hist.map(h => esc(histText(h))).filter(Boolean).join(" · ")}</p>` : ""}</div>`;
+    ${hist.length ? `<p class="hint">History: ${hist.map(h => esc(histText(h))).filter(Boolean).join(" · ")}</p>` : ""}</section>`;
 }
 
 /* apply a level change, keeping damage taken: current hit points move with the maximum */

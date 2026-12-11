@@ -312,11 +312,17 @@ const server = http.createServer(async (req, res) => {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, "Gestalt " + name + " fits 320px");
     }
     await tab("Skills").tap();
-    assert.equal(await page.locator("#sheet-panel-skills [data-gbsave]").count(), 6);
     assert.equal(await page.locator("#sheet-panel-skills [data-gbskill]").count(), 18);
+    assert.equal(await page.locator("#sheet-panel-skills [data-gbsave]").count(), 0);
+    await page.getByRole("button",{name:"Saving throws in Character setup"}).tap();
+    assert.equal(await activeTab(),"Play");
+    assert.equal(await page.locator("#sec-gbscores [data-gbsave]:visible").count(), 6);
     await tab("More").tap();
-    await page.locator('[data-table-details="setup"] > summary').tap();
-    assert.equal(await page.locator("#sheet-panel-more [data-gbedit]").isVisible(), true);
+    await page.getByRole("button",{name:"Character setup on Play"}).tap();
+    assert.equal(await activeTab(),"Play");
+    assert.equal(await page.locator("#sec-gbscores [data-gbedit]").isVisible(), true);
+    assert.equal(await page.locator("#sheet-panel-more [data-gbedit]").count(), 0);
+    await tab("More").tap();
     await page.locator('[data-table-details="features"] > summary').tap();
     assert.equal(await page.locator("#sheet-panel-more #sec-features").isVisible(), true);
     await tab("Spells").tap();

@@ -44,18 +44,31 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     const panel = page.locator("#rosterMain #sec-gbscores");
     check(`Gestalt ${label}: the Ability Scores panel is visible with the saved values`, await panel.isVisible() && await panel.evaluate(el => {
       const c = rosterCur(), values = gestaltView(c).scores, cells = [...el.querySelectorAll(".ru-gb-ability-grid > div")];
-      return el.querySelector("h3").textContent === "Ability Scores"
+      return el.querySelector("#gbScoresHeading").textContent === "Ability Scores"
         && cells.length === 6 && cells.every((cell, i) => cell.querySelector("dt").textContent === AB_NAME[AB[i]]
           && +cell.querySelector("strong").textContent === values[AB[i]]
           && cell.querySelector("dd span").textContent === "(" + sgn(mod(values[AB[i]])) + ")")
         && el.querySelector(".ru-gb-ability-meta b").textContent === sgn(CharacterProgression.proficiencyBonus(c.characterLevel))
         && el.querySelector(".ru-gb-ability-meta").textContent.includes(c.align || "");
     }));
-    check(`Gestalt ${label}: scores precede Attacks without covering controls`, await panel.evaluate(el => {
-      const attack = document.querySelector("#rosterMain #sec-gbatk"), grid = el.querySelector("dl");
-      return !!(el.compareDocumentPosition(attack) & Node.DOCUMENT_POSITION_FOLLOWING)
-        && grid.scrollWidth <= grid.clientWidth + 1 && !el.querySelector(".ru-gb-ability-grid button");
+    check(`Gestalt ${label}: all scores fit their panel without covering controls`, await panel.evaluate(el => {
+      const grid = el.querySelector("dl");
+      return grid.scrollWidth <= grid.clientWidth + 1 && !el.querySelector(".ru-gb-ability-grid button");
     }));
+  }
+
+  async function checkSetupGroup(page, label) {
+    const setup = page.locator("#rosterMain [data-ru-gestalt-setup]");
+    check(`Gestalt ${label}: one Character setup frame contains all pictured controls`, await setup.isVisible()
+      && await setup.evaluate(el=>{
+        const group=el.querySelector(".gb-setup-body");
+        const every=selectors=>selectors.every(sel=>el.querySelector(sel)&&!el.querySelector(sel).closest(".sec:not(#sec-gbscores)"));
+        return [...group.children].map(card=>card.querySelector("h4").textContent).join("|")
+          === "Ability Scores|Saving throws|Level and experience|Build & character files"
+          && every([".ru-gb-ability-grid","[data-gbsave]","[data-gbxp]","[data-gblvup]","[data-gblvdown]","[data-gbedit]","[data-pcfile]","[data-gbprogressions]",'[data-gbact="cards"]','[data-gbact="sheet"]'])
+          && el.querySelectorAll("[data-gbsave]").length===6 && el.querySelectorAll("[data-gbtrack]").length===2
+          && group.scrollWidth<=group.clientWidth+1;
+      }));
   }
 
   async function checkSkillRoll(page, label) {
@@ -141,6 +154,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     base: { str: 15, dex: 10, con: 14, int: 8, wis: 15, cha: 13 }, bonus: { wis: 2, cha: 1 }, saves: ["wis", "cha"], skills: ["Medicine", "Persuasion", "Athletics"] });
   check("Cleric/Paladin 6 is valid", (await save(p, cp)) === "");
   await checkAbilityPanel(p, "desktop");
+  await checkSetupGroup(p, "desktop");
   await checkSkillRoll(p, "desktop");
   const head = await txt("[data-gbhead]"), tags = await txt("[data-gbtags]");
   check("7.1 the header shows both classes and subclasses", /Level 6 Cleric \/ Paladin • Life Domain \/ Oath of Devotion/.test(head) && /Cleric 6 · Life Domain/.test(tags) && /Paladin 6 · Oath of Devotion/.test(tags), head + " | " + tags);
@@ -299,9 +313,12 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
       check("…the inventory's phone cards say Item, not the party table's AC", labels === '"Item"', labels);
       check("…the old Gestalt jump bar is absent in phone Table View", await q.locator("#rosterMain .sheet-jump").count() === 0);
       await q.getByRole("tab", {name:"More", exact:true}).click();
-      const setup = q.locator("#sheet-panel-more details").filter({ has: q.locator("summary", { hasText: "Character setup" }) });
-      if (await setup.getAttribute("open") === null) await setup.locator("summary").click();
       check("Gestalt phone still uses one compact header and no desktop overview",await q.locator("#ruSheetSummary").isHidden() && await q.locator(".mobile-sheet-quick .table-strip-heading").count()===1);
+      await q.getByRole("button",{name:"Character setup on Play"}).click();
+      check("More shortcut reveals and focuses the one setup panel on Play",
+        await q.getByRole("tab",{name:"Play",selected:true}).count()===1
+        && await q.locator("#gbSetupHeading").evaluate(el=>el===document.activeElement));
+      await checkSetupGroup(q, "phone");
       await checkProgressions(q, "phone");
       await checkPortrait(q, "phone");
       await q.click("#rosterMain .mobile-sheet-quick [data-jump=gbres]");

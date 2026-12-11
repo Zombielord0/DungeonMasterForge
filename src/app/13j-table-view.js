@@ -138,7 +138,7 @@ function applyGestaltSheetTable(c, main, state) {
   if (!original) return; // Error and missing-homebrew sheets still show their original messages.
   const { wrap, panels } = createSheetTable(c);
   wrap.classList.add("gb-sheet");
-  const setup = sheetTableDetails("setup", "Character setup", state.open);
+  const setup = sheetTableDetails("setup", "Character details", state.open);
   const features = sheetTableDetails("features", "Features & traits", state.open);
   const training = sheetTableDetails("proficiency", "Proficiencies & languages", state.open);
   const vitals = sheetTableDetails("vitals", "Combat details, resources & rests", state.open);
@@ -157,7 +157,9 @@ function applyGestaltSheetTable(c, main, state) {
     target.append(node);
   }
   play.append(vitals);
+  skills.insertAdjacentHTML("afterbegin", '<button type="button" class="btn sm gb-setup-jump" data-jump="gbscores">Saving throws in Character setup</button>');
   skills.append(training);
+  panels.get("more").insertAdjacentHTML("beforeend", '<button type="button" class="btn sm gb-setup-jump" data-jump="gbscores">Character setup on Play</button>');
   panels.get("more").append(setup, features);
   original.remove();
   finishSheetTable(c, main, state, wrap, spells);

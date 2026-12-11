@@ -296,6 +296,7 @@ const sheetJumpLinksHTML = c => [["hp", "❤ HP"], ["attacks", "⚔ Attacks"], .
 function sheetJump(k) {
   const t = document.getElementById("sec-" + k); if (!t) return;
   revealSheetTableTarget(t); foldOpen(t);
+  if (k === "gbscores") $("#gbSetupHeading", t)?.focus({ preventScroll: true });
   t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 document.addEventListener("click", e => { const a = e.target.closest("[data-jump]"); if (a) { e.preventDefault(); sheetJump(a.dataset.jump); } });
