@@ -60,10 +60,11 @@ const server = createServer(async (req,res)=>{
       await mode("npc","Grid");
       const or = page.locator(".npc-lib-row").filter({hasText:"Orin the Lantern Keeper"});
       const mara = page.locator(".npc-lib-row").filter({hasText:"Mara of the Lantern Coast"});
-      await art(mara,"tavern");
+      assert.equal(await mara.locator(".ru-npc-illustration").isVisible(),true);
+      assert.equal(await page.getByRole("heading",{name:"NPCs",exact:true}).isVisible(),true);
       await or.scrollIntoViewIfNeeded();
       await or.locator(".ru-catalog-photo[data-photo-ready]").waitFor();
-      assert.equal(await or.evaluate(el=>getComputedStyle(el,"::before").display),"none","portrait replaces the fallback banner");
+      assert.equal(await or.locator(".ru-npc-illustration").isVisible(),false,"portrait replaces the fallback illustration");
       assert.ok(await or.locator("img").evaluate(el=>el.decode().then(()=>el.naturalWidth>0)),"local NPC portrait loads");
       await or.locator('[data-nl="open"]').click();
       await noReplacement("npc",or);
@@ -75,6 +76,45 @@ const server = createServer(async (req,res)=>{
       await page.reload();
       await mode("npc","List");
       await page.waitForFunction(()=>Store.list().some(c=>c.name==="Lantern Coast"));
+
+      const png=async(size,color)=>Buffer.from(await page.evaluate(({size,color})=>{
+        const c=document.createElement("canvas");
+        c.width=size[0];c.height=size[1];const x=c.getContext("2d");
+        x.fillStyle=color;x.fillRect(0,0,c.width,c.height);
+        return c.toDataURL("image/png").split(",")[1];
+      },{size,color}),"base64");
+      const upload=async(button,contents,name="portrait.png",mimeType="image/png")=>{
+        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button.click()]);
+        await chooser.setFiles({name,mimeType,buffer:contents});
+      };
+      await page.locator('#npcForm label:has(input[name="npcCount"][value="1"])').click();
+      await page.locator('#npcForm button[type="submit"]').click();
+      const draft=page.locator("#npcOut .npc-card");
+      await draft.locator("h3").waitFor();
+      const npcName=await draft.locator("h3").textContent();
+      const wideImage=await png([1600,800],"#ad674b"), tallImage=await png([800,1600],"#93614b");
+      await upload(draft.getByRole("button",{name:/Add image for/}),wideImage);
+      const uploaded=draft.locator("img[data-photo-ready]");
+      await uploaded.waitFor();
+      assert.deepEqual(await uploaded.evaluate(el=>[el.naturalWidth,el.naturalHeight]),[1024,512],"resize preserves aspect ratio");
+      await page.locator("#npcCampaign").selectOption({label:"Lantern Coast"});
+      await draft.getByRole("button",{name:"Save to campaign",exact:true}).click();
+      await draft.getByRole("button",{name:"✓ Saved",exact:true}).waitFor();
+      await page.reload();
+      const saved=page.locator(".npc-lib-row").filter({hasText:npcName});
+      await saved.scrollIntoViewIfNeeded();
+      await saved.locator("img[data-photo-ready]").waitFor();
+      await upload(saved.getByRole("button",{name:/Change image for/}),tallImage);
+      await page.waitForFunction(name=>[...document.querySelectorAll(".npc-lib-row")].find(el=>el.textContent.includes(name))
+        ?.querySelector("img[data-photo-ready]")?.naturalHeight===1024,npcName);
+      await upload(saved.getByRole("button",{name:/Change image for/}),Buffer.from("<svg/>"),"bad.svg","image/svg+xml");
+      await page.waitForFunction(()=>document.querySelector("#toast")?.textContent.includes("Choose a PNG"));
+      assert.ok(await saved.locator("img[data-photo-ready]").isVisible(),"invalid file doesn't replace existing image");
+      await saved.getByRole("button",{name:/Remove image for/}).click();
+      await saved.locator(".ru-npc-illustration").waitFor();
+      await page.reload();
+      await saved.getByRole("button",{name:/Add image for/}).waitFor();
+      await fit("NPC portraits");
 
       await go("monsters");
       await page.locator('label:has(input[name="monMode"][value="srd"])').click();

@@ -40,8 +40,55 @@ let npcs = [], npcOpts = {};
 function npcText(n) {
   return `${n.name}: ${n.age} ${n.gender.toLowerCase()} ${n.race.toLowerCase()} ${n.occupation} (${n.attitude})\nLooks: ${n.look}. Voice: ${n.voice}; ${n.manner}.\nIdeal: ${n.ideal}. Bond: ${n.bond}. Flaw: ${n.flaw}.\nWants ${n.want}. Secret: ${n.secret}.\n"${n.quote}"\nStat block: ${n.stat} (CR ${STAT_CR[n.stat]})`;
 }
+// Local illustrated fallback. Shape and details are based on the NPC, not the room.
+function npcPortraitIllustration(n) {
+  const race = String(n.race || n.role || "").toLowerCase();
+  const look = String(n.look || n.notes || "").toLowerCase();
+  const name = String(n.name || "");
+  const pick = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 17);
+  const elf = /elf/.test(race), tiefling = /tiefling/.test(race), dragon = /dragonborn/.test(race);
+  const orc = /orc/.test(race), dwarf = /dwarf/.test(race), old = /old|ancient|elder/.test(n.age || "");
+  const skin = (dragon ? ["#8b6550","#63756b","#77828c"] : tiefling ? ["#9b5247","#8c5670","#9d6a50"] : orc ? ["#777852","#7f8961","#9c8670"] : ["#a86f57","#cb9d79","#7d5544","#a0806f"])[pick % (dragon || tiefling || orc ? 3 : 4)];
+  const cloth = ["#623833","#42535a","#545d3d","#62516a"][pick % 4];
+  const hair = old || /silver/.test(look) ? "#aaa39a" : ["#30252a","#5f493a","#493022"][pick % 3];
+  const beard = dwarf || /beard/.test(look);
+  const bald = /shaved|bald/.test(look) || dragon;
+  return `<svg class="ru-npc-illustration" aria-hidden="true" viewBox="0 0 160 128" focusable="false">
+    <ellipse cx="80" cy="65" rx="51" ry="59" fill="#241b17" stroke="#bb9059" stroke-width="1.5"/>
+    <path d="M27 127c4-22 20-33 40-38h26c20 5 36 16 40 38" fill="${cloth}" stroke="#130e0b" stroke-width="2.5"/>
+    <path d="M63 89l17 27 17-27m-42 10 25 17 25-17" stroke="#b28a61" stroke-width="1.6" fill="none"/>
+    <path d="M69 76v18l11 9 11-9V76" fill="${skin}" stroke="#3b2420" stroke-width="2"/>
+    ${tiefling || dragon ? '<path d="M58 51C43 42 41 22 53 12c-1 15 6 19 16 23m33 16c15-9 17-29 5-39 1 15-6 19-16 23" fill="#b38965" stroke="#39291f" stroke-width="2"/>' : ""}
+    ${elf || orc ? `<path d="M61 55 45 44q1 15 15 23m39-12 16-11q-1 15-15 23" fill="${skin}" stroke="#422922" stroke-width="2"/>` : ""}
+    <path d="M56 53q0-26 24-27t24 27l-2 20q-5 16-22 20-17-4-22-20Z" fill="${skin}" stroke="#422922" stroke-width="2.5"/>
+    ${bald ? "" : `<path d="M54 57V46q2-24 25-25 21 0 28 20l-3 17q-8-18-17-22-14 13-33 10Z" fill="${hair}" stroke="#34241d" stroke-width="2"/>`}
+    <path d="M63 55l9-2m16 0 9 2M79 58l-3 12h5" fill="none" stroke="#422922" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="69" cy="61" r="2.1" fill="#241510"/><circle cx="91" cy="61" r="2.1" fill="#241510"/>
+    ${dragon ? `<path d="M70 68q10-6 20 0l5 8-8 9H73l-8-9Z" fill="${skin}" stroke="#422922" stroke-width="2"/><path d="m69 74 4 1m17-1-4 1" stroke="#422922" stroke-width="2"/>` : ""}
+    ${beard ? `<path d="M59 72q6 5 12 4l9 3 9-3q6 1 12-4l-2 15-19 12-19-12Z" fill="${hair}" stroke="#422922" stroke-width="2"/>` : '<path d="M73 79q7 3 14 0" fill="none" stroke="#422922" stroke-width="1.8"/>'}
+    ${orc ? '<path d="m68 81-3-10 9 9m18 1 3-10-9 9" fill="#e4caa3" stroke="#422922" stroke-width="1"/>' : ""}
+    ${/scar/.test(look) ? '<path d="m94 64-6 10m6-8-5 0m3 4-5 0" stroke="#702f29" stroke-width="1.3"/>' : ""}
+    ${/freckle/.test(look) ? '<path d="M64 66h1m2 2h1m3-2h1m16 0h1m3 2h1m2-2h1" stroke="#704838" stroke-width="1.8"/>' : ""}
+  </svg>`;
+}
+function npcCardPortrait(n, mode, id) {
+  const url = !n.img && (n._portraitUrl || (npcUrlOk(n.imgUrl) ? n.imgUrl : ""));
+  const pic = n.img ? `<img class="ru-catalog-photo" data-ru-npc-portrait="${esc(n.img)}" loading="lazy" decoding="async" alt="">` :
+    url ? `<img class="ru-catalog-photo" src="${esc(url)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">` : "";
+  const key = esc(id), named = esc(n.name || "this NPC"), has = !!(n.img || url);
+  return `<div class="ru-npc-portrait">${pic}${npcPortraitIllustration(n)}
+    <div class="ru-npc-portrait-actions">
+      <button class="btn sm" type="button" data-npc-portrait="choose" data-portrait-mode="${mode}" data-portrait-id="${key}" aria-label="${has ? "Change" : "Add"} image for ${named}">${has ? "Change image" : "Add image"}</button>
+      ${has ? `<button class="btn sm" type="button" data-npc-portrait="remove" data-portrait-mode="${mode}" data-portrait-id="${key}" aria-label="Remove image for ${named}">Remove image</button>` : ""}
+    </div></div>`;
+}
+function discardNpcDraftImage(n) {
+  if (n?._portraitUrl) URL.revokeObjectURL(n._portraitUrl);
+  if (n) { delete n._portraitUrl; delete n._portraitBlob; }
+}
 function npcCard(n, i) {
   return `<div class="card npc-card">
+    ${npcCardPortrait(n, "draft", n.id)}
     <h3>${esc(n.name)}</h3>
     <div class="k">${esc(cap1(n.age))} ${esc(n.gender.toLowerCase())} ${esc(n.race.toLowerCase())} · ${esc(n.occupation)} · <span class="tag">${esc(n.attitude)}</span></div>
     <div class="quote">“${esc(n.quote)}”</div>
@@ -66,16 +113,27 @@ function drawNPCs() { $("#npcOut").innerHTML = `<div class="npc-grid">${npcs.map
     e.preventDefault();
     npcOpts = { race: $("#npcRace").value, role: $("#npcRole").value, gender: $("#npcGender").value, att: $("#npcAtt").value };
     const n = +$("input[name=npcCount]:checked").value; const seed = newSeed();
+    npcs.forEach(discardNpcDraftImage);
     npcs = Array.from({ length: n }, (_, i) => generateNPC(makeRng("npc", seed, i), npcOpts)); drawNPCs();
   });
   $("#npcOut").addEventListener("click", async e => {
     const b = e.target.closest("[data-npc]"); if (!b) return; const i = +b.dataset.i, n = npcs[i];
-    if (b.dataset.npc === "reroll") { npcs[i] = generateNPC(makeRng("npc", newSeed()), npcOpts); drawNPCs(); }
+    if (b.dataset.npc === "reroll") { discardNpcDraftImage(n); npcs[i] = generateNPC(makeRng("npc", newSeed()), npcOpts); drawNPCs(); }
     else if (b.dataset.npc === "copy") { try { await navigator.clipboard.writeText(npcText(n)); toast("NPC copied"); } catch { toast("Couldn't copy here"); } }
     else {
       const c = Store.get($("#npcCampaign").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
-      c.npcs.unshift({ id: uid("n"), name: n.name, role: `${n.race} ${n.occupation}`, attitude: { Wary: "Neutral" }[n.attitude] || n.attitude, notes: npcText(n).split("\n").slice(1).join("\n") });
-      Store.save(c); toast(`${n.name} joined “${c.name}”`); b.textContent = "✓ Saved"; b.disabled = true; renderNpcLib();
+      const saved = { id: uid("n"), name: n.name, role: `${n.race} ${n.occupation}`, attitude: { Wary: "Neutral" }[n.attitude] || n.attitude, notes: npcText(n).split("\n").slice(1).join("\n") };
+      b.disabled = true;
+      if (n._portraitBlob) {
+        const key = "npc-" + saved.id;
+        try { await MAPIMG.put(key, n._portraitBlob); saved.img = key; }
+        catch { b.disabled = false; toast("Couldn't save the NPC image in this browser. Try again."); return; }
+      }
+      c.npcs.unshift(saved);
+      Store.save(c);
+      const stored = !saved.img || await Store.flushForReload();
+      if (stored) toast(`${n.name} joined “${c.name}”`);
+      b.textContent = stored ? "✓ Saved" : "Save pending"; renderNpcLib();
     }
   });
 })();
@@ -146,7 +204,7 @@ function npcMoveHTML(n) {
 function npcLibRowHTML(g, camps) {
   const n = g.n, open = NL.open.has(g.lib), f = (k, ph, w) => `<input type="text" data-nlf="${k}" value="${esc(n[k] || "")}" placeholder="${ph}" aria-label="${ph}" maxlength="120" style="flex:${w}">`;
   return `<div class="item npc-lib-row" data-lib="${esc(g.lib)}">
-    ${n.img ? `<img class="ru-catalog-photo" data-ru-npc-portrait="${esc(n.img)}" loading="lazy" decoding="async" alt="">` : npcUrlOk(n.imgUrl) ? `<img class="ru-catalog-photo" src="${esc(n.imgUrl)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">` : ""}
+    ${npcCardPortrait(n, "saved", g.lib)}
     <div class="item-h"><button class="npc-lib-name" type="button" data-nl="open" aria-expanded="${open}"><b>${esc(n.name || "Unnamed NPC")}</b>${n.role ? ` <span class="muted">· ${esc(n.role)}</span>` : ""}${n.attitude ? ` <span class="tag">${esc(n.attitude)}</span>` : ""}</button>
       ${npcMoveHTML(n)}
       <button class="icon-btn" type="button" data-nl="del" title="Delete ${esc(n.name || "this NPC")} from every campaign" aria-label="Delete ${esc(n.name || "this NPC")}">✕</button></div>
@@ -163,6 +221,67 @@ function npcLibListHTML() {
   return `${all.length ? T.html("nltab") : ""}
     ${L.length ? `<div class="ru-npc-entries">${L.map(g => npcLibRowHTML(g, camps)).join("")}</div>` : `<p class="muted">${all.length ? "No NPCs match." : "No NPCs yet. Summon some above and press Save to campaign, add them in the Campaign Tracker, import a campaign, or press + New NPC."}</p>`}`;
 }
+let npcPortraitBusy = false;
+function npcPortraitTarget(mode, id) {
+  return mode === "draft" ? npcs.find(n => n.id === id) : npcGroups().find(g => g.lib === id)?.n;
+}
+function refreshNpcPortrait(mode, id) {
+  if (mode === "draft") drawNPCs(); else renderNpcLib(true);
+  const button = document.querySelector(`[data-npc-portrait="choose"][data-portrait-mode="${mode}"][data-portrait-id="${CSS.escape(id)}"]`);
+  button?.focus({preventScroll:true});
+}
+async function storeNpcCardPortrait(mode, id, file) {
+  if (npcPortraitBusy || !npcPortraitTarget(mode,id)) return;
+  if (!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 12 * 1024 * 1024) {
+    toast("Choose a PNG, JPG, or WebP image up to 12 MB."); return;
+  }
+  npcPortraitBusy = true;
+  try {
+    const { cv } = await loadImageCanvas(file);
+    const scale = Math.min(1, 1024 / Math.max(cv.width, cv.height)), out = document.createElement("canvas");
+    out.width = Math.max(1, Math.round(cv.width * scale)); out.height = Math.max(1, Math.round(cv.height * scale));
+    out.getContext("2d").drawImage(cv,0,0,out.width,out.height);
+    const blob = await canvasBlob(out);
+    const n = npcPortraitTarget(mode,id);
+    if (!n || !blob) return;
+    if (mode === "draft") {
+      discardNpcDraftImage(n); n._portraitBlob = blob; n._portraitUrl = URL.createObjectURL(blob);
+    } else {
+      const old = n.img, key = "npc-" + uid("portrait");
+      await MAPIMG.put(key,blob);
+      if (!npcPortraitTarget(mode,id)) { await MAPIMG.del(key); return; }
+      npcLibSet(id,{img:key,imgUrl:undefined});
+      if (!await Store.flushForReload()) { refreshNpcPortrait(mode,id); return; }
+      if (old && !npcImgUsed(old)) await MAPIMG.del(old).catch(()=>{});
+    }
+    refreshNpcPortrait(mode,id);
+    toast(mode === "draft" ? "Image added. Save the NPC to keep it." : "NPC image saved in this browser.");
+  } catch { toast("Couldn't open or save that image. Try another JPG, PNG, or WebP."); }
+  finally { npcPortraitBusy = false; }
+}
+$("#npcCardImage").addEventListener("change", e => {
+  const input=e.target, file=input.files[0], {mode,id}=input.dataset;
+  input.value="";
+  if (file) storeNpcCardPortrait(mode,id,file);
+});
+$("#view-npc").addEventListener("click", async e => {
+  const b=e.target.closest("[data-npc-portrait]");
+  if (!b || npcPortraitBusy) return;
+  const {npcPortrait,portraitMode:mode,portraitId:id}=b.dataset;
+  const n=npcPortraitTarget(mode,id);
+  if (!n) return;
+  if (npcPortrait === "choose") {
+    const input=$("#npcCardImage"); input.dataset.mode=mode; input.dataset.id=id; input.click();
+  } else {
+    if (mode === "draft") discardNpcDraftImage(n);
+    else {
+      const old=n.img;
+      npcLibSet(id,{img:undefined,imgUrl:undefined});
+      if (await Store.flushForReload() && old && !npcImgUsed(old)) await MAPIMG.del(old).catch(()=>{});
+    }
+    refreshNpcPortrait(mode,id);
+  }
+});
 const npcLibraryPortraits = new Map();
 function loadNpcLibraryPortraits(box) {
   for (const [image, url] of npcLibraryPortraits) {
@@ -182,15 +301,18 @@ function renderNpcLib(listOnly) {
   if (NL.camp && NL.camp !== "-" && !Store.get(NL.camp)) NL.camp = "";
   if (listOnly && $("#npcLibList")) { $("#npcLibList").innerHTML = npcLibListHTML(); loadNpcLibraryPortraits(box); return; }
   const camps = Store.list(), n = npcGroups().length;
+  $("#npcLibQ").value = NL.q;
+  $("#npcLibCamp").innerHTML = `<option value="">All campaigns (${n})</option><option value="-">Not in a campaign</option>${camps.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}`;
+  $("#npcLibCamp").value = NL.camp;
   box.innerHTML = `<div class="sec-h"><h3>Your NPCs</h3><span class="sp"></span><button class="btn sm" type="button" data-nl="new">+ New NPC</button></div>
     <p class="hint" style="margin:0 0 8px">Every NPC from your campaigns. Tick a campaign to put an NPC in it; an NPC can be in several. Use 📍 Move to… to file NPCs under a place from the <a href="#world">World</a> tab, and the tabs to see one place at a time (a city's tab includes the places inside it). A change here or in the Campaign Tracker changes the NPC everywhere.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:6px"><input type="search" id="npcLibQ" autocomplete="off" placeholder="Search names, roles and notes…" aria-label="Search NPCs" value="${esc(NL.q)}" style="flex:2 1 180px">
-      <select id="npcLibCamp" aria-label="Show NPCs from" style="flex:1 1 160px"><option value="">All campaigns (${n})</option><option value="-" ${NL.camp === "-" ? "selected" : ""}>Not in a campaign</option>${camps.map(c => `<option value="${esc(c.id)}" ${NL.camp === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
     <div id="npcLibList">${npcLibListHTML()}</div>`;
   loadNpcLibraryPortraits(box);
 }
 (function initNpcLib() {
   const box = $("#npcLib"); if (!box) return;
+  $("#npcLibQ").addEventListener("input", e => { NL.q = e.target.value; renderNpcLib(true); });
+  $("#npcLibCamp").addEventListener("change", e => { NL.camp = e.target.value; renderNpcLib(true); });
   box.addEventListener("click", async e => {
     const b = e.target.closest("[data-nl]"); if (!b) return;
     const row = b.closest("[data-lib]"), lib = row && row.dataset.lib;
@@ -205,7 +327,6 @@ function renderNpcLib(listOnly) {
   box.addEventListener("click", e => { const t = e.target.closest("[data-nltab]"); if (!t) return; NL.tab = t.dataset.nltab; renderNpcLib(true); const nb = box.querySelector(`[data-nltab="${CSS.escape(NL.tab)}"]`); if (nb) nb.focus(); });
   box.addEventListener("change", e => {
     const t = e.target;
-    if (t.id === "npcLibCamp") { NL.camp = t.value; renderNpcLib(true); return; }
     const row = t.closest("[data-lib]"); if (!row) return;
     if (t.hasAttribute("data-nlmove")) {
       const lib = row.dataset.lib, name = (row.querySelector(".npc-lib-name b") || {}).textContent || "NPC";
@@ -220,7 +341,6 @@ function renderNpcLib(listOnly) {
   });
   box.addEventListener("input", e => {
     const t = e.target;
-    if (t.id === "npcLibQ") { NL.q = t.value; renderNpcLib(true); return; }
     const row = t.closest("[data-lib]"); if (row && t.dataset.nlf && t.tagName !== "SELECT") npcLibEdit(row.dataset.lib, t.dataset.nlf, t.value);
   });
 })();

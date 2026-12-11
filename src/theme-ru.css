@@ -1729,3 +1729,41 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 
 .rq-mode{justify-content:flex-start;flex-wrap:wrap}
 #rqSide .rq-mode .btn[aria-pressed="true"]{background:var(--ru-antique-selected);color:#fff0d8;border-color:#d59a61}
+
+/* Roster-style page header: side artwork, quiet center, title and purpose. */
+.ru-collection-hero{
+  --ru-hero-side:url("/assets/backdrop-room-tavern-wide.webp");
+  background:linear-gradient(90deg,transparent 0%,#150e0bea 32%,#150e0b 50%,#150e0bea 68%,transparent 100%),
+    var(--ru-hero-side) center 48%/cover no-repeat;
+  position:relative;isolation:isolate;border:1px solid #9c7047;border-radius:5px;
+  text-align:center;margin-bottom:12px;padding:19px clamp(12px,7vw,80px);
+}
+.ru-collection-hero::after{content:"";position:absolute;inset:0;pointer-events:none;border:16px solid transparent;border-image:url("/assets/ru-home-antique-frame.svg") 26 stretch}
+.ru-collection-hero h1{margin:0;color:#f4d6a1;font-size:clamp(1.55rem,4vw,3.15rem);line-height:1.15}
+.ru-collection-hero p{margin:6px 0 0;color:#e7c997;font-style:italic;line-height:1.25}
+#view-npc[data-ru-collection] :is(#npcLib .npc-lib-row,#npcOut .npc-card)::before{display:none}
+.ru-npc-portrait{
+  position:relative;display:grid;grid-template-columns:minmax(76px,118px) minmax(0,1fr);gap:10px;
+  align-items:center;margin-bottom:9px;padding:5px 8px;border-radius:6px;
+  background:radial-gradient(ellipse at 20% 48%,#563726 0,#271a15 54%,#1a120f 100%);
+}
+.ru-npc-illustration{display:block;width:100%;height:100px}
+.ru-npc-portrait:has(.ru-catalog-photo[data-photo-ready]) .ru-npc-illustration{display:none}
+.ru-npc-portrait .ru-catalog-photo[data-photo-ready]{height:100px;margin:0;object-fit:contain;object-position:center;background:#201510}
+.ru-npc-portrait-actions{display:flex;align-items:flex-start;flex-direction:column;gap:5px;min-width:0}
+.ru-npc-portrait-actions .btn{max-width:100%;white-space:normal;text-align:left}
+#view-npc[data-ru-collection="list"] .ru-npc-portrait{grid-template-columns:65px minmax(0,1fr)}
+#view-npc[data-ru-collection="list"] .ru-npc-portrait :is(svg,.ru-catalog-photo[data-photo-ready]){height:60px}
+@media(max-width:600px),(pointer:coarse) and (max-width:950px){
+  .ru-collection-hero{padding:8px 11px;margin-bottom:9px}
+  .ru-collection-hero p{font-size:14px}
+  .ru-collection-hero::after{border-width:9px}
+  .ru-npc-portrait{grid-template-columns:minmax(55px,88px) minmax(0,1fr);gap:5px;padding:4px}
+  .ru-npc-portrait :is(svg,.ru-catalog-photo[data-photo-ready]){height:77px}
+  .ru-npc-portrait-actions .btn{min-height:44px}
+  #view-npc[data-ru-collection="grid"] :is(.npc-grid,.ru-npc-entries){--ru-entry-min:206px}
+}
+.ru-npc-browse{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.ru-npc-browse #npcLibQ{flex:3 1 230px;min-width:0}
+.ru-npc-browse #npcLibCamp{flex:1 1 158px;min-width:0}
+.ru-npc-browse .ru-view-picker{flex:0 0 auto;margin:0}

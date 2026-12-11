@@ -375,6 +375,16 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= NPC GENERATOR ================= -->
 <section class="view" id="view-npc" data-ru-workspace>
+  <div class="ru-collection-hero" aria-labelledby="ruNpcTitle">
+    <h1 id="ruNpcTitle">NPCs</h1>
+    <p>Create, find, and organize the people who bring your world to life.</p>
+  </div>
+  <input type="file" id="npcCardImage" accept="image/png,image/jpeg,image/webp" hidden>
+  <div class="ru-npc-browse">
+    <input type="search" id="npcLibQ" autocomplete="off" placeholder="Search saved NPCs…" aria-label="Search saved NPCs" aria-controls="npcLibList">
+    <select id="npcLibCamp" aria-label="Show NPCs from" aria-controls="npcLibList"></select>
+    <div class="ru-view-picker" role="group" aria-label="NPCs view" data-ru-view-picker="grid"></div>
+  </div>
   <div class="layout">
     <form class="card side" id="npcForm" autocomplete="off">
       <div class="field"><label>Race</label><select id="npcRace"><option value="">Any</option></select></div>
@@ -390,7 +400,6 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       <div class="field" style="margin-top:14px"><label>Save NPCs to campaign</label><select id="npcCampaign" class="campSelect"></select></div>
     </form>
     <div class="npc-col"><div id="npcOut"><div class="card empty"><h2>Who lurks in the shadows?</h2><p>Pick a race and role, or leave them on Any, then summon. Each NPC comes with a voice, a want, a secret and a stat block suggestion.</p></div></div>
-      <div class="ru-view-picker" role="group" aria-label="NPCs view" data-ru-view-picker="grid"></div>
       <div class="card" id="npcLib"></div></div>
   </div>
 </section>
