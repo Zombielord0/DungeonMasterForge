@@ -510,6 +510,26 @@ function spellCastBlocked(c, sp, ed) {
   return !(c?.hbPending || []).some(e => e.kind === "spell" && !e.rejected &&
     (!e.ed || e.ed === "both" || e.ed === ed) && e.name === sp.n && e.desc === sp.d);
 }
+// Only exact published self-casts with an immediate, unconditional award.
+// Target, turn-start and form-dependent awards need separate adjudication.
+function selfSpellTempHP(sp, ed, slot, how) {
+  if (!sp || sp.hb || spellRulesIncomplete(sp) || sp.l < 1 || !Number.isInteger(slot) || slot < sp.l || slot > 9) return null;
+  const up = slot - sp.l, source = sp.src || "srd";
+  if (sp.n === "False Life" && source === "srd" && sp.l === 1) {
+    if (ed === "2024" && how === "invocation:vigor") return { amount: 12 };
+    return { dice: (ed === "2024" ? "2d4+" : "1d4+") + (4 + 5 * up), expires: ed === "2014" };
+  }
+  if (sp.n === "Armor of Agathys" && source === "phb-" + ed && sp.l === 1) return { amount: 5 + 5 * up, expires: ed === "2014", retaliation: true };
+  if (sp.n === "Syluné's Viper" && ed === "2024" && source === "hof" && sp.l === 3) return { amount: 15 + 5 * up, expires: true };
+  return null;
+}
+function applySelfSpellTempHP(c, grant) {
+  if (!grant) return "";
+  const n = grant.amount ?? rollDice(grant.dice).total, applied = giveTemp(c, n);
+  return (applied ? `Gained ${n} temporary HP.` : `Offered ${n} temporary HP; kept your existing ${+c.hpTemp || 0}. They don't stack. Edit Temp HP if you choose the new amount.`)
+    + (grant.expires ? " Clear any remaining temporary HP from this cast when the spell ends." : "")
+    + (grant.retaliation ? " Resolve retaliatory damage at the table." : "");
+}
 // what a spell does, read from its text: damage or healing dice, upcasting, cantrip growth, attack or save, area, number of rays or darts
 function spellManualResolution(sp) { return !!(sp.rulesSummary || sp.manualRoll || sp.manualEffects); }
 function spellPlan(sp) {
@@ -835,7 +855,9 @@ function castPreview(c, sp, how, ed = edOf(c), selected) {
     if(hasChoice(c,"Eldritch Invocations","investment"))parts.push("Investment of the Chain Master: "+(choiceOf(c,"Chain Master Movement")[0]||"choose Fly or Swim 40 feet")+"; familiar save DC "+K.dc+".");
   }
   if(["invocation:armor","invocation:vigor","invocation:ascend","invocation:leap","invocation:shadows"].includes(how))parts.push("Self only"+(how==="invocation:shadows"?"; confirm Dim Light or Darkness":""));
-  if(how==="invocation:vigor"&&ed==="2024")parts.push("12 temporary HP (maximum roll)");
+  const temp = selfSpellTempHP(sp, ed, slot, how);
+  if (temp) parts.push(`${temp.amount ?? temp.dice} temporary HP to you on cast`);
+  if (sp.n === "Heroism" && !sp.hb) parts.push("Temporary HP starts on each target’s turn, not on cast.");
   if(how==="freeContactPatron"&&sp.n==="Contact Other Plane")parts.push("Contact your patron; automatically succeed on the spell’s saving throw.");
   if (P.dice) parts.push(`${P.heal ? "heals" : "deals"} ${spellDice(c, sp, P, slot, K)}${P.type && !P.heal ? " " + P.type.toLowerCase() : ""}${count > 1 ? ` × ${count}` : ""}`);
   const life=revisedLifeHealing(c,P,slot,how);
@@ -1000,7 +1022,9 @@ function castGoRun() {
     if(hasChoice(c,"Eldritch Invocations","investment"))notes.push("Investment of the Chain Master: "+(choiceOf(c,"Chain Master Movement")[0]||"choose Fly or Swim 40 feet")+"; familiar save DC "+K.dc+"; apply attacks, damage choices and resistance manually.");
   }
   if(["invocation:armor","invocation:vigor","invocation:ascend","invocation:leap","invocation:shadows"].includes(how))notes.push("Self only"+(how==="invocation:shadows"?"; confirm Dim Light or Darkness.":"."));
-  if(how==="invocation:vigor"){const n=ed==="2024"?12:rollDice("1d4+4").total;giveTemp(c,n);notes.push("False Life: "+n+" temporary HP offered; higher existing temporary HP retained.");}
+  const temp = !K.restriction && selfSpellTempHP(sp, ed, slot, how);
+  const tempNote = applySelfSpellTempHP(c, temp); if (tempNote) notes.push(tempNote);
+  if (sp.n === "Heroism" && !sp.hb) notes.push("At the start of each chosen target’s turn, enter the spell's temporary HP on that target’s sheet. None is applied on cast.");
   if(how==="invocation:armor"){c.fx={...(c.fx||{}),mageArmor:true};pcACApply(c);notes.push("Mage Armor effect active if unarmored; end manually when the spell expires.");}
   if(how==="freeContactPatron"&&sp.n==="Contact Other Plane")notes.push("Contact your patron; the spell’s saving throw automatically succeeds.");
   const subclassCast=summonSubclassCast(c,sp,ed);

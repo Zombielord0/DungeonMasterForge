@@ -147,7 +147,9 @@ function gbCast(c, name, cls, how, meta = "") {
   if (T) c.gestaltTurn = { ...tr.turn, leveled: tr.turn.leveled || sp.l >= 1, quickened: tr.turn.quickened || meta === "quickened" };
   const ended = sp.co && c.conc && c.conc.spell !== name ? c.conc.spell : "";
   if (sp.co) { c.conc = { spell: name, cls }; delete c.concCheck; }
-  let extra = "";
+  const tempNote = applySelfSpellTempHP(c, selfSpellTempHP(sp, "2024", level, how));
+  let extra = tempNote ? " " + tempNote : "";
+  if (name === "Heroism" && !sp.hb) extra += " Enter the temporary HP on each chosen target’s sheet at the start of its turn, not on cast.";
   if (name === "Divine Smite") { const d = gbRoll(1 + level, 8); extra = ` Radiant damage ${d.join(" + ")} = ${d.reduce((a, b) => a + b, 0)} (${1 + level}d8; one more d8 against a Fiend or Undead).`; }
   return `Cast ${name} as ${cls}${how === "ritual" ? " as a ritual" : how === "cantrip" ? "" : how === "free:smite" ? " with Paladin's Smite (no slot)" : how === "pact" ? " with a Pact Magic slot" : ` with a ${gbOrdinal(level)} slot`}${M ? `, ${M[1]}` : ""}.${comp.note ? ` ${comp.note}` : ""}${extra}${ended ? ` Concentration on ${ended} ends.` : ""}`;
 }

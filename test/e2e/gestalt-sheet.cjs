@@ -66,19 +66,29 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
       const c = rosterCur(); c.exh = 1;
       return {bonus: gestaltView(c).S.skills.find(s=>s.s==="Medicine").v - 2};
     });
-    await page.evaluate(() => { window.restoreSkillRandom = Math.random; let i = 0; Math.random = () => [.15,.70][i++ % 2]; });
     await dock.locator('label:has(input[value="adv"])').click();
+    // Stub the dice only during the synchronous roll, not during browser/UI events.
+    await page.evaluate(() => {
+      const original = rollD20;
+      window.restoreSkillRoll = original;
+      rollD20 = (...args) => {
+        const random = Math.random;
+        let i = 0;
+        Math.random = () => [.15, .70][i++ % 2];
+        try { return original(...args); } finally { Math.random = random; }
+      };
+    });
     await button.click();
+    const receipt = await page.evaluate(() => ({ last: rosterCur().rollLog?.[0], next: ROLL.mode }));
+    const {last, next} = receipt;
     check(`Gestalt ${label}: skill uses its computed modifier, exhaustion, advantage and log`,
-      await page.evaluate(bonus => {
-        const last = rosterCur().rollLog?.[0];
-        return last?.label === "Medicine" && last.d.join() === "4,15" && last.keep === 15
-          && last.mode === "adv" && last.bonus === bonus && last.total === 15 + bonus && ROLL.mode === "normal";
-      }, old.bonus));
+      last?.label === "Medicine" && last.d?.join() === "4,15" && last.keep === 15
+        && last.mode === "adv" && last.bonus === old.bonus && last.total === 15 + old.bonus && next === "normal",
+      JSON.stringify({receipt, expectedBonus:old.bonus}));
     if (await dock.getByRole("button",{name:/Rolls/}).getAttribute("aria-expanded") === "false") await dock.getByRole("button",{name:/Rolls/}).click();
     check(`Gestalt ${label}: the visible Rolls history shows the result`, /Medicine/.test(await dock.locator(".rd-list").textContent()));
     await dock.getByRole("button",{name:/Rolls/}).click();
-    await page.evaluate(() => { Math.random = window.restoreSkillRandom; delete window.restoreSkillRandom; delete rosterCur().exh; pcPersist(); });
+    await page.evaluate(() => { rollD20 = window.restoreSkillRoll; delete window.restoreSkillRoll; delete rosterCur().exh; pcPersist(); });
   }
 
   async function checkPortrait(page, label) {
