@@ -206,6 +206,68 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     assert.equal(await desktop.locator("#ftOk").isVisible(), true, "standalone eligibility filter is unchanged");
     await desktop.goto(url);
     console.log("PASS Feat reader: prerequisites from each printing, Overview default, full Rules, read-only, phone focus and unchanged mixed search.");
+    const itemPhone = await open(devices["iPhone 13"]);
+    await itemPhone.setViewportSize({ width: 320, height: 690 });
+    for (const [pg, wide] of [[desktop, true], [itemPhone, false]]) {
+      await pg.locator("#compendiumEdition").selectOption("2024");
+      await pg.locator("#compendiumType").selectOption("Item");
+      const search = pg.locator("#compendiumQuery");
+      const rows = pg.locator("#compendiumResults [data-compendium-result]");
+      const find = name => rows.filter({has:pg.getByText(name, {exact:true})}).first();
+      const reader = pg.locator("#characterReference[open]");
+      await search.fill("wand of fireballs");
+      const wand = find("Wand of Fireballs");
+      assert.match(await wand.locator(".compendium-result-meta").textContent(),/Wand.*Rare.*Requires attunement/i);
+      await wand.click();
+      assert.equal(await reader.getAttribute("data-compendium-reader"),wide ? "inline" : "modal");
+      assert.equal(await reader.evaluate(el=>el.matches(":modal")), !wide);
+      assert.match(await reader.innerText(),/spellcaster/i);
+      assert.equal(await reader.locator("[data-it]").count(),0,"the Compendium offers no acquisition controls");
+      assert.equal(await wand.getAttribute("aria-current"),"true");
+      assert.equal(await reader.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+      const close = reader.getByRole("button",{name:"Close",exact:true});
+      if (wide) {
+        const result = await wand.boundingBox(), details = await reader.boundingBox();
+        assert.ok(result.x + result.width < details.x,"the item list stays beside the reader");
+        await search.fill("backpack");
+        await reader.waitFor({state:"hidden"});
+      } else {
+        await size(close);
+        await close.tap();
+        await pg.waitForFunction(()=>document.activeElement.matches("[data-compendium-result]"));
+        assert.equal(await wand.evaluate(el=>el===document.activeElement),true);
+        assert.equal(await search.inputValue(),"wand of fireballs");
+        await search.fill("backpack");
+      }
+      await find("Backpack").click();
+      assert.equal(await reader.getByRole("tab",{name:"Overview"}).getAttribute("aria-selected"),"true");
+      await reader.getByRole("tab",{name:"Rules"}).click();
+      assert.match(await reader.getByRole("tabpanel").innerText(),/Adventuring Gear/i);
+      assert.equal(await reader.locator("[data-it]").count(),0);
+      await close.click();
+      await reader.waitFor({state:"hidden"});
+      await search.fill("potion of healing");
+      const potion = find("Potion of Healing");
+      assert.match(await potion.locator(".compendium-result-meta").textContent(), /\bCommon\b/i,
+        "equipment with a magic rarity shows it");
+      await pg.locator("#compendiumEdition").selectOption("2014");
+      await search.fill("silvered weapon");
+      const book = rows.filter({hasText:/Silvered Weapon.*Book reference/}).first();
+      await book.click();
+      assert.equal(await reader.getAttribute("data-compendium-reader"),wide ? "inline" : "modal");
+      assert.match(await reader.innerText(),/Reference only.*sourcebook|short summary.*sourcebook/i);
+      assert.match(await reader.innerText(),/Rarity · none/);
+      await close.click();
+      await noHorizontalOverflow(pg);
+    }
+    await itemPhone.context().close();
+    await desktop.goto(url.replace("#compendium","#items"));
+    await desktop.locator("#itQ").fill("Wand of Fireballs");
+    await desktop.locator('#itList [data-it="toggle"]').filter({hasText:"Wand of Fireballs"}).first().click();
+    assert.equal(await desktop.locator('#itList [data-it="give"]').first().isVisible(),true);
+    assert.equal(await desktop.locator('#itList [data-it="loot"]').first().isVisible(),true);
+    await desktop.goto(url);
+    console.log("PASS Item reader: edition and source, attunement, equipment Overview/Rules, reference-only status, phone focus, standalone item actions.");
     const guidePhone = await open(devices["iPhone 13"]);
     for (const [pg, wide] of [[desktop, true], [guidePhone, false]]) {
       await pg.locator("#compendiumEdition").selectOption("2024");

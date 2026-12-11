@@ -8,7 +8,8 @@ const compendiumReaderHost = () => $("#compendiumFieldReader");
 const compendiumReaderCopy = {
   Monster: ["Monster field guide", "Select a monster to read its stat block or overview without losing your place in the list."],
   Spell: ["Spell reference", "Select a spell to read its rules, casting details, or available overview without losing your place in the list."],
-  Feat: ["Feat reference", "Compare categories and prerequisites, then select a feat for its overview and rules."]
+  Feat: ["Feat reference", "Compare categories and prerequisites, then select a feat for its overview and rules."],
+  Item: ["Item reference", "Compare item types, rarity, and attunement, then open the available rules without losing your place."]
 };
 const compendiumReaderKind = () => {
   const type = $("#compendiumType").value;
@@ -240,7 +241,11 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   if (wants("Item")) {
     itLoad();
     /* incomplete book items say so in the list, as monsters do (issue #34, item 5, 2026-12-02) */
-    for (const item of [...IT.data[ed], ...itCustomList()]) add("Item", item.n, item.src, item.kind === "custom", b => reference(item.n, itDetail(item, false), b, revisedEquipmentBookOverview(ed, item)), itemRulesIncomplete(item) ? "Reference only" : "");
+    for (const item of [...IT.data[ed], ...itCustomList()]) {
+      const detail = type === "Item" ? [item.cat, item.kind !== "gear" ? rarName(item) : item.magicRarity, item.att ? "Requires attunement" : ""].filter(Boolean).join(" · ") : "";
+      add("Item", item.n, item.src, item.kind === "custom", b => reference(item.n, itDetail(item, false), b,
+        revisedEquipmentBookOverview(ed, item), false, null, "Item"), itemRulesIncomplete(item) ? "Reference only" : "", "", null, detail);
+    }
   }
   if (showMonsters) {
     bsLoad();
@@ -334,14 +339,22 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
         const label = compendiumSpeciesReferenceName(entry.src, entry.name);
         if (label !== entry.name && playable.has(JSON.stringify(["Species", label.toLowerCase(), entry.src]))) continue;
       }
-      const featDetail = type === "Feat" && entry.kind === "Feat" ?
-        [entry.cat, entry.details.find(([label]) => /^Prerequisite/i.test(label))?.[1]].filter(Boolean).join(" · ") : "";
+      let detail = "";
+      if (type === "Feat" && entry.kind === "Feat") {
+        detail = [entry.cat, entry.details.find(([label]) => /^Prerequisite/i.test(label))?.[1]].filter(Boolean).join(" · ");
+      } else if (type === "Item" && entry.kind === "Item") {
+        const fields = new Map(entry.details);
+        const rarity = fields.get("Rarity");
+        const attunement = fields.get("Attunement");
+        detail = [fields.get("Type"), rarity && !/^(none|unknown|—)$/i.test(rarity) ? cap1(rarity) : "",
+          attunement && !/^(no|none|not required|—)$/i.test(attunement) ? "Requires attunement" : ""].filter(Boolean).join(" · ");
+      }
       add(entry.kind, entry.name, entry.src, false,
         button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry) ?? supplementalSpeciesBookOverview(ed, entry) ?? speciesReferenceLook(ed, entry)
           ?? (entry.kind === "Background" ? backgroundOverview(ed, entry.name, entry, entry.details) : entry.kind === "Feat" ? featReferenceOverview(entry)
             : entry.kind === "Subclass" ? subclassReferenceOverview(ed, entry) : entry.kind === "Class" ? classReferenceOverview(ed, entry) : null), false,
         entry.kind === "Monster" ? ["printing", bsPrintingRef({ n: entry.name, src: entry.src, page: entry.page }, ed)] : null,
-        Object.hasOwn(compendiumReaderCopy, entry.kind) ? entry.kind : ""), entry.srdGlossary ? "Rules glossary" : "Book reference", "", null, featDetail);
+        Object.hasOwn(compendiumReaderCopy, entry.kind) ? entry.kind : ""), entry.srdGlossary ? "Rules glossary" : "Book reference", "", null, detail);
     }
   }
   matches.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
