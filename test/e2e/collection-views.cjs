@@ -164,7 +164,13 @@ const server = createServer(async (req,res)=>{
       await go("compendium"); await page.locator("#compendiumType").selectOption("Monster");
       await page.locator("#compendiumQuery").fill("owlbear");
       const comp=page.locator(".compendium-entry .camp-item").filter({hasText:"Owlbear"}).first();
-      await mode("compendium","List");await art(comp,"beasthall");await button("compendium","Grid").click();
+      const noCompendiumStrip=async()=>{
+        await comp.waitFor();
+        assert.equal(await comp.evaluate(el=>getComputedStyle(el,"::before").backgroundImage),"none",
+          "Compendium cards keep their clean appearance in both view modes");
+      };
+      await mode("compendium","List");await noCompendiumStrip();await button("compendium","Grid").click();
+      await mode("compendium","Grid");await noCompendiumStrip();
       await comp.click(); const reader=page.locator("#characterReference[open]");
       assert.equal(await reader.getByRole("tab",{name:"Stat block"}).getAttribute("aria-selected"),"true");
       await reader.getByRole("button",{name:"Close",exact:true}).click();

@@ -130,7 +130,15 @@ async function checkLogoAtScroll(p, label, phone) {
   const brand = p.getByRole("link", {name:"Realms Unbound home"});
   await p.waitForSelector("#view-compendium.active");
   await brand.locator("img").evaluate(img => img.decode());
-  await p.evaluate(() => window.scrollTo({top:500,behavior:"instant"}));
+  // The desktop split reader scrolls internally and can fit entirely on screen.
+  // Provide a long document so this exercises the global header's scroll state.
+  await p.evaluate(() => {
+    const spacer = document.createElement("div");
+    spacer.style.height = "100vh";
+    spacer.setAttribute("aria-hidden", "true");
+    document.querySelector("#view-compendium").append(spacer);
+    window.scrollTo({top:500,behavior:"instant"});
+  });
   await p.waitForFunction(cls => document.documentElement.classList.contains(cls),phone?"hdr-away":"hdr-auto");
   await p.waitForFunction(() => {
     const mark = document.querySelector("header .ru-brand img"), r = mark.getBoundingClientRect();
