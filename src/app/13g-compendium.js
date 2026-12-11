@@ -7,7 +7,8 @@ const compendiumReaderDesktop = matchMedia("(min-width:1100px) and (pointer:fine
 const compendiumReaderHost = () => $("#compendiumFieldReader");
 const compendiumReaderCopy = {
   Monster: ["Monster field guide", "Select a monster to read its stat block or overview without losing your place in the list."],
-  Spell: ["Spell reference", "Select a spell to read its rules, casting details, or available overview without losing your place in the list."]
+  Spell: ["Spell reference", "Select a spell to read its rules, casting details, or available overview without losing your place in the list."],
+  Feat: ["Feat reference", "Compare categories and prerequisites, then select a feat for its overview and rules."]
 };
 const compendiumReaderKind = () => {
   const type = $("#compendiumType").value;
@@ -187,7 +188,7 @@ function renderCompendiumPage() {
   $("#compendiumResults").scrollTop = 0;
   $("#compendiumResults").innerHTML = rows.slice(start, end).map(({ kind, name, source, group, ed, detail }, i) =>
     `<div class="compendium-entry"><button class="camp-item" type="button" data-compendium-result="${start + i}">
-      <b>${esc(name)}</b><small>${esc([kind, group, ed, source].filter(Boolean).join(" · "))}</small>${detail ? `<span class="compendium-casting-meta">${esc(detail)}</span>` : ""}</button>${canQueue ? `<button class="btn sm" type="button" data-compendium-queue="${start + i}" aria-label="Queue ${esc(name)} for next session">+ Next Session</button>` : ""}</div>`).join("");
+      <b>${esc(name)}</b><small>${esc([kind, group, ed, source].filter(Boolean).join(" · "))}</small>${detail ? `<span class="compendium-result-meta">${esc(detail)}</span>` : ""}</button>${canQueue ? `<button class="btn sm" type="button" data-compendium-queue="${start + i}" aria-label="Queue ${esc(name)} for next session">+ Next Session</button>` : ""}</div>`).join("");
 }
 
 /* The matching rows for a search, without drawing anything: the Compendium tab and the side menu's search
@@ -320,7 +321,8 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     for (const feat of featList(ed)) {
       const ref = featRefFor(featRefs, ed, feat), curated = revisedCoreBookOverview(ed, "Feat", feat[0], !feat[5] && !feat[6] && feat[4] === "o");
       add("Feat", feat[0], feat[6], feat[5], b => reference(feat[0], featRulesHTML(ed, feat, ref), b,
-        curated ? withBackgroundPage(curated, ref) : featOverview(ed, feat, ref)));
+        curated ? withBackgroundPage(curated, ref) : featOverview(ed, feat, ref), false, null, "Feat"),
+        "", "", null, type === "Feat" ? [FEAT_CATEGORY[feat[4]] || ref?.cat, featReqText(feat)].filter(Boolean).join(" · ") : "");
     }
   }
   /* 12.15: the Gestalt rules (07dd), with the 2024 rules */
@@ -332,12 +334,14 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
         const label = compendiumSpeciesReferenceName(entry.src, entry.name);
         if (label !== entry.name && playable.has(JSON.stringify(["Species", label.toLowerCase(), entry.src]))) continue;
       }
+      const featDetail = type === "Feat" && entry.kind === "Feat" ?
+        [entry.cat, entry.details.find(([label]) => /^Prerequisite/i.test(label))?.[1]].filter(Boolean).join(" · ") : "";
       add(entry.kind, entry.name, entry.src, false,
         button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry) ?? supplementalSpeciesBookOverview(ed, entry) ?? speciesReferenceLook(ed, entry)
           ?? (entry.kind === "Background" ? backgroundOverview(ed, entry.name, entry, entry.details) : entry.kind === "Feat" ? featReferenceOverview(entry)
             : entry.kind === "Subclass" ? subclassReferenceOverview(ed, entry) : entry.kind === "Class" ? classReferenceOverview(ed, entry) : null), false,
         entry.kind === "Monster" ? ["printing", bsPrintingRef({ n: entry.name, src: entry.src, page: entry.page }, ed)] : null,
-        ["Monster", "Spell"].includes(entry.kind) ? entry.kind : ""), entry.srdGlossary ? "Rules glossary" : "Book reference");
+        Object.hasOwn(compendiumReaderCopy, entry.kind) ? entry.kind : ""), entry.srdGlossary ? "Rules glossary" : "Book reference", "", null, featDetail);
     }
   }
   matches.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));

@@ -130,7 +130,7 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     const dReader = desktop.locator("#characterReference[open]");
     await dQuery.fill("fireball");
     const dSpell = desktop.getByRole("button",{name:/Fireball.*Spell/}).first();
-    assert.match(await dSpell.locator(".compendium-casting-meta").textContent(),/Level 3.*Action/i);
+    assert.match(await dSpell.locator(".compendium-result-meta").textContent(),/Level 3.*Action/i);
     await dSpell.click();
     assert.equal(await dReader.getAttribute("data-compendium-reader"),"inline");
     const spellRow = await dSpell.boundingBox(), spellReader = await dReader.boundingBox();
@@ -142,13 +142,70 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     await dQuery.fill("bless");
     await dReader.waitFor({state:"hidden"});
     const bless = desktop.locator("#compendiumResults [data-compendium-result]").filter({has:desktop.getByText("Bless",{exact:true})}).first();
-    assert.match(await bless.locator(".compendium-casting-meta").textContent(),/Level 1.*Concentration/i);
+    assert.match(await bless.locator(".compendium-result-meta").textContent(),/Level 1.*Concentration/i);
     await bless.click();
     assert.equal(await dReader.locator("h2").textContent(),"Bless");
     assert.equal(await dReader.getByText("Casting time",{exact:true}).isVisible(),true);
     await desktop.locator("#compendiumType").selectOption("Monster");
     await dReader.waitFor({state:"hidden"});
     console.log("PASS Spell reader: casting labels, Rules default, sourced Overview, read-only details, live desktop search.");
+    const featPhone = await open(devices["iPhone 13"]);
+    await featPhone.setViewportSize({ width: 320, height: 690 });
+    for (const [pg, wide] of [[desktop, true], [featPhone, false]]) {
+      await pg.locator("#compendiumEdition").selectOption("2024");
+      await pg.locator("#compendiumType").selectOption("Feat");
+      const search = pg.locator("#compendiumQuery");
+      await search.fill("grappler");
+      const rows = pg.locator("#compendiumResults [data-compendium-result]");
+      const book = rows.filter({ hasText: /Grappler.*Book reference/ }).first();
+      assert.match(await book.locator(".compendium-result-meta").textContent(), /General.*Level 4.*Strength or Dexterity 13/);
+      await book.click();
+      const reader = pg.locator("#characterReference[open]");
+      assert.equal(await reader.getAttribute("data-compendium-reader"), wide ? "inline" : "modal");
+      assert.equal(await reader.evaluate(el => el.matches(":modal")), !wide);
+      assert.equal(await reader.getByRole("tab", {name:"Overview"}).getAttribute("aria-selected"), "true");
+      assert.match(await reader.getByRole("tabpanel").innerText(), /Level 4.*Strength or Dexterity 13/);
+      await reader.getByRole("tab", {name:"Rules"}).click();
+      assert.match(await reader.getByRole("tabpanel").innerText(), /Source:.*p\. ?204/);
+      assert.equal(await reader.locator("[data-ftadd]").count(), 0, "Compendium is read-only");
+      assert.equal(await reader.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+      if (wide) {
+        const rowBox = await book.boundingBox(), readerBox = await reader.boundingBox();
+        assert.ok(rowBox.x + rowBox.width < readerBox.x, "the feat list sits beside the reader");
+        await pg.locator("#compendiumEdition").selectOption("2014");
+        await reader.waitFor({state:"hidden"});
+        const legacy = rows.filter({hasText:/Grappler.*2014/}).first();
+        assert.match(await legacy.locator(".compendium-result-meta").textContent(),/(?:STR|Strength) 13/);
+        assert.doesNotMatch(await legacy.textContent(),/Level 4/);
+      } else {
+        await size(reader.getByRole("button", {name:"Close",exact:true}));
+        await reader.getByRole("button", {name:"Close",exact:true}).tap();
+        await pg.waitForFunction(() => document.activeElement.matches("[data-compendium-result]"));
+        assert.equal(await book.evaluate(el => el === document.activeElement), true);
+      }
+      assert.equal(await search.inputValue(), "grappler");
+      await search.fill("alert");
+      const alert = rows.filter({hasText:/Alert.*SRD/}).first();
+      await alert.click();
+      assert.equal(await reader.getByRole("tab", {name:"Overview"}).getAttribute("aria-selected"),"true");
+      await reader.getByRole("tab", {name:"Rules"}).click();
+      assert.equal(await reader.locator("[data-feat-source]").isVisible(),true);
+      await reader.getByRole("button",{name:"Close",exact:true}).click();
+      await reader.waitFor({state:"hidden"});
+      await pg.locator("#compendiumType").selectOption("");
+      await rows.filter({has:pg.getByText("Alert",{exact:true})}).first().click();
+      assert.equal(await reader.getAttribute("data-compendium-reader"),null,"mixed search keeps its original dialog");
+      await reader.getByRole("button",{name:"Close",exact:true}).click();
+      await noHorizontalOverflow(pg);
+    }
+    await featPhone.context().close();
+    await desktop.goto(url.replace("#compendium", "#feats"));
+    await desktop.locator("#ftQ").fill("Grappler");
+    const standalone = desktop.locator("#ftList .ft-card").filter({has:desktop.getByRole("heading",{name:"Grappler",exact:true})});
+    assert.ok(await standalone.first().isVisible(), "standalone Feats retains its own catalog");
+    assert.equal(await desktop.locator("#ftOk").isVisible(), true, "standalone eligibility filter is unchanged");
+    await desktop.goto(url);
+    console.log("PASS Feat reader: prerequisites from each printing, Overview default, full Rules, read-only, phone focus and unchanged mixed search.");
     const guidePhone = await open(devices["iPhone 13"]);
     for (const [pg, wide] of [[desktop, true], [guidePhone, false]]) {
       await pg.locator("#compendiumEdition").selectOption("2024");

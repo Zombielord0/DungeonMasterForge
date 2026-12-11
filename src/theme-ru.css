@@ -1191,8 +1191,8 @@ body:has(#view-compendium.active) #characterReference .compendium-monster-art + 
   background:var(--ru-antique-selected);border-radius:3px;color:#fff0d8;
 }
 #view-compendium.active .compendium-entry > [aria-current="true"] small{color:#f1d9b6}
-#view-compendium .compendium-casting-meta{
-  display:block;margin-top:3px;color:#edc48f;font-size:.84em;line-height:1.4;
+#view-compendium .compendium-result-meta{
+  display:block;margin-top:3px;color:#edc48f;font-size:.84em;line-height:1.4;overflow-wrap:anywhere;
 }
 #characterReference[data-compendium-reader] .sp-detail .sp-stats{
   grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
