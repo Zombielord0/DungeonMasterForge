@@ -1267,10 +1267,12 @@ async function loadParty() {
 
 function partyCard(c) {
   const o = S.owners.get(c.id) || {};
+  const art = window.ruRosterPortraitURL?.(c);
+  const portrait = art ? `<img class="ru-catalog-photo" src="${esc(art)}" alt="" loading="lazy" decoding="async">` : "";
   if (CharacterProgression.isGestalt(c)) {
     /* Phase 10 (10.9): the ruleset and variant, and whether it waits for the DM under the campaign's rules */
     const st = o.id === S.user.id ? "" : CharacterProgression.gestaltPending(Store.get(trackerId())?.gestaltRules, c); /* the DM's own: never waits */
-    return `<div class="party-card-wrap"><button class="party-card" type="button" data-open="${esc(c.id)}">
+    return `<div class="party-card-wrap"><button class="party-card" type="button" data-open="${esc(c.id)}">${portrait}
       <b>${esc(c.name)}</b> <small class="muted">${esc(o.id === S.user.id ? "DM" : o.name || "")}</small>
       <span class="pc-line">${esc(classLine(c))}</span>
       <span class="pc-stats"><span class="tag">Gestalt · ${esc(gbVariantName(c.gestaltVariant))}</span>${st ? `<span class="tag gold" data-gbpartystate>${st === "outside" ? "Outside your rules" : "Waiting for approval"}</span>` : ""}</span>
@@ -1279,7 +1281,7 @@ function partyCard(c) {
   const last = S.activity.find(x => x.characterId === c.id);
   const hp = c.hpCur ?? c.hp;
   const low = c.hp && hp / c.hp <= 0.35;
-  return `<button class="party-card" type="button" data-open="${esc(c.id)}">
+  return `<button class="party-card" type="button" data-open="${esc(c.id)}">${portrait}
     <b>${esc(c.name)}</b> <small class="muted">${esc(o.id === S.user.id ? "DM" : o.name || "")}</small>${(c.hbPending || []).some(e => !e.rejected) ? ` <span class="tag gold">${(c.hbPending || []).filter(e => !e.rejected).length} homebrew to approve</span>` : ""}
     <span class="pc-line">Lv ${esc(c.level)} ${esc(c.race || "")} ${esc(c.cls || "")}</span>
     <span class="pc-stats"><span class="${low ? "hp-low" : ""}">HP ${esc(hp)}/${esc(c.hp)}</span><span>AC ${esc(c.ac)}</span></span>

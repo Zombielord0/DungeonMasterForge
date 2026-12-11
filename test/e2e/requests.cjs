@@ -50,6 +50,10 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
     check("the screenshot is shrunk to a JPEG and shown before sending", await pl.evaluate(() => /^data:image\/jpeg;base64,/.test(RQ.image)));
     await pl.click("#rqSend"); await pl.waitForFunction(() => (RQ.list || []).length === 1, null, { timeout: 10000 });
     check("the request shows under Your requests as New", /Your requests/.test(await pl.textContent("#rqMain")) && /New/.test(await pl.textContent("#rqMain .rq-card")));
+    await pl.locator("#view-requests [data-ru-view-picker]").getByRole("button",{name:"Grid",exact:true}).click();
+    check("Requests can show the same report in an illustrated Grid", await pl.locator("#rqMain .rq-card").evaluate(el=>
+      getComputedStyle(el,"::before").backgroundImage.includes("room-library") &&
+      el.closest(".view").dataset.ruCollection === "grid"));
     check("the form is cleared after sending", await pl.evaluate(() => !document.querySelector("#rqTitle").value && !RQ.image));
 
     // the owner sees everyone's, with who sent it

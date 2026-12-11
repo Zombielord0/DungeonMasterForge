@@ -188,7 +188,7 @@ function renderCompendiumPage() {
   const canQueue = (!window.Portal?.views || Portal.views.includes("tracker")) && Store.list().length;
   $("#compendiumResults").scrollTop = 0;
   $("#compendiumResults").innerHTML = rows.slice(start, end).map(({ kind, name, source, group, ed, detail }, i) =>
-    `<div class="compendium-entry"><button class="camp-item" type="button" data-compendium-result="${start + i}">
+    `<div class="compendium-entry" data-ru-entry-kind="${esc(kind)}"><button class="camp-item" type="button" data-compendium-result="${start + i}">
       <b>${esc(name)}</b><small>${esc([kind, group, ed, source].filter(Boolean).join(" · "))}</small>${detail ? `<span class="compendium-result-meta">${esc(detail)}</span>` : ""}</button>${canQueue ? `<button class="btn sm" type="button" data-compendium-queue="${start + i}" aria-label="Queue ${esc(name)} for next session">+ Next Session</button>` : ""}</div>`).join("");
 }
 

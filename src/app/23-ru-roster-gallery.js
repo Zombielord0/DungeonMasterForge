@@ -154,6 +154,7 @@
   const read=selector=>{const x=main.querySelector(selector);return x ? String('value' in x ? x.value : x.textContent).trim():'';};
   let scheduled=false;
   const portraitUrl=c=>typeof c?.portrait==='string'&&c.portrait.length<=70000&&/^data:image\/(?:webp|jpeg);base64,[a-z0-9+/]+={0,2}$/i.test(c.portrait)?c.portrait:'';
+  window.ruRosterPortraitURL=portraitUrl;
   const canEditPortrait=c=>!!c&&rcSessionKey()!==null&&(
     window.Portal?.signedIn?.()?window.Portal.canEditPortrait(c):pcIsDraft(c)||PCS.roster.includes(c));
   const phonePortraitState=new WeakMap();

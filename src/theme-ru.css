@@ -1604,3 +1604,121 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
   [data-ru-workspace] .map-lib-h {flex-wrap:wrap}
   [data-ru-workspace] .map-lib-h select {max-width:100%}
 }
+
+/* Illustrated collections share the roster's warm palette without replacing
+   native record controls. The list uses a shallow strip for denser reading. */
+.ru-view-picker{display:flex;justify-content:flex-end;gap:4px;margin:0 0 8px;min-width:0}
+.ru-view-picker button{min-width:56px;white-space:nowrap}
+.ru-view-picker [aria-pressed="true"]{background:var(--ru-antique-selected);color:#fff0d8;border-color:#d59a61}
+.ru-view-picker button:focus-visible{outline:2px solid #f4c780;outline-offset:2px}
+[data-ru-collection]{
+  --ru-entry-art:url("/assets/backdrop-room-library-wide.webp");
+  --ru-entry-min:200px;--ru-art-height:20px;--ru-art-y:56%;
+}
+[data-ru-collection="grid"]{--ru-art-height:76px}
+#view-npc{--ru-entry-art:url("/assets/backdrop-room-tavern-wide.webp")}
+#view-monsters{--ru-entry-art:url("/assets/backdrop-room-beasthall-wide.webp")}
+#view-items,#view-party{--ru-entry-art:url("/assets/backdrop-room-armoury-wide.webp")}
+#view-generate,#view-tracker{--ru-entry-art:url("/assets/backdrop-room-warroom-wide.webp")}
+#view-world,#view-map{--ru-entry-art:url("/assets/backdrop-room-maproom-tall.webp")}
+#view-compendium{--ru-entry-min:155px}
+#view-compendium .compendium-entry[data-ru-entry-kind="Monster"]{--ru-entry-art:url("/assets/backdrop-room-beasthall-wide.webp")}
+#view-compendium .compendium-entry[data-ru-entry-kind="Item"]{--ru-entry-art:url("/assets/backdrop-room-armoury-wide.webp")}
+#view-compendium .compendium-entry[data-ru-entry-kind="Species"]{--ru-entry-art:url("/assets/backdrop-room-tavern-wide.webp")}
+#view-homebrew,#view-world,#view-tracker{--ru-entry-min:125px}
+#view-tracker .enc-ch{--ru-entry-min:400px}
+[data-ru-collection] :is(
+  #spList .sp-row,#itList .sp-row,#bsList .sp-row,#ftList .ft-card,
+  .compendium-entry,.ru-npc-entries>.npc-lib-row,#npcOut .npc-card,
+  #campList>.camp-item,.enc-ch>.encard,#worldTree .wnode,
+  .ru-hb-entries>.camp-item,#partyCards .party-card,#journalMain>.lore-card,
+  #genOut .scenes>li,#rqMain .rq-card
+){
+  min-width:0;overflow-wrap:anywhere;
+}
+/* The shared artwork is decorative: names, modes, rarity and other status
+   remain live text, and nothing is overlaid on the controls. */
+[data-ru-collection] :is(
+  #spList .sp-row,#itList .sp-row,#bsList .sp-row,#ftList .ft-card,
+  .compendium-entry>.camp-item,.ru-npc-entries>.npc-lib-row,#npcOut .npc-card,
+  #campList>.camp-item,.enc-ch>.encard,#worldTree .wname,
+  .ru-hb-entries>.camp-item,#partyCards .party-card,#journalMain>.lore-card>summary,
+  #genOut .scenes>li,#rqMain .rq-card
+)::before{
+  content:"";display:block;height:var(--ru-art-height);max-width:100%;margin:0 0 5px;
+  background:linear-gradient(90deg,#29180cb0,transparent 55%,#24190ebb),var(--ru-entry-art) center var(--ru-art-y)/cover no-repeat;
+  border:1px solid #b688527a;border-radius:5px;
+}
+[data-ru-collection] :is(.sp-row,.compendium-entry,.npc-lib-row,.npc-card,.ft-card,.camp-item,.encard,.wnode,.party-card,.lore-card,li,.rq-card):nth-child(even){
+  --ru-art-y:38%;
+}
+[data-ru-collection] .ru-catalog-photo{
+  display:block;width:100%;height:var(--ru-art-height);margin:0 0 5px;border-radius:5px;
+  object-fit:cover;object-position:center 34%;border:1px solid #b688527a;
+}
+[data-ru-collection] :is(.npc-lib-row,.wname,.party-card){position:relative}
+[data-ru-collection] .ru-catalog-photo:not([src]){display:none}
+[data-ru-collection] .ru-catalog-photo[src]:not([data-photo-ready]){
+  position:absolute;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none;
+}
+:is(#view-npc,#view-world,#view-party)[data-ru-collection] :is(.npc-lib-row,.party-card,.wname):has(>.ru-catalog-photo[data-photo-ready])::before{display:none}
+[data-ru-collection] :is(.ru-npc-entries,#ftList,.ru-hb-entries,.rq-list){
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+}
+[data-ru-collection="grid"] :is(
+  #spList>.sp-group,#itList>.sp-group,#bsList>.sp-group,#ftList,
+  .ru-npc-entries,#npcOut .npc-grid,#campList,.enc-ch,
+  #worldTree>.wgroup>.wgroup-b,#worldTree>[role="tree"],.ru-hb-entries,#partyCards .party-grid,
+  #journalMain,#genOut .scenes,.rq-list
+){
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ru-entry-min)),1fr));gap:9px;align-items:start;
+}
+[data-ru-collection="grid"] :is(#spList>.sp-group,#itList>.sp-group,#bsList>.sp-group,.enc-ch)>:not(.sp-row,.encard),
+[data-ru-collection="grid"] #journalMain>:not(.lore-card),
+[data-ru-collection="grid"] #genOut .scenes>.act,
+[data-ru-collection="grid"] :is(.sp-row.open,.rq-card.open,#journalMain>details[open]){
+  grid-column:1/-1;
+}
+[data-ru-collection="grid"] :is(#spList,#itList,#bsList) .sp-row:not(.open)>.sp-head{
+  display:flex;flex-wrap:wrap;gap:5px;align-items:center;
+}
+[data-ru-collection="grid"] :is(#spList,#itList,#bsList) .sp-row:not(.open) .sp-name{
+  white-space:normal;flex:1 1 72%;min-width:0;
+}
+[data-ru-collection="grid"] :is(#spList,#itList,#bsList) .sp-row:not(.open) .sp-tags{flex-wrap:wrap}
+[data-ru-collection="grid"] .ru-npc-entries .item-h{flex-wrap:wrap}
+[data-ru-collection="grid"] .ru-npc-entries .npc-move{max-width:100%}
+[data-ru-collection="grid"] .enc-ch>.encard{min-width:0}
+[data-ru-collection="grid"] .enc-ch>.encard:has(.enc-fighters){grid-column:1/-1}
+[data-ru-collection="grid"] #worldTree .wname{min-width:0;white-space:normal}
+[data-ru-collection="grid"] #worldTree .wnode{padding-inline-start:0}
+[data-ru-collection="list"] :is(#npcOut .npc-grid,#mapLibGrid,#partyCards .party-grid){
+  grid-template-columns:minmax(0,1fr);
+}
+[data-ru-collection="list"] #mapLibGrid .map-card:not(.map-card-new){
+  display:grid;grid-template-columns:minmax(85px,20%) minmax(0,1fr);align-items:start;column-gap:14px;
+}
+[data-ru-collection="list"] #mapLibGrid .map-card:not(.map-card-new) .map-thumb{grid-row:1 / span 3;min-height:58px;background:var(--ru-entry-art) center/cover}
+[data-ru-collection="grid"] #mapLibGrid .map-thumb{background:var(--ru-entry-art) center/cover}
+[data-ru-collection="list"] #mapLibGrid .map-card-new{min-height:56px}
+#view-compendium[data-ru-collection="grid"] #compendiumResults{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ru-entry-min)),1fr));
+}
+#view-compendium[data-ru-collection="list"] #compendiumResults{grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px),(pointer:coarse) and (max-width:950px){
+  [data-ru-collection]{--ru-entry-min:142px}
+  #view-tracker .enc-ch{--ru-entry-min:100%}
+  [data-ru-collection="grid"]{--ru-art-height:53px}
+  .ru-view-picker button{min-height:44px}
+}
+[data-ru-collection] :is(#partyCards .party-card,#journalMain .lore-card>summary,#worldTree .wname)::before{width:100%}
+[data-ru-collection] :is(#journalMain .lore-card>summary,#worldTree .wname){flex-wrap:wrap}
+[data-ru-collection] :is(#journalMain .lore-card>summary,#worldTree .wname)::before{flex:0 0 100%}
+[data-ru-collection="list"] #worldTree .wname::before{flex-basis:40px}
+[data-ru-collection="grid"] #worldTree>.wnode{display:inline-flex;width:min(100%,180px);vertical-align:top}
+
+[data-ru-collection="list"] #worldTree .wname>.ru-catalog-photo{flex:0 0 40px;width:40px}
+[data-ru-collection="grid"] :is(#spList .sp-row,#itList .sp-row,#bsList .sp-row,.ru-npc-entries>.npc-lib-row){
+  border:1px solid #89613c;border-radius:8px;padding:8px;
+  background:linear-gradient(150deg,#332317,#1d150f);
+}

@@ -146,6 +146,7 @@ function npcMoveHTML(n) {
 function npcLibRowHTML(g, camps) {
   const n = g.n, open = NL.open.has(g.lib), f = (k, ph, w) => `<input type="text" data-nlf="${k}" value="${esc(n[k] || "")}" placeholder="${ph}" aria-label="${ph}" maxlength="120" style="flex:${w}">`;
   return `<div class="item npc-lib-row" data-lib="${esc(g.lib)}">
+    ${n.img ? `<img class="ru-catalog-photo" data-ru-npc-portrait="${esc(n.img)}" loading="lazy" decoding="async" alt="">` : npcUrlOk(n.imgUrl) ? `<img class="ru-catalog-photo" src="${esc(n.imgUrl)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">` : ""}
     <div class="item-h"><button class="npc-lib-name" type="button" data-nl="open" aria-expanded="${open}"><b>${esc(n.name || "Unnamed NPC")}</b>${n.role ? ` <span class="muted">· ${esc(n.role)}</span>` : ""}${n.attitude ? ` <span class="tag">${esc(n.attitude)}</span>` : ""}</button>
       ${npcMoveHTML(n)}
       <button class="icon-btn" type="button" data-nl="del" title="Delete ${esc(n.name || "this NPC")} from every campaign" aria-label="Delete ${esc(n.name || "this NPC")}">✕</button></div>
@@ -160,18 +161,33 @@ function npcLibListHTML() {
   const T = npcPlaceTabs(shown.map(g => g.n), NL.tab); NL.tab = T.cur;
   const L = shown.filter(g => T.keep(g.n));
   return `${all.length ? T.html("nltab") : ""}
-    ${L.length ? L.map(g => npcLibRowHTML(g, camps)).join("") : `<p class="muted">${all.length ? "No NPCs match." : "No NPCs yet. Summon some above and press Save to campaign, add them in the Campaign Tracker, import a campaign, or press + New NPC."}</p>`}`;
+    ${L.length ? `<div class="ru-npc-entries">${L.map(g => npcLibRowHTML(g, camps)).join("")}</div>` : `<p class="muted">${all.length ? "No NPCs match." : "No NPCs yet. Summon some above and press Save to campaign, add them in the Campaign Tracker, import a campaign, or press + New NPC."}</p>`}`;
+}
+const npcLibraryPortraits = new Map();
+function loadNpcLibraryPortraits(box) {
+  for (const [image, url] of npcLibraryPortraits) {
+    if (!image.isConnected) { URL.revokeObjectURL(url); npcLibraryPortraits.delete(image); }
+  }
+  for (const image of box.querySelectorAll("[data-ru-npc-portrait]")) {
+    MAPIMG.get(image.dataset.ruNpcPortrait).then(blob => {
+      if (!blob || !image.isConnected || npcLibraryPortraits.has(image)) return;
+      const url = URL.createObjectURL(blob);
+      npcLibraryPortraits.set(image, url);
+      image.src = url;
+    }).catch(() => {});
+  }
 }
 function renderNpcLib(listOnly) {
   const box = $("#npcLib"); if (!box) return;
   if (NL.camp && NL.camp !== "-" && !Store.get(NL.camp)) NL.camp = "";
-  if (listOnly && $("#npcLibList")) { $("#npcLibList").innerHTML = npcLibListHTML(); return; }
+  if (listOnly && $("#npcLibList")) { $("#npcLibList").innerHTML = npcLibListHTML(); loadNpcLibraryPortraits(box); return; }
   const camps = Store.list(), n = npcGroups().length;
   box.innerHTML = `<div class="sec-h"><h3>Your NPCs</h3><span class="sp"></span><button class="btn sm" type="button" data-nl="new">+ New NPC</button></div>
     <p class="hint" style="margin:0 0 8px">Every NPC from your campaigns. Tick a campaign to put an NPC in it; an NPC can be in several. Use 📍 Move to… to file NPCs under a place from the <a href="#world">World</a> tab, and the tabs to see one place at a time (a city's tab includes the places inside it). A change here or in the Campaign Tracker changes the NPC everywhere.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:6px"><input type="search" id="npcLibQ" autocomplete="off" placeholder="Search names, roles and notes…" aria-label="Search NPCs" value="${esc(NL.q)}" style="flex:2 1 180px">
       <select id="npcLibCamp" aria-label="Show NPCs from" style="flex:1 1 160px"><option value="">All campaigns (${n})</option><option value="-" ${NL.camp === "-" ? "selected" : ""}>Not in a campaign</option>${camps.map(c => `<option value="${esc(c.id)}" ${NL.camp === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
     <div id="npcLibList">${npcLibListHTML()}</div>`;
+  loadNpcLibraryPortraits(box);
 }
 (function initNpcLib() {
   const box = $("#npcLib"); if (!box) return;
@@ -347,7 +363,7 @@ function worldTreeHTML(counts) {
   if (!W.places.length) return `<p class="muted" style="font-size:15px">No places yet. Press 🛠 World builder to make a city, inn, shop, temple or dungeon.</p>`;
   const q = W.q.trim().toLowerCase(), cnt = id => counts[id] ? ` <span class="wcount" title="NPCs here and inside">${counts[id]}</span>` : "";
   const inC = W.camp ? wpCampSet(W.camp) : null, keep = p => !inC || inC.has(p.id);
-  const btn = p => `<button type="button" class="wname${p.id === W.sel && W.mode === "place" ? " on" : ""}" data-w="sel" data-id="${esc(p.id)}"${p.id === W.sel ? ' aria-current="true"' : ""}><span class="wic" aria-hidden="true">${wpIcon(p)}</span>${esc(p.name)}${cnt(p.id)}</button>`;
+  const btn = p => `<button type="button" class="wname${p.id === W.sel && W.mode === "place" ? " on" : ""}" data-w="sel" data-id="${esc(p.id)}"${p.id === W.sel ? ' aria-current="true"' : ""}>${npcUrlOk(p.imgUrl) ? `<img class="ru-catalog-photo" src="${esc(p.imgUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}<span class="wic" aria-hidden="true">${wpIcon(p)}</span>${esc(p.name)}${cnt(p.id)}</button>`;
   const path = p => p.parent && wp(p.parent) ? `<small class="muted wpath">${esc(wpPath(p).slice(0, -1).map(x => x.name).join(" › "))}</small>` : "";
   const none = `<p class="muted" style="font-size:15px">${W.camp ? "No places in this campaign yet. Tick it on a place's page, or build one with the campaign chosen." : "No places match."}</p>`;
   if (q) { const L = W.places.filter(p => keep(p) && [p.name, (WP_TYPES[p.type] || WP_TYPES.other)[1], (p.tags || []).join(" ")].join(" ").toLowerCase().includes(q)).sort((a, b) => wpPathText(a).localeCompare(wpPathText(b)));

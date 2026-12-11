@@ -1,0 +1,146 @@
+const assert = require("node:assert/strict");
+const { createServer } = require("node:http");
+const { readFile } = require("node:fs/promises");
+const { resolve, extname, sep } = require("node:path");
+const { chromium, devices } = require("playwright");
+const root = resolve(__dirname,"../../public"), mime={".js":"application/javascript",".css":"text/css",".html":"text/html",".webp":"image/webp",".svg":"image/svg"};
+const server = createServer(async (req,res)=>{
+  try {
+    const route=new URL(req.url,"http://localhost").pathname;
+    const path=resolve(root,"."+(route==="/"?"/index.html":route));
+    if(!path.startsWith(root+sep)) throw Error("outside public");
+    res.writeHead(200,{"content-type":mime[extname(path)]||"application/octet-stream"}).end(await readFile(path));
+  } catch { if(!res.headersSent)res.writeHead(404); res.end(); }
+});
+
+(async()=>{
+  await new Promise(done=>server.listen(0,"127.0.0.1",done));
+  const browser=await chromium.launch(), url="http://127.0.0.1:"+server.address().port+"/", errors=[];
+  try {
+    for(const phone of [false,true]){
+      const context=await browser.newContext({...phone?devices["iPhone 13"]:{viewport:{width:1440,height:900}},serviceWorkers:"block",reducedMotion:"reduce"});
+      const page=await context.newPage();
+      page.setDefaultTimeout(10000);
+      if(phone)await page.setViewportSize({width:320,height:700});
+      await context.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+      page.on("pageerror",err=>errors.push(err.message));
+      await page.goto(url+"#npc");
+      await page.waitForFunction(()=>typeof npcGroups==="function" && !!window.Portal);
+      await page.evaluate(async()=>{
+        const camp=blankCampaign("Lantern Coast");
+        const img="collection-npc-test";
+        const picture=await fetch(document.querySelector(".ru-brand img").src).then(r=>r.blob());
+        await MAPIMG.put(img,picture);
+        camp.npcs.push({id:"ruN1",name:"Orin the Lantern Keeper",role:"Guide",attitude:"Friendly",notes:"Watches the coast.",img},
+          {id:"ruN2",name:"Mara of the Lantern Coast",role:"Scout",attitude:"Neutral",notes:"Keeps watch."});
+        camp.lore.push({id:"ruL1",name:"Lantern Town",type:"place",tags:["town"],desc:"A sea town."});
+        camp.maps.push({id:"ruM1",name:"Lantern Cellar",size:"small",rooms:5,level:1,theme:"keep",seed:"cellar"});
+        Store.save(camp); activeId=camp.id;
+        hbSet([{id:"ruH1",kind:"spell",name:"Lantern Spark",desc:"A small light.",ed:"2024"}]);
+        renderNpcLib();
+      });
+      const go=async name=>{await page.evaluate(v=>{location.hash=v;},name);await page.locator("#view-"+name+".active").waitFor();};
+      const button=(tab, mode)=>page.locator("#view-"+tab+" [data-ru-view-picker]").getByRole("button",{name:mode,exact:true});
+      const mode=async(tab,v)=>assert.equal(await button(tab,v).getAttribute("aria-pressed"),"true",tab+" defaults/persists as "+v);
+      const art=async(row, room)=>{await row.waitFor();const info=await row.evaluate(el=>{
+        const b=getComputedStyle(el,"::before");
+        return [b.backgroundImage,parseFloat(b.height),el.getBoundingClientRect().width];
+      });assert.ok(info[0].includes("backdrop-room-"+room)&&info[1]>=16&&info[2]>35,JSON.stringify(info));};
+      const fit=async(tab)=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),tab+" does not overflow");
+      const noReplacement=async(tab,row)=>{
+        await row.evaluate(el=>el.dataset.testSameNode="yes");
+        await button(tab,"List").click();await mode(tab,"List");
+        assert.equal(await row.getAttribute("data-test-same-node"),"yes",tab+" kept the live entry");
+        await button(tab,"Grid").click();await mode(tab,"Grid");
+        assert.equal(await row.getAttribute("data-test-same-node"),"yes",tab+" kept the live entry");
+      };
+
+      await mode("npc","Grid");
+      const or = page.locator(".npc-lib-row").filter({hasText:"Orin the Lantern Keeper"});
+      const mara = page.locator(".npc-lib-row").filter({hasText:"Mara of the Lantern Coast"});
+      await art(mara,"tavern");
+      await or.scrollIntoViewIfNeeded();
+      await or.locator(".ru-catalog-photo[data-photo-ready]").waitFor();
+      assert.equal(await or.evaluate(el=>getComputedStyle(el,"::before").display),"none","portrait replaces the fallback banner");
+      assert.ok(await or.locator("img").evaluate(el=>el.decode().then(()=>el.naturalWidth>0)),"local NPC portrait loads");
+      await or.locator('[data-nl="open"]').click();
+      await noReplacement("npc",or);
+      await or.locator('[data-nlf="role"]').fill("Harbour master");
+      await or.locator('[data-nlf="role"]').blur();
+      await fit("NPCs");
+      await button("npc","List").click();
+      await page.reload();
+      await mode("npc","List");
+
+      await go("monsters");
+      await page.locator('label:has(input[name="monMode"][value="srd"])').click();
+      await page.locator("#bsQ").fill("owlbear");
+      const beast = page.locator("#bsList .sp-row").filter({hasText:"Owlbear"}).first();
+      await mode("monsters","Grid");await art(beast,"beasthall");await noReplacement("monsters",beast);
+      await beast.locator('.sp-name').click();
+      await beast.locator(".statblock").waitFor();
+      await fit("Monsters");
+
+      for (const [tab,search,term,selector,open,room] of [
+        ["spells","#spQ","Fireball","#spList .sp-row",'[data-sp="toggle"]',"library"],
+        ["items","#itQ","Wand of Fireballs","#itList .sp-row",'[data-it="toggle"]',"armoury"],
+        ["feats","#ftQ","Alert","#ftList .ft-card",null,"library"],
+      ]){
+        await go(tab); await mode(tab,"List"); await page.locator(search).fill(term);
+        const row=page.locator(selector).filter({hasText:term}).first();
+        await art(row,room); await button(tab,"Grid").click();await mode(tab,"Grid");
+        assert.equal(await page.locator(search).inputValue(),term);
+        if(open){await row.locator(open).locator('.sp-name').click();await row.locator(".sp-detail").waitFor();}
+        await fit(tab);
+      }
+      await go("compendium"); await page.locator("#compendiumType").selectOption("Monster");
+      await page.locator("#compendiumQuery").fill("owlbear");
+      const comp=page.locator(".compendium-entry .camp-item").filter({hasText:"Owlbear"}).first();
+      await mode("compendium","List");await art(comp,"beasthall");await button("compendium","Grid").click();
+      await comp.click(); const reader=page.locator("#characterReference[open]");
+      assert.equal(await reader.getByRole("tab",{name:"Stat block"}).getAttribute("aria-selected"),"true");
+      await reader.getByRole("button",{name:"Close",exact:true}).click();
+      await fit("Compendium");
+
+      await go("world");
+      await page.locator("#worldQ").fill("Lantern Town");
+      const place=page.locator("#worldTree .wname").filter({hasText:"Lantern Town"});
+      await mode("world","Grid");await art(place,"maproom");
+      await noReplacement("world",place);await place.click();
+      await page.locator("#worldMain .title-input").waitFor();
+      await fit("World");
+
+      await go("homebrew");
+      await page.evaluate(() => {
+        hbSet([{id:"ruH1",kind:"spell",name:"Lantern Spark",desc:"A small light.",ed:"2024"}]);
+        renderHomebrew();
+      });
+      const hb=page.locator("#hbSide [data-hbsel]").filter({hasText:"Lantern Spark"});
+      await mode("homebrew","List");await art(hb,"library");
+      await button("homebrew","Grid").click();await hb.click();
+      await page.locator('#hbMain [data-hbf="name"]').waitFor();
+      await fit("Homebrew");
+
+      await go("tracker"); const camp=page.locator("#campList [data-camp]").filter({hasText:"Lantern Coast"});
+      await mode("tracker","List");await art(camp,"warroom");await button("tracker","Grid").click();await camp.click();
+      await fit("Campaigns");
+
+      await go("map");await page.evaluate(()=>mapMode("list"));
+      const map=page.locator(".map-card").filter({hasText:"Lantern Cellar"});
+      await mode("map","Grid");await map.locator(".map-thumb canvas").waitFor();
+      await noReplacement("map",map);await map.locator("[data-mapedit]").click();
+      await page.locator("#view-map.map-build").waitFor();
+      await fit("Saved maps");
+
+      for(const tab of ["generate","requests"]){
+        await go(tab); await mode(tab,"List");
+        await button(tab,"Grid").click();
+        await mode(tab,"Grid");
+        await fit(tab);
+      }
+      console.log("PASS illustrated collection views, independent browser persistence and existing actions",phone?"at 320px":"at 1440px");
+      await context.close();
+    }
+    assert.deepEqual(errors,[]);
+  } finally {await browser.close();server.close();}
+})().catch(error=>{console.error(error);server.close();process.exitCode=1;});

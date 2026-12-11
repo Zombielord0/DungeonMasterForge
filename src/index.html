@@ -147,7 +147,8 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
             <button type="button" class="btn sm" id="compendiumNext" aria-controls="compendiumResults">Next page</button>
           </div>
         </div>
-        <div id="compendiumResults" class="compendium-results"></div>
+        <div class="ru-view-picker" role="group" aria-label="Compendium view" data-ru-view-picker="list"></div>
+      <div id="compendiumResults" class="compendium-results"></div>
         <div id="compendiumPhonePages" class="compendium-phone-pages" role="group" aria-label="Compendium pages after results" hidden>
           <button type="button" class="btn sm" id="compendiumPhonePrevious" aria-controls="compendiumResults">Previous page</button>
           <button type="button" class="btn sm" id="compendiumPhoneNext" aria-controls="compendiumResults">Next page</button>
@@ -165,6 +166,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= GENERATOR ================= -->
 <section class="view" id="view-generate" data-ru-workspace>
+  <div class="ru-view-picker" role="group" aria-label="Adventure chapters view" data-ru-view-picker="list"></div>
   <div class="layout">
     <form class="card side" id="genForm" autocomplete="off">
       <div class="field">
@@ -221,7 +223,8 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <div class="map-lib" id="mapLib">
     <div class="map-lib-h"><h2>Your maps</h2><label class="sr-only" for="mapLibFrom">Show maps from</label><select id="mapLibFrom"></select><span class="sp"></span>
       <button class="btn primary" type="button" id="mapLibNew">+ New map</button><button class="btn" type="button" id="mapLibImport">⬆ Import</button></div>
-    <div class="map-lib-grid" id="mapLibGrid"></div>
+    <div class="ru-view-picker" role="group" aria-label="Saved maps view" data-ru-view-picker="grid"></div>
+      <div class="map-lib-grid" id="mapLibGrid"></div>
   </div>
   <div class="layout">
     <form class="card side" id="mapForm" autocomplete="off">
@@ -358,6 +361,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <div class="tlayout">
     <div class="card side">
       <div class="sec-h"><h3>Campaigns</h3></div>
+      <div class="ru-view-picker" role="group" aria-label="Campaigns and encounters view" data-ru-view-picker="list"></div>
       <div id="campList"></div>
       <form id="newCampForm">
         <div id="newCampFields"></div>
@@ -386,12 +390,14 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       <div class="field" style="margin-top:14px"><label>Save NPCs to campaign</label><select id="npcCampaign" class="campSelect"></select></div>
     </form>
     <div class="npc-col"><div id="npcOut"><div class="card empty"><h2>Who lurks in the shadows?</h2><p>Pick a race and role, or leave them on Any, then summon. Each NPC comes with a voice, a want, a secret and a stat block suggestion.</p></div></div>
+      <div class="ru-view-picker" role="group" aria-label="NPCs view" data-ru-view-picker="grid"></div>
       <div class="card" id="npcLib"></div></div>
   </div>
 </section>
 
 <!-- ================= WORLD ================= -->
 <section class="view" id="view-world" data-ru-workspace>
+  <div class="ru-view-picker" role="group" aria-label="World places view" data-ru-view-picker="grid"></div>
   <div class="layout">
     <div class="card side" id="worldSide"></div>
     <div id="worldMain"></div>
@@ -529,6 +535,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         </div>
         <p class="hint" style="margin:6px 0 0">Added monsters join that campaign's encounter “Add enemy” list. Pick an encounter to drop them straight into its fight too.</p>
       </div>
+      <div class="ru-view-picker" role="group" aria-label="Monsters view" data-ru-view-picker="grid"></div>
       <div id="bsList"></div>
       <p class="hint" style="margin-top:16px">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>, and from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>. Both are licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>. Monster data compiled by the open-source <a href="https://github.com/open5e/open5e-api">Open5e</a> project. The SRDs hold only part of each Monster Manual, so Wizards of the Coast's other monsters aren't listed. Monsters marked with a book's name come from open-licensed Kobold Press books (Tome of Beasts 1 to 3, Creature Codex, Black Flag). <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>.</p>
     </div>
@@ -599,6 +606,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     </form>
     <div>
       <div class="card" id="spCountCard" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="spCount" style="flex:1"></span><button class="btn sm" type="button" id="spExpand" style="flex:0 0 auto">Expand all</button></div><div class="sp-target" id="spTargetRow"></div></div>
+      <div class="ru-view-picker" role="group" aria-label="Spells view" data-ru-view-picker="list"></div>
       <div id="spList"></div>
       <p class="hint" style="margin-top:16px">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>, and from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>. Both are licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>. Spell data compiled by the open-source <a href="https://github.com/5e-bits/5e-database">5e-database</a> project. The SRDs hold only part of each edition's spells, so Wizards of the Coast's other spells aren't listed. Spells marked with a book's name come from open-licensed books (Kobold Press's Deep Magic and Tome of Heroes, and Spells That Don't Suck). <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>.</p>
     </div>
@@ -618,6 +626,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     </form>
     <div>
       <div class="card" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="ftCount" style="flex:1"></span></div><div class="sp-target" id="ftTargetRow"></div></div>
+      <div class="ru-view-picker" role="group" aria-label="Feats view" data-ru-view-picker="list"></div>
       <div id="ftList"></div>
     </div>
   </div>
@@ -666,6 +675,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       <div class="card" id="itShop" hidden style="margin-bottom:14px"></div>
       <div class="card hoard" id="itHoard" hidden style="margin-bottom:14px"></div>
       <div class="card" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="itCount" style="flex:1"></span></div><div class="sp-target" id="itTargetRow"></div></div>
+      <div class="ru-view-picker" role="group" aria-label="Items view" data-ru-view-picker="list"></div>
       <div id="itList"></div>
       <p class="hint" style="margin-top:16px">Item rules text includes material from the System Reference Document 5.1 (“SRD 5.1”) and System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a> and <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>. Item data compiled by the open-source <a href="https://github.com/5e-bits/5e-database">5e-database</a> project. Standard items use their listed cost. Magic item prices are suggestions based on rarity (2024 Dungeon Master's Guide values: common 100 gp, uncommon 400 gp, rare 4,000 gp, very rare 40,000 gp, legendary 200,000 gp; consumables half), since the SRD doesn't price magic items. The SRDs hold only part of each edition's items. Items marked with a book's name come from Kobold Press's open-licensed Vault of Magic. <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>.</p>
     </div>
@@ -751,11 +761,12 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 <section class="view" id="view-requests" data-ru-workspace>
   <div class="layout">
     <div class="card side" id="rqSide"></div>
-    <div id="rqMain"></div>
+    <div><div class="ru-view-picker" role="group" aria-label="Requests view" data-ru-view-picker="list"></div><div id="rqMain"></div></div>
   </div>
 </section>
 <!-- ================= HOMEBREW ================= -->
 <section class="view" id="view-homebrew">
+  <div class="ru-view-picker" role="group" aria-label="Homebrew view" data-ru-view-picker="list"></div>
   <div class="tlayout">
     <div class="card side" id="hbSide"></div>
     <div id="hbMain"></div>
@@ -763,6 +774,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= PARTY (DM portal) ================= -->
 <section class="view" id="view-party" data-ru-workspace>
+  <div class="ru-view-picker" role="group" aria-label="Party sheets view" data-ru-view-picker="grid"></div>
   <div class="tlayout">
     <div class="card side" id="partySide"></div>
     <div id="partyMain"></div>
@@ -770,7 +782,8 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= JOURNAL (signed-in campaigns: what the DM shares with players) ================= -->
 <section class="view" id="view-journal" data-ru-workspace>
-  <div class="card" style="max-width:860px;margin:0 auto" id="journalMain"></div>
+  <div class="ru-view-picker" role="group" aria-label="Journal view" data-ru-view-picker="list"></div>
+      <div class="card" style="max-width:860px;margin:0 auto" id="journalMain"></div>
 </section>
 <!-- ================= CHAT (player portal: the DM and the party; the view keeps its old name, whispers) ================= -->
 <section class="view" id="view-whispers" data-ru-workspace>
