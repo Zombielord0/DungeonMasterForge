@@ -195,10 +195,10 @@ document.addEventListener("click", e => {
   showEntryChoice();
 }, true);
 function openAccountAppearance(gatePanel, trigger) {
-  if (typeof window.openSheetLayoutAppearance !== "function") return;
+  if (!S.user || typeof window.openSheetLayoutAppearance !== "function") return;
   closeGate();
   window.openSheetLayoutAppearance(() => {
-    if (!gatePanel.isConnected) return;
+    if (!S.user || !gatePanel.isConnected || !gatePanel.contains(trigger)) return;
     gatePanel.classList.add("open");
     trigger.focus({ preventScroll: true });
   });
@@ -219,7 +219,6 @@ function showSignIn(mode = "in", note = "") {
     </form>
     <div class="gate-links">
       <button class="linkish" type="button" data-g="home">${S.homeGuest ? "Back to Home" : "Cancel"}</button>
-      <button class="linkish" type="button" data-g="appearance" aria-haspopup="dialog">Appearance &amp; Layout</button>
       <button class="linkish" type="button" data-g="${up ? "in" : "up"}">${up ? "I already have an account" : "New here? Create an account"}</button>
       ${up ? "" : `<button class="linkish" type="button" data-g="forgot">Forgot password?</button>`}
       ${typeof appleInstallAvailable !== "undefined" && appleInstallAvailable ? `<button class="linkish" type="button" data-g="install" aria-haspopup="dialog">Install app</button>` : ""}
@@ -245,7 +244,6 @@ function showSignIn(mode = "in", note = "") {
     else if (k.dataset.g === "home") dismissSignIn();
     else if (k.dataset.g === "forgot") showForgot();
     else if (k.dataset.g === "install") showAppleInstallHelp();
-    else if (k.dataset.g === "appearance") openAccountAppearance(g, k);
     else showSignIn(k.dataset.g);
   };
 }

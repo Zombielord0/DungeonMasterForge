@@ -18,6 +18,7 @@ function renderRosterMain() {
   const c = rosterCur(), main = $("#rosterMain"), jumps = $("#sheetJumpLinks");
   const privateNote = window.Portal?.privateMode?.() ? '<p class="hint"><strong>Private characters</strong> · Only you can see these sheets. Add a separate copy to a campaign when you’re ready.</p>' : "";
   main.removeAttribute("data-sheet-resize-editing");
+  delete main.dataset.wideSheetLayout;
   restoreSheetFightReturn();
   const tableState = sheetTableState(main, c);
   const previousTable = $("#sheetTablePanels", main);

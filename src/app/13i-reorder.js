@@ -274,11 +274,9 @@ function applyDesktopSheetLayout(main, mode) {
     const jump = [...(jumps?.querySelectorAll("[data-jump]") || [])].find(a => a.dataset.jump === key);
     jump?.classList.toggle("hidden", hidden.has(key));
   });
-  const strip = document.createElement("div");
-  strip.className = "actions";
-  strip.innerHTML = `<button class="btn sm" type="button" data-layout-shortcut="${mode}">Customize layout</button>
-    ${sheetResizeMode === mode ? '<button class="btn sm" type="button" data-layout-finish-resize>Done resizing</button>' : ""}`;
-  main.prepend(strip);
+  main.dataset.wideSheetLayout = mode;
+  if (sheetResizeMode === mode) main.insertAdjacentHTML("afterbegin",
+    '<div class="actions"><button class="btn sm" type="button" data-layout-finish-resize>Done resizing</button></div>');
   main.toggleAttribute("data-sheet-resize-editing", sheetResizeMode === mode);
   panels.forEach(updateSheetResizeHandle);
   const dialog = $("#sheetLayoutAppearance[open]");
@@ -286,7 +284,7 @@ function applyDesktopSheetLayout(main, mode) {
 }
 
 function currentSheetLayoutMode() {
-  return $("#rosterMain [data-layout-shortcut]")?.dataset.layoutShortcut;
+  return $("#rosterMain")?.dataset.wideSheetLayout;
 }
 
 function renderSheetLayoutAppearance(dialog) {
@@ -330,6 +328,7 @@ function showLayoutOnSheet(mode = null) {
 }
 
 function openSheetLayoutAppearance(returnTo = null) {
+  if (!window.Portal?.signedIn?.()) return;
   let dialog = $("#sheetLayoutAppearance");
   if (!dialog) {
     document.body.insertAdjacentHTML("beforeend", `<dialog id="sheetLayoutAppearance" class="character-reference" aria-labelledby="sheetLayoutAppearanceTitle">
@@ -341,7 +340,7 @@ function openSheetLayoutAppearance(returnTo = null) {
       const back = returnFromAppearance;
       returnFromAppearance = null;
       if (back) back();
-      else if (location.hash === "#roster") ($("#rosterMain [data-layout-finish-resize]") || $("#rosterMain [data-layout-shortcut]"))?.focus({preventScroll:true});
+      else if (location.hash === "#roster") ($("#rosterMain [data-layout-finish-resize]") || $("#acctBtn"))?.focus({preventScroll:true});
     });
     dialog.addEventListener("keydown", event => { if (event.key === "Escape") event.stopPropagation(); });
   }
@@ -356,14 +355,13 @@ function openSheetLayoutAppearance(returnTo = null) {
 window.openSheetLayoutAppearance = openSheetLayoutAppearance;
 
 document.addEventListener("click", e => {
-  const action = e.target.closest?.("[data-layout-shortcut],[data-layout-finish-resize],#sheetLayoutAppearance button");
+  const action = e.target.closest?.("[data-layout-finish-resize],#sheetLayoutAppearance button");
   if (!action) return;
-  if (action.hasAttribute("data-layout-shortcut")) openSheetLayoutAppearance();
   if (action.hasAttribute("data-layout-finish-resize")) {
     sheetResizeMode = null;
     if (sheetResizeDrag) cancelSheetResize();
     renderRosterMain();
-    $("#rosterMain [data-layout-shortcut]")?.focus({preventScroll:true});
+    $("#acctBtn")?.focus({preventScroll:true});
   }
   if (action.hasAttribute("data-layout-close")) $("#sheetLayoutAppearance")?.close();
   if (action.hasAttribute("data-layout-direct-resize")) showLayoutOnSheet(currentSheetLayoutMode());
