@@ -195,10 +195,10 @@ body:has(#view-home.active) main{max-width:min(96vw,2300px)}
 #view-home .ru-home-tile-icon{width:clamp(45px,4vw,89px);height:clamp(45px,4vw,89px);display:block;flex:none;background:url("/assets/ru-home-feature-icons.webp") var(--ru-icon-x,0%) center/600% 100% no-repeat;filter:drop-shadow(0 3px 2px #000b)}
 #view-home .ru-home-tile-icon[data-icon="compendium"],.ru-menu a[data-view="compendium"]::before{--ru-icon-x:20%}
 #view-home .ru-home-tile-icon[data-icon="spells"],.ru-menu a[data-view="spells"]::before{--ru-icon-x:40%}
-#view-home .ru-home-tile-icon[data-icon="campaigns"],.ru-menu a[data-view="tracker"]::before{--ru-icon-x:80%}
+#view-home .ru-home-tile-icon[data-icon="campaigns"]{--ru-icon-x:80%}
 #view-home .ru-home-tile-icon[data-icon="homebrew"],.ru-menu a[data-view="homebrew"]::before{--ru-icon-x:100%}
 #view-home .ru-home-tile-icon[data-icon="encounters"]{background:url("/assets/ru-home-swords.svg") center/contain no-repeat}
-.ru-menu a:is([data-view="roster"],[data-view="compendium"],[data-view="spells"],[data-view="tracker"],[data-view="homebrew"])::before{
+.ru-menu a:is([data-view="roster"],[data-view="compendium"],[data-view="spells"],[data-view="homebrew"])::before{
   background:url("/assets/ru-home-feature-icons.webp") var(--ru-icon-x,0%) center/600% 100% no-repeat;
   mask:none;-webkit-mask:none;
 }
@@ -452,8 +452,18 @@ body:has(#view-home.active) .ru-link.active::after,body:has(#view-home.active) .
 :is(#fside nav,.ru-menu) a[data-view="whispers"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%20color%3D%22black%22%3E%3Cpath%20d%3D%22M3%204h15q4%200%204%204v4q0%204-4%204h-5l-5%205v-5H3q-2%200-2-3V7q0-3%202-3Z%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2210%22%20r%3D%221%22%20fill%3D%22%23000%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2210%22%20r%3D%221%22%20fill%3D%22%23000%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2210%22%20r%3D%221%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E")}
 :is(#fside nav,.ru-menu) a[data-view="requests"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%20color%3D%22black%22%3E%3Cpath%20d%3D%22M2%205h20v14H2Zm1%201%209%208%209-8-2-1-7%206-7-6Z%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E")}
 
+/* DM Toolkit shares the filled, brass destination marks used by Characters and Rules. */
+:is(#fside nav,.ru-menu) a[data-view="generate"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M6%203h12a3%203%200%200%201%203%203v2h-4v10a3%203%200%200%201-3%203H5a3%203%200%200%201-3-3v-2h4V3Zm3%205v2h5V8H9Zm0%204v2h5v-2H9Zm-5%206a1%201%200%200%200%201%201h8a4%204%200%200%201-.35-1H4Z%22%2F%3E%3C%2Fsvg%3E")}
+:is(#fside nav,.ru-menu) a[data-view="npc"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M12%202a4.4%204.4%200%201%201%200%208.8A4.4%204.4%200%200%201%2012%202ZM3%2021v-3.2c0-3.1%203.4-5.7%209-5.7s9%202.6%209%205.7V21h-5l-4-4-4%204H3Z%22%2F%3E%3C%2Fsvg%3E")}
+:is(#fside nav,.ru-menu) a[data-view="world"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M12%202a10%2010%200%201%201%200%2020%2010%2010%200%200%201%200-20Zm-1%202.3C9.7%205.6%209%208%208.8%2011H11V4.3Zm2%200V11h2.2C15%208%2014.3%205.6%2013%204.3ZM8%205.1A8%208%200%200%200%204.1%2011h2.7c.1-2.2.6-4.3%201.2-5.9ZM16%205.1c.6%201.6%201.1%203.7%201.2%205.9h2.7A8%208%200%200%200%2016%205.1ZM4.1%2013A8%208%200%200%200%208%2018.9c-.6-1.6-1.1-3.7-1.2-5.9H4.1Zm4.7%200c.2%203%201%205.4%202.2%206.7V13H8.8Zm4.2%200v6.7c1.3-1.3%202-3.7%202.2-6.7H13Zm4.2%200c-.1%202.2-.6%204.3-1.2%205.9a8%208%200%200%200%203.9-5.9h-2.7Z%22%2F%3E%3C%2Fsvg%3E")}
+:is(#fside nav,.ru-menu) a[data-view="monsters"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M2%2020q1-4%205-7L4%208l5%201-1-6%205%204%204-1%201%203%204%203-1%204h-5l1%202h4l-3%203H2Zm12-10v2h2v-2h-2Z%22%2F%3E%3C%2Fsvg%3E")}
+:is(#fside nav,.ru-menu) a[data-view="map"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M2%205l6-2%208%203%206-2v15l-6%202-8-3-6%202V5Zm6%20.2-1%20.4v10.7l1-.3%201%20.4V5.6L8%205.2Zm8%202.9-1-.4v10.8l1%20.4%201-.3V7.8l-1%20.3Z%22%2F%3E%3C%2Fsvg%3E")}
+:is(#fside nav,.ru-menu) a[data-view="tracker"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M3%203h18v3h-2v16l-7-4-7%204V6H3V3Zm9%204%201.3%202.7%203%20.4-2.1%202.2.5%203-2.7-1.4-2.7%201.4.5-3L7.7%2010l3-.4L12%207Z%22%2F%3E%3C%2Fsvg%3E")}
+:is(#fside nav,.ru-menu) a[data-view="dm-settings"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M2%205h5V3h4v2h11v2H11v2H7V7H2V5Zm0%206h11V9h4v2h5v2h-5v2h-4v-2H2v-2Zm0%206h5v-2h4v2h11v2H11v2H7v-2H2v-2Z%22%2F%3E%3C%2Fsvg%3E")}
+
 /* Share the illustrated destination glyphs with Tools and Compendium. */
-#fside nav a:is([data-view="roster"],[data-view="compendium"],[data-view="journal"],[data-view="spells"],[data-view="feats"],[data-view="items"],[data-view="homebrew"],[data-view="whispers"],[data-view="requests"])::before{
+#fside nav a:is([data-view="roster"],[data-view="compendium"],[data-view="journal"],[data-view="spells"],[data-view="feats"],[data-view="items"],[data-view="homebrew"],[data-view="whispers"],[data-view="requests"],[data-view="generate"],[data-view="npc"],[data-view="world"],[data-view="monsters"],[data-view="map"],[data-view="tracker"],[data-view="dm-settings"])::before,
+.ru-menu a:is([data-view="generate"],[data-view="npc"],[data-view="world"],[data-view="monsters"],[data-view="map"],[data-view="tracker"],[data-view="dm-settings"])::before{
   background:linear-gradient(150deg,#f9d99a,#cf8741 75%);
 }
 

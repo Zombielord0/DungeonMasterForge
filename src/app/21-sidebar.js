@@ -6,7 +6,7 @@
 const SIDE_KEY = "dmforge.side.v1";
 const SIDE_GROUPS = [
   ["", ["home"]], /* the home page, above the groups (no heading) */
-  ["Prep", ["generate", "npc", "world", "monsters", "map", "tracker", "dm-settings"]],
+  ["DM Toolkit", ["generate", "npc", "world", "monsters", "map", "tracker", "dm-settings"]],
   ["Characters", ["roster"]],
   ["Rules", ["compendium", "spells", "feats", "items", "homebrew"]],
   ["Players", ["party", "journal", "whispers"]],
