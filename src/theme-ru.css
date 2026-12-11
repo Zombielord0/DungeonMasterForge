@@ -1501,3 +1501,44 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
   .ru-enc-toolbar .btn {margin-left:auto}
   .ru-enc-work summary {min-height:24px}
 }
+
+/* Shared campaign workspace surfaces, including panels rendered after a route opens. */
+[data-ru-workspace] {
+  --ru-workspace-face: linear-gradient(140deg,#241a12c9,#140e0aed),var(--ru-antique-face);
+  --ru-workspace-frame: url("/assets/ru-home-antique-frame.svg");
+  --ru-workspace-edge: 13px;
+}
+[data-ru-workspace] :is(.card,.map-lib),
+#dmSettingsMain form.card {
+  background: var(--ru-workspace-face) !important;
+  color: var(--ru-ivory);
+  border: 1px solid var(--ru-rim);
+  border-image: var(--ru-workspace-frame) 26 / var(--ru-workspace-edge) stretch;
+  box-shadow: inset 0 0 0 3px #281b10,0 3px 9px #080603a6;
+}
+[data-ru-workspace] .card.side {
+  background: linear-gradient(160deg,#21180ed9,#120c08ef),var(--ru-stone) center/256px !important;
+}
+[data-ru-workspace] :is(.sec-h,.map-lib-h) {
+  border-bottom: 1px solid var(--ru-line);
+  padding-bottom: .35rem;
+}
+[data-ru-workspace] :is(.sec-h,.map-lib-h) :is(h2,h3) {
+  color: var(--ru-gold-bright);
+  font-family: Georgia,serif;
+}
+[data-ru-workspace] :is(.chip.on,.opt input:checked + span,.btn.primary,[role="tab"][aria-selected="true"]) {
+  color: var(--ru-ivory);
+  background: var(--ru-antique-selected);
+  border-color: var(--ru-rim);
+}
+[data-ru-workspace] :is(input,textarea,select,button,a,summary):focus-visible {
+  outline: 2px solid var(--ru-gold-bright);
+  outline-offset: 2px;
+}
+@media(max-width:600px) {
+  [data-ru-workspace] {--ru-workspace-edge: 9px}
+  [data-ru-workspace] :is(.layout,.tlayout) > * {min-width:0}
+  [data-ru-workspace] .map-lib-h {flex-wrap:wrap}
+  [data-ru-workspace] .map-lib-h select {max-width:100%}
+}

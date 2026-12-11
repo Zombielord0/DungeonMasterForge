@@ -153,7 +153,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </div>
 </section>
 <!-- ================= GENERATOR ================= -->
-<section class="view" id="view-generate">
+<section class="view" id="view-generate" data-ru-workspace>
   <div class="layout">
     <form class="card side" id="genForm" autocomplete="off">
       <div class="field">
@@ -206,7 +206,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 
 <!-- ================= MAP ================= -->
-<section class="view map-build" id="view-map">
+<section class="view map-build" id="view-map" data-ru-workspace>
   <div class="map-lib" id="mapLib">
     <div class="map-lib-h"><h2>Your maps</h2><label class="sr-only" for="mapLibFrom">Show maps from</label><select id="mapLibFrom"></select><span class="sp"></span>
       <button class="btn primary" type="button" id="mapLibNew">+ New map</button><button class="btn" type="button" id="mapLibImport">⬆ Import</button></div>
@@ -339,11 +339,11 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 
 <!-- ================= TRACKER ================= -->
-<section class="view" id="view-dm-settings">
+<section class="view" id="view-dm-settings" data-ru-workspace>
   <div class="vhead"><h1>DM Settings</h1><p>Set defaults for future campaigns or update the active campaign’s rules.</p></div>
   <div id="dmSettingsMain"></div>
 </section>
-<section class="view" id="view-tracker">
+<section class="view" id="view-tracker" data-ru-workspace>
   <div class="tlayout">
     <div class="card side">
       <div class="sec-h"><h3>Campaigns</h3></div>
@@ -359,7 +359,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </div>
 </section>
 <!-- ================= NPC GENERATOR ================= -->
-<section class="view" id="view-npc">
+<section class="view" id="view-npc" data-ru-workspace>
   <div class="layout">
     <form class="card side" id="npcForm" autocomplete="off">
       <div class="field"><label>Race</label><select id="npcRace"><option value="">Any</option></select></div>
@@ -380,7 +380,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 
 <!-- ================= WORLD ================= -->
-<section class="view" id="view-world">
+<section class="view" id="view-world" data-ru-workspace>
   <div class="layout">
     <div class="card side" id="worldSide"></div>
     <div id="worldMain"></div>
@@ -388,7 +388,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 
 <!-- ================= VILLAIN & MONSTER GENERATOR ================= -->
-<section class="view" id="view-monsters">
+<section class="view" id="view-monsters" data-ru-workspace>
   <div class="seg mon-mode" role="radiogroup" aria-label="Villains and monsters mode">
     <label class="opt"><input type="radio" name="monMode" value="forge" checked><span>☠ Forge a creature</span></label>
     <label class="opt"><input type="radio" name="monMode" value="build"><span>✎ Build a monster</span></label>
@@ -737,7 +737,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </div>
 </section>
 <!-- ================= FEATURE REQUESTS ================= -->
-<section class="view" id="view-requests">
+<section class="view" id="view-requests" data-ru-workspace>
   <div class="layout">
     <div class="card side" id="rqSide"></div>
     <div id="rqMain"></div>
@@ -751,18 +751,18 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </div>
 </section>
 <!-- ================= PARTY (DM portal) ================= -->
-<section class="view" id="view-party">
+<section class="view" id="view-party" data-ru-workspace>
   <div class="tlayout">
     <div class="card side" id="partySide"></div>
     <div id="partyMain"></div>
   </div>
 </section>
 <!-- ================= JOURNAL (signed-in campaigns: what the DM shares with players) ================= -->
-<section class="view" id="view-journal">
+<section class="view" id="view-journal" data-ru-workspace>
   <div class="card" style="max-width:860px;margin:0 auto" id="journalMain"></div>
 </section>
 <!-- ================= CHAT (player portal: the DM and the party; the view keeps its old name, whispers) ================= -->
-<section class="view" id="view-whispers">
+<section class="view" id="view-whispers" data-ru-workspace>
   <div class="card" style="max-width:760px;margin:0 auto">
     <div class="sec-h"><h3>Chat</h3></div>
     <div id="whispersMain"></div>
