@@ -315,6 +315,57 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     await q.context().close();
   }
 
+  // Screenshot regression: a new 2024 Aasimar Barbarian/Bard with neither class preparing Light.
+  const elriard = rec({id:"Elriard", A:"Barbarian", B:"Bard", level:1, race:"Aasimar", bg:"Acolyte",
+    base:{str:14,dex:12,con:13,int:10,wis:8,cha:15}, bonus:{wis:1,cha:2},
+    saves:["dex","cha"],skills:["Acrobatics","Animal Handling","Nature","Perception"]});
+  for (const width of [2048, 874, 320]) {
+    const q = await openPage({width,height:width===320?700:900});
+    const err = await save(q,elriard);
+    check(`Screenshot build is valid at ${width}px`, !err, err);
+    if (err) { await q.context().close(); continue; }
+    if (width===320) await q.getByRole("tab",{name:"Skills",exact:true}).click();
+    const normal = q.locator('#rollDock label:has([value="normal"]) > span');
+    check(`Normal stays inside a single pill at ${width}px`, await normal.isVisible() && await normal.evaluate(node=>{
+      const rect=node.getBoundingClientRect(),r=document.createRange(),dock=node.closest("#rollDock").getBoundingClientRect();
+      r.selectNodeContents(node); const lines=[...r.getClientRects()];
+      return lines.length===1 && lines[0].right<=rect.right && lines[0].bottom<=rect.bottom
+        && rect.left>=dock.left && rect.right<=dock.right && node.previousElementSibling.checked;
+    }));
+    const mode=q.locator('#rollDock input[value="normal"]');
+    await mode.focus();
+    await mode.press("ArrowRight");
+    check(`Roll mode remains keyboard selectable at ${width}px`, await q.evaluate(()=>ROLL.mode==="adv"));
+    if (width===320) await q.getByRole("tab",{name:"Spells",exact:true}).click();
+    const light = q.locator('[data-gbgranted="other"] [data-gbspellref="Light"]');
+    check(`Light Bearer is a framed species cantrip at ${width}px`, await light.isVisible()
+      && /Species · Aasimar \(Light Bearer\)/.test(await light.locator("..").textContent())
+      && await light.evaluate(b=>getComputedStyle(b).display==="inline-flex" && (innerWidth>600 || b.getBoundingClientRect().height>=44)));
+    await light.click();
+    const reader=q.locator("#characterReference[open]");
+    const cast=reader.getByRole("button",{name:"Cast Light (no slot)",exact:true});
+    await cast.waitFor();
+    const checkGates=await q.evaluate(()=>{
+      const c=rosterCur(), before=JSON.stringify(c.gestaltUsed||{});
+      const nonAasimar={...c,race:"Dwarf"};
+      const denied=gbCast(nonAasimar,"Light","light-bearer","cantrip");
+      c.gestaltTurn=GP.newTurn();
+      const rage=gbCast({...c,gestaltRage:true},"Light","light-bearer","cantrip");
+      return {denied,rage,before};
+    });
+    check("Light Bearer casting gates are enforced", /can't cast/.test(checkGates.denied)&&/rag/i.test(checkGates.rage), JSON.stringify(checkGates));
+    await cast.click();
+    await reader.waitFor({state:"hidden"});
+    check(`Light casts using its species source and spends no slots at ${width}px`,
+      /Cast Light with Light Bearer \(Charisma, no slot\)/.test(await q.locator("#toast").textContent())
+      && await q.evaluate(before=>{
+        const c=rosterCur();
+        return JSON.stringify(c.gestaltUsed||{})===before && c.gestaltTurn.action && !c.gestaltTurn.slot
+          && /used your action/.test(gbCast(c,"Light","light-bearer","cantrip"));
+      },checkGates.before));
+    await q.context().close();
+  }
+
   await save(p, cp);
   await p.click(".ru-brand");
   await p.click('#view-home .ru-feature[href="#roster"]');

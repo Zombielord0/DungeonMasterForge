@@ -86,14 +86,16 @@ function gestaltResourcesHTML(c) {
 function gbSpellRef(c, name, trigger) {
   const sp = spellOf("2024", name);
   if (!sp) { toast("That spell isn't in the spell list"); return; }
-  const by = [...new Set((c.prepared || []).filter(p => p && p.n === name && p.cls).map(p => p.cls))], grant = gbGrantedSpells(c).find(p => p.n === name);
+  const grants = gbGrantedSpells(c), by = [...new Set((c.prepared || []).filter(p => p && p.n === name && p.cls).map(p => p.cls))];
+  const lightBearer = gbLightBearer(c, sp, grants);
+  const grant = (lightBearer && grants.find(p => p.n === name && p.sources.some(s => s.feature === "Light Bearer"))) || grants.find(p => p.n === name);
   const stats = [["Casting time", sp.t], ["Range", sp.r], ["Components", [sp.cp, sp.m ? `(${sp.m})` : ""].filter(Boolean).join(" ")], ["Duration", `${sp.co ? "Concentration, " : ""}${sp.du || ""}`]].filter(([, x]) => x);
   const casters = gestaltCasting(c).classes.filter(k => by.includes(k.cls) || grant?.sources.some(s => s.cls === k.cls));
   characterReference(name, `<div class="spell-rules"><p class="muted" style="margin:2px 0 8px">${sp.l ? ordinal(sp.l) : "Cantrip"} · ${esc(String(sp.s || "").toLowerCase())}${sp.ri ? " · ritual" : ""}</p>
     ${casters.length ? `<p data-gbspellas>${casters.map(k => `<b>As ${esc(k.cls)}:</b> save DC ${k.dc}, spell attack ${sgn(k.atk)} (${esc(AB_FULL[k.ab])})`).join("<br>")}</p>` : ""}
     ${grant ? `<p class="hint">${preparedGrantBadge(grant)}</p>` : ""}${!casters.length && grant ? `<p class="hint">Cast with the spellcasting ability its species trait or feat names.</p>` : ""}
     <div class="sp-stats">${stats.map(([k, x]) => `<div><span>${esc(k)}</span>${esc(x)}</div>`).join("")}</div>
-    <div class="spell-desc">${spFormat(sp.d || "")}</div>${casters.length > 1 ? `<p class="hint">Prepared by both classes: choose which one casts it before resolving it (§7.3).</p>` : ""}${gbCastHTML(c, sp, casters)}</div>`, trigger);
+    <div class="spell-desc">${spFormat(sp.d || "")}</div>${casters.length > 1 ? `<p class="hint">Prepared by both classes: choose which one casts it before resolving it (§7.3).</p>` : ""}${gbCastHTML(c, sp, casters, lightBearer)}</div>`, trigger);
 }
 /* every spell on the sheet, prepared and granted, for the spell cards */
 function gbSheetSpells(c) {

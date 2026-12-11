@@ -143,7 +143,7 @@ const gbBookMinimum = level => 6 + 2 * (level - 1);
 const gbBook = c => Array.isArray(c.spellbook) ? c.spellbook.filter(s => s && typeof s.n === "string") : [];
 function gestaltSpellExtrasHTML(c, k, granted) {
   const mine = granted.filter(p => p.sources.some(s => s.cls === k.cls));
-  const grantLi = p => `<li><button type="button" class="linkish" data-gbspellref="${esc(p.n)}"><b>${esc(p.n)}</b></button> <small class="muted">${esc(gbOrdinal(p.l))}</small> ${preparedGrantBadge({ ...p, sources: p.sources.filter(s => s.cls === k.cls) })}</li>`;
+  const grantLi = p => `<li><button type="button" class="btn sm gb-grant-ref" data-gbspellref="${esc(p.n)}"><b>${esc(p.n)}</b></button> <small class="muted">${esc(gbOrdinal(p.l))}</small> ${preparedGrantBadge({ ...p, sources: p.sources.filter(s => s.cls === k.cls) })}</li>`;
   const rows = [];
   if (mine.length) rows.push(`<div data-gbgranted="${esc(k.cls)}"><b>Always prepared and granted</b> <small class="muted">· don't count against your ${esc(k.cls)} limits</small><ul class="plain">${mine.sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).map(grantLi).join("")}</ul></div>`);
   if (k.cls === "Wizard") {
@@ -184,7 +184,7 @@ function gbBookResults(c, k, q) {
 function gestaltOtherGrantsHTML(granted) {
   const other = granted.filter(p => p.sources.every(s => s.kind !== "class" && s.kind !== "subclass"));
   if (!other.length) return "";
-  return `<div data-gbgranted="other"><h4 class="gb-group">Species and feat spells</h4><ul class="plain">${other.sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).map(p => `<li><button type="button" class="linkish" data-gbspellref="${esc(p.n)}"><b>${esc(p.n)}</b></button> <small class="muted">${esc(gbOrdinal(p.l))}</small> ${preparedGrantBadge(p)}</li>`).join("")}</ul>
+  return `<div data-gbgranted="other"><h4 class="gb-group">Species and feat spells</h4><ul class="plain">${other.sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)).map(p => `<li><button type="button" class="btn sm gb-grant-ref" data-gbspellref="${esc(p.n)}"><b>${esc(p.n)}</b></button> <small class="muted">${esc(gbOrdinal(p.l))}</small> ${preparedGrantBadge(p)}</li>`).join("")}</ul>
     <p class="hint">Spells from magic items join with the inventory (Phase 9).</p></div>`;
 }
 (function initGestaltSpellbook() {

@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-11-gestalt-roll-light", date:"2026-12-11", title:"Gestalt roll controls and Light Bearer", go:"roster", items:["Roll modes stay on one line inside their buttons. An Aasimar can open Light under Species and feat spells and cast it through Light Bearer using Charisma, without spending a spell slot."] },
   { id:"2026-12-11-spells-items-reader", date:"2026-12-11", title:"Browse Spells and Items like the Compendium", go:"spells", items:["Both catalogs now use paged results and the same rules reader: beside the list on desktop, full-screen on phones. Prepare or favorite spells, and buy, give, or award items from their details."] },
   { id:"2026-12-11-feats-reader", date:"2026-12-11", title:"Browse Feats like the Compendium", go:"feats", items:["Select a feat to read its overview and rules beside the list on desktop or full-screen on a phone. Choose a character to check eligibility and grant an extra feat."] },
   { id:"2026-12-11-all-category-reader", date:"2026-12-11", title:"Keep your place in the Compendium", go:"compendium", items:["Read all nine categories beside your search results on desktop or full-screen on a phone, whether you filter by type or search everything. The result cards no longer repeat decorative image strips. Monster portraits and Stat Block-first behavior are unchanged."] },

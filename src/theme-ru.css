@@ -1547,7 +1547,29 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 #view-roster.active #rosterMain :is(.sk-name,.cond,.ft-li summary){
   white-space:normal;
 }
-#view-roster.active #rosterMain .gb-sheet #rollDock .rd-mode{display:flex}
+#view-roster.active #rosterMain .gb-sheet #rollDock .rd-mode{
+  display:flex;flex:0 1 auto;flex-wrap:wrap;gap:4px;padding:3px;max-inline-size:100%;
+}
+#view-roster.active #rosterMain .gb-sheet #rollDock .rd-mode .opt{
+  flex:0 0 auto;padding:0;position:relative;background:none;
+}
+#view-roster.active #rosterMain .gb-sheet #rollDock .rd-mode .opt>span{
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+  overflow-wrap:normal;min-block-size:24px;line-height:1.15;
+}
+#view-roster.active #rosterMain .gb-sheet #rollDock .rd-mode input{
+  display:block;position:absolute;inline-size:1px;block-size:1px;opacity:0;
+}
+#view-roster.active #rosterMain .gb-sheet [data-gbgranted] .plain>li{
+  margin-block:4px;overflow-wrap:anywhere;
+}
+#view-roster.active #rosterMain .gb-sheet [data-gbgranted] .gb-grant-ref{
+  display:inline-flex;align-items:center;vertical-align:middle;
+  padding:4px 10px;line-height:1.2;text-decoration:none;
+}
+@media(max-width:600px),(pointer:coarse) and (max-width:950px){
+  #view-roster.active #rosterMain .gb-sheet :is(#rollDock .rd-mode .opt>span,[data-gbgranted] .gb-grant-ref){min-block-size:44px}
+}
 #view-roster.active #rosterMain .ft-li summary{padding-inline-end:6px}
 
 .ru-enc-work {
