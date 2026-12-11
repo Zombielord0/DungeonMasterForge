@@ -2,7 +2,7 @@
    Pages and scripts are fetched fresh when online (so updates show at once) and fall back to the saved copy offline.
    The code and the built-in rules data (/assets/*) have a fingerprint in each file name, so a saved copy is always right and is used without asking the server.
    Sign-in, the campaign API and other sites are never cached. */
-const CACHE = "dmforge-v6"; /* v6: Realms Unbound wordmark and versioned install artwork */
+const CACHE = "dmforge-v7"; /* v7: retire cached Forge crest and keep the empty-state wordmark offline */
 const ASSETS = []; // filled in by tools/build.mjs
 const STANDALONE = ["/player.html", "/credits.html"];
 const CORE = ["/", ...STANDALONE, "/manifest.webmanifest", "/icons/ru-app-192.png", "/icons/ru-app-512.png", "/icons/ru-apple-180.png", "/icons/ru-maskable-512.png", ...ASSETS];

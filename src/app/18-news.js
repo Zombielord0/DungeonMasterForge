@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-11-retire-forge-crest", date:"2026-12-11", title:"Realms Unbound logo on empty screens", go:"home", items:["The Realms Unbound logo replaces the old Forge crest on empty screens and older app icon links."] },
   { id:"2026-12-11-shared-illustrated-headers", date:"2026-12-11", title:"Illustrated headers across Realms Unbound", go:"compendium", items:["Tabs now use the Characters and NPCs header style, with artwork on the sides and a title and description in the middle. Search saved maps, campaigns, homebrew, party sheets, journal entries, and feedback by name. Items and Feats follow the compact Spells layout, with expandable rules and List as the default."] },
   { id:"2026-12-11-npc-card-portraits", date:"2026-12-11", title:"Add a portrait directly to an NPC card", go:"npc", items:["Use Add image on a generated or saved NPC to add a JPG, PNG, or WebP. The image fits the card without stretching and stays with the NPC in this browser when you save it. Change or remove it from the same card."] },
   { id:"2026-12-11-feedback-bug-report", date:"2026-12-11", title:"Report bugs or request features from Feedback", go:"requests", items:["Feedback replaces Requests in navigation. Choose Report a bug to explain what happened, what you expected, and how to make it happen again. You can still attach a screenshot, see replies, and find older requests."] },
@@ -1082,9 +1083,6 @@ const NEWS = [
     "Black Flag monsters' resistance and immunity lines now only list damage. Conditions are labelled or moved to Condition Immunities, and a trait like Fey Resilience says \"see Fey Resilience\".",
     "Druids: Wild Shape forms from the extra books now have their attacks, and the full list of forms shows without opening the Monster Manual first.",
     "Multiclassing into Barbarian or Monk now gives you Unarmored Defense in your Armor Class."
-  ] },
-  { id: "2026-11-24-new-icon", date: "2026-11-24", title: "A new look for the Forge's icon", go: "generate", items: [
-    "The Forge has a new emblem: a golden d20 on a shield with crossed hammers. You'll see it in the header, above empty pages, on the browser tab and on your home screen if you installed the app."
   ] },
   { id: "2026-11-23-browser-qa", date: "2026-11-23", title: "Small fixes all round", go: "tracker", items: [
     "DMs: the campaign you start is in your Campaign Tracker straight away, so you can save NPCs, loot and treasure to it before any player joins.",
