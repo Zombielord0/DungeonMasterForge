@@ -1453,14 +1453,47 @@ function encounterTemplatesHTML(c) {
     </div>`).join("")}
   </details>`;
 }
+let encounterSelection = { campaign: null, encounter: null };
+
+function encounterWorkspace(c) {
+  const selected = c.id === encounterSelection.campaign && findEnc(c, encounterSelection.encounter);
+  const e = selected || liveFight(c) || c.encounters?.[0];
+  if (!e) return "";
+  const current = fightTurnKey(c, e);
+  const rows = fightAll(c, e).map(w => {
+    const hp = w.pc ? fightCharacterHP(w.pc) : w.m?.hp;
+    const max = w.pc ? w.pc.hp : w.m?.max;
+    return `<tr ${w.key === current ? 'aria-current="step"' : ""}><th scope="row">${esc(w.name)}${w.key === current ? ' <small>Current turn</small>' : ""}</th><td>${w.init ?? "—"}</td><td>${hp != null && max ? esc(hp + " / " + max) : "—"}</td></tr>`;
+  });
+  return `<section class="ru-enc-work" data-work-enc="${esc(e.id)}" aria-label="Encounter workspace">
+    <div class="ru-enc-toolbar"><label><span id="workEncounterLabel">Encounter</span> <select data-work-select aria-labelledby="workEncounterLabel">${c.encounters.map(x => `<option value="${esc(x.id)}" ${e.id === x.id ? "selected" : ""}>${esc(x.name || "Untitled encounter")}</option>`).join("")}</select></label>
+    <span>Round <b>${esc(e.round || 0)}</b></span><button type="button" class="btn primary" data-work-action="next" ${encOrder(c,e).length ? "" : "disabled"}>Next turn ▶</button></div>
+    <table><caption>Initiative</caption><thead><tr><th>Creature</th><th>Init</th><th>HP / Max</th></tr></thead><tbody>${rows.join("") || '<tr><td colspan="3">No combatants yet.</td></tr>'}</tbody></table>
+    <aside><details class="ru-fight-notes" ${hdrPhone.matches ? "" : "open"}><summary>Encounter notes</summary><p>${esc(e.notes || "No notes yet.")}</p></details>
+    <div class="ru-enc-actions"><button type="button" class="btn" data-work-action="creature">Add creature</button><button type="button" class="btn" data-work-action="roll">Roll initiative</button><button type="button" class="btn" data-work-action="fight">Open fight controls</button></div></aside></section>`;
+}
+
+function refreshEncounterWorkspace(c) {
+  const workspace = campMain.querySelector(".ru-enc-work");
+  if (!workspace) return;
+  const focused = document.activeElement;
+  const restore = workspace.contains(focused) && (focused.hasAttribute("data-work-select") ? "[data-work-select]" : focused.dataset.workAction && `[data-work-action="${focused.dataset.workAction}"]`);
+  const notesOpen = workspace.querySelector("details").open;
+  workspace.outerHTML = encounterWorkspace(c);
+  const next = campMain.querySelector(".ru-enc-work");
+  if (!next) return;
+  next.querySelector("details").open = notesOpen;
+  if (restore) next.querySelector(restore)?.focus({preventScroll:true});
+}
+
 function renderEncounters(c) {
   const encs = c.encounters || [];
   const chIds = new Set(c.chapters.map(x => x.id));
   const group = (ch, list, i) => `<div class="enc-ch" id="encch-${ch ? ch.id : "other"}">
       <div class="sec-h"><h3>${ch ? `${esc(c.gen && c.gen.outline.kind === "oneshot" ? "Scene" : "Chapter")} ${i + 1}: ${esc(ch.title || "Untitled")}` : "Other encounters"}</h3><span class="sp"></span>${ch ? `<button class="btn sm" data-ea="addEnc" data-ch="${ch.id}">+ Add encounter</button>` : ""}</div>
       ${list.length ? list.map(e => encCard(c, e)).join("") : `<p class="muted" style="margin:0 0 6px">No encounters planned for this ${ch ? "chapter" : "campaign"} yet.</p>`}</div>`;
-  let h = `<div class="ru-encounter-intro"><img src="/assets/ru-home-swords.svg" alt="" width="42" height="42"><div><h2>Encounters</h2><p>Plan encounters, track initiative, and run combat.</p></div></div>`
-    + encounterTemplatesHTML(c) + partyGlanceHTML(c) + randHTML() + `<p class="hint" style="margin-top:0">Each chapter's fights with enemy stats, HP and initiative tracking, and notes on how to run them. Roll initiative, enter damage, then press Next turn to step through the round.</p>`;
+  let h = `<div class="ru-encounter-intro"><span class="ru-encounter-icon" aria-hidden="true"></span><div><h2>Encounters</h2><p>Plan encounters, track initiative, and run combat.</p></div></div>`
+    + encounterWorkspace(c) + encounterTemplatesHTML(c) + partyGlanceHTML(c) + randHTML() + `<p class="hint" style="margin-top:0">Each chapter's fights with enemy stats, HP and initiative tracking, and notes on how to run them. Roll initiative, enter damage, then press Next turn to step through the round.</p>`;
   h += c.chapters.map((ch, i) => group(ch, encs.filter(e => e.chId === ch.id), i)).join("");
   const orphans = encs.filter(e => !chIds.has(e.chId));
   if (orphans.length || !c.chapters.length) h += group(null, orphans, 0) + (c.chapters.length ? "" : `<button class="btn sm" data-ea="addEnc" data-ch="">+ Add encounter</button>`);
@@ -1621,7 +1654,7 @@ function rerenderEnc(c, e) {
   // Deferred so a focused input being replaced (which fires blur/change) can't re-enter mid-update.
   if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); // keep the TV's turn order current
   if (encPending.has(e.id)) return; encPending.add(e.id);
-  setTimeout(() => { encPending.delete(e.id); const el = document.getElementById("enc-" + e.id); const cc = curCamp(); const ee = cc && findEnc(cc, e.id); if (el && ee) el.outerHTML = encCard(cc, ee); fightBarSync(); if (FIGHT.eid === e.id) fightRender(); }, 0);
+  setTimeout(() => { encPending.delete(e.id); const el = document.getElementById("enc-" + e.id); const cc = curCamp(); const ee = cc && findEnc(cc, e.id); if (el && ee) { el.outerHTML = encCard(cc, ee); refreshEncounterWorkspace(cc); } fightBarSync(); if (FIGHT.eid === e.id) fightRender(); }, 0);
 }
 function findEnc(c, id) { return c?.encounters?.find(x => x.id === id); }
 /* ---- the fight bar: on phones, while a fight is under way, a bar above the bottom navigation shows the round, whose
@@ -1666,6 +1699,17 @@ $("#fightBar").addEventListener("click", ev => {
 campMain.addEventListener("change", ev => { if (ev.target.id === "randEnv") RAND.env = ev.target.value; if (ev.target.id === "randDiff") RAND.diff = ev.target.value; });
 /* the encounter buttons (data-ea): on the Tracker, and in the fight window, which can sit over any tab (05b-fight.js) */
 async function encClick(ev) {
+  const shortcut = ev.target.closest("[data-work-action]");
+  if (shortcut) {
+    const id = shortcut.closest("[data-work-enc]").dataset.workEnc;
+    const card = document.getElementById("enc-" + id);
+    if (!card) return;
+    const action = shortcut.dataset.workAction;
+    if (action === "fight") fightOpen(id);
+    else if (action === "creature") card.querySelector("[data-addsel]")?.focus();
+    else card.querySelector(`[data-ea="${action}"]`)?.click();
+    return;
+  }
   if (ev.target.id === "randRoll") {
     const c = curCamp(), button = ev.target;
     if (!c || button.disabled) return;
@@ -1869,7 +1913,16 @@ async function encClick(ev) {
 }
 campMain.addEventListener("click", encClick);
 function onEncField(ev, commit) {
-  const t = ev.target; if (!t.dataset || !t.dataset.ef) return;
+  const t = ev.target;
+  if (commit && t.matches("[data-work-select]")) {
+    const c = curCamp();
+    if (c && findEnc(c, t.value)) {
+      encounterSelection = { campaign: c.id, encounter: t.value };
+      refreshEncounterWorkspace(c);
+    }
+    return;
+  }
+  if (!t.dataset?.ef) return;
   const c = curCamp(); if (!c) return; const e = findEnc(c, t.dataset.eid); if (!e) return;
   const f = t.dataset.ef, m = t.dataset.mid ? e.enemies.find(x => x.id === t.dataset.mid) : null;
   const tracked = ["status", "pcinit", "init", "hp", "cond"].includes(f);
@@ -1901,6 +1954,7 @@ function onEncField(ev, commit) {
     combatRecord(e, before, label,companionBefore,c);
   }
   Store.save(c);
+  if (commit && (f === "notes" || f === "name")) refreshEncounterWorkspace(c);
   if (commit && (tracked || f === "level" || f === "map")) rerenderEnc(c, e);
 }
 campMain.addEventListener("input", ev => onEncField(ev, false));

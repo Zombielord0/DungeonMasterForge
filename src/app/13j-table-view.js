@@ -108,7 +108,11 @@ function applySheetTable(c, main, state) {
   actions.className = "table-play-actions";
   actions.append(initiative, $("#rollDock", play));
   play.prepend(actions, $("#sec-attacks", play), $("[data-table-abilities]", play));
-  const advanced = sheetTableDetails("vitals", "Vitals, scores, conditions & rests", state.open);
+  const conditions = sheetTableDetails("conditions", "Conditions & concentration", state.open);
+  conditions.append($("#sec-conditions", vitals));
+  $("#sec-attacks", play).after(conditions);
+  if (c.hpCur === 0 || c.concCheck) conditions.open = true;
+  const advanced = sheetTableDetails("vitals", "Vitals, scores & rests", state.open);
   if (c.hpCur === 0 || c.concCheck) advanced.open = true;
   const advancedNodes = [...vitals.children].slice([...vitals.children].indexOf(hp));
   const abilityScores = $(".abil", vitals);

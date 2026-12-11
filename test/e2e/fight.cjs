@@ -37,7 +37,29 @@ const W = "#fightWin";
     const st = fn => p.evaluate(fn, ids);
     const enc = () => p.evaluate(i => { const e = findEnc(curCamp(), i.eid); return JSON.parse(JSON.stringify(e)); }, ids);
 
-    await p.click(`[data-fopen="${ids.eid}"]`); await p.waitForTimeout(300);
+    const workspace = p.getByRole("region", {name:"Encounter workspace"});
+    check("the tracker lists the saved encounter and its combatants",
+      await workspace.locator("select").inputValue() === ids.eid &&
+      await workspace.locator("tbody tr").count() === 3);
+    const secondId = await p.evaluate(() => {
+      const campaign = curCamp();
+      const second = newEncounter(null, "Second watch", 1, []);
+      second.pcInit = {pt1:18};
+      campaign.encounters.push(second);
+      Store.save(campaign);
+      renderTracker();
+      return second.id;
+    });
+    await workspace.getByRole("combobox", {name:"Encounter", exact:true}).selectOption(secondId);
+    await workspace.getByRole("button", {name:/Next turn/}).click();
+    await workspace.locator('tr[aria-current="step"]').waitFor();
+    check("advancing the selected encounter updates its row and preserves the other encounter",
+      await workspace.locator('tr[aria-current="step"]').innerText().then(text => text.includes("Mira")) &&
+      !(await enc()).round);
+    await workspace.getByRole("combobox", {name:"Encounter", exact:true}).selectOption(ids.eid);
+    await workspace.getByRole("button", {name:"Add creature"}).click();
+    check("Add creature focuses the existing monster picker", await p.locator(`[data-addsel="${ids.eid}"]`).evaluate(el => el === document.activeElement));
+    await workspace.getByRole("button", {name:"Open fight controls"}).click(); await p.waitForTimeout(300);
     check("▶ Run fight opens the fight window full screen", await p.evaluate(s => { const w = document.querySelector(s); if (!w) return false; const r = w.getBoundingClientRect(); return r.width > 1200 && r.height > 700; }, W));
     check("the redesign shows the current encounter name and its native DM notes",
       await p.locator(`${W} .ru-fight-title h2`).textContent() === "Goblin ambush" &&

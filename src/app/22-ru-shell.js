@@ -20,6 +20,13 @@
   /* signing in changes which tabs show: watch the side menu's links and the page's role classes */
   new MutationObserver(() => sync()).observe(document.querySelector("#fside nav"), { subtree: true, attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(() => sync()).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  $("#ruGuestHome").addEventListener("click", e => {
+    const link = e.target.closest("a[data-tracker-section]");
+    if (link && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && can("tracker")) {
+      e.preventDefault();
+      sideGo("tracker", link.dataset.trackerSection);
+    }
+  });
   bar.addEventListener("click", e => { if (e.target.closest(".ru-menu a")) closeAll(); });
   document.addEventListener("click", e => { if (!e.target.closest(".ru-drop")) closeAll(); });
   document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const d = bar.querySelector(".ru-drop[open]"); if (d) { d.removeAttribute("open"); d.querySelector("summary").focus(); } });

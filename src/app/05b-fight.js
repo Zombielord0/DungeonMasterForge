@@ -623,7 +623,7 @@ function fightRender({ keepAmounts = false } = {}) {
   const damageTypeSelector="select[data-fdamage-type], select[data-fpcdamage-type]";
   const damageTypes = keepAmounts ? new Map($$(damageTypeSelector,box).map(input=>[damageTypeKey(input),input.value])) : null;
   box.innerHTML = `<div class="fight-top">
-      <div class="ru-fight-title"><img src="/assets/ru-home-swords.svg" width="32" height="32" alt=""><div><span class="ru-fight-eyebrow">Encounters</span><h2>${esc(e.name)}</h2></div></div>
+      <div class="ru-fight-title"><span class="ru-encounter-icon" aria-hidden="true"></span><div><span class="ru-fight-eyebrow">Encounters</span><h2>${esc(e.name)}</h2></div></div>
       <div class="ru-fight-turn"><span class="ru-fight-round">${e.round ? `Round <b>${e.round}</b>` : "Not started"}</span>
         <button class="btn sm primary" type="button" data-ea="next" data-eid="${esc(e.id)}" ${encOrder(c, e).length ? "" : "disabled"}>Next turn ▶</button></div>
       <button class="btn sm ru-fight-resume" type="button" data-fmin="resume">Resume fight</button>
