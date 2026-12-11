@@ -122,6 +122,47 @@ const noHorizontalOverflow = async page => assert.equal(await page.evaluate(() =
     assert.equal(await desktop.locator("#compendiumPhonePages").isVisible(), false);
     await desktop.getByRole("button", { name: "Next page" }).click();
     assert.match(await desktop.locator("#compendiumCount").textContent(), /^Showing 61–120/);
+    // The desktop list stays live beside the reader, while the same phone result is full-screen.
+    const guidePhone = await open(devices["iPhone 13"]);
+    for (const [pg, wide] of [[desktop, true], [guidePhone, false]]) {
+      await pg.locator("#compendiumEdition").selectOption("2024");
+      await pg.locator("#compendiumType").selectOption("Monster");
+      const filter = pg.locator("#compendiumQuery");
+      await filter.fill("wolf");
+      const wolf = pg.locator("#compendiumResults [data-compendium-result]").filter({has:pg.getByText("Wolf",{exact:true})}).first();
+      await wolf.click();
+      const reader = pg.locator("#characterReference[open]");
+      assert.equal(await reader.getAttribute("data-monster-reader"), wide ? "inline" : "modal");
+      assert.equal(await reader.evaluate(el=>el.matches(":modal")), !wide);
+      assert.equal(await wolf.getAttribute("aria-current"),"true");
+      assert.equal(await reader.getByRole("tab",{name:"Stat block"}).getAttribute("aria-selected"),"true");
+      assert.match(await reader.locator(".statblock").innerText(),/Armor Class.*Hit Points/s);
+      await reader.getByRole("tab",{name:"Stat block"}).focus();
+      await pg.keyboard.press("ArrowRight");
+      assert.equal(await reader.getByRole("tab",{name:"Overview"}).getAttribute("aria-selected"),"true");
+      assert.equal(await reader.locator(".statblock").isVisible(),false);
+      assert.match(await reader.getByRole("tabpanel").innerText(),/Appearance|Creature at a glance/);
+      if (wide) {
+        const rowBox=await wolf.boundingBox(), readerBox=await reader.boundingBox();
+        assert.ok(rowBox.x+rowBox.width<readerBox.x,"the selected result sits left of the reader");
+        await pg.locator("#compendiumResults [data-compendium-result]").filter({has:pg.getByText("Dire Wolf",{exact:true})}).first().click();
+        assert.equal(await reader.locator("h2").textContent(),"Dire Wolf");
+        assert.equal(await reader.getByRole("tab",{name:"Stat block"}).getAttribute("aria-selected"),"true","a new monster opens on Stat Block");
+      } else {
+        const box=await reader.boundingBox();
+        assert.equal(Math.round(box.width),await pg.evaluate(()=>innerWidth));
+        assert.equal(Math.round(box.height),await pg.evaluate(()=>innerHeight));
+        await size(reader.getByRole("button",{name:"Close",exact:true}));
+      }
+      await reader.getByRole("button",{name:"Close",exact:true}).click();
+      await reader.waitFor({state:"hidden"});
+      if (!wide) assert.equal(await wolf.evaluate(el=>el === document.activeElement),true,"closing restores focus to the result");
+      assert.equal(await filter.inputValue(),"wolf");
+      await noHorizontalOverflow(pg);
+    }
+    await desktop.locator("#compendiumType").selectOption("");
+    await guidePhone.context().close();
+    console.log("PASS Monster field guide: independent desktop list, phone full screen, Stat Block first, keyboard Overview, selection and focus.");
     // A source-specific monster image is a personal overlay; rules and other entries never gain edit controls.
     const ref = pg => pg.locator("#characterReference[open]");
     const artwork = pg => ref(pg).locator(".compendium-monster-art");

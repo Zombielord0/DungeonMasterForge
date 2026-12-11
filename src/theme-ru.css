@@ -1176,6 +1176,53 @@ body:has(#view-compendium.active) #characterReference .compendium-monster-art + 
   body:has(#view-compendium.active) #characterReference :is(.compendium-monster-art,[role="tabpanel"],.character-reference-body > .statblock){padding:10px}
 }
 
+/* Compendium Monsters: nonmodal desktop reader; full-screen reference on smaller screens. */
+#view-compendium .compendium-browser-split{
+  display:grid;grid-template-columns:minmax(205px,.72fr) minmax(0,1.6fr);
+  gap:clamp(12px,2vw,24px);align-items:start;margin-top:12px;
+}
+.compendium-browser-split :is(.compendium-list,#compendiumMonsterReader){min-width:0}
+#view-compendium .compendium-browser-split #compendiumResults{
+  grid-template-columns:minmax(0,1fr);max-height:clamp(275px,58vh,760px);
+  overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;padding:2px 5px 2px 2px;
+}
+#view-compendium .compendium-browser-split .compendium-list-controls{flex-wrap:wrap}
+#view-compendium.active .compendium-entry > [aria-current="true"]{
+  background:var(--ru-antique-selected);border-radius:3px;color:#fff0d8;
+}
+#view-compendium.active .compendium-entry > [aria-current="true"] small{color:#f1d9b6}
+.compendium-reader-empty{
+  display:grid;justify-items:center;align-content:center;min-height:260px;text-align:center;
+  padding:24px;color:#ead4b7;background:#21170f;border:1px solid #986f44;
+  border-image:url("/assets/ru-home-antique-frame.svg") 26 / 16px stretch;
+}
+#compendiumMonsterReader:has(> dialog[open]) .compendium-reader-empty{display:none}
+.compendium-reader-empty span{color:#d5a267;font-size:1.5rem}
+.compendium-reader-empty h3{margin:5px 0}
+.compendium-reader-empty p{max-width:38ch;margin:5px 0}
+body:has(#view-compendium.active) #characterReference[data-monster-reader="inline"]{
+  position:relative;inset:auto;margin:0;width:100%;max-width:none;
+  max-height:clamp(350px,66vh,860px);overscroll-behavior:contain;
+}
+body:has(#view-compendium.active) #characterReference[data-monster-reader="modal"]{
+  inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;
+  padding-bottom:max(1rem,env(safe-area-inset-bottom));overscroll-behavior:contain;
+}
+body:has(#view-compendium.active) #characterReference[data-monster-reader="modal"] .character-reference-heading{
+  padding-top:max(.75rem,env(safe-area-inset-top));
+}
+body:has(#view-compendium.active) #characterReference[data-monster-reader="modal"] button{min-height:44px}
+#characterReference[data-monster-reader] .character-reference-body{overflow-wrap:anywhere}
+#characterReference[data-monster-reader] :is(.character-reference-body,[role="tabpanel"]) > .statblock > .sb-name{display:none}
+#characterReference[data-monster-reader] .compendium-monster-art .row > button{flex:0 0 auto;padding-inline:14px}
+
+#characterReference[data-monster-reader] [role="tablist"]{display:flex;gap:8px;flex-wrap:wrap}
+#characterReference[data-monster-reader] [role="tablist"] button{min-width:100px}
+#characterReference[data-monster-reader] .sb-h{border-bottom:1px solid #936b46;color:#f2cca0}
+@media(max-width:480px){
+  #characterReference[data-monster-reader] .statblock .abil{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
 /* Standalone catalog pages are separate routes from Browse Rules. Reuse
    its palette and rims here without recoloring character or combat controls. */
 :is(#view-spells,#view-feats,#view-items,#monSrd,#view-homebrew){

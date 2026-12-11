@@ -55,8 +55,8 @@ async function compendiumArtEncode(file) {
     throw new Error("Couldn't resize that picture. Try a smaller file.");
   } finally { URL.revokeObjectURL(url); }
 }
-function showCompendiumMonster(title, html, trigger, identity) {
-  const dialog = characterReference(title, html, trigger);
+function showCompendiumMonster(title, html, trigger, identity, options) {
+  const dialog = characterReference(title, html, trigger, undefined, options);
   const scope = compendiumArtScope();
   if (!scope || !identity) return dialog;
   const key = JSON.stringify([scope, identity]), section = document.createElement("section");

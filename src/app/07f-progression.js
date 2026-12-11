@@ -304,19 +304,32 @@ const LEGACY_LINEAGE_LEVEL_ROWS = {
 };
 
 let characterReferenceTrigger;
-function characterReference(title, html, trigger, onNext) {
+function mountCharacterReference(dialog, host) {
+  const parent = host || document.body;
+  if (dialog.parentNode === parent && dialog.open) return;
+  if (dialog.open) dialog.close();
+  if (dialog.parentNode !== parent) parent.append(dialog);
+  if (host) dialog.show(); else dialog.showModal();
+}
+function characterReference(title, html, trigger, onNext, { host, monsterReader = false } = {}) {
   let dialog = $("#characterReference");
   if (!dialog) {
     document.body.insertAdjacentHTML("beforeend", '<dialog id="characterReference" class="character-reference" aria-labelledby="characterReferenceTitle"><div class="character-reference-heading"><h2 id="characterReferenceTitle"></h2><div class="reference-actions"><button type="button" class="btn sm" autofocus>Close</button><button type="button" class="btn sm primary" data-reference-next hidden>Next →</button></div></div><div class="character-reference-body"></div></dialog>');
     dialog = $("#characterReference");
     $("button", dialog).addEventListener("click", () => dialog.close());
     dialog.addEventListener("keydown", event => {
-      if (event.key === "Escape") event.stopPropagation();
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        // A nonmodal reader has no native Escape-to-close behavior.
+        if (dialog.dataset.monsterReader === "inline") dialog.close();
+      }
     });
     dialog.addEventListener("close", () => {
       if (!dialog.open && characterReferenceTrigger?.isConnected) characterReferenceTrigger.focus({ preventScroll: true });
     });
   }
+  if (monsterReader) dialog.dataset.monsterReader = host ? "inline" : "modal";
+  else delete dialog.dataset.monsterReader;
   $("#characterReferenceTitle").textContent = title;
   $(".character-reference-body", dialog).innerHTML = html;
   delete $(".character-reference-body", dialog).dataset.background; /* set again by a background dialog (07h) */
@@ -329,7 +342,7 @@ function characterReference(title, html, trigger, onNext) {
     dialog.close();
     onNext();
   } : null;
-  if (!dialog.open) dialog.showModal();
+  mountCharacterReference(dialog, host);
   dialog.scrollTop = 0;
   return dialog;
 }

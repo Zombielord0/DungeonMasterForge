@@ -695,14 +695,20 @@ const CORE_MONSTER_BOOK_OVERVIEWS = {
     },
   },
 };
-function bsReadingHTML(m, ed) {
+function bsReadingHTML(m, ed, { fieldGuide = false } = {}) {
   const rules = bsSbHTML(m, ed) + bookLine(m, "monster");
-  if (!["2014", "2024"].includes(ed) || m.src
-      || !new RegExp("^" + ed + "-[0-9]+$").test(m.id || "") || monsterReferenceOnly(m)) return rules;
-  const overview = m.n === "Cat" ? catBookOverview(ed)
-    : Object.hasOwn(CORE_MONSTER_BOOK_OVERVIEWS, m.n) ? CORE_MONSTER_BOOK_OVERVIEWS[m.n][ed] : null;
-  if (!overview || m.type !== (overview.creatureType || "beast")) return rules;
-  return bookOverviewTabs(overview, rules, { first: true, rulesLabel: "Stat block" });
+  if (monsterReferenceOnly(m)) return rules;
+  const core = ["2014", "2024"].includes(ed) && !m.src && new RegExp("^" + ed + "-[0-9]+$").test(m.id || "");
+  let overview = core ? (m.n === "Cat" ? catBookOverview(ed)
+    : Object.hasOwn(CORE_MONSTER_BOOK_OVERVIEWS, m.n) ? CORE_MONSTER_BOOK_OVERVIEWS[m.n][ed] : null) : null;
+  if (overview && m.type !== (overview.creatureType || "beast")) overview = null;
+  if (fieldGuide && !overview) overview = {
+    intro: bsDescription(m).replace(/\*\*(.+?)\*\*/g, "$1") || "No separate description is available for this entry.",
+    detailTitle: "Creature at a glance",
+    detail: bsSub(m),
+    sourceLabel: m.src ? dmBook(m.src).name : core ? (ed === "2024" ? "2024 rules · SRD 5.2" : "2014 rules · SRD 5.1") : "Homebrew"
+  };
+  return bookOverviewTabs(overview, rules, { first: !fieldGuide, rulesFirst: fieldGuide, rulesLabel: "Stat block" });
 }
 function bsSbHTML(m, ed) {
   const printed = bsBlackFlagStats(m);
