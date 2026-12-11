@@ -131,8 +131,11 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
  <div id="homeMain" class="home" hidden></div>
 </section>
 <section class="view" id="view-compendium">
+  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-compendium">
+    <h1 id="ruTabTitle-compendium">Compendium</h1>
+    <p>Find rules, creatures, and lore by edition and source.</p>
+  </div>
   <div class="card">
-    <h2>Compendium</h2>
     <form id="compendiumForm" class="compendium-filters">
       <label class="compendium-query">Search<input type="search" id="compendiumQuery" autocomplete="off" placeholder="Search names or sources" enterkeyhint="search"></label>
       <label>Edition<select id="compendiumEdition"><option>2024</option><option>2014</option></select></label>
@@ -166,9 +169,15 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= GENERATOR ================= -->
 <section class="view" id="view-generate" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="warroom" aria-labelledby="ruTabTitle-generate">
+    <h1 id="ruTabTitle-generate">Adventure</h1>
+    <p>Build sessions and campaigns from scratch or start with a generated outline.</p>
+  </div>
   <div class="ru-view-picker" role="group" aria-label="Adventure chapters view" data-ru-view-picker="list"></div>
   <div class="layout">
     <form class="card side" id="genForm" autocomplete="off">
+      <div class="ru-generator-actions"><button class="btn primary wide ico ico-swords" type="submit">Forge Adventure</button>
+      <button class="btn wide" type="button" id="manualAdventureStart" style="margin-top:8px">Write from scratch</button></div>
       <div class="field">
         <label>Party level range</label>
         <div class="chips" id="lvlPresets" style="margin-bottom:8px">
@@ -205,8 +214,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         <select id="setting"><option value="">Surprise me</option></select>
       </div>
       <input type="hidden" id="seed">
-      <button class="btn primary wide ico ico-swords" type="submit">Forge Adventure</button>
-      <button class="btn wide" type="button" id="manualAdventureStart" style="margin-top:8px">Write from scratch</button>
+
     </form>
 
     <div id="genOut">
@@ -220,6 +228,15 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= MAP ================= -->
 <section class="view map-build" id="view-map" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="maproom" aria-labelledby="ruTabTitle-map">
+    <h1 id="ruTabTitle-map">Dungeon Map</h1>
+    <p>Browse saved maps, build new ones, and run them at the table.</p>
+  </div>
+  <div class="ru-collection-search" data-ru-card-search="map">
+    <label class="sr-only" for="ruTabSearch-map">Search saved maps</label>
+    <input type="search" id="ruTabSearch-map" autocomplete="off" placeholder="Search saved maps…">
+    <span class="muted" role="status"></span>
+  </div>
   <div class="map-lib" id="mapLib">
     <div class="map-lib-h"><h2>Your maps</h2><label class="sr-only" for="mapLibFrom">Show maps from</label><select id="mapLibFrom"></select><span class="sp"></span>
       <button class="btn primary" type="button" id="mapLibNew">+ New map</button><button class="btn" type="button" id="mapLibImport">⬆ Import</button></div>
@@ -354,10 +371,22 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= TRACKER ================= -->
 <section class="view" id="view-dm-settings" data-ru-workspace>
-  <div class="vhead"><h1>DM Settings</h1><p>Set defaults for future campaigns or update the active campaign’s rules.</p></div>
+  <div class="ru-collection-hero" data-room-art="warroom" aria-labelledby="ruTabTitle-dm-settings">
+    <h1 id="ruTabTitle-dm-settings">DM Settings</h1>
+    <p>Set defaults for future campaigns or update the active campaign’s rules.</p>
+  </div>
   <div id="dmSettingsMain"></div>
 </section>
 <section class="view" id="view-tracker" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="warroom" aria-labelledby="ruTabTitle-tracker">
+    <h1 id="ruTabTitle-tracker">Campaign Tracker</h1>
+    <p>Keep your quests, sessions, party, and encounters together.</p>
+  </div>
+  <div class="ru-collection-search" data-ru-card-search="tracker">
+    <label class="sr-only" for="ruTabSearch-tracker">Search campaigns</label>
+    <input type="search" id="ruTabSearch-tracker" autocomplete="off" placeholder="Search campaigns…">
+    <span class="muted" role="status"></span>
+  </div>
   <div class="tlayout">
     <div class="card side">
       <div class="sec-h"><h3>Campaigns</h3></div>
@@ -375,7 +404,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= NPC GENERATOR ================= -->
 <section class="view" id="view-npc" data-ru-workspace>
-  <div class="ru-collection-hero" aria-labelledby="ruNpcTitle">
+  <div class="ru-collection-hero" data-room-art="tavern" aria-labelledby="ruNpcTitle">
     <h1 id="ruNpcTitle">NPCs</h1>
     <p>Create, find, and organize the people who bring your world to life.</p>
   </div>
@@ -406,6 +435,10 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= WORLD ================= -->
 <section class="view" id="view-world" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="maproom" aria-labelledby="ruTabTitle-world">
+    <h1 id="ruTabTitle-world">World</h1>
+    <p>Build places, explore their connections, and see who lives there.</p>
+  </div>
   <div class="ru-view-picker" role="group" aria-label="World places view" data-ru-view-picker="grid"></div>
   <div class="layout">
     <div class="card side" id="worldSide"></div>
@@ -415,6 +448,10 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= VILLAIN & MONSTER GENERATOR ================= -->
 <section class="view" id="view-monsters" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="beasthall" aria-labelledby="ruTabTitle-monsters">
+    <h1 id="ruTabTitle-monsters">Villains &amp; Monsters</h1>
+    <p>Forge a creature or browse the Monster Manual for stat blocks.</p>
+  </div>
   <div class="seg mon-mode" role="radiogroup" aria-label="Villains and monsters mode">
     <label class="opt"><input type="radio" name="monMode" value="forge" checked><span>☠ Forge a creature</span></label>
     <label class="opt"><input type="radio" name="monMode" value="build"><span>✎ Build a monster</span></label>
@@ -581,6 +618,10 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= SPELLS ================= -->
 <section class="view" id="view-spells">
+  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-spells">
+    <h1 id="ruTabTitle-spells">Spells</h1>
+    <p>Find the right spell, compare casting details, and prepare it for play.</p>
+  </div>
   <div class="sp-wrap">
     <form class="card sp-top" id="spForm" autocomplete="off" onsubmit="return false">
       <div class="sp-bar"><label class="sr-only" for="spQ">Search spells</label><input type="search" id="spQ" autocomplete="off" placeholder="Search spells, e.g. fireball">
@@ -623,15 +664,21 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= FEATS ================= -->
 <section class="view" id="view-feats">
-  <div class="layout">
-    <form class="card side" id="ftForm" autocomplete="off" onsubmit="return false">
-      <div class="field"><label>Rules edition</label>
-        <div class="seg"><label class="opt"><input type="radio" name="ftEd" value="2024" checked><span>2024 (5.5e)</span></label><label class="opt"><input type="radio" name="ftEd" value="2014"><span>2014 (5e)</span></label></div>
+  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-feats">
+    <h1 id="ruTabTitle-feats">Feats</h1>
+    <p>Browse benefits and prerequisites for your character’s rules edition.</p>
+  </div>
+  <div class="sp-wrap">
+    <form class="card sp-top" id="ftForm" autocomplete="off" onsubmit="return false">
+      <div class="sp-bar">
+        <label class="sr-only" for="ftQ">Search feats</label><input type="search" id="ftQ" autocomplete="off" placeholder="Search feats, e.g. armor or spell">
+        <div class="seg sp-ed" role="group" aria-label="Rules edition"><label class="opt"><input type="radio" name="ftEd" value="2024" checked><span>2024</span></label><label class="opt"><input type="radio" name="ftEd" value="2014"><span>2014</span></label></div>
       </div>
-      <div class="field"><label for="ftQ">Search</label><input type="search" id="ftQ" autocomplete="off" placeholder="Name or effect, e.g. armor, spell"></div>
+      <div class="ru-dense-filters">
       <div class="field" id="ftGrpWrap"><label for="ftGrp">Type</label><select id="ftGrp"></select></div>
       <div class="field"><label class="check"><input type="checkbox" id="ftOk"><span>Only feats the chosen character can take</span></label></div>
       <p class="hint">Feats added here are extra to the ones chosen at level-ups, for example a DM's reward or a background's origin feat. Remove them from the character's Feats section on the Characters tab.</p>
+      </div>
     </form>
     <div>
       <div class="card" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="ftCount" style="flex:1"></span></div><div class="sp-target" id="ftTargetRow"></div></div>
@@ -644,15 +691,19 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" type="button" id="choiceNo" style="flex:0">Cancel</button><button class="btn primary" type="button" id="choiceYes" style="flex:0 0 auto">OK</button></div></div></div>
 <!-- ================= ITEMS ================= -->
 <section class="view" id="view-items">
-  <div class="layout">
-    <form class="card side" id="itForm" autocomplete="off" onsubmit="return false">
-      <div class="field"><label>Rules edition</label>
-        <div class="seg"><label class="opt"><input type="radio" name="itEd" value="2024" checked><span>2024 (5.5e)</span></label><label class="opt"><input type="radio" name="itEd" value="2014"><span>2014 (5e)</span></label></div>
+  <div class="ru-collection-hero" data-room-art="armoury" aria-labelledby="ruTabTitle-items">
+    <h1 id="ruTabTitle-items">Items</h1>
+    <p>Browse equipment and magic items, then manage purchases and loot.</p>
+  </div>
+  <div class="sp-wrap">
+    <form class="card sp-top" id="itForm" autocomplete="off" onsubmit="return false">
+      <div class="sp-bar">
+        <label class="sr-only" for="itQ">Search items</label><input type="search" id="itQ" autocomplete="off" placeholder="Search items, e.g. longsword">
+        <div class="seg sp-ed" role="group" aria-label="Rules edition"><label class="opt"><input type="radio" name="itEd" value="2024" checked><span>2024</span></label><label class="opt"><input type="radio" name="itEd" value="2014"><span>2014</span></label></div>
       </div>
-      <div class="field"><label for="itQ">Search</label><input type="search" id="itQ" autocomplete="off" placeholder="Item name, e.g. longsword">
-        <label class="check" style="margin:6px 0 0"><input type="checkbox" id="itInDesc"><span>Also search descriptions</span></label></div>
       <div class="ru-item-view-row"><button class="btn wide" type="button" id="itFiltersBtn" aria-expanded="false" aria-controls="itFilters">▾ Filters</button><div class="ru-view-picker" role="group" aria-label="Items view" data-ru-view-picker="list"></div></div>
-      <div id="itFilters">
+      <div id="itFilters" class="ru-dense-filters">
+      <div class="field"><label class="check"><input type="checkbox" id="itInDesc"><span>Also search descriptions</span></label></div>
       <div class="field"><label>Show</label>
         <div class="seg"><label class="opt"><input type="radio" name="itMode" value="all" checked><span>All</span></label><label class="opt"><input type="radio" name="itMode" value="gear"><span>Standard</span></label><label class="opt"><input type="radio" name="itMode" value="magic"><span>Magic</span></label><label class="opt"><input type="radio" name="itMode" value="custom"><span>Mine</span></label></div>
       </div>
@@ -767,6 +818,15 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= FEATURE REQUESTS ================= -->
 <section class="view" id="view-requests" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-requests">
+    <h1 id="ruTabTitle-requests">Feedback</h1>
+    <p>Report a bug, request a feature, or follow the feedback you’ve sent.</p>
+  </div>
+  <div class="ru-collection-search" data-ru-card-search="requests">
+    <label class="sr-only" for="ruTabSearch-requests">Search feedback</label>
+    <input type="search" id="ruTabSearch-requests" autocomplete="off" placeholder="Search feedback…">
+    <span class="muted" role="status"></span>
+  </div>
   <div class="layout">
     <div class="card side" id="rqSide"></div>
     <div><div class="ru-view-picker" role="group" aria-label="Feedback view" data-ru-view-picker="list"></div><div id="rqMain"></div></div>
@@ -774,6 +834,15 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= HOMEBREW ================= -->
 <section class="view" id="view-homebrew">
+  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-homebrew">
+    <h1 id="ruTabTitle-homebrew">Homebrew</h1>
+    <p>Create, edit, and share custom options for your game.</p>
+  </div>
+  <div class="ru-collection-search" data-ru-card-search="homebrew">
+    <label class="sr-only" for="ruTabSearch-homebrew">Search homebrew</label>
+    <input type="search" id="ruTabSearch-homebrew" autocomplete="off" placeholder="Search homebrew…">
+    <span class="muted" role="status"></span>
+  </div>
   <div class="ru-view-picker" role="group" aria-label="Homebrew view" data-ru-view-picker="list"></div>
   <div class="tlayout">
     <div class="card side" id="hbSide"></div>
@@ -782,6 +851,15 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= PARTY (DM portal) ================= -->
 <section class="view" id="view-party" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="armoury" aria-labelledby="ruTabTitle-party">
+    <h1 id="ruTabTitle-party">Party</h1>
+    <p>Open shared character sheets and manage your campaign’s group.</p>
+  </div>
+  <div class="ru-collection-search" data-ru-card-search="party">
+    <label class="sr-only" for="ruTabSearch-party">Search party sheets</label>
+    <input type="search" id="ruTabSearch-party" autocomplete="off" placeholder="Search party sheets…">
+    <span class="muted" role="status"></span>
+  </div>
   <div class="ru-view-picker" role="group" aria-label="Party sheets view" data-ru-view-picker="grid"></div>
   <div class="tlayout">
     <div class="card side" id="partySide"></div>
@@ -790,11 +868,24 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= JOURNAL (signed-in campaigns: what the DM shares with players) ================= -->
 <section class="view" id="view-journal" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-journal">
+    <h1 id="ruTabTitle-journal">Journal</h1>
+    <p>Revisit shared quests, session recaps, handouts, and lore.</p>
+  </div>
+  <div class="ru-collection-search" data-ru-card-search="journal">
+    <label class="sr-only" for="ruTabSearch-journal">Search journal</label>
+    <input type="search" id="ruTabSearch-journal" autocomplete="off" placeholder="Search journal…">
+    <span class="muted" role="status"></span>
+  </div>
   <div class="ru-view-picker" role="group" aria-label="Journal view" data-ru-view-picker="list"></div>
       <div class="card" style="max-width:860px;margin:0 auto" id="journalMain"></div>
 </section>
 <!-- ================= CHAT (player portal: the DM and the party; the view keeps its old name, whispers) ================= -->
 <section class="view" id="view-whispers" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="tavern" aria-labelledby="ruTabTitle-whispers">
+    <h1 id="ruTabTitle-whispers">Chat</h1>
+    <p>Talk with your party or send a private message to your DM.</p>
+  </div>
   <div class="card" style="max-width:760px;margin:0 auto">
     <div class="sec-h"><h3>Chat</h3></div>
     <div id="whispersMain"></div>

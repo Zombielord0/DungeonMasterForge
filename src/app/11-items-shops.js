@@ -293,7 +293,7 @@ $("#itShop").addEventListener("click", async e => {
   if (c && itBuy({ ...x, gp: shopPrice(s, x) }, n)) { x.qty -= n; shopSave(); shopRender(); }
 });
 /* Phones fold the Items filters behind a Filters button, as the Spells tab does. */
-function itFiltersSync() { const b = document.getElementById("itFiltersBtn"); if (!b) return; const n = ["itGroup", "itMType", "itAtt", "itMax", "itBook"].filter(id => (document.getElementById(id) || {}).value).length + document.querySelectorAll("#itRar .chip.on").length + (IT.mode && IT.mode !== "all" ? 1 : 0), open = $("#itForm").classList.contains("filters-open"); b.textContent = `${open ? "▴" : "▾"} Filters${n ? ` · ${n} on` : ""}`; b.setAttribute("aria-expanded", String(open)); }
+function itFiltersSync() { const b = document.getElementById("itFiltersBtn"); if (!b) return; const n = ["itGroup", "itMType", "itAtt", "itMax", "itBook"].filter(id => (document.getElementById(id) || {}).value).length + document.querySelectorAll("#itRar .chip.on").length + (IT.mode && IT.mode !== "all" ? 1 : 0), open = $("#itForm").classList.contains("filters-open"); b.textContent = `${open ? "▴" : "▾"} More filters${n ? ` · ${n} on` : ""}`; b.setAttribute("aria-expanded", String(open)); }
 $("#itFiltersBtn").addEventListener("click", () => { $("#itForm").classList.toggle("filters-open"); itFiltersSync(); });
 function renderItems() {
   itLoad(); renderItTargets(); IT.ed = lockCampaignEdition("itEd", IT.ed); itFiltersSync();

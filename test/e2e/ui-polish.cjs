@@ -181,11 +181,13 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     check("phone: item card buttons are at least 44px tall", !small2.length, JSON.stringify(small2));
     await ctx.close();
   }
-  // ---- laptop: Items filters are not folded
+  // ---- laptop: the compact Items filters use the same disclosure as Spells
   {
     const { ctx, p } = await open(1440, 900);
     await p.goto(URL + "#items"); await p.waitForTimeout(400);
-    check("laptop: Items filters show without the Filters button", await p.evaluate(() => !!document.querySelector("#itGroup").offsetParent && !document.querySelector("#itFiltersBtn").offsetParent));
+    check("laptop: Items uses a compact filter strip like Spells", await p.evaluate(() => !!document.querySelector("#itFiltersBtn").offsetParent && !document.querySelector("#itGroup").offsetParent));
+    await p.click("#itFiltersBtn");
+    check("laptop: item filters are still available", await p.evaluate(() => !!document.querySelector("#itGroup").offsetParent));
     await ctx.close();
   }
 

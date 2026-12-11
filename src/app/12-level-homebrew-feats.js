@@ -715,7 +715,7 @@ function choiceBox(title, msg, opts, yes = "OK") {
     m.onkeydown = e => { if (e.key === "Escape") { e.stopPropagation(); done(null); } };
   });
 }
-const FT = { ed: "2024", q: "", grp: "", ok: false, target: undefined };
+const FT = { ed: "2024", q: "", grp: "", ok: false, target: undefined, open: new Set() };
 function ftTargets() { const l = []; if (pcUsesStandardRules(currentPC)) l.push(currentPC); standardRoster().forEach(c => { if (!l.some(x => x.id === c.id)) l.push(c); }); return l; }
 const ftTarget = () => ftTargets().find(c => c.id === FT.target) || null;
 const pcFeatNames = c => [...Object.values(c.asiPicks || {}).filter(v => v && v.feat).map(v => v.feat), ...(c.bonusFeats || []).map(b => b.n), ...(c.feats || []).filter(f => f.bgFeat).map(f => f.f.slice(6)), ...warlockLessonFeats(c)];
@@ -739,10 +739,13 @@ function renderFeats() {
   $("#ftCount").textContent = `${rows.length} feat${rows.length === 1 ? "" : "s"}`;
   $("#ftList").innerHTML = rows.length ? rows.map(({ F, why }) => {
     const abs = featAbs(F), req = featReqText(F), mine = t && has.filter(n => n === F[0]).length;
-    return `<div class="sec ft-card"><div class="ft-h"><h3>${esc(F[0])}</h3>${F[5] ? `<span class="tag gold">Homebrew</span>` : F[6] ? `<span class="tag" title="${esc(dmBook(F[6]).name)}">${esc(dmBook(F[6]).short)}</span>` : F[4] ? `<span class="tag">${FEAT_GROUPS[F[4]]}</span>` : ""}${mine ? `<span class="tag gold">✓ ${esc(t.name)} has it</span>` : ""}
-      ${t ? `<button class="btn sm ${why ? "" : "primary"}" type="button" data-ftadd="${esc(F[0])}" style="flex:0 0 auto">+ Add to ${esc(t.name)}</button>` : ""}</div>
+    const key = JSON.stringify([ed,F[0],F[6] || "",!!F[5]]);
+    return `<div class="sec ft-card"><details data-ft-details="${esc(key)}" ${FT.open.has(key) ? "open" : ""}><summary class="ft-h"><h3>${esc(F[0])}</h3>${F[5] ? `<span class="tag gold">Homebrew</span>` : F[6] ? `<span class="tag" title="${esc(dmBook(F[6]).name)}">${esc(dmBook(F[6]).short)}</span>` : F[4] ? `<span class="tag">${FEAT_GROUPS[F[4]]}</span>` : ""}${mine ? `<span class="tag gold">✓ ${esc(t.name)} has it</span>` : ""}
+      </summary>
+      <div class="ft-detail">
       ${req || abs.length ? `<p class="hint" style="margin:4px 0 0">${req ? `Prerequisite: ${esc(req)}` : ""}${req && abs.length ? " · " : ""}${abs.length ? `+1 ${abs.length === 6 ? "to any score" : abs.map(a => AB_NAME[a]).join(" or ")}${F[4] === "b" ? " (up to 30)" : ""}` : ""}</p>` : ""}
-      <p>${esc(F[3])}</p>${conditionLinksHTML(ed, F[3])}${why ? `<p class="ft-why" style="margin:4px 0 0;font-size:14px">⚠ ${esc(why)}</p>` : ""}</div>`;
+      <p>${esc(F[3])}</p>${conditionLinksHTML(ed, F[3])}${why ? `<p class="ft-why" style="margin:4px 0 0;font-size:14px">⚠ ${esc(why)}</p>` : ""}
+      ${t ? `<button class="btn sm ${why ? "" : "primary"}" type="button" data-ftadd="${esc(F[0])}">+ Add to ${esc(t.name)}</button>` : ""}</div></details></div>`;
   }).join("") : `<div class="card empty"><p>No feats match.</p></div>`;
 }
 async function ftAdd(c, name) {
@@ -773,6 +776,11 @@ async function ftAdd(c, name) {
     renderFeats();
   });
   $("#view-feats").addEventListener("change", e => { if (e.target.id === "ftTarget") { FT.target = e.target.value; const c = ftTarget(); if (c) FT.ed = edOf(c); renderFeats(); $("#ftTarget").focus(); } });
+  $("#ftList").addEventListener("toggle", e => {
+    const el=e.target;
+    if (!el.matches("details[data-ft-details]") || !el.isConnected) return;
+    if (el.open) FT.open.add(el.dataset.ftDetails); else FT.open.delete(el.dataset.ftDetails);
+  }, true);
   $("#ftList").addEventListener("click", e => { const b = e.target.closest("[data-ftadd]"), c = ftTarget(); if (b && c) ftAdd(c, b.dataset.ftadd); });
 })();
 // Feats section on My Characters

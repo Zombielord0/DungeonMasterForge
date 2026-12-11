@@ -1767,3 +1767,66 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 .ru-npc-browse #npcLibQ{flex:3 1 230px;min-width:0}
 .ru-npc-browse #npcLibCamp{flex:1 1 158px;min-width:0}
 .ru-npc-browse .ru-view-picker{flex:0 0 auto;margin:0}
+
+/* Shared page shell. The title area borrows the room's art, never a card's
+   portrait. Run mode stays combat-first; filters and controls stay native. */
+.ru-collection-hero[data-room-art="library"]{--ru-hero-side:url("/assets/backdrop-room-library-wide.webp")}
+.ru-collection-hero[data-room-art="warroom"]{--ru-hero-side:url("/assets/backdrop-room-warroom-wide.webp")}
+.ru-collection-hero[data-room-art="maproom"]{--ru-hero-side:url("/assets/backdrop-room-maproom-tall.webp")}
+.ru-collection-hero[data-room-art="beasthall"]{--ru-hero-side:url("/assets/backdrop-room-beasthall-wide.webp")}
+.ru-collection-hero[data-room-art="armoury"]{--ru-hero-side:url("/assets/backdrop-room-armoury-wide.webp")}
+#view-map.map-run>.ru-collection-hero,#view-map:not(.map-list)>.ru-collection-search{display:none}
+.ru-collection-search{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ru-collection-search input{min-width:0;width:min(100%,500px);flex:0 1 500px}
+.ru-collection-search [role="status"]{flex:0 0 auto}
+[data-ru-search-miss]{display:none!important}
+@media(max-width:600px),(pointer:coarse) and (max-width:950px){
+  .ru-collection-search{gap:7px}
+  .ru-collection-search input{min-height:44px}
+  #view-items .ru-collection-hero{padding:3px 8px;margin-bottom:5px}
+  #view-items .ru-collection-hero h1{font-size:22px}
+  #view-items .ru-collection-hero p{font-size:12px;margin-top:2px}
+}
+@media(max-width:600px){
+  /* Keep both destination choices and the first item on the initial phone
+     screen. Side-by-side selectors reclaim space without smaller targets. */
+  #itTargetRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px;margin-top:4px}
+  #itTargetRow>.hint{grid-column:1/-1}
+  #itTargetRow>span:not(.hint){grid-row:1}
+  #itTargetRow>select{grid-row:2;min-width:0;width:100%;min-height:44px}
+  #itTargetRow:has(>.hint)>span:not(.hint){grid-row:2}
+  #itTargetRow:has(>.hint)>select{grid-row:3}
+  #itTargetRow>span:not(.hint):nth-last-child(4),#itTarget{grid-column:1}
+  #itTargetRow>span:not(.hint):nth-last-child(2),#itCamp{grid-column:2}
+}
+/* Keep the generator's first action visible on shorter laptops, too. */
+@media(min-width:601px) and (max-height:960px){
+  #view-generate>.ru-collection-hero{padding-block:6px;margin-bottom:6px}
+  #view-generate>.ru-collection-hero h1{font-size:32px}
+  #view-generate>.ru-collection-hero p{margin-top:2px;font-size:16px}
+  #view-generate>.ru-view-picker{margin-bottom:4px}
+}
+
+
+.ru-generator-actions{margin-bottom:12px}
+#itForm #itFiltersBtn{display:inline-flex;align-items:center;justify-content:center}
+#itForm:not(.filters-open) #itFilters{display:none}
+.ru-dense-filters{display:flex;flex-wrap:wrap;align-items:start;gap:6px 16px;margin-top:10px}
+.ru-dense-filters .field{flex:0 1 250px;min-width:0}
+.ru-dense-filters .hint{flex:1 1 200px;margin:0}
+#itFilters :is(#itGearF,#itMagicF){flex:1 1 260px;min-width:0}
+#itFilters #itReset{width:auto}
+#itForm .it-acts{display:flex;flex-wrap:wrap;gap:6px}
+#itForm .it-acts .btn{width:auto;flex:0 1 auto;margin:0}
+#itForm .ru-item-view-row{margin-top:10px;justify-content:space-between}
+#ftList .ft-card details>summary{cursor:pointer;list-style:none}
+#ftList .ft-card details>summary::-webkit-details-marker{display:none}
+#ftList .ft-card details>summary::after{content:"▸";color:#d6af7a;margin-left:auto}
+#ftList .ft-card details[open]>summary::after{content:"▾"}
+#ftList .ft-card details>summary:focus-visible{outline:2px solid #f4c780;outline-offset:3px}
+#ftList .ft-detail{padding-top:6px}
+#ftList .ft-detail>[data-ftadd]{margin-top:8px}
+#view-feats[data-ru-collection="grid"] #ftList>.ft-card:has(details[open]){grid-column:1/-1}
+@media(max-width:600px),(pointer:coarse) and (max-width:950px){
+  #ftList .ft-card details>summary,#itForm #itFiltersBtn{min-height:44px}
+}
