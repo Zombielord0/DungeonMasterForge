@@ -5531,6 +5531,14 @@ const { chromium } = require("playwright");
         const dialog=page.locator("#characterReference[open]");
         const about=dialog.getByRole("tab",{name:"Overview",exact:true});
         const rules=dialog.getByRole("tab",{name:i===2?"Stat block":"Progression",exact:true});
+        if (i === 2) {
+          assert.equal(await rules.getAttribute("aria-selected"),"true","Monsters open on Stat Block");
+          assert.equal(await about.getAttribute("aria-selected"),"false");
+          assert.match(await dialog.getByRole("tabpanel").textContent(),ed==="2024"?/Jumper/:/Keen Smell/);
+          await rules.focus();
+          await page.keyboard.press("ArrowRight");
+          assert.equal(await about.evaluate(el=>el===document.activeElement),true);
+        }
         assert.equal(await about.getAttribute("aria-selected"),"true");
         const content=await dialog.getByRole("tabpanel").textContent();
         assert.match(content,i===0?/spellbook/i:i===1?/four to five feet/i:/does not specify a breed, coat color/);
@@ -5544,7 +5552,9 @@ const { chromium } = require("playwright");
         if(i===2) assert.match(await dialog.getByRole("tabpanel").textContent(),ed==="2024"?/Jumper/:/Keen Smell/);
         else assert.equal(await dialog.locator(".progression-table tbody tr").count(),20);
         await page.keyboard.press("Home");
-        assert.equal(await about.getAttribute("aria-selected"),"true");
+        const first = i === 2 ? rules : about;
+        assert.equal(await first.getAttribute("aria-selected"),"true");
+        assert.equal(await first.evaluate(el=>el===document.activeElement),true);
         await dialog.getByRole("button",{name:"Close",exact:true}).click();
       }
     }
@@ -5567,6 +5577,10 @@ const { chromium } = require("playwright");
         },{ed,name});
         assert.ok(found);
         const dialog=page.locator("#characterReference[open]");
+        const stats = dialog.getByRole("tab",{name:"Stat block",exact:true});
+        assert.equal(await stats.getAttribute("aria-selected"),"true",name+" opens on Stat Block");
+        assert.match(await dialog.getByRole("tabpanel").textContent(),action);
+        await dialog.getByRole("tab",{name:"Overview",exact:true}).click();
         assert.match(await dialog.getByRole("tabpanel").textContent(),words);
         assert.equal(await dialog.getByRole("tabpanel").getByRole("link").textContent(),ed+" Basic Rules: "+name);
         await dialog.getByRole("tab",{name:"Stat block",exact:true}).click();
