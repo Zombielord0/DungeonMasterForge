@@ -77,6 +77,28 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
     check("the canvas is see-through away from the torches (the picture is underneath)", alpha === 0, String(alpha));
     const f0 = (await bg(p)).frames; await p.waitForTimeout(2000); const f1 = (await bg(p)).frames;
     check("the flames move, redrawn at most 30 times a second", f1 - f0 >= 4 && f1 - f0 <= 66, String(f1 - f0)); /* a busy machine draws fewer */
+    // Inspect the overlay itself. A running loop alone doesn't prove that the
+    // painting is lit, and opaque particles would hide the original brushwork.
+    const sample = () => p.evaluate(() => {
+      const c = document.getElementById("bgScene"), t = __forgeBg.torches[0];
+      const x = Math.round(t.x*c.width/innerWidth), y = Math.round(t.y*c.height/innerHeight);
+      const pixels = c.getContext("2d").getImageData(x-48, y-80, 96, 96).data;
+      let peak = 0, total = 0;
+      for (let i = 3; i < pixels.length; i += 4) {
+        peak = Math.max(peak, pixels[i]); total += pixels[i];
+      }
+      return { peak, total };
+    });
+    const lit = await sample();
+    await p.waitForTimeout(230);
+    const next = await sample();
+    check("the torch flickers translucently within the painting", lit.peak > 0 && Math.max(lit.peak, next.peak) < 150 && lit.total !== next.total, JSON.stringify({lit,next}));
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await p.waitForFunction(() => {
+      const c = document.getElementById("bgScene");
+      return !c.getContext("2d").getImageData(0,0,c.width,c.height).data.some(v => v);
+    });
+    check("enabling reduced motion clears the live light", (await sample()).peak === 0);
     await p.emulateMedia({ media: "print" });
     check("printing hides the background", await p.evaluate(() => getComputedStyle(document.getElementById("bgScene")).display === "none"));
     await p.emulateMedia({ media: "screen" });
