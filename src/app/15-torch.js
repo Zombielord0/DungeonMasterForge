@@ -56,7 +56,7 @@
       const edge = Math.max(0, 1 - u*u - v*v);
       const warmth = violet ? blue - green : red - blue;
       const lit = Math.max(0, Math.min(1, (warmth + .55*red - 78) / 135));
-      weights[i] = data[j+3] * edge*edge * lit * (flame ? .46 : .31);
+      weights[i] = data[j+3] * edge*edge * lit * (flame ? .54 : violet ? .31 : .36);
       // A brighter exposure of the same pigment, with minimal lift in blue.
       data[j] = red * 1.38;
       data[j+1] = green * 1.34;
