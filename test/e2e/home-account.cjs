@@ -1,5 +1,5 @@
 // The home page (owner, 2026-12-09): the signed-out welcome over the corridor, and the signed-in home with the current
-// campaign, Switch campaign, Weave new destinies and the two panels of buttons into the tabs.
+// campaign, Switch campaign, Weave new destinies and the same role and tool cards in both states.
 // Builds the portal with the stand-in sign-in and starts the local copy (app + API + in-memory database) on port 8889.
 // Run with:  npm run test:home
 const { spawn } = require("child_process"), path = require("path");
@@ -33,7 +33,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await dm.fill("#dCamp", "The Sunken Crown"); await dm.click("#dmForm button[type=submit]");
     await dm.waitForSelector("#gate:not(.open)", { state: "attached" }); await dm.waitForSelector("#view-home.active");
     check("a fresh sign-in lands on the home page", ["", "#home"].includes(await hash(dm)));
-    const signedBrand = dm.locator("#homeMain img.home-emblem");
+    const signedBrand = dm.locator("#homeMain .ru-hero-art img");
     await signedBrand.evaluate(img => img.decode());
     check("signed-in Home uses the approved Realms Unbound wordmark", (await signedBrand.getAttribute("src")) === await dm.locator("#ruGuestHome .ru-hero-art img").getAttribute("src"));
     check("the install title and all icon sizes use Realms Unbound", await dm.evaluate(async () => {
@@ -50,15 +50,35 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await credits.close();
     let t = await homeText(dm);
     check("the home page greets the DM and shows the current campaign", /Welcome back, Mara/.test(t) && /Current campaign/.test(t) && /The Sunken Crown/.test(t) && /You are the Dungeon Master/.test(t), t);
-    check("both panels, the DM's first and marked as their role", await dm.evaluate(() => { const p = [...document.querySelectorAll(".home-path")]; return p.length === 2 && /Dungeon Master/.test(p[0].textContent) && p[0].classList.contains("mine") && /Player/.test(p[1].textContent); }));
-    check("signed-in Home shares the artwork placement and framed icon controls", await dm.evaluate(() => {
-      const signed=document.querySelector("#homeMain .ru-hero-art img"), guest=document.querySelector("#ruGuestHome .ru-hero-art img");
-      const icon=document.querySelector('#homeMain [data-home-go="tracker"] .ru-signed-icon');
-      const tile=icon.closest("button");
-      const box=signed.getBoundingClientRect();
-      return signed.src===guest.src && getComputedStyle(signed).position==="fixed" && box.left>=0 && box.right<innerWidth*.50
-        && getComputedStyle(icon).maskImage!=="none" && getComputedStyle(tile,"::after").borderImageSource!=="none";
-    }));
+    const checkLayout = async (pg, width, height) => {
+      await pg.setViewportSize({width,height});
+      const outcome = await pg.evaluate(() => {
+        const guest = document.querySelector("#ruGuestHome"), signed = document.querySelector("#homeMain");
+        const cards = (root,sel) => [...root.querySelectorAll(sel)].map(e=>e.querySelector("strong").textContent.trim());
+        const guestCards = [...cards(guest,".ru-role"),...cards(guest,".ru-feature")];
+        const signedCards = [...cards(signed,".ru-role"),...cards(signed,".ru-feature")];
+        const visible = [...signed.querySelectorAll(".ru-role,.ru-feature")].every(e => {
+          const box=e.getBoundingClientRect(), label=e.querySelector("strong"), range=document.createRange();
+          const text=label.firstChild;
+          const words=text.textContent.matchAll(/\S+/g);
+          return box.width>80 && box.height>=44 && box.left>=0 && box.right<=innerWidth+1
+            && [...words].every(w=>{range.setStart(text,w.index);range.setEnd(text,w.index+w[0].length);
+              const r=range.getBoundingClientRect();return range.getClientRects().length===1&&r.left>=box.left-1&&r.right<=box.right+1;});
+        });
+        const brand = signed.querySelector(".ru-hero-art img");
+        const brandMatches = brand.src === guest.querySelector(".ru-hero-art img").src;
+        const features = signed.querySelector(".ru-features").getBoundingClientRect();
+        const campaign = signed.querySelector(".ru-home-campaign").getBoundingClientRect();
+        return { parity:JSON.stringify(guestCards)===JSON.stringify(signedCards), brandMatches, visible,
+          after:campaign.top>=features.bottom, oldGone:!signed.querySelector(".home-path"),
+          noPageSpill:document.documentElement.scrollWidth<=innerWidth };
+      });
+      check(`signed-in Home keeps the shared role and illustrated tool layout at ${width}×${height}`,
+        Object.values(outcome).every(Boolean),JSON.stringify(outcome));
+    };
+    for (const [width,height] of [[1085,720],[1440,900],[768,800],[320,568],[390,844]]) await checkLayout(dm,width,height);
+    await dm.setViewportSize({width:1366,height:850});
+    check("the DM role is still identified", await dm.locator('.ru-role[data-home-current-role="true"]').textContent().then(t=>/Dungeon Master/.test(t)));
     check("with only one campaign there's nothing to switch to", await dm.locator(".home-sw").count() === 0);
     await dm.click('[data-home-act="new"]'); await dm.waitForSelector("#dmForm");
     check("Weave new destinies opens only the create form", await dm.locator("#joinForm").isHidden() && /Weave new destinies/.test(await dm.textContent("#dmForm h3")));
@@ -66,6 +86,11 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await dm.waitForSelector("#gate:not(.open)", { state: "attached" });
     await dm.evaluate(() => { location.hash = "home"; }); await dm.waitForFunction(() => /Friday One-Shots/.test(document.querySelector(".home-cur")?.textContent || ""));
     check("the new campaign becomes the current one", true);
+    await dm.locator('#homeMain .ru-feature[data-tracker-section="encounters"]').click();
+    await dm.waitForFunction(()=>location.hash==="#tracker" && subTab==="encounters");
+    check("the shared signed-in Encounters tile opens that Tracker section", true);
+    await dm.evaluate(()=>{location.hash="home";});
+    await dm.waitForSelector("#view-home.active");
     await dm.click(".home-sw summary");
     const items = await dm.$$eval(".home-mi", b => b.map(x => x.textContent.replace(/\s+/g, " ").trim()));
     check("Switch campaign lists both, the current one ticked", items.length === 2 && items.some(x => /^✔ Friday One-Shots/.test(x)) && items.some(x => /The Sunken Crown DM/.test(x)), JSON.stringify(items));
@@ -75,10 +100,12 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("the home page hides the side menu until a place is picked", await dm.locator("#fside").isHidden());
     for (const [go, want] of [["tracker", "#tracker"], ["monsters", "#monsters"], ["spells", "#spells"]]) {
       await dm.evaluate(() => { location.hash = "home"; }); await dm.waitForSelector("#view-home.active");
-      await dm.click(`[data-home-go="${go}"]`); await dm.waitForTimeout(200);
+      if(go==="monsters") await dm.locator(".home-shortcuts summary").click();
+      await dm.locator(`[data-home-go="${go}"]`).first().click(); await dm.waitForTimeout(200);
       check(`the ${go} button opens its tab`, await hash(dm) === want && await dm.evaluate(w => document.querySelector("#view-" + w.slice(1)).classList.contains("active"), want));
     }
     await dm.evaluate(() => { location.hash = "home"; }); await dm.waitForSelector("#view-home.active");
+    await dm.locator('.home-shortcuts summary').click();
     await dm.click('[data-home-go="forge"]'); await dm.waitForTimeout(200);
     check("Forge a new hero opens Characters with the forge open", await hash(dm) === "#roster" && await dm.evaluate(() => document.querySelector("#forgeBox").open));
     check("the side menu comes back once a place is picked", await dm.locator("#fside").isVisible());
@@ -87,7 +114,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       !!document.querySelector('header .ru-brand[href="#home"]') &&
       !!document.querySelector('#ruTopnav [data-ru="home"][href="#home"]')));
     await dm.click('#ruTopnav [data-ru="home"]'); await dm.waitForSelector("#view-home.active");
-    await dm.click('[data-home-go="spells"]'); await dm.waitForSelector("#view-spells.active");
+    await dm.locator('#homeMain .ru-feature[data-home-go="spells"]').click(); await dm.waitForSelector("#view-spells.active");
     await dm.click('header .ru-brand'); await dm.waitForSelector("#view-home.active");
 
     // A plain address opens Home even after a tool was used.
@@ -105,14 +132,16 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await ava.waitForSelector("#gate:not(.open)", { state: "attached" }); await ava.waitForSelector("#view-home.active");
     t = await homeText(ava);
     check("a player's home: their campaign, as a player", /The Sunken Crown/.test(t) && /You are a player/.test(t), t);
-    check("…the Player panel first, marked as their role", await ava.evaluate(() => { const p = [...document.querySelectorAll(".home-path")]; return /Player/.test(p[0].textContent) && p[0].classList.contains("mine"); }));
-    check("…the DM buttons are shown but wait for a campaign of their own", await ava.evaluate(() => [...document.querySelectorAll('.home-path:nth-child(2) [data-home-go]')].every(b => b.dataset.homeOff === "1")) && /Weave new destinies to run a campaign of your own/.test(t));
-    check("…and the Journal button is there for a player", await ava.locator('[data-home-go="journal"]').count() === 1);
-    await ava.tap('[data-home-go="tracker"]'); await ava.waitForSelector("#dmForm");
-    check("a waiting DM button offers to weave a campaign of their own", await ava.locator("#joinForm").isHidden());
+    await checkLayout(ava,390,844);
+    check("the Player role is still identified", await ava.locator('.ru-role[data-home-current-role="true"]').textContent().then(t=>/Player/.test(t)));
+    check("the DM role offers a new campaign and does not expose DM-only shortcuts",
+      await ava.locator('.ru-role[data-home-go="tracker"][data-home-off="1"]').count()===1 &&
+      await ava.locator('.home-shortcuts [data-home-go="monsters"]').count()===0);
+    await ava.locator(".home-shortcuts summary").tap();
+    check("the Journal remains available in More tools", await ava.locator('.home-shortcuts [data-home-go="journal"]').isVisible());
+    await ava.locator('.ru-role[data-home-go="tracker"]').tap(); await ava.waitForSelector("#dmForm");
+    check("a player choosing the DM role can weave a campaign of their own", await ava.locator("#joinForm").isHidden());
     await ava.evaluate(() => { document.querySelector('#gate [data-g="back"]')?.click(); });
-    const phone = await ava.evaluate(() => { const r = document.querySelector(".home-paths").getBoundingClientRect(); return { w: r.width, page: document.documentElement.scrollWidth, vw: innerWidth }; });
-    check("on a phone the home page fits the screen", phone.page <= phone.vw, JSON.stringify(phone));
     check("on a phone the home page hides the bottom bar", await ava.locator("#mobileNav").isHidden());
 
     // Home remembers the exact tool through account choices and doesn't ask twice.
