@@ -1,0 +1,78 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),http=require("node:http"),path=require("node:path");
+const {chromium}=require("playwright");
+const folder=path.join(__dirname,"../../public");
+const mime={".html":"text/html",".css":"text/css",".js":"text/javascript",".json":"application/json",".webp":"image/webp",".svg":"image/svg+xml"};
+const server=http.createServer((req,res)=>{
+  const p=path.resolve(folder,"."+new URL(req.url,"http://localhost").pathname);
+  const f=p===folder?path.join(folder,"index.html"):p;
+  if(!f.startsWith(folder+path.sep)){res.writeHead(404).end();return;}
+  fs.readFile(f,(err,data)=>err?res.writeHead(404).end():res.writeHead(200,{"Content-Type":mime[path.extname(f)]||"application/octet-stream"}).end(data));
+});
+(async()=>{
+  await new Promise(r=>server.listen(0,r));
+  let browser;
+  try{
+    browser=await chromium.launch({ignoreDefaultArgs:["--disable-popup-blocking"]});
+    const ctx=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:"block"});
+    const errs=[];ctx.on("page",pg=>pg.on("pageerror",e=>errs.push(e.message)));
+    await ctx.addInitScript(()=>{ if(location.protocol==="http:" || location.protocol==="https:")localStorage.setItem("dmforge.offline","1"); });
+    const main=await ctx.newPage(),root="http://localhost:"+server.address().port+"/";
+    await main.goto(root+"#map");
+    await main.waitForFunction(()=>typeof ruDungeonConsole==="function" && !!currentMap);
+    const pop=(page,button)=>Promise.all([ctx.waitForEvent("page",{timeout:8000}),button.click()]).then(([page])=>page);
+    const framed=(page,after=0)=>page.waitForFunction(n=>window.tvFrames>n,after);
+    const frame=(page)=>page.evaluate(()=>window.tvFrames);
+    await main.locator("#mapToRun").click();
+    const dm=await pop(main,main.locator("#mapRunBar").getByRole("button",{name:"Present to players"}));
+    await dm.getByRole("heading",{name:/ · DM/}).waitFor();
+    const dungeon=await pop(dm,dm.getByRole("button",{name:"Open player display"}));
+    await framed(dungeon);
+    assert.match(dungeon.url(),/#dungeon$/);
+    let n=await frame(dungeon);
+    await dm.getByRole("button",{name:"Toggle room visibility"}).click();
+    await framed(dungeon,n);
+    assert.equal(await main.evaluate(()=>{const o=currentMap.rooms[0]; return HOST.fog[o.cy*currentMap.W+o.cx];}),0);
+    n=await frame(dungeon);
+    await dm.getByRole("button",{name:"Undo fog"}).click();
+    await framed(dungeon,n);
+    console.log("PASS dungeon DM controls and independent player view update shared fog, including Undo");
+    await main.locator("#mapRunDone").click();
+    await main.evaluate(()=>{location.hash="world";});
+    await main.waitForFunction(()=>document.getElementById("view-world").classList.contains("active"));
+    await main.evaluate(()=>{atlasMake("world",{seed:"separate-display"});atlasOpen("world");});
+    const world=await pop(main,main.locator('[data-at="tv"]'));
+    await framed(world);
+    assert.match(world.url(),/#world$/);
+    assert.equal(dungeon.isClosed(),false);
+    assert.equal(await dungeon.locator("#wait").isHidden(),true);
+    const eid=await main.evaluate(()=>{
+      const c=blankCampaign("Pop-out Party"),e=newEncounter(null,"Goblin watch",2,[{name:"Goblin",stat:"Goblin",cr:.25,count:2}],{},c);
+      e.enemies[0].init=20;e.enemies[1].init=12;e.status="Active";e.round=1;e.turn=e.enemies[0].id;c.encounters=[e];
+      Store.save(c);activeId=c.id;subTab="encounters";location.hash="tracker";return e.id;
+    });
+    await main.waitForSelector("#view-tracker.active .ru-enc-work");
+    const fight=await pop(main,main.getByRole("button",{name:"Pop out fight",exact:true}).first());
+    await fight.getByRole("heading",{name:"Goblin watch · DM"}).waitFor();
+    const order=await pop(fight,fight.getByRole("button",{name:"Open player turn order display"}));
+    await framed(order);
+    assert.match(order.url(),/#fight$/);
+    const worldFrame=await frame(world); const dungeonFrame=await frame(dungeon); const orderFrame=await frame(order);
+    await fight.getByRole("button",{name:"Next turn",exact:true}).click();
+    await framed(order,orderFrame);
+    assert.equal(await main.evaluate(eid=>{const e=findEnc(curCamp(),eid);return e.turn===e.enemies[1].id;},eid),true);
+    assert.equal(await frame(world),worldFrame); assert.equal(await frame(dungeon),dungeonFrame);
+    assert.equal(ctx.pages().length,6);
+    await fight.getByRole("button",{name:"Open player turn order display"}).click();
+    await framed(order,orderFrame+1);
+    assert.equal(ctx.pages().length,6);
+    await world.close();
+    assert.equal(await dungeon.locator("#wait").isHidden(),true);
+    assert.equal(await order.locator("#wait").isHidden(),true);
+    await Promise.all([dungeon.waitForEvent("close"),dm.getByRole("button",{name:"Close player display"}).click()]);
+    assert.equal(order.isClosed(),false);
+    const paths=ctx.pages().map(p=>p.url());
+    assert.ok(paths.some(s=>s.endsWith("#tracker")));
+    assert.deepEqual(errs,[]);
+    console.log("PASS Dungeon, World and initiative displays coexist; Next turn only refreshes initiative; closing a display leaves the others running");
+  } finally { await browser?.close();server.close(); }
+})().catch(err=>{console.error(err);process.exitCode=1;});

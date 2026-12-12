@@ -18,7 +18,7 @@ function gestaltHeaderHTML(c) {
   const tracks = gbTracks(c);
   const trackTag = t => { const name = gbSubclassName(t.subclassId); return `<span class="tag gold" data-gbtrack="${esc(t.id)}" title="Class ${esc(t.id)}">${esc(t.classId)} ${t.level}${name ? ` · ${esc(name)}` : t.level >= subclassLevel("2024", t.classId) ? " · subclass not chosen" : ""}</span>`; };
   const variantText = (GB_VARIANT_TEXT[c.gestaltVariant] || "").replace(/<[^>]*>/g, "");
-  return `<div class="row" style="align-items:flex-start;flex-wrap:wrap;gap:8px"><div style="flex:1 1 240px;min-width:0"><div class="sheet-h">${esc(c.name)}</div>
+  return `<div class="row" style="align-items:flex-start;flex-wrap:wrap;gap:8px"><div data-gbidentity style="flex:1 1 240px;min-width:0"><div class="sheet-h">${esc(c.name)}</div>
       <p class="muted" data-gbhead style="margin:4px 0 0">${esc(gbHeadLine(c))}</p></div>
     <div class="gb-acts"><button class="btn sm" type="button" data-gbact="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-gbact="cards" title="Printable cards for this character's prepared and granted spells">🃏 Spell cards</button><button class="btn sm" type="button" data-gbedit>✎ Change build</button><button class="btn sm" type="button" data-pcfile title="A Forge character file you can import again, here or on another device">⬇ Save as file</button>${characterDeleteButton(c)}</div></div>
     <div class="gen-sub" data-gbtags>${tracks.map(trackTag).join("")}<span class="tag">Level ${c.characterLevel}</span>
@@ -40,7 +40,7 @@ function gestaltQuickSheetHTML(c, S) {
 }
 const GB_JUMP = [["gbcombat", "❤ Combat"], ["gbatk", "🗡 Attacks"], ["gbturn", "⚔ Turn"], ["gbres", "⚡ Resources"], ["gbgear", "🎒 Gear"], ["features", "📜 Features"], ["spells", "✦ Spells"], ["gbfeats", "★ Feats"]];
 /* v: the Gestalt view; a Warlock gets the Invocations link, as on a Standard sheet (owner, 2026-12-02) */
-const gestaltJumpHTML = (c, v) => `<div class="sheet-jump" role="navigation" aria-label="Jump to part of the sheet">${[...GB_JUMP.slice(0, 6), ...(v && hasInvocations(v) ? [["invocations", "✧ Invocations"]] : []), ...GB_JUMP.slice(6)].filter(([k]) => k !== "spells" || gbHasSpells(c)).map(([k, l]) => `<a role="button" tabindex="0" data-jump="${k}">${l}</a>`).join("")}</div>`;
+const gestaltJumpHTML = (c, v) => `<div class="sheet-jump" data-ru-native-gestalt-nav role="navigation" aria-label="Jump to part of the sheet">${[...GB_JUMP.slice(0, 6), ...(v && hasInvocations(v) ? [["invocations", "✧ Invocations"]] : []), ...GB_JUMP.slice(6)].filter(([k]) => k !== "spells" || gbHasSpells(c)).map(([k, l]) => `<a role="button" tabindex="0" data-jump="${k}">${l}</a>`).join("")}</div>`;
 const gbHasSpells = c => { const { classes, slots } = gestaltCasting(c); return !!(classes.length || slots.pact || gbGrantedSpells(c).length); };
 
 /* ---- resources (7.7): shared pools, each class's own, species and feats ---- */
@@ -86,14 +86,16 @@ function gestaltResourcesHTML(c) {
 function gbSpellRef(c, name, trigger) {
   const sp = spellOf("2024", name);
   if (!sp) { toast("That spell isn't in the spell list"); return; }
-  const by = [...new Set((c.prepared || []).filter(p => p && p.n === name && p.cls).map(p => p.cls))], grant = gbGrantedSpells(c).find(p => p.n === name);
+  const grants = gbGrantedSpells(c), by = [...new Set((c.prepared || []).filter(p => p && p.n === name && p.cls).map(p => p.cls))];
+  const lightBearer = gbLightBearer(c, sp, grants);
+  const grant = (lightBearer && grants.find(p => p.n === name && p.sources.some(s => s.feature === "Light Bearer"))) || grants.find(p => p.n === name);
   const stats = [["Casting time", sp.t], ["Range", sp.r], ["Components", [sp.cp, sp.m ? `(${sp.m})` : ""].filter(Boolean).join(" ")], ["Duration", `${sp.co ? "Concentration, " : ""}${sp.du || ""}`]].filter(([, x]) => x);
   const casters = gestaltCasting(c).classes.filter(k => by.includes(k.cls) || grant?.sources.some(s => s.cls === k.cls));
   characterReference(name, `<div class="spell-rules"><p class="muted" style="margin:2px 0 8px">${sp.l ? ordinal(sp.l) : "Cantrip"} · ${esc(String(sp.s || "").toLowerCase())}${sp.ri ? " · ritual" : ""}</p>
     ${casters.length ? `<p data-gbspellas>${casters.map(k => `<b>As ${esc(k.cls)}:</b> save DC ${k.dc}, spell attack ${sgn(k.atk)} (${esc(AB_FULL[k.ab])})`).join("<br>")}</p>` : ""}
     ${grant ? `<p class="hint">${preparedGrantBadge(grant)}</p>` : ""}${!casters.length && grant ? `<p class="hint">Cast with the spellcasting ability its species trait or feat names.</p>` : ""}
     <div class="sp-stats">${stats.map(([k, x]) => `<div><span>${esc(k)}</span>${esc(x)}</div>`).join("")}</div>
-    <div class="spell-desc">${spFormat(sp.d || "")}</div>${casters.length > 1 ? `<p class="hint">Prepared by both classes: choose which one casts it before resolving it (§7.3).</p>` : ""}${gbCastHTML(c, sp, casters)}</div>`, trigger);
+    <div class="spell-desc">${spFormat(sp.d || "")}</div>${casters.length > 1 ? `<p class="hint">Prepared by both classes: choose which one casts it before resolving it (§7.3).</p>` : ""}${gbCastHTML(c, sp, casters, lightBearer)}</div>`, trigger);
 }
 /* every spell on the sheet, prepared and granted, for the spell cards */
 function gbSheetSpells(c) {
@@ -113,7 +115,7 @@ body{margin:0;padding:24px;background:#5a5a5a}@media print{body{background:#fff;
 function gestaltSheetDoc(c) {
   const v = gestaltView(c), S = v.S, tracks = gbTracks(c), R = gestaltResources(c), { classes: casters, slots } = gestaltCasting(c), granted = gbGrantedSpells(c);
   const field = (x, l) => `<div><div class="v">${esc(x)}</div><div class="lab">${esc(l)}</div></div>`;
-  const foot = n => `<div class="foot">Dungeon Master's Forge · Gestalt character sheet (rules v${+c.rulesVersion || 1}) · page ${n}</div>`;
+  const foot = n => `<div class="foot">Realms Unbound · Gestalt character sheet (rules v${+c.rulesVersion || 1}) · page ${n}</div>`;
   const hdr = cells => `<div class="hdr"><div class="namebox"><div class="v">${esc(c.name)}</div><div class="lab">Character name</div></div><div class="hgrid">${cells.map(([x, l]) => field(x, l)).join("")}</div></div>`;
   const parts = list => list.map(([l, x]) => `${l} ${x < 0 ? "−" + Math.abs(x) : x}`).join(" + ");
   const train = (l, rows) => `<div><b>${l}:</b> ${rows.length ? rows.map(([t, from]) => `${esc(t)} <span class="lab">(${esc(from.join(" / "))})</span>`).join(", ") : "none"}</div>`;

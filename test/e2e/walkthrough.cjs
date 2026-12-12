@@ -7,6 +7,7 @@ const log = (...a) => console.log(...a);
   const mk = async (tag, opts = {}) => { const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...opts }); const p = await ctx.newPage(); p.on("pageerror", e => errs.push(tag + ": " + e.message)); p.on("console", m => m.type() === "error" && errs.push(tag + " console: " + m.text())); return p; };
   const dm = await mk("dm");
   await dm.goto(URL);
+  await dm.click("#ruHomeSignIn");
   await dm.waitForSelector("#gate.open");
   await dm.screenshot({ path: SP + "/1-signin.png" });
   await dm.click('#gate [data-g="up"]');
@@ -24,7 +25,8 @@ const log = (...a) => console.log(...a);
 
   const ava = await mk("ava", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await ava.goto(URL);
-  await ava.click('#gate [data-g="up"]');
+  await ava.click("#ruHomeSignIn");
+  await ava.click("text=New here? Create an account");
   await ava.fill("#gName", "Ava"); await ava.fill("#gEmail", "ava@example.com"); await ava.fill("#gPass", "password123");
   await ava.click("#gateForm button[type=submit]");
   await ava.fill("#jCode", code.toLowerCase());

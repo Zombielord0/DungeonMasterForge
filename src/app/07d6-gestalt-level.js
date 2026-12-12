@@ -83,24 +83,24 @@ function gestaltLevelSummaryHTML(c) {
     </ul>
     ${feats.length ? `<p style="margin:8px 0 4px"><b>New features</b></p><ul class="plain">${feats.map(f => `<li>${esc(f.f)} <small class="muted">(${esc(f.mcsub ? f.mcsub + ", " : "")}${esc(f.mc)} ${f.l})</small></li>`).join("")}</ul>` : `<p class="hint">No new class features at this level.</p>`}
     <p class="hint">Scores, other choices, equipment, notes, damage taken and spent resources are kept. Both classes advance; you stay one character level (§1.2).</p>
-    <div class="row" style="gap:8px"><button class="btn primary" type="button" data-gblvok ${ready ? "" : "disabled"}>⬆ Level up to ${L}</button><button class="btn" type="button" data-gblvcancel>Cancel</button></div>
+    <div class="row" style="gap:8px"><button class="btn primary" type="button" data-gblvok ${ready ? "" : "disabled"}>Level up to ${L}</button><button class="btn" type="button" data-gblvcancel>Cancel</button></div>
   </div>`;
 }
 
 function gestaltLevelHTML(c) {
   const L = c.characterLevel, xp = +c.xp || 0, nx = xpNext(c), hist = Array.isArray(c.gestaltHistory) ? c.gestaltHistory.slice(-5).reverse() : [];
   const histText = h => h && typeof h === "object" ? (h.kind === "retrain" ? `Retrained ${h.from} → ${h.to}` : `Level ${h.from} → ${h.to}`) + (typeof h.at === "string" ? ` · ${h.at.slice(0, 10)}` : "") : "";
-  return `<div class="sec" data-gblevel><div class="sec-h"><h3>Level and experience</h3></div>
+  return `<section class="gb-setup-group" data-gblevel aria-labelledby="gbLevelHeading"><h4 class="gb-group" id="gbLevelHeading">Level and experience</h4>
     <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center">
       <span class="tag gold">Level ${L}</span>
       <label class="lbl" style="margin:0;flex:0 0 160px">Experience<input type="number" min="0" data-gbxp value="${esc(c.xp ?? "")}" placeholder="XP"></label>
       ${nx === null ? `<span class="hint" style="margin:0">Level 20: the maximum.</span>` : xp >= nx ? `<span class="tag gold lv-ready">✨ Enough XP for level ${L + 1}</span>` : `<span class="hint" style="margin:0">${(nx - xp).toLocaleString()} XP to level ${L + 1}</span>`}
       <span style="flex:1"></span>
-      ${L < 20 ? `<button class="btn primary sm" type="button" data-gblvup>⬆ Level up</button>` : ""}${L > 1 ? `<button class="btn sm" type="button" data-gblvdown>⬇ Level down</button>` : ""}
+      ${L < 20 ? `<button class="btn primary sm" type="button" data-gblvup>Level up to ${L + 1}</button>` : ""}${L > 1 ? `<button class="btn sm" type="button" data-gblvdown>Level down</button>` : ""}
     </div>
     <p class="hint">Level up with experience or by milestone, one level at a time: both tracks advance together (with your DM's permission, a track can take a new class, §16.1). For bigger changes use ✎ Change build.</p>
     ${GL.id === c.id ? gestaltLevelSummaryHTML(c) : ""}
-    ${hist.length ? `<p class="hint">History: ${hist.map(h => esc(histText(h))).filter(Boolean).join(" · ")}</p>` : ""}</div>`;
+    ${hist.length ? `<p class="hint">History: ${hist.map(h => esc(histText(h))).filter(Boolean).join(" · ")}</p>` : ""}</section>`;
 }
 
 /* apply a level change, keeping damage taken: current hit points move with the maximum */

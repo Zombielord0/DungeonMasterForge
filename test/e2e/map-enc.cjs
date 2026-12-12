@@ -46,6 +46,14 @@ const server = http.createServer((req, res) => {
     check("Run this fight opens the fight window over the map", s.open && s.mapStill, JSON.stringify(s));
     check("…with the room's monsters, initiative rolled and the fight started", s.rows.length >= 1 && s.init && s.active, JSON.stringify(s));
     check("…and that fight's turn order is on the TV", s.tv);
+    const current = await p.evaluate(() => findEnc(curCamp(), FIGHT.eid).turn);
+    await p.click("#fightWin [data-fmin=minimize]");
+    check("minimizing a live fight frees the map, without clearing the encounter or its turn",
+      await p.evaluate(turn => location.hash === "#map" && !document.documentElement.classList.contains("fight-open") &&
+        $("#fightWin").classList.contains("fight-minimized") && findEnc(curCamp(), FIGHT.eid)?.turn === turn, current));
+    await p.click("#fightWin [data-fmin=resume]");
+    check("resuming returns to the same fight and turn", await p.evaluate(turn =>
+      !$("#fightWin").classList.contains("fight-minimized") && findEnc(curCamp(), FIGHT.eid)?.turn === turn, current));
     await p.click('#fightWin [data-fsel="pc:rook"]');
     await p.click("#fightDetails [data-fsheet]");
     check("a room fight opens the hero's full sheet", await p.locator('#view-roster.active [data-rf="name"]').inputValue() === "Rook");

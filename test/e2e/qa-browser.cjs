@@ -47,17 +47,28 @@ const server = http.createServer((req, res) => {
     await p.goto(URL + "#compendium"); await p.waitForTimeout(300);
     const noIcon = await p.evaluate(() => [...document.querySelectorAll("#fside nav a[data-view]")].filter(a => !getComputedStyle(a).getPropertyValue("--ic").trim()).map(a => a.dataset.view));
     check("every tab in the side menu has its own icon", !noIcon.length && await p.evaluate(() => document.querySelectorAll("#fside nav a[data-view]").length > 10), noIcon.join());
-    // the app icons and the header emblem (new picture, 2026-11-24): each loads at its stated size
-    const pics = await p.evaluate(async () => {
-      const load = src => new Promise(res => { const i = new Image(); i.onload = () => res([src, i.naturalWidth, i.naturalHeight]); i.onerror = () => res([src, 0, 0]); i.src = src; });
-      const man = await (await fetch("/manifest.webmanifest")).json();
-      const want = [...man.icons.map(x => [x.src, +x.sizes.split("x")[0]]), ["/icons/apple-touch-icon.png", 180], ["/icons/emblem.webp", 144]];
-      const got = await Promise.all(want.map(([src]) => load(src)));
-      return { bad: got.filter(([src, w, h], k) => w !== want[k][1] || h !== w).map(x => x.join(" ")), emblem: (document.querySelector("img.emblem") || {}).naturalWidth };
+    // Empty-state artwork is shared with the header, and legacy icon URLs must not serve the Forge crest.
+    const brand = await p.evaluate(async () => {
+      const logo = new URL(document.querySelector(".ru-brand img").src).pathname;
+      const heads = [...document.querySelectorAll(".empty h2")].filter(h => getComputedStyle(h, "::before").backgroundImage !== "none");
+      const wrong = heads.filter(h => !getComputedStyle(h, "::before").backgroundImage.includes(logo)).map(h => h.textContent);
+      const sameImage = async (a, b) => {
+        const [x, y] = await Promise.all([a, b].map(async url => {
+          const r = await fetch(url);
+          if (!r.ok || !r.headers.get("content-type")?.startsWith("image/")) throw Error("Missing brand art: " + url);
+          return new Uint8Array(await r.arrayBuffer());
+        }));
+        return x.length === y.length && x.every((v, i) => v === y[i]);
+      };
+      const aliases = { "icon-192.png":"ru-app-192.png", "icon-512.png":"ru-app-512.png", "apple-touch-icon.png":"ru-apple-180.png", "maskable-512.png":"ru-maskable-512.png" };
+      const stale = [];
+      for (const [old, current] of Object.entries(aliases)) if (!await sameImage("/icons/" + old, "/icons/" + current)) stale.push(old);
+      if (!await sameImage("/icons/emblem.webp", logo)) stale.push("emblem.webp");
+      const sw = await fetch("/sw.js").then(r => r.text());
+      return { logo, count: heads.length, wrong, stale, offline: sw.includes(JSON.stringify(logo)) };
     });
-    const emptyPic = await p.evaluate(() => { const h = document.querySelector(".empty h2"); return h ? getComputedStyle(h, "::before").backgroundImage : ""; });
-    check("empty pages show the emblem above their heading", /\/icons\/emblem\.webp/.test(emptyPic), emptyPic.slice(0, 80));
-    check("the app icons and header emblem load at their sizes", !pics.bad.length && pics.emblem === 144, JSON.stringify(pics));
+    check("empty states use the same Realms Unbound logo as the header", brand.count > 1 && !brand.wrong.length, JSON.stringify(brand));
+    check("legacy icon URLs serve new artwork and the wordmark is cached offline", !brand.stale.length && brand.offline, JSON.stringify(brand));
 
     // 4. the Characters tab comes back to the character that was open
     await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof keepPC === "function");
@@ -321,7 +332,7 @@ const server = http.createServer((req, res) => {
 
     // UI review (2026-11-24), laptop: Saved / Backup / bell share the title's row; Skip to content; Next turn leads a fight
     await p.goto(URL + "#generate"); await p.reload(); await p.waitForFunction(() => typeof route === "function"); await p.waitForTimeout(800);
-    const hdr = await p.evaluate(() => { const mid = r => (r.top + r.bottom) / 2, b = document.querySelector("#storeBadge").getBoundingClientRect(), t = document.querySelector(".brand").getBoundingClientRect(); return { level: Math.round(Math.abs(mid(b) - mid(t))) }; });
+    const hdr = await p.evaluate(() => { const mid = r => (r.top + r.bottom) / 2, b = document.querySelector("#storeBadge").getBoundingClientRect(), t = document.querySelector(".ru-brand").getBoundingClientRect(); return { level: Math.round(Math.abs(mid(b) - mid(t))) }; });
     check("UI: on laptops, Saved / Backup / the bell sit beside the title (the tabs are in the side menu)", hdr.level < 30, JSON.stringify(hdr));
     await p.keyboard.press("Tab"); /* the first Tab on a fresh page */
     const skip = await p.evaluate(() => document.activeElement && document.activeElement.id);
@@ -369,7 +380,7 @@ const server = http.createServer((req, res) => {
         check("UI phone: the fight bar's Next turn moves to the next creature", moved.turn === 1 && /Goblin 2/.test(moved.bar), JSON.stringify(moved));
         await ph.goto(URL + "#roster"); await ph.waitForTimeout(200);
         const barGone = await ph.evaluate(() => document.querySelector("#fightBar").hidden);
-        await ph.getByRole("button", { name: "Forge tools menu" }).tap();
+        await ph.getByRole("button", { name: "Realms Unbound tools menu" }).tap();
         await ph.locator("#fside").getByRole("link", { name: "Compendium" }).tap();
         await ph.click('#mobileNavLinks a[href="#tracker"]'); await ph.waitForTimeout(400);
         const inView = await ph.evaluate(() => { const r = document.querySelector("#view-tracker .encard.live"); if (!r) return "none"; const b = r.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; });
@@ -401,10 +412,20 @@ const server = http.createServer((req, res) => {
         const c = curCamp(); c.name = "A Rather Long Campaign Name For Phones"; c.encounters = [newEncounter(null, "Fight", 3, [{ name: "Goblin", stat: "Goblin", cr: 0.25, count: 1, boss: false }])];
         Store.save(c); subTab = "encounters"; renderTracker();
         const td = [...document.querySelectorAll(".foes:not(.pg-table) tbody tr:first-child td")].map(x => getComputedStyle(x, "::before").content);
-        const t = document.querySelector(".camp-title-row .title-input").getBoundingClientRect(), b = document.querySelector("#exportCamp").getBoundingClientRect();
-        return { labels: td.slice(1, 6), titleWide: t.width > innerWidth * 0.6, below: b.top >= t.bottom - 1 };
+        const title = document.querySelector("#campNameHeading"), nameRow = title.parentElement;
+        const t = nameRow.getBoundingClientRect(), b = document.querySelector("#exportCamp").getBoundingClientRect();
+        return { labels: td.slice(1, 6), titleWide: t.width > innerWidth * 0.6 && title.scrollWidth <= title.clientWidth + 1, below: b.top >= t.bottom - 1 };
       });
       check(`${width} px: Tracker encounter boxes are labelled; the campaign name has room`, trk.labels.join() === '"AC","HP","Damage / heal","Init","Conditions"' && trk.titleWide && trk.below, JSON.stringify(trk));
+      await ph.getByRole("button", { name: "Rename", exact: true }).click();
+      const nameInput = ph.getByRole("textbox", { name: "Campaign name" });
+      const activeName = await nameInput.evaluate(el => document.activeElement === el);
+      await nameInput.fill("Renamed from phone");
+      await nameInput.press("Enter");
+      check(`${width} px: campaign name is editable with Rename and returns to a heading`,
+        activeName && !(await nameInput.isVisible()) &&
+        await ph.getByRole("heading", { name: "Renamed from phone" }).isVisible() &&
+        await ph.evaluate(() => Store.get(curCamp().id).name === "Renamed from phone"));
       await ph.goto(URL + "#roster"); await ph.waitForFunction(() => typeof mobileNavSync === "function");
       check(`${width} px: bottom bar words aren't split or cut off`, nav.some(n => n.t === "Compendium") && nav.every(n => n.lines === 1 && !n.over), JSON.stringify(nav));
       await ph.context().close();

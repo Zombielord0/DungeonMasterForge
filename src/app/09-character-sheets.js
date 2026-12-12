@@ -692,7 +692,7 @@ function sheetDoc(c) {
   const sv = a => c.mods[a] + (c.saves.includes(a) ? c.prof : 0);
   const field = (v, l) => `<div><div class="v">${esc(v)}</div><div class="lab">${l}</div></div>`;
   const dots = n => Array.from({ length: n }, () => `<span class="dot"></span>`).join("");
-  const foot = n => `<div class="foot">Dungeon Master's Forge · 5e character sheet · page ${n}</div>`;
+  const foot = n => `<div class="foot">Realms Unbound · 5e character sheet · page ${n}</div>`;
   const nameHdr = (extra) => `<div class="hdr"><div class="namebox"><div class="v">${esc(c.name)}</div><div class="lab">Character name</div></div><div class="hgrid">${extra}</div></div>`;
   const first = c.name.split(" ")[0];
   // page 1

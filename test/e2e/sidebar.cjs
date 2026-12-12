@@ -26,6 +26,7 @@ async function open(browser, URL, vp) {
 async function walk(p, who, phone) {
   const links = await p.evaluate(() => [...document.querySelectorAll("#fside nav a[data-view]")].filter(a => !a.hidden).map(a => a.dataset.view));
   check(`${who}: the menu lists tabs`, links.length > 0);
+  await p.evaluate(() => { location.hash = "#generate"; }); await p.waitForTimeout(300); /* Home (the first page) has no side menu */
   for (const v of links) {
     p.__errs.length = 0;
     if (phone) { await p.click("#mobileMore"); await p.waitForTimeout(250); }
@@ -61,7 +62,7 @@ async function walk(p, who, phone) {
     let { p, ctx } = await open(browser, URL, { width: 1280, height: 800 });
     check("the tabs are in the side menu, not the header", await p.evaluate(() => document.querySelectorAll("#fside nav a[data-view]").length > 10 && !document.querySelector("header nav")));
     check("the menu sits on the left beside the page", await p.evaluate(() => { const r = document.querySelector("#fside").getBoundingClientRect(), m = document.querySelector("main").getBoundingClientRect(); return r.left === 0 && r.width > 200 && m.left >= r.right - 1; }));
-    check("group headings show (Players only once signed in)", await p.evaluate(() => [...document.querySelectorAll("#fside .fside-grp")].filter(h => !h.hidden).map(h => h.textContent.trim()).join(",")) === "Prep,Characters,Rules,Forge");
+    check("group headings show (Players only once signed in)", await p.evaluate(() => [...document.querySelectorAll("#fside .fside-grp")].filter(h => !h.hidden).map(h => h.textContent.trim()).join(",")) === "DM Toolkit,Characters,Rules,Feedback");
     await p.evaluate(() => { const k = blankCampaign("Side test"); Store.save(k); activeId = k.id; });
     await p.waitForTimeout(700);
     check("Campaign Tracker's sections start folded", await p.evaluate(() => document.querySelector('#fside [data-subs-of="tracker"]').hidden));
@@ -79,6 +80,10 @@ async function walk(p, who, phone) {
     await p.click('#fside [data-side-toggle="world"]');
     await p.click('#fside [data-side-go="world"][data-side-sec="build"]'); await p.waitForTimeout(500);
     check("World → World builder opens the builder", await p.evaluate(() => location.hash === "#world" && W.mode === "build"));
+    check("desktop: search is in the banner and collapse is in the side panel", await p.evaluate(() =>
+      ["sideQ","sideResults"].every(id=>document.getElementById(id).closest("#ruDesktopSearch")) &&
+      !!document.querySelector("#fside #sideFoldBtn") && !document.querySelector("header #sideFoldBtn")));
+    check("desktop: no duplicate Home link in the side panel", await p.locator('#fside a[href="#home"]').count() === 0);
     await p.click("#sideFoldBtn"); await p.waitForTimeout(250);
     check("folding shrinks the menu to icons", await p.evaluate(() => document.querySelector("#fside").getBoundingClientRect().width < 70));
     await p.reload(); await p.waitForFunction(() => typeof route === "function"); await p.waitForTimeout(300);
@@ -96,6 +101,16 @@ async function walk(p, who, phone) {
     });
     await p.evaluate(() => { spLoad(); const c = PCS.roster[0], s = SP.data["2024"].find(x => x.n === "Fireball"); togglePrep(c, s, "2024"); pcPersist(); }); /* forged casters start with no spells (on purpose) */
     check("compendiumMatches finds Fireball", await p.evaluate(async () => (await compendiumMatches({ query: "fireball", ed: "2024" })).rows.some(r => r.kind === "Spell" && r.name === "Fireball")));
+    const desktopSize=p.viewportSize();
+    await p.setViewportSize({width:874,height:624});
+    await p.fill("#sideQ", "fireball");
+    await p.locator("#sideResults [data-side-hit]").first().waitFor();
+    check("874px banner: search opens below the input and stays in view", await p.evaluate(()=>{
+      const input=$("#sideQ").getBoundingClientRect(), results=$("#sideResults").getBoundingClientRect();
+      return input.width>=130 && results.left>=0 && results.right<=innerWidth && results.top>=input.bottom && results.bottom<=innerHeight;
+    }));
+    await p.keyboard.press("Escape");
+    await p.setViewportSize(desktopSize);
     await p.fill("#sideQ", "fireball"); await p.waitForTimeout(900);
     const groups = await p.evaluate(() => [...document.querySelectorAll("#sideResults .fside-rgrp")].map(h => h.textContent.trim()));
     check("fireball shows Your stuff and Rules, no Tabs", groups.join(",") === "Your stuff,Rules", groups.join(","));
@@ -136,10 +151,14 @@ async function walk(p, who, phone) {
     await p.evaluate(() => [...document.querySelectorAll("#sideResults [data-side-hit]")].find(b => /Elara Test/.test(b.textContent)).click()); await p.waitForTimeout(400);
     check("IDEA-5: opening a result says where it landed", await p.evaluate(() => /Elara Test/.test(document.querySelector("#toast").textContent) && document.querySelector("#toast").classList.contains("show")));
     await p.click("#sideFoldBtn"); await p.waitForTimeout(250);
-    check("IDEA-1: a folded menu shows a search button", await p.evaluate(() => { const b = document.querySelector("#sideSearchBtn"); return !!b && b.getBoundingClientRect().width > 0; }));
-    await p.click("#sideSearchBtn"); await p.waitForTimeout(250);
-    check("IDEA-1: it opens the menu with the search box ready", await p.evaluate(() => document.querySelector("#fside").getBoundingClientRect().width > 200 && document.activeElement?.id === "sideQ"));
-    check("IDEA-1: the search button hides again when open", await p.evaluate(() => document.querySelector("#sideSearchBtn").getBoundingClientRect().width === 0));
+    await p.fill("#sideQ", "Elara Test");
+    await p.waitForFunction(() => !document.querySelector("#sideResults").hidden && /Elara Test/.test(document.querySelector("#sideResults").innerText));
+    check("banner search works without unfolding the sidebar", await p.evaluate(() =>
+      document.querySelector("#fside").getBoundingClientRect().width < 70 &&
+      document.querySelector("#sideResults").getBoundingClientRect().width > 0 &&
+      document.querySelector("#sideFoldBtn").getAttribute("aria-expanded") === "false"));
+    await p.click("#sideFoldBtn");
+    check("the same side-panel control expands the rail", await p.getAttribute("#sideFoldBtn","aria-expanded") === "true");
     await ctx.close();
 
     /* IDEA-3: a Tracker section with no campaign says what to do, and its button starts one on that section */
@@ -164,6 +183,9 @@ async function walk(p, who, phone) {
     check("phone: the menu is off-screen", await p.evaluate(() => document.querySelector("#fside").getBoundingClientRect().right <= 0 || getComputedStyle(document.querySelector("#fside")).visibility === "hidden"));
     check("phone: the bottom bar keeps its quick links", await p.evaluate(() => [...document.querySelectorAll("#mobileNavLinks a")].map(a => a.textContent).join(",")) === "Sheet,Spells,Encounter");
     await p.click("#mobileMore"); await p.waitForTimeout(300);
+    check("phone: search and Close stay inside the drawer", await p.evaluate(() =>
+      ["sideQ","sideFoldBtn","sideResults"].every(id=>document.getElementById(id).closest("#fside"))));
+    check("phone: no duplicate Home link in the drawer", await p.locator('#fside a[href="#home"]').count() === 0);
     check("phone: More opens the menu", await p.evaluate(() => document.documentElement.classList.contains("fside-open") && document.querySelector("#fside").getBoundingClientRect().left >= 0));
     await p.keyboard.press("Escape"); await p.waitForTimeout(300);
     check("phone: Escape closes it", await p.evaluate(() => !document.documentElement.classList.contains("fside-open")));

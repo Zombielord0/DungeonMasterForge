@@ -151,7 +151,7 @@ function renderCampList() {
   $("#campList").innerHTML = list.length ? list.map(c => {
     const done = (c.chapters || []).filter(x => x.done).length, tot = (c.chapters || []).length;
     return `<button class="camp-item ${c.id === activeId ? "on" : ""}" data-camp="${c.id}"><b>${esc(c.name)}</b><small>Lv ${c.currentLevel || 1} · ${(c.sessions || []).length} sessions${tot ? ` · ${Math.round(done / tot * 100)}%` : ""}</small></button>`;
-  }).join("") : `<p class="muted" style="font-size:15px">No campaigns yet. Forge one in the Generator, or start blank.</p>`;
+  }).join("") : `<p class="muted" style="font-size:15px">No campaigns yet. Build one in Adventure, or start blank.</p>`;
   $$(".campSelect").forEach(sel => {
     const keep = sel.value;
     const choices = sel.dataset.excludeCamp ? list.filter(c => c.id !== sel.dataset.excludeCamp) : list;
@@ -169,7 +169,7 @@ function renderTrackerMain() {
   if (!c) {
     /* a section picked from the side menu (Loot, Lore…) with no campaign yet: say where it lives, and start one on that section (QA idea, 2026-11-24) */
     const sec = window.sideReady && subTab !== "overview" ? (SIDE_SECTIONS.tracker.find(([k]) => k === subTab) || [])[1] : "";
-    main.innerHTML = `<div class="card empty"><h2>No campaign yet</h2><p>${sec ? `${esc(sec)} is kept in a campaign. ` : ""}Start a blank campaign, or forge an adventure in the Generator and save it here.</p><form data-newcamp-form><div data-newcamp-fields>${campaignCreationFields()}</div><button type="submit" class="btn primary" data-newcamp="1">+ Start a blank campaign</button></form><a class="btn" href="#generate" style="text-decoration:none;display:inline-block">Go to Generator</a></div>`;
+    main.innerHTML = `<div class="card empty"><h2>No campaign yet</h2><p>${sec ? `${esc(sec)} is kept in a campaign. ` : ""}Start a blank campaign, or build an adventure in Adventure and save it here.</p><form data-newcamp-form><div data-newcamp-fields>${campaignCreationFields()}</div><button type="submit" class="btn primary" data-newcamp="1">+ Start a blank campaign</button></form><a class="btn" href="#generate" style="text-decoration:none;display:inline-block">Open Adventure</a></div>`;
     return;
   }
   activeId = c.id; renderCampList();
@@ -185,10 +185,15 @@ function renderTrackerMain() {
   const active = c.quests.filter(q => q.status === "Active").length;
   const tabs = [["overview", "Overview"], ["session", "Open Session"], ["encounters", "Encounters", (c.encounters || []).length], ["sessions", "Sessions", c.sessions.length], ["party", "Party", c.party.length], ["npcs", "NPCs", c.npcs.length], ["lore", "Lore", (c.lore = c.lore || []).length], ["quests", "Quests", c.quests.length], ["loot", "Loot", c.loot.length], ["notes", "Notes"], ["maps", "Maps", (c.maps || []).length], ["calendar", "Calendar"], ["sources", "Sourcebooks"], ["handouts", "Handouts"]];
   let h = `<div class="card">
-    <div class="row camp-title-row" style="align-items:flex-start"><input class="title-input" type="text" data-field="name" value="${esc(c.name)}" aria-label="Campaign name">
-      <div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn sm" id="exportCamp">Export campaign</button><button class="btn sm danger" id="delCamp">Delete</button></div></div>
+    <div class="row camp-title-row">
+      <div class="camp-title-name">
+        <h2 id="campNameHeading">${esc(c.name || "Untitled campaign")}</h2>
+        <input id="campNameEdit" class="title-input" type="text" data-field="name" value="${esc(c.name)}" aria-label="Campaign name" hidden>
+        <button class="btn sm" id="campNameToggle" type="button" aria-controls="campNameEdit" aria-expanded="false">Rename</button>
+      </div>
+      <div class="camp-title-actions"><button class="btn sm" id="exportCamp">Export campaign</button><button class="btn sm danger" id="delCamp">Delete</button></div></div>
     <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap">
-      <div style="flex:0 0 auto" class="row"><span class="lbl" style="margin:0">Party level</span><input type="number" min="1" max="20" data-field="currentLevel" value="${c.currentLevel || 1}" style="width:70px"></div>
+      <div style="flex:0 0 auto" class="row"><label class="lbl" for="campPartyLevel" style="margin:0">Party level</label><input id="campPartyLevel" type="number" min="1" max="20" data-field="currentLevel" value="${c.currentLevel || 1}" style="width:70px"></div>
       <div style="flex:1;min-width:200px"><div class="row" style="justify-content:space-between;font-size:14px" ><span class="muted">Story progress</span><span><b id="pctTxt">${pct}%</b> <span class="muted">(${done}/${tot} ${c.gen && c.gen.outline.kind === "oneshot" ? "scenes" : "chapters"})</span></span></div><div class="progress"><div id="pctBar" style="width:${pct}%"></div></div></div>
     </div>
     <div class="stats"><span><b>${c.sessions.length}</b> sessions played</span><span><b>${active}</b> active quests</span><span><b>${c.party.length}</b> heroes</span><span><b>${c.npcs.length}</b> NPCs</span></div>
@@ -363,7 +368,7 @@ const NPC_PIC_MAX = 2048, npcPicUrls = [];
 const npcUrlOk = u => /^https:\/\/\S+$/i.test(String(u || ""));
 function npcPicHTML(it) {
   const id = esc(it.id), url = !it.img && npcUrlOk(it.imgUrl) ? it.imgUrl : "", has = !!(it.img || url);
-  const pic = it.img ? `<img alt="Picture of ${esc(it.name || "this NPC")}" data-npcimg="${esc(it.img)}">` : url ? `<img alt="Picture of ${esc(it.name || "this NPC")}" src="${esc(url)}" referrerpolicy="no-referrer">` : `<span class="npc-pic-empty">No picture</span>`;
+  const pic = it.img ? `<img alt="Picture of ${esc(it.name || "this NPC")}" data-npcimg="${esc(it.img)}" data-npcsubject="${id}">` : url ? `<img alt="Picture of ${esc(it.name || "this NPC")}" src="${esc(url)}" referrerpolicy="no-referrer">` : `<span class="npc-pic-empty">No picture</span>`;
   clearTimeout(npcPicFill._t); npcPicFill._t = setTimeout(npcPicFill);
   return `<div class="npc-pic"><div class="npc-frame">${pic}</div><div class="npc-pic-btns">
     <button class="btn sm" type="button" data-npcpic="add" data-id="${id}" title="Add a picture from this computer">🖼 ${has ? "Change" : "Add picture…"}</button>
@@ -374,7 +379,7 @@ function npcPicHTML(it) {
 async function npcPicFill() {
   npcPicUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
   for (const im of $$("img[data-npcimg]", campMain)) {
-    let blob = null; try { blob = await MAPIMG.get(im.dataset.npcimg); } catch { }
+    let blob = null; try { blob = await npcArtworkBlob(npcOf(im.dataset.npcsubject)); } catch { }
     if (!im.isConnected) continue;
     if (blob) { const u = URL.createObjectURL(blob); npcPicUrls.push(u); im.src = u; }
     else im.replaceWith(Object.assign(document.createElement("span"), { className: "npc-pic-empty", textContent: "Picture not on this device" }));
@@ -382,27 +387,45 @@ async function npcPicFill() {
 }
 const npcOf = id => { const c = curCamp(); return c && (c.npcs || []).find(n => n.id === id); };
 async function npcPicSet(id, file) {
+  const owner=AccountArt.scope();
   let cv; try { ({ cv } = await loadImageCanvas(file)); } catch { toast("Couldn't open that picture. Try a PNG or JPG."); return; }
   const k = Math.min(1, NPC_PIC_MAX / Math.max(cv.width, cv.height));
   if (k < 1) { const s = document.createElement("canvas"); s.width = Math.round(cv.width * k); s.height = Math.round(cv.height * k); s.getContext("2d").drawImage(cv, 0, 0, s.width, s.height); cv = s; }
-  const c = curCamp(), n = npcOf(id); if (!n) return;
-  const key = "npc-" + n.id;
+  const c = curCamp(), n = npcOf(id); if (!n || AccountArt.scope()!==owner) return;
+  const key = "npc-" + (owner ? uid("portrait") : n.id);
   try { await MAPIMG.put(key, await canvasBlob(cv)); } catch { toast("Couldn't store that picture in this browser"); return; }
+  if (AccountArt.scope()!==owner || npcOf(id)!==n) { await MAPIMG.del(key).catch(()=>{}); return; }
   const old = n.img; n.img = key; delete n.imgUrl; Store.save(c); npcSync(n);
+  if (owner) try {
+    const slot=npcLibId(n), prior=await AccountArt.get("npc",slot,owner);
+    await AccountArt.put("npc",slot,await compendiumArtEncode(file),prior.version,owner);
+    toast("NPC image synced.");
+  } catch (e) { if(e.status!==501)toast("NPC image saved in this browser only. "+e.message); }
+
   if (old && old !== key && !npcImgUsed(old)) { try { await MAPIMG.del(old); } catch { } }
   renderTracker();
+}
+async function removeNpcArtwork(n) {
+  const owner=AccountArt.scope();
+  if (!owner || !n.img) return true;
+  try {
+    const key=npcLibId(n), before=await AccountArt.get("npc",key,owner);
+    if (before.version>0 && before.image) await AccountArt.remove("npc",key,before.version,owner);
+    return AccountArt.scope()===owner;
+  } catch (e) { if(e.status===501)return true; toast(e.message); return false; }
 }
 async function npcPicLink(id) {
   const n = npcOf(id); if (!n) return;
   const v = prompt("Picture link (starts with https://)", n.imgUrl || ""); if (v === null) return;
   const url = v.trim(); if (!npcUrlOk(url)) { toast("Use a picture link that starts with https://"); return; }
+  if (!await removeNpcArtwork(n) || npcOf(id)!==n) return;
   const old = n.img; delete n.img;
   n.imgUrl = url; Store.save(curCamp()); npcSync(n);
   if (old && !npcImgUsed(old)) { try { await MAPIMG.del(old); } catch { } }
   renderTracker();
 }
 async function npcPicClear(id) {
-  const n = npcOf(id); if (!n) return;
+  const n = npcOf(id); if (!n || !await removeNpcArtwork(n) || npcOf(id)!==n) return;
   const old = n.img;
   delete n.img; delete n.imgUrl; Store.save(curCamp()); npcSync(n);
   if (old && !npcImgUsed(old)) { try { await MAPIMG.del(old); } catch { } }
@@ -414,7 +437,7 @@ async function npcPicTV(id) {
   hostEnsure();
   if (!HOST.on) return;
   let blob = null;
-  if (n.img) { try { blob = await MAPIMG.get(n.img); } catch { } if (!blob) { toast("This picture isn't on this device. Add it again with 🖼 Add picture."); return; } }
+  if (n.img) { try { blob = await npcArtworkBlob(n); } catch { } if (!blob) { toast("This picture isn't available. Sync it from the original browser or upload it again."); return; } }
   else if (npcUrlOk(n.imgUrl)) {
     try { const r = await fetch(n.imgUrl, { mode: "cors" }); if (!r.ok) throw 0; blob = await r.blob(); }
     catch { toast("That website doesn't let the Forge copy its picture. Download it and use 🖼 Add picture instead."); return; }
@@ -970,6 +993,9 @@ function onEdit(e) {
   if (t.dataset.field) {
     let v = t.value; if (t.dataset.field === "currentLevel") v = clamp(parseInt(v) || 1, 1, 20);
     c[t.dataset.field] = v; Store.save(c);
+    if (t.dataset.field === "name") {
+      $("#campNameHeading").textContent = v || "Untitled campaign";
+    }
     if (t.dataset.field === "name" || t.dataset.field === "currentLevel") renderCampList();
     return;
   }
@@ -983,6 +1009,28 @@ function onEdit(e) {
   }
 }
 campMain.addEventListener("input", onEdit);
+campMain.addEventListener("click", e => {
+  const button = e.target.closest("#campNameToggle");
+  if (!button) return;
+  const input = $("#campNameEdit");
+  const editing = input.hidden;
+  input.hidden = !editing;
+  $("#campNameHeading").hidden = editing;
+  button.textContent = editing ? "Done" : "Rename";
+  button.setAttribute("aria-expanded", String(editing));
+  if (editing) {
+    input.focus();
+    input.select();
+  } else {
+    button.focus();
+  }
+});
+campMain.addEventListener("keydown", e => {
+  if (e.target.id === "campNameEdit" && e.key === "Enter" && !e.isComposing) {
+    e.preventDefault();
+    $("#campNameToggle").click();
+  }
+});
 
 /* ======================= Encounter tracker ======================= */
 // SRD 5.1 quick stats: [AC, HP, hit dice, initiative mod, speed, attacks, traits, role]
@@ -1388,7 +1436,7 @@ function encCard(c, e) {
       <button class="btn sm ${fighting ? "primary" : ""}" data-ea="next" data-eid="${e.id}" ${order.length ? "" : "disabled"}>Next turn ▶</button>
       ${combatHistory(e).some(row => !row.undone) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">Undo combat action</button>` : ""}
       <button class="btn sm" data-ea="reset" data-eid="${e.id}">Reset</button>
-      <button class="btn sm" data-ea="tv" data-eid="${e.id}" title="Show the turn order on the player screen (TV). Monsters show as Bloodied or Down, never their HP.">${HOST.enc && HOST.enc.eid === e.id ? "📺 Off TV" : "📺 Show on TV"}</button>
+      <button class="btn sm" data-ea="tv" data-eid="${e.id}" title="Show the turn order on the player screen (TV). Monsters show as Bloodied or Down, never their HP.">${(HOST.enc?.eid === e.id || ruDisplayIs("fight","eid",e.id)) ? "📺 Off TV" : "📺 Show on TV"}</button>
       ${window.Portal?.linkedTrackerId?.() === c.id ? `<button class="btn sm" data-ea="players" data-eid="${e.id}" title="Show the turn order on your players' phones. Monsters show as Bloodied or Down, never their HP.">${playersFight(c.id, e.id) ? "📱 Off players' phones" : "📱 Show players"}</button>` : ""}
       <span class="muted" style="font-size:14px">${e.round ? `Round <b>${e.round}</b>` : "Not started"}</span>
       <details class="enc-more"><summary class="btn sm">More</summary>${sessionQueueButton("encounters", e)}<button class="btn sm" type="button" data-ea="saveTemplate" data-eid="${esc(e.id)}">Save as template</button></details>
@@ -1453,13 +1501,47 @@ function encounterTemplatesHTML(c) {
     </div>`).join("")}
   </details>`;
 }
+let encounterSelection = { campaign: null, encounter: null };
+
+function encounterWorkspace(c) {
+  const selected = c.id === encounterSelection.campaign && findEnc(c, encounterSelection.encounter);
+  const e = selected || liveFight(c) || c.encounters?.[0];
+  if (!e) return "";
+  const current = fightTurnKey(c, e);
+  const rows = fightAll(c, e).map(w => {
+    const hp = w.pc ? fightCharacterHP(w.pc) : w.m?.hp;
+    const max = w.pc ? w.pc.hp : w.m?.max;
+    return `<tr ${w.key === current ? 'aria-current="step"' : ""}><th scope="row">${esc(w.name)}${w.key === current ? ' <small>Current turn</small>' : ""}</th><td>${w.init ?? "—"}</td><td>${hp != null && max ? esc(hp + " / " + max) : "—"}</td></tr>`;
+  });
+  return `<section class="ru-enc-work" data-work-enc="${esc(e.id)}" aria-label="Encounter workspace">
+    <div class="ru-enc-toolbar"><label><span id="workEncounterLabel">Encounter</span> <select data-work-select aria-labelledby="workEncounterLabel">${c.encounters.map(x => `<option value="${esc(x.id)}" ${e.id === x.id ? "selected" : ""}>${esc(x.name || "Untitled encounter")}</option>`).join("")}</select></label>
+    <span>Round <b>${esc(e.round || 0)}</b></span><button type="button" class="btn primary" data-work-action="next" ${encOrder(c,e).length ? "" : "disabled"}>Next turn ▶</button></div>
+    <table><caption>Initiative</caption><thead><tr><th>Creature</th><th>Init</th><th>HP / Max</th></tr></thead><tbody>${rows.join("") || '<tr><td colspan="3">No combatants yet.</td></tr>'}</tbody></table>
+    <aside><details class="ru-fight-notes" ${hdrPhone.matches ? "" : "open"}><summary>Encounter notes</summary><p>${esc(e.notes || "No notes yet.")}</p></details>
+    <div class="ru-enc-actions"><button type="button" class="btn" data-work-action="creature">Add creature</button><button type="button" class="btn" data-work-action="roll">Roll initiative</button><button type="button" class="btn" data-work-action="fight">Open fight controls</button><button type="button" class="btn" data-ru-fight-console data-ru-eid="${esc(e.id)}">Pop out fight</button></div></aside></section>`;
+}
+
+function refreshEncounterWorkspace(c) {
+  const workspace = campMain.querySelector(".ru-enc-work");
+  if (!workspace) return;
+  const focused = document.activeElement;
+  const restore = workspace.contains(focused) && (focused.hasAttribute("data-work-select") ? "[data-work-select]" : focused.dataset.workAction && `[data-work-action="${focused.dataset.workAction}"]`);
+  const notesOpen = workspace.querySelector("details").open;
+  workspace.outerHTML = encounterWorkspace(c);
+  const next = campMain.querySelector(".ru-enc-work");
+  if (!next) return;
+  next.querySelector("details").open = notesOpen;
+  if (restore) next.querySelector(restore)?.focus({preventScroll:true});
+}
+
 function renderEncounters(c) {
   const encs = c.encounters || [];
   const chIds = new Set(c.chapters.map(x => x.id));
   const group = (ch, list, i) => `<div class="enc-ch" id="encch-${ch ? ch.id : "other"}">
       <div class="sec-h"><h3>${ch ? `${esc(c.gen && c.gen.outline.kind === "oneshot" ? "Scene" : "Chapter")} ${i + 1}: ${esc(ch.title || "Untitled")}` : "Other encounters"}</h3><span class="sp"></span>${ch ? `<button class="btn sm" data-ea="addEnc" data-ch="${ch.id}">+ Add encounter</button>` : ""}</div>
       ${list.length ? list.map(e => encCard(c, e)).join("") : `<p class="muted" style="margin:0 0 6px">No encounters planned for this ${ch ? "chapter" : "campaign"} yet.</p>`}</div>`;
-  let h = encounterTemplatesHTML(c) + partyGlanceHTML(c) + randHTML() + `<p class="hint" style="margin-top:0">Each chapter's fights with enemy stats, HP and initiative tracking, and notes on how to run them. Roll initiative, enter damage, then press Next turn to step through the round.</p>`;
+  let h = `<div class="ru-encounter-intro"><span class="ru-encounter-icon" aria-hidden="true"></span><div><h2>Encounters</h2><p>Plan encounters, track initiative, and run combat.</p></div></div>`
+    + encounterWorkspace(c) + encounterTemplatesHTML(c) + partyGlanceHTML(c) + randHTML() + `<p class="hint" style="margin-top:0">Each chapter's fights with enemy stats, HP and initiative tracking, and notes on how to run them. Roll initiative, enter damage, then press Next turn to step through the round.</p>`;
   h += c.chapters.map((ch, i) => group(ch, encs.filter(e => e.chId === ch.id), i)).join("");
   const orphans = encs.filter(e => !chIds.has(e.chId));
   if (orphans.length || !c.chapters.length) h += group(null, orphans, 0) + (c.chapters.length ? "" : `<button class="btn sm" data-ea="addEnc" data-ch="">+ Add encounter</button>`);
@@ -1620,7 +1702,7 @@ function rerenderEnc(c, e) {
   // Deferred so a focused input being replaced (which fires blur/change) can't re-enter mid-update.
   if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); // keep the TV's turn order current
   if (encPending.has(e.id)) return; encPending.add(e.id);
-  setTimeout(() => { encPending.delete(e.id); const el = document.getElementById("enc-" + e.id); const cc = curCamp(); const ee = cc && findEnc(cc, e.id); if (el && ee) el.outerHTML = encCard(cc, ee); fightBarSync(); if (FIGHT.eid === e.id) fightRender(); }, 0);
+  setTimeout(() => { encPending.delete(e.id); const el = document.getElementById("enc-" + e.id); const cc = curCamp(); const ee = cc && findEnc(cc, e.id); if (el && ee) { el.outerHTML = encCard(cc, ee); refreshEncounterWorkspace(cc); } fightBarSync(); if (FIGHT.eid === e.id) fightRender(); }, 0);
 }
 function findEnc(c, id) { return c?.encounters?.find(x => x.id === id); }
 /* ---- the fight bar: on phones, while a fight is under way, a bar above the bottom navigation shows the round, whose
@@ -1665,6 +1747,17 @@ $("#fightBar").addEventListener("click", ev => {
 campMain.addEventListener("change", ev => { if (ev.target.id === "randEnv") RAND.env = ev.target.value; if (ev.target.id === "randDiff") RAND.diff = ev.target.value; });
 /* the encounter buttons (data-ea): on the Tracker, and in the fight window, which can sit over any tab (05b-fight.js) */
 async function encClick(ev) {
+  const shortcut = ev.target.closest("[data-work-action]");
+  if (shortcut) {
+    const id = shortcut.closest("[data-work-enc]").dataset.workEnc;
+    const card = document.getElementById("enc-" + id);
+    if (!card) return;
+    const action = shortcut.dataset.workAction;
+    if (action === "fight") fightOpen(id);
+    else if (action === "creature") card.querySelector("[data-addsel]")?.focus();
+    else card.querySelector(`[data-ea="${action}"]`)?.click();
+    return;
+  }
   if (ev.target.id === "randRoll") {
     const c = curCamp(), button = ev.target;
     if (!c || button.disabled) return;
@@ -1722,6 +1815,8 @@ async function encClick(ev) {
     renderTracker(); return;
   }
   if (a === "tv" && e) {
+    if (ruDisplayIs("fight","eid",e.id)) { ruDisplayClose("fight"); rerenderEnc(c,e); return; }
+    if (ruDungeonDisplayLive()) { ruDisplayOpen("fight",{cid:c.id,eid:e.id}); rerenderEnc(c,e); return; }
     if (HOST.enc && HOST.enc.eid === e.id) { HOST.enc = null; toast("Turn order taken off the TV"); }
     else { selectMapCampaign(c.id); HOST.enc = { cid: c.id, eid: e.id }; if (HOST.show === "handout") { HOST.show = "map"; handoutUI(); } hostEnsure(); toast("Turn order is on the TV"); }
     hostSend(); renderTracker(); return;
@@ -1868,7 +1963,16 @@ async function encClick(ev) {
 }
 campMain.addEventListener("click", encClick);
 function onEncField(ev, commit) {
-  const t = ev.target; if (!t.dataset || !t.dataset.ef) return;
+  const t = ev.target;
+  if (commit && t.matches("[data-work-select]")) {
+    const c = curCamp();
+    if (c && findEnc(c, t.value)) {
+      encounterSelection = { campaign: c.id, encounter: t.value };
+      refreshEncounterWorkspace(c);
+    }
+    return;
+  }
+  if (!t.dataset?.ef) return;
   const c = curCamp(); if (!c) return; const e = findEnc(c, t.dataset.eid); if (!e) return;
   const f = t.dataset.ef, m = t.dataset.mid ? e.enemies.find(x => x.id === t.dataset.mid) : null;
   const tracked = ["status", "pcinit", "init", "hp", "cond"].includes(f);
@@ -1900,6 +2004,7 @@ function onEncField(ev, commit) {
     combatRecord(e, before, label,companionBefore,c);
   }
   Store.save(c);
+  if (commit && (f === "notes" || f === "name")) refreshEncounterWorkspace(c);
   if (commit && (tracked || f === "level" || f === "map")) rerenderEnc(c, e);
 }
 campMain.addEventListener("input", ev => onEncField(ev, false));

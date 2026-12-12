@@ -226,6 +226,47 @@ const server = http.createServer((req, res) => {
   await z.selectOption('#worldMain [data-wb="type"]', "general"); await z.waitForTimeout(150);
   check("a general store says rarity doesn't apply", await z.locator("#worldMain .wb-note").isVisible());
 
+  // A failed place write must leave the persisted map and its picture usable.
+  await z.goto(URL + "#map");
+  const placeId = await z.evaluate(async () => {
+    mapShowBuild();
+    const canvas = document.createElement("canvas");
+    await MAPIMG.put("quota-old-map", await canvasBlob(canvas));
+    const place = wpNew({ name: "Quota test", map: { id: "old-map", kind: "image", imgId: "quota-old-map" } });
+    worldSave();
+    mapPlaceFill();
+    return place.id;
+  });
+  await z.selectOption("#mapPlace", placeId);
+  const failedWrite = await z.evaluate(async id => {
+    const setItem = Storage.prototype.setItem;
+    try {
+      Storage.prototype.setItem = function (key, value) {
+        if (key === WORLD_KEY) throw new DOMException("Test quota exceeded", "QuotaExceededError");
+        return setItem.call(this, key, value);
+      };
+      $("#mapSavePlace").click();
+      const saved = JSON.parse(localStorage.getItem(WORLD_KEY)).places.find(place => place.id === id);
+      return {
+        shown: $("#toast").textContent,
+        inMemory: wp(id).map?.id,
+        stored: saved.map?.id,
+        hasPicture: !!(await MAPIMG.get("quota-old-map"))
+      };
+    } finally {
+      Storage.prototype.setItem = setItem;
+    }
+  }, placeId);
+  check("a failed map save reports the failure and preserves the original map and picture",
+    /Couldn't save/.test(failedWrite.shown) && failedWrite.inMemory === "old-map" &&
+    failedWrite.stored === "old-map" && failedWrite.hasPicture, JSON.stringify(failedWrite));
+  await z.click("#mapSavePlace");
+  await z.waitForFunction(async id => {
+    const saved = JSON.parse(localStorage.getItem(WORLD_KEY)).places.find(place => place.id === id);
+    return saved.map?.id !== "old-map" && !(await MAPIMG.get("quota-old-map"));
+  }, placeId);
+  check("a retry saves first and then removes the unreferenced old picture", true);
+
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll World checks passed");

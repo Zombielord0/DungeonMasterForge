@@ -85,13 +85,13 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
   await p.selectOption("#spBook", "srd"); await p.waitForTimeout(300);
   check("spells: Official rules shows only SRD spells", await p.evaluate(() => spFiltered().every(s => !s.src) && spFiltered().length === SP.data[SP.ed].filter(s => !s.src && !s.pend).length));
   await p.selectOption("#spBook", ""); await p.fill("#spQ", "abhorrent apparition"); await p.waitForTimeout(400);
-  await p.click(".sp-head[data-sp=toggle]"); await p.waitForTimeout(150);
-  const det = await p.evaluate(() => ({ tag: ($(".sp-row .tag.book") || {}).textContent, line: ($(".sp-row .book-line") || {}).textContent || "", href: ($(".sp-row .book-line a") || {}).href }));
-  check("spells: the row shows its book", det.tag === "Deep Magic", JSON.stringify(det));
+  await p.click("#spList [data-sp=toggle]"); await p.waitForTimeout(150);
+  const det = await p.evaluate(() => ({ tag: ($("#spList .compendium-entry small") || {}).textContent, line: ($("#characterReference[open] .book-line") || {}).textContent || "", href: ($("#characterReference[open] .book-line a") || {}).href }));
+  check("spells: the row shows its book", /Deep Magic for 5th Edition/.test(det.tag), JSON.stringify(det));
   check("spells: the details name the book and link the credits", /Deep Magic for 5th Edition/.test(det.line) && /credits\.html$/.test(det.href || ""), JSON.stringify(det));
   await p.fill("#spQ", "alter weather"); await p.waitForTimeout(400);
-  await p.click(".sp-head[data-sp=toggle]"); await p.waitForTimeout(150);
-  const aw = await p.evaluate(() => ({ tables: $$(".sp-row .sp-table").length, raw: /<t[dr]>|<em>/.test($(".sp-row .sp-detail").textContent) }));
+  await p.click("#spList [data-sp=toggle]"); await p.waitForTimeout(150);
+  const aw = await p.evaluate(() => ({ tables: $$("#characterReference[open] .sp-table").length, raw: /<t[dr]>|<em>/.test($("#characterReference[open] .sp-detail").textContent) }));
   check("spells: a book's tables show as tables", aw.tables >= 3 && !aw.raw, JSON.stringify(aw));
   await p.click("#spReset");
   check("spells: Clear filters clears Book", await p.evaluate(() => $("#spBook").value === ""));
@@ -262,8 +262,13 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
 
   // ---- credits page ----
   await p.goto(URL + "credits.html");
-  const cr = await p.evaluate(() => ({ items: document.querySelectorAll("li").length, text: document.body.textContent }));
-  check("credits: every book is listed", cr.items === Object.keys(X.books).length, String(cr.items));
+  const cr = await p.evaluate(() => ({ items: [...document.querySelectorAll("li")].map(li=>li.textContent.trim()), text: document.body.textContent }));
+  const expectedNotices = [...new Set(Object.values(X.books).map(b=>b.lic==="reference"
+    ? b.name+" by "+b.by+". Entry details"
+    : b.name+" "+(b.authors ? "by "+b.authors+" · " : "")+b.by+(b.year ? ", "+b.year : "")+". "))];
+  const missing = expectedNotices.filter(n=>cr.items.filter(i=>i.startsWith(n)).length!==1);
+  check("credits: every distinct source notice is listed exactly once",
+    cr.items.length === expectedNotices.length && !missing.length, JSON.stringify({listed:cr.items.length,expected:expectedNotices.length,missing}));
   check("credits: the OGL and its copyright notices are there", /OPEN GAME LICENSE|Open Game License/.test(cr.text) && /15\. COPYRIGHT NOTICE/.test(cr.text) && /Tome of Beasts 2\. Copyright 2020/.test(cr.text));
   check("credits: Tome of Heroes subclass rules are expressly designated, not the whole book", /Tome of Heroes also includes the displayed open-licensed subclass rules/.test(cr.text) && /Publisher-reserved material[\s\S]*outside this designation/.test(cr.text) && /Tome of Heroes\. Copyright 2022 Open Design LLC/.test(cr.text));
   check("credits: Creative Commons books are credited", /Black Flag SRD[\s\S]*Creative Commons Attribution 4\.0/.test(cr.text) && /Spells That Don't Suck/.test(cr.text));

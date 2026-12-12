@@ -203,16 +203,31 @@ const server = http.createServer((req, res) => {
   const pics = fs.readdirSync(path.join(SRC, "backdrop")).filter(f => f.endsWith(".webp"));
   const built = fs.readdirSync(path.join(ROOT, "assets")).filter(f => /^backdrop-[\w-]+\.\w+\.webp$/.test(f));
   check("there is a wide background picture", pics.includes("corridor-wide.webp"), pics.join(", "));
-  let srcCss = fs.readFileSync(path.join(SRC, "app.css"), "utf8");
+  let srcCss = fs.readFileSync(path.join(SRC, "app.css"), "utf8") + "\n" + fs.readFileSync(path.join(SRC, "theme-ru.css"), "utf8");
   for (const f of pics) {
     const name = "backdrop-" + f.replace(/^corridor-/, "").replace(/\.webp$/, ""), b = built.find(x => x.startsWith(name + "."));
     const bytes = fs.readFileSync(path.join(SRC, "backdrop", f)), out = b ? fs.readFileSync(path.join(ROOT, "assets", b)) : Buffer.alloc(0);
     check(`${name}: built from src/backdrop/${f}, fingerprint matches its bytes`, !!b && out.equals(bytes) && b.includes("." + crypto.createHash("sha256").update(bytes).digest("hex").slice(0, 10) + "."), b || "missing");
     if (b) srcCss = srcCss.split(`/assets/${name}.webp`).join(`/assets/${b}`);
   }
-  check("app styling: matches src/app.css, with the pictures' built names", !!css && css === srcCss);
+  const themeFiles = fs.readdirSync(path.join(SRC, "theme"));
+  const portraitIds = themeFiles.filter(f => /^portrait-[a-z0-9-]+-(male|female)\.webp$/.test(f)).sort()
+    .map(f => f.slice(9,-5));
+  srcCss += portraitIds.map(id => '.ru-painted-portrait[data-species-portrait="'+id+'"]{--ru-portrait-art:url("/assets/ru-portrait-'+id+'.webp")}').join("\n");
+  check("default portraits have both variants and are not precached", portraitIds.length > 0 &&
+    portraitIds.every(id => portraitIds.includes(id.endsWith("-female") ? id.replace(/-female$/, "-male") : id.replace(/-male$/, "-female"))) &&
+    !/ru-portrait-[a-z0-9.-]+\.webp/.test(sw));
+  for (const f of themeFiles) { /* the Realms Unbound pictures, /assets/ru-<name>.<ext> */
+    const ext = path.extname(f), name = "ru-" + path.basename(f, ext), b = fs.readdirSync(path.join(ROOT, "assets")).find(x => x.startsWith(name + ".") && x.endsWith(ext));
+    check(`${name}: built from src/theme/${f}, fingerprint matches its bytes`, !!b && fs.readFileSync(path.join(ROOT, "assets", b)).equals(fs.readFileSync(path.join(SRC, "theme", f))), b || "missing");
+    if (b) srcCss = srcCss.split(`/assets/${name}${ext}`).join(`/assets/${b}`);
+  }
+  check("app styling: matches src/app.css and src/theme-ru.css, with the pictures' built names", !!css && css === srcCss);
   check("app styling: every picture it names is fingerprinted", !!css && !/\/assets\/backdrop-[\w-]+\.webp/.test(css));
-  check("the pictures aren't in the install list (phones only fetch the one they show)", !/\.webp/.test(sw));
+  const installWebp = [...sw.matchAll(/"([^"]+\.webp)"/g)].map(([,url]) => url);
+  check("only the offline wordmark is preloaded; room artwork stays on demand",
+    installWebp.length === 1 && /^\/assets\/ru-wordmark\.[a-z0-9]+\.webp$/.test(installWebp[0])
+      && fs.existsSync(path.join(ROOT, installWebp[0])), installWebp.join(", "));
   const picUrl = built.find(x => x.startsWith("backdrop-wide.")) ? "/assets/" + built.find(x => x.startsWith("backdrop-wide.")) : "";
   for (const f of [appJs, appCss]) {
     const t = f ? fs.readFileSync(path.join(ROOT, f), "utf8") : "";
@@ -258,7 +273,7 @@ const server = http.createServer((req, res) => {
   check("spells, monsters and items all load", r.spells > 600 && r.monsters > 600 && r.items > 600, JSON.stringify(r));
   check("random encounters and imports use the same monster list as the Monster Manual", r.shared && r.rand > 100 && r.idx > 300, JSON.stringify(r));
   check("the text copies are dropped once read", r.dropped);
-  await p.goto(URL + "#spells"); await p.click("#spList .sp-fold-open").catch(() => { }); await p.waitForFunction(() => document.querySelectorAll("#view-spells .sp-row, #view-spells [data-sp], #spList > *").length > 5, null, { timeout: 10000 }).then(() => check("Spells tab lists spells", true), () => check("Spells tab lists spells", false));
+  await p.goto(URL + "#spells"); await p.waitForFunction(() => document.querySelectorAll("#view-spells .sp-row, #view-spells [data-sp], #spList > *").length > 5, null, { timeout: 10000 }).then(() => check("Spells tab lists spells", true), () => check("Spells tab lists spells", false));
 
   // a second visit doesn't download the data again
   await p.evaluate(() => navigator.serviceWorker.ready);

@@ -16,14 +16,13 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const ready = p => p.waitForFunction(() => typeof Cloud !== "undefined" && typeof renderTracker === "function");
     const saved = p => p.waitForFunction(() => Cloud.on && !Cloud.offline && !Object.keys(Cloud.meta.dirty).length && !Object.values(Cloud.busy).some(Boolean), null, { timeout: 15000 });
     const signUp = async (p, name, email) => {
-      await p.goto(URL); await ready(p); await p.waitForSelector("#gate.open");
-      await p.click('#gate [data-g="up"]');
+      await p.goto(URL); await ready(p); await p.click("#ruHomeSignIn"); await p.waitForSelector("#gate.open");
+      await p.click("text=New here? Create an account");
       await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
       await p.click("#gateForm button[type=submit]");
     };
     const signIn = async (p, email) => {
-      await p.goto(URL); await ready(p); await p.waitForSelector("#gate.open");
-      await p.click('#gate [data-g="in"]'); /* the welcome screen's Sign in */
+      await p.goto(URL); await ready(p); await p.click("#ruHomeSignIn"); await p.waitForSelector("#gate.open");
       await p.fill("#gEmail", email); await p.fill("#gPass", "password123"); await p.click("#gateForm button[type=submit]");
     };
     const notNow = async p => { await p.waitForSelector("#gLater"); await p.click("#gLater"); };
@@ -45,6 +44,14 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await signUp(A, "Kit", "kit@example.com"); await notNow(A);
     await A.waitForSelector("#modal.open", { timeout: 10000 }).catch(() => {});
     const offer = await A.textContent("#modalMsg").catch(() => "");
+    await A.setViewportSize({width:320,height:480});
+    check("the real browser-work prompt uses a readable action row at 320px", await A.locator("#modalYes").evaluate(btn=>{
+      const r=document.createRange();r.selectNodeContents(btn);
+      const row=btn.parentElement, b=btn.getBoundingClientRect(), f=row.getBoundingClientRect();
+      return btn.classList.contains("primary")&&r.getClientRects().length===1&&b.height>=44&&b.right<=f.right&&f.right<=innerWidth
+        &&getComputedStyle(row).backgroundImage==="none"&&getComputedStyle(row).backgroundColor==="rgba(0, 0, 0, 0)";
+    }));
+    await A.setViewportSize({width:1280,height:900});
     check("signing in offers to add this browser's work to the account", /1 Tracker campaign, 1 World place, 1 NPC, 1 custom item and monster/.test(offer), offer);
     await A.click("#modalYes");
     await saved(A);

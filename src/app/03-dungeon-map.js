@@ -640,8 +640,8 @@ function mapPlaceFill() { const sel = $("#mapPlace"); if (sel) sel.innerHTML = w
 $("#mapSavePlace").addEventListener("click", () => {
   if (!currentMap) { toast("Make or open a map first"); return; }
   const pl = wpPick($("#mapPlace").value); if (!pl) { if (pl === "") toast("Choose a World place first"); mapPlaceFill(); return; }
-  const old = pl.map; pl.map = mapEntryNow(); MAPLINK.place = pl.id; worldSave(); mapPlaceFill();
-  if (old && old.imgId && old.imgId !== pl.map.imgId) mapImgTidy(old.imgId);
+  if (!wpSaveMap(pl, mapEntryNow())) return;
+  MAPLINK.place = pl.id; mapPlaceFill();
   toast(`Map saved to ${pl.name} on the World tab`);
 });
 /* forget an imported map's picture once no campaign map or World place uses it */
@@ -916,10 +916,10 @@ function hostLoad(d) {
   if (HOST.on) hostSend();
 }
 function hostStatus() {
-  const b = $("#hostStatus"); b.textContent = !HOST.on ? "Not connected" : (HOST.tv ? "📺 TV connected" : "Waiting for the TV window…") + (HOST.show === "handout" ? " · showing a handout" : "");
+  const b = $("#hostStatus"); b.textContent = ruDungeonDisplayLive() ? "Dungeon player display open" : !HOST.on ? "Not connected" : (HOST.tv ? "📺 TV connected" : "Waiting for the TV window…") + (HOST.show === "handout" ? " · showing a handout" : "");
   b.className = "badge" + (HOST.on && HOST.tv ? " ok" : "");
   mapRunTv();
-  $("#hostStart").textContent = HOST.on ? "Stop hosting" : "📺 Host for players"; $("#hostStart").classList.toggle("primary", !HOST.on);
+  $("#hostStart").textContent = hostLive() ? "Stop hosting" : "📺 Host for players"; $("#hostStart").classList.toggle("primary", !hostLive());
   $("#fogTools").disabled = !HOST.on; $("#mapCanvas").classList.toggle("fogging", HOST.on);
 }
 let hostFrameVersion = 0;
@@ -1139,7 +1139,7 @@ function hostLive() { return HOST.on && !!HOST.win && !HOST.win.closed; }
 function hostEnsure() { if (hostLive()) { try { HOST.win.focus(); } catch (e) { } } else hostStart(); }
 function hostStop() {
   if (HOST.ch) HOST.ch.postMessage({ t: "bye" });
-  HOST.on = false; HOST.tv = false; hostOffReset(); hostStatus(); drawMapDM();
+  HOST.on = ruDungeonDisplayLive(); HOST.tv = false; HOST.win = null; hostOffReset(); hostStatus(); drawMapDM();
 }
 /* the TV is gone: nothing is "on the TV" any more, so every TV button reads Show on TV again (owner, 2026-11-25) */
 function hostOffReset() {
@@ -1176,7 +1176,12 @@ let fogDrag = null;
 $("#mapCanvas").addEventListener("pointerdown", e => {
   if (!HOST.on || !currentMap || e.button !== 0) return;
   const c = canvasCell(e); if (!c) return;
-  if (e.shiftKey) { if (HOST.show === "map") hostPing(c.fx, c.fy); else toast("The TV is showing a handout. Press Back to map first."); return; }
+  if (e.shiftKey) {
+    if (ruDungeonDisplayLive()) ruDungeonPing(c.fx, c.fy);
+    if (HOST.show === "map") hostPing(c.fx, c.fy);
+    else if (!ruDungeonDisplayLive()) toast("The TV is showing a handout. Press Back to map first.");
+    return;
+  }
   if (!c.inGrid) return;
   const d = currentMap, t = fogTool(), v = fogVal();
   if (t === "room") {
@@ -1227,5 +1232,5 @@ $("#handoutTextShow").addEventListener("click", () => { const t = $("#handoutTex
 $("#handoutBack").addEventListener("click", () => { HOST.show = "map"; handoutUI(); hostSend(); });
 $("#fogNums").addEventListener("change", e => { HOST.numbers = e.target.checked; hostSend(); });
 /* the TV window was closed: stop hosting, so every Show on TV and Host for players opens it again */
-setInterval(() => { if (HOST.on && HOST.win && HOST.win.closed) { HOST.on = false; HOST.tv = false; hostOffReset(); hostStatus(); drawMapDM(); } }, 2000);
+setInterval(() => { if (HOST.on && HOST.win && HOST.win.closed) { HOST.on = ruDungeonDisplayLive(); HOST.tv = false; HOST.win = null; hostOffReset(); hostStatus(); drawMapDM(); } }, 2000);
 addEventListener("pagehide", () => { if (HOST.on && HOST.ch) HOST.ch.postMessage({ t: "bye" }); });

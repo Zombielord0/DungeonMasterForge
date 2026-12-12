@@ -1,7 +1,7 @@
 /* 08-spells.js: Spells tab: the spell browser. */
 
 /* ======================= Spell browser (SRD 5.1 / 5.2) ======================= */
-const SP = { data: null, ed: "2024", levels: new Set(), open: new Set(), expandAll: false, all: false };
+const SP = { data: null, ed: "2024", levels: new Set() };
 const SAVE_ABBR = { STR: "Strength", DEX: "Dexterity", CON: "Constitution", INT: "Intelligence", WIS: "Wisdom", CHA: "Charisma" };
 const ordinal = n => n === 0 ? "Cantrip" : n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th") + " level";
 function spTimeCat(t) {
@@ -152,55 +152,33 @@ $("#rosterMain").addEventListener("click", event => {
   const s = spFind(id);
   if (s) characterReference(s.n, `<p class="hint">${esc(ed)} rules · Viewing details doesn’t prepare or cast the spell.</p>${spDetail(s, { edition: ed, actions: false })}`, trigger);
 });
+let spBrowser;
 function spRow(s) {
-  const open = SP.expandAll || SP.open.has(s.id), fav = favs.has(favKey(s));
-  return `<div class="sp-row sch-${String(s.s || "").toLowerCase()} ${open ? "open" : ""}" data-id="${s.id}">
-    <div class="sp-head" data-sp="toggle" data-id="${s.id}" role="button" tabindex="0" aria-expanded="${open}">
-      <button class="sp-star ${fav ? "on" : ""}" data-sp="fav" data-id="${s.id}" title="${fav ? "Remove favorite" : "Add favorite"}" aria-label="Favorite">${fav ? "★" : "☆"}</button>
-      <b class="sp-name">${esc(s.n)}</b>
-      <span class="sp-meta">${esc(s.s)}</span>
-      <span class="sp-meta hide-sm">${esc(s.ts.length > 22 ? s.tc + "*" : s.ts)}</span>
-      <span class="sp-meta hide-sm">${esc(s.r)}</span>
-      <span class="sp-tags">${s.hb ? `<span class="tag gold" title="Homebrew spell">Homebrew</span>` : ""}${bookTag(s)}${spellRulesIncomplete(s)&&!s.srdSpell?`<span class="tag" title="Complete rules unavailable">Reference</span>`:""}${s.co ? `<span class="tag" title="Concentration">C</span>` : ""}${s.ri ? `<span class="tag" title="Ritual">R</span>` : ""}${s.dt ? `<span class="tag hide-sm">${esc(s.dt)}</span>` : ""}${spTargetPC() && isPrep(spTargetPC(),s.n,SP.ed,s) ? `<span class="tag gold" title="Prepared for ${esc(spTargetPC().name)}">✦</span>` : ""}</span>
-    </div>
-    ${open ? spDetail(s) : ""}
-  </div>`;
+  const t = spTargetPC();
+  const meta = [s.l ? "Level " + s.l : "Cantrip", s.s, s.t, s.co && "Concentration", s.ri && "Ritual",
+    spellRulesIncomplete(s) && !s.srdSpell && "Reference only", favs.has(favKey(s)) && "★ Favorite",
+    t && isPrep(t,s.n,SP.ed,s) && "Prepared"].filter(Boolean).join(" · ");
+  return catalogCard(s,"Spell",SP.ed,catalogSource(SP.ed,s,s.hb),meta,"sp");
 }
-/* The Spells tab starts folded to one line (owner, 2026-12-09): the list shows once a level is picked, a search typed or a
-   filter set, or after "Open all". spShowingText says what's on show, with a Clear link. */
 const spLvName = l => l === 0 ? "cantrips" : ordinal(l).replace(/ level$/, "");
-function spBrowsing() { return !!($("#spQ").value.trim() || SP.levels.size || SP.all || (typeof spFilterCount === "function" && spFilterCount())); }
 function spShowingText() {
   const parts = [], lv = [...SP.levels].sort((a, b) => a - b), q = $("#spQ").value.trim();
   if (lv.length) { const named = lv.map(spLvName), only0 = lv.length === 1 && lv[0] === 0; parts.push(only0 ? "cantrips" : named.join(", ") + (lv.some(l => l > 0) ? " level" : "")); }
   if (q) parts.push(`“${esc(q.slice(0, 40))}”`);
   const n = typeof spFilterCount === "function" ? spFilterCount() - lv.length : 0;
   if (n > 0) parts.push(`${n} filter${n > 1 ? "s" : ""}`);
-  if (!parts.length && SP.all) parts.push("every spell");
   return parts.length ? `Showing ${parts.join(" · ")} · <a href="#spells" data-sp-clear>Clear</a>` : "";
 }
 function renderSpells() {
   spLoad(); renderSpTargets(); SP.ed = lockCampaignEdition("spEd", SP.ed);
-  const list = spFiltered(), total = SP.data[SP.ed].length, browsing = spBrowsing();
-  $("#spShowing").innerHTML = browsing ? spShowingText() : "";
-  $("#spCountCard").hidden = !browsing;
-  if (!browsing) {
-    $("#spList").innerHTML = `<div class="card sp-fold"><button type="button" class="sp-fold-open" data-sp-all aria-expanded="false"><span class="sp-fold-t"><span aria-hidden="true">▸</span> Spells</span> <small>${list.length.toLocaleString("en-US")} spells. Pick a level or search to see them.</small> <b>Open all</b></button></div>`;
-    return;
-  }
-  $("#spCount").innerHTML = `Showing <b>${list.length}</b> of ${total} ${SP.ed} spells (SRD ${SP.ed === "2024" ? "5.2" : "5.1"} and extra books)`;
-  if (!list.length) { $("#spList").innerHTML = `<div class="card empty"><h2>No spells found</h2><p>Loosen a filter or clear them all.</p></div>`; return; }
-  let h = "", last = null;
-  const byLevel = $("#spSort").value === "level";
-  for (const s of list) {
-    if (byLevel && s.l !== last) { if (last !== null) h += `</div>`; h += `<div class="sec sp-group"><div class="sec-h"><h3>${s.l === 0 ? "Cantrips" : ordinal(s.l) + " spells"}</h3><span class="sp"></span><span class="muted" style="font-size:14px">${list.filter(x => x.l === s.l).length}</span></div>`; last = s.l; }
-    h += spRow(s);
-  }
-  if (byLevel) h += `</div>`; else h = `<div class="sec sp-group">${h}</div>`;
-  $("#spList").innerHTML = h;
+  $("#spShowing").innerHTML = spShowingText();
+  spBrowser ||= catalogBrowser("sp", "spell", spRow,
+    s => bookOverviewTabs(spellReaderOverview(SP.ed,s), spDetail(s), {first:true,rulesFirst:true}),
+    () => '<div class="empty"><p>No spells match. Try clearing a filter.</p></div>');
+  spBrowser.set(spFiltered());
 }
 function spText(s) {
-  return `${s.n}\n${s.l ? `Level ${s.l} ${s.s}` : `${s.s} cantrip`}${s.c.length ? ` (${s.c.join(", ")})` : ""}\nCasting Time: ${s.t}${s.ri ? " or Ritual" : ""}\nRange: ${s.r}\nComponents: ${s.cp.split("").join(", ")}${s.m ? ` (${s.m})` : ""}\nDuration: ${s.co && !/concentration/i.test(s.du) ? "Concentration, " : ""}${s.du}\n\n${s.d.replace(/\*\*/g, "")}${s.h ? `\n\n${edition === "2024" ? "Using a Higher-Level Spell Slot" : "At Higher Levels"}: ${s.h}` : ""}`;
+  return `${s.n}\n${s.l ? `Level ${s.l} ${s.s}` : `${s.s} cantrip`}${s.c.length ? ` (${s.c.join(", ")})` : ""}\nCasting Time: ${s.t}${s.ri ? " or Ritual" : ""}\nRange: ${s.r}\nComponents: ${s.cp.split("").join(", ")}${s.m ? ` (${s.m})` : ""}\nDuration: ${s.co && !/concentration/i.test(s.du) ? "Concentration, " : ""}${s.du}\n\n${s.d.replace(/\*\*/g, "")}${s.h ? `\n\n${s.id.startsWith("2024-") ? "Using a Higher-Level Spell Slot" : "At Higher Levels"}: ${s.h}` : ""}`;
 }
 const spFind = id => SP.data[id.split("-")[0]][+id.split("-")[1]];
 function syncSpellLevelButtons() {
@@ -213,32 +191,46 @@ function syncSpellLevelButtons() {
 let spTimer = null;
 const spRerender = () => { clearTimeout(spTimer); spTimer = setTimeout(renderSpells, 110); };
 (function initSpells() {
-  $("#spForm").addEventListener("input", e => { if (e.target.name === "spEd") { SP.ed = e.target.value; SP.open.clear(); } spRerender(); });
+  $("#spForm").addEventListener("input", e => { if (e.target.name === "spEd") { SP.ed = e.target.value; } spRerender(); });
   $("#spLevels").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; const l = +c.dataset.l; SP.levels.has(l) ? SP.levels.delete(l) : SP.levels.add(l); syncSpellLevelButtons(); renderSpells(); });
   $("#spReset").addEventListener("click", () => {
     $("#spQ").value = ""; ["#spClass", "#spSchool", "#spTime", "#spConc", "#spDmg", "#spSave", "#spBook"].forEach(id => $(id).value = "");
     ["#spInDesc", "#spRitual", "#spNoM", "#spFav"].forEach(id => $(id).checked = false);
-    SP.levels.clear(); SP.all = false; syncSpellLevelButtons(); renderSpells();
+    SP.levels.clear(); syncSpellLevelButtons(); renderSpells();
   });
-  $("#spExpand").addEventListener("click", () => { SP.expandAll = !SP.expandAll; if (!SP.expandAll) SP.open.clear(); $("#spExpand").textContent = SP.expandAll ? "Collapse all" : "Expand all"; renderSpells(); });
-  const act = async (e) => {
-    const b = e.target.closest("[data-sp]"); if (!b) return; const s = spFind(b.dataset.id);
-    if (b.dataset.sp === "fav") { e.stopPropagation(); toggleFav(s); }
-    else if (b.dataset.sp === "prep") { e.stopPropagation(); spPrepToggle(s); }
-    else if (b.dataset.sp === "copy") { try { await navigator.clipboard.writeText(spText(s)); toast(`${s.n} copied`); } catch { toast("Couldn't copy here"); } return; }
-    else { SP.open.has(s.id) ? SP.open.delete(s.id) : SP.open.add(s.id); if (SP.expandAll && !SP.open.has(s.id)) { SP.expandAll = false; $("#spExpand").textContent = "Expand all"; } }
-    const selector = `#spList .sp-row[data-id="${s.id}"]`, row = $(selector);
-    if (row) {
-      const focused = row.contains(document.activeElement);
-      const kind = document.activeElement?.dataset.sp;
-      row.outerHTML = spRow(s);
-      if (focused) ($(selector + ` [data-sp="${kind || "toggle"}"]`) || $(selector + " .sp-head"))?.focus({ preventScroll: true });
-    }
-    if (b.dataset.sp === "fav" && $("#spFav").checked) renderSpells();
-  };
-  $("#spList").addEventListener("click", e => { if (e.target.closest("[data-sp-all]")) { SP.all = true; renderSpells(); setTimeout(() => $("#spList .fold-all, #spList .fold-btn")?.focus({ preventScroll: true })); return; } act(e); });
+  $("#spList").addEventListener("click", e => {
+    const trigger = e.target.closest('[data-sp="toggle"]');
+    if (!trigger) return;
+    const s = spFind(trigger.dataset.id);
+    const dialog = spBrowser.open(s, trigger);
+    $(".character-reference-body", dialog).onclick = async event => {
+      const b = event.target.closest("[data-sp]");
+      if (!b || b.dataset.id !== s.id) return;
+      const kind = b.dataset.sp;
+      if (kind === "copy") {
+        try { await navigator.clipboard.writeText(spText(s)); toast(`${s.n} copied`); }
+        catch { toast("Couldn't copy here"); }
+        return;
+      }
+      if (kind === "fav") toggleFav(s);
+      else if (kind === "prep") spPrepToggle(s);
+      if (kind === "fav" && $("#spFav").checked && !favs.has(favKey(s))) {
+        renderSpells();
+        $("#spCount").focus();
+        return;
+      }
+      const actions = $(".sp-detail .actions", dialog);
+      const replacement = document.createElement("template");
+      replacement.innerHTML = spDetail(s);
+      if (actions) actions.replaceWith($(".actions",replacement.content));
+      const newButton = $(`[data-sp="${kind}"]`,dialog);
+      newButton?.focus({preventScroll:true});
+      const card = document.createElement("template");
+      card.innerHTML = spRow(s);
+      trigger.innerHTML = $("button",card.content).innerHTML;
+    };
+  });
   $("#spShowing").addEventListener("click", e => { if (e.target.closest("[data-sp-clear]")) { e.preventDefault(); $("#spReset").click(); $("#spQ").focus({ preventScroll: true }); } });
-  $("#spList").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".sp-head")) { e.preventDefault(); act(e); } });
 })();
 function openSpellsFor(cls, maxLevel, hasCantrips) {
   spLoad();

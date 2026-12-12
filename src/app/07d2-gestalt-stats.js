@@ -169,7 +169,7 @@ function gestaltStats(c) {
   return {
     level: L, prof, scores: sc, mods: m, hitDie: die, hitDice: mixed ? diceText : `${L}d${die}`,
     hp: { max: hpMax, parts: hpParts }, saves, skills, training,
-    ac: { value: acParts.reduce((n, [, x]) => n + x, 0), key: pick.key, parts: acParts, options: opts, untrained: untrainedArmor || untrainedShield, untrainedShield, wearsArmor: !!body, wearsShield: !!shield },
+    ac: { value: acParts.reduce((n, [, x]) => n + x, 0), key: pick.key, parts: acParts, options: opts, untrained: untrainedArmor || untrainedShield, untrainedShield, stealthDis: !!body?.a?.st?.some(([key, value]) => key === "Stealth" && value === "Disadvantage"), wearsArmor: !!body, wearsShield: !!shield },
     speed: { value: spParts.reduce((n, [, v]) => n + v, 0), parts: spParts },
     init: { value: initParts.reduce((n, [, v]) => n + v, 0), parts: initParts },
     passive: 10 + skills.find(s => s.s === "Perception").v, res,
@@ -178,23 +178,26 @@ function gestaltStats(c) {
 const gbTrackClass2 = c => gbStarts(c)[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
 const gbSum = parts => parts.map(([l, v]) => `${esc(l)} ${v < 0 ? "−" + Math.abs(v) : v}`).join(" + ");
 
+function gestaltSavesHTML(S) {
+  const srcList = src => src.length ? `<small class="muted"> · ${esc(src.join("; "))}</small>` : "";
+  return `<section class="gb-setup-group" aria-labelledby="gbSavesHeading"><h4 class="gb-group" id="gbSavesHeading">Saving throws</h4><div class="gb-rows gb-setup-saves">${S.saves.map(s => `<div class="${s.p ? "on" : ""}" data-gbsave="${s.a}"><button type="button" class="btn roll-b gb-save-roll" data-gbsaveroll="${s.a}" aria-label="Roll ${esc(AB_FULL[s.a])} save"><span aria-hidden="true">🎲</span> <b>${AB_NAME[s.a]} ${sgn(s.v)}</b></button>${srcList(s.src)}</div>`).join("")}</div></section>`;
+}
 function gestaltStatsHTML(c, S) {
   const srcList = src => src.length ? `<small class="muted"> · ${esc(src.join("; "))}</small>` : "";
   const acChoices = S.ac.options.filter(o => o.usable).map(o => `<option value="${o.key}" ${o.key === S.ac.key ? "selected" : ""}>${esc(o.label)}: ${o.total}${o.shield ? ` with shield` : ""}</option>`).join("");
   const train = (label, rows) => `<p><b>${label}:</b> ${rows.length ? rows.map(([t, from]) => `${esc(t)} <small class="muted">(${esc(from.join(" / "))})</small>`).join(", ") : "none"}</p>`;
   return `<div class="sec" id="sec-gbcombat"><div class="sec-h"><h3>Combat</h3></div>
     <div class="chips">
-      <span class="tag gold" data-gbstat="hp">HP ${S.hp.max}</span><span class="tag" data-gbstat="hd">Hit Dice ${S.hitDice}</span>
-      <span class="tag gold" data-gbstat="ac" title="${esc(S.ac.parts.map(([l, x]) => `${l} ${x}`).join(" + "))}">AC ${S.ac.value}</span><span class="tag" data-gbstat="speed">Speed ${S.speed.value} ft</span>
-      <span class="tag" data-gbstat="init">Initiative ${sgn(S.init.value)}</span><span class="tag" data-gbstat="prof">Proficiency ${sgn(S.prof)}</span>
+      <span class="tag gold" data-gbstat="hp" data-value="${S.hp.max}">HP ${S.hp.max}</span><span class="tag" data-gbstat="hd">Hit Dice ${S.hitDice}</span>
+      <span class="tag gold" data-gbstat="ac" data-value="${S.ac.value}" title="${esc(S.ac.parts.map(([l, x]) => `${l} ${x}`).join(" + "))}">AC ${S.ac.value}</span><span class="tag" data-gbstat="speed">Speed ${S.speed.value} ft</span>
+      <span class="tag" data-gbstat="init" data-value="${sgn(S.init.value)}">Initiative ${sgn(S.init.value)}</span><span class="tag" data-gbstat="prof">Proficiency ${sgn(S.prof)}</span>
       <span class="tag">Passive Perception ${S.passive}</span></div>
     ${gbHpNowHTML(c, S)}
     <p class="hint">HP: ${gbSum(S.hp.parts)}. One Hit Die per level, the larger class's (§2).</p>
     <label class="lbl" style="max-width:520px">Base AC calculation (§4.3: choose one)<select data-gbac>${acChoices}</select></label>
     <p class="hint" data-gbacsrc><b>AC ${S.ac.value}</b> = ${gbSum(S.ac.parts)}.</p><p class="hint">Speed: ${gbSum(S.speed.parts)}. Initiative: ${gbSum(S.init.parts)}.${S.res.length ? ` Resistances: ${esc(S.res.join(", "))}.` : ""}</p>
     <p class="hint">Armor and shields: what is equipped under Equipment.${S.ac.untrained ? ` <b class="enc">Not trained with your ${S.ac.untrainedShield ? "shield: it gives no AC" : "armor"}; no spellcasting while it's on.</b>` : ""}</p></div>
-  <div class="sec" data-table-group="skills"><div class="sec-h"><h3>Saving throws</h3></div><div class="gb-rows">${S.saves.map(s => `<div class="${s.p ? "on" : ""}" data-gbsave="${s.a}"><b>${AB_NAME[s.a]} ${sgn(s.v)}</b>${srcList(s.src)}</div>`).join("")}</div></div>
-  <div class="sec" data-table-group="skills"><div class="sec-h"><h3>Skills</h3></div><div class="gb-rows">${S.skills.map(s => `<div class="${s.p ? "on" : ""}" data-gbskill="${esc(s.s)}"><b>${esc(s.s)} ${sgn(s.v)}${s.x ? " ★" : ""}</b> <small>${AB_NAME[s.ab]}</small>${srcList(s.src)}</div>`).join("")}</div>
+  <div class="sec" data-table-group="skills"><div class="sec-h"><h3>Skills</h3></div><div class="gb-rows">${S.skills.map(s => `<div class="${s.p ? "on" : ""} gb-skill-row" data-gbskill="${esc(s.s)}"><div><b>${esc(s.s)}${s.x ? " ★" : ""}</b> <small>${AB_NAME[s.ab]}</small>${srcList(s.src)}</div><button class="btn roll-b" type="button" data-gbskillroll="${esc(s.s)}" aria-label="Roll ${esc(s.s)}" title="Roll ${esc(s.s)}">🎲 ${sgn(s.v)}</button></div>`).join("")}</div>
     <p class="hint">★ Expertise: proficiency counted twice, never more (§3.4).</p></div>
   <div class="sec" data-table-group="skills" data-table-proficiency><div class="sec-h"><h3>Training</h3></div>${train("Armor", S.training.armor)}${train("Weapons", S.training.weapons)}${train("Tools", S.training.tools)}<p data-gblangs><b>Languages:</b> ${esc(RACE_LANGS[c.race] || "Common")} <small class="muted">(${esc(c.race)})</small></p>
     <p class="hint">Both classes' starting training combines; duplicates give nothing extra (§3.1).</p></div>`;

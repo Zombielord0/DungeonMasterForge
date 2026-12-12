@@ -1,4 +1,4 @@
-/* Dungeon Master's Forge: player and DM portals.
+/* Realms Unbound: player and DM portals.
  *
  * Runs after the Forge's own script and works through the globals it already has
  * (PCS, RC, renderRoster…, toast, confirmBox, esc, $, $$). Signed in, saved
@@ -23,7 +23,7 @@ const ALL_VIEWS = ["home", "generate", "npc", "world", "monsters", "character", 
 const PLAYER_VIEWS = ["home", "character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
 
 const S = {
-  user: null, campaigns: [], camp: null, campaignDefaults: null,
+  user: null, campaigns: [], camp: null, campaignDefaults: null, homeGuest: false,
   synced: new Map(),   // character id -> { v: version, json: last saved JSON, keys sorted (sameJSON) }
   refused: new Map(),  // character id -> the JSON the campaign refused (Phase 10): not sent again until it changes
   owners: new Map(),   // character id -> { id, name }
@@ -43,11 +43,13 @@ const S = {
 const Portal = window.Portal = {
   cloud: false,
   views: null,       // null = everything (offline / DM tools only)
-  home: "generate",
+  home: "home",
+  homeGuest: () => S.homeGuest,
   changed: () => S.privateMode ? queuePrivateSave() : queueSave(),
   flushForReload: () => S.privateMode ? flushPrivate() : flushSheetsForReload(),
   privateMode: () => S.privateMode,
   privateActions,
+  canEditPortrait: c => ownsShareableSheet(c) || !!(S.user && pcIsDraft(c)),
   storedLoanActions,
   ownerTag,
   renderParty: () => { renderParty(true); chatKick(); },
@@ -78,6 +80,44 @@ const Portal = window.Portal = {
   rolled: (c, e) => shareRoll(c, e),
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
+  artworkOwner: () => S.user?.id ?? null,
+  approvalAccount: () => S.user && S.campaigns.some(c=>c.role==="dm") ? S.user.id : null,
+  openApproval: async request => {
+    const owner=S.user?.id;
+    if (!owner || !request) return false;
+    let choice=S.campaigns.find(c=>c.id===request.campaignId && c.role==="dm");
+    if (!choice) {
+      const me=await api("me");
+      if (S.user?.id!==owner || !me.ok || !Array.isArray(me.data.campaigns)) return false;
+      S.campaigns=me.data.campaigns;
+      choice=S.campaigns.find(c=>c.id===request.campaignId && c.role==="dm");
+      if (!choice) { toast("That approval is no longer available to this account."); return false; }
+    }
+    const target={owner,campaignId:choice.id,submitterId:request.submitterId,id:request.id};
+    if (S.camp?.id===choice.id && !S.privateMode) {
+      approvalSelected=target;
+      if (location.hash==="#homebrew") window.revealApprovalRequest?.();
+      else location.hash="#homebrew";
+      return true;
+    }
+    if (pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return false; }
+    if (!await Portal.flushForReload() || !await Store.flushForReload() || (Cloud.on && !await Cloud.flushForReload())) {
+      toast("Save your changes before switching campaigns.");return false;
+    }
+    if (S.user?.id!==owner) return false;
+    try { sessionStorage.setItem(APPROVAL_TARGET,JSON.stringify(target)); } catch {}
+    localStorage.removeItem(PRIVATE_KEY + owner);localStorage.setItem(CAMP_KEY,choice.id);
+    history.replaceState(history.state,"","#homebrew");location.reload();return true;
+  },
+  approvalSelection: () => {
+    if (!approvalSelected) try { approvalSelected=JSON.parse(sessionStorage.getItem(APPROVAL_TARGET) || "null"); } catch {}
+    if (!S.charactersLoaded || !isDM() || approvalSelected?.owner!==S.user?.id || approvalSelected?.campaignId!==S.camp?.id) return null;
+    return approvalSelected;
+  },
+  consumeApproval: () => {
+    approvalSelected=null;
+    try { sessionStorage.removeItem(APPROVAL_TARGET); } catch {}
+  },
   idleNow: () => { lastInput = 0; },   /* test:pulse: pretend nobody has touched the page for a while */
   myName: () => (S.camp && S.camp.displayName) || (S.user && S.user.name) || "",
   /* the home page (src/app/22-home.js): who is signed in, the open campaign and the others, and its buttons */
@@ -96,9 +136,12 @@ const Portal = window.Portal = {
   },
   newCampaign: () => { if (S.user) showSetup("", "create"); else showSignIn("up"); },
   joinCampaign: () => { if (S.user) showSetup("", "join"); else showSignIn("up"); },
-  signIn: () => { localStorage.removeItem(OFFLINE_KEY); showSignIn(); },
+  signIn: () => showSignIn(),
   signOut: () => signOut(),
 };
+
+const APPROVAL_TARGET="dmforge.approvalTarget";
+let approvalSelected=null;
 
 /* ------------------------------------------------------------ helpers */
 async function api(path, opts = {}) {
@@ -143,51 +186,71 @@ function setBadgeText(text, ok) {
 function unhide() { document.documentElement.classList.remove("gate-wait"); }
 
 /* ------------------------------------------------------------ gate (sign in / campaign setup) */
-/* home: the signed-out screens (welcome, sign in, forgot password) fill the window over the corridor, with the app
-   hidden behind (html.gate-home; owner, 2026-12-09). The rest (campaign setup, account) are boxes over the app. */
-function gate(html, home = false) {
+function gate(html) {
   let g = $("#gate");
   if (!g) {
-    g = document.createElement("div"); g.id = "gate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true");
+    g = document.createElement("div"); g.id = "gate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-labelledby", "ruGateTitle");
     document.body.appendChild(g);
   }
   g.innerHTML = `<div class="card gate-box">
-    <div class="gate-head">${home ? `<img class="gate-emblem" src="/icons/emblem.webp" alt="">` : ""}<h2>Dungeon Master's Forge</h2></div>${html}</div>`;
-  g.classList.add("open"); gateHome(home); unhide();
+    <div class="gate-head"><h2 id="ruGateTitle"><span class="sr-only">Realms Unbound</span></h2></div>${html}</div>`;
+  g.classList.add("open"); unhide();
   const f = g.querySelector("input"); if (f) f.focus();
   return g;
 }
-function closeGate() { const g = $("#gate"); if (g) g.classList.remove("open"); gateHome(false); }
-function gateHome(on) {
-  const h = document.documentElement; if (h.classList.contains("gate-home") === on) return;
-  h.classList.toggle("gate-home", on); const g = $("#gate"); if (g) g.classList.toggle("home", on);
-  window.dispatchEvent(new Event("forge-room")); /* the corridor's flames (15-torch.js) */
-}
-
-/* The first screen for someone signed out (owner, 2026-12-09) */
-function showWelcome() {
-  const g = gate(`
-    <div class="gate-rule"></div>
-    <p class="gate-lead">“Beyond these gates lies infinite adventure. Are you the <b>creator of worlds</b> or the <b>champion of legends</b>?”</p>
-    <div class="gate-cta"><button class="btn primary" type="button" data-g="in">Sign in</button><button class="btn" type="button" data-g="up">Create an account</button></div>
-    <div class="gate-links">${typeof appleInstallAvailable !== "undefined" && appleInstallAvailable ? `<button class="linkish" type="button" data-g="install" aria-haspopup="dialog">Install app</button>` : ""}</div>
-    <div class="gate-foot"><button class="linkish" type="button" data-g="offline">Use without an account</button>
-      <small class="muted">DM tools only, saved in this browser. Players need an account.</small></div>`, true);
-  g.classList.add("welcome");
-  g.querySelector(".gate-box").onclick = e => {
-    const k = e.target.closest("[data-g]"); if (!k) return;
-    if (k.dataset.g === "offline") goOffline();
-    else if (k.dataset.g === "install") showAppleInstallHelp();
-    else showSignIn(k.dataset.g);
-  };
-}
+function closeGate() { const g = $("#gate"); if (g) g.classList.remove("open"); }
 function gateError(g, msg) { const e = g.querySelector(".gate-err"); if (e) { e.textContent = msg; e.hidden = !msg; } }
 function busy(form, on) { form.querySelectorAll("button").forEach(b => b.disabled = on); }
 
+let authReturnFocus = null;
+let homeEntry = null;
+function showEntryChoice() {
+  const g = gate(`
+    <div class="ru-gate-intro"><h3>Continue to ${esc(homeEntry.label)}</h3>
+    <p class="muted">Sign in to use your account and campaigns, or continue with data saved in this browser.</p></div>
+    <button class="btn primary wide" type="button" data-g="in">Sign in</button>
+    <div class="gate-foot ru-gate-offline"><button class="linkish" type="button" data-g="offline">Use without an account</button>
+      <small class="muted">Local play cannot join a shared campaign.</small></div>
+    <div class="gate-links"><button class="linkish" type="button" data-g="home">Back to Home</button></div>`);
+  g.querySelector(".gate-box").onclick = e => {
+    const b = e.target.closest("[data-g]");
+    if (b?.dataset.g === "in") showSignIn();
+    else if (b?.dataset.g === "offline") goOffline();
+    else if (b?.dataset.g === "home") dismissSignIn();
+  };
+  g.querySelector('[data-g="in"]').focus({ preventScroll: true });
+}
+// Intercept only normal in-app clicks on known tools, not external links, bookmarks or other tabs.
+document.addEventListener("click", e => {
+  if (!S.homeGuest || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const link = e.target.closest('#ruGuestHome a[href^="#"], #ruTopnav a[href^="#"], #fside nav a[href^="#"]');
+  const view = link?.getAttribute("href").slice(1);
+  if (!view || view === "home" || !ALL_VIEWS.includes(view) || link.hidden || link.target) return;
+  e.preventDefault();
+  e.stopPropagation();
+  authReturnFocus = link;
+  const section = view === "tracker" && ["encounters", "overview"].includes(link.dataset.trackerSection) ? link.dataset.trackerSection : "";
+  homeEntry = { view, section, label: (link.querySelector("strong") || link).textContent.trim() };
+  if (location.hash !== "#" + view) history.pushState(history.state, "", "#" + view);
+  $("#ruTopnav .ru-drop[open]")?.removeAttribute("open");
+  if (e.target.closest("#fside")) sideClose();
+  showEntryChoice();
+}, true);
+function openAccountAppearance(gatePanel, trigger) {
+  if (!S.user || typeof window.openSheetLayoutAppearance !== "function") return;
+  closeGate();
+  window.openSheetLayoutAppearance(() => {
+    if (!S.user || !gatePanel.isConnected || !gatePanel.contains(trigger)) return;
+    gatePanel.classList.add("open");
+    trigger.focus({ preventScroll: true });
+  });
+}
+
 function showSignIn(mode = "in", note = "") {
+  if (!$("#gate.open")) authReturnFocus = document.activeElement;
   const up = mode === "up";
   const g = gate(`
-    <p class="muted">${up ? "Create an account to join your DM's campaign." : "Sign in to reach your campaign and characters."}</p>
+    <div class="ru-gate-intro"><h3>${up ? "Begin your adventure" : "Welcome back, adventurer"}</h3><p class="muted">${up ? "Create an account to join your DM's campaign." : "Sign in to reach your campaign and characters."}</p></div>
     ${note ? `<p class="gate-note">${esc(note)}</p>` : ""}
     <form id="gateForm" autocomplete="on">
       ${up ? `<div class="field"><label for="gName">Your name</label><input type="text" id="gName" maxlength="40" autocomplete="name" required></div>` : ""}
@@ -197,13 +260,13 @@ function showSignIn(mode = "in", note = "") {
       <button class="btn primary wide" type="submit">${up ? "Create account" : "Sign in"}</button>
     </form>
     <div class="gate-links">
-      <button class="linkish" type="button" data-g="welcome">← Back</button>
+      <button class="linkish" type="button" data-g="home">${S.homeGuest ? "Back to Home" : "Cancel"}</button>
       <button class="linkish" type="button" data-g="${up ? "in" : "up"}">${up ? "I already have an account" : "New here? Create an account"}</button>
       ${up ? "" : `<button class="linkish" type="button" data-g="forgot">Forgot password?</button>`}
       ${typeof appleInstallAvailable !== "undefined" && appleInstallAvailable ? `<button class="linkish" type="button" data-g="install" aria-haspopup="dialog">Install app</button>` : ""}
     </div>
-    <div class="gate-foot"><button class="linkish" type="button" data-g="offline">Use without an account</button>
-      <small class="muted">DM tools only, saved in this browser. Players need an account.</small></div>`, true);
+    <div class="gate-foot ru-gate-offline"><span class="ru-gate-divider" aria-hidden="true">Or play locally</span><button class="linkish" type="button" data-g="offline">Use without an account</button>
+      <small class="muted">Local play saves data in this browser. Shared campaigns require an account.</small></div>`);
   g.querySelector("#gateForm").onsubmit = async e => {
     e.preventDefault(); const form = e.target; gateError(g, ""); busy(form, true);
     const email = $("#gEmail").value.trim(), pass = $("#gPass").value;
@@ -214,25 +277,42 @@ function showSignIn(mode = "in", note = "") {
         localStorage.setItem("dmforge.name", name);
         if (!u || !u.confirmedAt) { showSignIn("in", `Almost there: we sent a confirmation link to ${email}. Open it, then sign in here.`); return; }
       } else await login(email, pass);
-      history.replaceState(null, "", "#home"); /* a fresh sign-in lands on the home page */
       await enter();
     } catch (err) { gateError(g, authMsg(err)); busy(form, false); }
   };
   g.querySelector(".gate-links").onclick = g.querySelector(".gate-foot").onclick = e => {
     const k = e.target.closest("[data-g]"); if (!k) return;
     if (k.dataset.g === "offline") goOffline();
+    else if (k.dataset.g === "home") dismissSignIn();
     else if (k.dataset.g === "forgot") showForgot();
     else if (k.dataset.g === "install") showAppleInstallHelp();
-    else if (k.dataset.g === "welcome") showWelcome();
     else showSignIn(k.dataset.g);
   };
 }
 
+function dismissSignIn() {
+  if ($("#gateForm button[type=submit]:disabled")) return;
+  closeGate();
+  homeEntry = null;
+  if (S.homeGuest && location.hash && location.hash !== "#home") {
+    // Cancel the requested destination, not the visitor's session or saved local data.
+    history.replaceState(history.state, "", "#home");
+    route();
+  }
+  const target = authReturnFocus?.tabIndex >= 0 && authReturnFocus.getClientRects().length ? authReturnFocus : $("#ruHomeSignIn");
+  target?.focus({ preventScroll: true });
+  authReturnFocus = null;
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !$("#gate.open [data-g=home]") || document.querySelector("dialog[open]")) return;
+  e.preventDefault();
+  dismissSignIn();
+});
 function showForgot() {
   const g = gate(`<p class="muted">Enter your email and we'll send a link to set a new password.</p>
     <form id="gateForm"><div class="field"><label for="gEmail">Email</label><input type="email" id="gEmail" autocomplete="email" required></div>
     <p class="gate-err" role="alert" hidden></p><button class="btn primary wide" type="submit">Send reset link</button></form>
-    <div class="gate-links"><button class="linkish" type="button" data-g="in">Back to sign in</button></div>`, true);
+    <div class="gate-links"><button class="linkish" type="button" data-g="in">Back to sign in</button></div>`);
   g.querySelector("#gateForm").onsubmit = async e => {
     e.preventDefault(); busy(e.target, true);
     try { await requestPasswordRecovery($("#gEmail").value.trim()); showSignIn("in", "If that email has an account, a reset link is on its way."); }
@@ -343,8 +423,12 @@ function setupLater() {
 }
 
 function goOffline() {
+  const entry = homeEntry;
+  homeEntry = null;
+  if (entry?.section && location.hash === "#tracker") subTab = entry.section;
   localStorage.setItem(OFFLINE_KEY, "1");
-  closeGate(); unhide(); applyMode(null); acctButton();
+  S.homeGuest = false;
+  closeGate(); unhide(); applyMode(null, { openRoster: entry?.view === "roster" }); acctButton();
 }
 
 async function signOut() {
@@ -361,14 +445,25 @@ function acctButton() {
   let b = $("#acctBtn");
   if (!b) {
     b = document.createElement("button"); b.id = "acctBtn"; b.type = "button"; b.className = "btn sm";
-    $("#storeBadge").after(b);
+    ($("#storeBadge").closest("header") ? $("#storeBadge") : $("#newsBtn")).after(b);
     b.onclick = () => {
-      if (!S.user) { localStorage.removeItem(OFFLINE_KEY); showSignIn(); return; }
+      if (!S.user) { showSignIn(); return; }
       openAccount();
     };
   }
   b.textContent = S.user ? (S.camp ? `${S.camp.displayName || "Me"} · ${S.camp.name}` : S.user.email) : "Sign in";
   b.title = S.user ? "Account and campaigns" : "Sign in to share characters with your campaign";
+  b.setAttribute("aria-label", S.user ? `Account and campaigns: ${b.textContent}` : "Sign in");
+  // Home uses the existing account and local-play flows, not a second authentication system.
+  const homeAccess = $("#ruHomeAccess"), homeSign = $("#ruHomeSignIn"), homeOffline = $("#ruHomeOffline");
+  if (homeAccess && homeSign && homeOffline) {
+    homeSign.querySelector("span").textContent = S.user ? "Account & Campaigns" : "Sign In / Create Account";
+    homeSign.onclick = () => b.click();
+    homeOffline.hidden = !!S.user;
+    homeOffline.onclick = () => { if (!S.user) goOffline(); };
+    homeAccess.hidden = false;
+  }
+  window.refreshApprovalInbox?.();
 }
 
 function openAccount() {
@@ -383,6 +478,7 @@ function openAccount() {
     ${others.length ? `<div class="gate-sec"><h3>Switch campaign</h3>${others.map(c =>
       `<button class="camp-item" type="button" data-sw="${esc(c.id)}"><b>${esc(c.name)}</b><small>${c.role === "dm" ? "DM" : "Player"}</small></button>`).join("")}</div>` : ""}
     <div class="gate-links"><button class="linkish" type="button" data-g="private">Private characters</button>
+      <button class="linkish" type="button" data-g="appearance" aria-haspopup="dialog">Appearance &amp; Layout</button>
       <button class="linkish" type="button" data-g="setup">Join or start another campaign</button>
       <button class="linkish" type="button" data-g="out">Sign out</button>
       <button class="linkish" type="button" data-g="close">Close</button></div>`);
@@ -415,16 +511,17 @@ function openAccount() {
     if (k.dataset.g === "out") signOut();
     else if (k.dataset.g === "private") await openPrivateCharacters();
     else if (k.dataset.g === "setup") showSetup();
+    else if (k.dataset.g === "appearance") openAccountAppearance(g, k);
     else closeGate();
   };
 }
 
 /* ------------------------------------------------------------ portal mode */
-function applyMode(camp) {
+function applyMode(camp, { openRoster = false } = {}) {
   if (FIGHT.sheet) fightClose();
   const player = camp && camp.role === "player";
   Portal.views = !camp ? null : player ? PLAYER_VIEWS : [...ALL_VIEWS, "party", "dm-settings"];
-  Portal.home = player ? "character" : "generate";
+  Portal.home = "home";
   document.body.classList.toggle("portal-player", !!player);
   document.body.classList.toggle("portal-dm", !!camp && !player);
   $$("nav a[data-view]").forEach(a => {
@@ -432,11 +529,12 @@ function applyMode(camp) {
     a.hidden = Portal.views ? !Portal.views.includes(v) : (v === "party" || v === "whispers" || v === "journal" || (v === "dm-settings" && S.privateMode));
   });
   route();
+  if (openRoster) window.ruOpenCharacterRoster?.();
 }
 
 async function enter() {
   S.user = await getUser();
-  if (!S.user) { showWelcome(); return; }
+  if (!S.user) { showSignIn(); return; }
   const me = await api("me");
   if (me.status === 401) {
     // The browser still holds a sign-in the server no longer accepts (expired or
@@ -450,7 +548,7 @@ async function enter() {
       <div class="gate-links"><button class="linkish" type="button" data-g="retry">Try again</button>
         <button class="linkish" type="button" data-g="in">Sign in with another account</button></div>
       <div class="gate-foot"><button class="linkish" type="button" data-g="offline">Use without an account</button>
-        <small class="muted">DM tools only, saved in this browser.</small></div>`);
+        <small class="muted">Local play saves data in this browser.</small></div>`);
     g.querySelector(".gate-box").onclick = async e => {
       const k = e.target.closest("[data-g]"); if (!k) return;
       if (k.dataset.g === "retry") location.reload();
@@ -459,24 +557,38 @@ async function enter() {
     };
     return;
   }
+  const entry = homeEntry?.view === location.hash.slice(1) ? homeEntry : null;
+  homeEntry = null;
+  S.homeGuest = false;
+  localStorage.removeItem(OFFLINE_KEY);
   S.campaigns = me.data.campaigns;
   S.campaignDefaults = me.data.campaignDefaults;
   refreshCampaignCreationFields();
   if (!S.user.name && me.data.user.name) S.user.name = me.data.user.name;
   const want = localStorage.getItem(CAMP_KEY);
   S.camp = S.campaigns.find(c => c.id === want) || S.campaigns[0] || null;
+  const usePrivate = !!localStorage.getItem(PRIVATE_KEY + S.user.id);
+  if (entry && !usePrivate && S.camp?.role === "player" && !PLAYER_VIEWS.includes(entry.view)) {
+    history.replaceState(history.state, "", "#home");
+    toast(`${entry.label} is not available to players in this campaign.`);
+  } else if (entry?.section) subTab = entry.section;
   acctButton();
-  if (localStorage.getItem(PRIVATE_KEY + S.user.id)) {
-    await openPrivateCharacters();
+  if (usePrivate) {
+    await openPrivateCharacters({ navigate: false, openRoster: entry?.view === "roster" });
     return;
   }
-  if (!S.camp) { if (localStorage.getItem(LATER_KEY + S.user.id)) { setupLater(); await startDocs(); } else showSetup(); return; }
+  if (!S.camp) {
+    if (entry?.view === "roster") { await openPrivateCharacters({ navigate: false, openRoster: true }); return; }
+    if (entry || localStorage.getItem(LATER_KEY + S.user.id)) { setupLater(); await startDocs(); }
+    else showSetup();
+    return;
+  }
   localStorage.setItem(CAMP_KEY, S.camp.id);
   try { localStorage.setItem(LAST_KEY + S.user.id, JSON.stringify(S.camp)); } catch { }
   closeGate(); unhide();
   clearTimeout(S.privateTimer); S.privateMode = false; S.privateSaved.clear();
   await startDocs();
-  await startCloud();
+  await startCloud({ openRoster: entry?.view === "roster" });
 }
 
 /* ------------------------------------------------------------ the DM's own saved data
@@ -490,9 +602,9 @@ async function startDocs() {
 }
 
 /* Private account roster, independent from every campaign's character list. */
-async function openPrivateCharacters() {
+async function openPrivateCharacters({ navigate = true, openRoster = false } = {}) {
   if (!S.user) return;
-  if (S.privateMode) { closeGate(); location.hash = "#roster"; return; }
+  if (S.privateMode) { closeGate(); if (navigate) location.hash = "#roster"; return; }
   if (pcIsDraft(currentPC)) { toast("Save or discard the draft before switching to private characters."); return; }
   if (S.privateBusy) return;
   S.privateBusy = true;
@@ -510,8 +622,9 @@ async function openPrivateCharacters() {
     PCS.roster = docs.map(d => pcEnsure(incoming(d).data));
     currentPC = null; RC.id = null;
     localStorage.setItem(PRIVATE_KEY + S.user.id, "1");
-    closeGate(); unhide(); rosterAfterLoad(); applyMode(null); acctButton(); rerender(true);
-    location.hash = "#roster"; setBadgeText("✓ Private characters", true);
+    closeGate(); unhide(); rosterAfterLoad(); applyMode(null, { openRoster }); acctButton(); rerender(true);
+    if (navigate) location.hash = "#roster";
+    setBadgeText("✓ Private characters", true);
   } catch (e) {
     if (!S.privateMode && !Portal.cloud) showSetup();
     toast(e.message || "Couldn't load private characters.");
@@ -706,7 +819,7 @@ async function openStoredSpellLoans(sheetId) {
 }
 
 /* ------------------------------------------------------------ character sync */
-async function startCloud() {
+async function startCloud({ openRoster = false } = {}) {
   stopLoops();
   const localRoster = S.localRoster || PCS.roster.slice();
   S.localRoster = localRoster;
@@ -715,7 +828,7 @@ async function startCloud() {
   S.charactersLoaded = false;
   S.synced.clear(); S.owners.clear(); S.party.clear(); S.withdrawn.clear(); S.since = null;
   setBadgeText("Loading characters…");
-  applyMode(S.camp);
+  applyMode(S.camp, { openRoster });
   hbSet([]); // this browser's own homebrew stays out of the campaign
   S.hbReqs = []; hbReqAlert();
   const baseline = await pulseRead(); /* before the first loads, so a change made meanwhile is fetched on the first check */
@@ -733,6 +846,7 @@ async function startCloud() {
   if (location.hash === "#dm-settings" && isDM() && !$("#dmSettingsMain #campaignSources")) renderDMSettings();
   rerender(true);
   setBadgeText("✓ Characters saved", true);
+  window.revealApprovalRequest?.();
 
   // Characters made before signing in can be brought along once.
   const flag = OFFERED_KEY + S.camp.id + "." + S.user.id;
@@ -743,7 +857,7 @@ async function startCloud() {
     const yes = await confirmBox(
       `Import ${extra.length} saved character${extra.length > 1 ? "s" : ""}?`,
       `These sheets are saved in this browser: ${names}. Import them into Characters, then choose which sheets to add to the party.`,
-      "Import characters");
+      "Import characters", { tone: "primary" });
     if (yes) { PCS.roster.push(...extra.map(c => JSON.parse(JSON.stringify(c)))); rerender(true); queueSave(); }
   }
 
@@ -1113,6 +1227,7 @@ async function loadHbReqs() {
   S.hbReqs = r.data; hbReqsChanged(); return true;
 }
 function hbReqsChanged() {
+  window.refreshApprovalInbox?.();
   if (location.hash === "#homebrew" && typeof renderHomebrew === "function") renderHomebrew();
   if (isDM() && location.hash === "#party") renderParty(true);
   hbReqAlert();
@@ -1198,10 +1313,12 @@ async function loadParty() {
 
 function partyCard(c) {
   const o = S.owners.get(c.id) || {};
+  const art = window.ruRosterPortraitURL?.(c);
+  const portrait = art ? `<img class="ru-catalog-photo" src="${esc(art)}" alt="" loading="lazy" decoding="async">` : "";
   if (CharacterProgression.isGestalt(c)) {
     /* Phase 10 (10.9): the ruleset and variant, and whether it waits for the DM under the campaign's rules */
     const st = o.id === S.user.id ? "" : CharacterProgression.gestaltPending(Store.get(trackerId())?.gestaltRules, c); /* the DM's own: never waits */
-    return `<div class="party-card-wrap"><button class="party-card" type="button" data-open="${esc(c.id)}">
+    return `<div class="party-card-wrap"><button class="party-card" type="button" data-open="${esc(c.id)}">${portrait}
       <b>${esc(c.name)}</b> <small class="muted">${esc(o.id === S.user.id ? "DM" : o.name || "")}</small>
       <span class="pc-line">${esc(classLine(c))}</span>
       <span class="pc-stats"><span class="tag">Gestalt · ${esc(gbVariantName(c.gestaltVariant))}</span>${st ? `<span class="tag gold" data-gbpartystate>${st === "outside" ? "Outside your rules" : "Waiting for approval"}</span>` : ""}</span>
@@ -1210,7 +1327,7 @@ function partyCard(c) {
   const last = S.activity.find(x => x.characterId === c.id);
   const hp = c.hpCur ?? c.hp;
   const low = c.hp && hp / c.hp <= 0.35;
-  return `<button class="party-card" type="button" data-open="${esc(c.id)}">
+  return `<button class="party-card" type="button" data-open="${esc(c.id)}">${portrait}
     <b>${esc(c.name)}</b> <small class="muted">${esc(o.id === S.user.id ? "DM" : o.name || "")}</small>${(c.hbPending || []).some(e => !e.rejected) ? ` <span class="tag gold">${(c.hbPending || []).filter(e => !e.rejected).length} homebrew to approve</span>` : ""}
     <span class="pc-line">Lv ${esc(c.level)} ${esc(c.race || "")} ${esc(c.cls || "")}</span>
     <span class="pc-stats"><span class="${low ? "hp-low" : ""}">HP ${esc(hp)}/${esc(c.hp)}</span><span>AC ${esc(c.ac)}</span></span>
@@ -1666,6 +1783,7 @@ function renderWhispers() {
 
 /* ------------------------------------------------------------ boot */
 (async function boot() {
+  S.homeGuest = localStorage.getItem(OFFLINE_KEY) !== "1";
   applyMode(null);
   let cb = null;
   try { cb = await handleAuthCallback(); } catch (e) { showSignIn("in", authMsg(e)); return; }
@@ -1674,6 +1792,7 @@ function renderWhispers() {
   let user = null;
   try { user = await getUser(); } catch { user = null; }
   if (user) {
+    S.homeGuest = false;
     // Signed in: show the portal from last visit straight away, then fetch the campaign.
     let last = null;
     try { last = JSON.parse(localStorage.getItem(LAST_KEY + user.id) || "null"); } catch { last = null; }
@@ -1688,5 +1807,14 @@ function renderWhispers() {
   }
   if (typeof Cloud !== "undefined") Cloud.release(false); // not signed in: this browser's own Tracker, not an account's copy
   if (localStorage.getItem(OFFLINE_KEY) === "1") { unhide(); acctButton(); return; }
-  showWelcome();
+  S.homeGuest = true;
+  applyMode(null); acctButton(); unhide();
+  // A bookmark can still prompt for sign-in and resume its destination. The
+  // plain address shows Home first, without obscuring it behind a login modal.
+  const needsSignIn = () => S.homeGuest && ALL_VIEWS.concat("party","dm-settings","whispers").some(v => v !== "home" && location.hash === "#" + v);
+  if (needsSignIn()) showSignIn();
+  addEventListener("hashchange", () => {
+    if (needsSignIn() && !$("#gate.open")) showSignIn();
+    if (S.homeGuest && (!location.hash || location.hash === "#home") && $("#gate.open [data-g=home]")) dismissSignIn();
+  });
 })().catch(err => { console.error(err); unhide(); toast("Couldn't start sign-in. Using this browser only."); acctButton(); });

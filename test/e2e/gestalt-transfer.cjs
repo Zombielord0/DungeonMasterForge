@@ -73,6 +73,9 @@ const until = async (p, fn, arg, ms = 8000) => { const t = Date.now(); while (Da
   check("…and the homebrew is back on this device", R.hb);
   const sheetB = await p.evaluate(() => { const b = PCS.roster.find(x => x.name === "Vex" && x.id !== "pc-vex"); const d = document.createElement("div"); d.innerHTML = gestaltSheetHTML(b); return d.textContent; });
   check("…its sheet renders with the homebrew class's features", /Hunter.s Bane/.test(sheetB), sheetB.slice(0, 300));
+  await p.locator("#ruSheetSummary[data-ru-gestalt]:not([hidden])").waitFor();
+  check("an imported Gestalt build gets the matching overview and both tracks", await p.locator("#ruSheetSummary").evaluate(el=>
+    /Fighter \/ Blood Hunter/.test(el.textContent) && el.querySelector('[data-kind=hp] strong').textContent.startsWith("31 /")));
 
   // 15.10 and 15.8: a file whose levels disagree is refused; a class name in another letter case is resolved
   const read = (j) => p.evaluate(j => { const D = pcFileRead(j); return D.error || D.c.classTracks.map(t => t.classes[0].classId).join(); }, j);

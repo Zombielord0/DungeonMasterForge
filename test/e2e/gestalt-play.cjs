@@ -30,7 +30,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const errs = [];
   const ctx = await browser.newContext({ viewport: { width: 1300, height: 900 }, serviceWorkers: "block" });
   await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
-  const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
+  const p = await ctx.newPage(); p.on("pageerror", e => { errs.push(e.message); console.error(e.stack); });
   const toasts = [];
   await p.exposeFunction("__toast", t => toasts.push(t));
   await p.goto(URL + "#character");
@@ -124,6 +124,22 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await click('[data-gbrecover="Sorcerer:sorcerousRestore"]');
   u = await used();
   check("8.19 Sorcerous Restoration after a Short Rest: 2 Sorcery Points back (half of 5)", u["Sorcerer:sorc"] === 2 && u["Sorcerer:sorcerousRestore"] === 1, JSON.stringify(u));
+
+  await p.evaluate(() => {
+    const c = rosterCur();
+    c.prepared = [{ n: "Armor of Agathys", ed: "2024", l: 1, cls: "Warlock" }];
+    c.hpCur = gbHpMax(c) - 2;
+    c.inv = [...(c.inv || []), { id:"focus-test", n:"Arcane Focus", eq:true }];
+    renderRosterMain();
+  });
+  await p.locator("#rosterMain [data-gbspellref='Armor of Agathys']").click();
+  await p.waitForSelector("#characterReference[open] [data-gbcastslot=Warlock]");
+  await p.selectOption("#characterReference [data-gbcastslot=Warlock]", "pact");
+  await p.click("#characterReference [data-gbcast=Warlock]");
+  const temp = await p.evaluate(() => {
+    const c=rosterCur(); return { hp:c.hpCur, max:gbHpMax(c), temp:c.hpTemp, visible:document.querySelector("#rosterMain [data-gbhptemp]").value, pact:c.gestaltUsed?.pact };
+  });
+  check("Gestalt Armor of Agathys with Pact Magic grants 15 Temp HP, not healing", temp.temp === 15 && temp.visible === "15" && temp.hp === temp.max-2 && temp.pact === 1, JSON.stringify(temp) + " " + await lastToast());
 
   // a Tiefling's species spell pool (an encoded id) can be spent and the record stays valid
   const tf = rec({ id: "Ash", A: "Warlock", B: "Sorcerer", level: 5, subA: "Fiend Patron", subB: "Draconic Sorcery", race: "Tiefling", bg: "Noble", variant: "balanced",

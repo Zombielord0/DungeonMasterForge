@@ -2,10 +2,58 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-12-home-tools-cleanup", date:"2026-12-12", title:"A simpler Home page", go:"home", items:["Home keeps the main shortcuts and campaign controls. The header menus provide access to the rest of the tools."] },
+  { id:"2026-12-12-world-map-save-labels", date:"2026-12-12", title:"Safer World map saves and clearer controls", go:"world", items:["A failed World map save preserves the previous map and tells you what happened. Backup explains which pictures it includes, map hints match mouse and touch, and more form fields have accessible names."] },
+  { id:"2026-12-12-navigation-campaign-titles", date:"2026-12-12", title:"Clearer navigation and campaign titles", go:"tracker", items:["Switching tools brings the new page heading into view. The sidebar announces the current page, and long campaign names wrap above the Tracker with a Rename button."] },
+  { id:"2026-12-12-mobile-actions", date:"2026-12-12", title:"Larger controls during play", go:"map", items:["On phones, combat actions, map building controls, chat tabs, and character roster navigation have larger touch targets. The map editor confirms when a map is ready to edit under its heading."] },
+  { id:"2026-12-12-dialog-map-controls", date:"2026-12-12", title:"Easier map controls on phones", go:"map", items:["Run mode has larger tabs and zoom buttons on phones. Backup’s Close button stays on one line, and dialog footers use the same warm colors as their panels."] },
+  { id:"2026-12-12-room-portraits", date:"2026-12-12", title:"New room art and painted portraits", go:"world", items:["World and Dungeon Map have a desktop map room, with matching art on the Player Screen while it waits for the DM. Journal and Chat have portrait artwork for phones, and Characters and NPCs share painted placeholders until you add a portrait."] },
+  { id:"2026-12-12-site-audit", date:"2026-12-12", title:"Clearer screens for play and browsing", go:"home", items:["Encounter shortcuts take you to initiative. On phones, attack text has more room and reordering has its own toggle. Spell preparation and item tools collapse while you browse, room artwork matches its headers, and About fits narrow screens."] },
+  { id:"2026-12-12-npc-roster", date:"2026-12-12", title:"Manage NPCs from a roster", go:"npc", items:["Browse saved NPCs in Grid or List, pin favorites for this session and open a profile to edit notes, portraits, places and campaign links. Choose New NPC to start from scratch or Generate NPCs to summon a group."] },
+  { id:"2026-12-11-gestalt-saves-rolls", date:"2026-12-11", title:"Roll saves from the Gestalt sheet", go:"roster", items:["Tap any of the six saving throw buttons in Character setup. The floating Rolls control keeps your history and next-roll Advantage or Disadvantage within reach on every tab."] },
+  { id:"2026-12-11-journal-chat-art", date:"2026-12-11", title:"New artwork for Journal and Chat", go:"journal", items:["Journal opens at a chronicler’s desk, and Chat has its own lantern-lit tavern nook. The artwork sits behind the existing titles and tools."] },
+  { id:"2026-12-11-signed-home", date:"2026-12-11", title:"One look for Home, signed in or out", go:"home", items:["Signed-in Home now uses the same Realms Unbound artwork and icons as the welcome screen. Campaign switching and tool shortcuts are unchanged. Import and confirmation prompts use matching colors with readable buttons."] },
+  { id:"2026-12-11-gestalt-setup-panel", date:"2026-12-11", title:"Gestalt character setup in one place", go:"roster", items:["Find ability scores, saving throws, level and XP, class progressions, and character file actions in one Character setup panel. On a phone it’s on Play, with a shortcut from More."] },
+  { id:"2026-12-11-gestalt-roll-light", date:"2026-12-11", title:"Gestalt roll controls and Light Bearer", go:"roster", items:["Roll modes stay on one line inside their buttons. An Aasimar can open Light under Species and feat spells and cast it through Light Bearer using Charisma, without spending a spell slot."] },
+  { id:"2026-12-11-spells-items-reader", date:"2026-12-11", title:"Browse Spells and Items like the Compendium", go:"spells", items:["Both catalogs now use paged results and the same rules reader: beside the list on desktop, full-screen on phones. Prepare or favorite spells, and buy, give, or award items from their details."] },
+  { id:"2026-12-11-feats-reader", date:"2026-12-11", title:"Browse Feats like the Compendium", go:"feats", items:["Select a feat to read its overview and rules beside the list on desktop or full-screen on a phone. Choose a character to check eligibility and grant an extra feat."] },
+  { id:"2026-12-11-all-category-reader", date:"2026-12-11", title:"Keep your place in the Compendium", go:"compendium", items:["Read all nine categories beside your search results on desktop or full-screen on a phone, whether you filter by type or search everything. The result cards no longer repeat decorative image strips. Monster portraits and Stat Block-first behavior are unchanged."] },
+  { id:"2026-12-11-painted-light", date:"2026-12-11", title:"Softer firelight throughout the rooms", go:"npc", items:["Torches, lanterns, candles and hearths now flicker within the painted artwork, including Home and the illustrated tab headers. Turn on reduced motion on your device to keep the rooms still."] },
+  { id:"2026-12-11-dm-toolkit-nav", date:"2026-12-11", title:"Find your DM tools under DM Toolkit", go:"generate", items:["The sidebar’s Prep section is now DM Toolkit. Its seven tools use the same gold icon style as Characters and Rules, and the Tools dropdown uses matching icons."] },
+  { id:"2026-12-11-retire-forge-crest", date:"2026-12-11", title:"Realms Unbound logo on empty screens", go:"home", items:["The Realms Unbound logo replaces the old Forge crest on empty screens and older app icon links."] },
+  { id:"2026-12-11-shared-illustrated-headers", date:"2026-12-11", title:"Illustrated headers across Realms Unbound", go:"compendium", items:["Tabs now use the Characters and NPCs header style, with artwork on the sides and a title and description in the middle. Search saved maps, campaigns, homebrew, party sheets, journal entries, and feedback by name. Items and Feats follow the compact Spells layout, with expandable rules and List as the default."] },
+  { id:"2026-12-11-npc-card-portraits", date:"2026-12-11", title:"Add a portrait directly to an NPC card", go:"npc", items:["Use Add image on a generated or saved NPC to add a JPG, PNG, or WebP. The image fits the card without stretching and stays with the NPC in this browser when you save it. Change or remove it from the same card."] },
+  { id:"2026-12-11-feedback-bug-report", date:"2026-12-11", title:"Report bugs or request features from Feedback", go:"requests", items:["Feedback replaces Requests in navigation. Choose Report a bug to explain what happened, what you expected, and how to make it happen again. You can still attach a screenshot, see replies, and find older requests."] },
+  { id:"2026-12-11-illustrated-collection-views", date:"2026-12-11", title:"Browse illustrated collections as a grid or list", go:"npc", items:["NPCs and monsters now start in Grid, while spells and items start in a compact List. Both show artwork. Look for Grid and List in the other collection screens, too. Each tab remembers your choice in this browser."] },
+  { id:"2026-12-11-account-only-appearance", date:"2026-12-11", title:"Appearance & Layout is in your account menu", go:"roster", items:["After signing in, use the account icon in the top-right to open Appearance & Layout. On a wider screen, you can reorder, hide, and resize your sheet panels. Existing layout preferences and phone Table View are unchanged."] },
+  { id:"2026-12-11-home-tool-entry", date:"2026-12-11", title:"Start on Home and continue to the tool you chose", go:"home", items:["Choose a tool on Home, then sign in or use it without an account. Realms Unbound remembers your choice, including the Encounters shortcut. Signed-in users go directly to the tools available in their current role."] },
+  { id:"2026-12-11-item-reference-reader", date:"2026-12-11", title:"Compare equipment and magic items in the Compendium", go:"compendium", items:["Set Type to Item to see item type, rarity, and attunement where available. On desktop, item details stay beside the list. On phones, close the full-screen reader to return to your search. Giving, buying, and awarding items still happens through the existing tools."] },
+  { id:"2026-12-11-feat-reference-reader", date:"2026-12-11", title:"Compare feat prerequisites in the Compendium", go:"compendium", items:["Set Type to Feat to see categories and prerequisites where available. Open a feat for its Overview and Rules beside the list on desktop or full-screen on phones. The standalone Feats tab still handles character eligibility and adding feats."] },
+  { id:"2026-12-11-spell-reference-reader", date:"2026-12-11", title:"Read spell rules beside the Compendium list", go:"compendium", items:["Set Type to Spell to scan level, casting time, concentration, and ritual tags. Open a spell to read its rules alongside the list on desktop or full-screen on phones. The standalone Spells tab and spellcasting rules are unchanged."] },
+  { id:"2026-12-11-monster-field-guide", date:"2026-12-11", title:"Browse monsters without losing your place", go:"compendium", items:["In the Compendium, set Type to Monster. On desktop the monster list stays alongside the stat block. On phones the stat block opens full-screen and closes back to your search. Switch to Overview to read the creature’s description. Art and rules are unchanged."] },
+  { id:"2026-12-11-ru-reference", date:"2026-12-11", title:"A shared look for rules and tools", go:"compendium", items:["Open rules from your character sheet or the Compendium to see the same framed reading view. Expanded catalog entries stand out in crimson. Backup, import and the waiting screen for players now share the campaign palette."] },
+  { id:"2026-12-11-ru-workspaces", date:"2026-12-11", title:"Realms Unbound across campaign tools", go:"generate", items:["Adventure, NPCs, World, Dungeon Map and campaign tools now use the same brass frames, warm panels and crimson selections as Home. Party, Journal, Chat and Requests share the treatment."] },
+  { id:"2026-12-11-encounter-workspace", date:"2026-12-11", title:"Run encounters from the Campaign Tracker", go:"tracker", items:["Choose an encounter to see initiative, hit points and your notes together. Advance the turn or open the full fight controls from the same panel. The Encounters tile on Home opens this section.","On taller phones the Home role and account buttons stack vertically. On a Standard sheet, open Conditions & concentration directly below Attacks."] },
+  { id:"2026-12-10-ru-creator-and-level", date:"2026-12-10", title:"Character creation and level-up match the sheet", go:"roster", items:["The Forge form, guided Standard and Gestalt builders, and level-up choices use Realms Unbound’s antique frames and warm palette. Level-up labels wrap and align inside their buttons. Character rules and saved data are unchanged."] },
+  { id:"2026-12-10-ru-sheet-button-labels", date:"2026-12-10", title:"Character-sheet button labels have room to wrap", go:"roster", items:["Long button labels wrap inside their rounded borders on Standard and Gestalt sheets, including phone conditions, concentration, and controls in narrow layout panels. Sheet actions still work as before."] },
+  { id:"2026-12-10-ru-compendium-frames", date:"2026-12-10", title:"Realms Unbound styling across the Compendium", go:"compendium", items:["The Compendium and its separate Spells, Feats, Items, Monster Manual, and Homebrew pages now use the antique outer frame. Spell details and school labels use the warm palette in place of the old bright colors. Rules, artwork uploads, and search work as before."] },
+  { id:"2026-12-10-ru-monster-art", date:"2026-12-10", title:"Add your own image to a monster", go:"compendium", items:["Open a monster in the Compendium to add, replace, or remove a JPG, PNG, or WebP. The image stays in this browser, separate from the published stat block and campaign data."] },
+  { id:"2026-12-10-ru-play-first", date:"2026-12-10", title:"Get to combat faster on your character sheet", go:"roster", items:["The desktop overview is more compact, and the default Standard and Gestalt layouts move combat panels near the top. Use Character to jump to the native setup controls. Existing custom layouts, phone tabs and character data are kept."] },
+  { id:"2026-12-10-ru-character-portraits", date:"2026-12-10", title:"Add a portrait to your character sheet", go:"roster", items:["Select the portrait frame on a Standard or Gestalt sheet to import or replace a JPG, PNG or WebP. The Forge resizes it for phone and desktop. Portraits are saved with the character."] },
+  { id:"2026-12-10-ru-sheet-initiative-tile", date:"2026-12-10", title:"Roll initiative from your character overview", go:"roster", items:["Tap the crossed-swords Initiative tile on a standard character sheet. It uses your existing dice settings and sends the result to Rolls."] },
+  { id:"2026-12-10-ru-character-roster", date:"2026-12-10", title:"Realms Unbound: Characters gallery", go:"roster", items:["Browse your existing characters with antique framed cards, search and filters, and switch between grid and list views. Card shortcuts use the existing edit, file export and delete confirmation handlers. An antique sheet overview displays existing vitals and native rest and initiative controls. Creation, import and character rules remain unchanged."] },
+  { id:"2026-12-10-ru-home-shortcuts", date:"2026-12-10", title:"Realms Unbound: account shortcuts on Home", go:"home", items:["Sign in, create an account, or continue locally from the Home screen. The artwork and tool tiles make better use of the available space."] },
+  { id:"2026-12-10-ru-home-access", date:"2026-12-10", title:"Realms Unbound: mobile navigation and account screens", go:"home", items:["Open the existing tools menu from the phone header or bottom bar, and access your account with a gold account icon.","The sign-in and local-play screens now match the Realms Unbound artwork. Existing sign-in, password reset and saved-data behavior are unchanged."] },
+  { id:"2026-12-09-ru-home-refinement", date:"2026-12-09", title:"Realms Unbound: Home artwork and controls", go:"home", items:["The Home screen has detailed gold tool icons, a lined d20 and full crossed swords, with improved sizing on desktop and phones. Your characters, campaigns, rules and account workflows are unchanged."] },
+  { id:"2026-12-09-realms-unbound", date:"2026-12-09", title:"A new look: Realms Unbound", go:"home", items:[
+    "The Forge is now Realms Unbound, with a dark gold-and-crimson look, a new logo and a new Home page.",
+    "There is a new top bar with Home, Tools, Compendium and Campaigns, and the side menu has the new look too.",
+    "More screens will get the new look in the next updates."
+  ] },
   { id:"2026-12-09-home-rooms-spells", date:"2026-12-09", title:"A home page, a room behind every tab, and a tidier Spells tab", go:"home", items:[
     "New home page over the dungeon corridor. Signed out, it asks: are you the creator of worlds or the champion of legends? Signed in, it shows your current campaign, lets you switch campaigns or weave a new one, and has buttons for DMs and players that take you straight to the right tab. The side menu waits until you've picked where to start.",
     "Each tab now sits in its own room of the dungeon, with live candle and torch light: a library for Spells, the Compendium, Feats and Homebrew, a beast hall for Monsters, a war room for the Tracker and Adventure, an armoury for Characters and Items, a tavern for NPCs and a map room for the World and Dungeon Map (on phones).",
-    "The site opens on the tab you used last. Home is at the top of the side menu.",
+    "Home is at the top of the side menu.",
     "The Spells tab is smaller: search, rules edition and level buttons sit on top, and the other filters fold under More filters. The list starts as one line; pick a level or search to see those spells, or press Open all."
   ] },
   { id:"2026-12-09-c5-qa", date:"2026-12-09", title:"Rules tables and casting times tidied", go:"compendium", items:[
@@ -1055,9 +1103,6 @@ const NEWS = [
     "Druids: Wild Shape forms from the extra books now have their attacks, and the full list of forms shows without opening the Monster Manual first.",
     "Multiclassing into Barbarian or Monk now gives you Unarmored Defense in your Armor Class."
   ] },
-  { id: "2026-11-24-new-icon", date: "2026-11-24", title: "A new look for the Forge's icon", go: "generate", items: [
-    "The Forge has a new emblem: a golden d20 on a shield with crossed hammers. You'll see it in the header, above empty pages, on the browser tab and on your home screen if you installed the app."
-  ] },
   { id: "2026-11-23-browser-qa", date: "2026-11-23", title: "Small fixes all round", go: "tracker", items: [
     "DMs: the campaign you start is in your Campaign Tracker straight away, so you can save NPCs, loot and treasure to it before any player joins.",
     "Shop descriptions and random encounters read properly. A lone monster no longer has “one keeping watch”.",
@@ -1400,15 +1445,105 @@ const NEWS = [
     "2024 backgrounds add their Origin feat to the character automatically."] }
 ];
 const NEWS_KEY = "dmforge.newsSeen";
-const newsSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(NEWS_KEY) || "[]")); } catch { return new Set(); } };
+function newsSeen() {
+  const baseline = NEWS.map(x => x.id);
+  try {
+    const stored = localStorage.getItem(NEWS_KEY);
+    if (stored !== null) {
+      const seen = JSON.parse(stored);
+      if (Array.isArray(seen)) return new Set(seen);
+    }
+    // A first visit can browse the full changelog without counting older releases as unread.
+    localStorage.setItem(NEWS_KEY, JSON.stringify(baseline));
+  } catch {}
+  return new Set(baseline);
+}
+/* The bell combines release notes with pending requests the account can
+   review. Viewing this panel never approves or clears a request. */
+const approvalInbox = { owner:null, pending:[], count:0, rowsLoaded:false, emailMode:"off", prefsLoaded:false, status:"", task:null, timer:null, time:0 };
+const approvalScope = () => window.Portal?.approvalAccount?.() ?? null;
+function approvalRender(force=false) {
+  const box=$("#approvalInbox"), owner=approvalScope(), s=approvalInbox;
+  box.hidden=!owner;
+  $("#newsTitle").textContent=owner?"Notifications":"What's new";
+  if(!owner || s.owner!==owner){box.replaceChildren();box._approvalHTML="";return;}
+  const html=`<div class="approval-head"><h4>Homebrew approvals</h4><span class="badge">${s.count} pending</span></div>
+    ${s.pending.length?`<ul class="approval-list">${s.pending.map((q,i)=>`<li><button class="btn" type="button" data-approval-index="${i}"><b>${esc(q.name || "Homebrew request")}</b><small>${esc(q.campaign)} · ${esc(q.submitter)}${q.kind?" · "+esc(q.kind):""}</small><span>Review →</span></button></li>`).join("")}</ul>`:s.rowsLoaded?"<p class='hint'>No pending requests in your campaigns.</p>":"<p class='hint'>Checking for approvals…</p>"}
+    ${s.count>s.pending.length?`<p class="hint">Showing the latest ${s.pending.length} requests.</p>`:""}
+    <label class="approval-email">Email about Homebrew approvals
+    <select id="approvalEmailMode"${s.prefsLoaded?"":" disabled"}>${[["off","Off"],["immediate","Immediate"],["daily","Daily digest"]].map(([key,label])=>`<option value="${key}"${s.emailMode===key?" selected":""}>${label}</option>`).join("")}</select></label>
+    <p class="hint">Email delivery is not enabled yet. Your preference is saved to your account.</p>
+    <p class="hint" role="status" id="approvalStatus">${esc(s.status)}</p>`;
+  if(force || box._approvalHTML!==html){
+    const active=document.activeElement, index=active?.dataset?.approvalIndex;
+    const focus=box.contains(active) && (active.id==="approvalEmailMode"?"#approvalEmailMode":index!==undefined?`[data-approval-index="${index}"]`:"");
+    box.innerHTML=html; box._approvalHTML=html;
+    if(focus)$(focus,box)?.focus({preventScroll:true});
+  }
+}
+async function loadApprovalInbox(force=false) {
+  const s=approvalInbox,owner=approvalScope();
+  if(s.owner!==owner) {
+    Object.assign(s,{owner,pending:[],count:0,rowsLoaded:false,emailMode:"off",prefsLoaded:false,status:"",task:null,time:0});
+    approvalRender(true);newsBadge();
+  }
+  if(!owner || document.hidden || !navigator.onLine || s.task || (!force && Date.now()-s.time<15000)) return;
+  s.time=Date.now();
+  const task=Promise.all([Portal.api("me/approvals"),s.prefsLoaded?null:Portal.api("me/approval-preferences")]);
+  s.task=task;
+  try {
+    const [rows,prefs]=await task;
+    if(approvalScope()!==owner || s.task!==task) return;
+    if(rows.ok && Array.isArray(rows.data.pending)){s.pending=rows.data.pending;s.count=rows.data.count || 0;s.rowsLoaded=true;}
+    else s.status="Couldn't update the approval inbox.";
+    if(prefs?.ok){s.emailMode=prefs.data.emailMode;s.prefsLoaded=true;}
+    approvalRender();newsBadge();
+  } catch { if (approvalScope()===owner){s.status="Couldn't update the approval inbox.";approvalRender();} }
+  finally { if(s.task===task)s.task=null; }
+}
+window.refreshApprovalInbox=()=>{
+  if(approvalScope()!==approvalInbox.owner){void loadApprovalInbox(true);return;}
+  clearTimeout(approvalInbox.timer);
+  approvalInbox.timer=setTimeout(()=>void loadApprovalInbox(true),350);
+};
+setInterval(()=>void loadApprovalInbox(),60000);
+window.addEventListener("focus",()=>void loadApprovalInbox());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)void loadApprovalInbox();});
+$("#approvalInbox").addEventListener("click",async e=>{
+  const button=e.target.closest("[data-approval-index]");if(!button)return;
+  const s=approvalInbox, owner=approvalScope(), q=s.pending[Number(button.dataset.approvalIndex)];
+  if(!owner || s.owner!==owner || !q)return;
+  button.disabled=true;
+  try { if(await Portal.openApproval(q))newsOpen(false); }
+  catch { s.status="Couldn't open that approval.";approvalRender(); }
+  finally { button.disabled=false; }
+});
+$("#approvalInbox").addEventListener("change",async e=>{
+  const input=e.target.closest("#approvalEmailMode"), s=approvalInbox,owner=approvalScope();
+  if(!input || !owner || s.owner!==owner)return;
+  const emailMode=input.value;
+  input.disabled=true;
+  try {
+    const r=await Portal.api("me/approval-preferences",{method:"PUT",body:{emailMode}});
+    if(approvalScope()!==owner)return;
+    if(r.ok){s.emailMode=r.data.emailMode;s.status="Email preference saved. Delivery is not enabled yet.";}
+    else s.status=r.data.error || "Couldn't save the preference.";
+  }catch{ if(approvalScope()===owner)s.status="Couldn't save the preference."; }
+  finally{ if(approvalScope()===owner){input.value=s.emailMode;input.disabled=false;approvalRender();} }
+});
 function newsBadge() {
   const seen = newsSeen(), n = NEWS.filter(x => !seen.has(x.id)).length, btn = document.getElementById("newsBtn"), b = document.getElementById("newsN");
-  b.hidden = !n; b.textContent = n > 9 ? "9+" : n; btn.classList.toggle("has-new", !!n);
-  document.getElementById("newsSr").textContent = n ? `What's new: ${n} new update${n === 1 ? "" : "s"}` : "What's new";
+  const approvals=approvalScope() && approvalInbox.owner===approvalScope() ? approvalInbox.count : 0;
+  const total=approvals+n;
+  b.hidden = !total; b.textContent = total > 9 ? "9+" : total; btn.classList.toggle("has-new", !!total);
+  btn.title=approvalScope()?"Notifications":"What's new in Realms Unbound";
+  document.getElementById("newsSr").textContent = approvals ? `Notifications: ${approvals} pending Homebrew approval${approvals===1?"":"s"}${n?", "+n+" new updates":""}`
+    : n ? `What's new: ${n} new update${n === 1 ? "" : "s"}` : approvalScope()?"Notifications":"What's new";
 }
 function newsOpen(open) {
   const P = document.getElementById("newsPanel"), btn = document.getElementById("newsBtn");
   if (!open) { P.hidden = true; btn.setAttribute("aria-expanded", "false"); return; }
+  void loadApprovalInbox(true); approvalRender();
   const seen = newsSeen(), e = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
   const day = d => new Date(d + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
   document.getElementById("newsList").innerHTML = NEWS.map(x => `<div class="news-item ${seen.has(x.id) ? "" : "unread"}"><h4>${e(x.title)} <span class="news-date">${day(x.date)}</span>${seen.has(x.id) ? "" : `<span class="news-new">New</span>`}</h4><ul>${x.items.map(i => `<li>${e(i)}</li>`).join("")}</ul>${x.go && !document.querySelector(`nav a[data-view="${x.go}"]`)?.hidden ? `<button class="btn sm" type="button" data-newsgo="${x.go}">Show me →</button>` : ""}</div>`).join("");

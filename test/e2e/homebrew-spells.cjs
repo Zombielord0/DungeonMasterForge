@@ -21,7 +21,7 @@ const server = http.createServer((req, res) => {
   const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
   await p.goto(URL + "#homebrew"); await p.waitForFunction(() => typeof renderHomebrew === "function");
   await p.waitForTimeout(300);
-  const spellRows = () => p.evaluate(() => [...document.querySelectorAll(".sp-row")].map(x => x.textContent));
+  const spellRows = () => p.evaluate(() => [...document.querySelectorAll("#spList .compendium-entry")].map(x => x.textContent));
   const searchSpells = async q => { await p.goto(URL + "#spells"); await p.waitForTimeout(300); await p.evaluate(() => { SP.ed = "2014"; }); await p.fill("#spQ", q); await p.dispatchEvent("#spQ", "input"); await p.waitForTimeout(300); };
 
   // 1. a Spells group
@@ -38,6 +38,17 @@ const server = http.createServer((req, res) => {
   await p.click('#hbMain [data-hbact="save"]'); await p.waitForTimeout(400);
   const saved = await p.evaluate(() => HB.list.find(x => x.name === "Cheers"));
   check("a homebrew spell saves", !!saved && saved.kind === "spell" && saved.l === 0 && JSON.stringify(saved.c) === '["Wizard"]', JSON.stringify(saved));
+  // The matching Homebrew palette holds on a narrow phone and the editor remains usable.
+  await p.setViewportSize({width:320,height:720});
+  const selected = p.locator("#hbSide [data-hbsel]").filter({hasText:"Cheers"});
+  await selected.waitFor();
+  if (!await p.locator('#hbMain [data-hbf="name"]').isVisible()) await selected.click();
+  check("narrow Homebrew keeps the active entry and editor visible",
+    await selected.evaluate(el=>el.classList.contains("on") && getComputedStyle(el).backgroundImage!=="none")
+      && await p.locator('#hbMain [data-hbf="name"]').inputValue()==="Cheers");
+  check("narrow Homebrew layout does not overflow", await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  check("narrow Homebrew save has a touch target", (await p.locator('[data-hbact="save"]').boundingBox()).height>=44);
+  await p.setViewportSize({width:1400,height:1000});
   // 3. it shows in the Spells tab with a Homebrew tag
   await searchSpells("Cheers");
   const rows = await spellRows();

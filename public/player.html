@@ -3,27 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Player Screen · Dungeon Master's Forge</title>
+<title>Player Screen · Realms Unbound</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/ru-app-192.png">
+<link rel="apple-touch-icon" href="/icons/ru-apple-180.png">
 <style>
   /* The TV screen. It only ever shows pictures the DM's window sends; it has no map data of its own. */
   html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:default}
   #tv{position:fixed;inset:0;width:100%;height:100%;display:block}
   #wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#c9b48a;font-family:Cinzel,Georgia,serif;text-align:center;pointer-events:none}
+  #wait img{width:clamp(120px,27vw,280px);max-height:28vh;object-fit:contain;height:auto}
   #wait h1{margin:0;font-size:clamp(22px,4vw,44px);font-weight:700;letter-spacing:.04em}
   #wait p{margin:0;font-family:'Crimson Pro',Georgia,serif;font-style:italic;font-size:clamp(14px,1.6vw,20px);color:#8c7a5a}
+  #wait{box-sizing:border-box;padding:clamp(20px,5vw,72px);color:#f3d7a0;
+    background:radial-gradient(ellipse at center,#140e09d9,#0d09078c 75%,#0d0907),url("/assets/realms-unbound-maproom.webp") center/cover no-repeat #0d0907;
+    box-shadow:inset 0 0 0 5px #1b1008,inset 0 0 0 6px #bc8742,inset 0 0 0 10px #27180c,inset 0 0 0 11px #73542d}
+  #wait h1{border-top:1px solid #bc8742;padding-top:14px;text-shadow:0 2px 4px #000}
+  #wait p{color:#e3cba1}
   #wait[hidden]{display:none}
-  #hint{position:fixed;right:12px;bottom:10px;font:13px Georgia,serif;color:#5d5243;opacity:.8;transition:opacity 1s}
+  #hint{position:fixed;right:12px;bottom:10px;font:13px Georgia,serif;color:#d1bfa4;opacity:.9;transition:opacity 1s}
   body.idle #hint{opacity:0}
 </style>
 </head>
 <body>
 <canvas id="tv"></canvas>
-<div id="wait"><h1>Waiting for the DM…</h1><p>The map appears here when the DM shares it.</p></div>
+<div id="wait"><img src="/assets/realms-unbound-wordmark-v1.webp" width="477" height="205" alt="Realms Unbound"><h1>Waiting for the DM…</h1><p>The map appears here when the DM shares it.</p></div>
 <div id="hint">Double-click for full screen</div>
 <script>
 (() => {
   const cv = document.getElementById("tv"), g = cv.getContext("2d"), wait = document.getElementById("wait");
-  const ch = new BroadcastChannel("dmforge.map"), up = new BroadcastChannel("dmforge.map.tv"); // DM → TV pictures; TV → DM hello/bye
+  const kind = { "#dungeon": "dungeon", "#world": "world", "#fight": "fight" }[location.hash];
+  let owner = kind ? window.opener : null;
+  if (owner && new URLSearchParams(location.search).get("from") === "dm-console") {
+    try { owner = owner.opener?.location.origin === location.origin ? owner.opener : null; }
+    catch { owner = null; }
+  }
+  const ch = kind ? null : new BroadcastChannel("dmforge.map");
+  const up = kind ? null : new BroadcastChannel("dmforge.map.tv");
+  if (kind) document.title = ({ dungeon:"Dungeon Map", world:"World Map", fight:"Turn Order" }[kind]) + " · Player Screen";
   let img = null, pings = [], arrival = 0, shown = 0;
   window.tvFrames = 0; // pictures shown so far (used by the automated checks)
   window.tvRect = null; // where the map picture sits on screen (used by the automated checks)
@@ -46,8 +62,7 @@
     if (pings.length) requestAnimationFrame(draw);
   }
 
-  ch.onmessage = async e => {
-    const m = e.data || {};
+  const receive = async (m = {}) => {
     if (m.t === "frame" && m.blob instanceof Blob) {
       const version = ++arrival;
       try {
@@ -66,13 +81,18 @@
       img = null; wait.hidden = false; draw();
     }
   };
+  if (ch) ch.onmessage = e => receive(e.data);
+  if (owner) addEventListener("message", e => {
+    if (e.origin === location.origin && e.source === owner && e.data?.kind === kind) receive(e.data);
+  });
   addEventListener("resize", draw);
   addEventListener("dblclick", () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); });
   let idle; addEventListener("mousemove", () => { document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 2500); });
   idle = setTimeout(() => document.body.classList.add("idle"), 4000);
-  addEventListener("pagehide", () => up.postMessage({ t: "bye" }));
+  addEventListener("pagehide", () => up?.postMessage({ t: "bye" }));
   draw();
-  up.postMessage({ t: "hello" });
+  if (owner) owner.postMessage({ t: "ru-present-ready", kind }, location.origin);
+  else up?.postMessage({ t: "hello" });
 })();
 </script>
 </body>

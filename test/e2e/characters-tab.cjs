@@ -33,6 +33,10 @@ const server = http.createServer((req, res) => {
   await p.fill("#pcName", "Mira Ashdown"); await p.click("#pcForgeBtn"); await p.waitForTimeout(300);
   let s = await st();
   check("forging shows the new character on the sheet as a draft", s.draft && s.cur === "Mira Ashdown" && !s.saved.length, JSON.stringify(s));
+  check("draft outer frame is the opaque antique rim", await p.locator("#rosterMain .draft-bar").evaluate(el=>{
+    const frame=getComputedStyle(el,"::after");
+    return frame.opacity==="1"&&frame.mixBlendMode==="normal"&&frame.borderImageSource.includes("ru-home-antique-frame");
+  }));
   check("the list shows the draft as New · not saved", /Mira Ashdown New · not saved/.test(s.list), s.list);
   check("forging folds the forge form away", await p.evaluate(() => !document.querySelector("#forgeBox").open));
   check("the draft's sheet is the editable one (rolls and fields)", await p.evaluate(() => !!document.querySelector('#rosterMain [data-rf="name"]') && !!document.querySelector("#rosterMain [data-roll]")));
@@ -53,6 +57,22 @@ const server = http.createServer((req, res) => {
   s = await st();
   check("Save character moves it into your characters", !s.draft && JSON.stringify(s.saved) === JSON.stringify([name]) && !s.cur && !/not saved/.test(s.list), JSON.stringify(s));
   check("the saved character is shown, with Delete", await p.evaluate(() => !!document.querySelector('#rosterMain [data-ra="del"]') && !document.querySelector(".draft-bar")));
+
+  // The optional roster-only view never removes the underlying character entries.
+  await p.getByRole("button",{name:"Hide quick character list",exact:true}).click();
+  check("roster-only view hides the duplicate panel",await p.locator("#pcSide").isHidden() && await p.locator("#rosterMain").isVisible());
+  await p.reload(); await p.getByRole("button",{name:"Show quick character list",exact:true}).waitFor();
+  check("roster-only preference survives reload",await p.locator("#pcSide").isHidden());
+  await p.locator("#ruRosterBack").click();
+  await p.locator("#ruRosterCards").getByRole("button",{name:`Open ${name} sheet`,exact:true}).click();
+  check("the roster still opens the selected character without the quick list",await p.locator("#rosterMain").isVisible() && await p.locator("#pcSide").isHidden());
+  await p.setViewportSize({width:390,height:844});
+  await p.getByRole("button",{name:"Switch character",exact:true}).click();
+  check("phone Switch opens the roster in roster-only view",await p.locator("#ruRosterGallery").isVisible() && await p.locator("#pcSide").isHidden());
+  await p.locator("#ruRosterCards").getByRole("button",{name:`Open ${name} sheet`,exact:true}).click();
+  await p.setViewportSize({width:1300,height:900});
+  await p.getByRole("button",{name:"Show quick character list",exact:true}).click();
+  check("you can restore the original picker",await p.locator("#pcSide").isVisible());
 
   // a second draft, then discard it (and Delete on a draft discards too)
   await p.click("#forgeBox > summary");
@@ -75,6 +95,11 @@ const server = http.createServer((req, res) => {
 
   // the step-by-step builder takes the main column, and quitting brings the sheet back
   await p.click("#forgeBox > summary"); await p.click('#pcForm label.opt:has(input[name=pcMode][value=custom])'); await p.click("#pcForgeBtn"); await p.waitForTimeout(300);
+  check("guided creator uses the antique frame and crimson active step immediately", await p.evaluate(()=>{
+    const root=document.querySelector("#pcOut"), frame=getComputedStyle(root.querySelector(".card"),"::after");
+    return frame.borderImageSource.includes("ru-home-antique-frame")&&frame.opacity==="1"&&frame.pointerEvents==="none"&&
+      getComputedStyle(root.querySelector(".cb-step.cur")).backgroundImage.includes("ru-home-antique-red");
+  }));
   check("Custom, step by step shows the builder in place of the sheet", await p.evaluate(() => !document.querySelector("#pcOut").hidden && document.querySelector("#rosterMain").hidden && /Create a custom character/.test(document.querySelector("#pcOut").textContent)));
   check("the guided builder starts focused with the saved list collapsed", !(await p.locator("#rosterList").isVisible()) && await p.evaluate(() => document.activeElement.matches("#pcOut .sheet-h")));
   await p.click("[data-cbquit]"); await p.waitForTimeout(200);
@@ -128,6 +153,38 @@ const server = http.createServer((req, res) => {
   });
   check("the page guard stops hidden code in added HTML", !fired.length, JSON.stringify(fired));
   await p.evaluate(() => renderRosterTab());
+
+  // Mobile Safari-style viewport: a long saved name must not expand the sheet or the level window.
+  const narrow = await browser.newContext({viewport:{width:320,height:720},isMobile:true,hasTouch:true,serviceWorkers:"block"});
+  await narrow.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+  const phone=await narrow.newPage(); phone.on("pageerror",e=>errs.push(e.message));
+  await phone.goto(URL+"#character");
+  await phone.waitForFunction(()=>typeof renderRosterTab==="function");
+  await phone.evaluate(()=>{
+    const c=pcEnsure(generateCharacter({seed:"long-name-level",name:"Lyra the extraordinarily long named character",ed:"2024",cls:"Fighter",level:2}));
+    c.id="narrow-level";PCS.roster=[c];currentPC=null;RC.id=c.id;forgeOpen(false);pcShow("sheet");pcPersist();renderRosterTab();
+  });
+  await phone.getByRole("tab",{name:"More",exact:true}).tap();
+  const setup=phone.locator('details[data-table-details="setup"]');
+  if(!(await setup.evaluate(el=>el.open)))await setup.locator("summary").tap();
+  const levelUp=phone.locator("[data-lvup]");
+  check("narrow Standard Level up text shows the next level",await levelUp.textContent()==="Level up to 3");
+  await levelUp.tap();
+  const narrowBox=phone.locator("#lvModal.open .box");
+  check("a long name does not widen the 320px sheet or level-up window",await narrowBox.evaluate(el=>{
+    const x=document.documentElement.clientWidth, r=el.getBoundingClientRect();
+    return x===320 && document.documentElement.scrollWidth===x && r.left>=0 && r.right<=x && el.scrollWidth<=el.clientWidth;
+  }));
+  await narrowBox.getByRole("button",{name:"Cancel",exact:true}).tap();
+  check("Cancel is tappable without changing the level",await phone.locator("#lvModal").isHidden()&&await phone.evaluate(()=>rosterCur().level===2));
+  await levelUp.tap();
+  await narrowBox.locator('[data-lvsub="Champion"]').tap();
+  await narrowBox.getByRole("button",{name:"Level up to 3",exact:true}).tap();
+  check("a subclass can be selected and confirmed at 320px",await phone.evaluate(()=>rosterCur().level===3&&rosterCur().subclass==="Champion"));
+  await phone.reload();
+  await phone.waitForFunction(()=>rosterCur()?.level===3);
+  check("level and subclass stayed saved after a phone reload",await phone.evaluate(()=>rosterCur().subclass==="Champion"));
+  await narrow.close();
 
   // other tabs point at the Characters tab
   await p.evaluate(() => { PCS.roster = []; currentPC = null; pcPersist(); });

@@ -29,17 +29,24 @@ function medStart() {
   const d = currentMap; if (!d) { toast("Make or open a map first"); return; }
   if (HOST.on) { toast("Stop hosting for players to edit the map"); return; }
   if (d.kind === "image") { toast("Imported pictures can't be edited. Make a blank map or edit a generated one."); return; }
-  if (d.kind !== "drawn") {
+  const converting = d.kind !== "drawn";
+  if (converting) {
     const fogNow = HOST.key === fogKey(d.params) && HOST.fog ? { f: fogEncode(HOST.fog), s: [...HOST.found], k: HOST.tokens } : fogStoreRead()[fogKey(d.params)]; // keep the dungeon's fog and tokens
-    currentMap = drawnBuild(drawnFromGen(d)); if (fogNow) fogStorePut(fogKey(currentMap.params), fogNow.f, fogNow.s || [], fogNow.k); HOST.key = null; medShowMap(); toast("This dungeon is now a drawn map you can change. Save it to a campaign to keep it."); }
+    currentMap = drawnBuild(drawnFromGen(d));
+    if (fogNow) fogStorePut(fogKey(currentMap.params), fogNow.f, fogNow.s || [], fogNow.k);
+    HOST.key = null;
+    medShowMap();
+  }
   MED.on = true; MED.undo = []; MED.redo = []; MED.sel = null; MED.poly = []; medSaveDraft(); medUI(); drawMapDM();
+  $("#medStatus").textContent = converting ? "Map ready to edit. Save it to a campaign to keep it." : "";
 }
 function medNew() {
   if (HOST.on) { toast("Stop hosting for players to make a new map"); return; }
+  $("#medStatus").textContent = "";
   const p = readMapForm(); medOpen(drawnBlank({ ...p, name: p.name === "The Forgotten Halls" ? "New map" : p.name }));
   MED.on = true; MED.undo = []; MED.redo = []; MED.sel = null; MED.poly = []; medSaveDraft(); medUI(); drawMapDM();
 }
-function medStop() { if (!MED.on) return; MED.on = false; MED.sel = null; MED.poly = []; MED.drag = null; medUI(); if (currentMap) drawMapDM(); }
+function medStop() { if (!MED.on) return; MED.on = false; MED.sel = null; MED.poly = []; MED.drag = null; $("#medStatus").textContent = ""; medUI(); if (currentMap) drawMapDM(); }
 /* the draft belongs to whoever is signed in to the account (or to the browser, with no account): Cloud.release deletes an
    account's draft on signing out, and a draft is only offered back to its owner */
 const medOwner = () => { try { return (Cloud.on && Cloud.uid) || null; } catch { return null; } }; // Cloud (04-storage.js) loads after this file

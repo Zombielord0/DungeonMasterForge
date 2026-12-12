@@ -704,6 +704,11 @@ function openInventoryDetails(c, i, trigger) {
     ${ref?.d ? spFormat(String(ref.d)) : !i.note ? '<p class="hint">No rules description is available for this item.</p>' : ""}
     ${i.depletedFrom ? `<p class="hint">Former magic item: ${esc(i.depletedFrom.name||"")}</p>${i.depletedFrom.note?`<h3>Previous magic item notes</h3>${spFormat(String(i.depletedFrom.note))}`:""}`:""}
     ${i.note ? `<h3>Inventory notes</h3>${spFormat(String(i.note))}` : ""}`, trigger);
+  const sheetScope=window.Portal?.characterScope?.();
+  if(c.id && i.id && (!window.Portal?.signedIn?.() || Portal.canEditPortrait(c))) {
+    const place=sheetScope?.split(":");
+    mountEntityArt(dialog,i.n || "Gear", [place?.[0]||"local",place?.[2]||"",c.id,i.id], "gear");
+  }
   const refresh=()=>{pcRecompute(c);pcPersist();renderRosterMain();const next=$$("[data-item-details]",$("#rosterMain")).find(b=>b.dataset.itemDetails===i.id);openInventoryDetails(c,i,next);};
   const roll=s=>1+Math.floor(Math.random()*s);
   // The shared confirmation overlay is outside the modal dialog; close the dialog first.

@@ -6,7 +6,7 @@ const R_VALUE = [100, 400, 4000, 40000, 200000, null];
 const R_RANGE14 = ["50–100 gp", "101–500 gp", "501–5,000 gp", "5,001–50,000 gp", "50,001+ gp", "priceless"];
 const R_LEVEL = ["any level", "any level", "level 5 and up", "level 11 and up", "level 17 and up", "any level"];
 const R_CLASS = ["c", "u", "r", "vr", "l", "a"];
-const IT = { data: null, ed: "2024", mode: "all", rar: new Set(), open: new Set(), custom: [], updated: 0, target: undefined, draft: null };
+const IT = { data: null, ed: "2024", mode: "all", rar: new Set(), custom: [], updated: 0, target: undefined, draft: null };
 const IT_KEY = "dmforge.items.v1";
 let itemsRemote = null, itTimer = null, itRT = null;
 function fmtGp(v) {
@@ -134,16 +134,11 @@ function itPriceNote(x) {
   if (/Spell Scroll/.test(x.n)) s += " In the 2024 rules a spell scroll is worth twice what it costs to scribe, so treat this as a rough guide.";
   return s;
 }
+let itBrowser;
 function itRow(x) {
-  const open = IT.open.has(x.id);
-  const rar = x.kind === "gear" ? "" : `<span class="tag rar-${R_CLASS[x.rk] || "v"}">${esc(rarName(x))}</span>`;
-  return `<div class="sp-row it-row ${x.kind === "gear" ? "it-gear" : "it-r-" + (R_CLASS[x.rk] || "v")} ${open ? "open" : ""}" data-id="${esc(x.id)}">
-    <div class="sp-head it-head" data-it="toggle" data-id="${esc(x.id)}" role="button" tabindex="0" aria-expanded="${open}">
-      <b class="sp-name">${esc(x.n)}</b>
-      <span class="sp-meta hide-sm">${esc(x.cat)}</span>
-      <span class="sp-meta it-cost">${esc(x.c)}</span>
-      <span class="sp-tags">${x.att ? `<span class="tag" title="Requires attunement">A</span>` : ""}${x.cons ? `<span class="tag hide-sm" title="Consumable">1×</span>` : ""}${x.kind === "custom" ? `<span class="tag gold" title="Your custom item">✎</span>` : ""}${bookTag(x)}${rar}</span>
-    </div>${open ? itDetail(x) : ""}</div>`;
+  const meta = [x.cat, x.c, x.kind !== "gear" ? rarName(x) : x.magicRarity, x.att && "Requires attunement",
+    x.cons && "Consumable", itemRulesIncomplete(x) && "Reference only"].filter(Boolean).join(" · ");
+  return catalogCard(x,"Item",IT.ed,catalogSource(IT.ed,x,x.kind === "custom"),meta,"it");
 }
 function itCanBase(x) { return x.kind === "gear" && (x.g === "Weapons" || x.g === "Armor" || x.cat === "Ammunition"); }
 function itDetail(x, actions = true) {
@@ -293,30 +288,25 @@ $("#itShop").addEventListener("click", async e => {
   if (c && itBuy({ ...x, gp: shopPrice(s, x) }, n)) { x.qty -= n; shopSave(); shopRender(); }
 });
 /* Phones fold the Items filters behind a Filters button, as the Spells tab does. */
-function itFiltersSync() { const b = document.getElementById("itFiltersBtn"); if (!b) return; const n = ["itGroup", "itMType", "itAtt", "itMax", "itBook"].filter(id => (document.getElementById(id) || {}).value).length + document.querySelectorAll("#itRar .chip.on").length + (IT.mode && IT.mode !== "all" ? 1 : 0), open = $("#itForm").classList.contains("filters-open"); b.textContent = `${open ? "▴" : "▾"} Filters${n ? ` · ${n} on` : ""}`; b.setAttribute("aria-expanded", String(open)); }
+function itFiltersSync() { const b = document.getElementById("itFiltersBtn"); if (!b) return; const n = ["itGroup", "itMType", "itAtt", "itMax", "itBook"].filter(id => (document.getElementById(id) || {}).value).length + document.querySelectorAll("#itRar .chip.on").length + (IT.mode && IT.mode !== "all" ? 1 : 0), open = $("#itForm").classList.contains("filters-open"); b.textContent = `${open ? "▴" : "▾"} More filters${n ? ` · ${n} on` : ""}`; b.setAttribute("aria-expanded", String(open)); }
 $("#itFiltersBtn").addEventListener("click", () => { $("#itForm").classList.toggle("filters-open"); itFiltersSync(); });
-function renderItems() {
+function renderItems(reveal) {
   itLoad(); renderItTargets(); IT.ed = lockCampaignEdition("itEd", IT.ed); itFiltersSync();
   $("#itShopBtn").hidden = !!(window.Portal && Portal.views && !Portal.views.includes("world"));
   $("#itGearF").classList.toggle("hidden", IT.mode === "magic" || IT.mode === "custom");
   $("#itMagicF").classList.toggle("hidden", IT.mode === "gear");
   const list = itFiltered();
-  const label = { all: IT.ed === "2024" ? "2024 (SRD 5.2, extra books and custom)" : "2014 (SRD 5.1, extra books and custom)", gear: IT.ed === "2024" ? "2024 standard" : "2014 standard", magic: IT.ed === "2024" ? "2024 magic" : "2014 magic", custom: "custom" }[IT.mode];
-  $("#itCount").innerHTML = `Showing <b>${list.length}</b> ${label} items`;
-  if (!list.length) {
-    $("#itList").innerHTML = IT.mode === "custom" && !IT.custom.length ? `<div class="card empty"><h2>No custom items yet</h2><p>Press “Create custom item” to build one. Its rarity and price are worked out as you add properties.</p></div>` : `<div class="card empty"><h2>No items found</h2><p>Loosen a filter or clear them all.</p></div>`;
-    return;
-  }
-  let h = "";
   if ($("#itSort").value === "name") {
     const key = x => x.kind === "gear" ? x.g : x.kind === "magic" ? "Magic: " + x.cat : "Your custom items";
     const rank = k => k.startsWith("Your") ? 0 : k.startsWith("Magic") ? 2 : 1;
-    const groups = new Map(); list.forEach(x => { const k = key(x); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
-    [...groups.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).forEach(k => {
-      h += `<div class="sec sp-group"><div class="sec-h"><h3>${esc(k)}</h3><span class="sp"></span><span class="muted" style="font-size:14px">${groups.get(k).length}</span></div>${groups.get(k).map(itRow).join("")}</div>`;
-    });
-  } else h = `<div class="sec sp-group">${list.map(itRow).join("")}</div>`;
-  $("#itList").innerHTML = h;
+    list.sort((a,b) => rank(key(a)) - rank(key(b)) || key(a).localeCompare(key(b)));
+  }
+  itBrowser ||= catalogBrowser("it", "item", itRow,
+    x => bookOverviewTabs(revisedEquipmentBookOverview(IT.ed,x), itDetail(x), {first:true}),
+    () => IT.mode === "custom" && !IT.custom.length
+      ? '<div class="empty"><p>No custom items yet. Choose “Create custom item” to build one.</p></div>'
+      : '<div class="empty"><p>No items match. Try clearing a filter.</p></div>', (d,x)=>mountEntityArt(d,x.n,itemArtIdentity(IT.ed,x),"item"));
+  return itBrowser.set(list, reveal);
 }
 // pay a price (in gp) from a character's coins, making change; returns false if they can't afford it
 function payCoins(c, gp) {
@@ -374,19 +364,20 @@ function itLoot(x) {
   c.loot.unshift({ id: uid("l"), item: x.n, ref: x.id, itemRules: inventoryRulesSnapshot(x), holder: "", value: x.c, notes: `${itTypeLine(x)}. ${String(x.d || "").replace(/\*\*/g, "").slice(0, 700)}` });
   Store.save(c); toast(`${x.n} added to “${c.name}” loot`);
 }
-function itCardHTML(x) {
+function itCardHTML(x, artwork = null) {
   const st = (x.st || []).slice(); if (x.kind !== "gear" && x.att) st.push(["Attunement", "Required" + x.att.replace(/^Required/, "")]);
   return `<div class="icard r-${x.kind === "gear" ? "g" : R_CLASS[x.rk] || "v"}">
     <h2>${esc(x.n)}</h2><div class="ty">${esc(itTypeLine(x))}</div>
+    ${compendiumArtValid(artwork) ? `<img src="${esc(artwork)}" alt="" style="display:block;max-width:100%;width:100%;height:140px;object-fit:contain;margin:4px auto">` : ""}
     ${st.map(([k, v]) => `<div class="st"><b>${esc(k)}:</b> ${esc(v)}</div>`).join("")}
     <div class="ds">${spFormat(x.d || "")}</div>
     <div class="ft"><span>${esc(x.c)}</span><span>${x.kind === "gear" ? "" : `<span class="rb">${esc(rarName(x))}</span>`}${x.w ? ` ${esc(x.w + " lb")}` : ""}</span></div></div>`;
 }
-function itCardFile(x) {
+function itCardFile(x, artwork = null) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(x.n)} · Item Card</title><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet"><style>${ITEMCARD_CSS}
-body{margin:0;padding:24px;background:#5a5a5a}@media print{body{background:#fff;padding:0}}</style></head><body><div class="icards">${itCardHTML(x)}</div></body></html>`;
+body{margin:0;padding:24px;background:#5a5a5a}@media print{body{background:#fff;padding:0}}</style></head><body><div class="icards">${itCardHTML(x,artwork)}</div></body></html>`;
 }
-function itOpenCard(x) { openOverlay(`<div class="icards">${itCardHTML(x)}</div>`, x.n.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + "-item-card.html", itCardFile(x), "Item card"); }
+async function itOpenCard(x) { const scope=compendiumArtScope(),artwork=await itemArtForCard(IT.ed,x); if (scope!==compendiumArtScope()) return; $("#characterReference[open]")?.close(); openOverlay(`<div class="icards">${itCardHTML(x,artwork)}</div>`, x.n.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + "-item-card.html", itCardFile(x,artwork), "Item card"); }
 
 /* ---- custom item builder ---- */
 const CI_TYPES = ["Wondrous Item", "Weapon", "Armor", "Shield", "Ammunition", "Ring", "Rod", "Staff", "Wand", "Potion", "Scroll"];
@@ -655,15 +646,18 @@ function ciSave(card) {
     IT.custom[i] = rec;
     updateCustomItemCopies(rec);
   } else IT.custom.unshift(rec);
-  itPersist(); ciClose(); IT.open.add(rec.id); renderItems(); foldReveal($(`#itList .it-row[data-id="${CSS.escape(rec.id)}"]`)); toast(`${rec.n} saved to your custom items`);
+  itPersist(); ciClose();
+  const trigger = renderItems(rec.id);
+  toast(`${rec.n} saved to your custom items`);
   if (card) itOpenCard(rec);
+  else trigger?.click();
 }
 (function initItems() {
   itRestore();
   document.head.insertAdjacentHTML("beforeend", `<style id="itemCardCss">${ITEMCARD_CSS}</style>`);
   const rer = () => { clearTimeout(itRT); itRT = setTimeout(renderItems, 110); };
   $("#itForm").addEventListener("input", e => {
-    if (e.target.name === "itEd") { IT.ed = e.target.value; IT.open.clear(); }
+    if (e.target.name === "itEd") { IT.ed = e.target.value; }
     if (e.target.name === "itMode") IT.mode = e.target.value;
     rer();
   });
@@ -677,7 +671,12 @@ function ciSave(card) {
   $("#itRandom").addEventListener("click", () => ciOpen(ciRandom(IT.randRar ?? "")));
   const act = async e => {
     const b = e.target.closest("[data-it]"); if (!b) return; const x = itFind(b.dataset.id); if (!x) return; const k = b.dataset.it;
-    if (k === "toggle") { IT.open.has(x.id) ? IT.open.delete(x.id) : IT.open.add(x.id); const row = b.closest(".it-row"); if (row) row.outerHTML = itRow(x); return; }
+    if (k === "toggle") {
+      const dialog = itBrowser.open(x, b);
+      $(".character-reference-body", dialog).onclick = act;
+      return;
+    }
+    if (["card", "edit", "clone", "del"].includes(k)) $("#characterReference[open]")?.close();
     if (k === "card") itOpenCard(x);
     else if (k === "copy") { try { await navigator.clipboard.writeText(itText(x)); toast(`${x.n} copied`); } catch { toast("Couldn't copy here"); } }
     else if (k === "give") itGive(x);
@@ -688,7 +687,6 @@ function ciSave(card) {
     else if (k === "del") { if (!(await confirmBox("Delete item?", `Delete your custom item “${x.n}”?`, "Delete"))) return; IT.custom = IT.custom.filter(y => y.id !== x.id); itPersist(); renderItems(); toast(`${x.n} deleted`); }
   };
   $("#itList").addEventListener("click", act);
-  $("#itList").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".it-head")) { e.preventDefault(); act(e); } });
   $("#itTargetRow").addEventListener("change", e => { if (e.target.id === "itTarget") IT.target = e.target.value; });
   const bx = $("#itBuilder");
   bx.addEventListener("input", e => {

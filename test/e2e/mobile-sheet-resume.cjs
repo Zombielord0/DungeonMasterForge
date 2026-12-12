@@ -36,7 +36,8 @@ const baseline = process.env.DMF_MOBILE_RESUME_BASELINE === "1";
     const page = await ctx.newPage(), errs = [];
     page.on("pageerror", e => errs.push(e.message));
     await page.goto(URL);
-    await page.locator('#gate [data-g="up"]').tap();
+    await page.locator("#ruHomeSignIn").tap();
+    await page.getByText("New here? Create an account").tap();
     await page.fill("#gName", "Mobile DM");
     await page.fill("#gEmail", "mobile@example.com");
     await page.fill("#gPass", "password123");
@@ -94,6 +95,10 @@ const baseline = process.env.DMF_MOBILE_RESUME_BASELINE === "1";
     await select("First Standard");
     const preferred = await page.evaluate(() => rosterCur().id);
     await page.getByRole("tab", { name: "Play", exact: true }).tap();
+    const vitalsDisclosure=page.locator('details[data-table-details="vitals"]');
+    if(await vitalsDisclosure.count()&&!await vitalsDisclosure.evaluate(el=>el.open)&&!await page.locator("[data-rs=str]").isVisible()){
+      await vitalsDisclosure.locator("summary").tap();
+    }
     const ability = page.locator("[data-rs=str]");
     const changed = Number(await ability.inputValue()) === 19 ? 18 : 19;
     await ability.fill(String(changed));

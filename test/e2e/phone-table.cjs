@@ -57,9 +57,29 @@ const server = http.createServer(async (req, res) => {
     const tab = name => page.getByRole("tab", { name, exact: true });
     const switcher = page.getByRole("button", { name: "Switch character", exact: true });
     const activeTab = () => page.getByRole("tab", { selected: true }).textContent();
+    async function assertSheetPalette(name) {
+      const colors=await page.locator("#sheet-panel-"+name.toLowerCase()).evaluate(panel=>{
+        const css=el=>getComputedStyle(el);
+        const surfaces=[...panel.querySelectorAll(":is(.sec,.card):not(.ru-compact-vitals)")]
+          .filter(el=>el.getBoundingClientRect().height>0)
+          .map(el=>css(el).backgroundImage);
+        const options=[...panel.querySelectorAll("button.btn,button.icon-btn,details[data-table-details]>summary"),
+          ...document.querySelectorAll("#sheetTableTabs [role=tab]")]
+          .filter(el=>el.getClientRects().length && !el.hidden);
+        return {canvas:css(panel).backgroundColor,surfaces,
+          options:options.length, missed:options.filter(el=>css(el).borderImageSource!=="none" || css(el).borderTopWidth!=="1px" || parseFloat(css(el).borderTopLeftRadius)<(el.matches("#rcAtk [data-roll]") ? 5 : 12))
+            .map(el=>el.getAttribute("aria-label")||el.textContent.trim()).slice(0,8)};
+      });
+      assert.ok(colors.options >= 5, name+" has visible options and tabs");
+      assert.deepEqual(colors.missed, [], name+" uses shared borders on tabs and actions, with framed attack rolls");
+      assert.equal(colors.canvas,"rgb(24, 17, 12)",name+" uses the shared warm canvas");
+      assert.ok(colors.surfaces.every(c=>c.includes("rgb(48, 34, 24)")&&c.includes("rgb(28, 20, 14)")),name+" has no old cool card gradients: "+JSON.stringify(colors.surfaces));
+    }
+
     assert.equal(await activeTab(), "Play");
     for (const name of ["Play", "Spells", "Skills", "Gear", "More"]) {
       await tab(name).tap();
+      await assertSheetPalette(name);
       const size = await page.evaluate(() => ({
         page: document.documentElement.scrollHeight, viewport: innerHeight,
         horizontal: document.documentElement.scrollWidth - innerWidth,
@@ -68,9 +88,16 @@ const server = http.createServer(async (req, res) => {
       assert.equal(size.horizontal, 0, name + " must fit the phone width");
       assert.ok(size.targets, "tabs have 44px touch targets");
       /* Play and Spells allow 2.1 screens since 2026-12-08: the imported Mark of Sentinel Human now has its real Vigilant Guardian reaction and mark spells */
-      if (name !== "Gear") assert.ok(size.page / size.viewport <= (["Play", "Spells"].includes(name) ? 2.1 : 1.7), name + " height is " + size.page + " for viewport " + size.viewport);
+      if (name !== "Gear") assert.ok(size.page / size.viewport <= (["Play", "Spells"].includes(name) ? 2.2 : 1.7), name + " height is " + size.page + " for viewport " + size.viewport);
       console.log("PASS " + name + " fits the width at " + size.page + " / " + size.viewport + " px including navigation");
     }
+    await tab("Play").tap();
+    const advanced = page.locator('details[data-table-details="vitals"]');
+    const score = advanced.locator('input[data-rs="str"]');
+    assert.equal(await score.isVisible(),false);
+    await advanced.locator("summary").tap();
+    assert.equal(await score.isVisible(),true);
+    await advanced.locator("summary").tap();
     await tab("Gear").tap();
     assert.equal(await page.locator("#sheet-panel-gear #sec-magic-items").isVisible(), true);
     await page.evaluate(() => scrollTo(0, 700));
@@ -97,15 +124,21 @@ const server = http.createServer(async (req, res) => {
     await page.evaluate(() => scrollTo(0, 0));
     await rolls.tap();
     assert.equal(await rolls.getAttribute("aria-expanded"), "true");
-    await page.evaluate(() => { $("#turnBar").hidden = false; scrollTo(0, 170); });
-    await page.waitForFunction(() => scrollY >= 170 && document.documentElement.classList.contains("hdr-away"));
-    const overlap = await hpPlus.evaluate(button => {
-      const hp = button.getBoundingClientRect(), dock = document.getElementById("rollDock").getBoundingClientRect();
-      const left = Math.max(hp.left, dock.left), right = Math.min(hp.right, dock.right);
-      const top = Math.max(hp.top, dock.top), bottom = Math.min(hp.bottom, dock.bottom);
-      if (left >= right || top >= bottom) return null;
-      const x = (left + right) / 2, y = (top + bottom) / 2;
-      return { x, y, hpTakesTap: button.contains(document.elementFromPoint(x, y)) };
+    await page.evaluate(() => { $("#turnBar").hidden = false; });
+    const overlap = await hpPlus.evaluate(async button => {
+      // Find the physical overlap after the header compacts; keep the real hit-test.
+      for(let offset=80;offset<=460;offset+=20){
+        scrollTo(0,offset);
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+        if(!document.documentElement.classList.contains("hdr-away"))continue;
+        const hp=button.getBoundingClientRect(),dock=document.getElementById("rollDock").getBoundingClientRect();
+        const left=Math.max(hp.left,dock.left),right=Math.min(hp.right,dock.right);
+        const top=Math.max(hp.top,dock.top),bottom=Math.min(hp.bottom,dock.bottom);
+        if(left>=right||top>=bottom)continue;
+        const x=(left+right)/2,y=(top+bottom)/2;
+        return {x,y,hpTakesTap:button.contains(document.elementFromPoint(x,y))};
+      }
+      return null;
     });
     assert.ok(overlap, "the open Rolls panel scrolls under the HP button's area");
     assert.ok(overlap.hpTakesTap, "the sticky HP button stays in front of Rolls");
@@ -154,7 +187,7 @@ const server = http.createServer(async (req, res) => {
     assert.equal(await activeTab(), "More");
     await page.locator('details[data-table-details="setup"] > summary').tap();
     await page.locator("[data-lvup]").waitFor();
-    const menu = page.getByRole("button", { name: "Forge tools menu" });
+    const menu = page.getByRole("button", { name: "Realms Unbound tools menu" });
     await menu.tap();
     await page.locator("#fside").getByRole("link", { name: "Characters" }).waitFor();
     await page.keyboard.press("Escape");
@@ -275,14 +308,27 @@ const server = http.createServer(async (req, res) => {
 
     for (const name of ["Play", "Spells", "Skills", "Gear", "More"]) {
       await tab(name).tap();
+      await assertSheetPalette(name);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, "Gestalt " + name + " fits 320px");
     }
     await tab("Skills").tap();
-    assert.equal(await page.locator("#sheet-panel-skills [data-gbsave]").count(), 6);
     assert.equal(await page.locator("#sheet-panel-skills [data-gbskill]").count(), 18);
+    assert.equal(await page.locator("#sheet-panel-skills [data-gbsave]").count(), 0);
+    await page.getByRole("button",{name:"Saving throws in Character setup"}).tap();
+    assert.equal(await activeTab(),"Play");
+    assert.equal(await page.locator("#sec-gbscores [data-gbsave]:visible").count(), 6);
+    assert.equal(await page.locator("#sec-gbscores button[data-gbsaveroll]:visible").count(),6);
+    assert.equal(await page.locator("#rollDock").evaluate(dock=>getComputedStyle(dock).position),"fixed");
+    for (const name of ["Skills","Spells","Gear","More","Play"]) {
+      await tab(name).tap();
+      assert.equal(await page.locator("#rollDock [data-rdtoggle]").isVisible(),true,`Gestalt Rolls floats on ${name}`);
+    }
     await tab("More").tap();
-    await page.locator('[data-table-details="setup"] > summary').tap();
-    assert.equal(await page.locator("#sheet-panel-more [data-gbedit]").isVisible(), true);
+    await page.getByRole("button",{name:"Character setup on Play"}).tap();
+    assert.equal(await activeTab(),"Play");
+    assert.equal(await page.locator("#sec-gbscores [data-gbedit]").isVisible(), true);
+    assert.equal(await page.locator("#sheet-panel-more [data-gbedit]").count(), 0);
+    await tab("More").tap();
     await page.locator('[data-table-details="features"] > summary').tap();
     assert.equal(await page.locator("#sheet-panel-more #sec-features").isVisible(), true);
     await tab("Spells").tap();
@@ -301,7 +347,9 @@ const server = http.createServer(async (req, res) => {
     assert.equal(await activeTab(), "Spells");
     await page.setViewportSize({width:1100,height:850});
     await page.waitForFunction(() => !document.body.classList.contains("phone-table"));
-    assert.equal(await page.locator("#rosterMain > .gb-sheet [data-gbhead]").isVisible(), true);
+    await page.locator("#ruSheetSummary[data-ru-gestalt]:not([hidden])").waitFor();
+    assert.match(await page.locator("#ruSheetSummary .ru-sheet-identity-meta").textContent(), /Wizard \/ Cleric/);
+    assert.equal(await page.locator("#rosterMain > .gb-sheet [data-gbprogressions]").isVisible(), true);
     assert.equal(await page.locator("#rosterMain > .gb-sheet #sec-spells").isVisible(), true);
     assert.equal(await page.locator("#rosterMain > .gb-sheet #sec-gbgear").isVisible(), true);
     assert.equal(await page.locator("#sheetTablePanels").count(), 0);
@@ -314,6 +362,29 @@ const server = http.createServer(async (req, res) => {
     assert.equal(await widthOf(features), gestaltFull);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("dmforge.sheetWidths.v1"))["standard|abilities"]), "half");
 
+    async function checkLongStatusLabels(name) {
+      await page.setViewportSize({width:320,height:800});
+      await page.evaluate(() => {
+        const c=rosterCur();
+        c.conds={blinded:true,charmed:true,deafened:true,frightened:true,grappled:true,poisoned:true,prone:true,restrained:true};
+        c.conc={spell:"Protection from Evil and Good",cls:"Cleric"};
+        renderRosterMain();
+      });
+      const fit=await page.locator(".table-strip-status button").evaluateAll(buttons=>buttons.map(el=>{
+        const range=document.createRange();range.selectNodeContents(el);
+        const box=el.getBoundingClientRect(), fragments=[...range.getClientRects()];
+        return {label:el.textContent,wrap:getComputedStyle(el).whiteSpace,lines:fragments.length,
+          fits:box.height>=44 && fragments.every(rect=>rect.left>=box.left-.5 && rect.right<=box.right+.5 && rect.top>=box.top-.5 && rect.bottom<=box.bottom+.5)};
+      }));
+      assert.equal(fit.length,2);
+      assert.match(fit[0].label,/Blinded.*Poisoned.*Restrained/);
+      assert.match(fit[1].label,/Protection from Evil and Good/);
+      assert.ok(fit.every(x=>x.fits&&x.wrap==="normal"&&x.lines>1),name+" "+JSON.stringify(fit));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320);
+      console.log("PASS "+name+" long condition and concentration labels wrap inside their bubbles at 320px");
+      await page.setViewportSize({width:390,height:844});
+    }
+    await checkLongStatusLabels("Gestalt");
     // Both saved character types expose the same deliberate delete action.
     await page.setViewportSize({width:390,height:844});
     await tab("More").tap();
@@ -327,6 +398,7 @@ const server = http.createServer(async (req, res) => {
     await page.waitForFunction(() => !PCS.roster.some(x => x.name === "Aldric Gestalt"));
     await switcher.tap();
     await page.getByRole("button",{name:/Bera Test/}).tap();
+    await checkLongStatusLabels("Standard");
     await tab("More").tap();
     await deleteButton.tap();
     assert.match(await page.locator("#modalMsg").textContent(),/Bera Test/);

@@ -1,16 +1,16 @@
 {
-  "name": "Dungeon Master's Forge",
-  "short_name": "DM Forge",
+  "name": "Realms Unbound",
+  "short_name": "Realms Unbound",
   "description": "A D&D 5e toolkit for the 2014 and 2024 rules: characters, spells, items, monsters and campaigns.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0c0d18",
-  "theme_color": "#16182a",
+  "background_color": "#100d0a",
+  "theme_color": "#15100d",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icons/ru-app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/ru-app-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/ru-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

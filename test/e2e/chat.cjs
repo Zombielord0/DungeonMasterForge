@@ -14,8 +14,8 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const mk = async (tag, phone) => { const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true, serviceWorkers: "block" } : { viewport: { width: 1280, height: 900 }, serviceWorkers: "block" }); const p = await ctx.newPage(); p.on("pageerror", e => errs.push(tag + ": " + e.message)); return p; };
     const ready = p => p.waitForFunction(() => typeof renderTracker === "function" && window.Portal);
     const signUp = async (p, name, email) => {
-      await p.goto(URL); await ready(p); await p.waitForSelector("#gate.open");
-      await p.click('#gate [data-g="up"]');
+      await p.goto(URL); await ready(p); await p.click("#ruHomeSignIn"); await p.waitForSelector("#gate.open");
+      await p.click("text=New here? Create an account");
       await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
       await p.click("#gateForm button[type=submit]");
     };
@@ -39,6 +39,75 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await join(rook, "Rook", "rook@example.com", code);
     const piaId = await myId(pia);
     if (!piaId) throw new Error("no user id from /api/me");
+
+    // The real signed-in tabs have distinct, readable banner crops at desktop and phone widths.
+    for (const [pg, variant] of [[rook,"desktop"],[pia,"phone"]]) {
+      if (variant==="phone") await pg.setViewportSize({width:320,height:720});
+      for (const [route,asset,mark] of [["journal","journal",[.17,.54]],["whispers","chat",[.768,.668]]]) {
+        await pg.evaluate(route=>{ location.hash=route; },route);
+        const hero=pg.locator(`#view-${route}.active > .ru-collection-hero`);
+        await hero.waitFor();
+        const dimensions=await hero.evaluate(async (el,{asset,mark})=>{
+          const css=getComputedStyle(el), url=css.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+          const img=new Image();img.src=url || "";await img.decode();
+          const rect=el.getBoundingClientRect(), heading=el.querySelector("h1").getBoundingClientRect();
+          const W=el.clientWidth,H=el.clientHeight;
+          const scale=Math.max(W/img.naturalWidth,H/img.naturalHeight), iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;
+          const yRatio=parseFloat(css.backgroundPositionY.split(",").at(-1)) / 100;
+          const x=(W-iw)*.5+mark[0]*iw, y=(H-ih)*yRatio+mark[1]*ih;
+          return {source: new RegExp(`backdrop-room-${asset}-header\\.[0-9a-f]{10}\\.webp$`).test(url),
+            wide:img.naturalWidth===1680&&img.naturalHeight===560,
+            fit:rect.right<=innerWidth+1 && rect.left>=0 && heading.left>=rect.left && heading.right<=rect.right,
+            composed:x>0&&x<W&&y>0&&y<H, frame:getComputedStyle(el,"::after").borderImageSource.includes("ru-home-antique-frame")};
+        },{asset,mark});
+        check(`${variant}: ${asset} loads its own framed art and keeps the focal detail in view`,
+          Object.values(dimensions).every(Boolean),JSON.stringify(dimensions));
+        const wall=await pg.locator("#bgScene").evaluate(async (el,{asset,mark,variant})=>{
+          const css=getComputedStyle(el), rect=el.getBoundingClientRect();
+          const url=css.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+          if (!url) return {missing:true};
+          const img=new Image(); img.src=url; await img.decode();
+          const W=rect.width,H=rect.height,k=Math.max(W/img.naturalWidth,H/img.naturalHeight);
+          const phone = variant === "phone";
+          const x=(W-img.naturalWidth*k)*parseFloat(css.backgroundPositionX)/100+(phone ? .5 : mark[0])*img.naturalWidth*k;
+          const heroUrl=getComputedStyle(document.querySelector(".view.active .ru-collection-hero")).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+          return { exact:phone
+              ? url!==heroUrl && new RegExp(`backdrop-room-${asset}-tall\\.[0-9a-f]{10}\\.webp$`).test(url)
+              : url===heroUrl,
+            dimensions:phone ? img.naturalWidth===768 && img.naturalHeight===1024 : img.naturalWidth===1680 && img.naturalHeight===560,
+            viewport:css.position==="fixed" && css.backgroundSize==="cover" && W===innerWidth && H===innerHeight,
+            focal:x>=0 && x<=W, dimmed:css.filter==="brightness(0.69)",
+            room:document.documentElement.dataset.room===asset };
+        },{asset,mark,variant});
+        check(`${variant}: ${asset} fills the room with its own artwork, not just the banner`,
+          !wall.missing&&Object.values(wall).every(Boolean),JSON.stringify(wall));
+        if(asset==="chat") {
+          const flame=hero.locator('.ru-fire-patch[style*="chat-header"]');
+          await flame.waitFor({state:"attached"});
+          await pg.waitForFunction(()=>__forgeBg.room==="chat" && __forgeBg.torches.length===1);
+          const frames=await pg.evaluate(()=>__forgeBg.frames);
+          await pg.waitForFunction(before=>__forgeBg.frames>before,frames);
+          check(`${variant}: only the painted Chat lantern is animated`,await hero.locator(".ru-fire-patch").count()===1);
+          const pulse=await flame.evaluate(el=>{
+            const effect=el.getAnimations().find(a=>a.animationName==="ru-firelight")?.effect;
+            return effect ? {peak:Math.max(...effect.getKeyframes().map(k=>Number(k.opacity))),duration:effect.getTiming().duration} : null;
+          });
+          check(`${variant}: firelight is 50% stronger at the same flicker speed`,pulse?.peak===.99&&pulse?.duration===2770,JSON.stringify(pulse));
+          await pg.emulateMedia({reducedMotion:"reduce"});
+          await flame.waitFor({state:"detached"});
+          const staticFrames=await pg.evaluate(()=>__forgeBg.frames);
+          await pg.waitForTimeout(180);
+          check(`${variant}: reduced motion also freezes the room lantern`,await pg.evaluate(()=>__forgeBg.frames)===staticFrames);
+          check(`${variant}: reduced motion keeps Chat artwork static`,await flame.count()===0);
+          await pg.emulateMedia({reducedMotion:"no-preference"});
+        } else check(`${variant}: Journal daylight has no fire overlay`,await hero.locator(".ru-fire-patch").count()===0);
+      }
+      await pg.evaluate(()=>{location.hash="roster";});
+      await pg.waitForFunction(()=>document.documentElement.dataset.room==="armoury");
+      check(`${variant}: leaving Chat restores the next tab’s normal backdrop`,
+        await pg.locator("#bgScene").evaluate(el=>getComputedStyle(el).backgroundImage.includes("room-armoury")&&getComputedStyle(el).filter==="none"));
+      if (variant==="phone") await pg.setViewportSize({width:390,height:760});
+    }
 
     // ---- the player's Chat tab
     check("the player's tab is called Chat", await pia.evaluate(() => /Chat/.test(document.querySelector('nav a[data-view="whispers"]').textContent)));

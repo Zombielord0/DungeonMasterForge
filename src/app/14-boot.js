@@ -44,6 +44,7 @@ function hdrShrink(y) {
   addEventListener("scroll", () => {
     const y = scrollY, d = y - lastY; lastY = y;
     if (!hdrPhone.matches) { set(false); hdrShrink(y); return; }
+    if (H.classList.contains("on-home")) { set(false); return; }
     if (performance.now() < hdrHold) return;
     if (!document.getElementById("newsPanel").hidden) { set(false); return; } // What's new opens from the header
     if (typing) { set(true); return; }
@@ -72,19 +73,21 @@ function mobileNavSync(view) {
   mobileMore.classList.toggle("on", !available.some(([key]) => key === view));
   syncSheetTableNav();
 }
-mobileMore.addEventListener("click", () => sideOpen()); /* More opens the side menu as a panel (2026-11-24) */
+mobileMore.addEventListener("click", () => sideOpen(mobileMore)); /* More opens the side menu as a panel (2026-11-24) */
 function mobileNavigate(e) {
   const link = e.target.closest("a");
   if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  let jump = false;
   if (link.hasAttribute("data-mobile-encounters")) {
-    subTab = "encounters"; jump = true;
-    if (location.hash === "#tracker") renderTracker();
+    e.preventDefault();
+    sideGo("tracker", "encounters");
+    return;
   }
   sideClose();
-  if (location.hash === link.hash && !(jump && fightJump())) window.scrollTo({ top: 0, behavior: "instant" });
-  /* the Encounter shortcut goes straight to a fight under way (2026-11-24); route() draws the Tracker first */
-  if (jump && location.hash !== link.hash) setTimeout(fightJump, 60);
+  if (location.hash === link.hash) {
+    // Sheet is a play shortcut, even when the Characters gallery shares this URL.
+    if (link.hash === "#roster") window.ruRosterBeforeRoute?.();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 }
 $("#mobileNavLinks").addEventListener("click", mobileNavigate);
 
@@ -106,14 +109,14 @@ function rosterAfterLoad() {
   if (!CB.on) forgeOpen(false);
 }
 /* Each tab has its own room of the dungeon behind it (owner, 2026-12-09): the pictures are src/backdrop/room-*.webp, the
-   styling picks one from <html data-room>, and the live flames (15-torch.js) follow the "forge-room" event.
+   styling picks one from <html data-room>, and the in-art firelight (15-torch.js) follow the "forge-room" event.
    A tab not listed here shows the corridor. */
 const ROOM_OF = {
   spells: "library", compendium: "library", feats: "library", homebrew: "library",
   monsters: "beasthall",
-  tracker: "warroom", generate: "warroom", "dm-settings": "warroom", party: "warroom",
+  tracker: "warroom", generate: "warroom", "dm-settings": "warroom", party: "armoury", requests: "library",
   roster: "armoury", character: "armoury", items: "armoury",
-  npc: "tavern",
+  npc: "tavern", journal: "journal", whispers: "chat",
   world: "maproom", map: "maproom",
 };
 function roomSet(v) {
@@ -122,14 +125,12 @@ function roomSet(v) {
   h.dataset.room = room;
   window.dispatchEvent(new Event("forge-room"));
 }
-/* the last tab opened, for a fresh visit (a display choice: not in backups) */
-function lastViewGet() { try { return localStorage.getItem("dmforge.lastView") || ""; } catch { return ""; } }
-function lastViewSet(v) { try { localStorage.setItem("dmforge.lastView", v); } catch { } }
+let encounterShortcutPending = false;
 function route() {
+  if (location.hash !== "#npc") { NL.selected = ""; NL.generating = false; }
+  if (typeof window.ruRosterBeforeRoute === "function") window.ruRosterBeforeRoute(); // internal routes keep the original sheet
   const views = (window.Portal && Portal.views) || ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
-  /* an address with no tab (a fresh visit) opens the tab used last (owner, 2026-12-09); the very first visit, the usual home */
-  const asked = location.hash.slice(1), last = asked ? "" : lastViewGet();
-  let v = views.includes(asked) ? asked : views.includes(last) ? last : ((window.Portal && Portal.home) || "generate");
+  let v = !window.Portal?.homeGuest?.() && views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
   /* Characters and My Characters are one tab (#roster) since 2026-11-19; #character (old links, a player's home) opens it with the forge form */
   if (v === "character") {
     v = "roster";
@@ -143,11 +144,15 @@ function route() {
   if (v === "roster" && location.hash !== "#roster") history.replaceState(null, "", "#roster");
   const previous = $("section.view.active");
   $$("section.view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
-  if (hdrPhone.matches && previous && previous.id !== "view-" + v) {
+  if (previous && previous.id !== "view-" + v) {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.documentElement.classList.remove("hdr-away");
   }
   $$("nav a").forEach(a => a.classList.toggle("active", a.dataset.view === v));
+  $$("#fside nav a[data-view]").forEach(a => {
+    if (a.dataset.view === v && !a.hidden) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
   if (v === "map" && !currentMap) renderMap();
   if (v === "map") mapEnter(); else mapLeave(); /* Your maps, Build or Run (03e-map-modes.js) */
   if (v === "map") mapPlaceFill();
@@ -171,10 +176,24 @@ function route() {
   roomSet(v);
   /* the Home screen stands alone: no side menu or phone bar until someone picks where to start (owner, 2026-12-09) */
   document.documentElement.classList.toggle("on-home", v === "home"); if (v === "home") document.documentElement.classList.remove("fside-open");
-  lastViewSet(v);
   hdrSync();
   mobileNavSync(v);
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */
+  if (encounterShortcutPending) {
+    encounterShortcutPending = false;
+    if (v === "tracker") {
+      const fight = liveFight(curCamp());
+      const activeCard = fight && document.getElementById("enc-" + fight.id);
+      const encounter = activeCard || $(".ru-enc-work") || $(".ru-encounter-intro");
+      if (encounter) {
+        encounter.setAttribute("tabindex", "-1");
+        encounter.focus({ preventScroll: true });
+        if (!activeCard || !fightJump(fight.id)) {
+          encounter.scrollIntoView({ block: "start", behavior: "instant" });
+        }
+      }
+    }
+  }
 }
 window.addEventListener("hashchange", route);
 let sheetViewportPending = false;

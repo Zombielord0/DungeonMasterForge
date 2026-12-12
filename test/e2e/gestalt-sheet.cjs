@@ -40,12 +40,147 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const save = (p, r) => p.evaluate(r => { const err = CharacterProgression.gestaltRecordError(r); if (err) return err; PCS.roster = PCS.roster.filter(x => x.id !== r.id); PCS.roster.unshift(r); currentPC = null; RC.id = r.id; forgeOpen(false); pcShow("sheet"); pcPersist(); renderRosterTab(); return ""; }, r);
   const txt = (sel, pg = p) => pg.evaluate(sel => document.querySelector(`#rosterMain ${sel}`)?.textContent.replace(/\s+/g, " ").trim() || "", sel);
 
+  async function checkAbilityPanel(page, label) {
+    const panel = page.locator("#rosterMain #sec-gbscores");
+    check(`Gestalt ${label}: the Ability Scores panel is visible with the saved values`, await panel.isVisible() && await panel.evaluate(el => {
+      const c = rosterCur(), values = gestaltView(c).scores, cells = [...el.querySelectorAll(".ru-gb-ability-grid > div")];
+      return el.querySelector("#gbScoresHeading").textContent === "Ability Scores"
+        && cells.length === 6 && cells.every((cell, i) => cell.querySelector("dt").textContent === AB_NAME[AB[i]]
+          && +cell.querySelector("strong").textContent === values[AB[i]]
+          && cell.querySelector("dd span").textContent === "(" + sgn(mod(values[AB[i]])) + ")")
+        && el.querySelector(".ru-gb-ability-meta b").textContent === sgn(CharacterProgression.proficiencyBonus(c.characterLevel))
+        && el.querySelector(".ru-gb-ability-meta").textContent.includes(c.align || "");
+    }));
+    check(`Gestalt ${label}: all scores fit their panel without covering controls`, await panel.evaluate(el => {
+      const grid = el.querySelector("dl");
+      return grid.scrollWidth <= grid.clientWidth + 1 && !el.querySelector(".ru-gb-ability-grid button");
+    }));
+  }
+
+  async function checkSetupGroup(page, label) {
+    const setup = page.locator("#rosterMain [data-ru-gestalt-setup]");
+    check(`Gestalt ${label}: one Character setup frame contains all pictured controls`, await setup.isVisible()
+      && await setup.evaluate(el=>{
+        const group=el.querySelector(".gb-setup-body");
+        const every=selectors=>selectors.every(sel=>el.querySelector(sel)&&!el.querySelector(sel).closest(".sec:not(#sec-gbscores)"));
+        return [...group.children].map(card=>card.querySelector("h4").textContent).join("|")
+          === "Ability Scores|Saving throws|Level and experience|Build & character files"
+          && every([".ru-gb-ability-grid","[data-gbsave]","[data-gbxp]","[data-gblvup]","[data-gblvdown]","[data-gbedit]","[data-pcfile]","[data-gbprogressions]",'[data-gbact="cards"]','[data-gbact="sheet"]'])
+          && el.querySelectorAll("[data-gbsave]").length===6 && el.querySelectorAll("[data-gbtrack]").length===2
+          && group.scrollWidth<=group.clientWidth+1;
+      }));
+  }
+
+  async function checkSkillRoll(page, label) {
+    const button = page.getByRole("button", {name:"Roll Medicine", exact:true});
+    const dock = page.locator("#rollDock");
+    check(`Gestalt ${label}: all 18 Skills have a roll button`, await page.locator("[data-gbskillroll]").count() === 18 && await button.isVisible());
+    const old = await page.evaluate(() => {
+      const c = rosterCur(); c.exh = 1;
+      return {bonus: gestaltView(c).S.skills.find(s=>s.s==="Medicine").v - 2};
+    });
+    const advantage = dock.locator('label:has(input[value="adv"])');
+    if (!await advantage.isVisible()) await dock.getByRole("button",{name:/Rolls/}).click();
+    await advantage.click();
+    // Stub the dice only during the synchronous roll, not during browser/UI events.
+    await page.evaluate(() => {
+      const original = rollD20;
+      window.restoreSkillRoll = original;
+      rollD20 = (...args) => {
+        const random = Math.random;
+        let i = 0;
+        Math.random = () => [.15, .70][i++ % 2];
+        try { return original(...args); } finally { Math.random = random; }
+      };
+    });
+    await button.click();
+    const receipt = await page.evaluate(() => ({ last: rosterCur().rollLog?.[0], next: ROLL.mode }));
+    const {last, next} = receipt;
+    check(`Gestalt ${label}: skill uses its computed modifier, exhaustion, advantage and log`,
+      last?.label === "Medicine" && last.d?.join() === "4,15" && last.keep === 15
+        && last.mode === "adv" && last.bonus === old.bonus && last.total === 15 + old.bonus && next === "normal",
+      JSON.stringify({receipt, expectedBonus:old.bonus}));
+    if (await dock.getByRole("button",{name:/Rolls/}).getAttribute("aria-expanded") === "false") await dock.getByRole("button",{name:/Rolls/}).click();
+    check(`Gestalt ${label}: the visible Rolls history shows the result`, /Medicine/.test(await dock.locator(".rd-list").textContent()));
+    await dock.getByRole("button",{name:/Rolls/}).click();
+    await page.evaluate(() => { rollD20 = window.restoreSkillRoll; delete window.restoreSkillRoll; delete rosterCur().exh; pcPersist(); });
+  }
+
+  async function checkSaveRolls(page, label) {
+    const dock=page.locator("#rollDock"), panel=page.locator("#sec-gbscores");
+    const b=page.locator("[data-gbsaveroll]");
+    check(`Gestalt ${label}: six saves are accessible buttons`,await panel.locator("[data-gbsaveroll]").count()===6 && await b.first().isVisible());
+    const pin=async()=>dock.evaluate(d=>({position:getComputedStyle(d).position,x:d.getBoundingClientRect().x,y:d.getBoundingClientRect().y}));
+    const before=await pin();
+    await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"}));
+    await page.waitForFunction(()=>scrollY>0);
+    const after=await pin();
+    check(`Gestalt ${label}: one floating dock stays in place when scrolling`,
+      await dock.count()===1&&before.position==="fixed"&&after.position==="fixed"&&Math.abs(before.x-after.x)<1&&Math.abs(before.y-after.y)<1,
+      JSON.stringify({before,after}));
+    const expected=await page.evaluate(()=>Object.fromEntries(gestaltView(rosterCur()).S.saves.map(s=>[s.a,s.v])));
+    const original=await page.evaluate(()=>{ const c=rosterCur(); c.exh=1; return c.rollLog?.length||0; });
+    await page.evaluate(()=>{
+      const original=rollD20;window.restoreSaveRoll=original;
+      rollD20=(...args)=>{
+        const random=Math.random;let i=0;
+        Math.random=()=>[.15,.70][i++%2];
+        try{return original(...args);}finally{Math.random=random;}
+      };
+    });
+    try {
+      const cases=[["str","Strength","normal"],["dex","Dexterity","normal"],["con","Constitution","adv"],["int","Intelligence","dis"],["wis","Wisdom","normal"],["cha","Charisma","normal"]];
+      for(const [ab,ability,mode] of cases){
+        if(mode!=="normal"){
+          const option=dock.locator(`label:has(input[value="${mode}"])`);
+          if(!await option.isVisible()) await dock.getByRole("button",{name:/Rolls/}).click();
+          await option.click();
+        }
+        await page.getByRole("button",{name:`Roll ${ability} save`,exact:true}).click();
+        const result=await page.evaluate(()=>({last:rosterCur().rollLog[0], next:ROLL.mode}));
+        const keep=mode==="adv"?15:4;
+        check(`Gestalt ${label}: ${ability} save uses its modifier, exhaustion and ${mode}`,
+          result.last.label===ability+" save" && result.last.mode===mode && result.last.bonus===expected[ab]-2
+          && result.last.keep===keep && result.last.total===keep+expected[ab]-2 && result.next==="normal",JSON.stringify(result));
+      }
+      check("saving throws write one log entry per click",await page.evaluate(n=>rosterCur().rollLog.length===n+6,original));
+      if(await dock.getByRole("button",{name:/Rolls/}).getAttribute("aria-expanded")==="false") await dock.getByRole("button",{name:/Rolls/}).click();
+      check("the floating history shows the latest save", /Charisma save/.test(await dock.locator(".rd-list").textContent()));
+      await dock.getByRole("button",{name:/Rolls/}).click();
+    } finally {
+      await page.evaluate(()=>{rollD20=window.restoreSaveRoll;delete window.restoreSaveRoll;delete rosterCur().exh;pcPersist();});
+    }
+  }
+
+  async function checkPortrait(page, label) {
+    const button=page.getByRole("button",{name:"Import character portrait",exact:true});
+    await button.click();
+    const dialog=page.getByRole("dialog",{name:"Character portrait"});
+    const png=await page.evaluate(()=>{
+      const canvas=document.createElement("canvas");canvas.width=600;canvas.height=1000;
+      const ctx=canvas.getContext("2d");ctx.fillStyle="#5e1c16";ctx.fillRect(0,0,600,1000);
+      return canvas.toDataURL("image/png").split(",")[1];
+    });
+    await dialog.getByLabel("Choose portrait image").setInputFiles({name:"gestalt.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
+    await dialog.waitFor({state:"detached"});
+    const img=page.locator(".ru-character-portrait-img");
+    await page.waitForFunction(()=>document.querySelector(".ru-character-portrait-img")?.naturalHeight===512);
+    check("Gestalt "+label+" portrait renders proportionately",await img.evaluate(e=>e.naturalWidth===307&&getComputedStyle(e).objectFit==="contain"));
+    await page.getByRole("button",{name:"View character portrait",exact:true}).click();
+    await page.getByRole("button",{name:"Remove portrait",exact:true}).click();
+    await button.waitFor();
+  }
+
   async function checkProgressions(page, label) {
     const group = page.locator("#rosterMain [data-gbprogressions]");
     const controls = group.locator("button[data-progression=class]");
     const count = await controls.count();
     check(`Gestalt ${label}: shows one progression button per class`, count === 2, String(count));
     if (count !== 2) return;
+    check(`Gestalt ${label}: progression buttons use thin rounded borders`, await controls.evaluateAll(buttons=>buttons.every(b=>{
+      const css=getComputedStyle(b);
+      return css.borderImageSource==="none" && css.borderTopWidth==="1px" && parseFloat(css.borderTopLeftRadius)>=12;
+    })));
     for (const [cls, selected, feature] of [["Cleric", "Life Domain", "Disciple of Life"], ["Paladin", "Oath of Devotion", "Sacred Weapon"]]) {
       const button = controls.filter({ hasText: cls + " progression" });
       await button.click();
@@ -66,6 +201,10 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   const cp = rec({ id: "Brann", A: "Cleric", B: "Paladin", level: 6, subA: "Life Domain", subB: "Oath of Devotion", bg: "Acolyte",
     base: { str: 15, dex: 10, con: 14, int: 8, wis: 15, cha: 13 }, bonus: { wis: 2, cha: 1 }, saves: ["wis", "cha"], skills: ["Medicine", "Persuasion", "Athletics"] });
   check("Cleric/Paladin 6 is valid", (await save(p, cp)) === "");
+  await checkAbilityPanel(p, "desktop");
+  await checkSetupGroup(p, "desktop");
+  await checkSkillRoll(p, "desktop");
+  await checkSaveRolls(p, "desktop");
   const head = await txt("[data-gbhead]"), tags = await txt("[data-gbtags]");
   check("7.1 the header shows both classes and subclasses", /Level 6 Cleric \/ Paladin • Life Domain \/ Oath of Devotion/.test(head) && /Cleric 6 · Life Domain/.test(tags) && /Paladin 6 · Oath of Devotion/.test(tags), head + " | " + tags);
   check("7.2 the variant and the rules version show", /Gestalt · Balanced/.test(tags) && /Gestalt rules v1/.test(tags) && /^Balanced: Two starting saves/.test(await txt("[data-gbvarianttext]")), tags);
@@ -83,7 +222,39 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("7.5 every feature has its description", !noDesc.length, noDesc.join(" | "));
   const full = await p.evaluate(() => { const d = document.querySelector("#rosterMain #sec-features details"); if (!d) return ""; d.open = true; return d.querySelector(".ft-full")?.textContent || ""; });
   check("…with the full text a tap away", full.length > 100, full.slice(0, 80));
+  const overview=p.locator("#ruSheetSummary[data-ru-gestalt]:not([hidden])");
+  await overview.waitFor();
+  check("Gestalt desktop uses the shared portrait / HP / AC / Initiative overview", await overview.evaluate(el=>{
+    const main=document.querySelector("#rosterMain");
+    const hp=el.querySelector('[data-kind=hp] strong');
+    const stat=k=>main.querySelector(`[data-gbstat="${k}"]`).dataset.value;
+    return el.querySelector('h2').textContent==="Brann" && /Cleric \/ Paladin/.test(el.querySelector('.ru-sheet-identity-meta').textContent)
+      && hp.textContent===main.querySelector('[data-gbhpcur]').value+" / "+stat("hp")
+      && el.querySelector('[data-kind=ac] strong').textContent===stat("ac")
+      && el.querySelector('[data-kind=init] strong').textContent===stat("init")
+      && getComputedStyle(el,"::after").borderImageSource.includes("ru-home-antique-frame")
+      && !main.querySelector('[data-ru-native-gestalt-nav]').getClientRects().length;
+  }));
+  check("Gestalt brings the native Attacks and Turn panels above build setup",await p.evaluate(()=>{
+    const q=s=>document.querySelector(s), setup=q("[data-ru-gestalt-setup]");
+    return ["#sec-gbatk","#sec-gbturn","#sec-gbcombat"].every(s=>q(s).compareDocumentPosition(setup)&Node.DOCUMENT_POSITION_FOLLOWING)
+      && setup.querySelectorAll("[data-gbtrack]").length===2;
+  }));
+  await overview.getByRole("button",{name:"Character",exact:true}).click();
+  check("Character opens native Gestalt setup and both progressions",await p.evaluate(()=>!!document.activeElement.closest("[data-ru-gestalt-setup]") && document.querySelectorAll("[data-gbprogressions] [data-progression=class]").length===2));
+  await overview.getByRole("button",{name:"Play",exact:true}).click();
+  check("new Gestalt overview opens the existing Combat section",await p.evaluate(()=>document.activeElement.closest('#sec-gbcombat')!==null));
+  await overview.getByRole("button",{name:"Gear",exact:true}).click();
+  check("new Gestalt overview opens existing equipment",await p.evaluate(()=>document.activeElement.closest('#sec-gbgear')!==null));
+  const hpField=p.locator("#rosterMain [data-gbhpcur]");
+  const originalHP=await hpField.inputValue();
+  await hpField.fill(String(Number(originalHP)-1));
+  await hpField.press("Tab");
+  await p.waitForFunction(hp=>document.querySelector('#ruSheetSummary [data-kind=hp] strong')?.textContent.startsWith(`${hp} /`),Number(originalHP)-1);
+  await hpField.fill(originalHP);await hpField.press("Tab");
+  check("Gestalt overview updates after the native HP input changes", true);
   await checkProgressions(p, "desktop");
+  await checkPortrait(p, "desktop");
   const shared = await txt("[data-gbresgroup=shared]"), pal = await txt("[data-gbresgroup=Paladin]"), cler = await txt("[data-gbresgroup=Cleric]");
   check("7.7 shared resources: one Hit Dice pool, one Channel Divinity pool, one spell slot pool, one Concentration", /Hit Dice \(d10\): 6/.test(shared) && /Channel Divinity: 3/.test(shared) && /Spell slots: 1st 4 · 2nd 3 · 3rd 3/.test(shared) && /from Cleric's progression/.test(shared) && /Concentration: one effect/.test(shared), shared);
   check("…independent resources under each class: the Paladin's Lay on Hands 30", /Lay on Hands pool: 30/.test(pal) && !/Channel Divinity|Spell slots/.test(pal) && !/Channel Divinity|Spell slots/.test(cler), pal + " | " + cler);
@@ -184,23 +355,91 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
       for (const tab of ["Play", "Spells", "Skills", "More", "Gear"]) {
         await q.getByRole("tab", {name:tab,exact:true}).click();
         await checkWidth(tab);
+        if (tab === "Play") await checkAbilityPanel(q, "phone Play");
+        if (tab === "Skills") await checkSkillRoll(q, "phone Skills");
       }
       const labels = await q.evaluate(() => { const td = document.querySelector("#rosterMain .rc-inv tbody td:nth-child(2)"); return td ? getComputedStyle(td, "::before").content : ""; });
       check("…the inventory's phone cards say Item, not the party table's AC", labels === '"Item"', labels);
       check("…the old Gestalt jump bar is absent in phone Table View", await q.locator("#rosterMain .sheet-jump").count() === 0);
       await q.getByRole("tab", {name:"More", exact:true}).click();
-      const setup = q.locator("#sheet-panel-more details").filter({ has: q.locator("summary", { hasText: "Character setup" }) });
-      if (await setup.getAttribute("open") === null) await setup.locator("summary").click();
+      check("Gestalt phone still uses one compact header and no desktop overview",await q.locator("#ruSheetSummary").isHidden() && await q.locator(".mobile-sheet-quick .table-strip-heading").count()===1);
+      await q.getByRole("button",{name:"Character setup on Play"}).click();
+      check("More shortcut reveals and focuses the one setup panel on Play",
+        await q.getByRole("tab",{name:"Play",selected:true}).count()===1
+        && await q.locator("#gbSetupHeading").evaluate(el=>el===document.activeElement));
+      await checkSetupGroup(q, "phone");
+      await checkSaveRolls(q, "phone");
       await checkProgressions(q, "phone");
+      await checkPortrait(q, "phone");
       await q.click("#rosterMain .mobile-sheet-quick [data-jump=gbres]");
       check("…the concentration shortcut opens Play and reveals Resources", await q.getByRole("tab", {name:"Play",selected:true}).count() === 1 && await q.isVisible("#sec-gbres"));
     } else {
       await checkWidth("full sheet");
-      check("…tablets keep the original Gestalt markup and no phone tabs", await q.locator("#rosterMain .sheet-jump [data-jump=gbres]").count() === 1 && await q.locator("#rosterMain #sheetTablePanels").count() === 0);
+      await checkAbilityPanel(q, "tablet");
+      await q.locator("#ruSheetSummary[data-ru-gestalt]:not([hidden])").waitFor();
+      check("…tablets use the shared overview over the native Gestalt sections", await q.locator("#ruSheetSummary").getByRole("button",{name:"Resources",exact:true}).isVisible() && await q.locator("#rosterMain #sheetTablePanels").count() === 0);
     }
     await q.context().close();
   }
 
+  // Screenshot regression: a new 2024 Aasimar Barbarian/Bard with neither class preparing Light.
+  const elriard = rec({id:"Elriard", A:"Barbarian", B:"Bard", level:1, race:"Aasimar", bg:"Acolyte",
+    base:{str:14,dex:12,con:13,int:10,wis:8,cha:15}, bonus:{wis:1,cha:2},
+    saves:["dex","cha"],skills:["Acrobatics","Animal Handling","Nature","Perception"]});
+  for (const width of [2048, 874, 320]) {
+    const q = await openPage({width,height:width===320?700:900});
+    const err = await save(q,elriard);
+    check(`Screenshot build is valid at ${width}px`, !err, err);
+    if (err) { await q.context().close(); continue; }
+    if (width===320) await q.getByRole("tab",{name:"Skills",exact:true}).click();
+    const normal = q.locator('#rollDock label:has([value="normal"]) > span');
+    if (!await normal.isVisible()) await q.locator("#rollDock [data-rdtoggle]").click();
+    check(`Normal stays inside a single pill at ${width}px`, await normal.isVisible() && await normal.evaluate(node=>{
+      const rect=node.getBoundingClientRect(),r=document.createRange(),dock=node.closest("#rollDock").getBoundingClientRect();
+      r.selectNodeContents(node); const lines=[...r.getClientRects()];
+      return lines.length===1 && lines[0].right<=rect.right && lines[0].bottom<=rect.bottom
+        && rect.left>=dock.left && rect.right<=dock.right && node.previousElementSibling.checked;
+    }));
+    const mode=q.locator('#rollDock input[value="normal"]');
+    await mode.focus();
+    await mode.press("ArrowRight");
+    check(`Roll mode remains keyboard selectable at ${width}px`, await q.evaluate(()=>ROLL.mode==="adv"));
+    if (width===320) await q.getByRole("tab",{name:"Spells",exact:true}).click();
+    const light = q.locator('[data-gbgranted="other"] [data-gbspellref="Light"]');
+    check(`Light Bearer is a framed species cantrip at ${width}px`, await light.isVisible()
+      && /Species · Aasimar \(Light Bearer\)/.test(await light.locator("..").textContent())
+      && await light.evaluate(b=>getComputedStyle(b).display==="inline-flex" && (innerWidth>600 || b.getBoundingClientRect().height>=44)));
+    await light.click();
+    const reader=q.locator("#characterReference[open]");
+    const cast=reader.getByRole("button",{name:"Cast Light (no slot)",exact:true});
+    await cast.waitFor();
+    const checkGates=await q.evaluate(()=>{
+      const c=rosterCur(), before=JSON.stringify(c.gestaltUsed||{});
+      const nonAasimar={...c,race:"Dwarf"};
+      const denied=gbCast(nonAasimar,"Light","light-bearer","cantrip");
+      c.gestaltTurn=GP.newTurn();
+      const rage=gbCast({...c,gestaltRage:true},"Light","light-bearer","cantrip");
+      return {denied,rage,before};
+    });
+    check("Light Bearer casting gates are enforced", /can't cast/.test(checkGates.denied)&&/rag/i.test(checkGates.rage), JSON.stringify(checkGates));
+    await cast.click();
+    await reader.waitFor({state:"hidden"});
+    check(`Light casts using its species source and spends no slots at ${width}px`,
+      /Cast Light with Light Bearer \(Charisma, no slot\)/.test(await q.locator("#toast").textContent())
+      && await q.evaluate(before=>{
+        const c=rosterCur();
+        return JSON.stringify(c.gestaltUsed||{})===before && c.gestaltTurn.action && !c.gestaltTurn.slot
+          && /used your action/.test(gbCast(c,"Light","light-bearer","cantrip"));
+      },checkGates.before));
+    await q.context().close();
+  }
+
+  await save(p, cp);
+  await p.click(".ru-brand");
+  await p.click('#view-home .ru-feature[href="#roster"]');
+  await p.locator('[data-ru-card-action="edit"][data-ru-character="Brann"]').click();
+  await p.waitForFunction(()=>CB.on&&CB.editId==="Brann");
+  check("Gestalt gallery Edit opens the native Change build for that character",true);
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll Gestalt sheet checks passed");

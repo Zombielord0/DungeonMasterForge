@@ -5,7 +5,7 @@
 function lvBarHTML(c, plain) {
   const id = esc(c.id), max = c.level >= 20, sl = subclassLevel(edOf(c), c.cls);
   return `<div class="lv-bar">
-    <button class="btn ${plain ? "" : "primary "}sm" type="button" data-lvup="${id}" ${max || totalLv(c) >= 20 ? "disabled" : ""}>${max || totalLv(c) >= 20 ? "Level 20 (max)" : (c.multi || []).length ? `⬆ ${esc(c.cls)} ${c.level + 1}` : `⬆ Level up to ${c.level + 1}`}</button>
+    <button class="btn ${plain ? "" : "primary "}sm" type="button" data-lvup="${id}" ${max || totalLv(c) >= 20 ? "disabled" : ""}>${max || totalLv(c) >= 20 ? "Level 20 (max)" : (c.multi || []).length ? `Level up ${esc(c.cls)} to ${c.level + 1}` : `Level up to ${c.level + 1}`}</button>
     ${totalLv(c) < 20 ? `<button class="btn sm" type="button" data-mcup="${id}" title="Take a level in another class (multiclassing)">＋ Another class</button>` : ""}
     ${(() => { const nx = xpNext(c), xp = +c.xp || 0; return nx === null ? "" : xp >= nx ? `<span class="tag gold lv-ready">✨ Enough XP for level ${totalLv(c) + 1}</span>` : xp ? `<span class="muted" style="font-size:13px">XP ${xp.toLocaleString()} / ${nx.toLocaleString()}</span>` : ""; })()}
     ${(c.multi || []).filter(x => +x.lv > 0).map(x => `<span class="tag">${esc(x.cls)} ${x.lv}${x.subclass ? ` · ${esc(x.subclass)}` : ""}<button type="button" class="icon-btn" data-mcdown="${id}|${esc(x.cls)}" title="Remove a ${esc(x.cls)} level" aria-label="Remove a ${esc(x.cls)} level">−</button></span>`).join("")}
@@ -351,7 +351,7 @@ function lvRender(focusSel) {
   const preview = !more && !lvMissing().length
     ? { ...c, ...lvBuild({ ...c, subclass: LV.pick || c.subclass }, to, asiPicks), asiPicks }
     : null;
-  const yes = more ? "Next →" : ch && ch.target > ch.start ? `⬆ Level up to ${ch.target}` : LV.change ? "Change subclass" : onlySub ? "Choose subclass" : `⬆ Level up to ${to}`;
+  const yes = more ? "Next →" : ch && ch.target > ch.start ? `Level up to ${ch.target}` : LV.change ? "Change subclass" : onlySub ? "Choose subclass" : `Level up to ${to}`;
   $("#lvBox").innerHTML = `<h3 id="lvTitle">${ch && ch.target > ch.start ? `Level ${esc(c.name)} up to ${ch.target}` : LV.change ? `Change the subclass for ${esc(c.name)}` : onlySub ? `Choose a subclass for ${esc(c.name)}` : `Level up ${esc(c.name)}`}</h3>
     ${ch && ch.steps.length > 1 ? `<p class="hint" style="margin:4px 0 0">Choice ${step} of ${ch.steps.length}. Levels with nothing to choose are applied automatically.</p>` : ""}
     ${onlySub ? "" : `<p style="margin:6px 0 4px"><span class="tag gold">Level ${c.level} → ${to} ${esc(c.cls)}</span></p><ul class="plain lv-gains">${gains.map(x => `<li>${x}</li>`).join("")}</ul>`}
@@ -361,8 +361,8 @@ function lvRender(focusSel) {
     ${ask ? `<div class="sec-h" style="margin-top:14px"><h3>Choose your subclass</h3></div>
       <p class="hint" style="margin:4px 0 0">${esc(c.cls)}s choose a subclass at level ${sl} (${ed} rules). ${LV.change ? `Now: <b>${esc(c.subclass)}</b>. The sheet keeps its level, scores and choices, and swaps in the new subclass's features.` : `This is required to ${onlySub ? "finish the sheet" : "level up"}.`}</p>
       ${searchableChoices("Search subclasses", list.map(([n, d, hb, src]) => `<div class="progression-choice"><button type="button" class="pick ${LV.pick === n ? "on" : ""}" data-lvsub="${esc(n)}" aria-pressed="${LV.pick === n}"><b>${esc(n)}</b><small>${esc(d)}</small>${src || hb ? `<small class="req">${esc(src ? dmBook(src).name : "Homebrew")}</small>` : ""}</button>${progressionButton(ed, "subclass", c.cls, n)}</div>`).join(""))}` : ""}
-    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-lvno style="flex:0">Cancel</button>
-      <button class="btn primary" type="button" data-lvyes style="flex:0 0 auto">${yes}</button></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-lvno style="flex:0 1 auto">Cancel</button>
+      <button class="btn primary" type="button" data-lvyes style="flex:0 1 auto">${yes}</button></div>
     <p class="hint" id="lvMiss" style="text-align:right;margin:6px 0 0" aria-live="polite"></p>`;
   lvFoot();
   if (focusSel) { const f = $(focusSel, $("#lvModal")); if (f) f.focus(); }
@@ -522,14 +522,29 @@ function renderHomebrew() {
   const side = $("#hbSide"), main = $("#hbMain"); if (!side) return;
   const pl = hbPlayer();
   const where = pl ? `Make your own and send it to your DM. Once they approve it, everyone in ${esc(Portal.campName())} can pick it.` : hbCloud() ? `Shared with everyone in ${esc(Portal.campName())}. Players pick these when building and levelling characters.` : "Saved in this browser. Sign in and join a campaign to share homebrew with your players.";
-  side.innerHTML = `<div class="sec-h"><h3>Homebrew</h3></div><p class="hint" style="margin:0 0 4px">${where}</p>${pl ? hbMyReqsHTML() : `<button class="btn wide" type="button" id="hbBulk" style="margin:4px 0 8px">📥 Bulk import from a file <small class="muted">(CSV or JSON)</small></button>${hbReqBoxHTML()}${hbPendHTML()}`}
+  side.innerHTML = `<p class="hint" style="margin:0 0 4px">${where}</p>${pl ? hbMyReqsHTML() : `<button class="btn wide" type="button" id="hbBulk" style="margin:4px 0 8px">📥 Bulk import from a file <small class="muted">(CSV or JSON)</small></button>${hbReqBoxHTML()}${hbPendHTML()}`}
     ${Object.entries(HB_KINDS).map(([k, l]) => `<div class="hb-kind"><h4>${l}</h4><button class="btn sm" type="button" data-hbnew="${k}" style="flex:0 0 auto" aria-label="New ${l.toLowerCase()}">+ New</button></div>
-      ${hbOf(k).map(x => `<button class="camp-item ${HBE.id === x.id ? "on" : ""}" type="button" data-hbsel="${esc(x.id)}"><b>${esc(x.name)}</b><small>${esc([x.kind === "subclass" ? x.cls : x.kind === "class" ? `d${x.hd}${x.cast && x.cast !== "none" ? ", spellcaster" : ""}` : "", x.ed === "both" || !x.ed ? "2014 & 2024" : x.ed + " rules"].filter(Boolean).join(" · "))}</small></button>`).join("") || `<p class="muted" style="font-size:14px;margin:0">None yet.</p>`}`).join("")}`;
+      <div class="ru-hb-entries">${hbOf(k).map(x => `<button class="camp-item ${HBE.id === x.id ? "on" : ""}" type="button" data-hbsel="${esc(x.id)}"><b>${esc(x.name)}</b><small>${esc([x.kind === "subclass" ? x.cls : x.kind === "class" ? `d${x.hd}${x.cast && x.cast !== "none" ? ", spellcaster" : ""}` : "", x.ed === "both" || !x.ed ? "2014 & 2024" : x.ed + " rules"].filter(Boolean).join(" · "))}</small></button>`).join("") || `<p class="muted" style="font-size:14px;margin:0">None yet.</p>`}</div>`).join("")}`;
+  window.revealApprovalRequest?.();
   const d = HBE.draft;
-  if (!d) { main.innerHTML = pl ? `<div class="card empty"><h2>Make your own rules content</h2><p>Create classes, subclasses, backgrounds, feats, species and spells, or open one of the campaign's to suggest a change. Your DM checks each one first: nobody can use it until they approve it.</p><p>Pick “+ New” on the left to start.</p></div>`
-    : `<div class="card empty"><h2>Make your own rules content</h2><p>Create classes, subclasses, backgrounds, feats, species and spells. They show up next to the built-in options in the character creator, the Level up window, the feat list and the Spells tab${hbCloud() ? " for every player in your campaign" : ""}.</p><p>Pick “+ New” on the left to start.</p></div>`; return; }
+  if (!d) { main.innerHTML = pl ? `<div class="card empty"><h2>Make your own rules content</h2><p>Create classes, subclasses, backgrounds, feats, species and spells, or open one of the campaign's to suggest a change. Your DM checks each one first: nobody can use it until they approve it.</p><p>Choose “+ New” beside a category to start.</p></div>`
+    : `<div class="card empty"><h2>Make your own rules content</h2><p>Create classes, subclasses, backgrounds, feats, species and spells. They show up next to the built-in options in the character creator, the Level up window, the feat list and the Spells tab${hbCloud() ? " for every player in your campaign" : ""}.</p><p>Choose “+ New” beside a category to start.</p></div>`; return; }
   main.innerHTML = hbFormHTML(d); $$("textarea", main).forEach(autoGrow);
 }
+window.revealApprovalRequest = () => {
+  if (location.hash !== "#homebrew") return;
+  const target=window.Portal?.approvalSelection?.();
+  if (!target) return;
+  const row=$$("#hbReqBox [data-reqrow]").find(el=>el.dataset.reqrow===target.submitterId+"|"+target.id);
+  if (!row) return;
+  const details=$("details",row); details.open=true;
+  row.classList.add("approval-focus");
+  queueMicrotask(()=>{
+    if (!row.isConnected) return;
+    row.scrollIntoView({block:"center"}); $("summary",row)?.focus({preventScroll:true});
+    Portal.consumeApproval();
+  });
+};
 const HB_KIND_NAME = { class: "class", subclass: "subclass", background: "background", feat: "feat", species: "species", spell: "spell" };
 const hbSummaryText = x => [x.desc, ...(x.features || []).map(f => `Level ${f.l} · ${f.n}: ${f.d}`), ...(x.traits || []).map(f => `${f.n}: ${f.d}`)].filter(Boolean).join("\n\n");
 /* a player's own requests, waiting for the DM */
@@ -715,15 +730,18 @@ function choiceBox(title, msg, opts, yes = "OK") {
     m.onkeydown = e => { if (e.key === "Escape") { e.stopPropagation(); done(null); } };
   });
 }
-const FT = { ed: "2024", q: "", grp: "", ok: false, target: undefined };
+const FT = { ed: "2024", q: "", grp: "", ok: false, target: undefined, page: 0, rows: [] };
 function ftTargets() { const l = []; if (pcUsesStandardRules(currentPC)) l.push(currentPC); standardRoster().forEach(c => { if (!l.some(x => x.id === c.id)) l.push(c); }); return l; }
 const ftTarget = () => ftTargets().find(c => c.id === FT.target) || null;
 const pcFeatNames = c => [...Object.values(c.asiPicks || {}).filter(v => v && v.feat).map(v => v.feat), ...(c.bonusFeats || []).map(b => b.n), ...(c.feats || []).filter(f => f.bgFeat).map(f => f.f.slice(6)), ...warlockLessonFeats(c)];
 function pcRebuild(c) { const cur = c.hpCur; pcLevelTo(c, c.level); if (cur !== undefined && cur !== "") c.hpCur = Math.min(+cur, c.hp); pcRefresh(c); }
-function renderFeats() {
+function renderFeats(keepPage = false) {
   const list = ftTargets();
   if (FT.target === undefined || (FT.target && !list.some(c => c.id === FT.target))) { FT.target = list.length ? list[0].id : ""; const t = ftTarget(); if (t) FT.ed = edOf(t); }
+  if ($("#ftList [aria-current]")) compendiumClearReader();
   FT.ed = lockCampaignEdition("ftEd", FT.ed);
+  $("#ftEdition").value = FT.ed;
+  $("#ftEdition").disabled = !!currentSourceRules()?.strict;
   const policy = currentSourceRules(), t = ftTarget(), ed = FT.ed;
   $("#ftTargetRow").innerHTML = list.length ? `<span>Add feats to</span><select id="ftTarget" aria-label="Character to add feats to"><option value="">No one (just browsing)</option>${list.map(c => `<option value="${esc(c.id)}" ${c.id === FT.target ? "selected" : ""}>${esc(c.name)} · Lv ${totalLv(c)} ${esc((c.multi || []).length ? classLine(c) : c.cls)} (${esc(edOf(c))})</option>`).join("")}</select>`
     : `<span class="muted" style="font-size:14px">Forge a character on the Characters tab to add feats to them here.</span>`;
@@ -736,14 +754,61 @@ function renderFeats() {
   const rows = featPickerList(ed).filter(F => (!policy?.strict || sourceAllowed(policy, F[6], F[5])) && (!FT.grp || (FT.grp === "h" ? F[5] : F[4] === FT.grp)) && words.every(w => (F[0] + " " + F[3] + " " + featReqText(F)).toLowerCase().includes(w)))
     .map(F => ({ F, why: !t ? "" : has.some(n => featNameKey(n) === featNameKey(F[0])) && !featRepeatable(F[0], edOf(t)) ? `${t.name} already has it` : edOf(t) !== ed ? `${t.name} uses the ${edOf(t)} rules` : featBlock(F, t, t.scores, totalLv(t)) }))
     .filter(r => !FT.ok || !r.why);
-  $("#ftCount").textContent = `${rows.length} feat${rows.length === 1 ? "" : "s"}`;
-  $("#ftList").innerHTML = rows.length ? rows.map(({ F, why }) => {
-    const abs = featAbs(F), req = featReqText(F), mine = t && has.filter(n => n === F[0]).length;
-    return `<div class="sec ft-card"><div class="ft-h"><h3>${esc(F[0])}</h3>${F[5] ? `<span class="tag gold">Homebrew</span>` : F[6] ? `<span class="tag" title="${esc(dmBook(F[6]).name)}">${esc(dmBook(F[6]).short)}</span>` : F[4] ? `<span class="tag">${FEAT_GROUPS[F[4]]}</span>` : ""}${mine ? `<span class="tag gold">✓ ${esc(t.name)} has it</span>` : ""}
-      ${t ? `<button class="btn sm ${why ? "" : "primary"}" type="button" data-ftadd="${esc(F[0])}" style="flex:0 0 auto">+ Add to ${esc(t.name)}</button>` : ""}</div>
-      ${req || abs.length ? `<p class="hint" style="margin:4px 0 0">${req ? `Prerequisite: ${esc(req)}` : ""}${req && abs.length ? " · " : ""}${abs.length ? `+1 ${abs.length === 6 ? "to any score" : abs.map(a => AB_NAME[a]).join(" or ")}${F[4] === "b" ? " (up to 30)" : ""}` : ""}</p>` : ""}
-      <p>${esc(F[3])}</p>${conditionLinksHTML(ed, F[3])}${why ? `<p class="ft-why" style="margin:4px 0 0;font-size:14px">⚠ ${esc(why)}</p>` : ""}</div>`;
-  }).join("") : `<div class="card empty"><p>No feats match.</p></div>`;
+  FT.pageSize = compendiumPhoneLayout.matches ? COMPENDIUM_PHONE_PAGE_SIZE : COMPENDIUM_PAGE_SIZE;
+  FT.rows = rows;
+  FT.page = keepPage ? Math.min(FT.page, Math.max(0, Math.ceil(rows.length / FT.pageSize) - 1)) : 0;
+  ftReaderMode();
+  renderFeatPage();
+}
+function ftReaderMode() {
+  const host = $("#ftReader"), split = compendiumReaderDesktop.matches;
+  host.hidden = !split;
+  host.closest(".compendium-browser").classList.toggle("compendium-browser-split", split);
+  const dialog = $("#characterReference[data-compendium-reader][open]");
+  if (!dialog || !$("#ftList [aria-current]")) return;
+  dialog.dataset.compendiumReader = split ? "inline" : "modal";
+  mountCharacterReference(dialog, split ? host : null);
+}
+function renderFeatPage() {
+  const size = FT.pageSize;
+  const start = FT.page * size, end = Math.min(start + size, FT.rows.length);
+  const target = ftTarget(), owned = target ? pcFeatNames(target) : [];
+  $("#ftCount").textContent = FT.rows.length ? `Showing ${start + 1}–${end} of ${FT.rows.length} ${FT.rows.length === 1 ? "feat" : "feats"}` : "0 matches";
+  for (const button of $$("[data-ft-page]")) {
+    button.parentElement.hidden = FT.rows.length <= size;
+    button.disabled = +button.dataset.ftPage < 0 ? !start : end >= FT.rows.length;
+  }
+  $("#ftList").scrollTop = 0;
+  $("#ftList").innerHTML = FT.rows.slice(start,end).map(({ F }, i) => {
+    const source = F[5] ? "Homebrew" : dmBook(featBookSrc(FT.ed,F))?.name;
+    const meta = [FEAT_CATEGORY[F[4]], featReqText(F), owned.includes(F[0]) && `✓ ${target.name} has it`].filter(Boolean).join(" · ");
+    return `<div class="compendium-entry ft-card"><button type="button" class="camp-item" data-ft-index="${start+i}">
+      <b>${esc(F[0])}</b><small>${esc(["Feat", FT.ed, source].filter(Boolean).join(" · "))}</small>
+      ${meta ? `<span class="compendium-result-meta">${esc(meta)}</span>` : ""}</button></div>`;
+  }).join("");
+}
+async function openFeatReader(button) {
+  const { F, why } = FT.rows[+button.dataset.ftIndex], ed = FT.ed, target = ftTarget();
+  const intent = ++compendium.readerIntent;
+  const books = await compendiumCatalog(`forge-book-references-${ed}`, `bookReferences${ed}`);
+  if (intent !== compendium.readerIntent || !button.isConnected || !button.closest(".view.active")) return;
+  const ref = featRefFor(featRefIndex(books,ed), ed, F);
+  const curated = revisedCoreBookOverview(ed,"Feat",F[0],!F[5] && !F[6] && F[4] === "o");
+  const overview = curated ? withBackgroundPage(curated,ref) : featOverview(ed,F,ref);
+  const abs = featAbs(F);
+  const boost = abs.length ? `<p>+1 ${abs.length === 6 ? "to any score" : abs.map(a => AB_NAME[a]).join(" or ")}${F[4] === "b" ? " (up to 30)" : ""}</p>` : "";
+  const action = target ? `<div class="ft-action">${why ? `<p class="ft-why">${esc(why)}</p>` : ""}
+    <button class="btn ${why ? "" : "primary"}" type="button" data-ftadd="${esc(F[0])}">+ Add to ${esc(target.name)}</button>
+    <p class="hint">This grants an extra feat. Remove it from the character’s Feats section.</p></div>` : "";
+  $("#ftList [aria-current]")?.removeAttribute("aria-current");
+  button.setAttribute("aria-current","true");
+  const html = bookOverviewTabs(overview,featRulesHTML(ed,F,ref),{first:true}) + boost + action;
+  const dialog = characterReference(F[0],html,button,undefined,{compendiumReader:true,host:compendiumReaderDesktop.matches ? $("#ftReader") : null});
+  dialog.querySelector("[data-ftadd]")?.addEventListener("click", () => {
+    // Release the modal before a prerequisite confirmation or ability choice.
+    dialog.close();
+    if (ftTarget() === target && FT.ed === ed) ftAdd(target,F[0]);
+  });
 }
 async function ftAdd(c, name) {
   const ed = FT.ed, F = featInfo(ed, name); if (!F) return;
@@ -762,7 +827,7 @@ async function ftAdd(c, name) {
   if(edOf(c)==="2024"&&name==="Magic Initiate"&&pcFeatNames(c).filter(n=>n===name).length>=3){toast("All three Magic Initiate spell lists have been granted.");return;}
   if(name==="Elemental Adept"&&pcFeatNames(c).filter(n=>n===name).length>=5){toast("All five Elemental Adept damage types have been granted.");return;}
   c.bonusFeats = [...(c.bonusFeats || []), { n: name, l: totalLv(c), ...(edOf(c)==="2024"&&["Magic Initiate","Skilled","Elemental Adept"].includes(name)?{repeatId:uid("feat")}:{}), ...(a ? { a } : {}), ...(a && max === 30 ? { max } : {}) }];
-  pcRebuild(c); renderFeats(); toast(`${name} added to ${c.name}`);
+  pcRebuild(c); renderFeats(true); toast(`${name} added to ${c.name}`);
 }
 (function initFeats() {
   const form = $("#ftForm");
@@ -773,7 +838,19 @@ async function ftAdd(c, name) {
     renderFeats();
   });
   $("#view-feats").addEventListener("change", e => { if (e.target.id === "ftTarget") { FT.target = e.target.value; const c = ftTarget(); if (c) FT.ed = edOf(c); renderFeats(); $("#ftTarget").focus(); } });
-  $("#ftList").addEventListener("click", e => { const b = e.target.closest("[data-ftadd]"), c = ftTarget(); if (b && c) ftAdd(c, b.dataset.ftadd); });
+  $("#ftList").addEventListener("click", e => {
+    const button = e.target.closest("[data-ft-index]");
+    if (button) openFeatReader(button);
+  });
+  $("#view-feats").addEventListener("click", e => {
+    const button = e.target.closest("[data-ft-page]");
+    if (!button) return;
+    compendiumClearReader();
+    FT.page += +button.dataset.ftPage;
+    renderFeatPage();
+    $("#ftCount").focus();
+    if (compendiumPhoneLayout.matches) $("#ftCount").scrollIntoView({block:"start"});
+  });
 })();
 // Feats section on My Characters
 /* ---- proficiencies and languages: worked out from class, background, species, feats and added classes; choices are typed in ---- */

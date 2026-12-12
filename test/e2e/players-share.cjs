@@ -14,8 +14,8 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const mk = async (tag, phone) => { const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true, serviceWorkers: "block" } : { viewport: { width: 1280, height: 900 }, serviceWorkers: "block" }); const p = await ctx.newPage(); p.on("pageerror", e => errs.push(tag + ": " + e.message)); return p; };
     const ready = p => p.waitForFunction(() => typeof renderTracker === "function" && window.Portal);
     const signUp = async (p, name, email) => {
-      await p.goto(URL); await ready(p); await p.waitForSelector("#gate.open");
-      await p.click('#gate [data-g="up"]');
+      await p.goto(URL); await ready(p); await p.click("#ruHomeSignIn"); await p.waitForSelector("#gate.open");
+      await p.click("text=New here? Create an account");
       await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
       await p.click("#gateForm button[type=submit]");
     };
@@ -68,6 +68,14 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       return actTargets(pia).pcs.length === 1 && actTargets(pia).pcs[0].self;
     }));
 
+    const partyLayout = dm.locator("#view-party [data-ru-view-picker]");
+    const partyCard = dm.locator(".party-card").filter({hasText:"Pia Wren"}).first();
+    await partyLayout.getByRole("button",{name:"List",exact:true}).click();
+    check("party cards keep the shared sheet and the artwork in List", await partyCard.evaluate(el=>
+      getComputedStyle(el,"::before").backgroundImage.includes("room-armoury") &&
+      el.closest(".view").dataset.ruCollection === "list"));
+    await partyLayout.getByRole("button",{name:"Grid",exact:true}).click();
+
     // 1. the Journal
     check("players have a Journal tab (in the phone's tab menu too)", await pl.evaluate(() => !document.querySelector('nav a[data-view="journal"]').hidden && !document.querySelector('#fside [data-row-of="journal"]').hidden));
     await dm.evaluate(() => {
@@ -119,6 +127,10 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await pl.reload(); await ready(pl);
     await pl.goto(URL + "#journal");
     await pl.waitForSelector(".j-handout", { timeout: 20000 });
+    await pl.locator("#view-journal [data-ru-view-picker]").getByRole("button",{name:"Grid",exact:true}).click();
+    check("Journal keeps shared handout artwork in Grid", await pl.locator(".j-handout summary").first().evaluate(el=>
+      getComputedStyle(el,"::before").backgroundImage.includes("room-library") &&
+      el.closest(".view").dataset.ruCollection === "grid"));
     await pl.locator(".j-handout summary").click();
     await pl.waitForFunction(() => document.querySelector(".j-handout img")?.naturalWidth > 0);
     check("the player can reopen the revealed clue and its picture", await pl.locator(".j-handout strong").innerText() === "the old mill");

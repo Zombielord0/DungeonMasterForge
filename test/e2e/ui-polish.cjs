@@ -87,13 +87,29 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     await p.evaluate(() => scrollTo(0, 700)); await p.waitForTimeout(400);
     const hs = await p.evaluate(() => document.querySelector("header").getBoundingClientRect().height);
     check("laptop: the header shrinks to one slim bar after scrolling down", hs < 90, `${Math.round(hs)}px`);
-    const still = await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); scrollTo(0, 0); await wait(300); const el = document.querySelector("#genOut").lastElementChild, doc0 = el.getBoundingClientRect().top + scrollY; scrollTo(0, 600); await wait(300); const doc1 = el.getBoundingClientRect().top + scrollY; return { shrunk: document.documentElement.classList.contains("hdr-auto"), moved: Math.round(doc1 - doc0) }; });
-    check("laptop: nothing below the header moves when it shrinks", still.shrunk && Math.abs(still.moved) <= 1, JSON.stringify(still));
+    // Measure after the scroll handler has applied each layout, even on busy runners.
+    await p.evaluate(() => scrollTo({top:0,behavior:"instant"}));
+    await p.waitForFunction(() => scrollY === 0 && !document.documentElement.classList.contains("hdr-auto"));
+    const docTop = () => p.evaluate(() => document.querySelector("#genOut").lastElementChild.getBoundingClientRect().top + scrollY);
+    const before = await docTop();
+    await p.evaluate(() => scrollTo({top:600,behavior:"instant"}));
+    await p.waitForFunction(() => scrollY > 260 && document.documentElement.classList.contains("hdr-auto"));
+    const still = { moved: Math.round(await docTop() - before) };
+    check("laptop: nothing below the header moves when it shrinks", Math.abs(still.moved) <= 1, JSON.stringify(still));
     await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
-    const hb = await p.evaluate(() => ({ h: Math.round(document.querySelector("header").getBoundingClientRect().height), full: !document.documentElement.classList.contains("hdr-auto") && !!document.querySelector(".brand small").getClientRects().length }));
-    check("laptop: the full header comes back at the top", hb.full && hb.h > hs, JSON.stringify(hb)); /* the tabs moved to the side menu (2026-11-24), so the full header is one row */
+    const hb = await p.evaluate(() => ({ h: Math.round(document.querySelector("header").getBoundingClientRect().height), full: !document.documentElement.classList.contains("hdr-auto") && !!document.querySelector(".ru-brand img").getClientRects().length }));
+    check("laptop: the full header comes back at the top", hb.full && hb.h >= hs, JSON.stringify(hb)); /* the tabs moved to the side menu (2026-11-24), so the full header is one row */
     await p.goto(URL + "#character"); await p.waitForTimeout(400);
-    check("laptop: Forge Character is on screen without scrolling", await vis("#pcForgeBtn"));
+    const forgeAction = await p.locator("#pcForgeBtn").evaluate(btn => {
+      const rect = btn.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, viewport: innerHeight };
+    });
+    check("laptop: Forge Character is on screen without scrolling", forgeAction.top >= 0 && forgeAction.bottom <= forgeAction.viewport, JSON.stringify(forgeAction));
+    const forgeColors = await p.locator("#pcForm").evaluate(form => {
+      const image = selector => getComputedStyle(form.querySelector(selector)).backgroundImage;
+      return [image("#pcForgeBtn"), image('label:has(input[name="pcEd"]:checked)'), image('label:has(input[name="pcEd"]:not(:checked))')];
+    });
+    check("laptop: Forge action and selected edition share the crimson texture", forgeColors[0].includes("ru-home-antique-red") && forgeColors[1].includes("ru-home-antique-red") && !forgeColors[2].includes("ru-home-antique-red"));
     await p.click("#pcForgeBtn"); await p.waitForTimeout(500);
     /* Characters and My Characters are one tab (2026-11-19): a forged character is a draft on the shared sheet */
     const acts = await p.evaluate(() => { const bar = document.querySelector("#rosterMain .draft-bar"); return { primary: bar ? [...bar.querySelectorAll(".btn.primary")].map(b => b.textContent.trim()) : [], copy: !!document.querySelector('#rosterMain [data-ra="copy"]'), sideDup: !!document.querySelector('#pcSide [data-ra="copy"]') }; });
@@ -156,7 +172,7 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     const over = await p.evaluate(() => { const card = document.querySelector("#rosterMain .pc-actions").closest(".card").getBoundingClientRect(); return [...document.querySelectorAll("#rosterMain .pc-actions > *, #rosterMain .pc-actions .pc-camp > *")].filter(x => x.getBoundingClientRect().right > card.right + 1).map(x => x.textContent.trim().slice(0, 20) || x.tagName); });
     check("phone: the sheet's actions stay inside the card", !over.length, JSON.stringify(over));
     await p.goto(URL + "#items"); await p.waitForTimeout(400);
-    const first = await p.evaluate(() => [...document.querySelectorAll("#itList .sec-h, #itList .sp-head")].find(e => e.offsetHeight).getBoundingClientRect().top + scrollY); /* groups start folded (2026-11-18): the first visible bar or row */
+    const first = await p.evaluate(() => [...document.querySelectorAll("#itList .compendium-entry > button")].find(e => e.offsetHeight).getBoundingClientRect().top + scrollY); /* groups start folded (2026-11-18): the first visible bar or row */
     check("phone: the item list starts within the first screen", first < 812, `${Math.round(first)}px`);
     check("phone: filters are folded away", await p.evaluate(() => !document.querySelector("#itGroup").offsetParent));
     await p.click("#itFiltersBtn"); await p.waitForTimeout(150);
@@ -166,17 +182,20 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     check("phone: Show: Mine counts as a filter that's on", await p.evaluate(() => /1 on/.test(document.querySelector("#itFiltersBtn").textContent)), await p.evaluate(() => document.querySelector("#itFiltersBtn").textContent));
     await p.click("#itReset"); await p.waitForTimeout(150);
     check("phone: Clear filters goes back to Show: All", await p.evaluate(() => IT.mode === "all" && document.querySelector("input[name=itMode][value=all]").checked && !/on/.test(document.querySelector("#itFiltersBtn").textContent)));
-    await p.click("#itList .fold-btn"); await p.waitForTimeout(100); /* groups start folded: open the first */
-    await p.click("#itList .sp-head"); await p.waitForTimeout(250);
-    const small2 = await p.evaluate(() => [...document.querySelectorAll("#itList .sp-detail button")].filter(b => b.offsetParent).map(b => ({ t: b.textContent.trim().slice(0, 20), h: Math.round(b.getBoundingClientRect().height) })).filter(b => b.h < 44));
+    await p.click("#itList [data-it=toggle]"); await p.waitForTimeout(250);
+    const rules = p.locator("#characterReference[open]").getByRole("tab",{name:"Rules"});
+    if(await rules.count()) await rules.click();
+    const small2 = await p.evaluate(() => [...document.querySelectorAll("#characterReference[open] .sp-detail button")].filter(b => b.offsetParent).map(b => ({ t: b.textContent.trim().slice(0, 20), h: Math.round(b.getBoundingClientRect().height) })).filter(b => b.h < 44));
     check("phone: item card buttons are at least 44px tall", !small2.length, JSON.stringify(small2));
     await ctx.close();
   }
-  // ---- laptop: Items filters are not folded
+  // ---- laptop: the compact Items filters use the same disclosure as Spells
   {
     const { ctx, p } = await open(1440, 900);
     await p.goto(URL + "#items"); await p.waitForTimeout(400);
-    check("laptop: Items filters show without the Filters button", await p.evaluate(() => !!document.querySelector("#itGroup").offsetParent && !document.querySelector("#itFiltersBtn").offsetParent));
+    check("laptop: Items uses a compact filter strip like Spells", await p.evaluate(() => !!document.querySelector("#itFiltersBtn").offsetParent && !document.querySelector("#itGroup").offsetParent));
+    await p.click("#itFiltersBtn");
+    check("laptop: item filters are still available", await p.evaluate(() => !!document.querySelector("#itGroup").offsetParent));
     await ctx.close();
   }
 

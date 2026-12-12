@@ -255,6 +255,7 @@ const server = http.createServer((req, res) => {
 
   // Build, give, equip, then edit a linked custom item through the normal UI.
   await p.goto(URL + "#items");
+  await p.click(".ru-item-tools summary");
   await p.locator("#itNew").click();
   await p.locator('[data-ci="n"]').fill("Builder's Cloak");
   await p.locator('[data-ci="baseAC"]').fill("15 + Dex modifier (max 2)");
@@ -262,6 +263,7 @@ const server = http.createServer((req, res) => {
   await p.locator('[data-ci="att"]').selectOption("no");
   await p.locator('[data-ci-act="save"]').click();
   const cloakRef = await p.evaluate(() => IT.custom.find(x => x.n === "Builder's Cloak").id);
+  await p.click("#view-items .ru-catalog-target summary");
   await p.locator("#itTarget").selectOption(characterId);
   await p.locator(`[data-it="give"][data-id="${cloakRef}"]`).click();
 
@@ -291,9 +293,11 @@ const server = http.createServer((req, res) => {
 
   await p.goto(URL + "#items");
   await p.fill("#itQ", "Builder's Cloak");
-  const cloakRow = p.locator(`.it-head[data-id="${cloakRef}"]`);
+  const cloakRow = p.locator(`[data-it="toggle"][data-id="${cloakRef}"]`);
   await cloakRow.waitFor({ state: "visible" });
-  if (await cloakRow.getAttribute("aria-expanded") === "false") await cloakRow.click();
+  await cloakRow.click();
+  const rules = p.locator("#characterReference[open]").getByRole("tab",{name:"Rules"});
+  if(await rules.count()) await rules.click();
   await p.locator(`[data-it="edit"][data-id="${cloakRef}"]`).click();
   await p.locator('[data-ci="baseAC"]').fill("18");
   await p.locator('[data-ci-act="save"]').click();

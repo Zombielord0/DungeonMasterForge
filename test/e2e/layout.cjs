@@ -84,7 +84,7 @@ async function characterSetup(p) {
       const play = quickNav.getByRole("tab", { name: "Play", exact: true });
       await play.waitFor();
       check("phone: Play is selected when opening a sheet", await play.getAttribute("aria-selected") === "true");
-      await quickNav.getByRole("button", { name: "Forge tools menu" }).tap();
+      await quickNav.getByRole("button", { name: "Realms Unbound tools menu" }).tap();
       const menu = p.locator("#fside"); /* More opens the side menu from the left (2026-11-24) */
       check("phone: More shows tools available to this session", await menu.getByRole("link", { name: "Compendium" }).isVisible() && !(await menu.getByRole("link", { name: "Party" }).count()));
       await menu.getByRole("link", { name: "Compendium" }).tap();
@@ -177,9 +177,9 @@ async function characterSetup(p) {
       await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
       check("phone: header shows at the top", !(await away(p)));
       await p.mouse.wheel(0, 600); await p.waitForTimeout(400);
-      check("phone: header hides on scroll-down", await away(p));
+      check("phone: toolbar compacts on scroll-down", await away(p));
       await p.mouse.wheel(0, -10); await p.waitForTimeout(300);
-      check("phone: header stays hidden on a 10px scroll-up", await away(p));
+      check("phone: toolbar stays compact on a 10px scroll-up", await away(p));
       await p.mouse.wheel(0, -60); await p.waitForTimeout(400);
       check("phone: header returns on scroll-up", !(await away(p)));
       await p.mouse.wheel(0, 500); await p.waitForTimeout(300);
@@ -191,7 +191,7 @@ async function characterSetup(p) {
       await p.evaluate(() => scrollTo(0, 400)); await p.waitForTimeout(200);
       await p.locator('details[data-table-details="notes"] > summary').tap();
       await p.focus('#rosterMain [data-rf="notes"]'); await p.waitForTimeout(300);
-      check("phone: header hides while typing", await away(p));
+      check("phone: toolbar compacts while typing", await away(p));
       await p.evaluate(() => document.activeElement.blur()); await p.mouse.wheel(0, -80); await p.waitForTimeout(400);
       check("phone: header returns after typing and scrolling up", !(await away(p)));
       await p.mouse.wheel(0, 600); await p.waitForTimeout(300);
@@ -207,7 +207,7 @@ async function characterSetup(p) {
       }
       // spells list first
       await go(p, URL, "spells");
-      const sp = await p.evaluate(() => { const r = document.querySelector(".sp-row"); return { top: r ? Math.round(r.getBoundingClientRect().top + scrollY) : 99999, H: innerHeight, btn: !!document.getElementById("spFiltersBtn") }; });
+      const sp = await p.evaluate(() => { const r = document.querySelector("#spList .compendium-entry"); return { top: r ? Math.round(r.getBoundingClientRect().top + scrollY) : 99999, H: innerHeight, btn: !!document.getElementById("spFiltersBtn") }; });
       check("phone: spells list comes first", sp.top < sp.H * 1.5, JSON.stringify(sp));
       check("phone: a Filters button opens the filters", sp.btn && await p.evaluate(() => { const f = document.getElementById("spFilters"), was = getComputedStyle(f).display === "none"; document.getElementById("spFiltersBtn").click(); return was && getComputedStyle(f).display !== "none"; }));
     }

@@ -1,6 +1,7 @@
 // The Forge's shared-campaign API. Kept free of Netlify globals so it can be tested
 // against a plain Postgres: `db` only needs `query(text, params) -> { rows }`, and
 // `user` is the signed-in Identity user ({ id, email, name }) or null.
+import { accountArt } from "./account-art.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { LOAN_FIELD, StoredSpellError, currentLoan, loanSpell, stripClientLoan, preserveLoanOnSheetSave, loanView, changeLoan } from "./stored-spell-loan.mjs";
 import optionsCatalog from "../../data/extra-options.json" with { type: "json" };
@@ -244,8 +245,9 @@ async function bump(pulse, cid, topic) {
     await pulse.update(cid.toLowerCase(), cur => ({ v: s, t: { ...((cur && cur.t) || {}), [topic]: s } }));
   } catch (e) { console.error("pulse bump failed", e && e.message); }
 }
-export async function handle(req, user, db, pulse) {
+export async function handle(req, user, db, pulse, artwork) {
   const url = new URL(req.url), m = req.method;
+  if (url.pathname.startsWith("/api/me/art/")) return accountArt(req,user,db,artwork);
   const [a, cid, b, id] = url.pathname.replace(/^\/api\/?/, "").replace(/\/$/, "").split("/").filter(Boolean);
   if (a === "campaigns" && cid && b === "pulse" && !id && m === "GET") {
     if (!user) return json({ error: "Please sign in" }, 401);
@@ -295,6 +297,35 @@ async function route(req, user, db) {
         user: { id: user.id, email: user.email, name: user.name }, owner: isOwner(user), campaignDefaults: campaignDefaults || null,
         campaigns: rows.map(r => ({ id: r.id, name: r.name, role: r.role, displayName: r.display_name, code: r.role === "dm" ? r.code : undefined, trackerSetup: r.tracker_setup || undefined })),
       });
+    }
+
+    // Inbox only contains current pending rows in campaigns this user DMs.
+    if (a === "me" && cid === "approvals" && path.length === 2 && m === "GET") {
+      const {rows} = await db.query(
+        `SELECT r.id,r.campaign_id,r.user_id,r.updated_at,left(r.data->>'name',80) AS name,
+                r.data->>'kind' AS kind,k.name AS campaign_name,submitter.display_name,
+                count(*) over() AS total
+           FROM homebrew_requests r
+           JOIN members dm ON dm.campaign_id=r.campaign_id AND dm.user_id=$1 AND dm.role='dm'
+           JOIN campaigns k ON k.id=r.campaign_id
+           LEFT JOIN members submitter ON submitter.campaign_id=r.campaign_id AND submitter.user_id=r.user_id
+          ORDER BY r.updated_at DESC,r.campaign_id,r.user_id,r.id LIMIT 100`,[user.id]);
+      return json({ count:Number(rows[0]?.total ?? 0), pending:rows.map(r=>({ id:r.id, campaignId:r.campaign_id,
+        campaign:r.campaign_name, submitterId:r.user_id, submitter:r.display_name || "A player", name:r.name,
+        kind:r.kind, updatedAt:r.updated_at })) });
+    }
+    if (a === "me" && cid === "approval-preferences" && path.length === 2 && ["GET","PUT"].includes(m)) {
+      const {rows:membership}=await db.query("SELECT 1 FROM members WHERE user_id=$1 AND role='dm' LIMIT 1",[user.id]);
+      if (!membership.length) throw new HttpError(403,"Only a campaign DM can set approval notifications.");
+      if (m === "GET") {
+        const {rows:[pref]}=await db.query("SELECT email_mode FROM approval_preferences WHERE user_id=$1",[user.id]);
+        return json({ emailMode:pref?.email_mode ?? "off", emailDelivery:false });
+      }
+      const p=await body(req);
+      if (!["off","immediate","daily"].includes(p?.emailMode)) throw new HttpError(400,"Choose Off, Immediate, or Daily digest.");
+      await db.query(`INSERT INTO approval_preferences (user_id,email_mode) VALUES ($1,$2)
+        ON CONFLICT (user_id) DO UPDATE SET email_mode=EXCLUDED.email_mode,updated_at=now()`,[user.id,p.emailMode]);
+      return json({ emailMode:p.emailMode, emailDelivery:false });
     }
 
     // ---- feature requests: anyone signed in sends them and sees their own; the owner sees all and sets the status ----

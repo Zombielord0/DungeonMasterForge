@@ -93,42 +93,21 @@ const server = http.createServer((req, res) => {
   const after2 = await p.evaluate(() => [IT.custom.length, MB.lib.length, curCamp().encounters.length]);
   check("an Other entry adds nothing elsewhere", JSON.stringify(before) === JSON.stringify(after2));
 
-  // ---- folding ----
-  await p.goto(URL + "#items"); await p.waitForFunction(() => document.querySelector("#itList .sec.foldable"));
-  const grp = '#itList .sec.foldable[data-foldk="it|Your custom items"]';
-  check("item groups get a fold button", await p.locator(grp + " > .sec-h > .fold-btn").count() === 1);
-  check("lists with several groups get Fold all", await p.locator("#itList > .sec.foldable:first-child > .sec-h > .fold-all").count() === 1);
-  check("list groups start folded", await p.evaluate(() => [...document.querySelectorAll("#itList > .sec.foldable")].every(s => s.classList.contains("folded"))));
-  await p.click(grp + " > .sec-h > .fold-btn");
-  check("the fold button opens a group", await p.evaluate(g => !document.querySelector(g).classList.contains("folded") && document.querySelector(g).children[1].offsetHeight > 0, grp));
-  await p.reload(); await p.waitForFunction(() => document.querySelector("#itList .sec.foldable"));
-  check("an opened group stays open after a reload", await p.evaluate(g => !document.querySelector(g).classList.contains("folded"), grp));
-  await p.click(grp + " > .sec-h > .fold-btn");
-  check("the fold button hides the group's rows", await p.evaluate(g => { const s = document.querySelector(g); return s.classList.contains("folded") && [...s.children].slice(1).every(e => !e.offsetHeight); }, grp));
-  check("the fold button says it's folded", await p.getAttribute(grp + " > .sec-h > .fold-btn", "aria-expanded") === "false");
-  await p.selectOption("#itSort", "name").catch(() => {}); await p.evaluate(() => renderItems()); await p.waitForTimeout(150);
-  check("folding survives a redraw", await p.evaluate(g => document.querySelector(g).classList.contains("folded"), grp));
-  await p.reload(); await p.waitForFunction(() => document.querySelector("#itList .sec.foldable"));
-  check("folding is remembered after a reload", await p.evaluate(g => document.querySelector(g).classList.contains("folded"), grp));
-  await p.click(grp + " > .sec-h h3");
-  check("clicking the header bar unfolds it", await p.evaluate(g => !document.querySelector(g).classList.contains("folded"), grp));
-  await p.click('#itList .fold-all[data-foldall="1"]');
-  check("the switch now says Unfold all", (await p.getAttribute("#itList .fold-all", "aria-label")) === "Unfold all");
-  check("Fold all folds every group", await p.evaluate(() => [...document.querySelectorAll("#itList > .sec.foldable")].every(s => s.classList.contains("folded"))));
-  await p.click('#itList .fold-all[data-foldall="0"]');
-  check("Unfold all opens them again", await p.evaluate(() => [...document.querySelectorAll("#itList > .sec.foldable")].every(s => !s.classList.contains("folded"))));
-  // saving a custom item shows its group even though groups start folded (without remembering that)
-  await p.click('#itList .fold-all[data-foldall="1"]');
+  // Linked items remain searchable and readable in the paged Items catalog.
+  await p.goto(URL + "#items");
+  await p.locator("#itList .compendium-entry").first().waitFor();
   await p.evaluate(() => { IT.draft = { ...ciNew(), n: "Freshly Saved Thing" }; ciSave(); });
-  await p.waitForTimeout(150);
-  check("a newly saved custom item is shown, not folded away", await p.evaluate(() => { const r = [...document.querySelectorAll("#itList .it-row")].find(e => /Freshly Saved Thing/.test(e.textContent)); return !!r && r.offsetHeight > 0; }));
-  check("showing it doesn't change what's remembered", await p.evaluate(() => FOLD.get("it|Your custom items") === true));
-  await p.goto(URL + "#spells"); await p.click("#spList .sp-fold-open"); await p.waitForFunction(() => document.querySelector("#spList .sec.foldable"));
-  check("spell levels fold too, and start folded", await p.locator("#spList .sec.foldable .fold-btn").count() >= 9 && await p.evaluate(() => [...document.querySelectorAll("#spList > .sec.foldable")].every(s => s.classList.contains("folded"))));
-  await p.fill("#spQ", "fireball"); await p.waitForTimeout(400);
-  check("searching shows the matching groups open", await p.evaluate(() => { const g = [...document.querySelectorAll("#spList > .sec.foldable")]; return g.length > 0 && g.every(s => !s.classList.contains("folded")) && !!document.querySelector('#spList .sp-row'); }));
-  await p.fill("#spQ", ""); await p.waitForTimeout(400);
-  check("clearing the search folds them again", await p.evaluate(() => [...document.querySelectorAll("#spList > .sec.foldable")].every(s => s.classList.contains("folded"))));
+  const fresh = p.locator('#itList [data-it="toggle"]').filter({hasText:"Freshly Saved Thing"});
+  check("a newly saved custom item is shown in the list", await fresh.isVisible());
+  check("a custom item opens with its native editing action", await p.locator('#characterReference[open] [data-it="edit"]').isVisible());
+  await p.reload();
+  await p.locator("#itList .compendium-entry").first().waitFor();
+  check("the custom item remains in the catalog after reload", await fresh.isVisible());
+  await p.goto(URL + "#spells");
+  await p.locator("#spList .compendium-entry").first().waitFor();
+  await p.fill("#spQ", "fireball");
+  await p.locator("#spList button").filter({hasText:"Fireball"}).first().waitFor();
+  check("spell search shows matching paged cards", await p.evaluate(() => spFiltered().every(s=>s.n.toLowerCase().includes("fireball"))));
   await p.goto(URL + "#monsters"); await p.waitForTimeout(300); await p.evaluate(() => { const r = document.querySelector('input[name="monMode"][value="manual"]') || document.querySelector('input[name="monMode"]:not([value="build"])'); if (r) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); } if (typeof renderBestiary === "function") renderBestiary(); }); await p.waitForTimeout(300);
   check("Monster Manual challenge groups fold too", await p.locator("#bsList .sec.foldable .fold-btn").count() > 5);
   // My Characters: a header button keeps its job, and the jump bar opens a folded section
@@ -158,7 +137,7 @@ const server = http.createServer((req, res) => {
     await pc.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
     const q = await pc.newPage(); q.on("pageerror", e => errs.push(e.message));
     const bad = sel => q.evaluate(s => [...document.querySelectorAll(s + " .sec-h")].filter(e => e.offsetHeight).map(e => { const h = e.querySelector("h3"); return { t: e.textContent.trim().slice(0, 25), over: e.scrollWidth > e.clientWidth + 1, cut: !!h && h.scrollWidth > h.clientWidth + 1 }; }).filter(x => x.over || (x.cut && s === "#rosterMain")), sel);
-    await q.goto(URL + "#items"); await q.waitForFunction(() => document.querySelector("#itList .sec.foldable"));
+    await q.goto(URL + "#items"); await q.waitForFunction(() => document.querySelector("#itList .compendium-entry"));
     let b = await bad("#itList"); check("phone: item title bars fit", !b.length, JSON.stringify(b));
     await q.goto(URL + "#character"); await q.waitForFunction(() => typeof generateCharacter === "function" && $("#storeBadge").textContent !== "Connecting…", null, { timeout: 15000 });
     await q.evaluate(() => { currentPC = pcEnsure(generateCharacter({ seed: "FOLD3", name: "Fitz", ed: "2024", level: 3, cls: "Wizard" })); keepPC(); });

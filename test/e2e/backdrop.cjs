@@ -41,7 +41,7 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
 
   { // the picture, and flames on its torches
     const { ctx, p, errs } = await open();
-    await p.goto(URL + "#requests"); await ready(p); /* a corridor tab */
+    await p.goto(URL + "#requests"); await ready(p); await p.evaluate(() => roomSet("home"));
     const css = await p.evaluate(() => { const cs = getComputedStyle(document.getElementById("bgScene")); return { img: cs.backgroundImage, size: cs.backgroundSize }; });
     const m = css.img.match(/\/assets\/backdrop-wide\.\w+\.webp/);
     check("the corridor picture is the background, covering the window", !!m && css.size === "cover", JSON.stringify(css));
@@ -77,6 +77,28 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
     check("the canvas is see-through away from the torches (the picture is underneath)", alpha === 0, String(alpha));
     const f0 = (await bg(p)).frames; await p.waitForTimeout(2000); const f1 = (await bg(p)).frames;
     check("the flames move, redrawn at most 30 times a second", f1 - f0 >= 4 && f1 - f0 <= 66, String(f1 - f0)); /* a busy machine draws fewer */
+    // Inspect the overlay itself. A running loop alone doesn't prove that the
+    // painting is lit, and opaque particles would hide the original brushwork.
+    const sample = () => p.evaluate(() => {
+      const c = document.getElementById("bgScene"), t = __forgeBg.torches[0];
+      const x = Math.round(t.x*c.width/innerWidth), y = Math.round(t.y*c.height/innerHeight);
+      const pixels = c.getContext("2d").getImageData(x-48, y-80, 96, 96).data;
+      let peak = 0, total = 0;
+      for (let i = 3; i < pixels.length; i += 4) {
+        peak = Math.max(peak, pixels[i]); total += pixels[i];
+      }
+      return { peak, total };
+    });
+    const lit = await sample();
+    await p.waitForTimeout(230);
+    const next = await sample();
+    check("the torch flickers translucently within the painting", lit.peak > 0 && Math.max(lit.peak, next.peak) < 150 && lit.total !== next.total, JSON.stringify({lit,next}));
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await p.waitForFunction(() => {
+      const c = document.getElementById("bgScene");
+      return !c.getContext("2d").getImageData(0,0,c.width,c.height).data.some(v => v);
+    });
+    check("enabling reduced motion clears the live light", (await sample()).peak === 0);
     await p.emulateMedia({ media: "print" });
     check("printing hides the background", await p.evaluate(() => getComputedStyle(document.getElementById("bgScene")).display === "none"));
     await p.emulateMedia({ media: "screen" });
@@ -86,7 +108,7 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
 
   { // reduced motion: the still picture only
     const { ctx, p, errs } = await open({ reducedMotion: "reduce" });
-    await p.goto(URL + "#requests"); await ready(p); await p.waitForTimeout(1000);
+    await p.goto(URL + "#requests"); await ready(p); await p.evaluate(() => roomSet("home")); await p.waitForTimeout(1000);
     const b = await bg(p), t = b.torches[0] || { x: 0, y: 0 };
     const alpha = await p.evaluate(([x, y]) => { const c = document.getElementById("bgScene"), d = c.width / innerWidth; return c.getContext("2d").getImageData(Math.round(x * d), Math.round(y * d - 5), 1, 1).data[3]; }, [t.x, t.y]);
     check("reduced motion: nothing is animated over the picture", b.frames <= 1 && alpha === 0 && b.torches.length === 2, JSON.stringify({ frames: b.frames, alpha }));
@@ -99,11 +121,11 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
     await p.goto(URL + "#requests"); await ready(p);
     const look = () => p.evaluate(() => ({ room: __forgeBg.room, scene: __forgeBg.scene, lights: __forgeBg.torches.length, img: getComputedStyle(document.getElementById("bgScene")).backgroundImage }));
     const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForFunction(r => window.__forgeBg.room === r, ROOM[h], { timeout: 5000 }).catch(() => {}); };
-    const ROOM = { spells: "library", feats: "library", monsters: "beasthall", tracker: "warroom", generate: "warroom", roster: "armoury", items: "armoury", npc: "tavern", world: "maproom", requests: "corridor" };
+    const ROOM = { spells: "library", feats: "library", monsters: "beasthall", tracker: "warroom", generate: "warroom", roster: "armoury", items: "armoury", npc: "tavern", world: "maproom", requests: "library" };
     for (const [h, room] of Object.entries(ROOM)) {
       await go(h); const b = await look();
-      const pic = room === "corridor" ? "backdrop-wide." : room === "maproom" ? "backdrop-room-warroom-wide." : `backdrop-room-${room}-wide.`;
-      check(`#${h} shows the ${room}${room === "maproom" ? " (the war room's wide picture: no wide map room yet)" : ""}`, b.room === room && b.img.includes("/assets/" + pic) && (b.lights > 0 || room === "beasthall"), JSON.stringify(b)); /* the beast hall's brazier is at the very edge, cropped on narrower windows */
+      const pic = room === "corridor" ? "backdrop-wide." : room === "maproom" ? "backdrop-room-maproom-wide." : `backdrop-room-${room}-wide.`;
+      check(`#${h} shows the ${room}`, b.room === room && b.img.includes("/assets/" + pic) && (b.lights > 0 || room === "beasthall"), JSON.stringify(b)); /* the beast hall's brazier is at the very edge, cropped on narrower windows */
     }
     const st = await p.evaluate(async () => {
       const css = (await Promise.all([...document.styleSheets].filter(s => s.href).map(s => fetch(s.href).then(r => r.text())))).join("");
@@ -116,6 +138,57 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
     await go("world");
     { const b = await look(); check("a phone on the World tab gets the tall map room", b.img.includes("/assets/backdrop-room-maproom-tall."), JSON.stringify(b)); }
     await size(p, 1366, 850);
+    for (const [width, height] of [[1440, 900], [844, 390], [390, 844], [320, 740]]) {
+      await size(p, width, height);
+      for (const route of ["generate", "tracker", "dm-settings", "map"]) {
+        await p.evaluate(route => { location.hash = route; }, route);
+        const bannerLight = p.locator(`#view-${route}.active .ru-collection-hero .ru-fire-patch`).first();
+        await bannerLight.waitFor();
+        check(`#${route} keeps painted banner lights at ${width}px`, await bannerLight.isVisible());
+      }
+    }
+    await p.evaluate(() => { Portal.views = ["journal", "whispers"]; });
+    for (const [route, art] of [["journal", "journal"], ["whispers", "chat"]]) {
+      await p.evaluate(route => { location.hash = route; }, route);
+      await p.waitForFunction(art => window.__forgeBg.room === art, art);
+      const b = await look();
+      check(`#${route} uses its portrait room artwork`, b.img.includes(`/assets/backdrop-room-${art}-tall.`), JSON.stringify(b));
+      if (art === "chat") check("the phone Chat lantern is within the crop", b.lights === 1);
+    }
+    await p.evaluate(() => { Portal.views = null; });
+    await size(p, 1366, 850);
+    await go("npc");
+    await p.waitForSelector("#view-npc .ru-collection-hero .ru-fire-patch");
+    const aligned = await p.evaluate(() => {
+      const hero = document.querySelector("#view-npc .ru-collection-hero");
+      const layer = hero.querySelector(".ru-fire-layer"), style = getComputedStyle(hero);
+      const scale = Math.max(layer.clientWidth/1672, layer.clientHeight/941);
+      const y = parseFloat(style.backgroundPositionY.split(", ").at(-1))/100;
+      return [...layer.children].every(el => {
+        const cs = getComputedStyle(el);
+        return style.backgroundImage.includes(cs.backgroundImage) &&
+          Math.abs(parseFloat(cs.left)+parseFloat(cs.backgroundPositionX)-(layer.clientWidth-1672*scale)/2)<1 &&
+          Math.abs(parseFloat(cs.top)+parseFloat(cs.backgroundPositionY)-(layer.clientHeight-941*scale)*y)<1;
+      });
+    });
+    check("banner lights use the painted tavern crop", aligned);
+    await p.evaluate(()=>location.hash="home");
+    await p.evaluate(() => {
+      const hero = generateCharacter({seed:"gallery-light",name:"Ivy",cls:"Fighter",level:5,ed:"2024"});
+      pcEnsure(hero); PCS.roster=[hero]; forgeOpen(false); renderRosterTab();
+    });
+    await p.click('#view-home .ru-feature[href="#roster"]');
+    await p.waitForSelector('.ru-roster-heading .ru-fire-patch[style*="roster-right"]');
+    check("the Characters lantern animates once", await p.locator('.ru-roster-heading .ru-fire-patch[style*="roster-right"]').count() === 3);
+    await p.evaluate(()=>location.hash="home");
+    await p.waitForSelector("#ruHomeFire.ru-fire-in-view .ru-fire-patch");
+    await size(p,390,844);
+    await p.waitForFunction(()=>document.querySelector("#ruHomeFire .ru-fire-patch")?.style.backgroundImage.includes("hero-tall-compact"));
+    check("phone firelight matches the Home artwork width", await p.evaluate(()=>
+      [...document.querySelectorAll("#ruHomeFire .ru-fire-patch")].every(el=>Math.abs(parseFloat(el.style.backgroundSize)-innerWidth)<1)));
+    await p.emulateMedia({reducedMotion:"reduce"});
+    await p.waitForFunction(()=>!document.querySelector(".ru-fire-patch"));
+    check("reduced motion removes banner effects and keeps Home art", await p.evaluate(()=>getComputedStyle(document.body).backgroundImage.includes("hero-tall-compact")));
     check("rooms: no page errors", errs.length === 0, errs.join(" | "));
     await ctx.close();
   }

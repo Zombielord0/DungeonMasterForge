@@ -9,7 +9,7 @@ let db, pulse;
    Strong consistency, so a page sees a bump straight after the write. */
 const pulseStore = () => pulseFrom(getStore({ name: "forge-pulse", consistency: "strong" }));
 
-export default async (req) => {
+export default async (req, context) => {
   db ??= getDatabase().pool;
   try { pulse ??= pulseStore(); } catch { pulse = null; }
   let user = null;
@@ -17,7 +17,17 @@ export default async (req) => {
     const u = await getUser();
     if (u) user = { id: u.id, email: u.email, name: u.name || "" };
   } catch { user = null; }
-  return handle(req, user, db, pulse);
+  let art;
+  if (user && new URL(req.url).pathname.startsWith("/api/me/art/")) {
+    try {
+      const deploy = context?.deploy;
+      // Only preview enables the feature. No production store or metadata is touched.
+      if (deploy?.context === "deploy-preview" && deploy.id) {
+        art = { namespace:"preview:v1", blobs:getStore({name:"forge-account-art-preview-v1",consistency:"strong"}) };
+      }
+    } catch { /* Return unavailable, leaving the browser copy in place. */ }
+  }
+  return handle(req, user, db, pulse, art);
 };
 
 export const config = { path: "/api/*" };

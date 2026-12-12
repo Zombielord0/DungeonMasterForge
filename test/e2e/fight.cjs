@@ -29,6 +29,7 @@ const W = "#fightWin";
       PCS.roster = [pc]; pcPersist();
       const c = blankCampaign("Ashfall"); c.party = [{ id: "pt1", name: "Mira", pcId: pc.id }];
       const e = newEncounter(null, "Goblin ambush", 3, [{ name: "Goblin", stat: "Goblin", cr: monCR("Goblin"), count: 2, boss: false }]);
+      e.notes = "Lanterns mark the stairs.\nAsk before moving to the lower level.";
       c.encounters = [e]; Store.save(c); activeId = c.id; subTab = "encounters"; renderTracker();
       return { eid: e.id, g1: e.enemies[0].id, g2: e.enemies[1].id, pcId: pc.id, hp: pc.hp, dc: pc.spell.dc, save: sgn(pcSaveBonus(pc, "wis")), attack: pc.attacks[0].name };
     });
@@ -36,8 +37,50 @@ const W = "#fightWin";
     const st = fn => p.evaluate(fn, ids);
     const enc = () => p.evaluate(i => { const e = findEnc(curCamp(), i.eid); return JSON.parse(JSON.stringify(e)); }, ids);
 
-    await p.click(`[data-fopen="${ids.eid}"]`); await p.waitForTimeout(300);
+    const workspace = p.getByRole("region", {name:"Encounter workspace"});
+    check("the tracker lists the saved encounter and its combatants",
+      await workspace.locator("select").inputValue() === ids.eid &&
+      await workspace.locator("tbody tr").count() === 3);
+    const secondId = await p.evaluate(() => {
+      const campaign = curCamp();
+      const second = newEncounter(null, "Second watch", 1, []);
+      second.pcInit = {pt1:18};
+      campaign.encounters.push(second);
+      Store.save(campaign);
+      renderTracker();
+      return second.id;
+    });
+    await workspace.getByRole("combobox", {name:"Encounter", exact:true}).selectOption(secondId);
+    await workspace.getByRole("button", {name:/Next turn/}).click();
+    await workspace.locator('tr[aria-current="step"]').waitFor();
+    check("advancing the selected encounter updates its row and preserves the other encounter",
+      await workspace.locator('tr[aria-current="step"]').innerText().then(text => text.includes("Mira")) &&
+      !(await enc()).round);
+    await workspace.getByRole("combobox", {name:"Encounter", exact:true}).selectOption(ids.eid);
+    await workspace.getByRole("button", {name:"Add creature"}).click();
+    check("Add creature focuses the existing monster picker", await p.locator(`[data-addsel="${ids.eid}"]`).evaluate(el => el === document.activeElement));
+    await workspace.getByRole("button", {name:"Open fight controls"}).click(); await p.waitForTimeout(300);
     check("▶ Run fight opens the fight window full screen", await p.evaluate(s => { const w = document.querySelector(s); if (!w) return false; const r = w.getBoundingClientRect(); return r.width > 1200 && r.height > 700; }, W));
+    check("the redesign shows the current encounter name and its native DM notes",
+      await p.locator(`${W} .ru-fight-title h2`).textContent() === "Goblin ambush" &&
+      (await p.locator(`${W} .ru-fight-notes`).innerText()).includes("Lanterns mark the stairs."));
+    await p.setViewportSize({width:390,height:700});
+    check("phone: the encounter workspace fits, with a thumb-sized Next turn",
+      await p.locator(W).evaluate(w => {
+        const next=w.querySelector('[data-ea="next"]').getBoundingClientRect();
+        const frame=w.querySelector(".fight-order").getBoundingClientRect();
+        return w.scrollWidth<=w.clientWidth+1 && frame.right<=innerWidth && next.height>=44;
+      }));
+    await p.click(`${W} [data-fmin=minimize]`);
+    const dock = await p.locator(W).boundingBox();
+    check("phone: the minimized fight frees the viewport and fits without covering navigation",
+      dock.height < 110 && dock.x + dock.width <= 390 && dock.y + dock.height < 695 &&
+      await p.evaluate(() => !document.documentElement.classList.contains("fight-open")));
+    await p.click(`${W} [data-fmin=resume]`);
+    check("phone: resuming reopens the same encounter",
+      await p.locator(`${W} .ru-fight-title h2`).textContent() === "Goblin ambush" &&
+      await p.evaluate(() => document.documentElement.classList.contains("fight-open")));
+    await p.setViewportSize({width:1366,height:800});
     await p.evaluate(i => { const e = findEnc(curCamp(), i.eid); e.pcInit = { pt1: 12 }; Store.save(curCamp()); }, ids);
     await p.click(`${W} [data-ea="roll"]`); await p.waitForTimeout(300);
     const order = await p.evaluate(s => [...document.querySelectorAll(`${s} [data-fsel]`)].map(r => r.dataset.fsel), W);

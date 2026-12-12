@@ -20,7 +20,7 @@ const server = http.createServer((req, res) => {
   const open = async (w, h, phone) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block", reducedMotion: "reduce", ...(phone ? { hasTouch: true, isMobile: true } : {}) });
     await ctx.addInitScript(() => { localStorage.setItem("dmforge.offline", "1"); localStorage.setItem("dmforge.newsSeen", "9999"); });
-    const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message)); return { ctx, p };
+    const p = await ctx.newPage(); p.on("pageerror", e => { errs.push(e.message); console.error(e.stack); }); return { ctx, p };
   };
   const setup = p => p.evaluate(() => {
     const c = pcEnsure(generateCharacter({ seed: "CAST1", name: "Sister Ana", cls: "Cleric", level: 5, ed: "2014" }));
@@ -376,6 +376,56 @@ const server = http.createServer((req, res) => {
     check("a new character's sheet has the Spells box with DC and slots, not under Attacks", await p.evaluate(() => { const s = document.querySelector("#sec-spells"); return !!document.querySelector("#rosterMain .draft-bar") && !!s && /Spell save DC/.test(s.textContent) && /slot/i.test(s.textContent) && ![...document.querySelectorAll("#rosterMain h3")].some(h => /Spellcasting/.test(h.textContent)); }));
     await p.click(bubble("Cure Wounds")); await p.waitForTimeout(200);
     check("a new character's spell opens the window with Cast", await p.evaluate(() => { const m = document.querySelector("#actModal.open"); return !!m && !!m.querySelector(".spell-rules") && !!m.querySelector("[data-castgo]"); }));
+    await ctx.close();
+  }
+  for (const ed of ["2014", "2024"]) {
+    const { ctx, p } = await open(1300, 900);
+    await p.goto(URL + "#roster");
+    await p.waitForFunction(() => typeof renderRosterTab === "function" && !!spellOf("2024","False Life"));
+    const awards = await p.evaluate(ed => {
+      const get = (n, slot, how) => selfSpellTempHP(spellOf(ed,n), ed, slot, how);
+      const duplicate = { ...spellOf(ed,"False Life"), hb:true };
+      return {
+        armor:get("Armor of Agathys",3)?.amount,
+        vigor:get("False Life",1,"invocation:vigor"),
+        heroism:get("Heroism",1),
+        duplicate:selfSpellTempHP(duplicate,ed,1,"slot1"),
+        viper:ed==="2024"?get("Syluné's Viper",4)?.amount:null
+      };
+    }, ed);
+    check(`${ed} auto-grants use exact self-cast printings, never Heroism or a homebrew homonym`,
+      awards.armor===15 && (ed==="2024"?awards.vigor?.amount===12 && awards.viper===20:awards.vigor?.dice==="1d4+4")
+      && awards.heroism===null && awards.duplicate===null, JSON.stringify(awards));
+    const id = await p.evaluate(ed => {
+      const c = pcEnsure(generateCharacter({ seed:"TEMP-" + ed, name:"Temp HP Wizard", cls:"Wizard", level:5, ed }));
+      c.prepared = [{n:"False Life", l:1, ed}];
+      c.hpCur = c.hp - 2;
+      c.used = {};
+      PCS.roster.push(c); RC.id = c.id; pcPersist(); renderRosterTab();
+      return c.id;
+    }, ed);
+    const spell = p.locator(`#rcPrepared [data-spell="${ed}|False Life"]`);
+    const at = async slot => {
+      await spell.click();
+      await p.locator(`#actModal [data-castlv="slot${slot}"]`).click();
+      await p.evaluate(() => { window.savedTempRandom = Math.random; Math.random = () => .5; });
+      await p.locator("#actModal [data-castgo]").click();
+      await p.evaluate(() => { Math.random = window.savedTempRandom; delete window.savedTempRandom; if (document.querySelector("#actModal.open")) actClose(); });
+    };
+    await at(2);
+    const expected = ed === "2014" ? 12 : 15;
+    const first = await p.evaluate(() => {const c=rosterCur();return {temp:c.hpTemp, cur:c.hpCur, max:c.hp, slot:c.used.slot2};});
+    check(`${ed} False Life at level 2 updates Temp HP, not current HP, and spends one slot`,
+      first.temp === expected && first.cur === first.max - 2 && first.slot === 1, JSON.stringify(first));
+    await at(1);
+    check(`${ed} a smaller award neither stacks nor lowers existing Temp HP`,
+      await p.evaluate(n => rosterCur().hpTemp === n && rosterCur().used.slot1 === 1, expected));
+    await p.reload();
+    await p.waitForFunction(id => PCS.roster.some(c => c.id === id), id);
+    check(`${ed} temporary HP is saved and displayed on reload`, await p.evaluate(({id,expected}) => {
+      RC.id=id; renderRosterTab();
+      return rosterCur().hpTemp === expected && +document.querySelector('[data-rf="hpTemp"]').value === expected;
+    }, {id,expected}));
     await ctx.close();
   }
   {

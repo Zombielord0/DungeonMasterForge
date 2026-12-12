@@ -18,6 +18,7 @@ function renderRosterMain() {
   const c = rosterCur(), main = $("#rosterMain"), jumps = $("#sheetJumpLinks");
   const privateNote = window.Portal?.privateMode?.() ? '<p class="hint"><strong>Private characters</strong> · Only you can see these sheets. Add a separate copy to a campaign when you’re ready.</p>' : "";
   main.removeAttribute("data-sheet-resize-editing");
+  delete main.dataset.wideSheetLayout;
   restoreSheetFightReturn();
   const tableState = sheetTableState(main, c);
   const previousTable = $("#sheetTablePanels", main);
@@ -242,6 +243,7 @@ function rosterHTML(c) {
     <div class="sec" data-table-group="skills"><div class="sec-h"><h3>Skills</h3><span class="sp"></span><span class="muted" data-table-desktop-help style="font-size:13px">Click a name to cycle none → ● → ★; click a number to roll</span></div>
       <div class="skills">${c.skills.map((s, i) => `<div class="${s.p ? "p" : ""} ${s.x ? "x" : ""} rc-sk"><button type="button" class="sk-name" data-rsk="${i}" title="Change proficiency">${s.p ? "● " : ""}${esc(s.s)} <span class="muted" style="font-size:12px">${AB_NAME[s.ab]}</span></button><button type="button" class="sk-roll roll-b" data-roll="skill:${i}" title="Roll ${esc(s.s)}">${rollMark(c, "check", s.ab, { skill: s.s })}${sgn(s.v)}</button></div>`).join("")}</div></div>
     <div class="sec" id="sec-attacks" data-table-group="play"><div class="sec-h"><h3>Attacks</h3></div>
+      <label class="ru-attack-reorder check"><input type="checkbox"><span>Reorder attacks</span></label>
       <div id="rcAtk">${rcAttacksHTML(c)}</div>
       <p class="hint" data-table-desktop-help style="margin:4px 0 0">${pcFx(c).form ? "From your beast form. End Wild Shape under Abilities to go back." : "From your equipped weapons. Tick <b>Equip</b> in the inventory to change them."}</p>
       ${fightSlots(c) ? `<div class="field" style="margin:10px 0 0"><label>Fighting style${fightSlots(c) > 1 ? "s" : ""}</label><div class="row" style="flex-wrap:wrap">${[...Array(fightSlots(c)).keys()].map(n => `<select data-fstyle="${n}" aria-label="Fighting style ${n + 1}"><option value="">Choose…</option>${fightStyleOptions(c, n).filter(o => o === (c.fightStyles || [])[n] || !(c.fightStyles || []).includes(o)).map(o => `<option ${(c.fightStyles || [])[n] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`).join("")}</div>${(c.fightStyles || []).slice(0, fightSlots(c)).filter(Boolean).map(o => `<p class="hint" style="margin:4px 0 0"><b>${esc(o)}:</b> ${esc(fightStyleText(o))}</p>`).join("")}</div>` : ""}
@@ -277,17 +279,17 @@ function rosterHTML(c) {
     ${edOf(c) === "2014" ? `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-varenc ${c.varEnc ? "checked" : ""}> Use variant encumbrance (−10 ft over ${pcLoad(c).enc} lb, −20 ft and disadvantage over ${pcLoad(c).heavy} lb)</label>` : ""}</div>
   <div class="grid2 rc-two" style="margin-top:0">
     <div class="sec" id="sec-features"><div class="sec-h"><h3>Features & Traits</h3></div>${featuresListHTML(c, true)}
-      <textarea data-rf="featNotes" placeholder="Extra features, feats, boons…" style="margin-top:8px">${esc(c.featNotes || "")}</textarea></div>
+      <textarea aria-label="Extra features, feats, and boons" data-rf="featNotes" placeholder="Extra features, feats, boons…" style="margin-top:8px">${esc(c.featNotes || "")}</textarea></div>
     <div class="sec" data-table-group="gear" data-table-equipped><div class="sec-h"><h3>Equipped Items</h3></div><div id="rcEquipped">${rcEquippedHTML(c)}</div><div id="rcACLine">${rcACLine(c)}</div></div>
   </div>
   <div class="sec" id="sec-notes" data-table-more="notes"><div class="sec-h"><h3>Personality & Backstory</h3></div>
     <div class="rc-grid2">${[["trait", "Personality trait"], ["ideal", "Ideal"], ["bond", "Bond"], ["flaw", "Flaw"]].map(([k, l]) => `<label>${l}<input type="text" data-rf="${k}" value="${esc(c[k] || "")}"></label>`).join("")}</div>
-    <label class="lbl" style="margin-top:12px">Hook</label><input type="text" data-rf="hook" value="${esc(c.hook || "")}">
-    <label class="lbl" style="margin-top:12px">Backstory</label><textarea data-rf="hd.story" style="min-height:100px">${esc(D.story)}</textarea>
-    <label class="lbl" style="margin-top:12px">Unanswered questions (one per line)</label><textarea data-rf="hd.questions">${esc((D.questions || []).join("\n"))}</textarea>
-    <label class="lbl" style="margin-top:12px">For the DM</label><textarea data-rf="hd.use">${esc(D.use || "")}</textarea>
-    <label class="lbl" style="margin-top:12px">Appearance</label><textarea data-rf="look" placeholder="Age, height, eyes, hair, distinguishing marks…">${esc(c.look || "")}</textarea>
-    <label class="lbl" style="margin-top:12px">Notes</label><textarea data-rf="notes" placeholder="Allies, rivals, session notes…">${esc(c.notes || "")}</textarea>
+    <label class="lbl" for="rc-field-hook" style="margin-top:12px">Hook</label><input type="text" id="rc-field-hook" data-rf="hook" value="${esc(c.hook || "")}">
+    <label class="lbl" for="rc-field-hd-story" style="margin-top:12px">Backstory</label><textarea id="rc-field-hd-story" data-rf="hd.story" style="min-height:100px">${esc(D.story)}</textarea>
+    <label class="lbl" for="rc-field-hd-questions" style="margin-top:12px">Unanswered questions (one per line)</label><textarea id="rc-field-hd-questions" data-rf="hd.questions">${esc((D.questions || []).join("\n"))}</textarea>
+    <label class="lbl" for="rc-field-hd-use" style="margin-top:12px">For the DM</label><textarea id="rc-field-hd-use" data-rf="hd.use">${esc(D.use || "")}</textarea>
+    <label class="lbl" for="rc-field-look" style="margin-top:12px">Appearance</label><textarea id="rc-field-look" data-rf="look" placeholder="Age, height, eyes, hair, distinguishing marks…">${esc(c.look || "")}</textarea>
+    <label class="lbl" for="rc-field-notes" style="margin-top:12px">Notes</label><textarea id="rc-field-notes" data-rf="notes" placeholder="Allies, rivals, session notes…">${esc(c.notes || "")}</textarea>
   </div>${rollDockHTML(c)}`;
 }
 /* Section shortcuts reveal the associated phone tab before scrolling. */
@@ -295,6 +297,7 @@ const sheetJumpLinksHTML = c => [["hp", "❤ HP"], ["attacks", "⚔ Attacks"], .
 function sheetJump(k) {
   const t = document.getElementById("sec-" + k); if (!t) return;
   revealSheetTableTarget(t); foldOpen(t);
+  if (k === "gbscores") $("#gbSetupHeading", t)?.focus({ preventScroll: true });
   t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 document.addEventListener("click", e => { const a = e.target.closest("[data-jump]"); if (a) { e.preventDefault(); sheetJump(a.dataset.jump); } });
@@ -320,7 +323,28 @@ spFiltersSync();
   const main = $("#rosterMain");
   const resSet = (c, key, left) => { const r = pcResources(c).find(x => x.key === key); if (!r || r.max === Infinity) return; c.used = c.used || {}; c.used[key] = r.max - clamp(left, 0, r.max); pcPersist(); renderRosterMain(); };
   main.addEventListener("click", async e => {
-    const c = rosterCur(); if (!pcUsesStandardRules(c)) return;
+    const c = rosterCur();
+    if (CharacterProgression.isGestalt(c) && c.gestaltBuild && !GP.gestaltRecordError(c)) {
+      const skill = e.target.closest("[data-gbskillroll]"), save = e.target.closest("[data-gbsaveroll]");
+      if (skill || save) {
+        const view = gestaltView(c), armor = view.S.ac;
+        const rollView = { ...view, active: { ...view.active, Rage: c.gestaltRage === true },
+          armorUntrained: armor.untrained, acStealthDis: armor.stealthDis, luckyNext: false };
+        if (save) {
+          const s = view.S.saves.find(s => s.a === save.dataset.gbsaveroll);
+          if (s) rollD20(rollView, `${AB_FULL[s.a]} save`, s.v, "save", s.a, { proficient: s.p, logCharacter: c });
+        } else {
+          const s = view.S.skills.find(s => s.s === skill.dataset.gbskillroll);
+          if (s) rollD20(rollView, s.s, s.v, "check", s.ab, { skill: s.s, proficient: s.p || s.x, logCharacter: c });
+        }
+        return;
+      }
+      if (e.target.closest("[data-rdtoggle]")) { ROLL.open = !ROLL.open; $("#rollDock").outerHTML = rollDockHTML(c); $("[data-rdtoggle]")?.focus(); return; }
+      if (e.target.closest("[data-rdclear]")) { c.rollLog = []; pcPersist(); $("#rollDock").outerHTML = rollDockHTML(c); $("[data-rdtoggle]")?.focus(); return; }
+      if (e.target.matches("[data-rdshare]")) { localStorage.setItem(SHARE_ROLLS_KEY, e.target.checked ? "1" : "0"); toast(e.target.checked ? "Your rolls now show in the DM's activity feed" : "Your rolls stay on your screen"); }
+      return;
+    }
+    if (!pcUsesStandardRules(c)) return;
     const hp = e.target.closest("[data-table-hp]");
     if (hp) {
       const previous = +c.hpCur || 0;
@@ -555,7 +579,9 @@ spFiltersSync();
     }
   });
   main.addEventListener("change", e => {
-    const t = e.target, c = rosterCur(); if (!pcUsesStandardRules(c)) return;
+    const t = e.target, c = rosterCur();
+    if (t.name === "rollMode") { ROLL.mode = t.value; return; }
+    if (!pcUsesStandardRules(c)) return;
     if(t.dataset.fungalHp){
       const zombie=(c.fungalZombies||[]).find(row=>row.id===t.dataset.fungalHp);
       if(zombie&&fungalZombiePresent(zombie)&&Number.isFinite(t.valueAsNumber)){
@@ -597,7 +623,7 @@ spFiltersSync();
     else if(t.hasAttribute("data-species-size")&&speciesSizeOptions(edOf(c),c.race).includes(t.value)){
       c.speciesSize=t.value;pcRecompute(c);pcPersist();renderRosterMain();$("[data-species-size]",main)?.focus();
     }
-    else if (t.name === "rollMode") { ROLL.mode = t.value; }
+
     else if (t.dataset.varenc !== undefined) { c.varEnc = t.checked; pcRecompute(c); pcPersist(); renderRosterMain(); }
     else if (t.dataset.bgchoice) { if(t.value&&backgroundSelectionChange(c,t.dataset.bgchoice,t.value)){pcPersist();renderRosterMain();} }
     else if(t.hasAttribute("data-high-elf-cantrip")){if(t.value&&highElfCantripChange(c,t.value)){pcPersist();renderRosterMain();}}

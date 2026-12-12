@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="forge-build" content="__FORGE_BUILD__">
-<title>Dungeon Master&#39;s Forge</title>
+<title>Realms Unbound</title>
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#16182a">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#15100d">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/ru-app-192.png">
+<link rel="apple-touch-icon" href="/icons/ru-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="DM Forge">
+<meta name="apple-mobile-web-app-title" content="Realms Unbound">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
 /* Portals: keep the page covered until sign-in is checked; give up after 8s so the Forge never stays hidden. */
@@ -18,8 +18,6 @@
 if (localStorage.getItem("dmforge.side.v1") === "1") document.documentElement.classList.add("fside-folded");
 if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !== "1") { document.documentElement.classList.add("gate-wait"); setTimeout(function () { document.documentElement.classList.remove("gate-wait"); }, 8000); }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Metamorphous&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/app.css">
 <meta name="forge-extra-monsters" content="/assets/extra-monsters.js">
 <meta name="forge-map-preview" content="/assets/map-preview.js">
@@ -31,78 +29,38 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 <body>
 <button class="skip-link" type="button" id="skipLink">Skip to content</button>
 <header>
-  <div class="brand">
-    <span class="torch" aria-hidden="true"><svg class="torch-svg" viewBox="0 0 40 92" width="32" height="74" aria-hidden="true">
-  <defs>
-    <radialGradient id="tgGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
-    <linearGradient id="tgWood" x1="0" x2="1"><stop offset="0" stop-color="#2e1c10"/><stop offset=".45" stop-color="#7a4d2a"/><stop offset="1" stop-color="#2a180c"/></linearGradient>
-    <linearGradient id="tgIron" x1="0" x2="1"><stop offset="0" stop-color="#1b1a19"/><stop offset=".5" stop-color="#5d5852"/><stop offset="1" stop-color="#151413"/></linearGradient>
-    <linearGradient id="tgF1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c2341a"/><stop offset=".6" stop-color="#ef6a1f"/><stop offset="1" stop-color="#ff9d3a" stop-opacity=".2"/></linearGradient>
-    <linearGradient id="tgF2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff8a24"/><stop offset="1" stop-color="#ffd25e"/></linearGradient>
-    <linearGradient id="tgF3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffe27a"/></linearGradient>
-  </defs>
-  <circle class="t-glow" cx="20" cy="22" r="20" fill="url(#tgGlow)"/>
-  <rect x="13" y="62" width="14" height="22" rx="2" fill="url(#tgIron)" stroke="#0b0a09"/>
-  <circle cx="20" cy="66.5" r="1.6" fill="#8d8478"/><circle cx="20" cy="79.5" r="1.6" fill="#8d8478"/>
-  <path d="M20 70 C 28 70, 28 60, 21 58" fill="none" stroke="#2c2a27" stroke-width="2.4"/>
-  <path d="M16.2 40 L23.8 40 L21.6 72 L18.4 72 Z" fill="url(#tgWood)" stroke="#1a0f07" stroke-width=".6"/>
-  <path d="M17.6 46 L22.4 46 M17.8 52 L22.2 52 M18 58 L22 58" stroke="#3d2e22" stroke-width="2.2"/>
-  <path d="M17.6 46.6 L22.4 46.6 M17.8 52.6 L22.2 52.6" stroke="#7a6a58" stroke-width=".6"/>
-  <path d="M11.5 33 L28.5 33 L25 42 L15 42 Z" fill="url(#tgIron)" stroke="#0b0a09" stroke-width=".8"/>
-  <path d="M14.5 33 L16.8 42 M20 33 V42 M25.5 33 L23.2 42" stroke="#0e0d0c" stroke-width=".9"/>
-  <ellipse cx="20" cy="33" rx="8.5" ry="2" fill="#3b1a0c"/>
-  <g transform="translate(20 34) scale(1.3) translate(-20 -34)"><g class="t-fl t-f1"><path d="M20 4 C 25 12, 31 18, 29 26 C 28 31, 24 34, 20 34 C 16 34, 12 31, 11 26 C 10 19, 16 14, 20 4 Z" fill="url(#tgF1)"/></g>
-  <g class="t-fl t-f2"><path d="M20 11 C 23.5 17, 27 21, 25.6 27 C 24.6 31, 22 33, 20 33 C 18 33, 15.2 31, 14.5 27 C 13.6 22, 17.4 18, 20 11 Z" fill="url(#tgF2)"/></g>
-  <g class="t-fl t-f3"><path d="M20 19 C 22 23, 23.4 25.5, 22.6 28.4 C 22 30.6, 21 31.8, 20 31.8 C 19 31.8, 17.8 30.6, 17.4 28.4 C 16.8 25.6, 18.6 23, 20 19 Z" fill="url(#tgF3)"/></g></g>
-  <circle class="t-em e1" cx="18" cy="14" r=".9" fill="#ffcf6a"/><circle class="t-em e2" cx="23" cy="12" r=".7" fill="#ffb347"/><circle class="t-em e3" cx="20" cy="9" r=".8" fill="#ffe08a"/><circle class="t-em e4" cx="16" cy="16" r=".6" fill="#ff9a3a"/>
-</svg></span>
-    <img class="emblem" src="/icons/emblem.webp" width="52" height="52" alt="" aria-hidden="true">
-    <div><h1>Dungeon Master's Forge</h1><small>campaigns · dungeons · chronicles</small></div>
-    <span class="torch" aria-hidden="true"><svg class="torch-svg" viewBox="0 0 40 92" width="32" height="74" aria-hidden="true">
-  <defs>
-    <radialGradient id="tgGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
-    <linearGradient id="tgWood" x1="0" x2="1"><stop offset="0" stop-color="#2e1c10"/><stop offset=".45" stop-color="#7a4d2a"/><stop offset="1" stop-color="#2a180c"/></linearGradient>
-    <linearGradient id="tgIron" x1="0" x2="1"><stop offset="0" stop-color="#1b1a19"/><stop offset=".5" stop-color="#5d5852"/><stop offset="1" stop-color="#151413"/></linearGradient>
-    <linearGradient id="tgF1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c2341a"/><stop offset=".6" stop-color="#ef6a1f"/><stop offset="1" stop-color="#ff9d3a" stop-opacity=".2"/></linearGradient>
-    <linearGradient id="tgF2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff8a24"/><stop offset="1" stop-color="#ffd25e"/></linearGradient>
-    <linearGradient id="tgF3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffe27a"/></linearGradient>
-  </defs>
-  <circle class="t-glow" cx="20" cy="22" r="20" fill="url(#tgGlow)"/>
-  <rect x="13" y="62" width="14" height="22" rx="2" fill="url(#tgIron)" stroke="#0b0a09"/>
-  <circle cx="20" cy="66.5" r="1.6" fill="#8d8478"/><circle cx="20" cy="79.5" r="1.6" fill="#8d8478"/>
-  <path d="M20 70 C 28 70, 28 60, 21 58" fill="none" stroke="#2c2a27" stroke-width="2.4"/>
-  <path d="M16.2 40 L23.8 40 L21.6 72 L18.4 72 Z" fill="url(#tgWood)" stroke="#1a0f07" stroke-width=".6"/>
-  <path d="M17.6 46 L22.4 46 M17.8 52 L22.2 52 M18 58 L22 58" stroke="#3d2e22" stroke-width="2.2"/>
-  <path d="M17.6 46.6 L22.4 46.6 M17.8 52.6 L22.2 52.6" stroke="#7a6a58" stroke-width=".6"/>
-  <path d="M11.5 33 L28.5 33 L25 42 L15 42 Z" fill="url(#tgIron)" stroke="#0b0a09" stroke-width=".8"/>
-  <path d="M14.5 33 L16.8 42 M20 33 V42 M25.5 33 L23.2 42" stroke="#0e0d0c" stroke-width=".9"/>
-  <ellipse cx="20" cy="33" rx="8.5" ry="2" fill="#3b1a0c"/>
-  <g transform="translate(20 34) scale(1.3) translate(-20 -34)"><g class="t-fl t-f1"><path d="M20 4 C 25 12, 31 18, 29 26 C 28 31, 24 34, 20 34 C 16 34, 12 31, 11 26 C 10 19, 16 14, 20 4 Z" fill="url(#tgF1)"/></g>
-  <g class="t-fl t-f2"><path d="M20 11 C 23.5 17, 27 21, 25.6 27 C 24.6 31, 22 33, 20 33 C 18 33, 15.2 31, 14.5 27 C 13.6 22, 17.4 18, 20 11 Z" fill="url(#tgF2)"/></g>
-  <g class="t-fl t-f3"><path d="M20 19 C 22 23, 23.4 25.5, 22.6 28.4 C 22 30.6, 21 31.8, 20 31.8 C 19 31.8, 17.8 30.6, 17.4 28.4 C 16.8 25.6, 18.6 23, 20 19 Z" fill="url(#tgF3)"/></g></g>
-  <circle class="t-em e1" cx="18" cy="14" r=".9" fill="#ffcf6a"/><circle class="t-em e2" cx="23" cy="12" r=".7" fill="#ffb347"/><circle class="t-em e3" cx="20" cy="9" r=".8" fill="#ffe08a"/><circle class="t-em e4" cx="16" cy="16" r=".6" fill="#ff9a3a"/>
-</svg></span>
+  <button type="button" id="ruMobileMenu" class="btn ru-mobile-menu" aria-label="Open tools menu" aria-controls="fside" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="ru-brand" href="#home" aria-label="Realms Unbound home" title="Home"><img src="/assets/ru-wordmark.webp" alt="Realms Unbound" width="460" height="210"></a>
+  <h1 class="sr-only">Realms Unbound</h1>
+  <div class="ru-topnav" id="ruTopnav" role="navigation" aria-label="Main">
+    <a class="ru-link" href="#home" data-ru="home">Home</a>
+    <details class="ru-drop"><summary class="ru-link">Tools <svg class="ru-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></summary>
+      <div class="ru-menu"><a href="#roster" data-view="roster">Characters</a><a href="#generate" data-view="generate">Adventure</a><a href="#npc" data-view="npc">NPCs</a><a href="#world" data-view="world">World</a><a href="#monsters" data-view="monsters">Villains &amp; Monsters</a><a href="#map" data-view="map">Dungeon Map</a><a href="#tracker" data-view="tracker">Campaign Tracker</a><a href="#dm-settings" data-view="dm-settings">DM Settings</a><a href="#party" data-view="party">Party</a><a href="#journal" data-view="journal">Journal</a><a href="#whispers" data-view="whispers">Chat</a><a href="#requests" data-view="requests">Feedback</a></div></details>
+    <details class="ru-drop"><summary class="ru-link">Compendium <svg class="ru-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></summary>
+      <div class="ru-menu"><a href="#compendium" data-view="compendium">Browse rules</a><a href="#spells" data-view="spells">Spells</a><a href="#feats" data-view="feats">Feats</a><a href="#items" data-view="items">Items</a><a href="#homebrew" data-view="homebrew">Homebrew</a></div></details>
+    <a class="ru-link" href="#tracker" data-ru="tracker">Campaigns</a>
+    <a class="ru-link" href="/credits.html" target="_blank" rel="noopener">About</a>
   </div>
   <span id="storeBadge" class="badge" title="Where your campaigns are saved">Connecting…</span>
   <button class="btn sm" type="button" id="backupBtn" hidden aria-haspopup="dialog" title="Download or restore a backup of everything saved in this browser">💾 Backup</button>
-  <span class="hdr-mini-label" id="hdrMiniLabel">Dungeon Master's Forge</span>
-  <button class="news-btn" type="button" id="newsBtn" aria-haspopup="dialog" aria-expanded="false" title="What's new in the Forge"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="news-n" id="newsN" hidden></span><span class="sr-only" id="newsSr">What's new</span></button>
+  <span class="hdr-mini-label" id="hdrMiniLabel">Realms Unbound</span>
+  <button class="news-btn" type="button" id="newsBtn" aria-haspopup="dialog" aria-expanded="false" title="What's new in Realms Unbound"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="news-n" id="newsN" hidden></span><span class="sr-only" id="newsSr">What's new</span></button>
   <button class="btn sm" type="button" id="installBtn" hidden title="Install the Forge as an app on this device">⬇ Install app</button>
+  <div id="ruDesktopSearch" role="search" aria-label="Realms Unbound"></div>
   <button class="btn sm hdr-toggle" type="button" id="hdrToggle" aria-expanded="true" title="Hide the toolbar to give this tab more room">▴ Hide tabs</button>
   <div id="forgeUpdate" class="forge-update" hidden>
     <span id="forgeUpdateStatus" role="status">A new version of the Forge is ready.</span>
     <button id="forgeReload" class="btn sm" type="button">Reload</button>
   </div>
 </header>
-<aside id="fside" aria-label="Forge tools menu">
+<aside id="fside" aria-label="Realms Unbound tools menu">
   <div class="fside-top">
-    <input type="search" id="sideQ" autocomplete="off" placeholder="Search everything…" aria-label="Search the Forge: your characters, campaigns, rules and tabs" aria-controls="sideResults">
-    <button class="icon-btn" type="button" id="sideSearchBtn" title="Search everything" aria-label="Search everything">🔍</button>
-    <button class="icon-btn" type="button" id="sideFoldBtn" aria-expanded="true" title="Fold the menu to icons">«</button>
+    <input type="search" id="sideQ" autocomplete="off" placeholder="Search everything…" aria-label="Search Realms Unbound: your characters, campaigns, rules and tabs" aria-controls="sideResults">
+    <button class="icon-btn" type="button" id="sideFoldBtn" aria-controls="fside" aria-expanded="true" aria-label="Collapse sidebar to icons" title="Collapse sidebar to icons">«</button>
   </div>
   <div id="sideResults" class="fside-results" role="region" aria-label="Search results" aria-live="polite" hidden></div>
-  <nav aria-label="Forge tools">
-    <a href="#home" data-view="home">Home</a>
+  <div id="ruDrawerUtilities" hidden><a href="/credits.html" target="_blank" rel="noopener">About Realms Unbound</a></div>
+  <nav aria-label="Realms Unbound tools">
     <a href="#generate" data-view="generate">Adventure</a>
     <a href="#npc" data-view="npc">NPCs</a>
     <a href="#world" data-view="world">World</a>
@@ -116,7 +74,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <a href="#tracker" data-view="tracker">Campaign Tracker</a>
     <a href="#dm-settings" data-view="dm-settings">DM Settings</a>
     <a href="#homebrew" data-view="homebrew">Homebrew<span id="hbN" hidden></span></a>
-    <a href="#requests" data-view="requests">Requests</a>
+    <a href="#requests" data-view="requests">Send feedback</a>
     <a href="#party" data-view="party" hidden>Party<span id="partyN" hidden></span></a>
     <a href="#journal" data-view="journal" hidden>Journal</a>
     <a href="#whispers" data-view="whispers" hidden>Chat<span id="whisperN" hidden></span></a>
@@ -134,42 +92,93 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <button id="sheet-tab-gear" class="btn" type="button" role="tab" data-sheet-tab="gear" aria-controls="sheet-panel-gear" aria-selected="false" tabindex="-1">Gear</button>
     <button id="sheet-tab-more" class="btn" type="button" role="tab" data-sheet-tab="more" aria-controls="sheet-panel-more" aria-selected="false" tabindex="-1">More</button>
   </div>
-  <button class="btn" type="button" id="mobileMore" aria-controls="fside">More</button>
+  <button class="btn" type="button" id="mobileMore" aria-controls="fside" aria-expanded="false">More</button>
 </div>
 
 <div class="news-panel" id="newsPanel" role="dialog" aria-modal="false" aria-labelledby="newsTitle" hidden>
   <div class="news-head"><h3 id="newsTitle">What's new</h3><span class="sp"></span><button class="icon-btn" type="button" id="newsClose" aria-label="Close">✕</button></div>
-  <div class="news-list" id="newsList"></div>
+  <div class="news-list"><section id="approvalInbox" class="approval-inbox" aria-label="Homebrew approvals" hidden></section><div id="newsList"></div></div>
 </div>
 
 <main>
 <div id="turnBar" hidden aria-live="polite"></div>
+<section class="view" id="view-home">
+ <div id="ruGuestHome">
+  <div class="ru-hero">
+    <div class="ru-hero-art"><img src="/assets/ru-wordmark.webp" alt="" width="460" height="210"></div>
+    <div class="ru-hero-copy">
+      <h2 id="ruWelcome">Well met, adventurer!</h2>
+      <div class="ru-rule" aria-hidden="true"><span>◆</span></div>
+      <p class="ru-intro">A complete tabletop RPG toolkit for players and Dungeon Masters.</p>
+      <div class="ru-roles">
+        <a class="ru-ornate ru-role ru-primary" href="#tracker"><img class="ru-home-role-icon" src="/assets/ru-home-d20.svg" alt="" width="72" height="72"><span><strong>Dungeon Master</strong><small>Create and run campaigns</small></span></a>
+        <a class="ru-ornate ru-role" href="#roster"><img class="ru-home-role-icon" src="/assets/ru-home-swords.svg" alt="" width="72" height="72"><span><strong>Player</strong><small>Build and play characters</small></span></a>
+      </div>
+      <div class="ru-home-access" id="ruHomeAccess" aria-label="Account and local play" hidden>
+        <button class="ru-ornate ru-home-access-btn" id="ruHomeSignIn" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="9" r="6"/><path d="M5 28v-3a11 11 0 0 1 22 0v3z"/></svg><span>Sign In / Create Account</span></button>
+        <button class="ru-ornate ru-home-access-btn" id="ruHomeOffline" type="button" title="Local play saves data in this browser. Shared campaigns require an account."><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M29 3C16 2 7 8 7 21l-4 8 2 1 7-10c8-1 15-8 17-17z"/><path class="ru-quill-line" d="M7 25 24 7M12 18l-1-5M15 15l6-1"/></svg><span>Use Without Account</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="ru-features" aria-label="Explore the toolkit">
+    <a class="ru-ornate ru-feature" href="#roster"><span class="ru-home-tile-icon" data-icon="characters" aria-hidden="true"></span><strong>Characters</strong><small>Build, manage, and play</small></a>
+    <a class="ru-ornate ru-feature" href="#compendium"><span class="ru-home-tile-icon" data-icon="compendium" aria-hidden="true"></span><strong>Compendium</strong><small>Rules, lore, and references</small></a>
+    <a class="ru-ornate ru-feature" href="#spells"><span class="ru-home-tile-icon" data-icon="spells" aria-hidden="true"></span><strong>Spells</strong><small>Search, prepare, and cast</small></a>
+    <a class="ru-ornate ru-feature" href="#tracker" data-tracker-section="encounters"><span class="ru-home-tile-icon" data-icon="encounters" aria-hidden="true"></span><strong>Encounters</strong><small>Build and run combat</small></a>
+    <a class="ru-ornate ru-feature" href="#tracker" data-tracker-section="overview"><span class="ru-home-tile-icon" data-icon="campaigns" aria-hidden="true"></span><strong>Campaigns</strong><small>Track story, quests, and lore</small></a>
+    <a class="ru-ornate ru-feature" href="#homebrew"><span class="ru-home-tile-icon" data-icon="homebrew" aria-hidden="true"></span><strong>Homebrew</strong><small>Create and import your own content</small></a>
+  </div>
+ </div>
+ <div id="homeMain" class="home" hidden></div>
+</section>
 <section class="view" id="view-compendium">
+  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-compendium">
+    <h1 id="ruTabTitle-compendium">Compendium</h1>
+    <p>Find rules, creatures, and lore by edition and source.</p>
+  </div>
   <div class="card">
-    <h2>Compendium</h2>
     <form id="compendiumForm" class="compendium-filters">
       <label class="compendium-query">Search<input type="search" id="compendiumQuery" autocomplete="off" placeholder="Search names or sources" enterkeyhint="search"></label>
       <label>Edition<select id="compendiumEdition"><option>2024</option><option>2014</option></select></label>
       <label>Type<select id="compendiumType"><option value="">All types</option></select></label>
     </form>
-    <div class="compendium-list-controls">
-      <p class="muted" id="compendiumCount" aria-live="polite" tabindex="-1"></p>
-      <div id="compendiumPages" class="compendium-pages" role="group" aria-label="Compendium pages" hidden>
-        <button type="button" class="btn sm" id="compendiumPrevious" aria-controls="compendiumResults">Previous page</button>
-        <button type="button" class="btn sm" id="compendiumNext" aria-controls="compendiumResults">Next page</button>
+    <div class="compendium-browser">
+      <div class="compendium-list">
+        <div class="compendium-list-controls">
+          <p class="muted" id="compendiumCount" aria-live="polite" tabindex="-1"></p>
+          <div id="compendiumPages" class="compendium-pages" role="group" aria-label="Compendium pages" hidden>
+            <button type="button" class="btn sm" id="compendiumPrevious" aria-controls="compendiumResults">Previous page</button>
+            <button type="button" class="btn sm" id="compendiumNext" aria-controls="compendiumResults">Next page</button>
+          </div>
+        </div>
+        <div class="ru-view-picker" role="group" aria-label="Compendium view" data-ru-view-picker="list"></div>
+      <div id="compendiumResults" class="compendium-results"></div>
+        <div id="compendiumPhonePages" class="compendium-phone-pages" role="group" aria-label="Compendium pages after results" hidden>
+          <button type="button" class="btn sm" id="compendiumPhonePrevious" aria-controls="compendiumResults">Previous page</button>
+          <button type="button" class="btn sm" id="compendiumPhoneNext" aria-controls="compendiumResults">Next page</button>
+        </div>
       </div>
-    </div>
-    <div id="compendiumResults" class="compendium-results"></div>
-    <div id="compendiumPhonePages" class="compendium-phone-pages" role="group" aria-label="Compendium pages after results" hidden>
-      <button type="button" class="btn sm" id="compendiumPhonePrevious" aria-controls="compendiumResults">Previous page</button>
-      <button type="button" class="btn sm" id="compendiumPhoneNext" aria-controls="compendiumResults">Next page</button>
+      <div id="compendiumFieldReader" hidden>
+        <div class="compendium-reader-empty">
+          <span aria-hidden="true">✧</span>
+          <h3>Monster field guide</h3>
+          <p>Select a monster to read its stat block or overview without losing your place in the list.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 <!-- ================= GENERATOR ================= -->
-<section class="view" id="view-generate">
+<section class="view" id="view-generate" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="warroom" aria-labelledby="ruTabTitle-generate">
+    <h1 id="ruTabTitle-generate">Adventure</h1>
+    <p>Build sessions and campaigns from scratch or start with a generated outline.</p>
+  </div>
+  <div class="ru-view-picker" role="group" aria-label="Adventure chapters view" data-ru-view-picker="list"></div>
   <div class="layout">
     <form class="card side" id="genForm" autocomplete="off">
+      <div class="ru-generator-actions"><button class="btn primary wide ico ico-swords" type="submit">Forge Adventure</button>
+      <button class="btn wide" type="button" id="manualAdventureStart" style="margin-top:8px">Write from scratch</button></div>
       <div class="field">
         <label>Party level range</label>
         <div class="chips" id="lvlPresets" style="margin-bottom:8px">
@@ -198,16 +207,15 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         </div>
       </div>
       <div class="field row">
-        <div><label>Party size</label><input type="number" id="partySize" min="1" max="8" value="4"></div>
-        <div><label>Tone</label><select id="tone"><option>Heroic</option><option>Gritty</option><option>Dark</option><option>Lighthearted</option></select></div>
+        <div><label for="partySize">Party size</label><input type="number" id="partySize" min="1" max="8" value="4"></div>
+        <div><label for="tone">Tone</label><select id="tone"><option>Heroic</option><option>Gritty</option><option>Dark</option><option>Lighthearted</option></select></div>
       </div>
       <div class="field">
-        <label>Setting</label>
+        <label for="setting">Setting</label>
         <select id="setting"><option value="">Surprise me</option></select>
       </div>
       <input type="hidden" id="seed">
-      <button class="btn primary wide ico ico-swords" type="submit">Forge Adventure</button>
-      <button class="btn wide" type="button" id="manualAdventureStart" style="margin-top:8px">Write from scratch</button>
+
     </form>
 
     <div id="genOut">
@@ -220,28 +228,38 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 
 <!-- ================= MAP ================= -->
-<section class="view map-build" id="view-map">
+<section class="view map-build" id="view-map" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="maproom" aria-labelledby="ruTabTitle-map">
+    <h1 id="ruTabTitle-map">Dungeon Map</h1>
+    <p>Browse saved maps, build new ones, and run them at the table.</p>
+  </div>
+  <div class="ru-collection-search" data-ru-card-search="map">
+    <label class="sr-only" for="ruTabSearch-map">Search saved maps</label>
+    <input type="search" id="ruTabSearch-map" autocomplete="off" placeholder="Search saved maps…">
+    <span class="muted" role="status"></span>
+  </div>
   <div class="map-lib" id="mapLib">
     <div class="map-lib-h"><h2>Your maps</h2><label class="sr-only" for="mapLibFrom">Show maps from</label><select id="mapLibFrom"></select><span class="sp"></span>
       <button class="btn primary" type="button" id="mapLibNew">+ New map</button><button class="btn" type="button" id="mapLibImport">⬆ Import</button></div>
-    <div class="map-lib-grid" id="mapLibGrid"></div>
+    <div class="ru-view-picker" role="group" aria-label="Saved maps view" data-ru-view-picker="grid"></div>
+      <div class="map-lib-grid" id="mapLibGrid"></div>
   </div>
   <div class="layout">
     <form class="card side" id="mapForm" autocomplete="off">
-      <div class="field"><label>Map name</label><input type="text" id="mapName" value="The Forgotten Halls"></div>
-      <div class="field"><label>Theme</label>
+      <div class="field"><label for="mapName">Map name</label><input type="text" id="mapName" value="The Forgotten Halls"></div>
+      <div class="field"><label for="mapTheme">Theme</label>
         <select id="mapTheme"><option value="crypt">Crypt / Tomb</option><option value="cavern">Cavern</option><option value="keep">Keep / Castle</option><option value="sewer">Sewers</option><option value="temple">Temple</option><option value="mine">Mine</option></select>
       </div>
-      <div class="field"><label>Style</label>
+      <div class="field"><label for="mapStyle">Style</label>
         <select id="mapStyle"><option value="parchment">Parchment</option><option value="blue">Classic blue (graph paper)</option><option value="dark">Dark (for TVs and screens)</option><option value="inked">Inked sketch (hand-drawn)</option><option value="atlas">Old atlas (aged paper)</option><option value="torch">Stone and torchlight (for TVs)</option></select>
       </div>
       <div class="field row">
-        <div><label>Size</label><select id="mapSize"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div>
-        <div><label>Rooms</label><input type="number" id="mapRooms" min="4" max="24" value="10"></div>
+        <div><label for="mapSize">Size</label><select id="mapSize"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div>
+        <div><label for="mapRooms">Rooms</label><input type="number" id="mapRooms" min="4" max="24" value="10"></div>
       </div>
       <div class="field row">
-        <div><label>Party level</label><input type="number" id="mapLevel" min="1" max="20" value="3"></div>
-        <div><label>Party size</label><input type="number" id="mapParty" min="1" max="8" value="4"></div>
+        <div><label for="mapLevel">Party level</label><input type="number" id="mapLevel" min="1" max="20" value="3"></div>
+        <div><label for="mapParty">Party size</label><input type="number" id="mapParty" min="1" max="8" value="4"></div>
       </div>
       <input type="hidden" id="mapSeed">
       <div class="field">
@@ -265,7 +283,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         <p class="hint" style="margin:6px 0 0">Foundry opens .dd2vtt files with the free “Universal Battlemap Importer” module. In Roll20, set the page's grid to 70 px.</p>
       </div>
       <div class="field" style="margin-top:14px">
-        <label>Save to campaign</label>
+        <label for="mapCampaign">Save to campaign</label>
         <div class="row"><select id="mapCampaign" class="campSelect"></select><button class="btn" type="button" id="mapSave" style="flex:0 0 auto">Save</button></div>
       </div>
       <div class="field" style="margin-top:10px">
@@ -276,7 +294,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     </form>
     <div class="map-main">
       <div class="map-buildbar"><button class="btn sm" type="button" id="mapToList">← Your maps</button><span class="sp"></span><button class="btn primary" type="button" id="mapToRun">▶ Run for players</button></div>
-      <div class="map-runbar" id="mapRunBar"><b id="mapRunName"></b><span class="badge" id="mapRunTv">TV not connected</span><span class="sp"></span><button class="btn sm" type="button" id="mapRunDone">✕ Done</button></div>
+      <div class="map-runbar" id="mapRunBar"><b id="mapRunName"></b><span class="badge" id="mapRunTv">TV not connected</span><span class="sp"></span><button class="btn sm primary" type="button" data-ru-dungeon-console>Present to players</button><button class="btn sm" type="button" id="mapRunDone">✕ Done</button></div>
       <div class="map-rtabs" id="mapRTabs" role="tablist" aria-label="Running the map"><button type="button" role="tab" data-rtab="fog" aria-selected="true">📺 TV &amp; fog</button><button type="button" role="tab" data-rtab="tok" aria-selected="false">● Tokens</button><button type="button" role="tab" data-rtab="hand" aria-selected="false">✉ Handout</button></div>
       <div class="card" id="impPanel" hidden style="margin-bottom:12px">
         <div class="sec-h"><h3>Imported Map</h3><span class="sp"></span><span class="muted" style="font-size:14px">Save to a campaign or export a map file to keep it</span></div>
@@ -293,6 +311,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       </div>
       <div class="card med" id="medPanel" hidden>
         <div class="sec-h"><h3>✏️ Editing</h3><span class="sp"></span><button class="btn sm" type="button" data-meda="undo" id="medUndo" title="Undo (Ctrl+Z)">↶ Undo</button><button class="btn sm" type="button" data-meda="redo" id="medRedo" title="Redo (Ctrl+Y)">↷ Redo</button><button class="btn sm primary" type="button" data-meda="done">✓ Done</button></div>
+        <p class="hint med-status" id="medStatus" role="status"></p>
         <div class="med-tools" id="medTools" role="toolbar" aria-label="Map tools"></div>
         <p class="hint" id="medHint" style="margin:6px 0"></p>
         <div class="med-opts row" id="medOpts" hidden></div>
@@ -310,12 +329,13 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
           <p class="hint" style="margin:6px 0 0">Pick the look itself under Style on the left.</p>
         </details>
       </div>
-      <div class="map-tools"><button class="btn sm" type="button" id="mapZoomOut" aria-label="Zoom out">−</button><button class="btn sm" type="button" id="mapZoomIn" aria-label="Zoom in">+</button><button class="btn sm" type="button" id="mapFit">Fit</button><button class="btn sm" type="button" id="mapPreviewDungeon" aria-haspopup="dialog" hidden>3D preview</button><span class="muted" id="mapToolsHint">Hover a room to find it in the key, click it to jump there. Drag to move around when zoomed in.</span></div>
+      <div class="map-tools"><button class="btn sm" type="button" id="mapZoomOut" aria-label="Zoom out">−</button><button class="btn sm" type="button" id="mapZoomIn" aria-label="Zoom in">+</button><button class="btn sm" type="button" id="mapFit">Fit</button><button class="btn sm" type="button" id="mapPreviewDungeon" aria-haspopup="dialog" hidden>3D preview</button><span class="muted" id="mapToolsHint"><span class="map-pointer-hint">Hover over a room to highlight it in the key. Click to jump there.</span><span class="map-touch-hint">Tap a room to jump to it in the key.</span> Drag to pan when zoomed in.</span></div>
       <div class="map-wrap" id="mapWrap"><div class="map-stage"><canvas id="mapCanvas"></canvas><canvas id="mapOverlay" aria-hidden="true"></canvas></div></div>
       <div class="card" id="hostCard" style="margin-top:14px">
         <div class="sec-h"><h3>Player Screen</h3><span class="sp"></span><span class="badge" id="hostStatus">Not connected</span></div>
         <p class="muted" style="margin:0 0 10px">Open a second window, drag it onto the TV or second monitor, and double-click it for full screen. Players only see what you reveal, and nothing is sent over the internet.</p>
-        <button class="btn primary" type="button" id="hostStart">📺 Host for players</button>
+        <button class="btn primary" type="button" data-ru-dungeon-console>Present to players</button>
+        <button class="btn" type="button" id="hostStart">📺 Host for players</button>
         <fieldset id="fogTools" class="fog-tools" disabled>
           <div class="field"><label>Fog tool</label>
             <div class="seg"><label class="opt"><input type="radio" name="fogTool" value="room" checked><span>Room</span></label><label class="opt"><input type="radio" name="fogTool" value="brush"><span>Brush</span></label><label class="opt"><input type="radio" name="fogTool" value="box"><span>Box</span></label><label class="opt"><input type="radio" name="fogTool" value="secret"><span>Secret door</span></label><label class="opt"><input type="radio" name="fogTool" value="token"><span>Tokens</span></label></div>
@@ -353,14 +373,27 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 
 <!-- ================= TRACKER ================= -->
-<section class="view" id="view-dm-settings">
-  <div class="vhead"><h1>DM Settings</h1><p>Set defaults for future campaigns or update the active campaign’s rules.</p></div>
+<section class="view" id="view-dm-settings" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="warroom" aria-labelledby="ruTabTitle-dm-settings">
+    <h1 id="ruTabTitle-dm-settings">DM Settings</h1>
+    <p>Set defaults for future campaigns or update the active campaign’s rules.</p>
+  </div>
   <div id="dmSettingsMain"></div>
 </section>
-<section class="view" id="view-tracker">
+<section class="view" id="view-tracker" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="warroom" aria-labelledby="ruTabTitle-tracker">
+    <h1 id="ruTabTitle-tracker">Campaign Tracker</h1>
+    <p>Keep your quests, sessions, party, and encounters together.</p>
+  </div>
+  <div class="ru-collection-search" data-ru-card-search="tracker">
+    <label class="sr-only" for="ruTabSearch-tracker">Search campaigns</label>
+    <input type="search" id="ruTabSearch-tracker" autocomplete="off" placeholder="Search campaigns…">
+    <span class="muted" role="status"></span>
+  </div>
   <div class="tlayout">
     <div class="card side">
       <div class="sec-h"><h3>Campaigns</h3></div>
+      <div class="ru-view-picker" role="group" aria-label="Campaigns and encounters view" data-ru-view-picker="list"></div>
       <div id="campList"></div>
       <form id="newCampForm">
         <div id="newCampFields"></div>
@@ -373,28 +406,54 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </div>
 </section>
 <!-- ================= NPC GENERATOR ================= -->
-<section class="view" id="view-npc">
-  <div class="layout">
+<section class="view" id="view-npc" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="tavern" aria-labelledby="ruNpcTitle">
+    <h1 id="ruNpcTitle">NPCs</h1>
+    <p>Create, find, and organize the people who bring your world to life.</p>
+  </div>
+  <input type="file" id="npcCardImage" accept="image/png,image/jpeg,image/webp" hidden>
+  <button type="button" class="btn ru-roster-control" id="npcBack" hidden>← All NPCs</button>
+  <div id="npcBrowse">
+    <div class="ru-npc-browse">
+      <input type="search" id="npcLibQ" autocomplete="off" placeholder="Search saved NPCs…" aria-label="Search saved NPCs" aria-controls="npcLibList">
+      <select id="npcLibCamp" aria-label="Show NPCs from" aria-controls="npcLibList"></select>
+      <select id="npcFilterAtt" aria-label="Filter by attitude"></select>
+      <button type="button" class="btn ru-roster-control" id="npcClear">Clear filters</button>
+    </div>
+    <div class="npc-tools">
+      <button type="button" class="btn primary ru-roster-control" data-nl="new">+ New NPC</button>
+      <button type="button" class="btn ru-roster-control" id="npcGenerate">Generate NPCs</button>
+      <span class="muted" id="npcCountLabel" role="status"></span>
+      <div class="ru-view-picker" role="group" aria-label="NPCs view" data-ru-view-picker="grid"></div>
+    </div>
+  </div>
+  <div id="npcLib"><div id="npcLibList"></div></div>
+  <div class="layout" id="npcGenerator" hidden>
     <form class="card side" id="npcForm" autocomplete="off">
-      <div class="field"><label>Race</label><select id="npcRace"><option value="">Any</option></select></div>
-      <div class="field"><label>Role</label><select id="npcRole"><option value="">Any</option></select></div>
+      <div class="field"><label for="npcRace">Race</label><select id="npcRace"><option value="">Any</option></select></div>
+      <div class="field"><label for="npcRole">Role</label><select id="npcRole"><option value="">Any</option></select></div>
       <div class="field row">
-        <div><label>Gender</label><select id="npcGender"><option value="">Any</option><option>Female</option><option>Male</option><option>Nonbinary</option></select></div>
-        <div><label>Attitude</label><select id="npcAtt"><option value="">Any</option><option>Friendly</option><option>Neutral</option><option>Wary</option><option>Hostile</option></select></div>
+        <div><label for="npcGender">Gender</label><select id="npcGender"><option value="">Any</option><option>Female</option><option>Male</option><option>Nonbinary</option></select></div>
+        <div><label for="npcAtt">Attitude</label><select id="npcAtt"><option value="">Any</option><option>Friendly</option><option>Neutral</option><option>Wary</option><option>Hostile</option></select></div>
       </div>
       <div class="field"><label>How many</label>
         <div class="seg"><label class="opt"><input type="radio" name="npcCount" value="1"><span>1</span></label><label class="opt"><input type="radio" name="npcCount" value="3" checked><span>3</span></label><label class="opt"><input type="radio" name="npcCount" value="6"><span>6</span></label></div>
       </div>
       <button class="btn primary wide" type="submit">☗ Summon NPCs</button>
-      <div class="field" style="margin-top:14px"><label>Save NPCs to campaign</label><select id="npcCampaign" class="campSelect"></select></div>
+      <div class="field" style="margin-top:14px"><label for="npcCampaign">Save NPCs to campaign</label><select id="npcCampaign" class="campSelect"></select></div>
     </form>
     <div class="npc-col"><div id="npcOut"><div class="card empty"><h2>Who lurks in the shadows?</h2><p>Pick a race and role, or leave them on Any, then summon. Each NPC comes with a voice, a want, a secret and a stat block suggestion.</p></div></div>
-      <div class="card" id="npcLib"></div></div>
+    </div>
   </div>
 </section>
 
 <!-- ================= WORLD ================= -->
-<section class="view" id="view-world">
+<section class="view" id="view-world" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="maproom" aria-labelledby="ruTabTitle-world">
+    <h1 id="ruTabTitle-world">World</h1>
+    <p>Build places, explore their connections, and see who lives there.</p>
+  </div>
+  <div class="ru-view-picker" role="group" aria-label="World places view" data-ru-view-picker="grid"></div>
   <div class="layout">
     <div class="card side" id="worldSide"></div>
     <div id="worldMain"></div>
@@ -402,7 +461,11 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 
 <!-- ================= VILLAIN & MONSTER GENERATOR ================= -->
-<section class="view" id="view-monsters">
+<section class="view" id="view-monsters" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="beasthall" aria-labelledby="ruTabTitle-monsters">
+    <h1 id="ruTabTitle-monsters">Villains &amp; Monsters</h1>
+    <p>Forge a creature or browse the Monster Manual for stat blocks.</p>
+  </div>
   <div class="seg mon-mode" role="radiogroup" aria-label="Villains and monsters mode">
     <label class="opt"><input type="radio" name="monMode" value="forge" checked><span>☠ Forge a creature</span></label>
     <label class="opt"><input type="radio" name="monMode" value="build"><span>✎ Build a monster</span></label>
@@ -532,6 +595,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         </div>
         <p class="hint" style="margin:6px 0 0">Added monsters join that campaign's encounter “Add enemy” list. Pick an encounter to drop them straight into its fight too.</p>
       </div>
+      <div class="ru-view-picker" role="group" aria-label="Monsters view" data-ru-view-picker="grid"></div>
       <div id="bsList"></div>
       <p class="hint" style="margin-top:16px">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>, and from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>. Both are licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>. Monster data compiled by the open-source <a href="https://github.com/open5e/open5e-api">Open5e</a> project. The SRDs hold only part of each Monster Manual, so Wizards of the Coast's other monsters aren't listed. Monsters marked with a book's name come from open-licensed Kobold Press books (Tome of Beasts 1 to 3, Creature Codex, Black Flag). <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>.</p>
     </div>
@@ -542,22 +606,22 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         <div class="seg"><label class="opt"><input type="radio" name="fgKind" value="villain" checked><span>Villain</span></label><label class="opt"><input type="radio" name="fgKind" value="monster"><span>Monster</span></label></div>
       </div>
       <div class="field row">
-        <div><label>Party level</label><input type="number" id="fgLv" min="1" max="20" value="5"></div>
-        <div><label>Party size</label><input type="number" id="fgParty" min="1" max="8" value="4"></div>
+        <div><label for="fgLv">Party level</label><input type="number" id="fgLv" min="1" max="20" value="5"></div>
+        <div><label for="fgParty">Party size</label><input type="number" id="fgParty" min="1" max="8" value="4"></div>
       </div>
-      <div class="field"><label>Challenge</label><select id="fgCR"><option value="">Auto (balanced for the party)</option></select>
+      <div class="field"><label for="fgCR">Challenge</label><select id="fgCR"><option value="">Auto (balanced for the party)</option></select>
         <p class="hint" id="fgHint" style="margin:6px 0 0"></p></div>
       <div class="field row">
-        <div><label>Creature type</label><select id="fgType"><option value="">Random</option></select></div>
-        <div><label>Combat role</label><select id="fgRole"><option value="">Random</option></select></div>
+        <div><label for="fgType">Creature type</label><select id="fgType"><option value="">Random</option></select></div>
+        <div><label for="fgRole">Combat role</label><select id="fgRole"><option value="">Random</option></select></div>
       </div>
       <div class="field row">
-        <div><label>Environment</label><select id="fgEnv"><option value="">Random</option></select></div>
-        <div><label>Element</label><select id="fgEl"><option value="">Random</option></select></div>
+        <div><label for="fgEnv">Environment</label><select id="fgEnv"><option value="">Random</option></select></div>
+        <div><label for="fgEl">Element</label><select id="fgEl"><option value="">Random</option></select></div>
       </div>
-      <div class="field"><label>Size</label><select id="fgSize"><option value="">Auto</option></select><p class="hint" id="fgSizeHint" style="margin:6px 0 0"></p></div>
+      <div class="field"><label for="fgSize">Size</label><select id="fgSize"><option value="">Auto</option></select><p class="hint" id="fgSizeHint" style="margin:6px 0 0"></p></div>
       <button class="btn primary wide" type="submit">☠ Forge creature</button>
-      <div class="field" style="margin-top:14px"><label>Save to campaign</label><select id="fgCampaign" class="campSelect"></select>
+      <div class="field" style="margin-top:14px"><label for="fgCampaign">Save to campaign</label><select id="fgCampaign" class="campSelect"></select>
         <p class="hint" style="margin:6px 0 0">Saved creatures appear in that campaign's encounter “Add enemy” list. Villains are also added to its NPCs.</p></div>
     </form>
     <div id="fgOut"><div class="card empty"><h2>What waits at the end of the road?</h2><p>Forge a villain with a full stat block, scheme, lieutenants and final-battle plan, or a custom monster with lore, tactics and loot. Leave options on Random and Challenge on Auto for a creature balanced for your party.</p></div></div>
@@ -568,6 +632,10 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= SPELLS ================= -->
 <section class="view" id="view-spells">
+  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-spells">
+    <h1 id="ruTabTitle-spells">Spells</h1>
+    <p>Find the right spell, compare casting details, and prepare it for play.</p>
+  </div>
   <div class="sp-wrap">
     <form class="card sp-top" id="spForm" autocomplete="off" onsubmit="return false">
       <div class="sp-bar"><label class="sr-only" for="spQ">Search spells</label><input type="search" id="spQ" autocomplete="off" placeholder="Search spells, e.g. fireball">
@@ -601,27 +669,76 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       </div>
     </form>
     <div>
-      <div class="card" id="spCountCard" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="spCount" style="flex:1"></span><button class="btn sm" type="button" id="spExpand" style="flex:0 0 auto">Expand all</button></div><div class="sp-target" id="spTargetRow"></div></div>
-      <div id="spList"></div>
+      <div class="card catalog-frame">
+        <details class="ru-catalog-target"><summary>Spell preparation</summary><div class="sp-target" id="spTargetRow"></div></details>
+        <div class="compendium-browser">
+          <div class="compendium-list">
+            <div class="compendium-list-controls">
+              <p class="muted" id="spCount" aria-live="polite" tabindex="-1"></p>
+              <div class="compendium-pages" role="group" aria-label="Spell pages" hidden>
+              <button type="button" class="btn sm" data-catalog-page="-1" aria-controls="spList">Previous page</button>
+              <button type="button" class="btn sm" data-catalog-page="1" aria-controls="spList">Next page</button>
+            </div>
+            </div>
+            <div class="ru-view-picker" role="group" aria-label="Spells view" data-ru-view-picker="list"></div>
+            <div id="spList" class="compendium-results"></div>
+            <div class="compendium-phone-pages" role="group" aria-label="Spell pages after results" hidden>
+              <button type="button" class="btn sm" data-catalog-page="-1" aria-controls="spList">Previous page</button>
+              <button type="button" class="btn sm" data-catalog-page="1" aria-controls="spList">Next page</button>
+            </div>
+          </div>
+          <div id="spReader" class="catalog-reader" hidden>
+            <div class="compendium-reader-empty">
+              <span aria-hidden="true">✧</span>
+              <h3>Spell reference</h3>
+              <p>Select a spell to read its casting details or prepare it for a character.</p>
+            </div>
+          </div>
+        </div>
+      </div>
       <p class="hint" style="margin-top:16px">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>, and from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>. Both are licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>. Spell data compiled by the open-source <a href="https://github.com/5e-bits/5e-database">5e-database</a> project. The SRDs hold only part of each edition's spells, so Wizards of the Coast's other spells aren't listed. Spells marked with a book's name come from open-licensed books (Kobold Press's Deep Magic and Tome of Heroes, and Spells That Don't Suck). <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>.</p>
     </div>
   </div>
 </section>
 <!-- ================= FEATS ================= -->
 <section class="view" id="view-feats">
-  <div class="layout">
-    <form class="card side" id="ftForm" autocomplete="off" onsubmit="return false">
-      <div class="field"><label>Rules edition</label>
-        <div class="seg"><label class="opt"><input type="radio" name="ftEd" value="2024" checked><span>2024 (5.5e)</span></label><label class="opt"><input type="radio" name="ftEd" value="2014"><span>2014 (5e)</span></label></div>
+  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-feats">
+    <h1 id="ruTabTitle-feats">Feats</h1>
+    <p>Browse benefits and prerequisites for your character’s rules edition.</p>
+  </div>
+  <div class="card">
+    <form id="ftForm" class="compendium-filters" autocomplete="off" onsubmit="return false">
+      <label class="compendium-query">Search<input type="search" id="ftQ" autocomplete="off" placeholder="Search feats or prerequisites" enterkeyhint="search"></label>
+      <label>Edition<select id="ftEdition" name="ftEd"><option>2024</option><option>2014</option></select></label>
+      <label id="ftGrpWrap">Type<select id="ftGrp"></select></label>
+      <div class="ft-character">
+        <div class="sp-target" id="ftTargetRow"></div>
+        <label class="check"><input type="checkbox" id="ftOk"><span>Only feats the chosen character can take</span></label>
       </div>
-      <div class="field"><label for="ftQ">Search</label><input type="search" id="ftQ" autocomplete="off" placeholder="Name or effect, e.g. armor, spell"></div>
-      <div class="field" id="ftGrpWrap"><label for="ftGrp">Type</label><select id="ftGrp"></select></div>
-      <div class="field"><label class="check"><input type="checkbox" id="ftOk"><span>Only feats the chosen character can take</span></label></div>
-      <p class="hint">Feats added here are extra to the ones chosen at level-ups, for example a DM's reward or a background's origin feat. Remove them from the character's Feats section on the Characters tab.</p>
     </form>
-    <div>
-      <div class="card" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="ftCount" style="flex:1"></span></div><div class="sp-target" id="ftTargetRow"></div></div>
-      <div id="ftList"></div>
+    <div class="compendium-browser">
+      <div class="compendium-list">
+        <div class="compendium-list-controls">
+          <p class="muted" id="ftCount" aria-live="polite" tabindex="-1"></p>
+          <div class="compendium-pages" role="group" aria-label="Feat pages" hidden>
+            <button type="button" class="btn sm" data-ft-page="-1" aria-controls="ftList">Previous page</button>
+            <button type="button" class="btn sm" data-ft-page="1" aria-controls="ftList">Next page</button>
+          </div>
+        </div>
+        <div class="ru-view-picker" role="group" aria-label="Feats view" data-ru-view-picker="list"></div>
+        <div id="ftList" class="compendium-results"></div>
+        <div class="compendium-phone-pages" role="group" aria-label="Feat pages after results" hidden>
+          <button type="button" class="btn sm" data-ft-page="-1" aria-controls="ftList">Previous page</button>
+          <button type="button" class="btn sm" data-ft-page="1" aria-controls="ftList">Next page</button>
+        </div>
+      </div>
+      <div id="ftReader" hidden>
+        <div class="compendium-reader-empty">
+          <span aria-hidden="true">✧</span>
+          <h3>Feat reference</h3>
+          <p>Select a feat to read its rules, check prerequisites, or add it to your character.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -629,15 +746,19 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" type="button" id="choiceNo" style="flex:0">Cancel</button><button class="btn primary" type="button" id="choiceYes" style="flex:0 0 auto">OK</button></div></div></div>
 <!-- ================= ITEMS ================= -->
 <section class="view" id="view-items">
-  <div class="layout">
-    <form class="card side" id="itForm" autocomplete="off" onsubmit="return false">
-      <div class="field"><label>Rules edition</label>
-        <div class="seg"><label class="opt"><input type="radio" name="itEd" value="2024" checked><span>2024 (5.5e)</span></label><label class="opt"><input type="radio" name="itEd" value="2014"><span>2014 (5e)</span></label></div>
+  <div class="ru-collection-hero" data-room-art="armoury" aria-labelledby="ruTabTitle-items">
+    <h1 id="ruTabTitle-items">Items</h1>
+    <p>Browse equipment and magic items, then manage purchases and loot.</p>
+  </div>
+  <div class="sp-wrap">
+    <form class="card sp-top" id="itForm" autocomplete="off" onsubmit="return false">
+      <div class="sp-bar">
+        <label class="sr-only" for="itQ">Search items</label><input type="search" id="itQ" autocomplete="off" placeholder="Search items, e.g. longsword">
+        <div class="seg sp-ed" role="group" aria-label="Rules edition"><label class="opt"><input type="radio" name="itEd" value="2024" checked><span>2024</span></label><label class="opt"><input type="radio" name="itEd" value="2014"><span>2014</span></label></div>
       </div>
-      <div class="field"><label for="itQ">Search</label><input type="search" id="itQ" autocomplete="off" placeholder="Item name, e.g. longsword">
-        <label class="check" style="margin:6px 0 0"><input type="checkbox" id="itInDesc"><span>Also search descriptions</span></label></div>
-      <button class="btn wide" type="button" id="itFiltersBtn" aria-expanded="false" aria-controls="itFilters">▾ Filters</button>
-      <div id="itFilters">
+      <div class="ru-item-view-row"><button class="btn wide" type="button" id="itFiltersBtn" aria-expanded="false" aria-controls="itFilters">▾ Filters</button></div>
+      <div id="itFilters" class="ru-dense-filters">
+      <div class="field"><label class="check"><input type="checkbox" id="itInDesc"><span>Also search descriptions</span></label></div>
       <div class="field"><label>Show</label>
         <div class="seg"><label class="opt"><input type="radio" name="itMode" value="all" checked><span>All</span></label><label class="opt"><input type="radio" name="itMode" value="gear"><span>Standard</span></label><label class="opt"><input type="radio" name="itMode" value="magic"><span>Magic</span></label><label class="opt"><input type="radio" name="itMode" value="custom"><span>Mine</span></label></div>
       </div>
@@ -657,19 +778,46 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       </div>
       <button class="btn wide" type="button" id="itReset">Clear filters</button>
       </div>
+      <details class="ru-item-tools"><summary>Item tools</summary>
       <div class="it-acts">
       <button class="btn primary wide ico ico-plus" type="button" id="itNew">Create custom item</button>
       <button class="btn wide ico ico-shop" type="button" id="itShopBtn" title="Make a shop for your town: its stock, prices and shopkeeper">Generate a shop</button>
       <button class="btn wide ico ico-dice" type="button" id="itRandom">Random magic item</button>
       <button class="btn wide ico ico-dice" type="button" id="itHoardBtn" title="Coins, gems, art and magic items for a monster's lair">Treasure hoard</button>
       </div>
+      </details>
     </form>
     <div>
       <div id="itBuilder" class="hidden" style="margin-bottom:14px"></div>
       <div class="card" id="itShop" hidden style="margin-bottom:14px"></div>
       <div class="card hoard" id="itHoard" hidden style="margin-bottom:14px"></div>
-      <div class="card" style="padding:12px 16px"><div class="row" style="flex-wrap:wrap"><span id="itCount" style="flex:1"></span></div><div class="sp-target" id="itTargetRow"></div></div>
-      <div id="itList"></div>
+      <div class="card catalog-frame">
+        <details class="ru-catalog-target"><summary>Award items and loot</summary><div class="sp-target" id="itTargetRow"></div></details>
+        <div class="compendium-browser">
+          <div class="compendium-list">
+            <div class="compendium-list-controls">
+              <p class="muted" id="itCount" aria-live="polite" tabindex="-1"></p>
+              <div class="compendium-pages" role="group" aria-label="Item pages" hidden>
+              <button type="button" class="btn sm" data-catalog-page="-1" aria-controls="itList">Previous page</button>
+              <button type="button" class="btn sm" data-catalog-page="1" aria-controls="itList">Next page</button>
+            </div>
+            </div>
+            <div class="ru-view-picker" role="group" aria-label="Items view" data-ru-view-picker="list"></div>
+            <div id="itList" class="compendium-results"></div>
+            <div class="compendium-phone-pages" role="group" aria-label="Item pages after results" hidden>
+              <button type="button" class="btn sm" data-catalog-page="-1" aria-controls="itList">Previous page</button>
+              <button type="button" class="btn sm" data-catalog-page="1" aria-controls="itList">Next page</button>
+            </div>
+          </div>
+          <div id="itReader" class="catalog-reader" hidden>
+            <div class="compendium-reader-empty">
+              <span aria-hidden="true">✧</span>
+              <h3>Item reference</h3>
+              <p>Select an item to read its rules or give it to a character.</p>
+            </div>
+          </div>
+        </div>
+      </div>
       <p class="hint" style="margin-top:16px">Item rules text includes material from the System Reference Document 5.1 (“SRD 5.1”) and System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a> and <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>. Item data compiled by the open-source <a href="https://github.com/5e-bits/5e-database">5e-database</a> project. Standard items use their listed cost. Magic item prices are suggestions based on rarity (2024 Dungeon Master's Guide values: common 100 gp, uncommon 400 gp, rare 4,000 gp, very rare 40,000 gp, legendary 200,000 gp; consumables half), since the SRD doesn't price magic items. The SRDs hold only part of each edition's items. Items marked with a book's name come from Kobold Press's open-licensed Vault of Magic. <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a>.</p>
     </div>
   </div>
@@ -677,6 +825,22 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= CHARACTERS (forge, saved characters and the sheet in one tab) ================= -->
 <section class="view" id="view-roster">
+  <button type="button" id="ruRosterBack" class="btn sm ru-roster-back">‹ Character roster</button>
+  <button type="button" id="ruRosterListToggle" class="btn sm ru-roster-back" aria-controls="rosterBox" aria-expanded="true">Hide quick character list</button>
+  <div id="ruRosterGallery" hidden>
+    <div class="ru-roster-heading"><div class="ru-roster-heading-copy"><h2><img src="/assets/ru-home-swords.svg" width="54" height="54" alt=""> Characters</h2><p>Manage your adventurers, create new characters, and prepare for adventure.</p><div class="ru-rule" aria-hidden="true"><span>◆</span></div></div></div>
+    <div class="ru-roster-toolbar">
+      <label class="ru-roster-search"><span class="sr-only">Search characters</span><input type="search" id="ruRosterSearch" placeholder="Search characters…" autocomplete="off"></label>
+      <label><span class="sr-only">Campaign</span><select id="ruRosterCampaign"><option value="">All campaigns</option></select></label>
+      <label><span class="sr-only">Level</span><select id="ruRosterLevel"><option value="">All levels</option></select></label>
+      <label><span class="sr-only">Primary class</span><select id="ruRosterClass"><option value="">All primary classes</option></select></label>
+      <button type="button" id="ruRosterCreate" class="btn ru-roster-control ru-roster-primary">＋ Create character</button>
+      <button type="button" id="ruRosterImport" class="btn ru-roster-control">⬇ Import</button>
+    </div>
+    <div class="ru-roster-list-tools"><button type="button" class="btn sm" id="ruRosterClear">Clear filters</button></div>
+    <div id="ruRosterCards" class="ru-roster-cards"></div><p id="ruRosterEmpty" hidden></p>
+    <div class="ru-roster-footer"><span id="ruRosterCount" aria-live="polite"></span><div role="group" aria-label="Roster layout"><button type="button" class="btn ru-roster-control" id="ruRosterGrid" aria-pressed="true">▦ Grid</button><button type="button" class="btn ru-roster-control" id="ruRosterListMode" aria-pressed="false">☰ List</button></div></div>
+  </div>
   <div class="layout">
     <div class="card side" id="pcSide">
       <button id="sheetToolsClose" class="btn sm" type="button" aria-label="Close character switcher" hidden>Close</button>
@@ -700,8 +864,8 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
             <p class="hint" id="pcGestaltHint" style="margin:6px 0 0">Two classes at once, one character level (homebrew rules, 2024 only).</p>
           </div>
           <div class="field row rnd-only">
-            <div><label>Name</label><input type="text" id="pcName" placeholder="Random"></div>
-            <div style="flex:0 0 130px"><label>Gender</label><select id="pcGender"><option value="">Random</option><option value="male">Male</option><option value="female">Female</option></select></div>
+            <div><label for="pcName">Name</label><input type="text" id="pcName" placeholder="Random"></div>
+            <div style="flex:0 0 130px"><label for="pcGender">Gender</label><select id="pcGender"><option value="">Random</option><option value="male">Male</option><option value="female">Female</option></select></div>
           </div>
           <div class="field row rnd-only">
             <div><label for="pcRace">Race</label><select id="pcRace"><option value="">Random</option></select><button class="btn sm" type="button" data-progression="species">Species progression</button></div>
@@ -709,7 +873,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
           </div>
           <div class="field rnd-only hidden" id="pcAncWrap"><label id="pcAncLbl">Subrace</label><select id="pcAnc"><option value="">Random</option></select><p class="hint" id="pcAncHint" style="margin:6px 0 0"></p></div>
           <div class="field row rnd-only">
-            <div><label>Level</label><input type="number" id="pcLevel" min="1" max="20" value="1"></div>
+            <div><label for="pcLevel">Level</label><input type="number" id="pcLevel" min="1" max="20" value="1"></div>
             <div><label for="pcBg">Background</label><select id="pcBg"><option value="">Random</option></select><button class="btn sm" type="button" data-progression="background">Background details</button></div>
           </div>
           <label class="rnd-only" id="pcGoldWrap" style="display:flex;gap:8px;align-items:center;margin:0 0 14px;font-size:14px"><input type="checkbox" id="pcGold50"> Take 50 gp instead of the background's equipment</label>
@@ -734,37 +898,76 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     </div>
   </div>
 </section>
-<!-- ================= HOME (22-home.js) ================= -->
-<section class="view" id="view-home">
-  <div id="homeMain" class="home"></div>
-</section>
 <!-- ================= FEATURE REQUESTS ================= -->
-<section class="view" id="view-requests">
+<section class="view" id="view-requests" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="feedback" aria-labelledby="ruTabTitle-requests">
+    <h1 id="ruTabTitle-requests">Feedback</h1>
+    <p>Report a bug, request a feature, or follow the feedback you’ve sent.</p>
+  </div>
+  <div class="ru-collection-search" data-ru-card-search="requests">
+    <label class="sr-only" for="ruTabSearch-requests">Search feedback</label>
+    <input type="search" id="ruTabSearch-requests" autocomplete="off" placeholder="Search feedback…">
+    <span class="muted" role="status"></span>
+  </div>
   <div class="layout">
     <div class="card side" id="rqSide"></div>
-    <div id="rqMain"></div>
+    <div><div class="ru-view-picker" role="group" aria-label="Feedback view" data-ru-view-picker="list"></div><div id="rqMain"></div></div>
   </div>
 </section>
 <!-- ================= HOMEBREW ================= -->
 <section class="view" id="view-homebrew">
+  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-homebrew">
+    <h1 id="ruTabTitle-homebrew">Homebrew</h1>
+    <p>Create, edit, and share custom options for your game.</p>
+  </div>
+  <div class="ru-collection-search" data-ru-card-search="homebrew">
+    <label class="sr-only" for="ruTabSearch-homebrew">Search homebrew</label>
+    <input type="search" id="ruTabSearch-homebrew" autocomplete="off" placeholder="Search homebrew…">
+    <span class="muted" role="status"></span>
+  </div>
+  <div class="ru-view-picker" role="group" aria-label="Homebrew view" data-ru-view-picker="list"></div>
   <div class="tlayout">
     <div class="card side" id="hbSide"></div>
     <div id="hbMain"></div>
   </div>
 </section>
 <!-- ================= PARTY (DM portal) ================= -->
-<section class="view" id="view-party">
+<section class="view" id="view-party" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="armoury" aria-labelledby="ruTabTitle-party">
+    <h1 id="ruTabTitle-party">Party</h1>
+    <p>Open shared character sheets and manage your campaign’s group.</p>
+  </div>
+  <div class="ru-collection-search" data-ru-card-search="party">
+    <label class="sr-only" for="ruTabSearch-party">Search party sheets</label>
+    <input type="search" id="ruTabSearch-party" autocomplete="off" placeholder="Search party sheets…">
+    <span class="muted" role="status"></span>
+  </div>
+  <div class="ru-view-picker" role="group" aria-label="Party sheets view" data-ru-view-picker="grid"></div>
   <div class="tlayout">
     <div class="card side" id="partySide"></div>
     <div id="partyMain"></div>
   </div>
 </section>
 <!-- ================= JOURNAL (signed-in campaigns: what the DM shares with players) ================= -->
-<section class="view" id="view-journal">
-  <div class="card" style="max-width:860px;margin:0 auto" id="journalMain"></div>
+<section class="view" id="view-journal" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="journal" aria-labelledby="ruTabTitle-journal">
+    <h1 id="ruTabTitle-journal">Journal</h1>
+    <p>Revisit shared quests, session recaps, handouts, and lore.</p>
+  </div>
+  <div class="ru-collection-search" data-ru-card-search="journal">
+    <label class="sr-only" for="ruTabSearch-journal">Search journal</label>
+    <input type="search" id="ruTabSearch-journal" autocomplete="off" placeholder="Search journal…">
+    <span class="muted" role="status"></span>
+  </div>
+  <div class="ru-view-picker" role="group" aria-label="Journal view" data-ru-view-picker="list"></div>
+      <div class="card" style="max-width:860px;margin:0 auto" id="journalMain"></div>
 </section>
 <!-- ================= CHAT (player portal: the DM and the party; the view keeps its old name, whispers) ================= -->
-<section class="view" id="view-whispers">
+<section class="view" id="view-whispers" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="chat" aria-labelledby="ruTabTitle-whispers">
+    <h1 id="ruTabTitle-whispers">Chat</h1>
+    <p>Talk with your party or send a private message to your DM.</p>
+  </div>
   <div class="card" style="max-width:760px;margin:0 auto">
     <div class="sec-h"><h3>Chat</h3></div>
     <div id="whispersMain"></div>
@@ -775,10 +978,10 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 <div id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupTitle"><div class="box">
   <h3 id="backupTitle">Backup</h3>
   <p>Without an account, everything you make is saved only in this browser: characters, campaigns and their maps, homebrew, custom items, your monsters, favourite spells and map fog. Clearing your browser data, or using another computer, loses it. Keep a backup file somewhere safe.</p>
-  <p class="muted" style="font-size:14px;margin-top:-8px">Pictures you've imported as maps aren't in the backup. Keep them with Dungeon Map → Export → Map file.</p>
+  <p class="muted" style="font-size:14px;margin-top:-8px">Backups include map and NPC pictures stored in this browser. To share or keep one map separately, use Dungeon Map → Export → Map file.</p>
   <p class="muted" id="backupInfo"></p>
   <div class="row"><button class="btn primary" type="button" id="backupDownload">⬇ Download backup</button><label class="btn" style="text-align:center">⬆ Restore from backup…<input type="file" id="backupFile" accept=".json,application/json" hidden></label></div>
-  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" id="backupClose" style="flex:0">Close</button></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" id="backupClose">Close</button></div>
 </div></div>
 <div id="impCharModal" role="dialog" aria-modal="true" aria-labelledby="impCharTitle"><div class="box">
   <h3 id="impCharTitle">Import a character</h3>
@@ -811,7 +1014,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <p id="impCampOut" class="imp-err" aria-live="polite"></p>
   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" type="button" id="impCampCancel" style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" id="impCampGo" style="flex:0 0 auto">Import</button></div>
 </div></div>
-<div id="modal" role="dialog" aria-modal="true"><div class="box"><h3 id="modalTitle">Are you sure?</h3><p id="modalMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="modalNo" style="flex:0">Cancel</button><button class="btn danger" id="modalYes" style="flex:0">Confirm</button></div></div></div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMsg"><div class="box"><h3 id="modalTitle">Are you sure?</h3><p id="modalMsg"></p><div class="confirm-actions"><button type="button" class="btn" id="modalNo">Cancel</button><button type="button" class="btn danger" id="modalYes">Confirm</button></div></div></div>
 <dialog class="card" id="installHelp" aria-labelledby="installHelpTitle">
   <h3 id="installHelpTitle">Install the Forge</h3>
   <ol>

@@ -15,7 +15,8 @@ const bundle = ".dev/portal-gestalt.js";
 
 async function signUp(page, name) {
   await page.goto(url);
-  await page.locator('#gate.open [data-g="up"]').click();
+  await page.locator("#ruHomeSignIn").click();
+  await page.locator("#gate.open").getByText("New here? Create an account").click();
   await page.fill("#gName", name);
   await page.fill("#gEmail", `${name.toLowerCase()}@example.com`);
   await page.fill("#gPass", "password123");
@@ -155,6 +156,7 @@ async function run() {
     /* the Gestalt sheet's own + Add to campaign party button */
     await player.evaluate(id => { location.hash = "roster"; RC.id = id; pcShow("sheet"); renderRosterTab(); }, built.id); /* players land on Home now */
     await player.waitForTimeout(1500);
+    await player.evaluate(() => { location.hash = "#roster"; }); await player.waitForTimeout(300); /* Home has no side menu or sheet */
     await player.locator('#rosterMain [data-gbact="joinParty"]').click();
     await player.waitForFunction(id => Portal.inParty(id), built.id, { timeout: 15000 });
     const sheetParts = page => page.evaluate(() => {

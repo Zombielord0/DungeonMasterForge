@@ -108,10 +108,17 @@ function applySheetTable(c, main, state) {
   actions.className = "table-play-actions";
   actions.append(initiative, $("#rollDock", play));
   play.prepend(actions, $("#sec-attacks", play), $("[data-table-abilities]", play));
-  const advanced = sheetTableDetails("vitals", "Vitals, conditions & rests", state.open);
+  const conditions = sheetTableDetails("conditions", "Conditions & concentration", state.open);
+  conditions.append($("#sec-conditions", vitals));
+  $("#sec-attacks", play).after(conditions);
+  if (c.hpCur === 0 || c.concCheck) conditions.open = true;
+  const advanced = sheetTableDetails("vitals", "Vitals, scores & rests", state.open);
   if (c.hpCur === 0 || c.concCheck) advanced.open = true;
   const advancedNodes = [...vitals.children].slice([...vitals.children].indexOf(hp));
-  advanced.append($(".rest-btns", vitals), ...advancedNodes);
+  const abilityScores = $(".abil", vitals);
+  advanced.append($(".rest-btns", vitals), ...advancedNodes, abilityScores);
+  // Keep familiar inputs and delegated handlers; only their phone presentation moves.
+  vitals.classList.add("ru-compact-vitals");
   vitals.append(advanced);
   const style = $("[data-fstyle]", play)?.closest(".field");
   if (style) setup.append(style);
@@ -131,7 +138,7 @@ function applyGestaltSheetTable(c, main, state) {
   if (!original) return; // Error and missing-homebrew sheets still show their original messages.
   const { wrap, panels } = createSheetTable(c);
   wrap.classList.add("gb-sheet");
-  const setup = sheetTableDetails("setup", "Character setup", state.open);
+  const setup = sheetTableDetails("setup", "Character details", state.open);
   const features = sheetTableDetails("features", "Features & traits", state.open);
   const training = sheetTableDetails("proficiency", "Proficiencies & languages", state.open);
   const vitals = sheetTableDetails("vitals", "Combat details, resources & rests", state.open);
@@ -140,7 +147,7 @@ function applyGestaltSheetTable(c, main, state) {
   for (const node of [...original.children]) {
     if (node.hasAttribute("data-gbpending")) { main.insertBefore(node, original); continue; }
     let target = setup;
-    if (node.matches("#sec-gbatk, #sec-gbturn")) target = play;
+    if (node.matches("#sec-gbscores, #sec-gbatk, #sec-gbturn")) target = play;
     else if (node.matches("#sec-gbcombat, #sec-gbres")) target = vitals;
     else if (node.matches("#sec-spells")) target = spells;
     else if (node.matches("[data-table-proficiency]")) target = training;
@@ -150,7 +157,9 @@ function applyGestaltSheetTable(c, main, state) {
     target.append(node);
   }
   play.append(vitals);
+  skills.insertAdjacentHTML("afterbegin", '<button type="button" class="btn sm gb-setup-jump" data-jump="gbscores">Saving throws in Character setup</button>');
   skills.append(training);
+  panels.get("more").insertAdjacentHTML("beforeend", '<button type="button" class="btn sm gb-setup-jump" data-jump="gbscores">Character setup on Play</button>');
   panels.get("more").append(setup, features);
   original.remove();
   finishSheetTable(c, main, state, wrap, spells);
@@ -220,7 +229,7 @@ function syncSheetTableNav() {
   sheetTabBar.hidden = !active;
   $("#mobileNavLinks").hidden = active;
   menu.textContent = active ? "Menu" : "More";
-  if (active) menu.setAttribute("aria-label", "Forge tools menu");
+  if (active) menu.setAttribute("aria-label", "Realms Unbound tools menu");
   else menu.removeAttribute("aria-label");
   if (!active) setSheetSwitcher(false, false);
   else $("[data-sheet-switch]")?.setAttribute("aria-expanded", String(body.classList.contains("table-switcher-open")));
@@ -244,6 +253,10 @@ sheetTabBar.addEventListener("keydown", e => {
 document.addEventListener("click", e => {
   if (!document.body.classList.contains("phone-table")) return;
   const open = document.body.classList.contains("table-switcher-open");
+  if (e.target.closest("[data-sheet-switch]") && $("#view-roster").classList.contains("ru-roster-only")) {
+    $("#ruRosterBack").click();
+    return;
+  }
   if (e.target.closest("[data-sheet-switch], #sheetToolsClose")) setSheetSwitcher(!open);
   else if (open && !e.target.closest("#pcSide, dialog, [role=dialog], #actModal")) setSheetSwitcher(false, false);
 });
