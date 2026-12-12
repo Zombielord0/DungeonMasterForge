@@ -1845,6 +1845,7 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
   color:var(--ru-ivory);
   overflow-wrap:anywhere;
 }
+#backupClose{flex:0 0 auto;min-height:44px;white-space:nowrap}
 @media(max-width:600px) {
   :is(#view-spells,#view-items,#monSrd) .sp-detail {
     margin-inline:0;

@@ -1170,7 +1170,7 @@ nav a[hidden]{display:none}
 #modal,#backupModal,#impCharModal,#impCampModal,#bulkModal,#lvModal,#featModal,#choiceModal,#actModal{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #modal .box,#backupModal .box,#impCharModal .box,#impCampModal .box,#bulkModal .box,#lvModal .box,#choiceModal .box,#actModal .box{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
 #featModal .box{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
-:is(#modal,#backupModal,#impCharModal,#impCampModal,#bulkModal,#lvModal,#choiceModal,#actModal) .box>:last-child:has(button),#lvModal .box>.row:has([data-lvyes]){position:sticky;bottom:-20px;z-index:2;margin:12px -20px -20px;padding:10px 20px calc(14px + env(safe-area-inset-bottom) * 0);background:linear-gradient(rgba(23,25,40,.92),#15172a 10px);border-top:1px solid rgba(255,170,80,.18)}
+:is(#modal,#backupModal,#impCharModal,#impCampModal,#bulkModal,#lvModal,#choiceModal,#actModal) .box>:last-child:has(button),#lvModal .box>.row:has([data-lvyes]){position:sticky;bottom:-20px;z-index:2;margin:12px -20px -20px;padding:10px 20px calc(14px + env(safe-area-inset-bottom) * 0);background:linear-gradient(#302218,#1c140e 10px);border-top:1px solid var(--ru-line,#78502c)}
 #lvModal .box>.row:has([data-lvyes]):not(:last-child){margin-bottom:0;padding-bottom:12px} /* the hint below it stays readable */
 .news-panel{max-height:min(75vh,640px);max-height:min(calc(100dvh - 76px - env(safe-area-inset-bottom)),640px)}
 /* the sheet's jump bar and the Spells filter button are phone-only */
@@ -1745,6 +1745,12 @@ html.map-running{overflow:hidden}
   #view-map.map-run #mapWrap{height:auto;max-height:70vh}
   #view-map.map-run #hostCard,#view-map.map-run #roomKeyCard{overflow:visible}
   .map-rtabs{order:0}
+}
+@media (max-width:760px), (pointer:coarse) and (max-width:950px){
+  #view-map.map-run .map-runbar{flex-wrap:wrap}
+  #view-map.map-run .map-runbar b{min-width:0;overflow-wrap:anywhere}
+  #view-map.map-run :is(.map-tools,.map-rtabs,.map-runbar) button{min-width:44px;min-height:44px}
+  #mapRunDone{white-space:nowrap}
 }
 
 /* ======================= The fight window (2026-11-25; 05b-fight.js) ======================= */

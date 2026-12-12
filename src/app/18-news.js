@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-12-dialog-map-controls", date:"2026-12-12", title:"Easier map controls on phones", go:"map", items:["Run mode has larger tabs and zoom buttons on phones. Backup’s Close button stays on one line, and dialog footers use the same warm colors as their panels."] },
   { id:"2026-12-12-room-portraits", date:"2026-12-12", title:"New room art and painted portraits", go:"world", items:["World and Dungeon Map have a desktop map room, with matching art on the Player Screen while it waits for the DM. Journal and Chat have portrait artwork for phones, and Characters and NPCs share painted placeholders until you add a portrait."] },
   { id:"2026-12-12-site-audit", date:"2026-12-12", title:"Clearer screens for play and browsing", go:"home", items:["Encounter shortcuts take you to initiative. On phones, attack text has more room and reordering has its own toggle. Spell preparation and item tools collapse while you browse, room artwork matches its headers, and About fits narrow screens."] },
   { id:"2026-12-12-npc-roster", date:"2026-12-12", title:"Manage NPCs from a roster", go:"npc", items:["Browse saved NPCs in Grid or List, pin favorites for this session and open a profile to edit notes, portraits, places and campaign links. Choose New NPC to start from scratch or Generate NPCs to summon a group."] },
