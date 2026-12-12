@@ -62,18 +62,23 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
         },{asset,mark});
         check(`${variant}: ${asset} loads its own framed art and keeps the focal detail in view`,
           Object.values(dimensions).every(Boolean),JSON.stringify(dimensions));
-        const wall=await pg.locator("#bgScene").evaluate(async (el,{asset,mark})=>{
+        const wall=await pg.locator("#bgScene").evaluate(async (el,{asset,mark,variant})=>{
           const css=getComputedStyle(el), rect=el.getBoundingClientRect();
           const url=css.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
           if (!url) return {missing:true};
           const img=new Image(); img.src=url; await img.decode();
           const W=rect.width,H=rect.height,k=Math.max(W/img.naturalWidth,H/img.naturalHeight);
-          const x=(W-img.naturalWidth*k)*parseFloat(css.backgroundPositionX)/100+mark[0]*img.naturalWidth*k;
-          return { exact:url===getComputedStyle(document.querySelector(".view.active .ru-collection-hero")).backgroundImage.match(/url\("([^"]+)"\)/)?.[1],
+          const phone = variant === "phone";
+          const x=(W-img.naturalWidth*k)*parseFloat(css.backgroundPositionX)/100+(phone ? .5 : mark[0])*img.naturalWidth*k;
+          const heroUrl=getComputedStyle(document.querySelector(".view.active .ru-collection-hero")).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+          return { exact:phone
+              ? url!==heroUrl && new RegExp(`backdrop-room-${asset}-tall\\.[0-9a-f]{10}\\.webp$`).test(url)
+              : url===heroUrl,
+            dimensions:phone ? img.naturalWidth===768 && img.naturalHeight===1024 : img.naturalWidth===1680 && img.naturalHeight===560,
             viewport:css.position==="fixed" && css.backgroundSize==="cover" && W===innerWidth && H===innerHeight,
             focal:x>=0 && x<=W, dimmed:css.filter==="brightness(0.69)",
             room:document.documentElement.dataset.room===asset };
-        },{asset,mark});
+        },{asset,mark,variant});
         check(`${variant}: ${asset} fills the room with its own artwork, not just the banner`,
           !wall.missing&&Object.values(wall).every(Boolean),JSON.stringify(wall));
         if(asset==="chat") {

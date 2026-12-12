@@ -412,10 +412,20 @@ const server = http.createServer((req, res) => {
         const c = curCamp(); c.name = "A Rather Long Campaign Name For Phones"; c.encounters = [newEncounter(null, "Fight", 3, [{ name: "Goblin", stat: "Goblin", cr: 0.25, count: 1, boss: false }])];
         Store.save(c); subTab = "encounters"; renderTracker();
         const td = [...document.querySelectorAll(".foes:not(.pg-table) tbody tr:first-child td")].map(x => getComputedStyle(x, "::before").content);
-        const t = document.querySelector(".camp-title-row .title-input").getBoundingClientRect(), b = document.querySelector("#exportCamp").getBoundingClientRect();
-        return { labels: td.slice(1, 6), titleWide: t.width > innerWidth * 0.6, below: b.top >= t.bottom - 1 };
+        const title = document.querySelector("#campNameHeading"), nameRow = title.parentElement;
+        const t = nameRow.getBoundingClientRect(), b = document.querySelector("#exportCamp").getBoundingClientRect();
+        return { labels: td.slice(1, 6), titleWide: t.width > innerWidth * 0.6 && title.scrollWidth <= title.clientWidth + 1, below: b.top >= t.bottom - 1 };
       });
       check(`${width} px: Tracker encounter boxes are labelled; the campaign name has room`, trk.labels.join() === '"AC","HP","Damage / heal","Init","Conditions"' && trk.titleWide && trk.below, JSON.stringify(trk));
+      await ph.getByRole("button", { name: "Rename", exact: true }).click();
+      const nameInput = ph.getByRole("textbox", { name: "Campaign name" });
+      const activeName = await nameInput.evaluate(el => document.activeElement === el);
+      await nameInput.fill("Renamed from phone");
+      await nameInput.press("Enter");
+      check(`${width} px: campaign name is editable with Rename and returns to a heading`,
+        activeName && !(await nameInput.isVisible()) &&
+        await ph.getByRole("heading", { name: "Renamed from phone" }).isVisible() &&
+        await ph.evaluate(() => Store.get(curCamp().id).name === "Renamed from phone"));
       await ph.goto(URL + "#roster"); await ph.waitForFunction(() => typeof mobileNavSync === "function");
       check(`${width} px: bottom bar words aren't split or cut off`, nav.some(n => n.t === "Compendium") && nav.every(n => n.lines === 1 && !n.over), JSON.stringify(nav));
       await ph.context().close();

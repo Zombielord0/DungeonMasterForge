@@ -177,11 +177,17 @@ function route() {
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */
   if (encounterShortcutPending) {
     encounterShortcutPending = false;
-    const encounter = v === "tracker" && ($(".ru-enc-work") || $(".ru-encounter-intro"));
-    if (encounter) {
-      encounter.setAttribute("tabindex", "-1");
-      encounter.focus({ preventScroll: true });
-      encounter.scrollIntoView({ block: "start", behavior: "instant" });
+    if (v === "tracker") {
+      const fight = liveFight(curCamp());
+      const activeCard = fight && document.getElementById("enc-" + fight.id);
+      const encounter = activeCard || $(".ru-enc-work") || $(".ru-encounter-intro");
+      if (encounter) {
+        encounter.setAttribute("tabindex", "-1");
+        encounter.focus({ preventScroll: true });
+        if (!activeCard || !fightJump(fight.id)) {
+          encounter.scrollIntoView({ block: "start", behavior: "instant" });
+        }
+      }
     }
   }
 }
