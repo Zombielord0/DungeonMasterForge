@@ -2241,6 +2241,10 @@ body:has(#newsPanel:not([hidden])) #hbAlert{display:none}
 }
 @media(min-width:376px) and (max-width:600px) and (max-height:690px){
   #view-home .ru-hero-art{height:clamp(90px,25vw,120px)}
+  #view-home .ru-roles,#view-home .ru-home-access{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-home .ru-features{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #view-home .ru-feature{min-height:70px;padding:7px 4px}
+  #view-home .ru-feature small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 @media(min-width:601px){
   #fside #sideFoldBtn{min-width:44px;min-height:44px}
