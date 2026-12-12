@@ -140,11 +140,15 @@ function route() {
   if (v === "roster" && location.hash !== "#roster") history.replaceState(null, "", "#roster");
   const previous = $("section.view.active");
   $$("section.view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
-  if ((hdrPhone.matches || v === "home") && previous && previous.id !== "view-" + v) {
+  if (previous && previous.id !== "view-" + v) {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.documentElement.classList.remove("hdr-away");
   }
   $$("nav a").forEach(a => a.classList.toggle("active", a.dataset.view === v));
+  $$("#fside nav a[data-view]").forEach(a => {
+    if (a.dataset.view === v && !a.hidden) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
   if (v === "map" && !currentMap) renderMap();
   if (v === "map") mapEnter(); else mapLeave(); /* Your maps, Build or Run (03e-map-modes.js) */
   if (v === "map") mapPlaceFill();

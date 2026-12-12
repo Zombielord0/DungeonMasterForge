@@ -185,8 +185,13 @@ function renderTrackerMain() {
   const active = c.quests.filter(q => q.status === "Active").length;
   const tabs = [["overview", "Overview"], ["session", "Open Session"], ["encounters", "Encounters", (c.encounters || []).length], ["sessions", "Sessions", c.sessions.length], ["party", "Party", c.party.length], ["npcs", "NPCs", c.npcs.length], ["lore", "Lore", (c.lore = c.lore || []).length], ["quests", "Quests", c.quests.length], ["loot", "Loot", c.loot.length], ["notes", "Notes"], ["maps", "Maps", (c.maps || []).length], ["calendar", "Calendar"], ["sources", "Sourcebooks"], ["handouts", "Handouts"]];
   let h = `<div class="card">
-    <div class="row camp-title-row" style="align-items:flex-start"><input class="title-input" type="text" data-field="name" value="${esc(c.name)}" aria-label="Campaign name">
-      <div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn sm" id="exportCamp">Export campaign</button><button class="btn sm danger" id="delCamp">Delete</button></div></div>
+    <div class="row camp-title-row">
+      <div class="camp-title-name">
+        <h2 id="campNameHeading">${esc(c.name || "Untitled campaign")}</h2>
+        <input id="campNameEdit" class="title-input" type="text" data-field="name" value="${esc(c.name)}" aria-label="Campaign name" hidden>
+        <button class="btn sm" id="campNameToggle" type="button" aria-controls="campNameEdit" aria-expanded="false">Rename</button>
+      </div>
+      <div class="camp-title-actions"><button class="btn sm" id="exportCamp">Export campaign</button><button class="btn sm danger" id="delCamp">Delete</button></div></div>
     <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap">
       <div style="flex:0 0 auto" class="row"><span class="lbl" style="margin:0">Party level</span><input type="number" min="1" max="20" data-field="currentLevel" value="${c.currentLevel || 1}" style="width:70px"></div>
       <div style="flex:1;min-width:200px"><div class="row" style="justify-content:space-between;font-size:14px" ><span class="muted">Story progress</span><span><b id="pctTxt">${pct}%</b> <span class="muted">(${done}/${tot} ${c.gen && c.gen.outline.kind === "oneshot" ? "scenes" : "chapters"})</span></span></div><div class="progress"><div id="pctBar" style="width:${pct}%"></div></div></div>
@@ -988,6 +993,9 @@ function onEdit(e) {
   if (t.dataset.field) {
     let v = t.value; if (t.dataset.field === "currentLevel") v = clamp(parseInt(v) || 1, 1, 20);
     c[t.dataset.field] = v; Store.save(c);
+    if (t.dataset.field === "name") {
+      $("#campNameHeading").textContent = v || "Untitled campaign";
+    }
     if (t.dataset.field === "name" || t.dataset.field === "currentLevel") renderCampList();
     return;
   }
@@ -1001,6 +1009,28 @@ function onEdit(e) {
   }
 }
 campMain.addEventListener("input", onEdit);
+campMain.addEventListener("click", e => {
+  const button = e.target.closest("#campNameToggle");
+  if (!button) return;
+  const input = $("#campNameEdit");
+  const editing = input.hidden;
+  input.hidden = !editing;
+  $("#campNameHeading").hidden = editing;
+  button.textContent = editing ? "Done" : "Rename";
+  button.setAttribute("aria-expanded", String(editing));
+  if (editing) {
+    input.focus();
+    input.select();
+  } else {
+    button.focus();
+  }
+});
+campMain.addEventListener("keydown", e => {
+  if (e.target.id === "campNameEdit" && e.key === "Enter" && !e.isComposing) {
+    e.preventDefault();
+    $("#campNameToggle").click();
+  }
+});
 
 /* ======================= Encounter tracker ======================= */
 // SRD 5.1 quick stats: [AC, HP, hit dice, initiative mod, speed, attacks, traits, role]
