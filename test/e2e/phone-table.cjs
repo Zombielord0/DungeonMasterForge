@@ -317,6 +317,12 @@ const server = http.createServer(async (req, res) => {
     await page.getByRole("button",{name:"Saving throws in Character setup"}).tap();
     assert.equal(await activeTab(),"Play");
     assert.equal(await page.locator("#sec-gbscores [data-gbsave]:visible").count(), 6);
+    assert.equal(await page.locator("#sec-gbscores button[data-gbsaveroll]:visible").count(),6);
+    assert.equal(await page.locator("#rollDock").evaluate(dock=>getComputedStyle(dock).position),"fixed");
+    for (const name of ["Skills","Spells","Gear","More","Play"]) {
+      await tab(name).tap();
+      assert.equal(await page.locator("#rollDock [data-rdtoggle]").isVisible(),true,`Gestalt Rolls floats on ${name}`);
+    }
     await tab("More").tap();
     await page.getByRole("button",{name:"Character setup on Play"}).tap();
     assert.equal(await activeTab(),"Play");

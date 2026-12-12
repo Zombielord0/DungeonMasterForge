@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-11-gestalt-saves-rolls", date:"2026-12-11", title:"Roll saves from the Gestalt sheet", go:"roster", items:["Tap any of the six saving throw buttons in Character setup. The floating Rolls control keeps your history and next-roll Advantage or Disadvantage within reach on every tab."] },
   { id:"2026-12-11-journal-chat-art", date:"2026-12-11", title:"New artwork for Journal and Chat", go:"journal", items:["Journal opens at a chronicler’s desk, and Chat has its own lantern-lit tavern nook. The artwork sits behind the existing titles and tools."] },
   { id:"2026-12-11-signed-home", date:"2026-12-11", title:"One look for Home, signed in or out", go:"home", items:["Signed-in Home now uses the same Realms Unbound artwork and icons as the welcome screen. Campaign switching and tool shortcuts are unchanged. Import and confirmation prompts use matching colors with readable buttons."] },
   { id:"2026-12-11-gestalt-setup-panel", date:"2026-12-11", title:"Gestalt character setup in one place", go:"roster", items:["Find ability scores, saving throws, level and XP, class progressions, and character file actions in one Character setup panel. On a phone it’s on Play, with a shortcut from More."] },

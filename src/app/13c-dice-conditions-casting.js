@@ -335,7 +335,7 @@ function rollDamage(c, label, a, crit, options={}) {
 }
 function rollDockHTML(c) {
   const L = c.rollLog || [];
-  return `<div class="roll-dock ${ROLL.open ? "open" : ""}" id="rollDock" aria-label="Dice rolls">
+  return `<div class="roll-dock ${ROLL.open ? "open" : ""}" id="rollDock" ${CharacterProgression.isGestalt(c) ? "data-gestalt-roll-dock" : ""} aria-label="Dice rolls">
     <div class="rd-head"><button type="button" class="btn sm" data-rdtoggle aria-expanded="${ROLL.open}">🎲 Rolls${L.length ? ` · ${esc(String(L[0].total))}` : ""}</button>
       <div class="seg rd-mode" role="radiogroup" aria-label="Next roll">${[["normal", "Normal"], ["adv", "Adv."], ["dis", "Dis."]].map(([v, l]) => `<label class="opt"><input type="radio" name="rollMode" value="${v}" ${ROLL.mode === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
     ${ROLL.open ? rollShareHTML() : ""}

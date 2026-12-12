@@ -390,7 +390,7 @@ function gestaltSheetHTML(c, phone = false) {
   const tracks = gbTracks(c), b = c.gestaltBuild, v = gestaltView(c), sc = v.scores;
   const eq =tracks[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
   const navigation = phone ? gestaltQuickSheetHTML(c, v.S) : gestaltJumpHTML(c, v);
-  return `${navigation}<div class="card gb-sheet">
+  return `${navigation}${rollDockHTML(c)}<div class="card gb-sheet">
     <div class="sec ru-gb-abilities" id="sec-gbscores" data-ru-gestalt-setup aria-labelledby="gbSetupHeading">
       <div class="sec-h"><h3 id="gbSetupHeading" tabindex="-1">Character setup</h3></div>
       <div class="gb-setup-body">

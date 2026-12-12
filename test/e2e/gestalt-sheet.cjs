@@ -79,7 +79,9 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
       const c = rosterCur(); c.exh = 1;
       return {bonus: gestaltView(c).S.skills.find(s=>s.s==="Medicine").v - 2};
     });
-    await dock.locator('label:has(input[value="adv"])').click();
+    const advantage = dock.locator('label:has(input[value="adv"])');
+    if (!await advantage.isVisible()) await dock.getByRole("button",{name:/Rolls/}).click();
+    await advantage.click();
     // Stub the dice only during the synchronous roll, not during browser/UI events.
     await page.evaluate(() => {
       const original = rollD20;
@@ -102,6 +104,52 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     check(`Gestalt ${label}: the visible Rolls history shows the result`, /Medicine/.test(await dock.locator(".rd-list").textContent()));
     await dock.getByRole("button",{name:/Rolls/}).click();
     await page.evaluate(() => { rollD20 = window.restoreSkillRoll; delete window.restoreSkillRoll; delete rosterCur().exh; pcPersist(); });
+  }
+
+  async function checkSaveRolls(page, label) {
+    const dock=page.locator("#rollDock"), panel=page.locator("#sec-gbscores");
+    const b=page.locator("[data-gbsaveroll]");
+    check(`Gestalt ${label}: six saves are accessible buttons`,await panel.locator("[data-gbsaveroll]").count()===6 && await b.first().isVisible());
+    const pin=async()=>dock.evaluate(d=>({position:getComputedStyle(d).position,x:d.getBoundingClientRect().x,y:d.getBoundingClientRect().y}));
+    const before=await pin();
+    await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"}));
+    await page.waitForFunction(()=>scrollY>0);
+    const after=await pin();
+    check(`Gestalt ${label}: one floating dock stays in place when scrolling`,
+      await dock.count()===1&&before.position==="fixed"&&after.position==="fixed"&&Math.abs(before.x-after.x)<1&&Math.abs(before.y-after.y)<1,
+      JSON.stringify({before,after}));
+    const expected=await page.evaluate(()=>Object.fromEntries(gestaltView(rosterCur()).S.saves.map(s=>[s.a,s.v])));
+    const original=await page.evaluate(()=>{ const c=rosterCur(); c.exh=1; return c.rollLog?.length||0; });
+    await page.evaluate(()=>{
+      const original=rollD20;window.restoreSaveRoll=original;
+      rollD20=(...args)=>{
+        const random=Math.random;let i=0;
+        Math.random=()=>[.15,.70][i++%2];
+        try{return original(...args);}finally{Math.random=random;}
+      };
+    });
+    try {
+      const cases=[["str","Strength","normal"],["dex","Dexterity","normal"],["con","Constitution","adv"],["int","Intelligence","dis"],["wis","Wisdom","normal"],["cha","Charisma","normal"]];
+      for(const [ab,ability,mode] of cases){
+        if(mode!=="normal"){
+          const option=dock.locator(`label:has(input[value="${mode}"])`);
+          if(!await option.isVisible()) await dock.getByRole("button",{name:/Rolls/}).click();
+          await option.click();
+        }
+        await page.getByRole("button",{name:`Roll ${ability} save`,exact:true}).click();
+        const result=await page.evaluate(()=>({last:rosterCur().rollLog[0], next:ROLL.mode}));
+        const keep=mode==="adv"?15:4;
+        check(`Gestalt ${label}: ${ability} save uses its modifier, exhaustion and ${mode}`,
+          result.last.label===ability+" save" && result.last.mode===mode && result.last.bonus===expected[ab]-2
+          && result.last.keep===keep && result.last.total===keep+expected[ab]-2 && result.next==="normal",JSON.stringify(result));
+      }
+      check("saving throws write one log entry per click",await page.evaluate(n=>rosterCur().rollLog.length===n+6,original));
+      if(await dock.getByRole("button",{name:/Rolls/}).getAttribute("aria-expanded")==="false") await dock.getByRole("button",{name:/Rolls/}).click();
+      check("the floating history shows the latest save", /Charisma save/.test(await dock.locator(".rd-list").textContent()));
+      await dock.getByRole("button",{name:/Rolls/}).click();
+    } finally {
+      await page.evaluate(()=>{rollD20=window.restoreSaveRoll;delete window.restoreSaveRoll;delete rosterCur().exh;pcPersist();});
+    }
   }
 
   async function checkPortrait(page, label) {
@@ -156,6 +204,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   await checkAbilityPanel(p, "desktop");
   await checkSetupGroup(p, "desktop");
   await checkSkillRoll(p, "desktop");
+  await checkSaveRolls(p, "desktop");
   const head = await txt("[data-gbhead]"), tags = await txt("[data-gbtags]");
   check("7.1 the header shows both classes and subclasses", /Level 6 Cleric \/ Paladin • Life Domain \/ Oath of Devotion/.test(head) && /Cleric 6 · Life Domain/.test(tags) && /Paladin 6 · Oath of Devotion/.test(tags), head + " | " + tags);
   check("7.2 the variant and the rules version show", /Gestalt · Balanced/.test(tags) && /Gestalt rules v1/.test(tags) && /^Balanced: Two starting saves/.test(await txt("[data-gbvarianttext]")), tags);
@@ -319,6 +368,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
         await q.getByRole("tab",{name:"Play",selected:true}).count()===1
         && await q.locator("#gbSetupHeading").evaluate(el=>el===document.activeElement));
       await checkSetupGroup(q, "phone");
+      await checkSaveRolls(q, "phone");
       await checkProgressions(q, "phone");
       await checkPortrait(q, "phone");
       await q.click("#rosterMain .mobile-sheet-quick [data-jump=gbres]");
@@ -343,6 +393,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     if (err) { await q.context().close(); continue; }
     if (width===320) await q.getByRole("tab",{name:"Skills",exact:true}).click();
     const normal = q.locator('#rollDock label:has([value="normal"]) > span');
+    if (!await normal.isVisible()) await q.locator("#rollDock [data-rdtoggle]").click();
     check(`Normal stays inside a single pill at ${width}px`, await normal.isVisible() && await normal.evaluate(node=>{
       const rect=node.getBoundingClientRect(),r=document.createRange(),dock=node.closest("#rollDock").getBoundingClientRect();
       r.selectNodeContents(node); const lines=[...r.getClientRects()];

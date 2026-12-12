@@ -324,12 +324,18 @@ spFiltersSync();
   main.addEventListener("click", async e => {
     const c = rosterCur();
     if (CharacterProgression.isGestalt(c) && c.gestaltBuild && !GP.gestaltRecordError(c)) {
-      const skill = e.target.closest("[data-gbskillroll]");
-      if (skill) {
-        const view = gestaltView(c), s = view.S.skills.find(s => s.s === skill.dataset.gbskillroll);
-        const armor = view.S.ac;
-        if (s) rollD20({ ...view, armorUntrained: armor.untrained, acStealthDis: armor.stealthDis, luckyNext: false }, s.s, s.v,
-          "check", s.ab, { skill: s.s, proficient: s.p || s.x, logCharacter: c });
+      const skill = e.target.closest("[data-gbskillroll]"), save = e.target.closest("[data-gbsaveroll]");
+      if (skill || save) {
+        const view = gestaltView(c), armor = view.S.ac;
+        const rollView = { ...view, active: { ...view.active, Rage: c.gestaltRage === true },
+          armorUntrained: armor.untrained, acStealthDis: armor.stealthDis, luckyNext: false };
+        if (save) {
+          const s = view.S.saves.find(s => s.a === save.dataset.gbsaveroll);
+          if (s) rollD20(rollView, `${AB_FULL[s.a]} save`, s.v, "save", s.a, { proficient: s.p, logCharacter: c });
+        } else {
+          const s = view.S.skills.find(s => s.s === skill.dataset.gbskillroll);
+          if (s) rollD20(rollView, s.s, s.v, "check", s.ab, { skill: s.s, proficient: s.p || s.x, logCharacter: c });
+        }
         return;
       }
       if (e.target.closest("[data-rdtoggle]")) { ROLL.open = !ROLL.open; $("#rollDock").outerHTML = rollDockHTML(c); $("[data-rdtoggle]")?.focus(); return; }
