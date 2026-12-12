@@ -623,14 +623,20 @@ async function wpDelete(p) {
   const kids = W.places.filter(x => x.parent === p.id), up = wp(p.parent), npcN = npcGroups().filter(g => g.n.placeId === p.id).length, camps = wpCamps(p.id);
   const msg = [`Delete “${p.name}”?`, kids.length ? `The ${kids.length} place${kids.length === 1 ? "" : "s"} inside it move up to ${up ? up.name : "the top level"}.` : "", npcN ? `Its ${npcN} NPC${npcN === 1 ? "" : "s"} move to ${up ? up.name : "no place"}.` : "", camps.length ? `It's also taken out of the Lore of ${camps.map(c => c.name).join(", ")}.` : ""].filter(Boolean).join(" ");
   if (!(await confirmBox("Delete place?", msg, "Delete"))) return;
+  const oldPlaces = W.places.slice(), oldParents = kids.map(x => [x, x.parent]), oldDirty = W.dirty;
   kids.forEach(x => { x.parent = p.parent || null; });
-  W.places = W.places.filter(x => x.id !== p.id); if (p.map && p.map.imgId) mapImgTidy(p.map.imgId);
+  W.places = W.places.filter(x => x.id !== p.id);
+  if (!worldSave()) {
+    W.places = oldPlaces; oldParents.forEach(([child, parent]) => { child.parent = parent; }); W.dirty = oldDirty;
+    renderWorld(); return;
+  }
+  if (p.map && p.map.imgId) mapImgTidy(p.map.imgId);
   if (p.atlas && p.atlas.img) MAPIMG.del(p.atlas.img).catch(() => { });
   if (HOST.show === "atlas" && HOST.atlas && HOST.atlas.id === p.id) { HOST.show = "map"; HOST.atlas = null; handoutUI(); hostSend(); } /* its map was on the TV */
   const move = n => { if (n.placeId !== p.id) return false; if (up) { n.placeId = up.id; n.place = up.name; } else { delete n.placeId; delete n.place; } return true; };
   for (const c of Store.list()) { let ch = false; (c.npcs || []).forEach(n => { if (move(n)) ch = true; }); const before = (c.lore || []).length; c.lore = (c.lore || []).filter(l => l.wpId !== p.id); if (ch || c.lore.length !== before) Store.save(c); }
   const L = npcLoose(); let lch = false; L.forEach(n => { if (move(n)) lch = true; }); if (lch) npcLooseSave(L);
-  worldSave(); W.sel = up ? up.id : null; renderWorld(); toast(`${p.name} deleted`);
+  W.sel = up ? up.id : null; renderWorld(); toast(`${p.name} deleted`);
 }
 /* the places a campaign has: ones in its Lore, and everything inside them */
 function wpCampSet(campId) {
@@ -1030,7 +1036,8 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
     else if (k === "parent") p.parent = t.value && !wpUnder(p.id).has(t.value) ? t.value : null;
     else if (k === "name") p.name = t.value.trim().slice(0, 120) || "Unnamed place";
     else if (k === "imgUrl") { const u = t.value.trim(); if (u && !npcUrlOk(u)) { toast("Use a picture link that starts with https://"); return; } if (u) p.imgUrl = u; else delete p.imgUrl; }
-    worldSave(); wpSyncOut(p);
+    if (!worldSave()) return;
+    wpSyncOut(p);
     if (k === "desc") return;
     renderWorld(k === "name"); if (k !== "name") { const f = $(`#worldMain [data-wf="${k}"]`); if (f) f.focus(); }
   });

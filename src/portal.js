@@ -548,7 +548,7 @@ async function enter() {
       <div class="gate-links"><button class="linkish" type="button" data-g="retry">Try again</button>
         <button class="linkish" type="button" data-g="in">Sign in with another account</button></div>
       <div class="gate-foot"><button class="linkish" type="button" data-g="offline">Use without an account</button>
-        <small class="muted">Local play saves data in this browser.</small></div>`);
+        <small class="muted">Local play saves data in this browser. Shared campaigns require an account.</small></div>`);
     g.querySelector(".gate-box").onclick = async e => {
       const k = e.target.closest("[data-g]"); if (!k) return;
       if (k.dataset.g === "retry") location.reload();
