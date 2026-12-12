@@ -498,7 +498,31 @@ const WP_LORE = ["name", "desc", "sections", "tags", "imgUrl"];
 const W = { places: [], sel: null, open: new Set(), q: "", loaded: false, dirty: false, view: "type", camp: "", openT: new Set(), mode: "place", build: null };
 const WP_PLURAL = { region: "Regions", city: "Cities", town: "Towns", village: "Villages", district: "Districts", building: "Buildings", tavern: "Taverns & inns", shop: "Shops", temple: "Temples", dungeon: "Dungeons", wilderness: "Wilderness", landmark: "Landmarks", other: "Other places" };
 function worldLoad() { try { const d = JSON.parse(localStorage.getItem(WORLD_KEY) || "null"); W.places = d && Array.isArray(d.places) ? d.places.filter(p => p && p.id && p.name) : []; W.atlas = d && d.atlas && d.atlas.seed ? d.atlas : null; } catch { W.places = []; W.atlas = null; } W.loaded = true; }
-function worldSave() { W.dirty = false; try { localStorage.setItem(WORLD_KEY, JSON.stringify(W.atlas ? { places: W.places, atlas: W.atlas } : { places: W.places })); Cloud.touch("world"); return true; } catch { toast("Couldn't save: this browser's storage is full"); return false; } }
+function worldSave() {
+  try {
+    localStorage.setItem(WORLD_KEY, JSON.stringify(W.atlas ? { places: W.places, atlas: W.atlas } : { places: W.places }));
+  } catch {
+    toast("Couldn't save: this browser's storage is full");
+    return false;
+  }
+  W.dirty = false;
+  Cloud.touch("world");
+  return true;
+}
+
+// Keep the previous map and its picture until the updated place is stored.
+function wpSaveMap(place, map) {
+  const previous = place.map;
+  if (map) place.map = map;
+  else delete place.map;
+  if (!worldSave()) {
+    if (previous) place.map = previous;
+    else delete place.map;
+    return false;
+  }
+  if (previous?.imgId && previous.imgId !== map?.imgId) mapImgTidy(previous.imgId);
+  return true;
+}
 const wp = id => (W.loaded || worldLoad(), id ? W.places.find(p => p.id === id) || null : null);
 const wpIcon = p => (WP_TYPES[p && p.type] || WP_TYPES.other)[0];
 function wpPath(p) { const out = []; let x = p, k = 0; while (x && k++ < 30) { out.unshift(x); x = wp(x.parent); } return out; }
@@ -911,7 +935,15 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
     let loaded; try { loaded = await loadImageCanvas(f); } catch { toast("Couldn't open that picture. Try a PNG, JPG or WebP."); return; }
     const id = uid("img"); try { await MAPIMG.put(id, await canvasBlob(loaded.cv)); } catch { toast("Couldn't keep the picture on this computer."); return; }
     const across = clamp(Math.round(loaded.cv.width / 70), 4, 200), d = imageMapBuild({ imgId: id, name: p.name.slice(0, 60), px: loaded.cv.width / across, theme: WP_MAP_THEME[p.type] || "crypt" }, loaded.cv);
-    const old = p.map; p.map = { ...imgRecord(d), id: uid("m"), saved: Date.now() }; worldSave(); if (old && old.imgId) mapImgTidy(old.imgId);
+    if (wp(p.id) !== p) {
+      mapImgTidy(id);
+      toast("That World place is no longer available.");
+      return;
+    }
+    if (!wpSaveMap(p, { ...imgRecord(d), id: uid("m"), saved: Date.now() })) {
+      mapImgTidy(id);
+      return;
+    }
     renderWorld(); toast(`Map added to ${p.name}`);
   });
   view.addEventListener("click", async e => {
@@ -937,12 +969,20 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
     }
     else if (a === "del" && p) wpDelete(p);
     else if (a === "openmap" && p && p.map) wpMapOpen(p);
-    else if (a === "rmmap" && p && p.map) { if (!(await confirmBox("Remove map?", `Remove the map from ${p.name}? Campaigns that saved it keep their copy.`, "Remove"))) return; const old = p.map; delete p.map; worldSave(); if (old.imgId) mapImgTidy(old.imgId); renderWorld(); toast("Map removed"); }
-    else if (a === "usemap" && p && currentMap) { p.map = mapEntryNow(); worldSave(); renderWorld(); toast(`Map saved to ${p.name}`); }
+    else if (a === "rmmap" && p && p.map) {
+      const map = p.map;
+      if (!(await confirmBox("Remove map?", `Remove the map from ${p.name}? Campaigns that saved it keep their copy.`, "Remove"))) return;
+      if (wp(p.id) !== p || p.map !== map || !wpSaveMap(p, null)) return;
+      renderWorld(); toast("Map removed");
+    }
+    else if (a === "usemap" && p && currentMap) {
+      if (!wpSaveMap(p, mapEntryNow())) return;
+      renderWorld(); toast(`Map saved to ${p.name}`);
+    }
     else if (a === "genmap" && p) {
       setMapForm({ ...readMapForm(), name: p.name.slice(0, 60), theme: WP_MAP_THEME[p.type] || "crypt", seed: newSeed() }); HOST.key = null;
-      MAPLINK.place = p.id; mapShowBuild(); location.hash = "map"; renderMap(); p.map = mapEntryNow(); worldSave(); mapPlaceFill();
-      toast(`A map for ${p.name}. Press Generate Dungeon for a different one, then Save to a World place to keep it.`);
+      MAPLINK.place = p.id; mapShowBuild(); location.hash = "map"; renderMap(); mapPlaceFill();
+      if (wpSaveMap(p, mapEntryNow())) toast(`Map saved to ${p.name}. Generate another dungeon to make a different map.`);
     }
     else if (a === "opennpc") worldGoNpc(b.dataset.lib, W.sel);
     else if (a === "npc" && p) {

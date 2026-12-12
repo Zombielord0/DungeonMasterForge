@@ -131,6 +131,11 @@ ul.plain{margin:4px 0 0;padding-left:20px}
 .map-wrap.panning{cursor:grabbing}
 .map-tools{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .map-tools .muted{font-size:14px;margin-left:6px}
+.map-touch-hint{display:none}
+@media (hover:none), (pointer:coarse){
+  .map-pointer-hint{display:none}
+  .map-touch-hint{display:inline}
+}
 #view-map:not(.map-build) #mapPreviewDungeon{display:none}
 .map-preview{position:fixed;width:min(1100px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;color:var(--text);border-color:var(--gold);padding:12px}
 .map-preview::backdrop{background:rgba(4,6,11,.82)}
@@ -366,7 +371,8 @@ ol.plain-ol{margin:0;padding-left:20px}ol.plain-ol li{margin-bottom:6px}
 .camp-title-name h2{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
 .camp-title-name input{flex:1;min-width:0}
 .camp-title-name [hidden]{display:none}
-.camp-title-actions{display:flex;flex-wrap:wrap;gap:6px}
+.camp-title-actions{display:flex;flex-wrap:wrap;gap:8px 14px}
+@media(max-width:950px){.camp-title-actions button{min-width:44px;min-height:44px}}
 @media(max-width:600px){.camp-title-name{flex-basis:100%}.camp-title-name button{min-height:44px}}
 .title-input{font-family:Cinzel,serif!important;font-size:22px!important;font-weight:700;color:var(--gold2);background:transparent!important;border-color:transparent!important;box-shadow:none!important;padding:2px 4px!important;text-shadow:0 -1px 0 #000}
 .title-input:hover,.title-input:focus{border-color:#4a4640!important}

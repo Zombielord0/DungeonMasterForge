@@ -206,11 +206,11 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         </div>
       </div>
       <div class="field row">
-        <div><label>Party size</label><input type="number" id="partySize" min="1" max="8" value="4"></div>
-        <div><label>Tone</label><select id="tone"><option>Heroic</option><option>Gritty</option><option>Dark</option><option>Lighthearted</option></select></div>
+        <div><label for="partySize">Party size</label><input type="number" id="partySize" min="1" max="8" value="4"></div>
+        <div><label for="tone">Tone</label><select id="tone"><option>Heroic</option><option>Gritty</option><option>Dark</option><option>Lighthearted</option></select></div>
       </div>
       <div class="field">
-        <label>Setting</label>
+        <label for="setting">Setting</label>
         <select id="setting"><option value="">Surprise me</option></select>
       </div>
       <input type="hidden" id="seed">
@@ -245,20 +245,20 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </div>
   <div class="layout">
     <form class="card side" id="mapForm" autocomplete="off">
-      <div class="field"><label>Map name</label><input type="text" id="mapName" value="The Forgotten Halls"></div>
-      <div class="field"><label>Theme</label>
+      <div class="field"><label for="mapName">Map name</label><input type="text" id="mapName" value="The Forgotten Halls"></div>
+      <div class="field"><label for="mapTheme">Theme</label>
         <select id="mapTheme"><option value="crypt">Crypt / Tomb</option><option value="cavern">Cavern</option><option value="keep">Keep / Castle</option><option value="sewer">Sewers</option><option value="temple">Temple</option><option value="mine">Mine</option></select>
       </div>
-      <div class="field"><label>Style</label>
+      <div class="field"><label for="mapStyle">Style</label>
         <select id="mapStyle"><option value="parchment">Parchment</option><option value="blue">Classic blue (graph paper)</option><option value="dark">Dark (for TVs and screens)</option><option value="inked">Inked sketch (hand-drawn)</option><option value="atlas">Old atlas (aged paper)</option><option value="torch">Stone and torchlight (for TVs)</option></select>
       </div>
       <div class="field row">
-        <div><label>Size</label><select id="mapSize"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div>
-        <div><label>Rooms</label><input type="number" id="mapRooms" min="4" max="24" value="10"></div>
+        <div><label for="mapSize">Size</label><select id="mapSize"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div>
+        <div><label for="mapRooms">Rooms</label><input type="number" id="mapRooms" min="4" max="24" value="10"></div>
       </div>
       <div class="field row">
-        <div><label>Party level</label><input type="number" id="mapLevel" min="1" max="20" value="3"></div>
-        <div><label>Party size</label><input type="number" id="mapParty" min="1" max="8" value="4"></div>
+        <div><label for="mapLevel">Party level</label><input type="number" id="mapLevel" min="1" max="20" value="3"></div>
+        <div><label for="mapParty">Party size</label><input type="number" id="mapParty" min="1" max="8" value="4"></div>
       </div>
       <input type="hidden" id="mapSeed">
       <div class="field">
@@ -282,7 +282,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         <p class="hint" style="margin:6px 0 0">Foundry opens .dd2vtt files with the free “Universal Battlemap Importer” module. In Roll20, set the page's grid to 70 px.</p>
       </div>
       <div class="field" style="margin-top:14px">
-        <label>Save to campaign</label>
+        <label for="mapCampaign">Save to campaign</label>
         <div class="row"><select id="mapCampaign" class="campSelect"></select><button class="btn" type="button" id="mapSave" style="flex:0 0 auto">Save</button></div>
       </div>
       <div class="field" style="margin-top:10px">
@@ -328,7 +328,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
           <p class="hint" style="margin:6px 0 0">Pick the look itself under Style on the left.</p>
         </details>
       </div>
-      <div class="map-tools"><button class="btn sm" type="button" id="mapZoomOut" aria-label="Zoom out">−</button><button class="btn sm" type="button" id="mapZoomIn" aria-label="Zoom in">+</button><button class="btn sm" type="button" id="mapFit">Fit</button><button class="btn sm" type="button" id="mapPreviewDungeon" aria-haspopup="dialog" hidden>3D preview</button><span class="muted" id="mapToolsHint">Hover a room to find it in the key, click it to jump there. Drag to move around when zoomed in.</span></div>
+      <div class="map-tools"><button class="btn sm" type="button" id="mapZoomOut" aria-label="Zoom out">−</button><button class="btn sm" type="button" id="mapZoomIn" aria-label="Zoom in">+</button><button class="btn sm" type="button" id="mapFit">Fit</button><button class="btn sm" type="button" id="mapPreviewDungeon" aria-haspopup="dialog" hidden>3D preview</button><span class="muted" id="mapToolsHint"><span class="map-pointer-hint">Hover over a room to highlight it in the key. Click to jump there.</span><span class="map-touch-hint">Tap a room to jump to it in the key.</span> Drag to pan when zoomed in.</span></div>
       <div class="map-wrap" id="mapWrap"><div class="map-stage"><canvas id="mapCanvas"></canvas><canvas id="mapOverlay" aria-hidden="true"></canvas></div></div>
       <div class="card" id="hostCard" style="margin-top:14px">
         <div class="sec-h"><h3>Player Screen</h3><span class="sp"></span><span class="badge" id="hostStatus">Not connected</span></div>
@@ -604,22 +604,22 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         <div class="seg"><label class="opt"><input type="radio" name="fgKind" value="villain" checked><span>Villain</span></label><label class="opt"><input type="radio" name="fgKind" value="monster"><span>Monster</span></label></div>
       </div>
       <div class="field row">
-        <div><label>Party level</label><input type="number" id="fgLv" min="1" max="20" value="5"></div>
-        <div><label>Party size</label><input type="number" id="fgParty" min="1" max="8" value="4"></div>
+        <div><label for="fgLv">Party level</label><input type="number" id="fgLv" min="1" max="20" value="5"></div>
+        <div><label for="fgParty">Party size</label><input type="number" id="fgParty" min="1" max="8" value="4"></div>
       </div>
-      <div class="field"><label>Challenge</label><select id="fgCR"><option value="">Auto (balanced for the party)</option></select>
+      <div class="field"><label for="fgCR">Challenge</label><select id="fgCR"><option value="">Auto (balanced for the party)</option></select>
         <p class="hint" id="fgHint" style="margin:6px 0 0"></p></div>
       <div class="field row">
-        <div><label>Creature type</label><select id="fgType"><option value="">Random</option></select></div>
-        <div><label>Combat role</label><select id="fgRole"><option value="">Random</option></select></div>
+        <div><label for="fgType">Creature type</label><select id="fgType"><option value="">Random</option></select></div>
+        <div><label for="fgRole">Combat role</label><select id="fgRole"><option value="">Random</option></select></div>
       </div>
       <div class="field row">
-        <div><label>Environment</label><select id="fgEnv"><option value="">Random</option></select></div>
-        <div><label>Element</label><select id="fgEl"><option value="">Random</option></select></div>
+        <div><label for="fgEnv">Environment</label><select id="fgEnv"><option value="">Random</option></select></div>
+        <div><label for="fgEl">Element</label><select id="fgEl"><option value="">Random</option></select></div>
       </div>
-      <div class="field"><label>Size</label><select id="fgSize"><option value="">Auto</option></select><p class="hint" id="fgSizeHint" style="margin:6px 0 0"></p></div>
+      <div class="field"><label for="fgSize">Size</label><select id="fgSize"><option value="">Auto</option></select><p class="hint" id="fgSizeHint" style="margin:6px 0 0"></p></div>
       <button class="btn primary wide" type="submit">☠ Forge creature</button>
-      <div class="field" style="margin-top:14px"><label>Save to campaign</label><select id="fgCampaign" class="campSelect"></select>
+      <div class="field" style="margin-top:14px"><label for="fgCampaign">Save to campaign</label><select id="fgCampaign" class="campSelect"></select>
         <p class="hint" style="margin:6px 0 0">Saved creatures appear in that campaign's encounter “Add enemy” list. Villains are also added to its NPCs.</p></div>
     </form>
     <div id="fgOut"><div class="card empty"><h2>What waits at the end of the road?</h2><p>Forge a villain with a full stat block, scheme, lieutenants and final-battle plan, or a custom monster with lore, tactics and loot. Leave options on Random and Challenge on Auto for a creature balanced for your party.</p></div></div>
@@ -862,8 +862,8 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
             <p class="hint" id="pcGestaltHint" style="margin:6px 0 0">Two classes at once, one character level (homebrew rules, 2024 only).</p>
           </div>
           <div class="field row rnd-only">
-            <div><label>Name</label><input type="text" id="pcName" placeholder="Random"></div>
-            <div style="flex:0 0 130px"><label>Gender</label><select id="pcGender"><option value="">Random</option><option value="male">Male</option><option value="female">Female</option></select></div>
+            <div><label for="pcName">Name</label><input type="text" id="pcName" placeholder="Random"></div>
+            <div style="flex:0 0 130px"><label for="pcGender">Gender</label><select id="pcGender"><option value="">Random</option><option value="male">Male</option><option value="female">Female</option></select></div>
           </div>
           <div class="field row rnd-only">
             <div><label for="pcRace">Race</label><select id="pcRace"><option value="">Random</option></select><button class="btn sm" type="button" data-progression="species">Species progression</button></div>
@@ -871,7 +871,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
           </div>
           <div class="field rnd-only hidden" id="pcAncWrap"><label id="pcAncLbl">Subrace</label><select id="pcAnc"><option value="">Random</option></select><p class="hint" id="pcAncHint" style="margin:6px 0 0"></p></div>
           <div class="field row rnd-only">
-            <div><label>Level</label><input type="number" id="pcLevel" min="1" max="20" value="1"></div>
+            <div><label for="pcLevel">Level</label><input type="number" id="pcLevel" min="1" max="20" value="1"></div>
             <div><label for="pcBg">Background</label><select id="pcBg"><option value="">Random</option></select><button class="btn sm" type="button" data-progression="background">Background details</button></div>
           </div>
           <label class="rnd-only" id="pcGoldWrap" style="display:flex;gap:8px;align-items:center;margin:0 0 14px;font-size:14px"><input type="checkbox" id="pcGold50"> Take 50 gp instead of the background's equipment</label>
@@ -976,7 +976,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 <div id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupTitle"><div class="box">
   <h3 id="backupTitle">Backup</h3>
   <p>Without an account, everything you make is saved only in this browser: characters, campaigns and their maps, homebrew, custom items, your monsters, favourite spells and map fog. Clearing your browser data, or using another computer, loses it. Keep a backup file somewhere safe.</p>
-  <p class="muted" style="font-size:14px;margin-top:-8px">Pictures you've imported as maps aren't in the backup. Keep them with Dungeon Map → Export → Map file.</p>
+  <p class="muted" style="font-size:14px;margin-top:-8px">Backups include map and NPC pictures stored in this browser. To share or keep one map separately, use Dungeon Map → Export → Map file.</p>
   <p class="muted" id="backupInfo"></p>
   <div class="row"><button class="btn primary" type="button" id="backupDownload">⬇ Download backup</button><label class="btn" style="text-align:center">⬆ Restore from backup…<input type="file" id="backupFile" accept=".json,application/json" hidden></label></div>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" id="backupClose">Close</button></div>

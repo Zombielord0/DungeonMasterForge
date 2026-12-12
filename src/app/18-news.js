@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-12-world-map-save-labels", date:"2026-12-12", title:"Safer World map saves and clearer controls", go:"world", items:["A failed World map save preserves the previous map and tells you what happened. Backup explains which pictures it includes, map hints match mouse and touch, and more form fields have accessible names."] },
   { id:"2026-12-12-navigation-campaign-titles", date:"2026-12-12", title:"Clearer navigation and campaign titles", go:"tracker", items:["Switching tools brings the new page heading into view. The sidebar announces the current page, and long campaign names wrap above the Tracker with a Rename button."] },
   { id:"2026-12-12-mobile-actions", date:"2026-12-12", title:"Larger controls during play", go:"map", items:["On phones, combat actions, map building controls, chat tabs, and character roster navigation have larger touch targets. The map editor confirms when a map is ready to edit under its heading."] },
   { id:"2026-12-12-dialog-map-controls", date:"2026-12-12", title:"Easier map controls on phones", go:"map", items:["Run mode has larger tabs and zoom buttons on phones. Backup’s Close button stays on one line, and dialog footers use the same warm colors as their panels."] },

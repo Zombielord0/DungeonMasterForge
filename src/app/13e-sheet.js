@@ -279,17 +279,17 @@ function rosterHTML(c) {
     ${edOf(c) === "2014" ? `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-varenc ${c.varEnc ? "checked" : ""}> Use variant encumbrance (−10 ft over ${pcLoad(c).enc} lb, −20 ft and disadvantage over ${pcLoad(c).heavy} lb)</label>` : ""}</div>
   <div class="grid2 rc-two" style="margin-top:0">
     <div class="sec" id="sec-features"><div class="sec-h"><h3>Features & Traits</h3></div>${featuresListHTML(c, true)}
-      <textarea data-rf="featNotes" placeholder="Extra features, feats, boons…" style="margin-top:8px">${esc(c.featNotes || "")}</textarea></div>
+      <textarea aria-label="Extra features, feats, and boons" data-rf="featNotes" placeholder="Extra features, feats, boons…" style="margin-top:8px">${esc(c.featNotes || "")}</textarea></div>
     <div class="sec" data-table-group="gear" data-table-equipped><div class="sec-h"><h3>Equipped Items</h3></div><div id="rcEquipped">${rcEquippedHTML(c)}</div><div id="rcACLine">${rcACLine(c)}</div></div>
   </div>
   <div class="sec" id="sec-notes" data-table-more="notes"><div class="sec-h"><h3>Personality & Backstory</h3></div>
     <div class="rc-grid2">${[["trait", "Personality trait"], ["ideal", "Ideal"], ["bond", "Bond"], ["flaw", "Flaw"]].map(([k, l]) => `<label>${l}<input type="text" data-rf="${k}" value="${esc(c[k] || "")}"></label>`).join("")}</div>
-    <label class="lbl" style="margin-top:12px">Hook</label><input type="text" data-rf="hook" value="${esc(c.hook || "")}">
-    <label class="lbl" style="margin-top:12px">Backstory</label><textarea data-rf="hd.story" style="min-height:100px">${esc(D.story)}</textarea>
-    <label class="lbl" style="margin-top:12px">Unanswered questions (one per line)</label><textarea data-rf="hd.questions">${esc((D.questions || []).join("\n"))}</textarea>
-    <label class="lbl" style="margin-top:12px">For the DM</label><textarea data-rf="hd.use">${esc(D.use || "")}</textarea>
-    <label class="lbl" style="margin-top:12px">Appearance</label><textarea data-rf="look" placeholder="Age, height, eyes, hair, distinguishing marks…">${esc(c.look || "")}</textarea>
-    <label class="lbl" style="margin-top:12px">Notes</label><textarea data-rf="notes" placeholder="Allies, rivals, session notes…">${esc(c.notes || "")}</textarea>
+    <label class="lbl" for="rc-field-hook" style="margin-top:12px">Hook</label><input type="text" id="rc-field-hook" data-rf="hook" value="${esc(c.hook || "")}">
+    <label class="lbl" for="rc-field-hd-story" style="margin-top:12px">Backstory</label><textarea id="rc-field-hd-story" data-rf="hd.story" style="min-height:100px">${esc(D.story)}</textarea>
+    <label class="lbl" for="rc-field-hd-questions" style="margin-top:12px">Unanswered questions (one per line)</label><textarea id="rc-field-hd-questions" data-rf="hd.questions">${esc((D.questions || []).join("\n"))}</textarea>
+    <label class="lbl" for="rc-field-hd-use" style="margin-top:12px">For the DM</label><textarea id="rc-field-hd-use" data-rf="hd.use">${esc(D.use || "")}</textarea>
+    <label class="lbl" for="rc-field-look" style="margin-top:12px">Appearance</label><textarea id="rc-field-look" data-rf="look" placeholder="Age, height, eyes, hair, distinguishing marks…">${esc(c.look || "")}</textarea>
+    <label class="lbl" for="rc-field-notes" style="margin-top:12px">Notes</label><textarea id="rc-field-notes" data-rf="notes" placeholder="Allies, rivals, session notes…">${esc(c.notes || "")}</textarea>
   </div>${rollDockHTML(c)}`;
 }
 /* Section shortcuts reveal the associated phone tab before scrolling. */

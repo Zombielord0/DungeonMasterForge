@@ -640,8 +640,8 @@ function mapPlaceFill() { const sel = $("#mapPlace"); if (sel) sel.innerHTML = w
 $("#mapSavePlace").addEventListener("click", () => {
   if (!currentMap) { toast("Make or open a map first"); return; }
   const pl = wpPick($("#mapPlace").value); if (!pl) { if (pl === "") toast("Choose a World place first"); mapPlaceFill(); return; }
-  const old = pl.map; pl.map = mapEntryNow(); MAPLINK.place = pl.id; worldSave(); mapPlaceFill();
-  if (old && old.imgId && old.imgId !== pl.map.imgId) mapImgTidy(old.imgId);
+  if (!wpSaveMap(pl, mapEntryNow())) return;
+  MAPLINK.place = pl.id; mapPlaceFill();
   toast(`Map saved to ${pl.name} on the World tab`);
 });
 /* forget an imported map's picture once no campaign map or World place uses it */
