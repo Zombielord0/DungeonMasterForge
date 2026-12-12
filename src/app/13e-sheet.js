@@ -140,7 +140,7 @@ function quickSheetVitalsHTML(name, { hp, current, temp, ac, speed, status, conc
   return `<section class="mobile-sheet-quick" aria-label="Character vitals">
     <div class="table-strip-heading">
       <h3>${esc(name)}</h3>
-      <div class="table-strip-actions"><button class="btn sm" type="button" data-sheet-switch aria-expanded="false" aria-controls="pcSide" aria-label="Switch character">Switch</button></div>
+      <div class="table-strip-actions"><button class="btn sm" type="button" data-ru-open-pins aria-haspopup="dialog" aria-label="Customize quick actions">Pins</button><button class="btn sm" type="button" data-sheet-switch aria-expanded="false" aria-controls="pcSide" aria-label="Switch character">Switch</button></div>
     </div>
     <div class="table-vital-row">
       <div class="table-hp">
@@ -158,6 +158,7 @@ function quickSheetVitalsHTML(name, { hp, current, temp, ac, speed, status, conc
       <button class="btn sm" type="button" data-jump="${conditionTarget}" title="${esc(status || "No conditions")}">${esc(status || "Conditions")}</button>
       <button class="btn sm" type="button" data-jump="${concentrationTarget}" title="${esc(concentration || "Not concentrating")}">${esc(concentration || "Concentration")}${concentrationCheck ? " · Save" : ""}</button>
     </div>
+    ${ruPhoneActionsHTML()}
   </section>`;
 }
 
@@ -326,11 +327,14 @@ spFiltersSync();
     const c = rosterCur();
     if (CharacterProgression.isGestalt(c) && c.gestaltBuild && !GP.gestaltRecordError(c)) {
       const skill = e.target.closest("[data-gbskillroll]"), save = e.target.closest("[data-gbsaveroll]");
-      if (skill || save) {
+      const initiative = e.target.closest('[data-ru-phone-action="initiative"]');
+      if (skill || save || initiative) {
         const view = gestaltView(c), armor = view.S.ac;
         const rollView = { ...view, active: { ...view.active, Rage: c.gestaltRage === true },
           armorUntrained: armor.untrained, acStealthDis: armor.stealthDis, luckyNext: false };
-        if (save) {
+        if (initiative) {
+          rollD20(rollView, "Initiative", view.S.init.value, "init", "dex", { logCharacter: c });
+        } else if (save) {
           const s = view.S.saves.find(s => s.a === save.dataset.gbsaveroll);
           if (s) rollD20(rollView, `${AB_FULL[s.a]} save`, s.v, "save", s.a, { proficient: s.p, logCharacter: c });
         } else {

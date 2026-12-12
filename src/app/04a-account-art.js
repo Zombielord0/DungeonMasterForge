@@ -1,5 +1,6 @@
 /* Owner-only image slots. Local entries are copied only after an explicit action
    and a missing-version check; a remote deletion is not an empty library. */
+const ART_LOCATION = Object.freeze({ browser:"Saved in this browser only", account:"Synced to your account" });
 const AccountArt = (() => {
   const scope = () => window.Portal?.artworkOwner?.() ?? null;
   async function request(kind, id, method, body, owner) {

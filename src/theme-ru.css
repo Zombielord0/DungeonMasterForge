@@ -110,7 +110,7 @@ select option{background:#1c1510}
 .field label:not(.check):not(.opt),.lbl{color:#d9c19a}
 .card,.sec,#modal .box,#backupModal .box,#impCharModal .box,#impCampModal .box,#bulkModal .box,#lvModal .box,#featModal .box,#choiceModal .box,#actModal .box{
   border:1px solid #6b4a27;box-shadow:inset 0 0 0 1px #0008,inset 0 1px 0 #ffe3a422,0 8px 22px #000a;backdrop-filter:none}
-.sec-h h3,.gen-title{color:var(--ru-gold);text-shadow:0 2px 3px #000}
+.sec-h :is(h3,.ru-sub-heading),.gen-title{color:var(--ru-gold);text-shadow:0 2px 3px #000}
 
 /* ---- the side menu: gold-edged panel, crimson selected row ---- */
 #fside{top:var(--hdr-live,64px);background:linear-gradient(180deg,#1b140d,#0d0a07);backdrop-filter:none;-webkit-backdrop-filter:none;
@@ -137,7 +137,7 @@ body:has(#view-home.active) main{max-width:1440px}
 .ru-hero-art{padding-left:clamp(36px,8vw,140px);padding-bottom:15%}
 .ru-hero-art img{width:82%;max-width:560px;height:auto;filter:drop-shadow(0 6px 5px #000c)}
 .ru-hero-copy{text-align:center;padding:8px clamp(10px,3.5vw,55px) 8px 0}
-.ru-hero-copy h2{font-size:clamp(29px,3.1vw,49px);line-height:1.12;color:#f5dfb8;text-shadow:0 3px 8px #000;margin:12px 0 7px;letter-spacing:-.02em}
+.ru-hero-copy h1{font-size:clamp(29px,3.1vw,49px);line-height:1.12;color:#f5dfb8;text-shadow:0 3px 8px #000;margin:12px 0 7px;letter-spacing:-.02em}
 .ru-rule{display:flex;align-items:center;justify-content:center;gap:10px;width:min(320px,70%);margin:10px auto;color:#dbab60}
 .ru-rule::before,.ru-rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#aa7e3b)}
 .ru-rule::after{transform:rotate(180deg)}
@@ -200,7 +200,7 @@ body:has(#view-home.active) main{max-width:min(96vw,2300px)}
 #view-home .ru-hero-art{padding-left:clamp(24px,7.8vw,170px);padding-bottom:10%;min-width:0}
 #view-home .ru-hero-art img{width:92%;max-width:900px}
 #view-home .ru-hero-copy{min-width:0;padding:10px clamp(8px,2.7vw,60px) 12px 0;background:radial-gradient(ellipse,#0b08058c,transparent 72%)}
-#view-home .ru-hero-copy h2{font-size:clamp(30px,3.25vw,77px);font-weight:700;line-height:1.1;margin:8px 0 10px}
+#view-home .ru-hero-copy h1{font-size:clamp(30px,3.25vw,77px);font-weight:700;line-height:1.1;margin:8px 0 10px}
 #view-home .ru-rule{width:86%;max-width:620px;margin:12px auto;color:#f0c376}
 #view-home .ru-rule span{font-size:17px}
 #view-home .ru-intro{max-width:32ch;margin:14px auto clamp(18px,2.2vw,42px);font-size:clamp(18px,1.9vw,40px);line-height:1.3}
@@ -229,7 +229,7 @@ body:has(#view-home.active) main{max-width:min(96vw,2300px)}
 @media(hover:hover){#view-home .ru-ornate:hover{background:var(--ru-selected);box-shadow:inset 0 4px 10px #ffc28d45,inset 0 -7px 16px #320503c9,inset 0 0 0 4px #6d220b}}
 @media(min-width:1450px){body:has(#view-home.active) header{min-height:clamp(64px,4.1vw,105px);padding-inline:4vw;gap:clamp(18px,2vw,50px)}body:has(#view-home.active) .ru-brand img{width:clamp(135px,8vw,205px)}body:has(#view-home.active) .ru-link{font-size:clamp(17px,1.1vw,26px);padding:10px 19px}body:has(#view-home.active) .ru-link.active::after{border-width:13px}}
 @media(min-width:761px) and (max-width:1100px){#view-home .ru-hero{grid-template-columns:48% 52%;min-height:310px}#view-home .ru-hero-art{padding-left:10px}#view-home .ru-role{padding:11px 8px;gap:6px}#view-home .ru-role strong{font-size:19px}#view-home .ru-role small{font-size:12px}#view-home .ru-home-role-icon{width:42px;height:42px}#view-home .ru-features{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){body:has(#view-home.active){background-size:100% auto!important;background-repeat:no-repeat!important}body:has(#view-home.active) main{max-width:100%}#view-home{padding-top:4px;padding-bottom:12px}#view-home .ru-hero{display:flex;flex-direction:column;min-height:0}#view-home .ru-hero-art{padding:0;height:clamp(100px,29vw,210px);width:100%}#view-home .ru-hero-copy{width:100%;max-width:540px;padding:8px 4px 12px;background:linear-gradient(180deg,#0b090752,#0b0907bd 38%,#0b0907c2)}#view-home .ru-hero-copy h2{font-size:clamp(26px,7.2vw,39px)}#view-home .ru-intro{font-size:clamp(16px,4.4vw,23px);margin:9px auto 15px}#view-home .ru-rule{margin:8px auto}#view-home .ru-roles{grid-template-columns:1fr;gap:8px}#view-home .ru-role{min-height:68px;--frame:12px;justify-content:flex-start;gap:14px;padding:9px 16px}#view-home .ru-role strong{font-size:23px}#view-home .ru-role small{font-size:13px}#view-home .ru-home-role-icon{width:47px;height:47px}#view-home .ru-features{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}#view-home .ru-feature{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;justify-items:start;align-content:center;text-align:left;min-height:88px;--frame:10px;padding:9px;gap:3px 7px}#view-home .ru-home-tile-icon{width:42px;height:42px;grid-row:1/3;grid-column:1}#view-home .ru-feature strong{grid-column:2;font-size:clamp(14px,3.9vw,20px);overflow-wrap:anywhere}#view-home .ru-feature small{grid-column:2;font-size:11px;line-height:1.2}}
+@media(max-width:760px){body:has(#view-home.active){background-size:100% auto!important;background-repeat:no-repeat!important}body:has(#view-home.active) main{max-width:100%}#view-home{padding-top:4px;padding-bottom:12px}#view-home .ru-hero{display:flex;flex-direction:column;min-height:0}#view-home .ru-hero-art{padding:0;height:clamp(100px,29vw,210px);width:100%}#view-home .ru-hero-copy{width:100%;max-width:540px;padding:8px 4px 12px;background:linear-gradient(180deg,#0b090752,#0b0907bd 38%,#0b0907c2)}#view-home .ru-hero-copy h1{font-size:clamp(26px,7.2vw,39px)}#view-home .ru-intro{font-size:clamp(16px,4.4vw,23px);margin:9px auto 15px}#view-home .ru-rule{margin:8px auto}#view-home .ru-roles{grid-template-columns:1fr;gap:8px}#view-home .ru-role{min-height:68px;--frame:12px;justify-content:flex-start;gap:14px;padding:9px 16px}#view-home .ru-role strong{font-size:23px}#view-home .ru-role small{font-size:13px}#view-home .ru-home-role-icon{width:47px;height:47px}#view-home .ru-features{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}#view-home .ru-feature{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;justify-items:start;align-content:center;text-align:left;min-height:88px;--frame:10px;padding:9px;gap:3px 7px}#view-home .ru-home-tile-icon{width:42px;height:42px;grid-row:1/3;grid-column:1}#view-home .ru-feature strong{grid-column:2;font-size:clamp(14px,3.9vw,20px);overflow-wrap:anywhere}#view-home .ru-feature small{grid-column:2;font-size:11px;line-height:1.2}}
 @media(max-width:360px){#view-home .ru-feature{grid-template-columns:33px minmax(0,1fr);padding:8px 6px;gap:3px 5px}#view-home .ru-home-tile-icon{width:33px;height:33px}#view-home .ru-role strong{font-size:20px}}
 #view-home a[hidden]{display:none!important}
 
@@ -365,8 +365,8 @@ body:has(#view-home.active) .ru-link.active::after,body:has(#view-home.active) .
 #ruRosterGallery{min-width:0;color:var(--ru-ivory);padding:clamp(8px,1.4vw,24px);background:linear-gradient(180deg,#120d09a0,#120d09e0),var(--ru-stone);border:1px solid #73542d;box-shadow:0 8px 24px #0008}
 .ru-roster-heading{min-height:clamp(112px,12vw,210px);display:grid;place-items:center;background:url('/assets/ru-roster-left.webp') left center/auto 100% no-repeat,url('/assets/ru-roster-right.webp') right center/auto 100% no-repeat;position:relative;overflow:hidden}
 .ru-roster-heading-copy{position:relative;text-align:center;padding:14px 12px;background:radial-gradient(ellipse,#100c09e8 40%,#100c0900 80%);width:min(100%,850px)}
-.ru-roster-heading h2{margin:0;display:flex;align-items:center;justify-content:center;gap:10px;font:600 clamp(28px,3.1vw,54px) Georgia,serif;color:#f3d7a0;text-shadow:0 3px 6px black}
-.ru-roster-heading h2 img{width:clamp(32px,4vw,60px);height:auto}
+.ru-roster-heading h1{margin:0;display:flex;align-items:center;justify-content:center;gap:10px;font:600 clamp(28px,3.1vw,54px) Georgia,serif;color:#f3d7a0;text-shadow:0 3px 6px black}
+.ru-roster-heading h1 img{width:clamp(32px,4vw,60px);height:auto}
 .ru-roster-heading p{margin:7px 0;font:italic clamp(15px,1.35vw,22px) Georgia,serif;color:#f0d7ac}
 .ru-roster-toolbar{display:grid;grid-template-columns:minmax(150px,2fr) repeat(3,minmax(115px,1fr)) auto auto;gap:10px;align-items:center;margin:14px 0 8px}
 .ru-roster-toolbar label{min-width:0;margin:0}.ru-roster-toolbar :is(input,select){width:100%;min-height:44px;border-color:#a77b41;color:#f5e8d1;background:var(--ru-antique-face);font-size:15px}
@@ -664,7 +664,7 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
 #view-home .ru-hero{min-height:clamp(235px,53svh,720px)}
 #view-home .ru-hero-art{padding-bottom:0}
 #view-home .ru-hero-art img{max-height:39svh;object-fit:contain}
-#view-home .ru-hero-copy h2{font-size:clamp(30px,min(3.25vw,6svh),77px)}
+#view-home .ru-hero-copy h1{font-size:clamp(30px,min(3.25vw,6svh),77px)}
 #view-home .ru-intro{margin-block:clamp(7px,1.4svh,16px) clamp(12px,2svh,30px);font-size:clamp(17px,min(1.9vw,3.2svh),40px)}
 #view-home .ru-role{min-height:clamp(62px,11svh,140px)}
 #view-home .ru-feature{min-height:clamp(92px,19svh,290px)}
@@ -675,7 +675,7 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
   #view-home .ru-hero{min-height:0}
   #view-home .ru-hero-art{height:clamp(40px,10svh,132px)}
   #view-home .ru-hero-copy{padding:4px 3px 3px}
-  #view-home .ru-hero-copy h2{font-size:clamp(24px,6.9vw,39px);margin:4px 0}
+  #view-home .ru-hero-copy h1{font-size:clamp(24px,6.9vw,39px);margin:4px 0}
   #view-home .ru-rule{margin:4px auto}
   #view-home .ru-intro{font-size:clamp(15px,4vw,23px);margin-block:5px 9px}
   #view-home .ru-roles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -1951,7 +1951,7 @@ html.ru-fire-paused .ru-fire-patch{animation-play-state:paused!important}
 
 /* Homebrew uses the same category dividers and selected state as the rules catalogs. */
 #hbSide .hb-kind{padding-block:5px;border-bottom:1px solid var(--ru-line);flex-wrap:wrap}
-#hbSide .hb-kind h4{font:600 16px Georgia,serif;color:var(--ru-gold-bright);letter-spacing:.015em}
+#hbSide .hb-kind h2{font:600 16px Georgia,serif;color:var(--ru-gold-bright);letter-spacing:.015em}
 #hbSide [data-hbsel].on{background:var(--ru-antique-selected);color:var(--ru-ivory);border-color:var(--ru-line)}
 #hbMain :is(.hb-row,.hb-fxrow,.hb-fxrow>*),#hbSide [data-hbsel]{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #hbMain .hb-row{padding:10px;border:1px solid var(--ru-line)}
@@ -2268,4 +2268,14 @@ body:has(#newsPanel:not([hidden])) #hbAlert{display:none}
   #view-home .ru-feature small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #view-home .ru-home-access-btn{font-size:13px}
   #view-home .ru-role small{margin-top:2px}
+}
+
+/* Keep one page heading when alternate views hide their illustrated hero. */
+#view-map:not(.map-run)>#ruRunMapTitle,#view-roster.ru-gallery-open>#ruRosterSheetTitle{display:none}
+
+/* Cold Home can be painted before the full rules workspace downloads. */
+html.landing-only #storeBadge{display:none!important}
+#forgeWorkspaceStatus:not([hidden]){
+  position:fixed;z-index:45;bottom:calc(62px + env(safe-area-inset-bottom));
+  left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);
 }

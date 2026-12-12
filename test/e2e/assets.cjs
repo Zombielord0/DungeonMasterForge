@@ -26,7 +26,7 @@ const server = http.createServer((req, res) => {
   // the files are up to date with data/*.json
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   const files = [...html.matchAll(/(?:src|href)="(\/assets\/[\w.]+)"/g)].map(m => m[1]);
-  check("the page loads five fingerprinted files (data, code, styling)", files.length === 5, files.join(", "));
+  check("the page names six fingerprinted files (data, code, styling and the entry loader)", files.length === 6 && files.some(f=>/^\/assets\/entry\./.test(f)), files.join(", "));
   const extraMonsters = html.match(/name="forge-extra-monsters" content="([^"]+)"/)?.[1];
   check("the extra monster catalog is lazy", !!extraMonsters && !files.includes(extraMonsters) && !sw.includes(extraMonsters));
   const { legacySpells } = JSON.parse(fs.readFileSync(path.join(DATA, "spell-grants.json"), "utf8"));

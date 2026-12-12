@@ -55,7 +55,8 @@ function npcCardPortrait(n, mode, id) {
     <div class="ru-npc-portrait-actions">
       <button class="btn sm" type="button" data-npc-portrait="choose" data-portrait-mode="${mode}" data-portrait-id="${key}" aria-label="${has ? "Change" : "Add"} image for ${named}">${has ? "Change image" : "Add image"}</button>
       ${has || artSlot ? `<button class="btn sm" type="button" data-npc-portrait="remove" data-portrait-mode="${mode}" data-portrait-id="${key}" aria-label="Remove image for ${named}"${has ? "" : " hidden"}>Remove image</button>` : ""}
-      ${artSlot ? `<button class="btn sm" type="button" data-npc-portrait="migrate" data-portrait-mode="${mode}" data-portrait-id="${key}" hidden>Sync browser image</button><span class="muted" data-art-state></span>` : ""}
+      ${artSlot ? `<button class="btn sm" type="button" data-npc-portrait="migrate" data-portrait-mode="${mode}" data-portrait-id="${key}" hidden>Sync browser image</button>` : ""}
+      <span class="muted" data-art-state role="status">${n._portraitUrl ? "Draft image. Save NPC to keep it." : url ? "Linked image" : ""}</span>
     </div></div>`;
 }
 function discardNpcDraftImage(n) {
@@ -377,24 +378,28 @@ function loadNpcLibraryPortraits(box) {
         if (!pic) { pic=document.createElement("img"); pic.className="ru-catalog-photo"; pic.alt=""; surface.prepend(pic); }
         pic.src=result.image; pic.removeAttribute("data-ru-npc-portrait");
         if (!label) return; // The gallery thumbnail has no editing controls.
-        label.textContent="Synced to your account";
+        label.textContent=ART_LOCATION.account;
         const change=surface.querySelector('[data-npc-portrait="choose"]'), remove=surface.querySelector('[data-npc-portrait="remove"]');
         change.textContent="Change image";
         const name=npcPortraitTarget("lib",id)?.name || "this NPC";
         change.setAttribute("aria-label","Change image for "+name); remove.hidden=false;
       } else if (result.version>0) {
-        surface.querySelector("[data-ru-npc-portrait]")?.remove();
+        const previous = surface.querySelector("[data-ru-npc-portrait]");
+        if (previous) { previous.remove(); if (label) label.textContent=""; }
       } else {
         const key=npcPortraitTarget("lib",id)?.img;
         if (migration && key && await MAPIMG.get(key) && surface.isConnected && AccountArt.scope()===owner) {
-          migration.hidden=false; label.textContent="Saved in this browser only";
+          migration.hidden=false;
         }
       }
     }).catch(()=>{});
   }
   for (const image of box.querySelectorAll("[data-ru-npc-portrait]")) {
     MAPIMG.get(image.dataset.ruNpcPortrait).then(blob => {
-      if (!blob || !image.isConnected || !image.hasAttribute("data-ru-npc-portrait") || npcLibraryPortraits.has(image)) return;
+      if (!image.isConnected || !image.hasAttribute("data-ru-npc-portrait") || npcLibraryPortraits.has(image)) return;
+      const label = image.closest(".ru-npc-portrait")?.querySelector("[data-art-state]");
+      if (!blob) { if (label) label.textContent="Image not available in this browser"; return; }
+      if (label) label.textContent=ART_LOCATION.browser;
       const url = URL.createObjectURL(blob);
       npcLibraryPortraits.set(image, url);
       image.src = url;
@@ -617,7 +622,7 @@ function wpSetCamp(p, c, on) {
   c.lore = c.lore || [];
   if (on) { if (!c.lore.some(l => l.wpId === p.id)) c.lore.unshift({ id: uid("lo"), name: p.name, type: "place", tags: (p.tags || []).slice(), desc: p.desc || "", sections: JSON.parse(JSON.stringify(p.sections || [])), ...(p.imgUrl ? { imgUrl: p.imgUrl } : {}), wpId: p.id }); }
   else c.lore = c.lore.filter(l => l.wpId !== p.id);
-  Store.save(c);
+  return Store.save(c);
 }
 async function wpDelete(p) {
   const kids = W.places.filter(x => x.parent === p.id), up = wp(p.parent), npcN = npcGroups().filter(g => g.n.placeId === p.id).length, camps = wpCamps(p.id);
@@ -867,11 +872,35 @@ function wbRegionPins(d) {
 const WB_DEFAULTS = { settlement: { size: "town", terrain: "", npcs: true, places: true }, tavern: { quality: "", npcs: true }, shop: { type: "", size: "town", level: "", npcs: true, rar: [], amount: "normal", moodIx: "" }, temple: { domain: "", size: "town", npcs: true }, dungeon: { theme: "", level: "", map: true }, region: { shape: "coast", land: "balanced", climate: "temperate", towns: "few", realms: "0", names: {} } };
 /* The settlement size of the nearest village, town or city a place is in (or the place itself), or null. */
 function wpSettleSize(id) { const p = id && wp(id); if (!p) return null; const hit = wpPath(p).reverse().find(x => ["village", "town", "city"].includes(x.type)); return hit ? hit.type : null; }
-function wbStart(kind) { const prev = W.build; W.build = { kind, seed: newSeed(), o: { ...WB_DEFAULTS[kind], name: "" }, parent: prev ? prev.parent : (W.sel && wp(W.sel) ? W.sel : null), camp: prev ? prev.camp : W.camp }; }
+// Keep the generated IDs through failed or interrupted writes. The draft is
+// private to the current account and tab; opening World Builder resumes it.
+const wbPendingKey = () => "dmforge.worldBuilderPending.v1." + (Cloud.uid || "local");
+function wbRemember(pending) {
+  try {
+    if (pending) sessionStorage.setItem(wbPendingKey(), JSON.stringify(pending));
+    else sessionStorage.removeItem(wbPendingKey());
+  } catch { /* a live tab still retains its retry state */ }
+}
+function wbRecover() {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(wbPendingKey()) || "null");
+    return p && typeof p.placeId === "string" && Array.isArray(p.npcs) ? p : null;
+  } catch { return null; }
+}
+function wbStart(kind) { const prev = W.build; W.build = { owner:wbPendingKey(), kind, seed: newSeed(), o: { ...WB_DEFAULTS[kind], name: "" }, parent: prev ? prev.parent : (W.sel && wp(W.sel) ? W.sel : null), camp: prev ? prev.camp : W.camp }; }
 function wbMapDraw() { const cv = $("#wbMapCv"); if (!cv || !W.build) return; const d = wbDraft(); if (!d.atlas) return; atlasDraw(cv, d.atlas, { picture: null, pins: wbRegionPins(d), names: d.atlas.names.filter(f => f.name), title: d.name }); }
 const wbDraft = () => WB[W.build.kind](makeRng("wb", W.build.kind, W.build.seed), W.build.o);
 function wbCount(d) { let p = 0, n = 0; const walk = x => { p++; n += x.npcs.length; x.kids.forEach(walk); }; walk(d); return { p, n }; }
 function wbHTML() {
+  if (!W.build || W.build.owner !== wbPendingKey()) { wbStart("settlement"); W.build.pending = wbRecover(); }
+  if (W.build.pending) {
+    const b = W.build;
+    return `<div class="card"><h2>${esc(b.pending.name)}</h2>
+      <p role="status">${esc(b.busy ? "Saving and checking the related records…" : b.reason || "This place has a save to finish.")}</p>
+      <div class="row"><button class="btn primary" type="button" data-w="wbadd"${b.busy ? " disabled" : ""}>Retry save</button>
+      <button class="btn" type="button" data-w="wbforget"${b.busy ? " disabled" : ""}>Dismiss retry</button></div></div>`;
+  }
+
   const B = W.build, o = B.o, d = wbDraft(), cnt = wbCount(d), sel = (k, opts, any = "Any") => `<select data-wb="${k}" aria-label="${k}">${any ? `<option value="">${any}</option>` : ""}${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(o[k]) === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   const chk = (k, l) => `<label class="check"><input type="checkbox" data-wb="${k}" ${o[k] !== false ? "checked" : ""}> ${l}</label>`;
   const f = (l, h) => `<div class="field" style="flex:1 1 160px"><label>${l}</label>${h}</div>`;
@@ -907,8 +936,8 @@ function wbHTML() {
     <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="muted" style="font-size:14px;align-self:center;flex:1 1 200px">Adds ${cnt.p} place${cnt.p === 1 ? "" : "s"}${cnt.n ? ` and ${cnt.n} NPC${cnt.n === 1 ? "" : "s"}` : ""}.</span><button class="btn" type="button" data-w="wbroll" style="flex:0 0 auto">🎲 Roll again</button><button class="btn primary" type="button" data-w="wbadd" style="flex:0 0 auto">✓ Add to World</button></div>
   </div>`;
 }
-function wbCommit() {
-  const B = W.build; if (!B) return null; const d = wbDraft(), camp = B.camp && Store.get(B.camp), npcs = [], pinIds = {};
+function wbStage() {
+  const B = W.build; if (!B) return null; const d = wbDraft(), npcs = [], pinIds = {};
   const originalCount = W.places.length, wasDirty = W.dirty;
   const make = (x, parent) => {
     const p = wpNew({ name: x.name.slice(0, 120), type: x.type, parent: parent || null, desc: x.desc, sections: x.sections.map(s2 => ({ ...s2 })), ...(x.shop ? { shop: x.shopFull || x.shop } : {}), ...(x.atlas ? { atlas: JSON.parse(JSON.stringify(x.atlas)) } : {}), ...(x.map ? { map: { ...x.map, id: uid("m"), saved: Date.now() } } : {}) });
@@ -925,15 +954,44 @@ function wbCommit() {
     W.dirty = wasDirty;
     return null;
   }
-  let partial = false;
-  if (camp) {
-    (camp.npcs ||= []).push(...npcs);
-    wpSetCamp(top, camp, true);
-  } else if (npcs.length && !npcLooseSave([...npcLoose(), ...npcs])) {
-    partial = true;
+  const pending = { placeId:top.id, name:top.name, campId:B.camp || null, npcs };
+  W.build.pending = pending;
+  wbRemember(pending);
+  return pending;
+}
+async function wbFinish(pending) {
+  const owner = wbPendingKey();
+  const top = wp(pending.placeId);
+  if (!top) return { pending:true, reason:"The place is not available on this device. Restore or sync it before retrying." };
+  const ids = ["world"];
+  if (pending.campId) {
+    const camp = Store.get(pending.campId);
+    if (!camp) return { pending:true, reason:"The selected campaign is not available. Reopen it before retrying." };
+    // Stable NPC and place IDs make repeated saves safe, including a write
+    // that reached the account but whose response never reached this tab.
+    const known = new Set((camp.npcs || []).map(n => n.id));
+    const next = { ...camp, npcs:[...(camp.npcs || []), ...pending.npcs.filter(n => !known.has(n.id))], lore:[...(camp.lore || [])] };
+    if (wpSetCamp(top, next, true) === false || !await Store.flush(next.id)) {
+      return { pending:true, reason:"The place is saved here, but its campaign NPCs and Lore link could not be saved." };
+    }
+    ids.push(next.id);
+  } else if (pending.npcs.length) {
+    const local = npcLoose(), known = new Set(local.map(n => n.id));
+    if (!npcLooseSave([...local, ...pending.npcs.filter(n => !known.has(n.id))])) {
+      return { pending:true, reason:"The place is saved here, but its NPCs could not be saved." };
+    }
+    ids.push("npclib");
   }
-  B.seed = newSeed(); B.o.name = ""; if (B.o.names) B.o.names = {};
-  return { top, partial };
+  if (wbPendingKey() !== owner || (Cloud.on && !await Cloud.flushDocs(ids))) {
+    return { pending:true, reason:"The World or campaign changes are still waiting for account confirmation." };
+  }
+  if (pending.campId) {
+    const saved = Store.get(pending.campId);
+    if (!saved?.lore?.some(l => l.wpId === top.id) || pending.npcs.some(n => !saved.npcs?.some(x => x.id === n.id))) {
+      return { pending:true, reason:"An account conflict left the NPCs or Lore link unsaved." };
+    }
+  }
+  return { top };
 }
 function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q = NL.attitude = ""; NL.generating = false; NL.selected = lib || ""; location.hash = "npc";
   setTimeout(() => { const r = lib && document.querySelector(`#npcLib [data-lib="${CSS.escape(lib)}"]`); if (r) { r.scrollIntoView({ block: "center" }); const i = r.querySelector('[data-nlf="name"]'); if (i) i.focus({ preventScroll: true }); } }, 60); }
@@ -960,7 +1018,11 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
     const a = b.dataset.w, p = wp(W.sel);
     if (a === "sel") { W.sel = b.dataset.id; W.mode = "place"; W.open.add(W.sel); renderWorld(); const h = $("#worldMain .title-input"); if (h && window.innerWidth <= 900) $("#worldMain").scrollIntoView({ block: "start" }); }
     else if (a === "tgroup") { const t = b.dataset.t; W.openT.has(t) ? W.openT.delete(t) : W.openT.add(t); renderWorld(true); const nb = $(`#worldTree [data-w="tgroup"][data-t="${t}"]`); if (nb) nb.focus(); }
-    else if (a === "build") { W.mode = "build"; if (!W.build) wbStart("settlement"); renderWorld(); const h = $("#worldMain h2"); if (h) $("#worldMain").scrollIntoView({ block: "nearest" }); }
+    else if (a === "build") {
+      W.mode = "build";
+      if (!W.build || W.build.owner !== wbPendingKey()) { wbStart("settlement"); W.build.pending = wbRecover(); }
+      renderWorld(); if ($("#worldMain h2")) $("#worldMain").scrollIntoView({ block:"nearest" });
+    }
     else if (a === "wbkind") { wbStart(b.dataset.k); renderWorld(); const nb = $(`#worldMain [data-w="wbkind"][data-k="${b.dataset.k}"]`); if (nb) nb.focus(); }
     else if (a === "wbroll") { W.build.seed = newSeed(); W.build.o.names = {}; renderWorld(); }
     else if (a === "preview3d") {
@@ -968,15 +1030,41 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
       if (d.atlas) atlasPreview3D(d.name, d.atlas, wbRegionPins(d));
       else if (d.map) dungeonPreview3D(generateDungeon(d.map), true);
     }
-    else if (a === "wbadd") {
-      const added = wbCommit();
-      if (added) {
-        const { top, partial } = added;
-        W.mode = "place"; W.sel = top.id; W.openT.add(top.type); W.q = "";
-        const q = $("#worldQ"); if (q) q.value = "";
-        renderWorld();
-        toast(partial ? `${top.name} was saved, but its NPCs could not be saved.` : `${top.name} added to your World`);
+    else if (a === "wbforget") {
+      const build = W.build;
+      if (!build?.pending || build.busy || build.owner !== wbPendingKey()) return;
+      if (await confirmBox("Dismiss this retry?", "This only clears the retry reminder. It does not delete the World place or undo any saved records.", "Dismiss retry") && W.build === build && build.owner === wbPendingKey()) {
+        wbRemember(null); wbStart("settlement"); renderWorld();
       }
+    }
+    else if (a === "wbadd") {
+      const build = W.build;
+      if (!build || build.busy || build.owner !== wbPendingKey()) return;
+      const pending = build.pending || wbStage();
+      if (!pending) return;
+      build.busy = true; renderWorld();
+      let result;
+      try { result = await wbFinish(pending); }
+      catch { result = { pending:true, reason:"The place is saved here, but its related changes are not confirmed." }; }
+      build.busy = false;
+      if (build.owner !== wbPendingKey()) return;
+      if (result.pending) {
+        build.reason = result.reason;
+        if (W.mode === "build" && W.build === build) renderWorld();
+        toast(result.reason);
+        return;
+      }
+      wbRemember(null);
+      if (W.build === build) {
+        build.pending = null; build.reason = ""; build.seed = newSeed(); build.o.name = "";
+        if (build.o.names) build.o.names = {};
+        if (W.mode === "build") {
+          W.mode = "place"; W.sel = result.top.id; W.openT.add(result.top.type); W.q = "";
+          const q = $("#worldQ"); if (q) q.value = "";
+          renderWorld();
+        }
+      }
+      toast(`${result.top.name} added to your World`);
     }
     else if (a === "openshop" && p && p.shop) shopOpen(p);
     else if (a === "tog") { const id = b.dataset.id; W.open.has(id) ? W.open.delete(id) : W.open.add(id); renderWorld(true); const nb = $(`#worldTree [data-w="tog"][data-id="${CSS.escape(id)}"]`); if (nb) nb.focus(); }

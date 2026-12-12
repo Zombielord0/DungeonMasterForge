@@ -12,9 +12,9 @@ const pulseStore = () => pulseFrom(getStore({ name: "forge-pulse", consistency: 
 export default async (req, context) => {
   db ??= getDatabase().pool;
   try { pulse ??= pulseStore(); } catch { pulse = null; }
-  let user = null;
+  let user = null, identityChecked = false;
   try {
-    const u = await getUser();
+    const u = await getUser(); identityChecked = true;
     if (u) user = { id: u.id, email: u.email, name: u.name || "" };
   } catch { user = null; }
   let art;
@@ -27,7 +27,14 @@ export default async (req, context) => {
       }
     } catch { /* Return unavailable, leaving the browser copy in place. */ }
   }
-  return handle(req, user, db, pulse, art);
+  const response = await handle(req, user, db, pulse, art);
+  // Opt into the lightweight public welcome only on a definitive sign-out.
+  // An Identity outage or a different server must use normal startup.
+  if (identityChecked && !user && req.method === "GET" &&
+      new URL(req.url).pathname === "/api/me" && response.status === 401) {
+    response.headers.set("X-RU-Welcome", "guest");
+  }
+  return response;
 };
 
 export const config = { path: "/api/*" };

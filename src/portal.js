@@ -17,6 +17,7 @@ const OFFLINE_KEY = "dmforge.offline";
 const CAMP_KEY = "dmforge.campaign";
 const PRIVATE_KEY = "dmforge.privateCharacters.";
 const PRIVATE_DOC = "pc-private.";
+const PRIVATE_RECOVERY = "dmforge.privateSaveRecovery.v1.";
 const LAST_KEY = "dmforge.lastCampaign."; // + user id: the campaign and role from last visit
 const OFFERED_KEY = "dmforge.uploadOffered.";
 const ALL_VIEWS = ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
@@ -32,6 +33,7 @@ const S = {
   charactersLoaded: false, changingParty: false, partyRevision: 0,
   members: [], activity: [], renderPending: false,
   privateMode: false, privateSaved: new Map(), privateTimer: null, privateTask: null, privateBusy: false, privateFailed:false,
+  privateConflicts: new Map(), privateConfirmedAt:0, switchingCampaign:false,
   chat: { msgs: [], open: null, drafts: {}, stopped: true, stick: false },
   shared: {},          // what the DM shares: { journal: {data, updatedAt}, turns: {data, updatedAt} }
   sharedLoaded: false, // whether that has arrived since the campaign opened (until then its Gestalt rules aren't known)
@@ -100,14 +102,7 @@ const Portal = window.Portal = {
       else location.hash="#homebrew";
       return true;
     }
-    if (pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return false; }
-    if (!await Portal.flushForReload() || !await Store.flushForReload() || (Cloud.on && !await Cloud.flushForReload())) {
-      toast("Save your changes before switching campaigns.");return false;
-    }
-    if (S.user?.id!==owner) return false;
-    try { sessionStorage.setItem(APPROVAL_TARGET,JSON.stringify(target)); } catch {}
-    localStorage.removeItem(PRIVATE_KEY + owner);localStorage.setItem(CAMP_KEY,choice.id);
-    history.replaceState(history.state,"","#homebrew");location.reload();return true;
+    return switchSavedCampaign(choice.id, { destination:"#homebrew", approval:target });
   },
   approvalSelection: () => {
     if (!approvalSelected) try { approvalSelected=JSON.parse(sessionStorage.getItem(APPROVAL_TARGET) || "null"); } catch {}
@@ -127,13 +122,7 @@ const Portal = window.Portal = {
     privateMode: S.privateMode,
     campaigns: S.campaigns.map(c => ({ id: c.id, name: c.name, role: c.role, displayName: c.displayName || "" })),
   } : null,
-  switchCampaign: async id => {
-    if (!S.user || !S.campaigns.some(c => c.id === id) || (S.camp && S.camp.id === id && !S.privateMode)) return;
-    if (S.privateMode && pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return; }
-    if (!await Portal.flushForReload()) { toast("Save your changes before switching campaigns."); return; }
-    localStorage.removeItem(PRIVATE_KEY + S.user.id);
-    localStorage.setItem(CAMP_KEY, id); location.hash = "#home"; location.reload();
-  },
+  switchCampaign: id => switchSavedCampaign(id, { destination:"#home" }),
   newCampaign: () => { if (S.user) showSetup("", "create"); else showSignIn("up"); },
   joinCampaign: () => { if (S.user) showSetup("", "join"); else showSignIn("up"); },
   signIn: () => showSignIn(),
@@ -405,7 +394,7 @@ async function dropSession() {
   try { await logout(); } catch { }
   for (const n of ["nf_jwt", "nf_refresh"]) document.cookie = `${n}=; path=/; secure; samesite=lax; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
   try { localStorage.removeItem("gotrue.user"); } catch { }
-  clearTimeout(S.privateTimer); if (S.privateMode) currentPC = null; S.privateMode = false; S.privateSaved.clear();
+  clearTimeout(S.privateTimer); if (S.privateMode) currentPC = null; S.privateMode = false; S.privateSaved.clear(); S.privateConflicts.clear(); S.privateConfirmedAt = 0;
   S.user = null; S.camp = null; S.campaigns = []; S.campaignDefaults = null;
   refreshCampaignCreationFields();
   Portal.cloud = false;
@@ -438,6 +427,30 @@ async function signOut() {
   try { await logout(); } catch { }
   localStorage.removeItem(CAMP_KEY);
   location.hash = ""; location.reload();
+}
+
+/* Home, Account, and an approval link all reload the same account surface.
+   Flush the sheets and private DM data before changing the saved campaign. */
+async function switchSavedCampaign(id, { destination, approval } = {}) {
+  const owner = S.user?.id;
+  if (!owner || S.switchingCampaign || !S.campaigns.some(c => c.id === id) || (S.camp?.id === id && !S.privateMode)) return false;
+  if (pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return false; }
+  S.switchingCampaign = true;
+  try {
+    if (!await Portal.flushForReload() || !await Store.flushForReload() || (Cloud.on && !await Cloud.flushForReload())) {
+      toast("Save your changes before switching campaigns."); return false;
+    }
+    if (S.user?.id !== owner || !S.campaigns.some(c => c.id === id)) return false;
+    localStorage.setItem(CAMP_KEY, id);
+    localStorage.removeItem(PRIVATE_KEY + owner);
+    if (approval) try { sessionStorage.setItem(APPROVAL_TARGET, JSON.stringify(approval)); } catch {}
+    if (destination) history.replaceState(history.state, "", destination);
+    location.reload();
+    return true;
+  } catch {
+    toast("Couldn't switch campaigns. Your changes are still open here.");
+    return false;
+  } finally { S.switchingCampaign = false; }
 }
 
 /* ------------------------------------------------------------ account button in the header */
@@ -478,6 +491,7 @@ function openAccount() {
     ${others.length ? `<div class="gate-sec"><h3>Switch campaign</h3>${others.map(c =>
       `<button class="camp-item" type="button" data-sw="${esc(c.id)}"><b>${esc(c.name)}</b><small>${c.role === "dm" ? "DM" : "Player"}</small></button>`).join("")}</div>` : ""}
     <div class="gate-links"><button class="linkish" type="button" data-g="private">Private characters</button>
+      ${S.privateMode && S.privateConflicts.size ? '<button class="linkish" type="button" data-g="private-conflict">Review private save conflict</button>' : ""}
       <button class="linkish" type="button" data-g="appearance" aria-haspopup="dialog">Appearance &amp; Layout</button>
       <button class="linkish" type="button" data-g="setup">Join or start another campaign</button>
       <button class="linkish" type="button" data-g="out">Sign out</button>
@@ -501,15 +515,11 @@ function openAccount() {
   };
   g.querySelector(".gate-box").onclick = async e => {
     const sw = e.target.closest("[data-sw]");
-    if (sw) {
-      if (S.privateMode && pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return; }
-      if (!await Portal.flushForReload()) { toast("Save your changes before switching campaigns."); return; }
-      localStorage.removeItem(PRIVATE_KEY + S.user.id);
-      localStorage.setItem(CAMP_KEY, sw.dataset.sw); location.reload(); return;
-    }
+    if (sw) { await switchSavedCampaign(sw.dataset.sw); return; }
     const k = e.target.closest("[data-g]"); if (!k) return;
     if (k.dataset.g === "out") signOut();
     else if (k.dataset.g === "private") await openPrivateCharacters();
+    else if (k.dataset.g === "private-conflict") reviewPrivateConflict();
     else if (k.dataset.g === "setup") showSetup();
     else if (k.dataset.g === "appearance") openAccountAppearance(g, k);
     else closeGate();
@@ -586,7 +596,7 @@ async function enter() {
   localStorage.setItem(CAMP_KEY, S.camp.id);
   try { localStorage.setItem(LAST_KEY + S.user.id, JSON.stringify(S.camp)); } catch { }
   closeGate(); unhide();
-  clearTimeout(S.privateTimer); S.privateMode = false; S.privateSaved.clear();
+  clearTimeout(S.privateTimer); S.privateMode = false; S.privateSaved.clear(); S.privateConflicts.clear(); S.privateConfirmedAt = 0;
   await startDocs();
   await startCloud({ openRoster: entry?.view === "roster" });
 }
@@ -620,21 +630,125 @@ async function openPrivateCharacters({ navigate = true, openRoster = false } = {
     if (wasCampaign) hbSet([]); // shared campaign options do not follow a player into their private area
     S.privateSaved = new Map(docs.map(d => [d.data.id, { version:d.version, json:sameJSON(d.data) }]));
     PCS.roster = docs.map(d => pcEnsure(incoming(d).data));
+    S.privateConfirmedAt = Math.max(0, ...docs.map(d => Date.parse(d.updatedAt) || 0));
+    S.privateConflicts = readPrivateRecovery();
+    for (const conflict of S.privateConflicts.values()) putLocalPrivate(conflict.id, conflict.data);
     currentPC = null; RC.id = null;
     localStorage.setItem(PRIVATE_KEY + S.user.id, "1");
     closeGate(); unhide(); rosterAfterLoad(); applyMode(null, { openRoster }); acctButton(); rerender(true);
     if (navigate) location.hash = "#roster";
-    setBadgeText("✓ Private characters", true);
+    privateSaveBadge();
+    if (S.privateConflicts.size && !$("#gate.open")) reviewPrivateConflict();
   } catch (e) {
     if (!S.privateMode && !Portal.cloud) showSetup();
     toast(e.message || "Couldn't load private characters.");
   } finally { S.privateBusy = false; }
 }
 
+/* A private version conflict is a local draft, never a blind overwrite.
+   Recovery is account-scoped and tab-local so two open tabs cannot overwrite
+   each other's edits. It survives reloads in the same tab. */
+function readPrivateRecovery() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(PRIVATE_RECOVERY + S.user.id) || "[]");
+    return new Map(saved.filter(x => x?.id && (x.data === null || x.data?.id === x.id)).map(x => [x.id, x]));
+  } catch { return new Map(); }
+}
+function writePrivateRecovery() {
+  try {
+    const key = PRIVATE_RECOVERY + S.user.id;
+    if (S.privateConflicts.size) sessionStorage.setItem(key, JSON.stringify([...S.privateConflicts.values()]));
+    else sessionStorage.removeItem(key);
+    return true;
+  } catch { return false; }
+}
+function privateSaveBadge(status) {
+  if (status) setBadgeText(status, false);
+  else if (S.privateConflicts.size) setBadgeText("Private save conflict", false);
+  else if (S.privateConfirmedAt) setBadgeText("✓ Private save " + clock(S.privateConfirmedAt), true);
+  else setBadgeText("✓ Private characters", true);
+}
+function putLocalPrivate(id, data) {
+  const idx = PCS.roster.findIndex(c => c.id === id);
+  const selected = RC.id === id, c = data && pcEnsure(incoming({ data }).data);
+  if (idx >= 0) PCS.roster.splice(idx, 1, ...(c ? [c] : []));
+  else if (c) PCS.roster.push(c);
+  if (selected && !c) RC.id = null;
+}
+function privateConflict(id, data, name) {
+  const old = S.privateConflicts.get(id);
+  S.privateConflicts.set(id, { id, data, name, copyId:old?.copyId || uid("pc") });
+  if (!writePrivateRecovery()) toast("Browser recovery is unavailable. Keep this tab open until you resolve the private save conflict.");
+}
+function reviewPrivateConflict() {
+  const conflict = S.privateConflicts.values().next().value;
+  if (!S.privateMode || !S.user || !conflict) return;
+  const owner = S.user.id;
+  const g = gate(`
+    <div class="gate-sec">
+      <h3>Review private save conflict</h3>
+      <p>Another browser saved <b>${esc(conflict.name || "this character")}</b> before this browser could ${conflict.data ? "save its edits" : "delete it"}.</p>
+      <p class="muted">${conflict.data ? "Save your edits as a separate private copy, or load the account version and discard your local edits." : "The account version is newer. Keep it, or open the sheet and choose Delete again to delete the current version."}</p>
+      <p class="gate-err" role="alert" hidden></p>
+      ${conflict.data ? '<button class="btn primary wide" type="button" data-pcr="copy">Save my edits as a copy</button>' : ""}
+      <button class="btn wide" type="button" data-pcr="account">Load account version</button>
+      <button class="linkish" type="button" data-pcr="later">Review later</button>
+    </div>`);
+  g.querySelector("button[data-pcr]").focus({ preventScroll:true });
+  g.querySelector(".gate-sec").onclick = async e => {
+    const button = e.target.closest("[data-pcr]"); if (!button || !S.privateMode || S.user?.id !== owner) return;
+    if (button.dataset.pcr === "later") { closeGate(); return; }
+    busy(g, true); gateError(g, "");
+    try {
+      // Refresh the current account document before making a choice. A known
+      // copy id makes retry safe if the server completed it but the reply failed.
+      const r = await api("me/docs?scope=private-characters");
+      if (!r.ok) throw Error("Couldn't check the account version. Try again.");
+      if (!S.privateMode || S.user?.id !== owner) return;
+      const id = conflict.id, remote = r.data.docs.find(d => d.id === PRIVATE_DOC + id && d.data?.id === id);
+      let copy = null;
+      if (button.dataset.pcr === "copy") {
+        const priorCopy = r.data.docs.find(d => d.id === PRIVATE_DOC + conflict.copyId && d.data?.id === conflict.copyId);
+        if (priorCopy) copy = priorCopy;
+        else {
+          const latest = PCS.roster.find(c => c.id === id) || conflict.data;
+          const data = { ...JSON.parse(sameJSON(latest)), id:conflict.copyId };
+          const saved = await api("me/docs/" + PRIVATE_DOC + data.id, {method:"PUT",body:{data,baseVersion:0}});
+          if (!saved.ok) throw Error(saved.data.error || "Couldn't create the private copy. Try again.");
+          copy = { data, version:saved.data.version };
+        }
+      }
+      if (!S.privateMode || S.user?.id !== owner) return;
+      if (remote) S.privateSaved.set(id, {version:remote.version,json:sameJSON(remote.data)});
+      else S.privateSaved.delete(id);
+      putLocalPrivate(id, remote?.data || null);
+      if (copy) {
+        S.privateSaved.set(copy.data.id, {version:copy.version,json:sameJSON(copy.data)});
+        putLocalPrivate(copy.data.id, copy.data);
+        RC.id = copy.data.id;
+        S.privateConfirmedAt = Date.now();
+      }
+      S.privateConflicts.delete(id); writePrivateRecovery(); S.privateFailed = false;
+      closeGate(); rerender(true); privateSaveBadge();
+      toast(copy ? "Your edits are saved in a separate private character." : "Loaded the account character.");
+      if (S.privateConflicts.size) reviewPrivateConflict(); else queuePrivateSave();
+    } catch (err) { gateError(g, err.message || "Couldn't resolve the private save."); }
+    finally { busy(g, false); }
+  };
+}
 function queuePrivateSave() {
   clearTimeout(S.privateTimer);
+  if (S.privateConflicts.size) {
+    for (const old of S.privateConflicts.values()) {
+      const live = PCS.roster.find(c => c.id === old.id && !pcIsDraft(c));
+      old.data = live ? JSON.parse(sameJSON(live)) : null;
+    }
+    writePrivateRecovery();
+  }
+  privateSaveBadge(S.privateConflicts.size ? undefined : "Private changes pending");
   S.privateTimer = setTimeout(() => { S.privateTimer = null; flushPrivate(); }, 550);
 }
+
 async function flushPrivate() {
   if (!S.privateMode || !S.user) return true;
   clearTimeout(S.privateTimer); S.privateTimer = null;
@@ -649,26 +763,39 @@ async function flushPrivate() {
         if (!c?.id || pcIsDraft(c)) continue;
         ids.add(c.id);
         const json = sameJSON(c), last = S.privateSaved.get(c.id);
-        if (last?.json === json) continue;
+        if (last?.json === json || S.privateConflicts.has(c.id)) continue;
         const r = await api("me/docs/" + PRIVATE_DOC + encodeURIComponent(c.id), {
           method:"PUT", body:{ data:JSON.parse(json), baseVersion:last?.version ?? 0 },
         });
         if (!S.privateMode || S.user?.id !== userId) return false;
+        if (r.status === 409) {
+          const live = PCS.roster.find(x => x?.id === c.id);
+          privateConflict(c.id, live ? JSON.parse(sameJSON(live)) : null, c.name);
+          continue;
+        }
         if (!r.ok) throw Error(r.data.error || "Couldn't save the private character.");
         S.privateSaved.set(c.id,{version:r.data.version,json});
+        S.privateConfirmedAt = Date.now();
       }
-      for (const [id,last] of S.privateSaved) if (!ids.has(id)) {
+      for (const [id,last] of S.privateSaved) if (!ids.has(id) && !S.privateConflicts.has(id)) {
         const r = await api("me/docs/" + PRIVATE_DOC + encodeURIComponent(id), {method:"DELETE",body:{baseVersion:last.version}});
         if (!S.privateMode || S.user?.id !== userId) return false;
+        if (r.status === 409) {
+          const live = PCS.roster.find(x => x?.id === id);
+          privateConflict(id, live ? JSON.parse(sameJSON(live)) : null, live?.name || JSON.parse(last.json).name);
+          continue;
+        }
         if (!r.ok) throw Error(r.data.error || "Couldn't delete the private character.");
         S.privateSaved.delete(id);
+        S.privateConfirmedAt = Date.now();
       }
-      S.privateFailed = false;
-      setBadgeText("✓ Private characters",true);
-      return true;
+      S.privateFailed = S.privateConflicts.size > 0;
+      privateSaveBadge(S.privateTimer && !S.privateFailed ? "Private changes pending" : undefined);
+      if (S.privateFailed && !$("#gate.open")) reviewPrivateConflict();
+      return !S.privateFailed;
     } catch(e) {
       S.privateFailed = true;
-      setBadgeText("Private changes not saved");
+      privateSaveBadge("Private changes not saved");
       toast(e.message || "Couldn't save private characters.");
       return false;
     }
@@ -678,7 +805,7 @@ async function flushPrivate() {
 }
 
 window.addEventListener("beforeunload", e => {
-  if (S.privateMode && (S.privateTimer || S.privateTask || S.privateFailed)) {
+  if (S.privateMode && (S.privateTimer || S.privateTask || S.privateFailed || S.privateConflicts.size)) {
     e.preventDefault(); e.returnValue = "";
   }
 });
@@ -688,7 +815,7 @@ function ownsShareableSheet(c) {
 }
 function privateActions(c) {
   if (!ownsShareableSheet(c)) return "";
-  return `<div class="pc-actions"><button class="btn sm${S.privateMode?" primary":""}" type="button" data-private-share>Add to campaign by code</button>
+  return `<div class="pc-actions">${S.privateMode && S.privateConflicts.size ? '<button class="btn sm" type="button" data-private-conflict>Review private save conflict</button>' : ""}<button class="btn sm${S.privateMode?" primary":""}" type="button" data-private-share>Add to campaign by code</button>
     ${S.privateMode?"":'<button class="btn sm" type="button" data-private-copy>Save a private copy</button>'}</div>`;
 }
 async function savePrivateCopy(c) {
@@ -725,8 +852,9 @@ function showJoinByCode(c) {
   };
 }
 document.addEventListener("click",async e => {
-  const button = e.target.closest("[data-private-share],[data-private-copy]");
+  const button = e.target.closest("[data-private-share],[data-private-copy],[data-private-conflict]");
   if (!button) return;
+  if (button.hasAttribute("data-private-conflict")) { reviewPrivateConflict(); return; }
   const c = rosterCur();
   if (!ownsShareableSheet(c)) return;
   if (button.hasAttribute("data-private-share")) { showJoinByCode(c); return; }
@@ -1783,6 +1911,11 @@ function renderWhispers() {
 
 /* ------------------------------------------------------------ boot */
 (async function boot() {
+  if (window.ruDemoActive === true) {
+    document.documentElement.classList.remove("gate-home");
+    unhide();
+    return;
+  }
   S.homeGuest = localStorage.getItem(OFFLINE_KEY) !== "1";
   applyMode(null);
   let cb = null;

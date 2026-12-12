@@ -250,6 +250,31 @@ const server = http.createServer((req, res) => {
   check("retrying the retained draft adds the place once",
     await z.evaluate(() => W.places.filter(place => place.name === "Quota tavern").length === 1));
 
+  // Saving the World place is not sufficient if the linked campaign write fails.
+  await z.click('#worldSide [data-w="build"]');
+  await z.click('#worldMain [data-w="wbkind"][data-k="tavern"]');
+  await z.fill('#worldMain [data-wb="name"]', "Pending campaign tavern");
+  await z.selectOption('#worldMain [data-wb="camp"]', zc);
+  await z.evaluate(() => {
+    Store.write = async () => { throw {code:"local"}; };
+  });
+  await z.click('#worldMain [data-w="wbadd"]');
+  await z.waitForFunction(() => /campaign NPCs and Lore link could not be saved/.test(document.querySelector('#worldMain [role="status"]')?.textContent || ""));
+  const staged = await z.evaluate(() => ({...W.build.pending, count:W.places.filter(p => p.name === "Pending campaign tavern").length}));
+  check("a failed campaign write leaves one place and a retry instead of a completion", staged.count === 1 && staged.npcs.length > 0);
+  await z.reload();
+  await z.waitForSelector("#worldSide [data-w=build]");
+  await z.click("#worldSide [data-w=build]");
+  await z.getByRole("button", {name:"Retry save"}).click();
+  await z.waitForFunction(() => /Pending campaign tavern added to your World/.test($("#toast").textContent));
+  check("World Builder retry survives reload without duplicate places, NPCs or Lore links", await z.evaluate(pending => {
+    const c = Store.get(pending.campId);
+    return W.places.filter(p => p.name === pending.name).length === 1 &&
+      c.lore.filter(l => l.wpId === pending.placeId).length === 1 &&
+      pending.npcs.every(n => c.npcs.filter(x => x.id === n.id).length === 1) &&
+      !sessionStorage.getItem(wbPendingKey());
+  }, staged));
+
   // A failed place write must leave the persisted map and its picture usable.
   await z.goto(URL + "#map");
   const placeId = await z.evaluate(async () => {

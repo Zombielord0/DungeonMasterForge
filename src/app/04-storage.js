@@ -146,9 +146,8 @@ const Store = {
   async write(c) {
     if (this.mode === "db") await this.col.doc(c.id).set(JSON.parse(JSON.stringify(c)));
     else {
-      const saved = this.lsWrite();
+      if (!this.lsWrite()) throw { code: "local" };
       if (this.mode === "cloud") Cloud.touch(c.id);
-      if (!saved) throw { code: "local" };
     }
   },
   async remove(id) {
@@ -165,9 +164,13 @@ function setBadge(state) {
   if (Store.mode === "db") { b.textContent = "✓ Saved to your account"; b.className = "badge ok"; b.title = "Campaigns are stored privately with your Claude account"; }
   else if (Store.mode === "cloud") {
     const n = Object.keys(Cloud.meta.dirty).length;
-    b.textContent = n ? (Cloud.offline ? "Saved on this device · will upload" : "Saving to your account…") : "✓ Saved to your account";
-    b.className = n ? "badge" : "badge ok";
-    b.title = n ? "Saved in this browser; it goes to your account as soon as it can be reached" : "Your Campaign Tracker, World, NPCs, custom items and monsters are saved privately to your account";
+    const at = Cloud.meta.confirmedAt && new Date(Cloud.meta.confirmedAt);
+    const time = at && at.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    const offline = Cloud.offline || !navigator.onLine;
+    b.textContent = n ? (offline ? "Saved on this device · will upload" : "Saving to your account…")
+      : offline ? "On-device copy · offline" : time ? `✓ Saved to your account · ${time}` : "Checking account saves…";
+    b.className = n || offline || !time ? "badge" : "badge ok";
+    b.title = time ? `Last confirmed by your account: ${at.toLocaleString()}` : "Account sync has not yet been confirmed on this device";
   }
   else { b.textContent = "Saved in this browser only"; b.className = "badge"; b.title = "Use 💾 Backup to keep a copy somewhere safe"; }
 }
@@ -181,7 +184,7 @@ function setBadge(state) {
    - Docs: one per Tracker campaign (its id, "c-…"), plus "world", "npclib", "items" and "mymonsters" (CLOUD_LISTS).
    - The browser's own data (made without an account) is set aside in STASH_KEY while signed in, offered once to be added to
      the account, and put back on signing out, so it's never lost or mixed into someone else's account.
-   - Two devices: a campaign changed on both asks which to keep; a list keeps the entries from both. */
+   - Two devices: a campaign changed on both asks which to keep; a list incorporates both devices' independent changes, including deletions. */
 const SYNC_KEY = "dmforge.sync.v1", STASH_KEY = "dmforge.stash.v1", STASH_OFFERED = "dmforge.stashOffered.";
 const CLOUD_LISTS = {
   /* the world doc also carries the world map (W.atlas): a merge keeps the first copy's */
@@ -195,15 +198,63 @@ const lsJSON = k => { try { return JSON.parse(localStorage.getItem(k) || "null")
 /* both lists' entries; for the same id, `win`'s copy */
 const listUnion = (win, other) => { const ids = new Set(win.map(x => x && x.id)); return [...win, ...other.filter(x => x && !ids.has(x.id))]; };
 
+// A compact, order-independent fingerprint detects whether each record changed
+// from the last server-confirmed version without copying full maps into sync metadata.
+function cloudRecordHash(value) {
+  const ordered = v => Array.isArray(v) ? v.map(ordered) : v && typeof v === "object"
+    ? Object.fromEntries(Object.keys(v).sort().map(k => [k, ordered(v[k])])) : v;
+  const str = JSON.stringify(ordered(value));
+  let a = 2166136261, b = 0x9e3779b9;
+  for (let i = 0; i < str.length; i++) {
+    a = Math.imul(a ^ str.charCodeAt(i), 16777619);
+    b = Math.imul(b ^ str.charCodeAt(i), 0x85ebca6b);
+  }
+  return (a >>> 0).toString(36) + "." + (b >>> 0).toString(36);
+}
+const cloudRecordKey = x => x && typeof x.id === "string" && x.id;
+function cloudListBase(def, data) {
+  const out = Object.fromEntries(def.items(data).filter(cloudRecordKey).map(x => [x.id, cloudRecordHash(x)]));
+  if (def === CLOUD_LISTS.world) out["\u0000atlas"] = data?.atlas ? cloudRecordHash(data.atlas) : null;
+  return out;
+}
+function cloudListMerge(def, local, remote, base, preferLocal = true) {
+  const lm = new Map(def.items(local).filter(cloudRecordKey).map(x => [x.id, x]));
+  const rm = new Map(def.items(remote).filter(cloudRecordKey).map(x => [x.id, x]));
+  const result = [], conflicts = [];
+  for (const id of new Set([...lm.keys(), ...rm.keys()])) {
+    const l = lm.get(id), r = rm.get(id);
+    const lh = l ? cloudRecordHash(l) : null, rh = r ? cloudRecordHash(r) : null;
+    const before = base && Object.hasOwn(base, id) ? base[id] : null;
+    let keep;
+    if (lh === rh) keep = l;
+    else if (!base && (!l || !r)) keep = l || r; // legacy unknown history: never infer deletion
+    else if (lh === before) keep = r;
+    else if (rh === before) keep = l;
+    else { conflicts.push(id); keep = preferLocal ? l : r; }
+    if (keep) result.push(keep);
+  }
+  // Older/imported entries without IDs were never targetable by a named deletion.
+  const extras = new Map([...def.items(remote), ...def.items(local)].filter(x => x && !cloudRecordKey(x)).map(x => [cloudRecordHash(x), x]));
+  let sources = [local, remote];
+  if (def === CLOUD_LISTS.world && base && Object.hasOwn(base, "\u0000atlas")) {
+    const before = base["\u0000atlas"], l = local?.atlas, r = remote?.atlas;
+    const lh = l ? cloudRecordHash(l) : null, rh = r ? cloudRecordHash(r) : null;
+    if (lh !== rh && lh !== before && rh !== before) conflicts.push("\u0000atlas");
+    sources = [{ atlas:lh === rh ? l : lh === before ? r : rh === before || preferLocal ? l : r }];
+  }
+  return { conflicts, data: def.make([...result, ...extras.values()], ...sources) };
+}
+const CLOUD_LIST_LABELS = { world:"World places", npclib:"NPCs", items:"custom items", mymonsters:"custom monsters" };
+
 const Cloud = {
   on: false, uid: null, api: null, offline: false, timers: {}, busy: {}, again: {}, retry: null,
-  meta: { owner: null, v: {}, dirty: {}, gone: {} },
-  readMeta() { const m = lsJSON(SYNC_KEY) || {}; return { owner: m.owner || null, v: m.v || {}, dirty: m.dirty || {}, gone: m.gone || {} }; },
+  meta: { owner: null, v: {}, dirty: {}, gone: {}, listBase: {}, confirmedAt: null },
+  readMeta() { const m = lsJSON(SYNC_KEY) || {}; return { owner: m.owner || null, v: m.v || {}, dirty: m.dirty || {}, gone: m.gone || {}, listBase: m.listBase || {}, confirmedAt: m.confirmedAt || null }; },
   saveMeta() { try { localStorage.setItem(SYNC_KEY, JSON.stringify(this.meta)); } catch { } },
   local(id) { return id.startsWith("c-") ? Store.cache.get(id) : (lsJSON(CLOUD_LISTS[id].key) || CLOUD_LISTS[id].make([])); },
   setLocal(id, data) {
     if (id.startsWith("c-")) { if (data) Store.cache.set(id, data); else Store.cache.delete(id); return; }
-    try { localStorage.setItem(CLOUD_LISTS[id].key, JSON.stringify(data)); } catch { toast("This browser's storage is full; your account still has everything"); }
+    try { localStorage.setItem(CLOUD_LISTS[id].key, JSON.stringify(data)); return true; } catch { toast("This browser's storage is full; your account still has everything"); return false; }
   },
   /* after this browser's copy changed: redraw what's on screen */
   reloadAll() {
@@ -233,31 +284,36 @@ const Cloud = {
       // the browser's own data is set aside (put back on signing out); another account's leftover copy is dropped
       if (!meta.owner) this.stashAdd();
       CLOUD_KEYS.forEach(k => localStorage.removeItem(k));
-      meta = { owner: userId, v: {}, dirty: {}, gone: {} };
+      meta = { owner: userId, v: {}, dirty: {}, gone: {}, listBase: {}, confirmedAt: null };
     }
     this.meta = meta; Object.assign(this, { on: true, uid: userId, offline: false });
     Store.mode = "cloud"; Store.reload();
 
     // merge the account with this browser's copy
     const server = new Map(r.data.docs.map(d => [d.id, d])), deleted = new Set(r.data.deleted);
+    meta.confirmedAt = Date.now();
     for (const id of Object.keys(meta.gone)) { if (server.has(id)) this.remove(id); else delete meta.gone[id]; server.delete(id); }
     const ids = new Set([...server.keys(), ...Store.cache.keys(), ...Object.keys(CLOUD_LISTS)]);
     let copies = 0;
     for (const id of ids) {
       if (!id.startsWith("c-") && !CLOUD_LISTS[id]) continue;
       const S = server.get(id), L = id.startsWith("c-") ? Store.cache.get(id) : lsJSON(CLOUD_LISTS[id].key), dirty = !!meta.dirty[id];
-      if (deleted.has(id) && !S) { if (L) this.setLocal(id, null); delete meta.v[id]; delete meta.dirty[id]; continue; }
+      if (deleted.has(id) && !S) { if (L) this.setLocal(id, null); delete meta.v[id]; delete meta.dirty[id]; delete meta.listBase[id]; continue; }
       if (!S) { if (L && (id.startsWith("c-") || CLOUD_LISTS[id].items(L).length)) { meta.dirty[id] = true; delete meta.v[id]; } continue; }
       if (!L || !dirty || meta.v[id] === S.version) {
-        if (!L || !dirty) { this.setLocal(id, S.data); delete meta.dirty[id]; }
+        if (!L || !dirty) {
+          if (this.setLocal(id, S.data) === false) continue;
+          delete meta.dirty[id];
+        }
+        if (CLOUD_LISTS[id]) meta.listBase[id] = cloudListBase(CLOUD_LISTS[id], S.data);
         meta.v[id] = S.version; continue;
       }
       // changed here and on another device since this browser last saved
-      meta.v[id] = S.version;
       if (id.startsWith("c-")) {
+        meta.v[id] = S.version;
         const copy = { ...L, id: uid("c"), name: `${L.name || "Campaign"} (copy from this device)` };
         this.setLocal(id, S.data); this.setLocal(copy.id, copy); meta.dirty[copy.id] = true; delete meta.dirty[id]; copies++;
-      } else { const D = CLOUD_LISTS[id]; this.setLocal(id, D.make(listUnion(D.items(L), D.items(S.data)), L, S.data)); }
+      } else if (!await this.mergeList(id, S, meta) && this.meta !== meta) return;
     }
     Store.lsWrite(); this.saveMeta(); this.reloadAll();
     if (copies) toast(`${copies} campaign${copies > 1 ? "s were" : " was"} changed on another device too; this device's version was kept as a copy`);
@@ -285,7 +341,7 @@ const Cloud = {
     const stash = lsJSON(STASH_KEY) || {};
     for (const [k, raw] of Object.entries(stash)) { try { localStorage.setItem(k, raw); } catch { } }
     localStorage.removeItem(STASH_KEY); localStorage.removeItem(SYNC_KEY);
-    Object.assign(this, { on: false, uid: null, offline: false, timers: {}, busy: {}, again: {}, meta: { owner: null, v: {}, dirty: {}, gone: {} } });
+    Object.assign(this, { on: false, uid: null, offline: false, timers: {}, busy: {}, again: {}, meta: { owner: null, v: {}, dirty: {}, gone: {}, listBase: {}, confirmedAt: null } });
     Store.mode = "local"; this.reloadAll();
   },
   /* set the browser's own data aside (added to anything already set aside) */
@@ -354,6 +410,8 @@ const Cloud = {
     if (this.meta !== meta) return false;
     if (r.ok) {
       this.meta.v[id] = r.data.version;
+      if (CLOUD_LISTS[id]) meta.listBase[id] = cloudListBase(CLOUD_LISTS[id], data);
+      meta.confirmedAt = Date.now();
       if (!this.again[id]) delete this.meta.dirty[id];
     } else if (r.status === 409 && r.data.current) await this.clash(id, r.data.current, meta);
     else if (r.status === 413) toast(r.data.error || "Too large to save to your account");
@@ -363,14 +421,32 @@ const Cloud = {
     this.saveMeta(); setBadge();
     return r.ok || !meta.dirty[id] || !!this.again[id];
   },
+  async mergeList(id, current, meta) {
+    const def = CLOUD_LISTS[id], here = this.local(id), base = meta.listBase[id];
+    let merge = cloudListMerge(def, here, current.data, base);
+    if (merge.conflicts.length) {
+      const keep = await confirmBox(`${CLOUD_LIST_LABELS[id]} changed on another device`,
+        `Keep this device's version of the ${merge.conflicts.length} conflicting record(s)? Cancel uses the account versions. Changes to different records are kept either way.`, "Keep this device's");
+      if (this.meta !== meta) return false;
+      const latest = this.local(id);
+      // Don't apply a choice to records that changed while this prompt was open.
+      if (JSON.stringify(latest) !== JSON.stringify(here)) return false;
+      merge = cloudListMerge(def, here, current.data, base, keep);
+    }
+    if (!this.setLocal(id, merge.data)) return false;
+    meta.v[id] = current.version;
+    meta.listBase[id] = cloudListBase(def, current.data);
+    return true;
+  },
   /* another device saved since this one loaded it */
   async clash(id, current, meta) {
-    meta.v[id] = current.version;
-    if (!id.startsWith("c-")) { // lists: keep both devices' entries
-      const D = CLOUD_LISTS[id], here = this.local(id); this.setLocal(id, D.make(listUnion(D.items(here), D.items(current.data)), here, current.data));
+    if (!id.startsWith("c-")) {
+      const D = CLOUD_LISTS[id];
+      if (!await this.mergeList(id, current, meta)) { if (this.meta === meta) delete this.again[id]; return; }
       try { D.reload(); } catch { }
       this.again[id] = true; return;
     }
+    meta.v[id] = current.version;
     const mine = Store.get(id), name = (mine && mine.name) || (current.data && current.data.name) || "This campaign";
     const keep = await confirmBox(`“${name}” was changed on another device`,
       "Keep the version on this device and replace the other one? Cancel loads the other device's version here instead.", "Keep this device's");
@@ -388,6 +464,15 @@ const Cloud = {
   async flushAll(ms) {
     const ids = Object.keys(this.meta.dirty);
     await Promise.race([Promise.all(ids.map(id => this.push(id))), new Promise(r => setTimeout(r, ms))]);
+  },
+  async flushDocs(docIds) {
+    const meta = this.meta;
+    for (;;) {
+      if (!this.on || this.meta !== meta) return false;
+      const ids = [...new Set(docIds)].filter(id => meta.dirty[id] || this.busy[id]);
+      if (!ids.length) return true;
+      if ((await Promise.all(ids.map(id => this.push(id)))).includes(false)) return false;
+    }
   },
   async flushForReload() {
     const meta = this.meta;

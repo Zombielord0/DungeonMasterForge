@@ -107,7 +107,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <div class="ru-hero">
     <div class="ru-hero-art"><img src="/assets/ru-wordmark.webp" alt="" width="460" height="210"></div>
     <div class="ru-hero-copy">
-      <h2 id="ruWelcome">Well met, adventurer!</h2>
+      <h1 id="ruWelcome">Well met, adventurer!</h1>
       <div class="ru-rule" aria-hidden="true"><span>◆</span></div>
       <p class="ru-intro">A complete tabletop RPG toolkit for players and Dungeon Masters.</p>
       <div class="ru-roles">
@@ -233,6 +233,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <h1 id="ruTabTitle-map">Dungeon Map</h1>
     <p>Browse saved maps, build new ones, and run them at the table.</p>
   </div>
+  <h1 id="ruRunMapTitle" class="sr-only">Dungeon Map</h1>
   <div class="ru-collection-search" data-ru-card-search="map">
     <label class="sr-only" for="ruTabSearch-map">Search saved maps</label>
     <input type="search" id="ruTabSearch-map" autocomplete="off" placeholder="Search saved maps…">
@@ -365,7 +366,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         </fieldset>
       </div>
       <div class="card" id="roomKeyCard" style="margin-top:14px">
-        <div class="sec-h"><h3>Room Key</h3><span class="sp"></span><span class="muted" style="font-size:14px">1 square = 5 ft · encounter math uses the 5e DMG XP thresholds</span></div>
+        <div class="sec-h"><h2 class="ru-sub-heading">Room Key</h2><span class="sp"></span><span class="muted" style="font-size:14px">1 square = 5 ft · encounter math uses the 5e DMG XP thresholds</span></div>
         <div id="roomKey"></div>
       </div>
     </div>
@@ -392,7 +393,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </div>
   <div class="tlayout">
     <div class="card side">
-      <div class="sec-h"><h3>Campaigns</h3></div>
+      <div class="sec-h"><h2 class="ru-sub-heading">Campaigns</h2></div>
       <div class="ru-view-picker" role="group" aria-label="Campaigns and encounters view" data-ru-view-picker="list"></div>
       <div id="campList"></div>
       <form id="newCampForm">
@@ -825,10 +826,11 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= CHARACTERS (forge, saved characters and the sheet in one tab) ================= -->
 <section class="view" id="view-roster">
+  <h1 id="ruRosterSheetTitle" class="sr-only">Character sheets</h1>
   <button type="button" id="ruRosterBack" class="btn sm ru-roster-back">‹ Character roster</button>
   <button type="button" id="ruRosterListToggle" class="btn sm ru-roster-back" aria-controls="rosterBox" aria-expanded="true">Hide quick character list</button>
   <div id="ruRosterGallery" hidden>
-    <div class="ru-roster-heading"><div class="ru-roster-heading-copy"><h2><img src="/assets/ru-home-swords.svg" width="54" height="54" alt=""> Characters</h2><p>Manage your adventurers, create new characters, and prepare for adventure.</p><div class="ru-rule" aria-hidden="true"><span>◆</span></div></div></div>
+    <div class="ru-roster-heading"><div class="ru-roster-heading-copy"><h1><img src="/assets/ru-home-swords.svg" width="54" height="54" alt=""> Characters</h1><p>Manage your adventurers, create new characters, and prepare for adventure.</p><div class="ru-rule" aria-hidden="true"><span>◆</span></div></div></div>
     <div class="ru-roster-toolbar">
       <label class="ru-roster-search"><span class="sr-only">Search characters</span><input type="search" id="ruRosterSearch" placeholder="Search characters…" autocomplete="off"></label>
       <label><span class="sr-only">Campaign</span><select id="ruRosterCampaign"><option value="">All campaigns</option></select></label>
@@ -1044,6 +1046,8 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </dialog>
 <div id="toast"></div>
 
+<div id="forgeWorkspaceStatus" class="card" hidden><span role="status"></span> <button class="btn" type="button" hidden>Try again</button></div>
+<template id="forge-workspace-scripts">
 <!-- The built-in spells, monsters and items, then the app. npm run build writes these into public/assets/ with a fingerprint in each name. -->
 <script defer src="/assets/spells.js"></script>
 <script defer src="/assets/monsters.js"></script>
@@ -1055,5 +1059,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 <script defer src="/assets/extra-books.js"></script>
 <script defer src="/assets/app.js"></script>
 <script type="module" src="/portal.js"></script>
+</template>
+<script src="/assets/entry.js"></script>
 </body>
 </html>

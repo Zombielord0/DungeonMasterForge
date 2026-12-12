@@ -310,6 +310,8 @@ const mapPreviewBundle = buildSync({
 });
 emit("map-preview", "js", `/*!\n${read("node_modules/three/LICENSE")}*/\n${mapPreviewBundle.outputFiles[0].text}`);
 
+emit("entry", "js", read("src/entry.js"));
+
 // 3. the page and the service worker point at them
 let html = read("src/index.html");
 for (const [src, built] of Object.entries(out)) {

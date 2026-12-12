@@ -8,7 +8,11 @@ function renderHome() {
   const player = !!camp && camp.role === "player";
   host.hidden = !info;
   $("#ruGuestHome").hidden = !!info;
-  if (!info) { host.replaceChildren(); return; }
+  if (!info) {
+    host.replaceChildren();
+    ruHomeQAControls();
+    return;
+  }
   const guest = $("#ruGuestHome");
   const others = info.campaigns;
   const bar = `<div class="home-cur"><small>${camp ? "Current campaign" : info.privateMode ? "Private characters" : "No campaign open"}</small>
@@ -54,6 +58,7 @@ function renderHome() {
   roles.replaceChildren(...Array.from(roles.querySelectorAll("a"), a => card(a, true)));
   host.querySelector(".ru-signed-hero").replaceChildren(...hero.childNodes);
   host.querySelector(".ru-features").replaceChildren(...Array.from(guest.querySelectorAll(".ru-feature"), a => card(a)));
+  ruHomeQAControls();
 
 }
 
@@ -70,6 +75,9 @@ $("#homeMain").addEventListener("click", e => {
 });
 /* the switch menu closes when you click elsewhere */
 document.addEventListener("click", e => { const d = $(".home-sw[open]"); if (d && !d.contains(e.target)) d.open = false; });
+function ruHomeQAControls() {
+  ruPlayFeaturesMenu();
+}
 /* route() runs before this file at start-up (14-boot.js): draw the page now if it's open */
 window.homeReady = true;
 if ($("#view-home").classList.contains("active")) renderHome();

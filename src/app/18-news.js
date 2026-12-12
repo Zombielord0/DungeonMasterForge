@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-12-qa-save-and-table-tools", date:"2026-12-12", title:"Safer saves and easier table setup", go:"home", items:["Private character edits can be recovered when two tabs disagree. World Builder keeps unfinished campaign saves available to retry. Home opens faster for new visitors, and the phone sheet has customizable quick actions. The Player Display has a Full screen button."] },
   { id:"2026-12-12-home-wordmark-anchor", date:"2026-12-12", title:"Keep the Home title in place", go:"home", items:["The desktop Home wordmark stays aligned with the painted scene when the page scrolls. Tool pages still use the compact scrolling toolbar."] },
   { id:"2026-12-12-home-tools-cleanup", date:"2026-12-12", title:"A simpler Home page", go:"home", items:["Home keeps the main shortcuts and campaign controls. The header menus provide access to the rest of the tools."] },
   { id:"2026-12-12-world-map-save-labels", date:"2026-12-12", title:"Safer World map saves and clearer controls", go:"world", items:["A failed World map save preserves the previous map and tells you what happened. Backup explains which pictures it includes, map hints match mouse and touch, and more form fields have accessible names."] },
@@ -1471,9 +1472,9 @@ function approvalRender(force=false) {
   const html=`<div class="approval-head"><h4>Homebrew approvals</h4><span class="badge">${s.count} pending</span></div>
     ${s.pending.length?`<ul class="approval-list">${s.pending.map((q,i)=>`<li><button class="btn" type="button" data-approval-index="${i}"><b>${esc(q.name || "Homebrew request")}</b><small>${esc(q.campaign)} · ${esc(q.submitter)}${q.kind?" · "+esc(q.kind):""}</small><span>Review →</span></button></li>`).join("")}</ul>`:s.rowsLoaded?"<p class='hint'>No pending requests in your campaigns.</p>":"<p class='hint'>Checking for approvals…</p>"}
     ${s.count>s.pending.length?`<p class="hint">Showing the latest ${s.pending.length} requests.</p>`:""}
-    <label class="approval-email">Email about Homebrew approvals
-    <select id="approvalEmailMode"${s.prefsLoaded?"":" disabled"}>${[["off","Off"],["immediate","Immediate"],["daily","Daily digest"]].map(([key,label])=>`<option value="${key}"${s.emailMode===key?" selected":""}>${label}</option>`).join("")}</select></label>
-    <p class="hint">Email delivery is not enabled yet. Your preference is saved to your account.</p>
+    ${s.emailDelivery ? `<label class="approval-email">Email about Homebrew approvals
+    <select id="approvalEmailMode">${[["off","Off"],["immediate","Immediate"],["daily","Daily digest"]].map(([key,label])=>`<option value="${key}"${s.emailMode===key?" selected":""}>${label}</option>`).join("")}</select></label>`
+      : `<p class="hint">Email delivery is not available. Homebrew approval alerts appear here.</p>`}
     <p class="hint" role="status" id="approvalStatus">${esc(s.status)}</p>`;
   if(force || box._approvalHTML!==html){
     const active=document.activeElement, index=active?.dataset?.approvalIndex;
@@ -1485,7 +1486,7 @@ function approvalRender(force=false) {
 async function loadApprovalInbox(force=false) {
   const s=approvalInbox,owner=approvalScope();
   if(s.owner!==owner) {
-    Object.assign(s,{owner,pending:[],count:0,rowsLoaded:false,emailMode:"off",prefsLoaded:false,status:"",task:null,time:0});
+    Object.assign(s,{owner,pending:[],count:0,rowsLoaded:false,emailMode:"off",prefsLoaded:false,emailDelivery:false,status:"",task:null,time:0});
     approvalRender(true);newsBadge();
   }
   if(!owner || document.hidden || !navigator.onLine || s.task || (!force && Date.now()-s.time<15000)) return;
@@ -1497,7 +1498,7 @@ async function loadApprovalInbox(force=false) {
     if(approvalScope()!==owner || s.task!==task) return;
     if(rows.ok && Array.isArray(rows.data.pending)){s.pending=rows.data.pending;s.count=rows.data.count || 0;s.rowsLoaded=true;}
     else s.status="Couldn't update the approval inbox.";
-    if(prefs?.ok){s.emailMode=prefs.data.emailMode;s.prefsLoaded=true;}
+    if(prefs?.ok){s.emailMode=prefs.data.emailMode;s.prefsLoaded=true;s.emailDelivery=prefs.data.emailDelivery===true;}
     approvalRender();newsBadge();
   } catch { if (approvalScope()===owner){s.status="Couldn't update the approval inbox.";approvalRender();} }
   finally { if(s.task===task)s.task=null; }
@@ -1521,13 +1522,13 @@ $("#approvalInbox").addEventListener("click",async e=>{
 });
 $("#approvalInbox").addEventListener("change",async e=>{
   const input=e.target.closest("#approvalEmailMode"), s=approvalInbox,owner=approvalScope();
-  if(!input || !owner || s.owner!==owner)return;
+  if(!input || !owner || s.owner!==owner || !s.emailDelivery)return;
   const emailMode=input.value;
   input.disabled=true;
   try {
     const r=await Portal.api("me/approval-preferences",{method:"PUT",body:{emailMode}});
     if(approvalScope()!==owner)return;
-    if(r.ok){s.emailMode=r.data.emailMode;s.status="Email preference saved. Delivery is not enabled yet.";}
+    if(r.ok){s.emailDelivery=r.data.emailDelivery===true;s.emailMode=r.data.emailMode;s.status=s.emailDelivery?"Email preference saved.":"";}
     else s.status=r.data.error || "Couldn't save the preference.";
   }catch{ if(approvalScope()===owner)s.status="Couldn't save the preference."; }
   finally{ if(approvalScope()===owner){input.value=s.emailMode;input.disabled=false;approvalRender();} }
@@ -1565,7 +1566,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
 newsBadge();
 
 /* ---- install as an app (PWA) ---- */
-if ("serviceWorker" in navigator && location.protocol !== "file:") window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  const forgeRegister = () => navigator.serviceWorker.register("/sw.js").catch(() => {});
+  if (document.readyState === "complete") forgeRegister();
+  else window.addEventListener("load", forgeRegister, {once:true});
+}
 
 /* Detect a deploy even when an installed app resumes the page it already has open. */
 const FORGE_UPDATE_READY = "A new version of the Forge is ready.";
