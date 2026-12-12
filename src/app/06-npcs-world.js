@@ -41,35 +41,16 @@ function npcText(n) {
   return `${n.name}: ${n.age} ${n.gender.toLowerCase()} ${n.race.toLowerCase()} ${n.occupation} (${n.attitude})\nLooks: ${n.look}. Voice: ${n.voice}; ${n.manner}.\nIdeal: ${n.ideal}. Bond: ${n.bond}. Flaw: ${n.flaw}.\nWants ${n.want}. Secret: ${n.secret}.\n"${n.quote}"\nStat block: ${n.stat} (CR ${STAT_CR[n.stat]})`;
 }
 // Local illustrated fallback. Shape and details are based on the NPC, not the room.
+// Use the same painted fallback for either roster, consistently chosen by name.
+function paintedPortraitVariant(name) {
+  const hash = Array.from(String(name || "").trim().toLowerCase()).reduce(
+    (value, ch) => Math.imul(value, 31) + ch.codePointAt(0), 0
+  );
+  return (hash >>> 0) % 4 + 1;
+}
+
 function npcPortraitIllustration(n) {
-  const race = String(n.race || n.role || "").toLowerCase();
-  const look = String(n.look || n.notes || "").toLowerCase();
-  const name = String(n.name || "");
-  const pick = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 17);
-  const elf = /elf/.test(race), tiefling = /tiefling/.test(race), dragon = /dragonborn/.test(race);
-  const orc = /orc/.test(race), dwarf = /dwarf/.test(race), old = /old|ancient|elder/.test(n.age || "");
-  const skin = (dragon ? ["#8b6550","#63756b","#77828c"] : tiefling ? ["#9b5247","#8c5670","#9d6a50"] : orc ? ["#777852","#7f8961","#9c8670"] : ["#a86f57","#cb9d79","#7d5544","#a0806f"])[pick % (dragon || tiefling || orc ? 3 : 4)];
-  const cloth = ["#623833","#42535a","#545d3d","#62516a"][pick % 4];
-  const hair = old || /silver/.test(look) ? "#aaa39a" : ["#30252a","#5f493a","#493022"][pick % 3];
-  const beard = dwarf || /beard/.test(look);
-  const bald = /shaved|bald/.test(look) || dragon;
-  return `<svg class="ru-npc-illustration" aria-hidden="true" viewBox="0 0 160 128" focusable="false">
-    <ellipse cx="80" cy="65" rx="51" ry="59" fill="#241b17" stroke="#bb9059" stroke-width="1.5"/>
-    <path d="M27 127c4-22 20-33 40-38h26c20 5 36 16 40 38" fill="${cloth}" stroke="#130e0b" stroke-width="2.5"/>
-    <path d="M63 89l17 27 17-27m-42 10 25 17 25-17" stroke="#b28a61" stroke-width="1.6" fill="none"/>
-    <path d="M69 76v18l11 9 11-9V76" fill="${skin}" stroke="#3b2420" stroke-width="2"/>
-    ${tiefling || dragon ? '<path d="M58 51C43 42 41 22 53 12c-1 15 6 19 16 23m33 16c15-9 17-29 5-39 1 15-6 19-16 23" fill="#b38965" stroke="#39291f" stroke-width="2"/>' : ""}
-    ${elf || orc ? `<path d="M61 55 45 44q1 15 15 23m39-12 16-11q-1 15-15 23" fill="${skin}" stroke="#422922" stroke-width="2"/>` : ""}
-    <path d="M56 53q0-26 24-27t24 27l-2 20q-5 16-22 20-17-4-22-20Z" fill="${skin}" stroke="#422922" stroke-width="2.5"/>
-    ${bald ? "" : `<path d="M54 57V46q2-24 25-25 21 0 28 20l-3 17q-8-18-17-22-14 13-33 10Z" fill="${hair}" stroke="#34241d" stroke-width="2"/>`}
-    <path d="M63 55l9-2m16 0 9 2M79 58l-3 12h5" fill="none" stroke="#422922" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="69" cy="61" r="2.1" fill="#241510"/><circle cx="91" cy="61" r="2.1" fill="#241510"/>
-    ${dragon ? `<path d="M70 68q10-6 20 0l5 8-8 9H73l-8-9Z" fill="${skin}" stroke="#422922" stroke-width="2"/><path d="m69 74 4 1m17-1-4 1" stroke="#422922" stroke-width="2"/>` : ""}
-    ${beard ? `<path d="M59 72q6 5 12 4l9 3 9-3q6 1 12-4l-2 15-19 12-19-12Z" fill="${hair}" stroke="#422922" stroke-width="2"/>` : '<path d="M73 79q7 3 14 0" fill="none" stroke="#422922" stroke-width="1.8"/>'}
-    ${orc ? '<path d="m68 81-3-10 9 9m18 1 3-10-9 9" fill="#e4caa3" stroke="#422922" stroke-width="1"/>' : ""}
-    ${/scar/.test(look) ? '<path d="m94 64-6 10m6-8-5 0m3 4-5 0" stroke="#702f29" stroke-width="1.3"/>' : ""}
-    ${/freckle/.test(look) ? '<path d="M64 66h1m2 2h1m3-2h1m16 0h1m3 2h1m2-2h1" stroke="#704838" stroke-width="1.8"/>' : ""}
-  </svg>`;
+  return `<span class="ru-npc-illustration ru-painted-portrait" data-portrait-variant="${paintedPortraitVariant(n.name)}" aria-hidden="true"></span>`;
 }
 function npcCardPortrait(n, mode, id) {
   const url = !n.img && (n._portraitUrl || (npcUrlOk(n.imgUrl) ? n.imgUrl : ""));

@@ -11,8 +11,8 @@
   const chat = { w: 1680, h: 560, lights: [L(.768, .668, "lantern")] };
   const maproom = { w: 941, h: 1672, lights: [L(.02, .2, "candle"), L(.013, .47, "candle"), L(.96, .32, "candle")] };
   const BACKDROPS = {
-    journal: { wide: journal, tall: journal },
-    chat: { wide: chat, tall: chat },
+    journal: { wide: journal, tall: { w: 768, h: 1024, lights: [] } },
+    chat: { wide: chat, tall: { w: 768, h: 1024, lights: [L(.656, .52, "lantern")] } },
     corridor: {
       wide: { w: 2560, h: 1429, lights: [L(.284, .322), L(.716, .322)] },   /* laptops, TVs, phones on their side */
       tall: { w: 1080, h: 1935, lights: [L(.179, .392), L(.824, .392)] },   /* phones held upright */
@@ -29,7 +29,7 @@
       wide: { w: 1672, h: 941, lights: [L(.18, .205, "lantern"), L(.82, .18, "lantern"), L(.82, .33, "lantern"), L(.033, .47, "candle"), L(.97, .195, "candle"), L(.965, .6, "fire")] },
       tall: { w: 941, h: 1672, lights: [L(.081, .23, "lantern"), L(.17, .32, "lantern"), L(.83, .25, "lantern"), L(.07, .555, "candle"), L(.92, .6, "fire")] },
     },
-    maproom: { wide: maproom, tall: maproom },
+    maproom: { wide: { w: 768, h: 512, lights: [L(.095, .33, "lantern"), L(.906, .333, "lantern")] }, tall: maproom },
   };
   // Radii in image heights. The tall artwork has smaller lights relative to its height.
   const firelightGain = 1.30; // Keep crystal lighting unchanged.
@@ -124,7 +124,7 @@
     });
     visible = !!cv.clientWidth;
     if (motion.matches || document.hidden || !torches.length || !visible) return;
-    // Follow the actual CSS asset, including the map room's wide fallback.
+    // Follow the actual CSS asset, including the room's responsive crop.
     const url = css.backgroundImage.match(/^url\("(.+)"\)$/);
     if (!url) return;
     const image = new Image();
@@ -161,7 +161,7 @@
     "backdrop-room-chat-header": [1680,560,[[.768,.668,.113,.33]]],
     "backdrop-room-tavern-wide": [1672,941,[[.18,.204,.10,.18],[.813,.171,.10,.18],[.817,.342,.105,.17],[.033,.46,.11,.18],[.962,.19,.105,.18],[.955,.57,.19,.35]]],
     "backdrop-room-library-wide": [1672,941,[[.14,.35,.10,.18],[.04,.58,.11,.18],[.978,.126,.10,.18],[.96,.53,.10,.18],[.845,.78,.10,.18]]],
-    "backdrop-room-maproom-tall": [941,1672,[[.02,.2,.19,.12],[.013,.47,.19,.12],[.96,.32,.19,.12]]],
+    "backdrop-room-maproom-wide": [768,512,[[.095,.33,.12,.22],[.906,.333,.12,.22]]],
     "ru-hero-wide": [2560,1440,homeWideLights],
     "ru-hero-wide-compact": [1648,928,homeWideLights],
     "ru-hero-medium": [1100,619,homeWideLights],

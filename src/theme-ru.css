@@ -40,6 +40,15 @@ html:not(.gate-home)[data-room=chat] #bgScene{
   background-position:77% center;
 }
 
+@media(max-aspect-ratio:3/4){
+  html:not(.gate-home)[data-room=journal] #bgScene{
+    background-image:url("/assets/backdrop-room-journal-tall.webp");background-position:center
+  }
+  html:not(.gate-home)[data-room=chat] #bgScene{
+    background-image:url("/assets/backdrop-room-chat-tall.webp");background-position:center
+  }
+}
+
 body:not(:has(#view-home.active)){background:none!important}
 h1,h2,h3,h4{text-shadow:0 2px 4px #000a;letter-spacing:.02em}
 a{color:var(--gold2)}
@@ -371,9 +380,9 @@ body:has(#view-home.active) .ru-link.active::after,body:has(#view-home.active) .
 .ru-roster-card:focus-visible,.ru-roster-control:focus-visible{outline:2px solid #ffe0a1;outline-offset:3px}.ru-roster-card.ru-roster-selected::after{filter:brightness(1.2) drop-shadow(0 0 3px #a2341d)}
 @media(hover:hover){.ru-roster-card:hover{background:var(--ru-antique-selected)}}
 .ru-roster-portrait{position:relative;--ru-roster-frame:13px;display:grid;place-items:center;min-height:128px;background:radial-gradient(ellipse at 50% 35%,#70502e88,#21170fa8 65%),var(--ru-antique-face);color:#d6ae72;border:1px solid #765126;border-radius:3px}
-.ru-roster-monogram{display:grid;place-items:center;width:70%;aspect-ratio:1;max-width:90px;border:1px solid #b99054;border-radius:50%;font:600 clamp(21px,2.1vw,39px) Georgia,serif;text-shadow:0 2px 4px #000;box-shadow:inset 0 0 0 3px #26190e,0 0 12px #0007}
+
 .ru-roster-info{display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere;padding:4px 2px}.ru-roster-name{font-size:clamp(19px,1.6vw,28px);font-weight:600;color:#ffe1a7;line-height:1.14}.ru-roster-class{line-height:1.3}.ru-roster-meta,.ru-roster-owner{font-size:13px;color:#dfcba6}.ru-roster-campaign{color:#e7c68b;font-size:14px}.ru-roster-draft{font-size:13px;color:#f3c08e}.ru-roster-open{margin-top:auto;color:#f5d4a0;font-weight:bold;font-size:13px;padding-top:6px}
-.ru-roster-linear{grid-template-columns:1fr}.ru-roster-linear .ru-roster-card{grid-template-columns:70px minmax(0,1fr);min-height:100px}.ru-roster-linear .ru-roster-portrait{min-height:70px}.ru-roster-linear .ru-roster-monogram{font-size:24px}
+.ru-roster-linear{grid-template-columns:1fr}.ru-roster-linear .ru-roster-card{grid-template-columns:70px minmax(0,1fr);min-height:100px}.ru-roster-linear .ru-roster-portrait{min-height:70px}
 .ru-roster-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:16px;color:#e7c68b}.ru-roster-footer [role=group]{display:flex;gap:6px}#ruRosterEmpty{padding:25px;border:1px solid #886236;text-align:center;color:#e9d2aa}
 @media(max-width:1450px){.ru-roster-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}.ru-roster-search{grid-column:span 3}.ru-roster-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1451px) and (max-width:1750px){.ru-roster-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}.ru-roster-search{grid-column:span 1}}
@@ -434,7 +443,6 @@ body:has(#view-home.active) .ru-link.active::after,body:has(#view-home.active) .
 #view-roster.active .ru-sheet-summary-content{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-items:center;}
 #view-roster.active .ru-sheet-head{grid-template-columns:clamp(88px,11vw,156px) minmax(0,1fr);gap:14px;align-items:center;}
 #view-roster.active .ru-sheet-portrait{aspect-ratio:4/5;min-height:0;--ru-roster-frame:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#78543188,#21170fa8 65%),var(--ru-antique-face);}
-#view-roster.active .ru-sheet-portrait .ru-roster-monogram{width:55%;max-width:76px;font-size:clamp(22px,3vw,36px);}
 .ru-portrait-caption{font-size:11px;text-align:center;color:#d1b58b;padding:0 7px;}
 .ru-sheet-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}.ru-sheet-title h2{margin:0;min-width:0;}
 .ru-sheet-edit{display:inline-grid;place-items:center;width:36px;height:36px;min-width:36px;padding:7px;background:transparent;border:0;color:#e6b66c;cursor:pointer;}.ru-sheet-edit[hidden]{display:none!important;}.ru-sheet-edit .ru-sheet-icon{width:20px;height:20px;}
@@ -542,7 +550,6 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
 .ru-portrait-dialog-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ru-phone-portrait{position:relative;flex:0 0 44px;height:44px;display:grid;place-items:center;border:1px solid #bc8146;border-radius:4px;color:#f1cf94;background:#281b12}
 .ru-phone-portrait .ru-portrait-trigger{inset:0;background:transparent}
-.ru-phone-portrait .ru-roster-monogram{font-size:.8rem}
 .phone-table .table-strip-heading h3{flex:1}
 
 #view-roster.active .ru-sheet-portrait .ru-character-portrait-img,.ru-phone-portrait .ru-character-portrait-img{position:absolute;inset:0}
@@ -553,7 +560,6 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
 /* Make the mobile portrait a visible part of the sheet, not a tiny avatar. */
 @media(max-width:600px){
   .ru-phone-portrait:not(.ru-gestalt-desktop-portrait){--ru-portrait-width:clamp(72px,23vw,104px);flex-basis:var(--ru-portrait-width);width:var(--ru-portrait-width);height:auto;aspect-ratio:4/5}
-  .ru-phone-portrait:not(.ru-gestalt-desktop-portrait) .ru-roster-monogram{font-size:1.3rem}
   .ru-phone-portrait-cue{right:3px;bottom:3px;padding:2px 4px;text-align:center}
   .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],[data-readiness],.rc-grid){scroll-margin-top:calc(var(--hdr-live,52px) + 120px + 1.25 * clamp(72px,23vw,104px))}
   .hdr-away .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],.rc-grid){scroll-margin-top:calc(env(safe-area-inset-top) + 120px + 1.25 * clamp(72px,23vw,104px))}
@@ -1675,7 +1681,7 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 #view-monsters{--ru-entry-art:url("/assets/backdrop-room-beasthall-wide.webp")}
 #view-items,#view-party{--ru-entry-art:url("/assets/backdrop-room-armoury-wide.webp")}
 #view-generate,#view-tracker{--ru-entry-art:url("/assets/backdrop-room-warroom-wide.webp")}
-#view-world,#view-map{--ru-entry-art:url("/assets/backdrop-room-maproom-tall.webp")}
+#view-world,#view-map{--ru-entry-art:url("/assets/backdrop-room-maproom-wide.webp")}
 :is(#view-compendium,#view-feats,#view-spells,#view-items){--ru-entry-min:155px}
 #view-homebrew,#view-world,#view-tracker{--ru-entry-min:125px}
 #view-tracker .enc-ch{--ru-entry-min:400px}
@@ -1801,13 +1807,13 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 .ru-npc-portrait-actions{display:flex;align-items:flex-start;flex-direction:column;gap:5px;min-width:0}
 .ru-npc-portrait-actions .btn{max-width:100%;white-space:normal;text-align:left}
 #view-npc[data-ru-collection="list"] .ru-npc-portrait{grid-template-columns:65px minmax(0,1fr)}
-#view-npc[data-ru-collection="list"] .ru-npc-portrait :is(svg,.ru-catalog-photo[data-photo-ready]){height:60px}
+#view-npc[data-ru-collection="list"] .ru-npc-portrait :is(.ru-npc-illustration,.ru-catalog-photo[data-photo-ready]){height:60px}
 @media(max-width:600px),(pointer:coarse) and (max-width:950px){
   .ru-collection-hero{padding:8px 11px;margin-bottom:9px}
   .ru-collection-hero p{font-size:14px}
   .ru-collection-hero::after{border-width:9px}
   .ru-npc-portrait{grid-template-columns:minmax(55px,88px) minmax(0,1fr);gap:5px;padding:4px}
-  .ru-npc-portrait :is(svg,.ru-catalog-photo[data-photo-ready]){height:77px}
+  .ru-npc-portrait :is(.ru-npc-illustration,.ru-catalog-photo[data-photo-ready]){height:77px}
   .ru-npc-portrait-actions .btn{min-height:44px}
   #view-npc[data-ru-collection="grid"] :is(.npc-grid,.ru-npc-entries){--ru-entry-min:206px}
 }
@@ -1865,10 +1871,10 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
   --ru-header-crop:center 67%;
 }
 .ru-collection-hero[data-room-art="library"]{--ru-hero-side:url("/assets/backdrop-room-library-wide.webp")}
-.ru-collection-hero[data-room-art="warroom"]{--ru-hero-side:url("/assets/backdrop-room-warroom-wide.webp")}
-.ru-collection-hero[data-room-art="maproom"]{--ru-hero-side:url("/assets/backdrop-room-maproom-tall.webp")}
-.ru-collection-hero[data-room-art="beasthall"]{--ru-hero-side:url("/assets/backdrop-room-beasthall-wide.webp")}
-.ru-collection-hero[data-room-art="armoury"]{--ru-hero-side:url("/assets/backdrop-room-armoury-wide.webp")}
+.ru-collection-hero[data-room-art="warroom"]{--ru-hero-side:url("/assets/backdrop-room-warroom-wide.webp");background-position:center,center 19%}
+.ru-collection-hero[data-room-art="maproom"]{--ru-hero-side:url("/assets/backdrop-room-maproom-wide.webp");background-position:center,center 33%}
+.ru-collection-hero[data-room-art="beasthall"]{--ru-hero-side:url("/assets/backdrop-room-beasthall-wide.webp");background-position:center,center 19%}
+.ru-collection-hero[data-room-art="armoury"]{--ru-hero-side:url("/assets/backdrop-room-armoury-wide.webp");background-position:center,center 12%}
 #view-map.map-run>.ru-collection-hero,#view-map:not(.map-list)>.ru-collection-search{display:none}
 .ru-collection-search{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .ru-collection-search input{min-width:0;width:min(100%,500px);flex:0 1 500px}
@@ -2084,7 +2090,7 @@ body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendi
 #npcGenerator{margin-top:14px}
 #view-npc[data-ru-collection="grid"] #npcLib .ru-npc-entries{grid-template-columns:repeat(auto-fill,minmax(min(100%,325px),1fr));gap:14px}
 #npcLib .ru-roster-entry .ru-npc-portrait{display:grid;grid-template-columns:1fr;align-items:center;padding:3px;margin:0;min-width:0}
-#npcLib .ru-roster-entry .ru-npc-portrait :is(img,svg){width:100%;height:116px;object-fit:contain}
+#npcLib .ru-roster-entry .ru-npc-portrait :is(img,.ru-npc-illustration){width:100%;height:116px;object-fit:contain}
 #npcLib .ru-roster-entry .ru-roster-info{display:flex;align-items:flex-start}
 #npcLib .ru-roster-card{font:inherit;text-transform:none;letter-spacing:normal;color:var(--ru-ivory);text-align:left}
 #npcLib .ru-roster-actions button{padding:6px 10px;min-width:40px}
@@ -2094,7 +2100,7 @@ body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendi
 #npcLib .npc-profile h2{font:600 clamp(24px,3vw,38px) Georgia,serif;color:var(--ru-ivory);margin:0}
 .npc-profile-head{display:grid;grid-template-columns:minmax(200px,28%) minmax(0,1fr);gap:16px}
 #npcLib .npc-profile .ru-npc-portrait{display:flex;flex-direction:column;justify-content:center}
-#npcLib .npc-profile .ru-npc-portrait :is(img,svg){width:100%;height:180px;object-fit:contain}
+#npcLib .npc-profile .ru-npc-portrait :is(img,.ru-npc-illustration){width:100%;height:180px;object-fit:contain}
 #npcLib .npc-profile .ru-npc-portrait-actions{flex-flow:row wrap;justify-content:center}
 .npc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .npc-fields label,.npc-profile-head>*{min-width:0}
@@ -2139,4 +2145,16 @@ body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendi
   #view-roster.active #rosterMain #rcAtk .atk-btns [data-roll]{
     border-radius:5px;min-height:44px;padding-inline:10px
   }
+}
+
+.ru-painted-portrait{
+  display:block;width:100%;aspect-ratio:1;
+  background:var(--ru-portrait-art) center 38%/cover no-repeat #21150d;
+}
+.ru-painted-portrait[data-portrait-variant="1"]{--ru-portrait-art:url("/assets/ru-portrait-1.webp")}
+.ru-painted-portrait[data-portrait-variant="2"]{--ru-portrait-art:url("/assets/ru-portrait-2.webp")}
+.ru-painted-portrait[data-portrait-variant="3"]{--ru-portrait-art:url("/assets/ru-portrait-3.webp")}
+.ru-painted-portrait[data-portrait-variant="4"]{--ru-portrait-art:url("/assets/ru-portrait-4.webp")}
+.ru-sheet-portrait>.ru-painted-portrait,.ru-phone-portrait>.ru-painted-portrait{
+  position:absolute;inset:0;height:100%;min-height:0;
 }

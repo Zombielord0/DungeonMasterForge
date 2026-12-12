@@ -1,4 +1,12 @@
 /* RU_ROSTER_40: a presentation layer for the existing character roster. No writes to character data. */
+function paintedPortrait(name) {
+  const art = document.createElement("span");
+  art.className = "ru-painted-portrait";
+  art.dataset.portraitVariant = String(paintedPortraitVariant(name));
+  art.setAttribute("aria-hidden", "true");
+  return art;
+}
+
 (function () {
   const view = document.getElementById('view-roster'), list = document.getElementById('rosterList');
   const gallery = document.getElementById('ruRosterGallery'), back = document.getElementById('ruRosterBack');
@@ -63,8 +71,7 @@
       b.setAttribute('aria-label',`Open ${e.c.name || 'Unnamed character'} sheet`);
       if(e.row.classList.contains('on')) { b.classList.add('ru-roster-selected'); b.setAttribute('aria-current','true'); }
       const portrait=node('span',null,'ru-roster-portrait'); portrait.setAttribute('aria-hidden','true');
-      const initials=String(e.c.name || '?').trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]||'').join('').toUpperCase();
-      const fallback=node('span',initials,'ru-roster-monogram');
+      const fallback=paintedPortrait(e.c.name);
       const url=window.ruRosterPortraitURL?.(e.c);
       if (url) {
         const photo=node('img',null,'ru-character-portrait-img');
@@ -221,7 +228,7 @@
     }).catch(()=>{});
     const outer=make('div',null,phone?'ru-phone-portrait':'ru-roster-portrait ru-sheet-portrait');
     outer.dataset.ruPortrait='';
-    const mark=make('span',name.trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]||'').join('').toUpperCase(),'ru-roster-monogram');
+    const mark=paintedPortrait(name);
     if(url){
       const img=make('img',null,'ru-character-portrait-img');
       img.alt='';img.decoding='async';img.src=url;

@@ -285,6 +285,7 @@ for (const f of readdirSync(at("src/theme/")).filter(f => /^[\w-]+\.(webp|svg|wo
 }
 // Standalone pages share a stable path to the same approved artwork as the app shell.
 writeFileSync(at("public/assets/realms-unbound-wordmark-v1.webp"), readFileSync(at("src/theme/wordmark.webp")));
+writeFileSync(at("public/assets/realms-unbound-maproom.webp"), readFileSync(at("src/backdrop/room-maproom-wide.webp")));
 let css = read("src/app.css") + "\n" + read("src/theme-ru.css");
 for (const [src, built] of Object.entries(pics)) css = css.split(src).join(built);
 const unknown = css.match(/\/assets\/backdrop-[\w-]+\.webp/);

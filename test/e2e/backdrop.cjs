@@ -124,7 +124,7 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
     const ROOM = { spells: "library", feats: "library", monsters: "beasthall", tracker: "warroom", generate: "warroom", roster: "armoury", items: "armoury", npc: "tavern", world: "maproom", requests: "library" };
     for (const [h, room] of Object.entries(ROOM)) {
       await go(h); const b = await look();
-      const pic = room === "corridor" ? "backdrop-wide." : room === "maproom" ? "backdrop-room-maproom-tall." : `backdrop-room-${room}-wide.`;
+      const pic = room === "corridor" ? "backdrop-wide." : room === "maproom" ? "backdrop-room-maproom-wide." : `backdrop-room-${room}-wide.`;
       check(`#${h} shows the ${room}`, b.room === room && b.img.includes("/assets/" + pic) && (b.lights > 0 || room === "beasthall"), JSON.stringify(b)); /* the beast hall's brazier is at the very edge, cropped on narrower windows */
     }
     const st = await p.evaluate(async () => {
@@ -137,6 +137,25 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
     { const b = await look(); check("a phone on the Spells tab gets the tall library", b.scene === "tall" && b.img.includes("/assets/backdrop-room-library-tall."), JSON.stringify(b)); }
     await go("world");
     { const b = await look(); check("a phone on the World tab gets the tall map room", b.img.includes("/assets/backdrop-room-maproom-tall."), JSON.stringify(b)); }
+    await size(p, 1366, 850);
+    for (const [width, height] of [[1440, 900], [844, 390], [390, 844], [320, 740]]) {
+      await size(p, width, height);
+      for (const route of ["generate", "tracker", "dm-settings", "map"]) {
+        await p.evaluate(route => { location.hash = route; }, route);
+        const bannerLight = p.locator(`#view-${route}.active .ru-collection-hero .ru-fire-patch`).first();
+        await bannerLight.waitFor();
+        check(`#${route} keeps painted banner lights at ${width}px`, await bannerLight.isVisible());
+      }
+    }
+    await p.evaluate(() => { Portal.views = ["journal", "whispers"]; });
+    for (const [route, art] of [["journal", "journal"], ["whispers", "chat"]]) {
+      await p.evaluate(route => { location.hash = route; }, route);
+      await p.waitForFunction(art => window.__forgeBg.room === art, art);
+      const b = await look();
+      check(`#${route} uses its portrait room artwork`, b.img.includes(`/assets/backdrop-room-${art}-tall.`), JSON.stringify(b));
+      if (art === "chat") check("the phone Chat lantern is within the crop", b.lights === 1);
+    }
+    await p.evaluate(() => { Portal.views = null; });
     await size(p, 1366, 850);
     await go("npc");
     await p.waitForSelector("#view-npc .ru-collection-hero .ru-fire-patch");
