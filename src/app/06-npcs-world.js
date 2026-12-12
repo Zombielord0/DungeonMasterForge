@@ -902,21 +902,32 @@ function wbHTML() {
   </div>`;
 }
 function wbCommit() {
-  const B = W.build; if (!B) return null; const d = wbDraft(), camp = B.camp && Store.get(B.camp), looseL = npcLoose(), pinIds = {};
+  const B = W.build; if (!B) return null; const d = wbDraft(), camp = B.camp && Store.get(B.camp), npcs = [], pinIds = {};
+  const originalCount = W.places.length, wasDirty = W.dirty;
   const make = (x, parent) => {
     const p = wpNew({ name: x.name.slice(0, 120), type: x.type, parent: parent || null, desc: x.desc, sections: x.sections.map(s2 => ({ ...s2 })), ...(x.shop ? { shop: x.shopFull || x.shop } : {}), ...(x.atlas ? { atlas: JSON.parse(JSON.stringify(x.atlas)) } : {}), ...(x.map ? { map: { ...x.map, id: uid("m"), saved: Date.now() } } : {}) });
     x.npcs.forEach(n => { const id = uid("n"), rec = { id, lib: "nl-" + id, name: n.name, role: `${n.race} ${n.occupation}`, attitude: { Wary: "Neutral" }[n.attitude] || n.attitude, notes: npcText(n).split("\n").slice(1).join("\n"), placeId: p.id, place: p.name };
-      if (camp) { camp.npcs = camp.npcs || []; camp.npcs.push(rec); } else looseL.push(rec); });
+      npcs.push(rec); });
     x.kids.forEach(k => make(k, p.id));
     if (x._pin) pinIds[x._pin] = p.id;
     return p;
   };
   const top = make(d, B.parent && wp(B.parent) ? B.parent : null);
   if (top.atlas) { const pins = {}; Object.entries(top.atlas.pins || {}).forEach(([k, q]) => { if (pinIds[k]) pins[pinIds[k]] = q; }); top.atlas.pins = pins; } // draft keys -> the new places' ids
-  worldSave(); npcLooseSave(looseL);
-  if (camp) wpSetCamp(top, camp, true);
+  if (!worldSave()) {
+    W.places.length = originalCount;
+    W.dirty = wasDirty;
+    return null;
+  }
+  let partial = false;
+  if (camp) {
+    (camp.npcs ||= []).push(...npcs);
+    wpSetCamp(top, camp, true);
+  } else if (npcs.length && !npcLooseSave([...npcLoose(), ...npcs])) {
+    partial = true;
+  }
   B.seed = newSeed(); B.o.name = ""; if (B.o.names) B.o.names = {};
-  return top;
+  return { top, partial };
 }
 function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q = NL.attitude = ""; NL.generating = false; NL.selected = lib || ""; location.hash = "npc";
   setTimeout(() => { const r = lib && document.querySelector(`#npcLib [data-lib="${CSS.escape(lib)}"]`); if (r) { r.scrollIntoView({ block: "center" }); const i = r.querySelector('[data-nlf="name"]'); if (i) i.focus({ preventScroll: true }); } }, 60); }
@@ -951,7 +962,16 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
       if (d.atlas) atlasPreview3D(d.name, d.atlas, wbRegionPins(d));
       else if (d.map) dungeonPreview3D(generateDungeon(d.map), true);
     }
-    else if (a === "wbadd") { const top = wbCommit(); if (top) { W.mode = "place"; W.sel = top.id; W.openT.add(top.type); W.q = ""; const q = $("#worldQ"); if (q) q.value = ""; renderWorld(); toast(`${top.name} added to your World`); } }
+    else if (a === "wbadd") {
+      const added = wbCommit();
+      if (added) {
+        const { top, partial } = added;
+        W.mode = "place"; W.sel = top.id; W.openT.add(top.type); W.q = "";
+        const q = $("#worldQ"); if (q) q.value = "";
+        renderWorld();
+        toast(partial ? `${top.name} was saved, but its NPCs could not be saved.` : `${top.name} added to your World`);
+      }
+    }
     else if (a === "openshop" && p && p.shop) shopOpen(p);
     else if (a === "tog") { const id = b.dataset.id; W.open.has(id) ? W.open.delete(id) : W.open.add(id); renderWorld(true); const nb = $(`#worldTree [data-w="tog"][data-id="${CSS.escape(id)}"]`); if (nb) nb.focus(); }
     else if (a === "new" || (a === "child" && p)) {

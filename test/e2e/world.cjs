@@ -226,6 +226,30 @@ const server = http.createServer((req, res) => {
   await z.selectOption('#worldMain [data-wb="type"]', "general"); await z.waitForTimeout(150);
   check("a general store says rarity doesn't apply", await z.locator("#worldMain .wb-note").isVisible());
 
+  // Failed builder writes keep the draft and leave the place and NPC lists unchanged.
+  await z.click('#worldSide [data-w="build"]');
+  await z.click('#worldMain [data-w="wbkind"][data-k="tavern"]');
+  await z.fill('#worldMain [data-wb="name"]', "Quota tavern");
+  const builderFailure = await z.evaluate(() => {
+    const setItem = Storage.prototype.setItem, count = W.places.length, before = npcLoose().length, seed = W.build.seed;
+    try {
+      Storage.prototype.setItem = function (key, value) {
+        if (key === WORLD_KEY) throw new DOMException("Test quota exceeded", "QuotaExceededError");
+        return setItem.call(this, key, value);
+      };
+      $('[data-w="wbadd"]').click();
+      return /Couldn't save/.test($("#toast").textContent) && W.mode === "build" &&
+        W.places.length === count && npcLoose().length === before && W.build.seed === seed &&
+        W.build.o.name === "Quota tavern";
+    } finally {
+      Storage.prototype.setItem = setItem;
+    }
+  });
+  check("World Builder rolls back the failed addition and keeps its draft", builderFailure);
+  await z.click('#worldMain [data-w="wbadd"]');
+  check("retrying the retained draft adds the place once",
+    await z.evaluate(() => W.places.filter(place => place.name === "Quota tavern").length === 1));
+
   // A failed place write must leave the persisted map and its picture usable.
   await z.goto(URL + "#map");
   const placeId = await z.evaluate(async () => {
