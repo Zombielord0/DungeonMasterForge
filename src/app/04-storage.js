@@ -313,7 +313,7 @@ const Cloud = {
     const what = [count.camps && `${count.camps} Tracker campaign${count.camps > 1 ? "s" : ""}`, count.places && `${count.places} World place${count.places > 1 ? "s" : ""}`,
       count.npcs && `${count.npcs} NPC${count.npcs > 1 ? "s" : ""}`, count.other && `${count.other} custom item${count.other > 1 ? "s" : ""} and monster${count.other > 1 ? "s" : ""}`].filter(Boolean).join(", ");
     const yes = await confirmBox("Add this browser's work to your account?",
-      `This browser has ${what} saved without an account. Add them to your account, so they're on every device you sign in on? They also stay in this browser for when you're signed out.`, "Add them");
+      `This browser has ${what} saved without an account. Add them to your account, so they're on every device you sign in on? They also stay in this browser for when you're signed out.`, "Add them", { tone: "primary" });
     if (!yes) return;
     for (const c of camps) if (!Store.get(c.id)) { Store.cache.set(c.id, c); this.meta.dirty[c.id] = true; }
     for (const [id, items] of lists) { if (!items.length) continue; const D = CLOUD_LISTS[id], here = this.local(id); this.setLocal(id, D.make(listUnion(D.items(here), items), here, get(D.key))); this.meta.dirty[id] = true; }

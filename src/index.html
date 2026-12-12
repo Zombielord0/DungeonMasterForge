@@ -998,7 +998,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <p id="impCampOut" class="imp-err" aria-live="polite"></p>
   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" type="button" id="impCampCancel" style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" id="impCampGo" style="flex:0 0 auto">Import</button></div>
 </div></div>
-<div id="modal" role="dialog" aria-modal="true"><div class="box"><h3 id="modalTitle">Are you sure?</h3><p id="modalMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="modalNo" style="flex:0">Cancel</button><button class="btn danger" id="modalYes" style="flex:0">Confirm</button></div></div></div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMsg"><div class="box"><h3 id="modalTitle">Are you sure?</h3><p id="modalMsg"></p><div class="confirm-actions"><button type="button" class="btn" id="modalNo">Cancel</button><button type="button" class="btn danger" id="modalYes">Confirm</button></div></div></div>
 <dialog class="card" id="installHelp" aria-labelledby="installHelpTitle">
   <h3 id="installHelpTitle">Install the Forge</h3>
   <ol>

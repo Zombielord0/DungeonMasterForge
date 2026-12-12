@@ -812,7 +812,7 @@ async function startCloud() {
     const yes = await confirmBox(
       `Import ${extra.length} saved character${extra.length > 1 ? "s" : ""}?`,
       `These sheets are saved in this browser: ${names}. Import them into Characters, then choose which sheets to add to the party.`,
-      "Import characters");
+      "Import characters", { tone: "primary" });
     if (yes) { PCS.roster.push(...extra.map(c => JSON.parse(JSON.stringify(c)))); rerender(true); queueSave(); }
   }
 

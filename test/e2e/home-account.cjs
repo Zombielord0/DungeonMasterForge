@@ -35,7 +35,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("a fresh sign-in lands on the home page", ["", "#home"].includes(await hash(dm)));
     const signedBrand = dm.locator("#homeMain img.home-emblem");
     await signedBrand.evaluate(img => img.decode());
-    check("signed-in Home uses the approved Realms Unbound wordmark", /realms-unbound-wordmark-v1/.test(await signedBrand.getAttribute("src")));
+    check("signed-in Home uses the approved Realms Unbound wordmark", (await signedBrand.getAttribute("src")) === await dm.locator("#ruGuestHome .ru-hero-art img").getAttribute("src"));
     check("the install title and all icon sizes use Realms Unbound", await dm.evaluate(async () => {
       const title=document.querySelector('meta[name="apple-mobile-web-app-title"]')?.content;
       const manifest=await fetch("/manifest.webmanifest").then(r=>r.json());
@@ -50,7 +50,15 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await credits.close();
     let t = await homeText(dm);
     check("the home page greets the DM and shows the current campaign", /Welcome back, Mara/.test(t) && /Current campaign/.test(t) && /The Sunken Crown/.test(t) && /You are the Dungeon Master/.test(t), t);
-    check("both panels, the DM's first and marked as their role", await dm.evaluate(() => { const p = [...document.querySelectorAll(".home-path")]; return p.length === 2 && /Creator of worlds/.test(p[0].textContent) && p[0].classList.contains("mine") && /Champion of legends/.test(p[1].textContent); }));
+    check("both panels, the DM's first and marked as their role", await dm.evaluate(() => { const p = [...document.querySelectorAll(".home-path")]; return p.length === 2 && /Dungeon Master/.test(p[0].textContent) && p[0].classList.contains("mine") && /Player/.test(p[1].textContent); }));
+    check("signed-in Home shares the artwork placement and framed icon controls", await dm.evaluate(() => {
+      const signed=document.querySelector("#homeMain .ru-hero-art img"), guest=document.querySelector("#ruGuestHome .ru-hero-art img");
+      const icon=document.querySelector('#homeMain [data-home-go="tracker"] .ru-signed-icon');
+      const tile=icon.closest("button");
+      const box=signed.getBoundingClientRect();
+      return signed.src===guest.src && getComputedStyle(signed).position==="fixed" && box.left>=0 && box.right<innerWidth*.50
+        && getComputedStyle(icon).maskImage!=="none" && getComputedStyle(tile,"::after").borderImageSource!=="none";
+    }));
     check("with only one campaign there's nothing to switch to", await dm.locator(".home-sw").count() === 0);
     await dm.click('[data-home-act="new"]'); await dm.waitForSelector("#dmForm");
     check("Weave new destinies opens only the create form", await dm.locator("#joinForm").isHidden() && /Weave new destinies/.test(await dm.textContent("#dmForm h3")));
@@ -97,7 +105,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await ava.waitForSelector("#gate:not(.open)", { state: "attached" }); await ava.waitForSelector("#view-home.active");
     t = await homeText(ava);
     check("a player's home: their campaign, as a player", /The Sunken Crown/.test(t) && /You are a player/.test(t), t);
-    check("…the Champion panel first, marked as their role", await ava.evaluate(() => { const p = [...document.querySelectorAll(".home-path")]; return /Champion of legends/.test(p[0].textContent) && p[0].classList.contains("mine"); }));
+    check("…the Player panel first, marked as their role", await ava.evaluate(() => { const p = [...document.querySelectorAll(".home-path")]; return /Player/.test(p[0].textContent) && p[0].classList.contains("mine"); }));
     check("…the DM buttons are shown but wait for a campaign of their own", await ava.evaluate(() => [...document.querySelectorAll('.home-path:nth-child(2) [data-home-go]')].every(b => b.dataset.homeOff === "1")) && /Weave new destinies to run a campaign of your own/.test(t));
     check("…and the Journal button is there for a player", await ava.locator('[data-home-go="journal"]').count() === 1);
     await ava.tap('[data-home-go="tracker"]'); await ava.waitForSelector("#dmForm");
@@ -154,6 +162,11 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const playerEntry = await mk();
     await playerEntry.goto(URL);
     await playerEntry.locator("#ruHomeSignIn").waitFor();
+    await playerEntry.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"HOME-IMPORT",name:"Local Test Hero",ed:"2024",cls:"Fighter",level:1}));
+      c.id="pc-home-import";PCS.roster.push(c);pcPersist();
+    });
+    await playerEntry.setViewportSize({width:320,height:480});
     await playerEntry.click('#ruGuestHome [data-tracker-section="encounters"]');
     await playerEntry.locator("#gate.open").getByRole("button",{name:"Sign in",exact:true}).click();
     await playerEntry.fill("#gEmail","ava@example.com");
@@ -163,6 +176,24 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("a player who chose a DM-only tool returns to Home instead of seeing it",
       await hash(playerEntry)==="#home" && await playerEntry.locator("#view-home.active").isVisible() &&
       !await playerEntry.locator("#view-tracker.active").count());
+    const importPrompt = playerEntry.getByRole("dialog",{name:"Import 1 saved character?"});
+    await importPrompt.waitFor();
+    const confirm = importPrompt.getByRole("button",{name:"Import characters"});
+    check("the actual saved-character prompt has unbroken, warm action buttons on a narrow screen",
+      await confirm.evaluate(btn=>{
+        const box=btn.closest(".box"), footer=btn.parentElement, body=box.querySelector("p");
+        const r=document.createRange();r.selectNodeContents(btn);
+        const b=btn.getBoundingClientRect(),f=footer.getBoundingClientRect(),br=box.getBoundingClientRect();
+        return r.getClientRects().length===1 && b.width>100 && b.height>=44 && b.right<=f.right
+          && br.right<=innerWidth && getComputedStyle(footer).backgroundImage==="none"
+          && getComputedStyle(footer).backgroundColor==="rgba(0, 0, 0, 0)" && body.textContent.includes("Local Test Hero")
+          && btn.classList.contains("primary");
+      }));
+    await importPrompt.getByRole("button",{name:"Cancel"}).click();
+    await importPrompt.waitFor({state:"hidden"});
+    check("canceling the character import keeps the private test sheet out of the active campaign",
+      await playerEntry.evaluate(()=>!PCS.roster.some(c=>c.id==="pc-home-import")));
+
 
     const firstAccount = await mk();
     await firstAccount.goto(URL);

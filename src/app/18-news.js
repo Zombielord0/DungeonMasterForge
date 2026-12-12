@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-11-signed-home", date:"2026-12-11", title:"One look for Home, signed in or out", go:"home", items:["Signed-in Home now uses the same Realms Unbound artwork and icons as the welcome screen. Campaign switching and tool shortcuts are unchanged. Import and confirmation prompts use matching colors with readable buttons."] },
   { id:"2026-12-11-gestalt-setup-panel", date:"2026-12-11", title:"Gestalt character setup in one place", go:"roster", items:["Find ability scores, saving throws, level and XP, class progressions, and character file actions in one Character setup panel. On a phone it’s on Play, with a shortcut from More."] },
   { id:"2026-12-11-gestalt-roll-light", date:"2026-12-11", title:"Gestalt roll controls and Light Bearer", go:"roster", items:["Roll modes stay on one line inside their buttons. An Aasimar can open Light under Species and feat spells and cast it through Light Bearer using Charisma, without spending a spell slot."] },
   { id:"2026-12-11-spells-items-reader", date:"2026-12-11", title:"Browse Spells and Items like the Compendium", go:"spells", items:["Both catalogs now use paged results and the same rules reader: beside the list on desktop, full-screen on phones. Prepare or favorite spells, and buy, give, or award items from their details."] },

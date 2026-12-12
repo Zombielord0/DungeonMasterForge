@@ -115,9 +115,11 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2600); }
-function confirmBox(title, msg, yes = "Delete") {
+function confirmBox(title, msg, yes = "Delete", { tone = "danger" } = {}) {
   return new Promise(res => {
     $("#modalTitle").textContent = title; $("#modalMsg").textContent = msg; $("#modalYes").textContent = yes;
+    $("#modalYes").classList.toggle("danger", tone !== "primary");
+    $("#modalYes").classList.toggle("primary", tone === "primary");
     const m = $("#modal"); m.classList.add("open");
     const done = v => { m.classList.remove("open"); $("#modalYes").onclick = $("#modalNo").onclick = null; res(v); };
     $("#modalYes").onclick = () => done(true); $("#modalNo").onclick = () => done(false);
