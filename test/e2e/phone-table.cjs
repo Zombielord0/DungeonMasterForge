@@ -67,11 +67,11 @@ const server = http.createServer(async (req, res) => {
           ...document.querySelectorAll("#sheetTableTabs [role=tab]")]
           .filter(el=>el.getClientRects().length && !el.hidden);
         return {canvas:css(panel).backgroundColor,surfaces,
-          options:options.length, missed:options.filter(el=>css(el).borderImageSource!=="none" || css(el).borderTopWidth!=="1px" || parseFloat(css(el).borderTopLeftRadius)<12)
+          options:options.length, missed:options.filter(el=>css(el).borderImageSource!=="none" || css(el).borderTopWidth!=="1px" || parseFloat(css(el).borderTopLeftRadius)<(el.matches("#rcAtk [data-roll]") ? 5 : 12))
             .map(el=>el.getAttribute("aria-label")||el.textContent.trim()).slice(0,8)};
       });
       assert.ok(colors.options >= 5, name+" has visible options and tabs");
-      assert.deepEqual(colors.missed, [], name+" uses a thin rounded border on every visible action or tab");
+      assert.deepEqual(colors.missed, [], name+" uses shared borders on tabs and actions, with framed attack rolls");
       assert.equal(colors.canvas,"rgb(24, 17, 12)",name+" uses the shared warm canvas");
       assert.ok(colors.surfaces.every(c=>c.includes("rgb(48, 34, 24)")&&c.includes("rgb(28, 20, 14)")),name+" has no old cool card gradients: "+JSON.stringify(colors.surfaces));
     }

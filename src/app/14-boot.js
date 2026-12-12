@@ -77,15 +77,13 @@ mobileMore.addEventListener("click", () => sideOpen(mobileMore)); /* More opens 
 function mobileNavigate(e) {
   const link = e.target.closest("a");
   if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  let jump = false;
   if (link.hasAttribute("data-mobile-encounters")) {
-    subTab = "encounters"; jump = true;
-    if (location.hash === "#tracker") renderTracker();
+    e.preventDefault();
+    sideGo("tracker", "encounters");
+    return;
   }
   sideClose();
-  if (location.hash === link.hash && !(jump && fightJump())) window.scrollTo({ top: 0, behavior: "instant" });
-  /* the Encounter shortcut goes straight to a fight under way (2026-11-24); route() draws the Tracker first */
-  if (jump && location.hash !== link.hash) setTimeout(fightJump, 60);
+  if (location.hash === link.hash) window.scrollTo({ top: 0, behavior: "instant" });
 }
 $("#mobileNavLinks").addEventListener("click", mobileNavigate);
 
@@ -112,7 +110,7 @@ function rosterAfterLoad() {
 const ROOM_OF = {
   spells: "library", compendium: "library", feats: "library", homebrew: "library",
   monsters: "beasthall",
-  tracker: "warroom", generate: "warroom", "dm-settings": "warroom", party: "warroom",
+  tracker: "warroom", generate: "warroom", "dm-settings": "warroom", party: "armoury", requests: "library",
   roster: "armoury", character: "armoury", items: "armoury",
   npc: "tavern", journal: "journal", whispers: "chat",
   world: "maproom", map: "maproom",
@@ -123,6 +121,7 @@ function roomSet(v) {
   h.dataset.room = room;
   window.dispatchEvent(new Event("forge-room"));
 }
+let encounterShortcutPending = false;
 function route() {
   if (location.hash !== "#npc") { NL.selected = ""; NL.generating = false; }
   if (typeof window.ruRosterBeforeRoute === "function") window.ruRosterBeforeRoute(); // internal routes keep the original sheet
@@ -172,6 +171,15 @@ function route() {
   hdrSync();
   mobileNavSync(v);
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */
+  if (encounterShortcutPending) {
+    encounterShortcutPending = false;
+    const encounter = v === "tracker" && ($(".ru-enc-work") || $(".ru-encounter-intro"));
+    if (encounter) {
+      encounter.setAttribute("tabindex", "-1");
+      encounter.focus({ preventScroll: true });
+      encounter.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }
 }
 window.addEventListener("hashchange", route);
 let sheetViewportPending = false;

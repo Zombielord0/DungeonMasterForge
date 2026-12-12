@@ -46,7 +46,10 @@ const sideLabel = a => a.firstChild.textContent.trim();
 /* opens a tab, and one of its sections when given */
 function sideGo(view, section) {
   if (section) {
-    if (view === "tracker") subTab = section;
+    if (view === "tracker") {
+      subTab = section;
+      encounterShortcutPending = section === "encounters";
+    }
     else if (view === "monsters" || view === "items") {
       const r = $(`input[name="${view === "monsters" ? "monMode" : "itMode"}"][value="${section}"]`);
       if (r) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); r.dispatchEvent(new Event("input", { bubbles: true })); }

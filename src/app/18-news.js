@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-12-site-audit", date:"2026-12-12", title:"Clearer screens for play and browsing", go:"home", items:["Encounter shortcuts take you to initiative. On phones, attack text has more room and reordering has its own toggle. Spell preparation and item tools collapse while you browse, room artwork matches its headers, and About fits narrow screens."] },
   { id:"2026-12-12-npc-roster", date:"2026-12-12", title:"Manage NPCs from a roster", go:"npc", items:["Browse saved NPCs in Grid or List, pin favorites for this session and open a profile to edit notes, portraits, places and campaign links. Choose New NPC to start from scratch or Generate NPCs to summon a group."] },
   { id:"2026-12-11-gestalt-saves-rolls", date:"2026-12-11", title:"Roll saves from the Gestalt sheet", go:"roster", items:["Tap any of the six saving throw buttons in Character setup. The floating Rolls control keeps your history and next-roll Advantage or Disadvantage within reach on every tab."] },
   { id:"2026-12-11-journal-chat-art", date:"2026-12-11", title:"New artwork for Journal and Chat", go:"journal", items:["Journal opens at a chronicler’s desk, and Chat has its own lantern-lit tavern nook. The artwork sits behind the existing titles and tools."] },

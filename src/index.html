@@ -667,7 +667,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     </form>
     <div>
       <div class="card catalog-frame">
-        <div class="sp-target" id="spTargetRow"></div>
+        <details class="ru-catalog-target"><summary>Spell preparation</summary><div class="sp-target" id="spTargetRow"></div></details>
         <div class="compendium-browser">
           <div class="compendium-list">
             <div class="compendium-list-controls">
@@ -775,19 +775,21 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       </div>
       <button class="btn wide" type="button" id="itReset">Clear filters</button>
       </div>
+      <details class="ru-item-tools"><summary>Item tools</summary>
       <div class="it-acts">
       <button class="btn primary wide ico ico-plus" type="button" id="itNew">Create custom item</button>
       <button class="btn wide ico ico-shop" type="button" id="itShopBtn" title="Make a shop for your town: its stock, prices and shopkeeper">Generate a shop</button>
       <button class="btn wide ico ico-dice" type="button" id="itRandom">Random magic item</button>
       <button class="btn wide ico ico-dice" type="button" id="itHoardBtn" title="Coins, gems, art and magic items for a monster's lair">Treasure hoard</button>
       </div>
+      </details>
     </form>
     <div>
       <div id="itBuilder" class="hidden" style="margin-bottom:14px"></div>
       <div class="card" id="itShop" hidden style="margin-bottom:14px"></div>
       <div class="card hoard" id="itHoard" hidden style="margin-bottom:14px"></div>
       <div class="card catalog-frame">
-        <div class="sp-target" id="itTargetRow"></div>
+        <details class="ru-catalog-target"><summary>Award items and loot</summary><div class="sp-target" id="itTargetRow"></div></details>
         <div class="compendium-browser">
           <div class="compendium-list">
             <div class="compendium-list-controls">

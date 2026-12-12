@@ -1928,7 +1928,7 @@ body:has(#view-home.active) #ruHomeFire{display:block}
 .ru-collection-hero>.ru-fire-layer{mask-image:linear-gradient(90deg,#000,transparent 31% 69%,#000)}
 .ru-roster-heading>.ru-fire-layer{mask-image:linear-gradient(90deg,#000 8%,transparent 24% 68%,#000 91%)}
 .ru-fire-patch{
-  position:absolute;background-repeat:no-repeat;filter:brightness(1.38) saturate(1.05);
+  position:absolute;background-repeat:no-repeat;filter:brightness(1.30) saturate(1.05);
   mask-image:radial-gradient(ellipse closest-side,#000 14%,#0009 44%,transparent 100%);
   opacity:0;animation:ru-firelight 3s ease-in-out infinite paused
 }
@@ -2119,4 +2119,24 @@ body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendi
   #view-npc[data-ru-collection=list] #npcLib .ru-roster-card{grid-template-columns:60px 1fr;min-height:0}
   #view-npc[data-ru-collection=list] #npcLib .ru-roster-portrait{min-height:0}
   #view-npc[data-ru-collection=list] #npcLib .ru-roster-portrait :is(img,svg){height:62px}
+}
+
+/* Keep initiative below the fixed header when opened from an encounter shortcut. */
+.ru-enc-work,.ru-encounter-intro{scroll-margin-top:calc(var(--hdr-live,64px) + 12px)}
+.ru-attack-reorder{display:none}
+.ru-catalog-target,.ru-item-tools{margin-block:0 10px}
+.ru-catalog-target summary,.ru-item-tools summary{
+  width:fit-content;min-height:40px;padding:7px 12px;cursor:pointer;
+  color:var(--ru-gold-bright);background:var(--ru-antique-face);
+  border:1px solid var(--ru-line);border-radius:5px
+}
+.ru-catalog-target[open] .sp-target,.ru-item-tools[open] .it-acts{margin-top:8px}
+@media(max-width:600px){
+  #sec-attacks:has(#rcAtk .omove) .ru-attack-reorder{display:flex;min-height:44px;align-items:center}
+  #sec-attacks:not(:has(.ru-attack-reorder input:checked)) #rcAtk .omove{display:none}
+  #sheet-panel-play #rcAtk .atk-row{display:grid;gap:6px}
+  #rcAtk .atk-btns{justify-content:flex-start;flex-wrap:wrap}
+  #view-roster.active #rosterMain #rcAtk .atk-btns [data-roll]{
+    border-radius:5px;min-height:44px;padding-inline:10px
+  }
 }

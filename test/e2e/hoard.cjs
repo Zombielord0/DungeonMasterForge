@@ -45,6 +45,7 @@ const server = http.createServer((req, res) => {
 
   // the Items tab panel
   await p.evaluate(() => { const c = blankCampaign("Ashes of Velmor"); Store.save(c); });
+  if (!(await p.locator("#itHoardBtn").isVisible())) await p.click(".ru-item-tools summary");
   await p.click("#itHoardBtn"); await p.waitForTimeout(200);
   check("Treasure hoard opens a hoard on the Items tab", await p.evaluate(() => !document.querySelector("#itHoard").hidden && /Coins/.test(document.querySelector("#itHoard").textContent) && /Magic items/.test(document.querySelector("#itHoard").textContent)));
   await p.selectOption('#itHoard [data-hoard="tier"]', "3"); await p.waitForTimeout(200);
@@ -70,6 +71,7 @@ const server = http.createServer((req, res) => {
   // small things from review: a deleted campaign in the picker, the edition switch, and switching campaigns
   await p.goto(URL + "#items"); await p.waitForTimeout(300);
   await p.evaluate(() => { const c2 = blankCampaign("Second"); Store.save(c2); HOARD.camp = "gone"; }); 
+  if (!(await p.locator("#itHoardBtn").isVisible())) await p.click(".ru-item-tools summary");
   await p.click("#itHoardBtn"); await p.waitForTimeout(150);
   const nLoot = await p.evaluate(() => Store.list().reduce((t, c) => t + (c.loot || []).length, 0));
   await p.click('#itHoard [data-hoard="loot"]'); await p.waitForTimeout(300);
@@ -83,6 +85,7 @@ const server = http.createServer((req, res) => {
   // a hoard for an encounter: chosen in the panel, or from the encounter's own 💰 Hoard button
   await p.evaluate(() => { const c = Store.list()[0]; c.encounters = [newEncounter(null, "Troll bridge", 9, [{ name: "Troll", stat: "Troll", cr: 5, count: 1, boss: false }])]; c.loot = []; Store.save(c); });
   await p.goto(URL + "#items"); await p.waitForTimeout(300);
+  if (!(await p.locator("#itHoardBtn").isVisible())) await p.click(".ru-item-tools summary");
   await p.click("#itHoardBtn"); await p.waitForTimeout(150);
   await p.selectOption('#itHoard [data-hoard="camp"]', await p.evaluate(() => Store.list()[0].id)); await p.waitForTimeout(100);
   const eid = await p.evaluate(() => Store.list()[0].encounters[0].id);

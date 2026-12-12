@@ -47,6 +47,7 @@ const fits = page => page.evaluate(() => document.documentElement.scrollWidth <=
     });
     const search = p.locator("#spQ");
     await search.fill("Cure Wounds"); /* the list (and its Prepare for picker) shows once there's a search */
+    await p.click("#view-spells .ru-catalog-target summary");
     await p.locator("#spTarget").selectOption({ label: "Iona · Lv 3 Cleric (current)" });
     const spelling = p.locator("#spList .compendium-entry").filter({ has: p.getByText("Cure Wounds", { exact: true }) }).first();
     const toggle = spelling.locator("button");

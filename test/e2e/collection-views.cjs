@@ -227,6 +227,7 @@ const server = createServer(async (req,res)=>{
         c.id="ruItemBuyer";c.coins={gp:50};c.inv=[];
         PCS.roster.push(c); renderItems();
       });
+      await page.click("#view-items .ru-catalog-target summary");
       await page.locator("#itTarget").selectOption("ruItemBuyer");
       await page.locator("#itQ").fill("dagger");
       await page.locator("#itList button").filter({has:page.getByText("Dagger",{exact:true})}).first().click();

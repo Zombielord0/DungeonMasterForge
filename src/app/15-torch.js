@@ -9,6 +9,7 @@
   // The illustrated headers are reused as cover art in these two rooms.
   const journal = { w: 1680, h: 560, lights: [] };
   const chat = { w: 1680, h: 560, lights: [L(.768, .668, "lantern")] };
+  const maproom = { w: 941, h: 1672, lights: [L(.02, .2, "candle"), L(.013, .47, "candle"), L(.96, .32, "candle")] };
   const BACKDROPS = {
     journal: { wide: journal, tall: journal },
     chat: { wide: chat, tall: chat },
@@ -28,11 +29,10 @@
       wide: { w: 1672, h: 941, lights: [L(.18, .205, "lantern"), L(.82, .18, "lantern"), L(.82, .33, "lantern"), L(.033, .47, "candle"), L(.97, .195, "candle"), L(.965, .6, "fire")] },
       tall: { w: 941, h: 1672, lights: [L(.081, .23, "lantern"), L(.17, .32, "lantern"), L(.83, .25, "lantern"), L(.07, .555, "candle"), L(.92, .6, "fire")] },
     },
-    /* no wide picture yet: laptops show the war room */
-    maproom: { wide: WARROOM_WIDE, tall: { w: 941, h: 1672, lights: [L(.02, .2, "candle"), L(.013, .47, "candle"), L(.96, .32, "candle")] } },
+    maproom: { wide: maproom, tall: maproom },
   };
   // Radii in image heights. The tall artwork has smaller lights relative to its height.
-  const firelightGain = 1.95; // 50% stronger painted flames; keep crystal lighting unchanged.
+  const firelightGain = 1.30; // Keep crystal lighting unchanged.
   const radius = { torch: .092, fire: .135, candle: .047, lantern: .085, crystal: .063 };
   const reach = (kind, unit) => radius[kind] * unit * (scene === "tall" ? .61 : 1);
   const cv = document.createElement("canvas");

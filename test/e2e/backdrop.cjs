@@ -41,7 +41,7 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
 
   { // the picture, and flames on its torches
     const { ctx, p, errs } = await open();
-    await p.goto(URL + "#requests"); await ready(p); /* a corridor tab */
+    await p.goto(URL + "#requests"); await ready(p); await p.evaluate(() => roomSet("home"));
     const css = await p.evaluate(() => { const cs = getComputedStyle(document.getElementById("bgScene")); return { img: cs.backgroundImage, size: cs.backgroundSize }; });
     const m = css.img.match(/\/assets\/backdrop-wide\.\w+\.webp/);
     check("the corridor picture is the background, covering the window", !!m && css.size === "cover", JSON.stringify(css));
@@ -108,7 +108,7 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
 
   { // reduced motion: the still picture only
     const { ctx, p, errs } = await open({ reducedMotion: "reduce" });
-    await p.goto(URL + "#requests"); await ready(p); await p.waitForTimeout(1000);
+    await p.goto(URL + "#requests"); await ready(p); await p.evaluate(() => roomSet("home")); await p.waitForTimeout(1000);
     const b = await bg(p), t = b.torches[0] || { x: 0, y: 0 };
     const alpha = await p.evaluate(([x, y]) => { const c = document.getElementById("bgScene"), d = c.width / innerWidth; return c.getContext("2d").getImageData(Math.round(x * d), Math.round(y * d - 5), 1, 1).data[3]; }, [t.x, t.y]);
     check("reduced motion: nothing is animated over the picture", b.frames <= 1 && alpha === 0 && b.torches.length === 2, JSON.stringify({ frames: b.frames, alpha }));
@@ -121,11 +121,11 @@ const bg = p => p.evaluate(() => { const b = window.__forgeBg; return { scene: b
     await p.goto(URL + "#requests"); await ready(p);
     const look = () => p.evaluate(() => ({ room: __forgeBg.room, scene: __forgeBg.scene, lights: __forgeBg.torches.length, img: getComputedStyle(document.getElementById("bgScene")).backgroundImage }));
     const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForFunction(r => window.__forgeBg.room === r, ROOM[h], { timeout: 5000 }).catch(() => {}); };
-    const ROOM = { spells: "library", feats: "library", monsters: "beasthall", tracker: "warroom", generate: "warroom", roster: "armoury", items: "armoury", npc: "tavern", world: "maproom", requests: "corridor" };
+    const ROOM = { spells: "library", feats: "library", monsters: "beasthall", tracker: "warroom", generate: "warroom", roster: "armoury", items: "armoury", npc: "tavern", world: "maproom", requests: "library" };
     for (const [h, room] of Object.entries(ROOM)) {
       await go(h); const b = await look();
-      const pic = room === "corridor" ? "backdrop-wide." : room === "maproom" ? "backdrop-room-warroom-wide." : `backdrop-room-${room}-wide.`;
-      check(`#${h} shows the ${room}${room === "maproom" ? " (the war room's wide picture: no wide map room yet)" : ""}`, b.room === room && b.img.includes("/assets/" + pic) && (b.lights > 0 || room === "beasthall"), JSON.stringify(b)); /* the beast hall's brazier is at the very edge, cropped on narrower windows */
+      const pic = room === "corridor" ? "backdrop-wide." : room === "maproom" ? "backdrop-room-maproom-tall." : `backdrop-room-${room}-wide.`;
+      check(`#${h} shows the ${room}`, b.room === room && b.img.includes("/assets/" + pic) && (b.lights > 0 || room === "beasthall"), JSON.stringify(b)); /* the beast hall's brazier is at the very edge, cropped on narrower windows */
     }
     const st = await p.evaluate(async () => {
       const css = (await Promise.all([...document.styleSheets].filter(s => s.href).map(s => fetch(s.href).then(r => r.text())))).join("");

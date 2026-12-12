@@ -242,11 +242,15 @@ writeFileSync(at("public/item-content-audit.json"), JSON.stringify(itemContentAu
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Credits and licences · Realms Unbound</title>
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/ru-app-192.png">
-<style>body{font:16px/1.55 Georgia,serif;max-width:760px;margin:0 auto;padding:24px 18px;color:#2a2118;background:#f6efe2}h1,h2{font-family:Cinzel,Georgia,serif}li{margin:6px 0}pre{white-space:pre-wrap;font:13px/1.45 Georgia,serif;background:#fffaf0;border:1px solid #d9c9a8;padding:14px}a{color:#7a2e12}.credits-brand{display:inline-block;background:#21140d;padding:6px 12px;border:1px solid #996935;border-radius:5px}.credits-brand img{display:block;width:min(160px,65vw);height:auto}</style></head><body>
+<style>
+html{background:#17100b;color-scheme:dark}
+body{font:16px/1.55 Georgia,serif;max-width:760px;margin:0 auto;padding:clamp(12px,4vw,28px);color:#f3ddae;overflow-wrap:anywhere}
+main{color:#2a2118;background:#f6efe2;border:3px double #996935;padding:clamp(12px,4vw,30px);margin-top:16px;color-scheme:light}
+h1,h2{font-family:Cinzel,Georgia,serif}li{margin:6px 0}pre{white-space:pre-wrap;font:13px/1.45 Georgia,serif;background:#fffaf0;border:1px solid #d9c9a8;padding:14px}a{color:#7a2e12}.credits-brand{display:inline-block;background:#21140d;padding:6px 12px;border:1px solid #996935;border-radius:5px}.credits-brand img{display:block;width:min(160px,65vw);height:auto}</style></head><body>
 <a class="credits-brand" href="/" aria-label="Realms Unbound home"><img src="/assets/realms-unbound-wordmark-v1.webp" width="477" height="205" alt="Realms Unbound"></a>
-<p>Character-sheet numerals use Literata. <a href="/licenses/literata-ofl.txt">Copyright and SIL Open Font License</a>.</p>
+<main>
 <h1>Credits and licences</h1>
-<p><a href="/">← Back to Realms Unbound</a></p>
+<p>Character-sheet numerals use Literata. <a href="/licenses/literata-ofl.txt">Copyright and SIL Open Font License</a>.</p>
 <h2>Official rules</h2>
 <p>This work includes material from the System Reference Document 5.1 (“SRD 5.1”) and System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>, licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.</p>
 <h2>Extra books</h2>
@@ -262,7 +266,7 @@ Open Game License v 1.0a Copyright 2000, Wizards of the Coast, LLC.
 System Reference Document 5.1 Copyright 2016, Wizards of the Coast, Inc.; Authors Mike Mearls, Jeremy Crawford, Chris Perkins, Rodney Thompson, Peter Lee, James Wyatt, Robert J. Schwalb, Bruce R. Cordell, Chris Sims, and Steve Townshend, based on original material by E. Gary Gygax and Dave Arneson.
 ${ogls.map(b => `${h(b.name)}. Copyright ${h(b.year)} ${h(b.by)}; Authors ${h(b.authors)}.`).join("\n")}</pre>
 ${ccs.length ? `<p>${ccs.map(b => h(b.name)).join(" and ")}: Creative Commons Attribution 4.0, credited above.</p>` : ""}
-</body></html>
+</main></body></html>
 `;
   writeFileSync(at("public/credits.html"), page);
 }
