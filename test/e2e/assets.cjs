@@ -210,7 +210,14 @@ const server = http.createServer((req, res) => {
     check(`${name}: built from src/backdrop/${f}, fingerprint matches its bytes`, !!b && out.equals(bytes) && b.includes("." + crypto.createHash("sha256").update(bytes).digest("hex").slice(0, 10) + "."), b || "missing");
     if (b) srcCss = srcCss.split(`/assets/${name}.webp`).join(`/assets/${b}`);
   }
-  for (const f of fs.readdirSync(path.join(SRC, "theme"))) { /* the Realms Unbound pictures, /assets/ru-<name>.<ext> */
+  const themeFiles = fs.readdirSync(path.join(SRC, "theme"));
+  const portraitIds = themeFiles.filter(f => /^portrait-[a-z0-9-]+-(male|female)\.webp$/.test(f)).sort()
+    .map(f => f.slice(9,-5));
+  srcCss += portraitIds.map(id => '.ru-painted-portrait[data-species-portrait="'+id+'"]{--ru-portrait-art:url("/assets/ru-portrait-'+id+'.webp")}').join("\n");
+  check("default portraits have both variants and are not precached", portraitIds.length > 0 &&
+    portraitIds.every(id => portraitIds.includes(id.endsWith("-female") ? id.replace(/-female$/, "-male") : id.replace(/-male$/, "-female"))) &&
+    !/ru-portrait-[a-z0-9.-]+\.webp/.test(sw));
+  for (const f of themeFiles) { /* the Realms Unbound pictures, /assets/ru-<name>.<ext> */
     const ext = path.extname(f), name = "ru-" + path.basename(f, ext), b = fs.readdirSync(path.join(ROOT, "assets")).find(x => x.startsWith(name + ".") && x.endsWith(ext));
     check(`${name}: built from src/theme/${f}, fingerprint matches its bytes`, !!b && fs.readFileSync(path.join(ROOT, "assets", b)).equals(fs.readFileSync(path.join(SRC, "theme", f))), b || "missing");
     if (b) srcCss = srcCss.split(`/assets/${name}${ext}`).join(`/assets/${b}`);

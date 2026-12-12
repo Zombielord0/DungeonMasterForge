@@ -109,6 +109,22 @@ async function walk(p, who, phone) {
     // Show the genuine update UI explicitly; no reload is triggered by the test.
     for (const [width,height] of [[320,568],[390,760],[412,915],[844,390]]) {
       await dm.setViewportSize({width,height});
+      if (width === 844) {
+        // Short landscape moves update utilities into the tools drawer, not the sticky header.
+        await dm.waitForFunction(() => document.querySelector("#ruDrawerUtilities #forgeUpdate"));
+        await dm.evaluate(() => { document.querySelector("#forgeUpdate").hidden = false; });
+        const hdr = await dm.locator("body > header").boundingBox();
+        const reload = dm.locator("#ruDrawerUtilities #forgeReload");
+        check("short landscape: update is out of the compact Home header", hdr.height <= 70 && !await reload.isVisible(), JSON.stringify(hdr));
+        await dm.locator("#ruMobileMenu").tap();
+        await reload.waitFor({state:"visible"});
+        const box = await reload.boundingBox();
+        check("short landscape: drawer exposes a 44px update control without overflow", box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1, JSON.stringify(box));
+        await dm.locator("#fside #sideFoldBtn").tap();
+        await dm.waitForFunction(() => !document.documentElement.classList.contains("fside-open"));
+        await dm.evaluate(() => { document.querySelector("#forgeUpdate").hidden = true; });
+        continue;
+      }
       const state = await dm.evaluate(async () => {
         const update = document.querySelector("#forgeUpdate");
         update.hidden = false;

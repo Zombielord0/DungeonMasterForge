@@ -45,8 +45,10 @@ const server = createServer(async (req,res)=>{
         await page.evaluate(v=>{location.hash=v;},name);
         await page.locator("#view-"+name+".active").waitFor();
         const h=page.locator("#view-"+name+" > .ru-collection-hero");
-        assert.ok(await h.evaluate(el=>el.getBoundingClientRect().width>100 &&
-          !!el.querySelector("p")?.textContent.trim() && getComputedStyle(el).backgroundImage.includes("backdrop-room")),
+        assert.ok(await h.evaluate((el,feedback)=>el.getBoundingClientRect().width>100 &&
+          !!el.querySelector("p")?.textContent.trim() && (feedback
+            ? el.querySelector("h1")?.textContent.trim()==="Feedback" && /ru-feedback-banner\.[a-f0-9]{10}\.webp/.test(getComputedStyle(el).backgroundImage)
+            : getComputedStyle(el).backgroundImage.includes("backdrop-room")),name==="requests"),
           name+" has a titled illustrated header");
       };
       const filter=async(tab,row,term)=>{
