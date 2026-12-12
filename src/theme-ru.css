@@ -2236,6 +2236,8 @@ body:has(#newsPanel:not([hidden])) #hbAlert{display:none}
   #mobileNavLinks a[href="#compendium"]{flex-grow:1.35}
   [data-ru-workspace] :is(label,.btn.sm){font-size:max(13px,.8125rem)}
   [data-ru-workspace] :is(input:not([type]),input[type=text],input[type=search],textarea,select){font-size:16px}
+  #view-home .ru-feature small{font-size:12px;line-height:1.3}
+  #view-home .ru-role small{font-size:13px;line-height:1.3}
 }
 @media(min-width:601px){
   #fside #sideFoldBtn{min-width:44px;min-height:44px}

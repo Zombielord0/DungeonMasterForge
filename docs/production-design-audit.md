@@ -18,3 +18,7 @@ Baseline [production](https://realmsunbound-rpg.netlify.app/) matched the CSS an
 ## Verification scope
 
 Check all 18 route sections in local-play data at 320, 390, 844 landscape and 1440 CSS pixels. Compare active view, page errors, horizontal overflow and screenshots. Check Credits and the standalone Player Screen at those widths. Use the account and presentation suites separately for authenticated navigation and simultaneous dungeon, world and initiative windows. These browser checks do not simulate a physical TV or every campaign state.
+
+## Follow-up review
+
+The latest review also checks every route at 360, 601, 740 landscape and 1024 pixels. It verifies button labels, field labels, color contrast, clipping, page errors and horizontal overflow. The Home role and feature descriptions retain readable type on small screens. World place creation now restores the previous view when browser storage rejects a save.

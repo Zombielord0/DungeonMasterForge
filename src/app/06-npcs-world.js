@@ -536,7 +536,7 @@ function wpOptionsHTML(cur, noneLabel, skip) {
 }
 /* a value from a place <select>: a place, "" (none) or NL_NEW (asks for a name). null = cancelled */
 function wpPick(v, who) {
-  if (v === NL_NEW) { const a = prompt(`New place${who ? ` for ${who}` : ""} (a city, town, tavern, dungeon…). You can fill it in on the World tab.`, ""); const name = a === null ? "" : a.trim().slice(0, 80); if (!name) return null; const p = wpNew({ name, type: wpGuessType(name) }); worldSave(); return p; }
+  if (v === NL_NEW) { const a = prompt(`New place${who ? ` for ${who}` : ""} (a city, town, tavern, dungeon…). You can fill it in on the World tab.`, ""); const name = a === null ? "" : a.trim().slice(0, 80); if (!name) return null; const dirty = W.dirty, p = wpNew({ name, type: wpGuessType(name) }); if (!worldSave()) { W.places = W.places.filter(x => x !== p); W.dirty = dirty; return null; } return p; }
   return v ? wp(v) : "";
 }
 /* the place tabs above an NPC list (NPC tab and the Tracker): one per place NPCs are in; a place's tab includes the places inside it */
@@ -981,7 +981,9 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
     else if (a === "openshop" && p && p.shop) shopOpen(p);
     else if (a === "tog") { const id = b.dataset.id; W.open.has(id) ? W.open.delete(id) : W.open.add(id); renderWorld(true); const nb = $(`#worldTree [data-w="tog"][data-id="${CSS.escape(id)}"]`); if (nb) nb.focus(); }
     else if (a === "new" || (a === "child" && p)) {
-      const n = wpNew(a === "child" ? { parent: p.id, type: WP_CHILD[p.type] || "other" } : {}); worldSave(); W.mode = "place";
+      const dirty = W.dirty, n = wpNew(a === "child" ? { parent: p.id, type: WP_CHILD[p.type] || "other" } : {});
+      if (!worldSave()) { W.places = W.places.filter(x => x !== n); W.dirty = dirty; renderWorld(); return; }
+      W.mode = "place";
       if (a === "child") W.open.add(p.id); W.sel = n.id; W.q = ""; const q = $("#worldQ"); if (q) q.value = "";
       renderWorld(); const i = $("#worldMain .title-input"); if (i) { i.focus(); i.select(); }
     }
