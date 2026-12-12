@@ -257,7 +257,7 @@ writeFileSync(at("public/item-content-audit.json"), JSON.stringify(itemContentAu
 html{background:#17100b;color-scheme:dark}
 body{font:16px/1.55 Georgia,serif;max-width:760px;margin:0 auto;padding:clamp(12px,4vw,28px);color:#f3ddae;overflow-wrap:anywhere}
 main{color:#2a2118;background:#f6efe2;border:3px double #996935;padding:clamp(12px,4vw,30px);margin-top:16px;color-scheme:light}
-h1,h2{font-family:Cinzel,Georgia,serif}li{margin:6px 0}pre{white-space:pre-wrap;font:13px/1.45 Georgia,serif;background:#fffaf0;border:1px solid #d9c9a8;padding:14px}a{color:#7a2e12}.credits-brand{display:inline-block;background:#21140d;padding:6px 12px;border:1px solid #996935;border-radius:5px}.credits-brand img{display:block;width:min(160px,65vw);height:auto}</style></head><body>
+h1,h2{font-family:Cinzel,Georgia,serif}li{margin:6px 0}pre{white-space:pre-wrap;font:15px/1.55 Georgia,serif;background:#fffaf0;border:1px solid #d9c9a8;padding:14px}a{color:#7a2e12}.credits-brand{display:inline-block;background:#21140d;padding:6px 12px;border:1px solid #996935;border-radius:5px}.credits-brand img{display:block;width:min(160px,65vw);height:auto}</style></head><body>
 <a class="credits-brand" href="/" aria-label="Realms Unbound home"><img src="/assets/realms-unbound-wordmark-v1.webp" width="477" height="205" alt="Realms Unbound"></a>
 <main>
 <h1>Credits and licences</h1>

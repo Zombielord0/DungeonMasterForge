@@ -210,7 +210,7 @@ function showEntryChoice() {
     <p class="muted">Sign in to use your account and campaigns, or continue with data saved in this browser.</p></div>
     <button class="btn primary wide" type="button" data-g="in">Sign in</button>
     <div class="gate-foot ru-gate-offline"><button class="linkish" type="button" data-g="offline">Use without an account</button>
-      <small class="muted">Local play cannot join a shared campaign.</small></div>
+      <small class="muted">Local play saves data in this browser. Shared campaigns require an account.</small></div>
     <div class="gate-links"><button class="linkish" type="button" data-g="home">Back to Home</button></div>`);
   g.querySelector(".gate-box").onclick = e => {
     const b = e.target.closest("[data-g]");

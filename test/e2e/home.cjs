@@ -66,7 +66,11 @@ async function checkPortrait(p, phone) {
   const remove=p.getByRole("button",{name:"Remove portrait",exact:true});
   await remove.click();
   await p.getByRole("button",{name:"Import character portrait",exact:true}).waitFor();
-  check("Removing the portrait restores initials without altering the character",!await avatar.count()&&await p.evaluate(()=>rosterCur().portrait===undefined));
+  const placeholder = p.locator((phone ? ".ru-phone-portrait" : ".ru-sheet-portrait") + " .ru-painted-portrait");
+  check("Removing the portrait restores the painted placeholder without altering the character",
+    !await avatar.count() && await placeholder.isVisible() &&
+    await placeholder.evaluate(e => getComputedStyle(e).backgroundImage.includes("ru-portrait-")) &&
+    await p.evaluate(() => rosterCur().portrait === undefined));
 }
 
 async function checkInitiative(p, edition, phone) {
