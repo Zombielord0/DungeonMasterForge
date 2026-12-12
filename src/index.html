@@ -44,22 +44,23 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <span id="storeBadge" class="badge" title="Where your campaigns are saved">Connecting…</span>
   <button class="btn sm" type="button" id="backupBtn" hidden aria-haspopup="dialog" title="Download or restore a backup of everything saved in this browser">💾 Backup</button>
   <span class="hdr-mini-label" id="hdrMiniLabel">Realms Unbound</span>
-  <button class="news-btn" type="button" id="newsBtn" aria-haspopup="dialog" aria-expanded="false" title="What's new in the Forge"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="news-n" id="newsN" hidden></span><span class="sr-only" id="newsSr">What's new</span></button>
+  <button class="news-btn" type="button" id="newsBtn" aria-haspopup="dialog" aria-expanded="false" title="What's new in Realms Unbound"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="news-n" id="newsN" hidden></span><span class="sr-only" id="newsSr">What's new</span></button>
   <button class="btn sm" type="button" id="installBtn" hidden title="Install the Forge as an app on this device">⬇ Install app</button>
-  <div id="ruDesktopSearch" role="search" aria-label="Forge"></div>
+  <div id="ruDesktopSearch" role="search" aria-label="Realms Unbound"></div>
   <button class="btn sm hdr-toggle" type="button" id="hdrToggle" aria-expanded="true" title="Hide the toolbar to give this tab more room">▴ Hide tabs</button>
   <div id="forgeUpdate" class="forge-update" hidden>
     <span id="forgeUpdateStatus" role="status">A new version of the Forge is ready.</span>
     <button id="forgeReload" class="btn sm" type="button">Reload</button>
   </div>
 </header>
-<aside id="fside" aria-label="Forge tools menu">
+<aside id="fside" aria-label="Realms Unbound tools menu">
   <div class="fside-top">
-    <input type="search" id="sideQ" autocomplete="off" placeholder="Search everything…" aria-label="Search the Forge: your characters, campaigns, rules and tabs" aria-controls="sideResults">
+    <input type="search" id="sideQ" autocomplete="off" placeholder="Search everything…" aria-label="Search Realms Unbound: your characters, campaigns, rules and tabs" aria-controls="sideResults">
     <button class="icon-btn" type="button" id="sideFoldBtn" aria-controls="fside" aria-expanded="true" aria-label="Collapse sidebar to icons" title="Collapse sidebar to icons">«</button>
   </div>
   <div id="sideResults" class="fside-results" role="region" aria-label="Search results" aria-live="polite" hidden></div>
-  <nav aria-label="Forge tools">
+  <div id="ruDrawerUtilities" hidden><a href="/credits.html" target="_blank" rel="noopener">About Realms Unbound</a></div>
+  <nav aria-label="Realms Unbound tools">
     <a href="#generate" data-view="generate">Adventure</a>
     <a href="#npc" data-view="npc">NPCs</a>
     <a href="#world" data-view="world">World</a>
@@ -115,7 +116,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       </div>
       <div class="ru-home-access" id="ruHomeAccess" aria-label="Account and local play" hidden>
         <button class="ru-ornate ru-home-access-btn" id="ruHomeSignIn" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="9" r="6"/><path d="M5 28v-3a11 11 0 0 1 22 0v3z"/></svg><span>Sign In / Create Account</span></button>
-        <button class="ru-ornate ru-home-access-btn" id="ruHomeOffline" type="button" title="DM tools only; saved in this browser. Players need an account."><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M29 3C16 2 7 8 7 21l-4 8 2 1 7-10c8-1 15-8 17-17z"/><path class="ru-quill-line" d="M7 25 24 7M12 18l-1-5M15 15l6-1"/></svg><span>Use Without Account</span></button>
+        <button class="ru-ornate ru-home-access-btn" id="ruHomeOffline" type="button" title="Local play saves data in this browser. Shared campaigns require an account."><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M29 3C16 2 7 8 7 21l-4 8 2 1 7-10c8-1 15-8 17-17z"/><path class="ru-quill-line" d="M7 25 24 7M12 18l-1-5M15 15l6-1"/></svg><span>Use Without Account</span></button>
       </div>
     </div>
   </div>
@@ -899,7 +900,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= FEATURE REQUESTS ================= -->
 <section class="view" id="view-requests" data-ru-workspace>
-  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-requests">
+  <div class="ru-collection-hero" data-room-art="feedback" aria-labelledby="ruTabTitle-requests">
     <h1 id="ruTabTitle-requests">Feedback</h1>
     <p>Report a bug, request a feature, or follow the feedback you’ve sent.</p>
   </div>

@@ -83,7 +83,11 @@ function mobileNavigate(e) {
     return;
   }
   sideClose();
-  if (location.hash === link.hash) window.scrollTo({ top: 0, behavior: "instant" });
+  if (location.hash === link.hash) {
+    // Sheet is a play shortcut, even when the Characters gallery shares this URL.
+    if (link.hash === "#roster") window.ruRosterBeforeRoute?.();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 }
 $("#mobileNavLinks").addEventListener("click", mobileNavigate);
 

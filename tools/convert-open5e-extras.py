@@ -62,7 +62,10 @@ def book(path):
     if not lic: raise SystemExit(f"{path} has no open licence: {f['licenses']}")
     year = (f.get("publication_date") or "")[:4]
     pub = {"kobold-press": "Open Design LLC d/b/a Kobold Press", "somanyrobots": "Ben Somers / somanyrobots"}.get(f["publisher"], f["publisher"])
-    books[d["pk"]] = {"name": f.get("display_name") or f["name"], "short": SHORT.get(d["pk"], d["pk"]), "by": pub, "authors": f.get("author") or "", "year": year,
+    authors = (f.get("author") or "").strip().replace("Woflgang Baur", "Wolfgang Baur")
+    if authors == "Not sure.":
+        authors = ""
+    books[d["pk"]] = {"name": f.get("display_name") or f["name"], "short": SHORT.get(d["pk"], d["pk"]), "by": pub, "authors": authors, "year": year,
                       "lic": "cc-by-40" if "cc-by-40" in lic else "ogl-10a", "url": f.get("permalink") or ""}
     return d["pk"]
 

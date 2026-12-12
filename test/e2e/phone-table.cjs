@@ -187,7 +187,7 @@ const server = http.createServer(async (req, res) => {
     assert.equal(await activeTab(), "More");
     await page.locator('details[data-table-details="setup"] > summary').tap();
     await page.locator("[data-lvup]").waitFor();
-    const menu = page.getByRole("button", { name: "Forge tools menu" });
+    const menu = page.getByRole("button", { name: "Realms Unbound tools menu" });
     await menu.tap();
     await page.locator("#fside").getByRole("link", { name: "Characters" }).waitFor();
     await page.keyboard.press("Escape");

@@ -36,7 +36,7 @@ function renderRequests() {
 const rqOpts = (list, v) => list.map(([k, l]) => `<option value="${k}" ${v === k ? "selected" : ""}>${esc(l)}</option>`).join("");
 function rqRenderSide() {
   const box = $("#rqSide"); if (!box) return;
-  if (!rqSignedIn()) { box.innerHTML = `<div class="sec-h"><h3>Feedback</h3></div><p>Sign in to request a feature, report a bug, or follow its status.</p>`; return; }
+  if (!rqSignedIn()) { box.innerHTML = `<p>Sign in to request a feature, report a bug, or follow its status.</p>`; return; }
   const d = RQ.draft, bug = d.kind === "bug";
   box.innerHTML = `<div class="sec-h"><h3>Send feedback</h3></div>
     <div class="ru-view-picker rq-mode" role="group" aria-label="Feedback type">

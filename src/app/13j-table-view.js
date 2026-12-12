@@ -229,7 +229,7 @@ function syncSheetTableNav() {
   sheetTabBar.hidden = !active;
   $("#mobileNavLinks").hidden = active;
   menu.textContent = active ? "Menu" : "More";
-  if (active) menu.setAttribute("aria-label", "Forge tools menu");
+  if (active) menu.setAttribute("aria-label", "Realms Unbound tools menu");
   else menu.removeAttribute("aria-label");
   if (!active) setSheetSwitcher(false, false);
   else $("[data-sheet-switch]")?.setAttribute("aria-expanded", String(body.classList.contains("table-switcher-open")));

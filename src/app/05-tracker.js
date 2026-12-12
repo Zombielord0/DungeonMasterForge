@@ -151,7 +151,7 @@ function renderCampList() {
   $("#campList").innerHTML = list.length ? list.map(c => {
     const done = (c.chapters || []).filter(x => x.done).length, tot = (c.chapters || []).length;
     return `<button class="camp-item ${c.id === activeId ? "on" : ""}" data-camp="${c.id}"><b>${esc(c.name)}</b><small>Lv ${c.currentLevel || 1} · ${(c.sessions || []).length} sessions${tot ? ` · ${Math.round(done / tot * 100)}%` : ""}</small></button>`;
-  }).join("") : `<p class="muted" style="font-size:15px">No campaigns yet. Forge one in the Generator, or start blank.</p>`;
+  }).join("") : `<p class="muted" style="font-size:15px">No campaigns yet. Build one in Adventure, or start blank.</p>`;
   $$(".campSelect").forEach(sel => {
     const keep = sel.value;
     const choices = sel.dataset.excludeCamp ? list.filter(c => c.id !== sel.dataset.excludeCamp) : list;
@@ -169,7 +169,7 @@ function renderTrackerMain() {
   if (!c) {
     /* a section picked from the side menu (Loot, Lore…) with no campaign yet: say where it lives, and start one on that section (QA idea, 2026-11-24) */
     const sec = window.sideReady && subTab !== "overview" ? (SIDE_SECTIONS.tracker.find(([k]) => k === subTab) || [])[1] : "";
-    main.innerHTML = `<div class="card empty"><h2>No campaign yet</h2><p>${sec ? `${esc(sec)} is kept in a campaign. ` : ""}Start a blank campaign, or forge an adventure in the Generator and save it here.</p><form data-newcamp-form><div data-newcamp-fields>${campaignCreationFields()}</div><button type="submit" class="btn primary" data-newcamp="1">+ Start a blank campaign</button></form><a class="btn" href="#generate" style="text-decoration:none;display:inline-block">Go to Generator</a></div>`;
+    main.innerHTML = `<div class="card empty"><h2>No campaign yet</h2><p>${sec ? `${esc(sec)} is kept in a campaign. ` : ""}Start a blank campaign, or build an adventure in Adventure and save it here.</p><form data-newcamp-form><div data-newcamp-fields>${campaignCreationFields()}</div><button type="submit" class="btn primary" data-newcamp="1">+ Start a blank campaign</button></form><a class="btn" href="#generate" style="text-decoration:none;display:inline-block">Open Adventure</a></div>`;
     return;
   }
   activeId = c.id; renderCampList();

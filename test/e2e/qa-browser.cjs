@@ -380,7 +380,7 @@ const server = http.createServer((req, res) => {
         check("UI phone: the fight bar's Next turn moves to the next creature", moved.turn === 1 && /Goblin 2/.test(moved.bar), JSON.stringify(moved));
         await ph.goto(URL + "#roster"); await ph.waitForTimeout(200);
         const barGone = await ph.evaluate(() => document.querySelector("#fightBar").hidden);
-        await ph.getByRole("button", { name: "Forge tools menu" }).tap();
+        await ph.getByRole("button", { name: "Realms Unbound tools menu" }).tap();
         await ph.locator("#fside").getByRole("link", { name: "Compendium" }).tap();
         await ph.click('#mobileNavLinks a[href="#tracker"]'); await ph.waitForTimeout(400);
         const inView = await ph.evaluate(() => { const r = document.querySelector("#view-tracker .encard.live"); if (!r) return "none"; const b = r.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; });

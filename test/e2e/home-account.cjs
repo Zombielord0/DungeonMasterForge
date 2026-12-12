@@ -47,6 +47,11 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await credits.goto(URL+"credits.html");
     await credits.locator(".credits-brand img").evaluate(img => img.decode());
     check("Credits uses the current wordmark and links home", await credits.locator('.credits-brand[href="/"]').isVisible());
+    check("credits remove placeholders and duplicate Open5e source rows, without suppressing the OGL notice",
+      await credits.locator('main > ul > li').filter({hasText:"Open5e Originals"}).count() === 1 &&
+      await credits.locator('main').evaluate(el=>!/(Not sure\.|Woflgang|Authors undefined)/.test(el.textContent) &&
+        el.querySelector("pre").textContent.split("Open5e Originals").length === 2 &&
+        /Deep Magic Extended/.test(el.querySelector("pre").textContent)));
     await credits.close();
     let t = await homeText(dm);
     check("the home page greets the DM and shows the current campaign", /Welcome back, Mara/.test(t) && /Current campaign/.test(t) && /The Sunken Crown/.test(t) && /You are the Dungeon Master/.test(t), t);
@@ -179,6 +184,54 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("a returning local player starts at Home and can open Characters without another prompt",
       await choice.count() === 0);
 
+    const firstGuest = await mk({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await firstGuest.goto(URL);
+    await firstGuest.locator('#ruGuestHome .ru-feature[href="#roster"]').tap();
+    await firstGuest.locator('#gate.open [data-g="offline"]').tap();
+    await firstGuest.locator("#ruRosterGallery").waitFor();
+    check("first local Characters entry opens an empty gallery with its single creation control",
+      await firstGuest.locator("#ruRosterCreate").isVisible() && await firstGuest.locator('#rosterMain [data-draft="forge"]').isHidden());
+    check("fresh What’s New starts with no historical unread count", await firstGuest.locator("#newsN").isHidden());
+    check("a later news entry still produces an unread badge", await firstGuest.evaluate(() => {
+      NEWS.unshift({id:"future-audit-entry"});
+      try { newsBadge(); return !$("#newsN").hidden && $("#newsN").textContent==="1"; }
+      finally { NEWS.shift(); newsBadge(); }
+    }));
+    await firstGuest.locator("#ruRosterListMode").tap();
+    await firstGuest.locator('#mobileNavLinks a[href="#roster"]').tap();
+    check("same-URL phone Sheet shortcut resumes the native sheet rather than the Characters gallery",
+      await firstGuest.locator("#ruRosterGallery").isHidden() && await firstGuest.locator('#rosterMain [data-draft="forge"]').isVisible());
+    await firstGuest.goto(URL);
+    await firstGuest.locator('#ruGuestHome .ru-feature[href="#roster"]').tap();
+    await firstGuest.locator("#ruRosterGallery").waitFor();
+    check("Characters remembers List view after reload", await firstGuest.locator("#ruRosterListMode").getAttribute("aria-pressed")==="true");
+
+    const landscape = await mk({ viewport: { width: 844, height: 390 }, hasTouch: true });
+    await landscape.goto(URL);
+    await landscape.locator('#ruGuestHome .ru-feature[href="#roster"]').click();
+    await landscape.locator('#gate.open [data-g="offline"]').click();
+    await landscape.locator("#ruRosterGallery").waitFor();
+    check("landscape has a single compact header with its wordmark, bell, and account",
+      await landscape.locator("header").evaluate(bar=>bar.offsetHeight <= 62 &&
+        [".ru-brand","#newsBtn","#acctBtn"].every(sel=>bar.querySelector(sel)?.offsetHeight >= 40)));
+    check("short landscape drawer starts closed", await landscape.locator("#fside").isHidden());
+    await landscape.locator("#ruMobileMenu").click();
+    check("short landscape drawer holds navigation, backup, About and search",
+      await landscape.locator("#fside #sideQ").isVisible() &&
+      await landscape.locator("#fside #backupBtn").isVisible() &&
+      await landscape.locator("#ruDrawerUtilities a").isVisible());
+    await landscape.fill("#sideQ", "Adventure");
+    const adventureResult = landscape.locator("#fside #sideResults").getByRole("button", {name:"Adventure Tab", exact:true});
+    await adventureResult.click();
+    await landscape.locator("#view-generate.active").waitFor();
+    await landscape.locator("#fside").waitFor({state:"hidden"});
+    check("short landscape drawer search finds Adventure and opens it", await landscape.locator("#fside").isHidden());
+    await landscape.setViewportSize({width:1366,height:850});
+    await landscape.locator("#ruDesktopSearch #sideQ").waitFor({state:"visible"});
+    await landscape.locator("header #backupBtn").waitFor({state:"visible"});
+    check("resizing wider restores desktop search and utilities",
+      await landscape.locator("#ruDesktopSearch #sideQ").isVisible() && await landscape.locator("header #backupBtn").isVisible());
+
     const returning = await mk();
     await returning.goto(URL);
     await returning.locator("#ruHomeSignIn").waitFor();
@@ -190,7 +243,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await returning.locator("#view-roster.active").waitFor();
     await returning.waitForFunction(()=>Portal.cloud && Portal.isDM());
     check("signing in after choosing Characters continues directly to the roster",
-      await returning.locator("#gate.open").count()===0 && await hash(returning)==="#roster");
+      await returning.locator("#gate.open").count()===0 && await hash(returning)==="#roster" && await returning.locator("#ruRosterGallery").isVisible());
     await returning.goto(URL);
     await returning.locator('#homeMain [data-home-go="spells"]').click();
     await returning.locator("#view-spells.active").waitFor();
@@ -245,7 +298,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await firstAccount.click("#gateForm button[type=submit]");
     await firstAccount.locator("#view-roster.active").waitFor();
     check("a new account that picked Characters goes to its private roster without creating a campaign",
-      await firstAccount.evaluate(()=>Portal.privateMode() && !document.querySelector("#gate.open")));
+      await firstAccount.evaluate(()=>Portal.privateMode() && !document.querySelector("#gate.open") && !$("#ruRosterGallery").hidden));
 
     // ---- signing out comes back to the welcome
     await dm.goto(URL + "#home"); await dm.waitForSelector("#view-home.active");

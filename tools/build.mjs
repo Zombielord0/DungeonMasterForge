@@ -82,7 +82,14 @@ const legacyConditions = buildLegacyConditions(JSON.parse(read("data/srd-5.1-con
 const legacyRules = buildLegacyRules(JSON.parse(read("data/srd-5.1-rules.json")), legacyConditions);
 const revisedGlossary = buildRevisedGlossary(JSON.parse(read("data/srd-2024-glossary.json")));
 const conditionScript = `const SRD_CONDITION_RULES = ${JSON.stringify(conditionRules(legacyConditions, revisedGlossary)).replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029")};`;
-let code = '"use strict";\n' + progressionScript + "\n" + conditionScript, where = [];
+const portraitDefaultFiles = readdirSync(at("src/theme/")).filter(f => /^portrait-[a-z0-9-]+-(?:male|female)\.webp$/.test(f)).sort();
+const portraitDefaultIds = portraitDefaultFiles.map(f => f.slice("portrait-".length, -".webp".length));
+for (const id of portraitDefaultIds) {
+  const peer = id.endsWith("-female") ? id.replace(/-female$/, "-male") : id.replace(/-male$/, "-female");
+  if (!portraitDefaultIds.includes(peer)) throw Error("Default portrait missing its pair: " + id);
+}
+const portraitDefaults = `const RU_DEFAULT_PORTRAITS = new Set(${JSON.stringify(portraitDefaultIds)});`;
+let code = '"use strict";\n' + progressionScript + "\n" + conditionScript + "\n" + portraitDefaults, where = [];
 for (const f of parts) {
   const text = read(`src/app/${f}`), start = code.split("\n").length;
   where.push([start, f]);
@@ -234,7 +241,11 @@ writeFileSync(at("public/item-content-audit.json"), JSON.stringify(itemContentAu
   const { books, ogl } = JSON.parse(read("data/extra-books.json"));
   const h = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const refs = Object.values(books).filter(b => b.lic === "reference");
-  const L = Object.values(books).filter(b => b.lic !== "reference"), ogls = L.filter(b => b.lic === "ogl-10a"), ccs = L.filter(b => b.lic === "cc-by-40");
+  // Some source IDs are edition aliases for an identical attribution. Keep the IDs
+  // for catalogue entries, but print only one copy of each exact source notice.
+  const noticeKey = b => JSON.stringify([b.name, b.authors, b.by, b.year, b.lic, b.url]);
+  const L = [...new Map(Object.values(books).filter(b => b.lic !== "reference")
+    .map(b => [noticeKey(b), b])).values()], ogls = L.filter(b => b.lic === "ogl-10a"), ccs = L.filter(b => b.lic === "cc-by-40");
   for (const b of L) if (b.url && !/^https:\/\//.test(b.url)) throw new Error(`data/extra-books.json: ${b.name}'s link isn't https: ${b.url}`);
   const link = b => b.url ? ` <a href="${h(b.url)}" rel="noopener">${h(b.url)}</a>` : "";
   const page = `<!DOCTYPE html>
@@ -254,17 +265,17 @@ h1,h2{font-family:Cinzel,Georgia,serif}li{margin:6px 0}pre{white-space:pre-wrap;
 <h2>Official rules</h2>
 <p>This work includes material from the System Reference Document 5.1 (“SRD 5.1”) and System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>, licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.</p>
 <h2>Extra books</h2>
-<p>The extra monsters, spells and magic items (marked with their book's name in the lists) come from these books, through the open-source <a href="https://github.com/open5e/open5e-api">Open5e</a> project. They were converted into the Forge's format; the rules text is unchanged. None of these publishers endorse the Forge.</p>
-<ul>${L.map(b => `<li><b>${h(b.name)}</b> by ${h(b.authors || b.by)} (${h(b.by)}${b.year ? ", " + h(b.year) : ""}). ${b.lic === "cc-by-40" ? `Licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.` : "Open Game Content under the Open Game License 1.0a (below)."}${link(b)}</li>`).join("\n")}</ul>
+<p>The extra monsters, spells and magic items (marked with their book's name in the lists) come from these books, through the open-source <a href="https://github.com/open5e/open5e-api">Open5e</a> project. They were converted into Realms Unbound’s format. None of these publishers endorse Realms Unbound.</p>
+<ul>${L.map(b => `<li><b>${h(b.name)}</b> ${b.authors ? "by " + h(b.authors) + " · " : ""}${h(b.by)}${b.year ? ", " + h(b.year) : ""}. ${b.lic === "cc-by-40" ? `Licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.` : "Open Game Content under the Open Game License 1.0a (below)."}${link(b)}</li>`).join("\n")}</ul>
 ${refs.length ? `<h2>Rules summaries</h2><ul>${refs.map(b => `<li><cite>${h(b.name)}</cite> by ${h(b.by)}. Entry details include printed page references where available.</li>`).join("")}</ul>` : ""}
 <h2>Open Game License</h2>
-<p><b>Designation of Open Game Content:</b> the rules text of the monsters, spells and magic items from ${ogls.map(b => h(b.name)).join(", ")} shown in the Forge is Open Game Content. The Open Game Content from <cite>Tome of Heroes</cite> also includes the displayed open-licensed subclass rules and the Green Spirit and Spirit Usher companion reference summaries. Publisher-reserved material, including the book’s excluded options, protected setting and character references, and artwork, is outside this designation. <b>Outside this designation:</b> Product Identity and the Forge's own name, code, pictures and other text are not Open Game Content.</p>
+<p><b>Designation of Open Game Content:</b> the rules text of the monsters, spells and magic items from ${ogls.map(b => h(b.name)).join(", ")} shown in Realms Unbound is Open Game Content. The Open Game Content from <cite>Tome of Heroes</cite> also includes the displayed open-licensed subclass rules and the Green Spirit and Spirit Usher companion reference summaries. Publisher-reserved material, including the book’s excluded options, protected setting and character references, and artwork, is outside this designation. <b>Outside this designation:</b> Product Identity and Realms Unbound’s own name, code, pictures and other text are not Open Game Content.</p>
 <pre>${h(ogl.trim())}
 
 15. COPYRIGHT NOTICE
 Open Game License v 1.0a Copyright 2000, Wizards of the Coast, LLC.
 System Reference Document 5.1 Copyright 2016, Wizards of the Coast, Inc.; Authors Mike Mearls, Jeremy Crawford, Chris Perkins, Rodney Thompson, Peter Lee, James Wyatt, Robert J. Schwalb, Bruce R. Cordell, Chris Sims, and Steve Townshend, based on original material by E. Gary Gygax and Dave Arneson.
-${ogls.map(b => `${h(b.name)}. Copyright ${h(b.year)} ${h(b.by)}; Authors ${h(b.authors)}.`).join("\n")}</pre>
+${ogls.map(b => `${h(b.name)}. Copyright ${h(b.year)} ${h(b.by)}${b.authors ? "; Authors " + h(b.authors).replace(/\.$/, "") : ""}.`).join("\n")}</pre>
 ${ccs.length ? `<p>${ccs.map(b => h(b.name)).join(" and ")}: Creative Commons Attribution 4.0, credited above.</p>` : ""}
 </main></body></html>
 `;
@@ -287,6 +298,7 @@ for (const f of readdirSync(at("src/theme/")).filter(f => /^[\w-]+\.(webp|svg|wo
 writeFileSync(at("public/assets/realms-unbound-wordmark-v1.webp"), readFileSync(at("src/theme/wordmark.webp")));
 writeFileSync(at("public/assets/realms-unbound-maproom.webp"), readFileSync(at("src/backdrop/room-maproom-wide.webp")));
 let css = read("src/app.css") + "\n" + read("src/theme-ru.css");
+css += portraitDefaultIds.map(id => `.ru-painted-portrait[data-species-portrait="${id}"]{--ru-portrait-art:url("/assets/ru-portrait-${id}.webp")}`).join("\n");
 for (const [src, built] of Object.entries(pics)) css = css.split(src).join(built);
 const unknown = css.match(/\/assets\/backdrop-[\w-]+\.webp/);
 if (unknown) throw new Error(`src/app.css names ${unknown[0]}, but there's no src/backdrop/${unknown[0].slice(8).replace("backdrop-", "corridor-")}`);

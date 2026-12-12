@@ -1,8 +1,9 @@
 /* RU_ROSTER_40: a presentation layer for the existing character roster. No writes to character data. */
-function paintedPortrait(name) {
+function paintedPortrait(record) {
   const art = document.createElement("span");
   art.className = "ru-painted-portrait";
-  art.dataset.portraitVariant = String(paintedPortraitVariant(name));
+  art.dataset.speciesPortrait = defaultPortraitKey(record);
+  art.title = "Default illustration";
   art.setAttribute("aria-hidden", "true");
   return art;
 }
@@ -27,7 +28,9 @@ function paintedPortrait(name) {
     try { localStorage.setItem(rosterOnlyKey, on ? '1' : '0'); } catch {}
   });
   const cards = byId('ruRosterCards'), count = byId('ruRosterCount'), grid = byId('ruRosterGrid'), linear = byId('ruRosterListMode');
-  let pending = false, mode = 'grid';
+  const modeKey = 'dmforge.collectionView.roster';
+  let pending = false;
+  try { setMode(localStorage.getItem(modeKey)); } catch { setMode('grid'); }
   const favoritesByScope = new Map();
   function favorites() { const scope = typeof rcSessionKey === 'function' ? rcSessionKey() : null; if (!scope) return null; if (!favoritesByScope.has(scope)) favoritesByScope.set(scope, new Set()); return favoritesByScope.get(scope); }
   const node = (tag, text, className) => { const el = document.createElement(tag); if (text != null) el.textContent = text; if (className) el.className = className; return el; };
@@ -71,7 +74,7 @@ function paintedPortrait(name) {
       b.setAttribute('aria-label',`Open ${e.c.name || 'Unnamed character'} sheet`);
       if(e.row.classList.contains('on')) { b.classList.add('ru-roster-selected'); b.setAttribute('aria-current','true'); }
       const portrait=node('span',null,'ru-roster-portrait'); portrait.setAttribute('aria-hidden','true');
-      const fallback=paintedPortrait(e.c.name);
+      const fallback=paintedPortrait(e.c);
       const url=window.ruRosterPortraitURL?.(e.c);
       if (url) {
         const photo=node('img',null,'ru-character-portrait-img');
@@ -102,7 +105,7 @@ function paintedPortrait(name) {
     byId('ruRosterEmpty').textContent=entries.length?'No characters match these filters.':'No characters yet. Create or import a character to begin.';
     if(activeId) [...cards.querySelectorAll('button[data-ru-character]')].find(b=>b.dataset.ruCharacter===activeId&&b.dataset.ruCardAction===activeAction)?.focus({preventScroll:true});
   }
-  function setMode(next){mode=next; cards.classList.toggle('ru-roster-linear',mode==='list');grid.setAttribute('aria-pressed',String(mode==='grid'));linear.setAttribute('aria-pressed',String(mode==='list'));}
+  function setMode(next,save=false){const mode=next==='list'?'list':'grid';if(save)try{localStorage.setItem(modeKey,mode);}catch{} cards.classList.toggle('ru-roster-linear',mode==='list');grid.setAttribute('aria-pressed',String(mode==='grid'));linear.setAttribute('aria-pressed',String(mode==='list'));}
   function show(on) {
     // Never mask the existing in-combat sheet or unfinished builder.
     if(on && (FIGHT.sheet || CB.on || byId('forgeBox').open)) return;
@@ -111,7 +114,7 @@ function paintedPortrait(name) {
     if(on){render();window.scrollTo({top:0,behavior:'instant'});}
   }
   for(const el of [search,campaign,level,cls]) el.addEventListener('input',render);
-  grid.addEventListener('click',()=>setMode('grid'));linear.addEventListener('click',()=>setMode('list'));
+  grid.addEventListener('click',()=>setMode('grid',true));linear.addEventListener('click',()=>setMode('list',true));
   byId('ruRosterClear').addEventListener('click',()=>{search.value=campaign.value=level.value=cls.value='';render();search.focus();});
   back.addEventListener('click',()=>{show(true);if(!gallery.hidden) search.focus();});
   cards.addEventListener('click',e=>{
@@ -145,13 +148,14 @@ function paintedPortrait(name) {
     if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     // The phone's bottom Sheet shortcut resumes play; only Characters tools open the gallery.
     const a=e.target.closest('#ruTopnav a[href="#roster"], #fside nav a[href="#roster"], #view-home a[href="#roster"], #homeMain button[data-home-go="roster"]');
-    if(!a||a.hidden)return;
+    if(!a||a.hidden||window.Portal?.homeGuest?.())return;
     if(location.hash==='#roster'&&view.classList.contains('active')) show(true);
     else pending=true;
   },true);
   // Existing internal routes (including fight returns and sidebar search) must expose the original sheet.
   window.ruRosterBeforeRoute=()=>show(false);
-  window.addEventListener('hashchange',()=>{const open=pending&&location.hash==='#roster'&&view.classList.contains('active');pending=false;show(open);});
+  window.ruOpenCharacterRoster=()=>{if(location.hash==='#roster'&&view.classList.contains('active'))show(true);};
+  window.addEventListener('hashchange',()=>{if(!pending)return;pending=false;window.ruOpenCharacterRoster();});
   new MutationObserver(()=>{if(!view.classList.contains('active'))show(false);}).observe(view,{attributes:true,attributeFilter:['class']});
   new MutationObserver(render).observe(list,{childList:true,subtree:true,characterData:true});
   new MutationObserver(render).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -228,7 +232,7 @@ function paintedPortrait(name) {
     }).catch(()=>{});
     const outer=make('div',null,phone?'ru-phone-portrait':'ru-roster-portrait ru-sheet-portrait');
     outer.dataset.ruPortrait='';
-    const mark=paintedPortrait(name);
+    const mark=paintedPortrait(c);
     if(url){
       const img=make('img',null,'ru-character-portrait-img');
       img.alt='';img.decoding='async';img.src=url;
@@ -326,7 +330,7 @@ function paintedPortrait(name) {
       const compactHeader=mobile?quick?.querySelector('.table-strip-heading'):null;
       if(!compactHeader)return;
       const old=compactHeader.querySelector('[data-ru-portrait]');
-      const state={c,name:String(c.name||'Unnamed character'),url:portraitUrl(c),edit:canEditPortrait(c)};
+      const state={c,name:String(c.name||'Unnamed character'),url:portraitUrl(c),edit:canEditPortrait(c),defaultArt:defaultPortraitKey(c)};
       const last=old&&phonePortraitState.get(old);
       if(!last||Object.keys(state).some(key=>last[key]!==state[key])){
         const restoreFocus=old?.contains(document.activeElement);

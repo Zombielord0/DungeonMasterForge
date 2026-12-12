@@ -40,17 +40,9 @@ let npcs = [], npcOpts = {};
 function npcText(n) {
   return `${n.name}: ${n.age} ${n.gender.toLowerCase()} ${n.race.toLowerCase()} ${n.occupation} (${n.attitude})\nLooks: ${n.look}. Voice: ${n.voice}; ${n.manner}.\nIdeal: ${n.ideal}. Bond: ${n.bond}. Flaw: ${n.flaw}.\nWants ${n.want}. Secret: ${n.secret}.\n"${n.quote}"\nStat block: ${n.stat} (CR ${STAT_CR[n.stat]})`;
 }
-// Local illustrated fallback. Shape and details are based on the NPC, not the room.
-// Use the same painted fallback for either roster, consistently chosen by name.
-function paintedPortraitVariant(name) {
-  const hash = Array.from(String(name || "").trim().toLowerCase()).reduce(
-    (value, ch) => Math.imul(value, 31) + ch.codePointAt(0), 0
-  );
-  return (hash >>> 0) % 4 + 1;
-}
-
+// Species/sex art is just a fallback; real portraits are separate.
 function npcPortraitIllustration(n) {
-  return `<span class="ru-npc-illustration ru-painted-portrait" data-portrait-variant="${paintedPortraitVariant(n.name)}" aria-hidden="true"></span>`;
+  return `<span class="ru-npc-illustration ru-painted-portrait" data-species-portrait="${defaultPortraitKey(n)}" title="Default illustration" aria-hidden="true"></span>`;
 }
 function npcCardPortrait(n, mode, id) {
   const url = !n.img && (n._portraitUrl || (npcUrlOk(n.imgUrl) ? n.imgUrl : ""));

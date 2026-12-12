@@ -84,7 +84,7 @@ async function characterSetup(p) {
       const play = quickNav.getByRole("tab", { name: "Play", exact: true });
       await play.waitFor();
       check("phone: Play is selected when opening a sheet", await play.getAttribute("aria-selected") === "true");
-      await quickNav.getByRole("button", { name: "Forge tools menu" }).tap();
+      await quickNav.getByRole("button", { name: "Realms Unbound tools menu" }).tap();
       const menu = p.locator("#fside"); /* More opens the side menu from the left (2026-11-24) */
       check("phone: More shows tools available to this session", await menu.getByRole("link", { name: "Compendium" }).isVisible() && !(await menu.getByRole("link", { name: "Party" }).count()));
       await menu.getByRole("link", { name: "Compendium" }).tap();

@@ -1445,7 +1445,19 @@ const NEWS = [
     "2024 backgrounds add their Origin feat to the character automatically."] }
 ];
 const NEWS_KEY = "dmforge.newsSeen";
-const newsSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(NEWS_KEY) || "[]")); } catch { return new Set(); } };
+function newsSeen() {
+  const baseline = NEWS.map(x => x.id);
+  try {
+    const stored = localStorage.getItem(NEWS_KEY);
+    if (stored !== null) {
+      const seen = JSON.parse(stored);
+      if (Array.isArray(seen)) return new Set(seen);
+    }
+    // A first visit can browse the full changelog without counting older releases as unread.
+    localStorage.setItem(NEWS_KEY, JSON.stringify(baseline));
+  } catch {}
+  return new Set(baseline);
+}
 /* The bell combines release notes with pending requests the account can
    review. Viewing this panel never approves or clears a request. */
 const approvalInbox = { owner:null, pending:[], count:0, rowsLoaded:false, emailMode:"off", prefsLoaded:false, status:"", task:null, timer:null, time:0 };
@@ -1524,7 +1536,7 @@ function newsBadge() {
   const approvals=approvalScope() && approvalInbox.owner===approvalScope() ? approvalInbox.count : 0;
   const total=approvals+n;
   b.hidden = !total; b.textContent = total > 9 ? "9+" : total; btn.classList.toggle("has-new", !!total);
-  btn.title=approvalScope()?"Notifications":"What's new in the Forge";
+  btn.title=approvalScope()?"Notifications":"What's new in Realms Unbound";
   document.getElementById("newsSr").textContent = approvals ? `Notifications: ${approvals} pending Homebrew approval${approvals===1?"":"s"}${n?", "+n+" new updates":""}`
     : n ? `What's new: ${n} new update${n === 1 ? "" : "s"}` : approvalScope()?"Notifications":"What's new";
 }

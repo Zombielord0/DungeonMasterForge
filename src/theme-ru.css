@@ -1872,6 +1872,7 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
   --ru-header-crop:center 67%;
 }
 .ru-collection-hero[data-room-art="library"]{--ru-hero-side:url("/assets/backdrop-room-library-wide.webp")}
+.ru-collection-hero[data-room-art="feedback"]{--ru-hero-side:url("/assets/ru-feedback-banner.webp");background-position:center,right 66%}
 .ru-collection-hero[data-room-art="warroom"]{--ru-hero-side:url("/assets/backdrop-room-warroom-wide.webp");background-position:center,center 19%}
 .ru-collection-hero[data-room-art="maproom"]{--ru-hero-side:url("/assets/backdrop-room-maproom-wide.webp");background-position:center,center 33%}
 .ru-collection-hero[data-room-art="beasthall"]{--ru-hero-side:url("/assets/backdrop-room-beasthall-wide.webp");background-position:center,center 19%}
@@ -2145,12 +2146,8 @@ body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendi
 
 .ru-painted-portrait{
   display:block;width:100%;aspect-ratio:1;
-  background:var(--ru-portrait-art) center 38%/cover no-repeat #21150d;
+  background:var(--ru-portrait-art,url("/assets/ru-portrait-crest.svg")) center 38%/cover no-repeat #21150d;
 }
-.ru-painted-portrait[data-portrait-variant="1"]{--ru-portrait-art:url("/assets/ru-portrait-1.webp")}
-.ru-painted-portrait[data-portrait-variant="2"]{--ru-portrait-art:url("/assets/ru-portrait-2.webp")}
-.ru-painted-portrait[data-portrait-variant="3"]{--ru-portrait-art:url("/assets/ru-portrait-3.webp")}
-.ru-painted-portrait[data-portrait-variant="4"]{--ru-portrait-art:url("/assets/ru-portrait-4.webp")}
 .ru-sheet-portrait>.ru-painted-portrait,.ru-phone-portrait>.ru-painted-portrait{
   position:absolute;inset:0;height:100%;min-height:0;
 }
@@ -2185,3 +2182,29 @@ body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendi
 #hbAlert{top:auto;bottom:max(12px,env(safe-area-inset-bottom))}
 @media(max-width:600px){#hbAlert{bottom:calc(66px + env(safe-area-inset-bottom))}}
 body:has(#newsPanel:not([hidden])) #hbAlert{display:none}
+
+/* Short landscape tools need the map/sheet space more than a second navigation row.
+   Keep the real logo, account and news controls, and reuse the searchable tools drawer. */
+@media (min-width:601px) and (max-width:950px) and (max-height:500px) and (orientation:landscape){
+  html body > header{display:grid;grid-template-columns:44px minmax(0,1fr) 44px minmax(44px,auto);
+    align-items:center;gap:8px;min-height:54px;padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))}
+  html body > header > #ruMobileMenu:not([hidden]){display:grid;place-items:center;width:44px;height:44px;padding:0}
+  html body > header > .ru-brand:not([hidden]){display:flex!important;grid-area:1/2;justify-self:center;margin:0;min-width:0}
+  html body > header > .ru-brand img{width:120px;max-height:44px}
+  html body > header > #newsBtn{grid-area:1/3;min-width:44px;min-height:44px}
+  html body > header > #acctBtn:not([hidden]){display:block!important;grid-area:1/4;max-width:clamp(88px,28vw,180px);min-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body > header > :is(#ruTopnav,#ruDesktopSearch,#hdrToggle,.hdr-mini-label){display:none!important}
+  html #fside{top:0;padding-inline-start:env(safe-area-inset-left)}
+  html.on-home.fside-open #fside{display:flex!important}
+  html.on-home.fside-open #fsideShade:not([hidden]){display:block!important}
+  html #fside .fside-top{align-items:center}
+  html #fside :is(#sideQ,#sideFoldBtn),html #fside nav .fside-arrow{min-height:44px}
+  html.fside-folded #fside.fside-searching .fside-results:not([hidden]){display:block!important}
+  html.fside-folded #fside.fside-searching nav{display:none}
+  #ruDrawerUtilities:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:4px 10px;border-bottom:1px solid var(--ru-rim)}
+  #ruDrawerUtilities :is(a,button):not([hidden]){display:inline-flex;align-items:center;min-height:44px}
+  #fside.fside-searching #ruDrawerUtilities{display:none}
+}
+@media (min-width:601px) and (max-width:950px) and (max-height:500px) and (orientation:landscape) and (prefers-reduced-motion:reduce){
+  #fside{transition:none}
+}
