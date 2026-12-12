@@ -100,14 +100,18 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("the home page hides the side menu until a place is picked", await dm.locator("#fside").isHidden());
     for (const [go, want] of [["tracker", "#tracker"], ["monsters", "#monsters"], ["spells", "#spells"]]) {
       await dm.evaluate(() => { location.hash = "home"; }); await dm.waitForSelector("#view-home.active");
-      if(go==="monsters") await dm.locator(".home-shortcuts summary").click();
-      await dm.locator(`[data-home-go="${go}"]`).first().click(); await dm.waitForTimeout(200);
+      if (go === "monsters") {
+        await dm.locator('#ruTopnav summary').filter({hasText:"Tools"}).click();
+        await dm.locator('#ruTopnav a[data-view="monsters"]').click();
+      } else await dm.locator(`[data-home-go="${go}"]`).first().click();
+      await dm.waitForTimeout(200);
       check(`the ${go} button opens its tab`, await hash(dm) === want && await dm.evaluate(w => document.querySelector("#view-" + w.slice(1)).classList.contains("active"), want));
     }
     await dm.evaluate(() => { location.hash = "home"; }); await dm.waitForSelector("#view-home.active");
-    await dm.locator('.home-shortcuts summary').click();
-    await dm.click('[data-home-go="forge"]'); await dm.waitForTimeout(200);
-    check("Forge a new hero opens Characters with the forge open", await hash(dm) === "#roster" && await dm.evaluate(() => document.querySelector("#forgeBox").open));
+    check("signed-in Home has no duplicate More tools section", await dm.locator("#homeMain .home-shortcuts").count() === 0);
+    await dm.locator('#ruTopnav summary').filter({hasText:"Tools"}).click();
+    await dm.locator('#ruTopnav a[data-view="roster"]').click();
+    await dm.waitForSelector("#view-roster.active");
     check("the side menu comes back once a place is picked", await dm.locator("#fside").isVisible());
     check("Home stays in the main banner, not the side panel", await dm.evaluate(() =>
       !document.querySelector('#fside a[href="#home"]') &&
@@ -134,11 +138,16 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("a player's home: their campaign, as a player", /The Sunken Crown/.test(t) && /You are a player/.test(t), t);
     await checkLayout(ava,390,844);
     check("the Player role is still identified", await ava.locator('.ru-role[data-home-current-role="true"]').textContent().then(t=>/Player/.test(t)));
-    check("the DM role offers a new campaign and does not expose DM-only shortcuts",
-      await ava.locator('.ru-role[data-home-go="tracker"][data-home-off="1"]').count()===1 &&
-      await ava.locator('.home-shortcuts [data-home-go="monsters"]').count()===0);
-    await ava.locator(".home-shortcuts summary").tap();
-    check("the Journal remains available in More tools", await ava.locator('.home-shortcuts [data-home-go="journal"]').isVisible());
+    check("the DM role still offers a new campaign", await ava.locator('.ru-role[data-home-go="tracker"][data-home-off="1"]').count() === 1);
+    check("phone Home has no duplicate More tools section", await ava.locator("#homeMain .home-shortcuts").count() === 0);
+    await ava.locator("#ruMobileMenu").tap();
+    check("the phone Tools menu keeps Journal available and hides DM tools",
+      await ava.locator('#fside a[data-view="journal"]').isVisible() &&
+      await ava.locator('#fside a[data-view="monsters"]').isHidden());
+    await ava.locator('#fside a[data-view="journal"]').tap();
+    await ava.waitForSelector("#view-journal.active");
+    await ava.locator("header .ru-brand").tap();
+    await ava.waitForSelector("#view-home.active");
     await ava.locator('.ru-role[data-home-go="tracker"]').tap(); await ava.waitForSelector("#dmForm");
     check("a player choosing the DM role can weave a campaign of their own", await ava.locator("#joinForm").isHidden());
     await ava.evaluate(() => { document.querySelector('#gate [data-g="back"]')?.click(); });

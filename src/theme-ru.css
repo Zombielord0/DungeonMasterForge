@@ -2042,13 +2042,8 @@ body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendi
 #view-home .ru-signed-home .home-camp{margin:0 auto;padding:8px 12px;justify-content:flex-start;gap:8px}
 #view-home .ru-signed-home .home-cur{min-width:0;overflow-wrap:anywhere}
 #view-home .ru-signed-home .home-sw{min-width:0}
-#view-home .ru-signed-home :is(.home-camp button,.home-camp summary,.home-foot button,.home-shortcuts summary,.home-shortcuts button){min-height:44px;white-space:normal}
+#view-home .ru-signed-home :is(.home-camp button,.home-camp summary,.home-foot button){min-height:44px;white-space:normal}
 #view-home .ru-signed-home .home-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:0}
-#view-home .home-shortcuts{background:var(--ru-surface);border:1px solid var(--ru-line);border-radius:6px}
-#view-home .home-shortcuts summary{display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
-#view-home .home-shortcuts summary::before{content:"▸";color:var(--ru-gold)}
-#view-home .home-shortcuts[open] summary::before{content:"▾"}
-#view-home .home-shortcut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:6px;padding:0 8px 8px}
 /* The two buttons are intrinsic-width items; a narrow dialog wraps the row,
    not each letter. The footer sits inside the same surface as the text. */
 #modal.open > .box > .confirm-actions{

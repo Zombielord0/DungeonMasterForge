@@ -1,10 +1,5 @@
 /* Share the welcome layout and art for both Home states. Signed-in
    visitors get campaign controls without replacing the role and tool cards. */
-const HOME_SHORTCUTS = [
-  ["forge", "Forge a new hero"], ["items", "Items"], ["journal", "Journal"], ["feats", "Feats"],
-  ["map", "Dungeon Map"], ["monsters", "Monsters"], ["npc", "NPCs"], ["world", "World"],
-  ["generate", "Generate an adventure"],
-];
 const homeCan = v => !window.Portal?.views || Portal.views.includes(v);
 
 function renderHome() {
@@ -15,8 +10,6 @@ function renderHome() {
   $("#ruGuestHome").hidden = !!info;
   if (!info) { host.replaceChildren(); return; }
   const guest = $("#ruGuestHome");
-  const shortcuts = HOME_SHORTCUTS.filter(([v]) => v === "forge" || homeCan(v))
-    .map(([v,label]) => `<button type="button" class="btn" data-home-go="${v}">${esc(label)}</button>`).join("");
   const others = info.campaigns;
   const bar = `<div class="home-cur"><small>${camp ? "Current campaign" : info.privateMode ? "Private characters" : "No campaign open"}</small>
          <b>${camp ? esc(camp.name) : info.privateMode ? "Your own characters" : "Not in a campaign yet"}</b>
@@ -33,10 +26,6 @@ function renderHome() {
         <button class="linkish" type="button" data-home-act="join">Join a campaign with a code</button>
         <button class="linkish" type="button" data-home-act="out">Sign out</button>
       </div>
-      <details class="home-shortcuts">
-        <summary>More tools</summary>
-        <div class="home-shortcut-grid">${shortcuts}</div>
-      </details>
     </div>
   </div>`;
 
@@ -77,9 +66,7 @@ $("#homeMain").addEventListener("click", e => {
   if (act === "out") { Portal.signOut(); return; }
   const v = t.dataset.homeGo; if (!v) return;
   if (v === "tracker" && t.dataset.trackerSection) { sideGo(v, t.dataset.trackerSection); return; }
-  if (v === "forge") forgeOpen();
-  const want = v === "forge" ? "roster" : v;
-  if (location.hash.slice(1) === want) route(); else location.hash = want;
+  if (location.hash.slice(1) === v) route(); else location.hash = v;
 });
 /* the switch menu closes when you click elsewhere */
 document.addEventListener("click", e => { const d = $(".home-sw[open]"); if (d && !d.contains(e.target)) d.open = false; });
