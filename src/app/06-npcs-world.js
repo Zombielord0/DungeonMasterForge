@@ -1032,11 +1032,17 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
     if (t.dataset.wc) { const c = Store.get(t.dataset.wc); if (c) { wpSetCamp(p, c, t.checked); toast(t.checked ? `${p.name} added to “${c.name}” Lore` : `${p.name} taken out of “${c.name}”`); } renderWorld(); const cb = $(`#worldMain [data-wc="${CSS.escape(t.dataset.wc)}"]`); if (cb) cb.focus(); return; }
     if (t.hasAttribute("data-w-move")) { if (t.value) { npcLibSet(t.value, { placeId: p.id, place: p.name }); toast(`Moved to ${p.name}`); renderWorld(); } return; }
     const k = t.dataset.wf; if (!k) return;
+    const previous = { ...p };
     if (k === "type") p.type = WP_TYPES[t.value] ? t.value : "other";
     else if (k === "parent") p.parent = t.value && !wpUnder(p.id).has(t.value) ? t.value : null;
     else if (k === "name") p.name = t.value.trim().slice(0, 120) || "Unnamed place";
     else if (k === "imgUrl") { const u = t.value.trim(); if (u && !npcUrlOk(u)) { toast("Use a picture link that starts with https://"); return; } if (u) p.imgUrl = u; else delete p.imgUrl; }
-    if (!worldSave()) return;
+    if (!worldSave()) {
+      Object.keys(p).forEach(key => { if (!(key in previous)) delete p[key]; });
+      Object.assign(p, previous);
+      renderWorld();
+      return;
+    }
     wpSyncOut(p);
     if (k === "desc") return;
     renderWorld(k === "name"); if (k !== "name") { const f = $(`#worldMain [data-wf="${k}"]`); if (f) f.focus(); }
