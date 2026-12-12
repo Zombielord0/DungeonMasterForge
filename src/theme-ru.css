@@ -1831,6 +1831,20 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 
 /* Shared page shell. The title area borrows the room's art, never a card's
    portrait. Run mode stays combat-first; filters and controls stay native. */
+/* Dedicated 3:1 illustrations, cropped without stretching and kept behind live titles. */
+.ru-collection-hero:is([data-room-art="journal"],[data-room-art="chat"]){
+  background-image:linear-gradient(90deg,transparent 14%,#140d0880 36%,#140d089e 50%,#140d0880 64%,transparent 86%),var(--ru-hero-side);
+  background-position:center,var(--ru-header-crop);
+  text-shadow:0 2px 4px #120c07;
+}
+.ru-collection-hero[data-room-art="journal"]{
+  --ru-hero-side:url("/assets/backdrop-room-journal-header.webp");
+  --ru-header-crop:center 54%;
+}
+.ru-collection-hero[data-room-art="chat"]{
+  --ru-hero-side:url("/assets/backdrop-room-chat-header.webp");
+  --ru-header-crop:center 67%;
+}
 .ru-collection-hero[data-room-art="library"]{--ru-hero-side:url("/assets/backdrop-room-library-wide.webp")}
 .ru-collection-hero[data-room-art="warroom"]{--ru-hero-side:url("/assets/backdrop-room-warroom-wide.webp")}
 .ru-collection-hero[data-room-art="maproom"]{--ru-hero-side:url("/assets/backdrop-room-maproom-tall.webp")}
