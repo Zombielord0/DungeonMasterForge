@@ -398,8 +398,8 @@ $("#campMain").addEventListener("submit", async event => {
     } else if (select.startsWith("npc:")) {
       const npc = c.npcs.find(n => n.id === select.slice(4));
       if (npc?.img) {
-        const blob = await MAPIMG.get(npc.img);
-        if (!blob) throw new Error("That portrait isn't stored on this device.");
+        const blob = await npcArtworkBlob(npc);
+        if (!blob) throw new Error("That portrait isn't available in this account or browser.");
         ({ cv: canvas } = await loadImageCanvas(blob));
       } else if (npcUrlOk(npc?.imgUrl)) url = npc.imgUrl;
     }

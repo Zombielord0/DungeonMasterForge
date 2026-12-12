@@ -64,7 +64,13 @@
       if(e.row.classList.contains('on')) { b.classList.add('ru-roster-selected'); b.setAttribute('aria-current','true'); }
       const portrait=node('span',null,'ru-roster-portrait'); portrait.setAttribute('aria-hidden','true');
       const initials=String(e.c.name || '?').trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]||'').join('').toUpperCase();
-      portrait.append(node('span',initials,'ru-roster-monogram'));
+      const fallback=node('span',initials,'ru-roster-monogram');
+      const url=window.ruRosterPortraitURL?.(e.c);
+      if (url) {
+        const photo=node('img',null,'ru-character-portrait-img');
+        photo.alt='';photo.loading='lazy';photo.decoding='async';photo.src=url;
+        photo.addEventListener('error',()=>photo.replaceWith(fallback),{once:true});portrait.append(photo);
+      } else portrait.append(fallback);
       const info=node('span',null,'ru-roster-info');
       info.append(node('strong',e.c.name || 'Unnamed character','ru-roster-name'), node('span',[e.ancestry,e.description].filter(Boolean).join(' · '),'ru-roster-class'));
       const prof=Number(e.c.prof); const stats=[e.lv!==null?`Level ${e.lv}`:'',e.c.prof!=null&&Number.isFinite(prof)?`Proficiency ${prof>=0?'+':''}${prof}`:'',`${edOf(e.c)} rules`].filter(Boolean).join(' • ');
@@ -131,7 +137,7 @@
   document.addEventListener('click',e=>{
     if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     // The phone's bottom Sheet shortcut resumes play; only Characters tools open the gallery.
-    const a=e.target.closest('#ruTopnav a[href="#roster"], #fside nav a[href="#roster"], #view-home a[href="#roster"]');
+    const a=e.target.closest('#ruTopnav a[href="#roster"], #fside nav a[href="#roster"], #view-home a[href="#roster"], #homeMain button[data-home-go="roster"]');
     if(!a||a.hidden)return;
     if(location.hash==='#roster'&&view.classList.contains('active')) show(true);
     else pending=true;
@@ -153,8 +159,34 @@
   const make=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
   const read=selector=>{const x=main.querySelector(selector);return x ? String('value' in x ? x.value : x.textContent).trim():'';};
   let scheduled=false;
-  const portraitUrl=c=>typeof c?.portrait==='string'&&c.portrait.length<=70000&&/^data:image\/(?:webp|jpeg);base64,[a-z0-9+/]+={0,2}$/i.test(c.portrait)?c.portrait:'';
+  const localPortraitUrl=c=>typeof c?.portrait==='string'&&c.portrait.length<=70000&&/^data:image\/(?:webp|jpeg);base64,[a-z0-9+/]+={0,2}$/i.test(c.portrait)?c.portrait:'';
+  const pictureSlots = new Map();
+  function portraitKey(c) {
+    if (!c?.id || pcIsDraft(c) || !window.Portal?.canEditPortrait?.(c)) return null;
+    const s = Portal.characterScope?.();
+    if (!s) return null;
+    const [scope, owner, campaign] = s.split(":");
+    return {owner, id: scope==="private" ? `private:${c.id}` : `campaign:${campaign}:${c.id}`};
+  }
+  const portraitSlotKey=slot=>slot && JSON.stringify([slot.owner,slot.id]);
+  const portraitUrl=c=>{
+    const slot=portraitKey(c), cloud=slot && pictureSlots.get(portraitSlotKey(slot))?.data;
+    return cloud?.version>0 ? localPortraitUrl({portrait:cloud.image}) : localPortraitUrl(c);
+  };
   window.ruRosterPortraitURL=portraitUrl;
+  async function readPortraitSlot(slot, refresh=false){
+    const key = portraitSlotKey(slot);
+    const entry = pictureSlots.get(key);
+    if (!refresh && entry?.task) return entry.task;
+    if (!refresh && entry?.data && Date.now()-entry.at<25000) return entry.data;
+    const record={data:entry?.data,at:entry?.at,task:null};
+    const task=AccountArt.get("character",slot.id,slot.owner).then(data=>{
+      if (pictureSlots.get(key)===record) { record.data=data; record.at=Date.now(); }
+      return data;
+    }).finally(()=>{record.task=null;});
+    record.task=task;pictureSlots.set(key,record);
+    return task;
+  }
   const canEditPortrait=c=>!!c&&rcSessionKey()!==null&&(
     window.Portal?.signedIn?.()?window.Portal.canEditPortrait(c):pcIsDraft(c)||PCS.roster.includes(c));
   const phonePortraitState=new WeakMap();
@@ -174,7 +206,7 @@
         ctx.drawImage(image,0,0,canvas.width,canvas.height);
         for(const type of ['image/webp','image/jpeg']){
           const out=canvas.toDataURL(type,.8);
-          if(portraitUrl({portrait:out}))return out;
+          if(localPortraitUrl({portrait:out}))return out;
         }
       }
       throw Error('That portrait could not be resized. Try a smaller image.');
@@ -183,6 +215,10 @@
   const playing=()=>view.classList.contains('active')&&!view.classList.contains('ru-gallery-open')&&!document.getElementById('forgeBox')?.open&&!CB.on;
   function portraitWidget(c,name,phone=false){
     const url=portraitUrl(c),edit=canEditPortrait(c), cScope=rcSessionKey();
+    const slot=portraitKey(c);
+    if (slot) readPortraitSlot(slot).then(()=>{
+      if (rcSessionKey()===cScope && portraitUrl(c)!==url) queue();
+    }).catch(()=>{});
     const outer=make('div',null,phone?'ru-phone-portrait':'ru-roster-portrait ru-sheet-portrait');
     outer.dataset.ruPortrait='';
     const mark=make('span',name.trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]||'').join('').toUpperCase(),'ru-roster-monogram');
@@ -215,24 +251,56 @@
       const input=make('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.setAttribute('aria-label','Choose portrait image');
       const error=make('p');error.setAttribute('role','status');
       const stillHere=()=>dialog.open&&playing()&&rosterCur()===c&&cScope===rcSessionKey()&&canEditPortrait(c);
-      const save=value=>{
+      let syncing=false;
+      const save=async value=>{
         if(!stillHere())throw Error('Reopen the current character to edit its portrait.');
+        if(syncing)return;
+        syncing=true;
+        try {
+          if(slot) try {
+            const current=await readPortraitSlot(slot);
+            const next=value ? await AccountArt.put("character",slot.id,value,current.version,slot.owner)
+              : await AccountArt.remove("character",slot.id,current.version,slot.owner);
+            pictureSlots.set(portraitSlotKey(slot),{data:next,at:Date.now()});
+          } catch(e) { if(e.status!==501)throw e; }
+          if(!stillHere())throw Error('Reopen the current character to finish editing its portrait.');
         if(value)c.portrait=value;else delete c.portrait;
         pcPersist();
-        dialog.close();queue();
+          dialog.close();queue();
+        } finally { syncing=false; }
       };
       if(url){
         const remove=make('button','Remove portrait','btn');remove.type='button';
-        remove.addEventListener('click',()=>{try{save('');}catch(e){error.textContent=e.message;}});
+        remove.addEventListener('click',async()=>{try{await save('');}catch(e){error.textContent=e.message;}});
         controls.append(remove);
       }
       input.addEventListener('change',async()=>{
         const file=input.files?.[0];if(!file)return;
         input.disabled=true;error.textContent='Resizing…';
-        try{save(await resizePortrait(file));}
+        try{await save(await resizePortrait(file));}
         catch(e){error.textContent=e.message||'Could not read that image.';}
         finally{input.disabled=false;input.value='';}
       });
+      if (slot) {
+        readPortraitSlot(slot,true).then(entry=>{
+          if (!stillHere()) return;
+          if (entry.image) note.textContent="Synced to your account. The sheet keeps its own copy for sharing and export.";
+          else if (entry.version===0 && localPortraitUrl(c)) {
+            const migrate=make('button','Sync this portrait','btn');migrate.type='button';
+            migrate.addEventListener('click',async()=>{
+              migrate.disabled=true;
+              try {
+                const latest=await readPortraitSlot(slot,true);
+                if(latest.version!==0)throw Error("The account already has an image change. Reopen the portrait.");
+                const next=await AccountArt.put("character",slot.id,localPortraitUrl(c),0,slot.owner);
+                pictureSlots.set(portraitSlotKey(slot),{data:next,at:Date.now()});
+                note.textContent="Synced to your account.";migrate.remove();
+              }catch(e){error.textContent=e.message;migrate.disabled=false;}
+            });
+            controls.append(migrate);
+          }
+        }).catch(()=>{});
+      }
       dialog.append(note,input,error,controls);document.body.append(dialog);dialog.showModal();
     });
     outer.append(open);return outer;

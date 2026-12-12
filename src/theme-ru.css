@@ -2069,3 +2069,6 @@ body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendi
 @media(max-width:600px){
   #view-roster.active #rosterMain .gb-setup-saves .gb-save-roll{min-height:44px}
 }
+
+/* An account portrait fits the existing roster frame without stretching the card. */
+.ru-roster-card .ru-character-portrait-img{position:absolute;inset:0;padding:4px}

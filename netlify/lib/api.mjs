@@ -1,6 +1,7 @@
 // The Forge's shared-campaign API. Kept free of Netlify globals so it can be tested
 // against a plain Postgres: `db` only needs `query(text, params) -> { rows }`, and
 // `user` is the signed-in Identity user ({ id, email, name }) or null.
+import { accountArt } from "./account-art.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { LOAN_FIELD, StoredSpellError, currentLoan, loanSpell, stripClientLoan, preserveLoanOnSheetSave, loanView, changeLoan } from "./stored-spell-loan.mjs";
 import optionsCatalog from "../../data/extra-options.json" with { type: "json" };
@@ -244,8 +245,9 @@ async function bump(pulse, cid, topic) {
     await pulse.update(cid.toLowerCase(), cur => ({ v: s, t: { ...((cur && cur.t) || {}), [topic]: s } }));
   } catch (e) { console.error("pulse bump failed", e && e.message); }
 }
-export async function handle(req, user, db, pulse) {
+export async function handle(req, user, db, pulse, artwork) {
   const url = new URL(req.url), m = req.method;
+  if (url.pathname.startsWith("/api/me/art/")) return accountArt(req,user,db,artwork);
   const [a, cid, b, id] = url.pathname.replace(/^\/api\/?/, "").replace(/\/$/, "").split("/").filter(Boolean);
   if (a === "campaigns" && cid && b === "pulse" && !id && m === "GET") {
     if (!user) return json({ error: "Please sign in" }, 401);

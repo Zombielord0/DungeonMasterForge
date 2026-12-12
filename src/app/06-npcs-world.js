@@ -76,10 +76,12 @@ function npcCardPortrait(n, mode, id) {
   const pic = n.img ? `<img class="ru-catalog-photo" data-ru-npc-portrait="${esc(n.img)}" loading="lazy" decoding="async" alt="">` :
     url ? `<img class="ru-catalog-photo" src="${esc(url)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">` : "";
   const key = esc(id), named = esc(n.name || "this NPC"), has = !!(n.img || url);
-  return `<div class="ru-npc-portrait">${pic}${npcPortraitIllustration(n)}
+  const artSlot = mode !== "draft" && AccountArt.scope() ? ` data-art-npc="${key}"` : "";
+  return `<div class="ru-npc-portrait"${artSlot}>${pic}${npcPortraitIllustration(n)}
     <div class="ru-npc-portrait-actions">
       <button class="btn sm" type="button" data-npc-portrait="choose" data-portrait-mode="${mode}" data-portrait-id="${key}" aria-label="${has ? "Change" : "Add"} image for ${named}">${has ? "Change image" : "Add image"}</button>
-      ${has ? `<button class="btn sm" type="button" data-npc-portrait="remove" data-portrait-mode="${mode}" data-portrait-id="${key}" aria-label="Remove image for ${named}">Remove image</button>` : ""}
+      ${has || artSlot ? `<button class="btn sm" type="button" data-npc-portrait="remove" data-portrait-mode="${mode}" data-portrait-id="${key}" aria-label="Remove image for ${named}"${has ? "" : " hidden"}>Remove image</button>` : ""}
+      ${artSlot ? `<button class="btn sm" type="button" data-npc-portrait="migrate" data-portrait-mode="${mode}" data-portrait-id="${key}" hidden>Sync browser image</button><span class="muted" data-art-state></span>` : ""}
     </div></div>`;
 }
 function discardNpcDraftImage(n) {
@@ -132,6 +134,11 @@ function drawNPCs() { $("#npcOut").innerHTML = `<div class="npc-grid">${npcs.map
       c.npcs.unshift(saved);
       Store.save(c);
       const stored = !saved.img || await Store.flushForReload();
+      const owner = AccountArt.scope();
+      if (stored && owner && n._portraitBlob) {
+        try { await AccountArt.put("npc",npcLibId(saved),await compendiumArtEncode(n._portraitBlob),0,owner); }
+        catch { toast("NPC saved. The image stays on this browser until you sync it."); }
+      }
       if (stored) toast(`${n.name} joined “${c.name}”`);
       b.textContent = stored ? "✓ Saved" : "Save pending"; renderNpcLib();
     }
@@ -161,6 +168,19 @@ function npcSync(src) {
   const k = npcLibId(src);
   for (const c of Store.list()) { let ch = false; for (const n of c.npcs || []) if (n !== src && npcLibId(n) === k && npcCopyShared(src, n)) ch = true; if (ch) Store.save(c); }
   const L = npcLoose(); let ch = false; L.forEach(n => { if (npcLibId(n) === k && npcCopyShared(src, n)) ch = true; }); if (ch) npcLooseSave(L);
+}
+async function npcArtworkBlob(n) {
+  if (!n?.img) return null;
+  const owner=AccountArt.scope();
+  if (owner) try {
+    const remote=await AccountArt.get("npc",npcLibId(n),owner);
+    if (remote.image && compendiumArtValid(remote.image)) {
+      const [prefix,base64]=remote.image.split(",");
+      return new Blob([Uint8Array.from(atob(base64),ch=>ch.charCodeAt(0))],{type:prefix.slice(5,-7)});
+    }
+    if (remote.version>0) return null;
+  } catch { if (AccountArt.scope()!==owner) return null; }
+  return MAPIMG.get(n.img);
 }
 const npcImgUsed = key => Store.list().some(c => (c.npcs || []).some(n => n.img === key)) || npcLoose().some(n => n.img === key);
 function npcLibToggle(lib, campId, on) {
@@ -237,25 +257,36 @@ async function storeNpcCardPortrait(mode, id, file) {
   }
   npcPortraitBusy = true;
   try {
+    const owner = AccountArt.scope();
+    const surface = document.querySelector(`[data-art-npc="${CSS.escape(id)}"]`);
     const { cv } = await loadImageCanvas(file);
     const scale = Math.min(1, 1024 / Math.max(cv.width, cv.height)), out = document.createElement("canvas");
     out.width = Math.max(1, Math.round(cv.width * scale)); out.height = Math.max(1, Math.round(cv.height * scale));
     out.getContext("2d").drawImage(cv,0,0,out.width,out.height);
     const blob = await canvasBlob(out);
     const n = npcPortraitTarget(mode,id);
-    if (!n || !blob) return;
+    if (!n || !blob || AccountArt.scope()!==owner) return;
     if (mode === "draft") {
       discardNpcDraftImage(n); n._portraitBlob = blob; n._portraitUrl = URL.createObjectURL(blob);
     } else {
       const old = n.img, key = "npc-" + uid("portrait");
       await MAPIMG.put(key,blob);
-      if (!npcPortraitTarget(mode,id)) { await MAPIMG.del(key); return; }
+      if (!npcPortraitTarget(mode,id) || AccountArt.scope()!==owner) { await MAPIMG.del(key); return; }
       npcLibSet(id,{img:key,imgUrl:undefined});
-      if (!await Store.flushForReload()) { refreshNpcPortrait(mode,id); return; }
+      let syncMessage = "NPC image saved in this browser.";
+      if (owner) {
+        try {
+          const before = surface?._accountArt ?? await AccountArt.get("npc",id,owner);
+          await AccountArt.put("npc",id,await compendiumArtEncode(file),before.version,owner);
+          syncMessage = "NPC image synced.";
+        } catch (error) { syncMessage = "Image saved in this browser only. " + error.message; }
+      }
+      toast(syncMessage);
+      if (!await Store.flushForReload() || (Cloud.on && !await Cloud.flushForReload())) { refreshNpcPortrait(mode,id); return; }
       if (old && !npcImgUsed(old)) await MAPIMG.del(old).catch(()=>{});
     }
     refreshNpcPortrait(mode,id);
-    toast(mode === "draft" ? "Image added. Save the NPC to keep it." : "NPC image saved in this browser.");
+    if (mode === "draft") toast("Image added. Save the NPC to keep it.");
   } catch { toast("Couldn't open or save that image. Try another JPG, PNG, or WebP."); }
   finally { npcPortraitBusy = false; }
 }
@@ -272,10 +303,31 @@ $("#view-npc").addEventListener("click", async e => {
   if (!n) return;
   if (npcPortrait === "choose") {
     const input=$("#npcCardImage"); input.dataset.mode=mode; input.dataset.id=id; input.click();
+  } else if (npcPortrait === "migrate") {
+    const owner=AccountArt.scope();
+    if (!owner || !n.img) return;
+    npcPortraitBusy = true;
+    try {
+      const prior=await AccountArt.get("npc",id,owner);
+      if (prior.version!==0) throw Error("The account already has an image change. Use Change image instead.");
+      const local=await MAPIMG.get(n.img);
+      if (!local) throw Error("This browser doesn't have the original file.");
+      await AccountArt.put("npc",id,await compendiumArtEncode(local),0,owner);
+      refreshNpcPortrait(mode,id); toast("NPC image synced.");
+    } catch (e) { toast(e.message || "Couldn't sync the NPC image."); }
+    finally { npcPortraitBusy = false; }
   } else {
     if (mode === "draft") discardNpcDraftImage(n);
     else {
-      const old=n.img;
+      const old=n.img, owner=AccountArt.scope(), surface=b.closest("[data-art-npc]");
+      if (owner) {
+        npcPortraitBusy=true;
+        try {
+          const before=surface?._accountArt ?? await AccountArt.get("npc",id,owner);
+          if (before.version>0) await AccountArt.remove("npc",id,before.version,owner);
+        } catch (error) { if (error.status !== 501) { toast(error.message); return; } }
+        finally { npcPortraitBusy=false; }
+      }
       npcLibSet(id,{img:undefined,imgUrl:undefined});
       if (await Store.flushForReload() && old && !npcImgUsed(old)) await MAPIMG.del(old).catch(()=>{});
     }
@@ -287,9 +339,35 @@ function loadNpcLibraryPortraits(box) {
   for (const [image, url] of npcLibraryPortraits) {
     if (!image.isConnected) { URL.revokeObjectURL(url); npcLibraryPortraits.delete(image); }
   }
+  const owner=AccountArt.scope();
+  if (owner) for (const surface of box.querySelectorAll("[data-art-npc]")) {
+    const id=surface.dataset.artNpc;
+    AccountArt.get("npc",id,owner).then(async result=>{
+      if (!surface.isConnected || AccountArt.scope()!==owner) return;
+      surface._accountArt=result;
+      const label=surface.querySelector("[data-art-state]"), migration=surface.querySelector('[data-npc-portrait="migrate"]');
+      if (result.image && compendiumArtValid(result.image)) {
+        let pic=surface.querySelector("img");
+        if (!pic) { pic=document.createElement("img"); pic.className="ru-catalog-photo"; pic.alt=""; surface.prepend(pic); }
+        pic.src=result.image; pic.removeAttribute("data-ru-npc-portrait");
+        label.textContent="Synced to your account";
+        const change=surface.querySelector('[data-npc-portrait="choose"]'), remove=surface.querySelector('[data-npc-portrait="remove"]');
+        change.textContent="Change image";
+        const name=npcPortraitTarget("lib",id)?.name || "this NPC";
+        change.setAttribute("aria-label","Change image for "+name); remove.hidden=false;
+      } else if (result.version>0) {
+        surface.querySelector("[data-ru-npc-portrait]")?.remove();
+      } else {
+        const key=npcPortraitTarget("lib",id)?.img;
+        if (key && await MAPIMG.get(key) && surface.isConnected && AccountArt.scope()===owner) {
+          migration.hidden=false; label.textContent="Saved in this browser only";
+        }
+      }
+    }).catch(()=>{});
+  }
   for (const image of box.querySelectorAll("[data-ru-npc-portrait]")) {
     MAPIMG.get(image.dataset.ruNpcPortrait).then(blob => {
-      if (!blob || !image.isConnected || npcLibraryPortraits.has(image)) return;
+      if (!blob || !image.isConnected || !image.hasAttribute("data-ru-npc-portrait") || npcLibraryPortraits.has(image)) return;
       const url = URL.createObjectURL(blob);
       npcLibraryPortraits.set(image, url);
       image.src = url;

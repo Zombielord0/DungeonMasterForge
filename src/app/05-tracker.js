@@ -363,7 +363,7 @@ const NPC_PIC_MAX = 2048, npcPicUrls = [];
 const npcUrlOk = u => /^https:\/\/\S+$/i.test(String(u || ""));
 function npcPicHTML(it) {
   const id = esc(it.id), url = !it.img && npcUrlOk(it.imgUrl) ? it.imgUrl : "", has = !!(it.img || url);
-  const pic = it.img ? `<img alt="Picture of ${esc(it.name || "this NPC")}" data-npcimg="${esc(it.img)}">` : url ? `<img alt="Picture of ${esc(it.name || "this NPC")}" src="${esc(url)}" referrerpolicy="no-referrer">` : `<span class="npc-pic-empty">No picture</span>`;
+  const pic = it.img ? `<img alt="Picture of ${esc(it.name || "this NPC")}" data-npcimg="${esc(it.img)}" data-npcsubject="${id}">` : url ? `<img alt="Picture of ${esc(it.name || "this NPC")}" src="${esc(url)}" referrerpolicy="no-referrer">` : `<span class="npc-pic-empty">No picture</span>`;
   clearTimeout(npcPicFill._t); npcPicFill._t = setTimeout(npcPicFill);
   return `<div class="npc-pic"><div class="npc-frame">${pic}</div><div class="npc-pic-btns">
     <button class="btn sm" type="button" data-npcpic="add" data-id="${id}" title="Add a picture from this computer">🖼 ${has ? "Change" : "Add picture…"}</button>
@@ -374,7 +374,7 @@ function npcPicHTML(it) {
 async function npcPicFill() {
   npcPicUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
   for (const im of $$("img[data-npcimg]", campMain)) {
-    let blob = null; try { blob = await MAPIMG.get(im.dataset.npcimg); } catch { }
+    let blob = null; try { blob = await npcArtworkBlob(npcOf(im.dataset.npcsubject)); } catch { }
     if (!im.isConnected) continue;
     if (blob) { const u = URL.createObjectURL(blob); npcPicUrls.push(u); im.src = u; }
     else im.replaceWith(Object.assign(document.createElement("span"), { className: "npc-pic-empty", textContent: "Picture not on this device" }));
@@ -382,27 +382,45 @@ async function npcPicFill() {
 }
 const npcOf = id => { const c = curCamp(); return c && (c.npcs || []).find(n => n.id === id); };
 async function npcPicSet(id, file) {
+  const owner=AccountArt.scope();
   let cv; try { ({ cv } = await loadImageCanvas(file)); } catch { toast("Couldn't open that picture. Try a PNG or JPG."); return; }
   const k = Math.min(1, NPC_PIC_MAX / Math.max(cv.width, cv.height));
   if (k < 1) { const s = document.createElement("canvas"); s.width = Math.round(cv.width * k); s.height = Math.round(cv.height * k); s.getContext("2d").drawImage(cv, 0, 0, s.width, s.height); cv = s; }
-  const c = curCamp(), n = npcOf(id); if (!n) return;
-  const key = "npc-" + n.id;
+  const c = curCamp(), n = npcOf(id); if (!n || AccountArt.scope()!==owner) return;
+  const key = "npc-" + (owner ? uid("portrait") : n.id);
   try { await MAPIMG.put(key, await canvasBlob(cv)); } catch { toast("Couldn't store that picture in this browser"); return; }
+  if (AccountArt.scope()!==owner || npcOf(id)!==n) { await MAPIMG.del(key).catch(()=>{}); return; }
   const old = n.img; n.img = key; delete n.imgUrl; Store.save(c); npcSync(n);
+  if (owner) try {
+    const slot=npcLibId(n), prior=await AccountArt.get("npc",slot,owner);
+    await AccountArt.put("npc",slot,await compendiumArtEncode(file),prior.version,owner);
+    toast("NPC image synced.");
+  } catch (e) { if(e.status!==501)toast("NPC image saved in this browser only. "+e.message); }
+
   if (old && old !== key && !npcImgUsed(old)) { try { await MAPIMG.del(old); } catch { } }
   renderTracker();
+}
+async function removeNpcArtwork(n) {
+  const owner=AccountArt.scope();
+  if (!owner || !n.img) return true;
+  try {
+    const key=npcLibId(n), before=await AccountArt.get("npc",key,owner);
+    if (before.version>0 && before.image) await AccountArt.remove("npc",key,before.version,owner);
+    return AccountArt.scope()===owner;
+  } catch (e) { if(e.status===501)return true; toast(e.message); return false; }
 }
 async function npcPicLink(id) {
   const n = npcOf(id); if (!n) return;
   const v = prompt("Picture link (starts with https://)", n.imgUrl || ""); if (v === null) return;
   const url = v.trim(); if (!npcUrlOk(url)) { toast("Use a picture link that starts with https://"); return; }
+  if (!await removeNpcArtwork(n) || npcOf(id)!==n) return;
   const old = n.img; delete n.img;
   n.imgUrl = url; Store.save(curCamp()); npcSync(n);
   if (old && !npcImgUsed(old)) { try { await MAPIMG.del(old); } catch { } }
   renderTracker();
 }
 async function npcPicClear(id) {
-  const n = npcOf(id); if (!n) return;
+  const n = npcOf(id); if (!n || !await removeNpcArtwork(n) || npcOf(id)!==n) return;
   const old = n.img;
   delete n.img; delete n.imgUrl; Store.save(curCamp()); npcSync(n);
   if (old && !npcImgUsed(old)) { try { await MAPIMG.del(old); } catch { } }
@@ -414,7 +432,7 @@ async function npcPicTV(id) {
   hostEnsure();
   if (!HOST.on) return;
   let blob = null;
-  if (n.img) { try { blob = await MAPIMG.get(n.img); } catch { } if (!blob) { toast("This picture isn't on this device. Add it again with 🖼 Add picture."); return; } }
+  if (n.img) { try { blob = await npcArtworkBlob(n); } catch { } if (!blob) { toast("This picture isn't available. Sync it from the original browser or upload it again."); return; } }
   else if (npcUrlOk(n.imgUrl)) {
     try { const r = await fetch(n.imgUrl, { mode: "cors" }); if (!r.ok) throw 0; blob = await r.blob(); }
     catch { toast("That website doesn't let the Forge copy its picture. Download it and use 🖼 Add picture instead."); return; }

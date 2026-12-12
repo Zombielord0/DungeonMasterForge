@@ -80,6 +80,7 @@ const Portal = window.Portal = {
   rolled: (c, e) => shareRoll(c, e),
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
+  artworkOwner: () => S.user?.id ?? null,
   idleNow: () => { lastInput = 0; },   /* test:pulse: pretend nobody has touched the page for a while */
   myName: () => (S.camp && S.camp.displayName) || (S.user && S.user.name) || "",
   /* the home page (src/app/22-home.js): who is signed in, the open campaign and the others, and its buttons */

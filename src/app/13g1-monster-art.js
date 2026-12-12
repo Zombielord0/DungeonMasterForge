@@ -59,11 +59,11 @@ function showCompendiumMonster(title, html, trigger, identity, options) {
   const dialog = characterReference(title, html, trigger, undefined, options);
   const scope = compendiumArtScope();
   if (!scope || !identity) return dialog;
-  const key = JSON.stringify([scope, identity]), section = document.createElement("section");
+  const owner = AccountArt.scope(), key = JSON.stringify([scope, identity]), section = document.createElement("section");
   section.className = "compendium-monster-art";
   section.setAttribute("aria-label", "Personal monster artwork");
-  section.innerHTML = '<img alt="" hidden><div class="row"><button class="btn sm" type="button" disabled>Add image</button><button class="btn sm" type="button" hidden>Remove image</button><span class="muted">Saved in this browser only</span></div><p class="hint" role="status"></p><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose monster image" hidden>';
-  const [add, remove] = $$("button", section), img = $("img", section), input = $("input", section), status = $("[role=status]", section);
+  section.innerHTML = '<img alt="" hidden><div class="row"><button class="btn sm" type="button" disabled>Add image</button><button class="btn sm" type="button" hidden>Remove image</button><button class="btn sm" type="button" hidden>Sync browser image</button><span class="muted" data-art-location>Saved in this browser only</span></div><p class="hint" role="status"></p><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose monster image" hidden>';
+  const [add, remove, migrate] = $$("button", section), img = $("img", section), input = $("input", section), status = $("[role=status]", section);
   img.alt = "Custom artwork for " + title;
   $(".character-reference-body", dialog).prepend(section);
   const current = () => section.isConnected && dialog.open && compendiumArtScope() === scope;
@@ -75,14 +75,22 @@ function showCompendiumMonster(title, html, trigger, identity, options) {
     add.textContent = img.hidden ? "Add image" : "Replace image";
     remove.hidden = img.hidden;
   }
-  let busy = false;
+  const locationLabel = $("[data-art-location]", section);
+  let busy = false, cloud = null, local = null;
+  function show() {
+    const image = cloud?.version > 0 ? cloud.image : local;
+    draw(image);
+    migrate.hidden = !(owner && cloud?.version === 0 && compendiumArtValid(local));
+    locationLabel.textContent = cloud?.image ? "Synced to your account" :
+      image ? "Saved in this browser only" : owner ? "Private account artwork" : "Saved in this browser only";
+  }
   async function edit(action, message) {
     if (busy || !current()) return;
-    busy = add.disabled = remove.disabled = true;
+    busy = add.disabled = remove.disabled = migrate.disabled = true;
     status.textContent = message;
     try { await action(); }
     catch (error) { if (current()) status.textContent = error.message || "Couldn't save that image."; }
-    finally { busy = add.disabled = remove.disabled = false; }
+    finally { busy = add.disabled = remove.disabled = migrate.disabled = false; }
   }
   add.onclick = () => { if (current()) input.click(); };
   input.onchange = () => {
@@ -92,24 +100,55 @@ function showCompendiumMonster(title, html, trigger, identity, options) {
     edit(async () => {
       const data = await compendiumArtEncode(file);
       if (!current()) return;
-      try { await compendiumArtIO("readwrite", store => store.put(data, key)); }
-      catch { throw new Error("Couldn't save the image in this browser."); }
+      // Keep a local copy first so even a failed upload does not lose the image.
+      await compendiumArtIO("readwrite", store => store.put(data, key));
+      local = data;
+      if (owner) {
+        try {
+          if (!cloud) cloud = await AccountArt.get("monster",identity,owner);
+          cloud = await AccountArt.put("monster",identity,data,cloud.version,owner);
+        } catch (e) {
+          if (!cloud?.image) draw(local);
+          locationLabel.textContent = "New image saved in this browser only";
+          migrate.hidden = e.status === 501;
+          if (e.status === 501) { status.textContent = "Image saved in this browser."; return; }
+          throw e;
+        }
+      }
       if (!current()) return;
-      draw(data);
-      status.textContent = "Image saved.";
+      show();
+      status.textContent = owner ? "Image synced." : "Image saved.";
     }, "Resizing image…");
   };
+  migrate.onclick = () => edit(async () => {
+    if (!owner || !compendiumArtValid(local)) return;
+    const latest = await AccountArt.get("monster",identity,owner);
+    if (latest.version > 0) { cloud = latest; show(); throw Error("The account already has an image change. Choose Replace image to make another change."); }
+    cloud = await AccountArt.put("monster",identity,local,0,owner);
+    show(); status.textContent = "Image synced.";
+  }, "Syncing image…");
   remove.onclick = () => edit(async () => {
+    if (owner) {
+      try {
+        if (!cloud) cloud = await AccountArt.get("monster",identity,owner);
+        cloud = await AccountArt.remove("monster",identity,cloud.version,owner);
+      } catch (e) { if (e.status !== 501) throw e; }
+    }
     await compendiumArtIO("readwrite", store => store.delete(key));
+    local = null;
     if (!current()) return;
-    draw(null);
+    show();
     status.textContent = "Image removed.";
     add.focus({ preventScroll: true });
   }, "Removing image…");
-  compendiumArtIO("readonly", store => store.get(key)).then(data => {
+  (async () => {
+    try {
+      local = await compendiumArtIO("readonly", store => store.get(key));
+      if (owner) cloud = await AccountArt.get("monster",identity,owner);
+    } catch { if (current()) status.textContent = "Couldn't load all image storage. Try reopening this entry."; }
     if (!current()) return;
-    draw(data);
+    show();
     add.disabled = false;
-  }, () => { if (current()) status.textContent = "Image storage isn't available in this browser."; });
+  })();
   return dialog;
 }
