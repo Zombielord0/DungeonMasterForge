@@ -68,6 +68,7 @@
     "test:update": "node tools/build.mjs --quiet && node test/e2e/forge-update.cjs",
     "test:sync": "node tools/build.mjs --quiet && node test/e2e/account-sync.cjs",
     "test:share": "node tools/build.mjs --quiet && node test/e2e/players-share.cjs",
+    "test:approval-inbox": "node tools/build.mjs --quiet && node test/e2e/approval-inbox.cjs",
     "test:account-art": "node tools/build.mjs --quiet && node test/e2e/account-art.cjs",
     "test:chat": "node tools/build.mjs --quiet && node test/e2e/chat.cjs",
     "test:hbreq": "node tools/build.mjs --quiet && node test/e2e/hb-requests.cjs",

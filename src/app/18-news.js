@@ -1446,14 +1446,92 @@ const NEWS = [
 ];
 const NEWS_KEY = "dmforge.newsSeen";
 const newsSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(NEWS_KEY) || "[]")); } catch { return new Set(); } };
+/* The bell combines release notes with pending requests the account can
+   review. Viewing this panel never approves or clears a request. */
+const approvalInbox = { owner:null, pending:[], count:0, rowsLoaded:false, emailMode:"off", prefsLoaded:false, status:"", task:null, timer:null, time:0 };
+const approvalScope = () => window.Portal?.approvalAccount?.() ?? null;
+function approvalRender(force=false) {
+  const box=$("#approvalInbox"), owner=approvalScope(), s=approvalInbox;
+  box.hidden=!owner;
+  $("#newsTitle").textContent=owner?"Notifications":"What's new";
+  if(!owner || s.owner!==owner){box.replaceChildren();box._approvalHTML="";return;}
+  const html=`<div class="approval-head"><h4>Homebrew approvals</h4><span class="badge">${s.count} pending</span></div>
+    ${s.pending.length?`<ul class="approval-list">${s.pending.map((q,i)=>`<li><button class="btn" type="button" data-approval-index="${i}"><b>${esc(q.name || "Homebrew request")}</b><small>${esc(q.campaign)} · ${esc(q.submitter)}${q.kind?" · "+esc(q.kind):""}</small><span>Review →</span></button></li>`).join("")}</ul>`:s.rowsLoaded?"<p class='hint'>No pending requests in your campaigns.</p>":"<p class='hint'>Checking for approvals…</p>"}
+    ${s.count>s.pending.length?`<p class="hint">Showing the latest ${s.pending.length} requests.</p>`:""}
+    <label class="approval-email">Email about Homebrew approvals
+    <select id="approvalEmailMode"${s.prefsLoaded?"":" disabled"}>${[["off","Off"],["immediate","Immediate"],["daily","Daily digest"]].map(([key,label])=>`<option value="${key}"${s.emailMode===key?" selected":""}>${label}</option>`).join("")}</select></label>
+    <p class="hint">Email delivery is not enabled yet. Your preference is saved to your account.</p>
+    <p class="hint" role="status" id="approvalStatus">${esc(s.status)}</p>`;
+  if(force || box._approvalHTML!==html){
+    const active=document.activeElement, index=active?.dataset?.approvalIndex;
+    const focus=box.contains(active) && (active.id==="approvalEmailMode"?"#approvalEmailMode":index!==undefined?`[data-approval-index="${index}"]`:"");
+    box.innerHTML=html; box._approvalHTML=html;
+    if(focus)$(focus,box)?.focus({preventScroll:true});
+  }
+}
+async function loadApprovalInbox(force=false) {
+  const s=approvalInbox,owner=approvalScope();
+  if(s.owner!==owner) {
+    Object.assign(s,{owner,pending:[],count:0,rowsLoaded:false,emailMode:"off",prefsLoaded:false,status:"",task:null,time:0});
+    approvalRender(true);newsBadge();
+  }
+  if(!owner || document.hidden || !navigator.onLine || s.task || (!force && Date.now()-s.time<15000)) return;
+  s.time=Date.now();
+  const task=Promise.all([Portal.api("me/approvals"),s.prefsLoaded?null:Portal.api("me/approval-preferences")]);
+  s.task=task;
+  try {
+    const [rows,prefs]=await task;
+    if(approvalScope()!==owner || s.task!==task) return;
+    if(rows.ok && Array.isArray(rows.data.pending)){s.pending=rows.data.pending;s.count=rows.data.count || 0;s.rowsLoaded=true;}
+    else s.status="Couldn't update the approval inbox.";
+    if(prefs?.ok){s.emailMode=prefs.data.emailMode;s.prefsLoaded=true;}
+    approvalRender();newsBadge();
+  } catch { if (approvalScope()===owner){s.status="Couldn't update the approval inbox.";approvalRender();} }
+  finally { if(s.task===task)s.task=null; }
+}
+window.refreshApprovalInbox=()=>{
+  if(approvalScope()!==approvalInbox.owner){void loadApprovalInbox(true);return;}
+  clearTimeout(approvalInbox.timer);
+  approvalInbox.timer=setTimeout(()=>void loadApprovalInbox(true),350);
+};
+setInterval(()=>void loadApprovalInbox(),60000);
+window.addEventListener("focus",()=>void loadApprovalInbox());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)void loadApprovalInbox();});
+$("#approvalInbox").addEventListener("click",async e=>{
+  const button=e.target.closest("[data-approval-index]");if(!button)return;
+  const s=approvalInbox, owner=approvalScope(), q=s.pending[Number(button.dataset.approvalIndex)];
+  if(!owner || s.owner!==owner || !q)return;
+  button.disabled=true;
+  try { if(await Portal.openApproval(q))newsOpen(false); }
+  catch { s.status="Couldn't open that approval.";approvalRender(); }
+  finally { button.disabled=false; }
+});
+$("#approvalInbox").addEventListener("change",async e=>{
+  const input=e.target.closest("#approvalEmailMode"), s=approvalInbox,owner=approvalScope();
+  if(!input || !owner || s.owner!==owner)return;
+  const emailMode=input.value;
+  input.disabled=true;
+  try {
+    const r=await Portal.api("me/approval-preferences",{method:"PUT",body:{emailMode}});
+    if(approvalScope()!==owner)return;
+    if(r.ok){s.emailMode=r.data.emailMode;s.status="Email preference saved. Delivery is not enabled yet.";}
+    else s.status=r.data.error || "Couldn't save the preference.";
+  }catch{ if(approvalScope()===owner)s.status="Couldn't save the preference."; }
+  finally{ if(approvalScope()===owner){input.value=s.emailMode;input.disabled=false;approvalRender();} }
+});
 function newsBadge() {
   const seen = newsSeen(), n = NEWS.filter(x => !seen.has(x.id)).length, btn = document.getElementById("newsBtn"), b = document.getElementById("newsN");
-  b.hidden = !n; b.textContent = n > 9 ? "9+" : n; btn.classList.toggle("has-new", !!n);
-  document.getElementById("newsSr").textContent = n ? `What's new: ${n} new update${n === 1 ? "" : "s"}` : "What's new";
+  const approvals=approvalScope() && approvalInbox.owner===approvalScope() ? approvalInbox.count : 0;
+  const total=approvals+n;
+  b.hidden = !total; b.textContent = total > 9 ? "9+" : total; btn.classList.toggle("has-new", !!total);
+  btn.title=approvalScope()?"Notifications":"What's new in the Forge";
+  document.getElementById("newsSr").textContent = approvals ? `Notifications: ${approvals} pending Homebrew approval${approvals===1?"":"s"}${n?", "+n+" new updates":""}`
+    : n ? `What's new: ${n} new update${n === 1 ? "" : "s"}` : approvalScope()?"Notifications":"What's new";
 }
 function newsOpen(open) {
   const P = document.getElementById("newsPanel"), btn = document.getElementById("newsBtn");
   if (!open) { P.hidden = true; btn.setAttribute("aria-expanded", "false"); return; }
+  void loadApprovalInbox(true); approvalRender();
   const seen = newsSeen(), e = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
   const day = d => new Date(d + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
   document.getElementById("newsList").innerHTML = NEWS.map(x => `<div class="news-item ${seen.has(x.id) ? "" : "unread"}"><h4>${e(x.title)} <span class="news-date">${day(x.date)}</span>${seen.has(x.id) ? "" : `<span class="news-new">New</span>`}</h4><ul>${x.items.map(i => `<li>${e(i)}</li>`).join("")}</ul>${x.go && !document.querySelector(`nav a[data-view="${x.go}"]`)?.hidden ? `<button class="btn sm" type="button" data-newsgo="${x.go}">Show me →</button>` : ""}</div>`).join("");

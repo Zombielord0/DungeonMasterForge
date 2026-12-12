@@ -81,6 +81,43 @@ const Portal = window.Portal = {
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
   artworkOwner: () => S.user?.id ?? null,
+  approvalAccount: () => S.user && S.campaigns.some(c=>c.role==="dm") ? S.user.id : null,
+  openApproval: async request => {
+    const owner=S.user?.id;
+    if (!owner || !request) return false;
+    let choice=S.campaigns.find(c=>c.id===request.campaignId && c.role==="dm");
+    if (!choice) {
+      const me=await api("me");
+      if (S.user?.id!==owner || !me.ok || !Array.isArray(me.data.campaigns)) return false;
+      S.campaigns=me.data.campaigns;
+      choice=S.campaigns.find(c=>c.id===request.campaignId && c.role==="dm");
+      if (!choice) { toast("That approval is no longer available to this account."); return false; }
+    }
+    const target={owner,campaignId:choice.id,submitterId:request.submitterId,id:request.id};
+    if (S.camp?.id===choice.id && !S.privateMode) {
+      approvalSelected=target;
+      if (location.hash==="#homebrew") window.revealApprovalRequest?.();
+      else location.hash="#homebrew";
+      return true;
+    }
+    if (pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return false; }
+    if (!await Portal.flushForReload() || !await Store.flushForReload() || (Cloud.on && !await Cloud.flushForReload())) {
+      toast("Save your changes before switching campaigns.");return false;
+    }
+    if (S.user?.id!==owner) return false;
+    try { sessionStorage.setItem(APPROVAL_TARGET,JSON.stringify(target)); } catch {}
+    localStorage.removeItem(PRIVATE_KEY + owner);localStorage.setItem(CAMP_KEY,choice.id);
+    history.replaceState(history.state,"","#homebrew");location.reload();return true;
+  },
+  approvalSelection: () => {
+    if (!approvalSelected) try { approvalSelected=JSON.parse(sessionStorage.getItem(APPROVAL_TARGET) || "null"); } catch {}
+    if (!S.charactersLoaded || !isDM() || approvalSelected?.owner!==S.user?.id || approvalSelected?.campaignId!==S.camp?.id) return null;
+    return approvalSelected;
+  },
+  consumeApproval: () => {
+    approvalSelected=null;
+    try { sessionStorage.removeItem(APPROVAL_TARGET); } catch {}
+  },
   idleNow: () => { lastInput = 0; },   /* test:pulse: pretend nobody has touched the page for a while */
   myName: () => (S.camp && S.camp.displayName) || (S.user && S.user.name) || "",
   /* the home page (src/app/22-home.js): who is signed in, the open campaign and the others, and its buttons */
@@ -102,6 +139,9 @@ const Portal = window.Portal = {
   signIn: () => showSignIn(),
   signOut: () => signOut(),
 };
+
+const APPROVAL_TARGET="dmforge.approvalTarget";
+let approvalSelected=null;
 
 /* ------------------------------------------------------------ helpers */
 async function api(path, opts = {}) {
@@ -422,6 +462,7 @@ function acctButton() {
     homeOffline.onclick = () => { if (!S.user) goOffline(); };
     homeAccess.hidden = false;
   }
+  window.refreshApprovalInbox?.();
 }
 
 function openAccount() {
@@ -803,6 +844,7 @@ async function startCloud() {
   if (location.hash === "#dm-settings" && isDM() && !$("#dmSettingsMain #campaignSources")) renderDMSettings();
   rerender(true);
   setBadgeText("✓ Characters saved", true);
+  window.revealApprovalRequest?.();
 
   // Characters made before signing in can be brought along once.
   const flag = OFFERED_KEY + S.camp.id + "." + S.user.id;
@@ -1183,6 +1225,7 @@ async function loadHbReqs() {
   S.hbReqs = r.data; hbReqsChanged(); return true;
 }
 function hbReqsChanged() {
+  window.refreshApprovalInbox?.();
   if (location.hash === "#homebrew" && typeof renderHomebrew === "function") renderHomebrew();
   if (isDM() && location.hash === "#party") renderParty(true);
   hbReqAlert();

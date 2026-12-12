@@ -2170,3 +2170,18 @@ body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendi
   #fightWin .fight-dmg input{min-height:44px}
   #view-map.map-build .map-buildbar{flex-wrap:wrap}
 }
+/* Actionable DM approvals stay distinct from release notes inside the bell. */
+#approvalInbox{padding:10px;border-bottom:1px solid var(--ru-line)}
+#approvalInbox[hidden]{display:none}
+.approval-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.approval-head h4{margin:0;color:var(--ru-gold-bright)}
+.approval-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.approval-list button{width:100%;display:grid;gap:3px;text-align:start;white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.approval-list small{color:var(--ru-muted)}
+.approval-email{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.approval-email select{min-height:44px}
+.hb-pend.approval-focus{outline:2px solid var(--ru-gold-bright);scroll-margin-top:95px}
+/* A new-request notice must not cover the bell or the account controls. */
+#hbAlert{top:auto;bottom:max(12px,env(safe-area-inset-bottom))}
+@media(max-width:600px){#hbAlert{bottom:calc(66px + env(safe-area-inset-bottom))}}
+body:has(#newsPanel:not([hidden])) #hbAlert{display:none}

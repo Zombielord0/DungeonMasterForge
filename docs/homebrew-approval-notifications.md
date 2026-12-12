@@ -1,0 +1,7 @@
+# Homebrew approval notifications
+
+The DM's bell has a pending inbox spanning their campaigns. Membership is checked by the server; a player sees neither the inbox nor other players' pending entries. Opening the bell marks release notes read, not approvals. Tapping a request uses the normal campaign switch and opens its exact row. The bell refreshes when opened and on a bounded timer while the app is visible.
+
+Email preferences are stored per account: Off (default), Immediate, Daily digest. This iteration does not deliver email or create a provider account. The settings panel says delivery is unavailable. Turning on delivery requires an approved, verified transactional sender, preview-only recipients/sandbox tests, and an explicit production authorisation.
+
+For delivery, add an outbox written with the submission transaction. Dedupe on recipient + campaign + submitter + submission + revision. Recheck that the recipient is still a DM and has opted in at send time, and that the revision is still pending. Digest sends should be timezone-aware and group by DM with only pending requests. For immediate mode use the same outbox and coherent retry/idempotency keys. Links must open a review screen behind sign-in, never approve from the email. The email can name the campaign and request but must not include the text of drafts, secrets, join codes, or other's email addresses. Put opt-out in the account and in each notification as appropriate.

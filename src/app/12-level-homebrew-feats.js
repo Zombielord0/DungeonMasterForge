@@ -525,11 +525,26 @@ function renderHomebrew() {
   side.innerHTML = `<div class="sec-h"><h3>Homebrew</h3></div><p class="hint" style="margin:0 0 4px">${where}</p>${pl ? hbMyReqsHTML() : `<button class="btn wide" type="button" id="hbBulk" style="margin:4px 0 8px">📥 Bulk import from a file <small class="muted">(CSV or JSON)</small></button>${hbReqBoxHTML()}${hbPendHTML()}`}
     ${Object.entries(HB_KINDS).map(([k, l]) => `<div class="hb-kind"><h4>${l}</h4><button class="btn sm" type="button" data-hbnew="${k}" style="flex:0 0 auto" aria-label="New ${l.toLowerCase()}">+ New</button></div>
       <div class="ru-hb-entries">${hbOf(k).map(x => `<button class="camp-item ${HBE.id === x.id ? "on" : ""}" type="button" data-hbsel="${esc(x.id)}"><b>${esc(x.name)}</b><small>${esc([x.kind === "subclass" ? x.cls : x.kind === "class" ? `d${x.hd}${x.cast && x.cast !== "none" ? ", spellcaster" : ""}` : "", x.ed === "both" || !x.ed ? "2014 & 2024" : x.ed + " rules"].filter(Boolean).join(" · "))}</small></button>`).join("") || `<p class="muted" style="font-size:14px;margin:0">None yet.</p>`}</div>`).join("")}`;
+  window.revealApprovalRequest?.();
   const d = HBE.draft;
   if (!d) { main.innerHTML = pl ? `<div class="card empty"><h2>Make your own rules content</h2><p>Create classes, subclasses, backgrounds, feats, species and spells, or open one of the campaign's to suggest a change. Your DM checks each one first: nobody can use it until they approve it.</p><p>Choose “+ New” beside a category to start.</p></div>`
     : `<div class="card empty"><h2>Make your own rules content</h2><p>Create classes, subclasses, backgrounds, feats, species and spells. They show up next to the built-in options in the character creator, the Level up window, the feat list and the Spells tab${hbCloud() ? " for every player in your campaign" : ""}.</p><p>Choose “+ New” beside a category to start.</p></div>`; return; }
   main.innerHTML = hbFormHTML(d); $$("textarea", main).forEach(autoGrow);
 }
+window.revealApprovalRequest = () => {
+  if (location.hash !== "#homebrew") return;
+  const target=window.Portal?.approvalSelection?.();
+  if (!target) return;
+  const row=$$("#hbReqBox [data-reqrow]").find(el=>el.dataset.reqrow===target.submitterId+"|"+target.id);
+  if (!row) return;
+  const details=$("details",row); details.open=true;
+  row.classList.add("approval-focus");
+  queueMicrotask(()=>{
+    if (!row.isConnected) return;
+    row.scrollIntoView({block:"center"}); $("summary",row)?.focus({preventScroll:true});
+    Portal.consumeApproval();
+  });
+};
 const HB_KIND_NAME = { class: "class", subclass: "subclass", background: "background", feat: "feat", species: "species", spell: "spell" };
 const hbSummaryText = x => [x.desc, ...(x.features || []).map(f => `Level ${f.l} · ${f.n}: ${f.d}`), ...(x.traits || []).map(f => `${f.n}: ${f.d}`)].filter(Boolean).join("\n\n");
 /* a player's own requests, waiting for the DM */
