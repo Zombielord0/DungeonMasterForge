@@ -310,6 +310,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
       </div>
       <div class="card med" id="medPanel" hidden>
         <div class="sec-h"><h3>✏️ Editing</h3><span class="sp"></span><button class="btn sm" type="button" data-meda="undo" id="medUndo" title="Undo (Ctrl+Z)">↶ Undo</button><button class="btn sm" type="button" data-meda="redo" id="medRedo" title="Redo (Ctrl+Y)">↷ Redo</button><button class="btn sm primary" type="button" data-meda="done">✓ Done</button></div>
+        <p class="hint med-status" id="medStatus" role="status"></p>
         <div class="med-tools" id="medTools" role="toolbar" aria-label="Map tools"></div>
         <p class="hint" id="medHint" style="margin:6px 0"></p>
         <div class="med-opts row" id="medOpts" hidden></div>

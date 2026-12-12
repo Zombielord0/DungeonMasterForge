@@ -2159,3 +2159,19 @@ body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendi
 .ru-sheet-portrait>.ru-painted-portrait,.ru-phone-portrait>.ru-painted-portrait{
   position:absolute;inset:0;height:100%;min-height:0;
 }
+
+/* Keep common phone actions easy to tap in both map modes and during combat. */
+.med-status{margin:0 0 8px}
+.med-status:empty{margin:0}
+@media (max-width:950px){
+  #fightWin .fight-cols button,
+  #view-map.map-build :is(.map-tools button,.map-buildbar button,#mapExportFile,#mapExportVtt,#mapExportRoll20),
+  #view-whispers .chat-tabs button,
+  #view-roster .ru-roster-back{
+    min-width:44px;
+    min-height:44px;
+  }
+  #fightWin .fight-dmg{gap:8px;flex-wrap:wrap}
+  #fightWin .fight-dmg input{min-height:44px}
+  #view-map.map-build .map-buildbar{flex-wrap:wrap}
+}
