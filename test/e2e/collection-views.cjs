@@ -290,6 +290,34 @@ const server = createServer(async (req,res)=>{
       await draftName.fill("Unsaved lantern draft");
       await filter("homebrew",hb,"Lantern Spark");
       assert.equal(await draftName.inputValue(),"Unsaved lantern draft","collection search doesn't rebuild an active editor");
+      const measureBrew = () => page.evaluate(() => {
+        const frame=document.querySelector("#view-homebrew > .tlayout"), side=document.querySelector("#hbSide");
+        const bottom=document.querySelector("#hbMain [data-hbact=save]"), last=side.querySelector(".ru-hb-entries:last-child");
+        return {
+          frameHeight:frame.getBoundingClientRect().height, frameBottom:frame.getBoundingClientRect().bottom,
+          rim:getComputedStyle(frame).borderImageSource, editorBottom:bottom.getBoundingClientRect().bottom,
+          lastBottom:last.getBoundingClientRect().bottom, railSize:[side.clientHeight,side.scrollHeight]
+        };
+      });
+      const small=await measureBrew();
+      const desc=page.locator('#hbMain [data-hbf="desc"]');
+      await desc.fill(Array.from({length:54},(_,i)=>"Line "+i+" of a long custom spell.").join("\n"));
+      const tall=await measureBrew();
+      assert.ok(tall.rim.includes("ru-home-antique-frame") && tall.frameHeight>small.frameHeight+200 &&
+        tall.frameBottom>tall.editorBottom && tall.frameBottom>tall.lastBottom,
+        "Homebrew's gold workspace frame grows past the editor actions: "+JSON.stringify({small,tall}));
+      await page.evaluate(()=>{
+        hbSet([{id:"ruH1",kind:"spell",name:"Lantern Spark",desc:"A small light.",ed:"2024"},
+          ...Array.from({length:28},(_,i)=>({id:"ruExtra"+i,kind:"spell",name:"Lantern Extra "+String(i).padStart(2,"0"),desc:"A short spell.",ed:"2024"}))]);
+        renderHomebrew();
+      });
+      await button("homebrew","List").click();
+      const long=await measureBrew();
+      assert.ok(long.frameBottom>long.lastBottom && long.railSize[1]<=long.railSize[0]+1,"long Homebrew list stays inside the frame: "+JSON.stringify(long));
+      await page.locator("#hbSide [data-hbsel=ruExtra27]").click();
+      const warn=page.getByRole("button",{name:"Discard",exact:true});
+      await warn.click();
+      await page.waitForFunction(()=>document.querySelector('#hbMain [data-hbf=name]')?.value==="Lantern Extra 27");
       await fit("Homebrew");
 
       await go("tracker"); const camp=page.locator("#campList [data-camp]").filter({hasText:"Lantern Coast"});

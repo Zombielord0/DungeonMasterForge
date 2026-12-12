@@ -2208,3 +2208,19 @@ body:has(#newsPanel:not([hidden])) #hbAlert{display:none}
 @media (min-width:601px) and (max-width:950px) and (max-height:500px) and (orientation:landscape) and (prefers-reduced-motion:reduce){
   #fside{transition:none}
 }
+
+/* Keep the Homebrew workspace rim on the in-flow grid, not on its scrolling
+   contents. Either the category list or the live editor can set its height. */
+#view-homebrew > .tlayout {
+  border:clamp(9px,1.35vw,15px) solid transparent;
+  border-image:var(--ru-catalog-rim) 26 stretch;
+  padding:clamp(5px,1vw,12px);
+  gap:clamp(8px,1.4vw,20px);
+  background:var(--ru-catalog-face);
+  background-clip:padding-box;
+  box-shadow:inset 0 0 0 1px #b5844e,inset 0 0 0 3px #432917,0 4px 14px #080603a6;
+}
+#view-homebrew #hbSide {
+  position:relative;top:auto;max-height:none;overflow:visible;scrollbar-gutter:auto;
+}
+#view-homebrew :is(#hbSide,#hbMain > .card)::after {content:none}
