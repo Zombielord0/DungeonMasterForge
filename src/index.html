@@ -409,27 +409,38 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <p>Create, find, and organize the people who bring your world to life.</p>
   </div>
   <input type="file" id="npcCardImage" accept="image/png,image/jpeg,image/webp" hidden>
-  <div class="ru-npc-browse">
-    <input type="search" id="npcLibQ" autocomplete="off" placeholder="Search saved NPCs…" aria-label="Search saved NPCs" aria-controls="npcLibList">
-    <select id="npcLibCamp" aria-label="Show NPCs from" aria-controls="npcLibList"></select>
-    <div class="ru-view-picker" role="group" aria-label="NPCs view" data-ru-view-picker="grid"></div>
+  <button type="button" class="btn ru-roster-control" id="npcBack" hidden>← All NPCs</button>
+  <div id="npcBrowse">
+    <div class="ru-npc-browse">
+      <input type="search" id="npcLibQ" autocomplete="off" placeholder="Search saved NPCs…" aria-label="Search saved NPCs" aria-controls="npcLibList">
+      <select id="npcLibCamp" aria-label="Show NPCs from" aria-controls="npcLibList"></select>
+      <select id="npcFilterAtt" aria-label="Filter by attitude"></select>
+      <button type="button" class="btn ru-roster-control" id="npcClear">Clear filters</button>
+    </div>
+    <div class="npc-tools">
+      <button type="button" class="btn primary ru-roster-control" data-nl="new">+ New NPC</button>
+      <button type="button" class="btn ru-roster-control" id="npcGenerate">Generate NPCs</button>
+      <span class="muted" id="npcCountLabel" role="status"></span>
+      <div class="ru-view-picker" role="group" aria-label="NPCs view" data-ru-view-picker="grid"></div>
+    </div>
   </div>
-  <div class="layout">
+  <div id="npcLib"><div id="npcLibList"></div></div>
+  <div class="layout" id="npcGenerator" hidden>
     <form class="card side" id="npcForm" autocomplete="off">
-      <div class="field"><label>Race</label><select id="npcRace"><option value="">Any</option></select></div>
-      <div class="field"><label>Role</label><select id="npcRole"><option value="">Any</option></select></div>
+      <div class="field"><label for="npcRace">Race</label><select id="npcRace"><option value="">Any</option></select></div>
+      <div class="field"><label for="npcRole">Role</label><select id="npcRole"><option value="">Any</option></select></div>
       <div class="field row">
-        <div><label>Gender</label><select id="npcGender"><option value="">Any</option><option>Female</option><option>Male</option><option>Nonbinary</option></select></div>
-        <div><label>Attitude</label><select id="npcAtt"><option value="">Any</option><option>Friendly</option><option>Neutral</option><option>Wary</option><option>Hostile</option></select></div>
+        <div><label for="npcGender">Gender</label><select id="npcGender"><option value="">Any</option><option>Female</option><option>Male</option><option>Nonbinary</option></select></div>
+        <div><label for="npcAtt">Attitude</label><select id="npcAtt"><option value="">Any</option><option>Friendly</option><option>Neutral</option><option>Wary</option><option>Hostile</option></select></div>
       </div>
       <div class="field"><label>How many</label>
         <div class="seg"><label class="opt"><input type="radio" name="npcCount" value="1"><span>1</span></label><label class="opt"><input type="radio" name="npcCount" value="3" checked><span>3</span></label><label class="opt"><input type="radio" name="npcCount" value="6"><span>6</span></label></div>
       </div>
       <button class="btn primary wide" type="submit">☗ Summon NPCs</button>
-      <div class="field" style="margin-top:14px"><label>Save NPCs to campaign</label><select id="npcCampaign" class="campSelect"></select></div>
+      <div class="field" style="margin-top:14px"><label for="npcCampaign">Save NPCs to campaign</label><select id="npcCampaign" class="campSelect"></select></div>
     </form>
     <div class="npc-col"><div id="npcOut"><div class="card empty"><h2>Who lurks in the shadows?</h2><p>Pick a race and role, or leave them on Any, then summon. Each NPC comes with a voice, a want, a secret and a stat block suggestion.</p></div></div>
-      <div class="card" id="npcLib"></div></div>
+    </div>
   </div>
 </section>
 

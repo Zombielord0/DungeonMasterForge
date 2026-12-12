@@ -79,6 +79,7 @@ const ROOT=path.join(__dirname,"../.."), PORT=8916, URL=`http://localhost:${PORT
     console.log("PASS uploaded character portrait with a signed-in character");
     await open(a,"npc");
     const npc=p=>p.locator(".npc-lib-row").filter({hasText:"The Inkkeeper"}).first();
+    await npc(a).locator("[data-nl=open]").click();
     await npc(a).getByRole("button",{name:/Add image for/}).waitFor();
     const pick=a.waitForEvent("filechooser");
     await npc(a).getByRole("button",{name:/Add image for/}).click();
@@ -97,6 +98,8 @@ const ROOT=path.join(__dirname,"../.."), PORT=8916, URL=`http://localhost:${PORT
     await rosterCard(b).click();
     await b.getByRole("button",{name:"View character portrait",exact:true}).waitFor();
     await open(b,"npc");
+    await npc(b).locator("img[data-photo-ready]").waitFor();
+    await npc(b).locator("[data-nl=open]").click();
     await npc(b).getByText("Synced to your account",{exact:true}).waitFor().catch(async e=>{
       console.error("NPC diagnostic",await b.evaluate(async()=>({active:document.querySelector(".view.active")?.id,
         loose:npcLoose().map(n=>[n.name,n.img]),cloud:Cloud.on,scope:AccountArt.scope(),current:document.querySelector("#npcLib")?.textContent.slice(0,480),

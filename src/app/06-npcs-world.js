@@ -77,6 +77,7 @@ function npcCardPortrait(n, mode, id) {
     url ? `<img class="ru-catalog-photo" src="${esc(url)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">` : "";
   const key = esc(id), named = esc(n.name || "this NPC"), has = !!(n.img || url);
   const artSlot = mode !== "draft" && AccountArt.scope() ? ` data-art-npc="${key}"` : "";
+  if (mode === "gallery") return `<span class="ru-roster-portrait ru-npc-portrait"${artSlot}>${pic}${npcPortraitIllustration(n)}</span>`;
   return `<div class="ru-npc-portrait"${artSlot}>${pic}${npcPortraitIllustration(n)}
     <div class="ru-npc-portrait-actions">
       <button class="btn sm" type="button" data-npc-portrait="choose" data-portrait-mode="${mode}" data-portrait-id="${key}" aria-label="${has ? "Change" : "Add"} image for ${named}">${has ? "Change image" : "Add image"}</button>
@@ -152,7 +153,7 @@ function drawNPCs() { $("#npcOut").innerHTML = `<div class="npc-grid">${npcs.map
 const NPCLIB_KEY = "dmforge.npclib.v1";
 const NPC_SHARED = ["name", "role", "attitude", "place", "placeId", "notes", "img", "imgUrl"];
 const NPC_ATT = ["Friendly", "Neutral", "Unknown", "Hostile", "Dead"];
-const NL = { q: "", camp: "", tab: "", open: new Set() };
+const NL = { q: "", camp: "", tab: "", attitude: "", selected: "", generating: false, stars: new Set() };
 const NL_NEW = "\u0001new";
 function npcLoose() { try { const l = JSON.parse(localStorage.getItem(NPCLIB_KEY) || "[]"); return Array.isArray(l) ? l.filter(n => n && typeof n === "object") : []; } catch { return []; } }
 function npcLooseSave(l) { try { localStorage.setItem(NPCLIB_KEY, JSON.stringify(l)); Cloud.touch("npclib"); return true; } catch { toast("Couldn't save: this browser's storage is full"); return false; } }
@@ -216,30 +217,82 @@ async function npcLibDelete(lib) {
   for (const c of Store.list()) { const had = (c.npcs || []).filter(n => npcLibId(n) === lib); if (had.length) { had.forEach(n => n.img && imgs.add(n.img)); c.npcs = c.npcs.filter(n => npcLibId(n) !== lib); Store.save(c); } }
   const L = npcLoose(); L.filter(n => npcLibId(n) === lib).forEach(n => n.img && imgs.add(n.img)); npcLooseSave(L.filter(n => npcLibId(n) !== lib));
   for (const k of imgs) if (!npcImgUsed(k)) { try { await MAPIMG.del(k); } catch { } }
-  NL.open.delete(lib); renderNpcLib(); toast(`${g.n.name || "NPC"} deleted`);
+  NL.stars.delete(lib); NL.selected = ""; renderNpcLib(); toast(`${g.n.name || "NPC"} deleted`);
 }
 function npcMoveHTML(n) {
   return `<select class="npc-move" data-nlmove aria-label="Move ${esc(n.name || "this NPC")} to a place" title="Move to a place">${wpOptionsHTML(n.placeId, "📍 Move to…")}</select>`;
 }
-function npcLibRowHTML(g, camps) {
-  const n = g.n, open = NL.open.has(g.lib), f = (k, ph, w) => `<input type="text" data-nlf="${k}" value="${esc(n[k] || "")}" placeholder="${ph}" aria-label="${ph}" maxlength="120" style="flex:${w}">`;
-  return `<div class="item npc-lib-row" data-lib="${esc(g.lib)}">
-    ${npcCardPortrait(n, "saved", g.lib)}
-    <div class="item-h"><button class="npc-lib-name" type="button" data-nl="open" aria-expanded="${open}"><b>${esc(n.name || "Unnamed NPC")}</b>${n.role ? ` <span class="muted">· ${esc(n.role)}</span>` : ""}${n.attitude ? ` <span class="tag">${esc(n.attitude)}</span>` : ""}</button>
-      ${npcMoveHTML(n)}
-      <button class="icon-btn" type="button" data-nl="del" title="Delete ${esc(n.name || "this NPC")} from every campaign" aria-label="Delete ${esc(n.name || "this NPC")}">✕</button></div>
-    <div class="npc-camps">${camps.length ? camps.map(c => { const on = g.camps.includes(c.id); return `<label class="chip${on ? " on" : ""}" title="${on ? "In" : "Not in"} ${esc(c.name)}"><input type="checkbox" data-nlc="${esc(c.id)}" ${on ? "checked" : ""}>${on ? "✓ " : ""}${esc(c.name)}</label>`; }).join("") : `<span class="muted" style="font-size:14px">Make a campaign in the Campaign Tracker to put NPCs in it.</span>`}${camps.length && !g.camps.length ? `<span class="muted" style="font-size:14px">Not in a campaign</span>` : ""}</div>
-    ${open ? `<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">${f("name", "NPC name", "2 1 160px")}${f("role", "Role", "2 1 160px")}<select data-nlf="attitude" aria-label="Attitude" style="flex:1 1 120px">${NPC_ATT.map(a => `<option ${n.attitude === a ? "selected" : ""}>${a}</option>`).join("")}</select></div>
-      <textarea data-nlf="notes" placeholder="Notes" aria-label="Notes" style="margin-top:6px">${esc(n.notes || "")}</textarea>` : ""}
-  </div>`;
+function npcRosterCard(g, camps) {
+  const n = g.n, name = esc(n.name || "Unnamed NPC"), starred = NL.stars.has(g.lib);
+  const campaigns = camps.filter(c => g.camps.includes(c.id)).map(c => c.name);
+  return `<article class="npc-lib-row ru-roster-entry" data-lib="${esc(g.lib)}">
+    <button class="ru-roster-card" type="button" data-nl="open" aria-label="Open ${name}">
+      ${npcCardPortrait(n, "gallery", g.lib)}
+      <span class="ru-roster-info npc-lib-name">
+        <b class="ru-roster-name">${name}</b>
+        <span class="ru-roster-class">${esc(n.role || "No role assigned")}</span>
+        <span class="ru-roster-meta">${esc([n.attitude || "Unknown", n.place].filter(Boolean).join(" · "))}</span>
+        <span class="ru-roster-campaign">${esc(campaigns.join(", ") || "Not in a campaign")}</span>
+      </span>
+    </button>
+    <div class="ru-roster-actions">
+      <button class="btn sm ru-roster-control" type="button" data-nl="star" aria-pressed="${starred}" aria-label="Favorite ${name}" title="Pin for this session">${starred ? "★" : "☆"}</button>
+      <button class="btn sm ru-roster-control" type="button" data-nl="edit" aria-label="Edit ${name}">Edit</button>
+      <button class="btn sm ru-roster-control" type="button" data-nl="export" aria-label="Save text file for ${name}">Save file</button>
+      <button class="btn sm ru-roster-control" type="button" data-nl="del" aria-label="Delete ${name}">Delete…</button>
+    </div>
+  </article>`;
 }
-function npcLibListHTML() {
-  const camps = Store.list(), all = npcGroups(), q = NL.q.trim().toLowerCase();
-  const shown = all.filter(g => (!q || [g.n.name, g.n.role, g.n.place, g.n.notes].join(" ").toLowerCase().includes(q)) && (!NL.camp || (NL.camp === "-" ? !g.camps.length : g.camps.includes(NL.camp))));
-  const T = npcPlaceTabs(shown.map(g => g.n), NL.tab); NL.tab = T.cur;
-  const L = shown.filter(g => T.keep(g.n));
-  return `${all.length ? T.html("nltab") : ""}
-    ${L.length ? `<div class="ru-npc-entries">${L.map(g => npcLibRowHTML(g, camps)).join("")}</div>` : `<p class="muted">${all.length ? "No NPCs match." : "No NPCs yet. Summon some above and press Save to campaign, add them in the Campaign Tracker, import a campaign, or press + New NPC."}</p>`}`;
+function npcProfile(g, camps) {
+  const n = g.n;
+  return `<article class="card npc-lib-row npc-profile" data-lib="${esc(g.lib)}">
+    <div class="npc-profile-head">
+      ${npcCardPortrait(n, "saved", g.lib)}
+      <div><h2 class="npc-lib-name"><b>${esc(n.name || "Unnamed NPC")}</b></h2>
+        <p class="hint">Edits apply to every linked campaign.</p>
+        <div class="npc-fields">
+          <label>Name<input data-nlf="name" value="${esc(n.name || "")}" maxlength="120"></label>
+          <label>Role<input data-nlf="role" value="${esc(n.role || "")}" maxlength="120"></label>
+          <label>Attitude<select data-nlf="attitude">${npcAttitudes(n.attitude).map(a => `<option ${a === (n.attitude || "Unknown") ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></label>
+          <label>Place${npcMoveHTML(n)}</label>
+        </div>
+      </div>
+    </div>
+    <h3>Campaigns</h3>
+    <div class="npc-camps">${camps.map(c => {
+      const on = g.camps.includes(c.id);
+      return `<label class="chip${on ? " on" : ""}"><input type="checkbox" data-nlc="${esc(c.id)}" ${on ? "checked" : ""}>${on ? "✓ " : ""}${esc(c.name)}</label>`;
+    }).join("") || '<span class="muted">Create a campaign in the Campaign Tracker to link this NPC.</span>'}</div>
+    <label>Notes<textarea data-nlf="notes" rows="8" placeholder="Voice, goals, secrets and story notes">${esc(n.notes || "")}</textarea></label>
+    <div class="ru-roster-actions">
+      <button class="btn ru-roster-control" type="button" data-nl="export">Save file</button>
+      <button class="btn ru-roster-control" type="button" data-nl="del">Delete…</button>
+      <button class="btn primary ru-roster-control" type="button" data-nl="done">Done</button>
+    </div>
+  </article>`;
+}
+function npcAttitudes(extra) { return [...new Set([...NPC_ATT, "Wary", extra].filter(Boolean))]; }
+function npcLibListHTML(all, camps) {
+  const current = all.find(g => g.lib === NL.selected);
+  if (!current) NL.selected = "";
+  $("#npcBack").hidden = !current && !NL.generating;
+  $("#npcBrowse").hidden = !$("#npcBack").hidden;
+  $("#npcGenerator").hidden = !NL.generating;
+  $("#npcLib").hidden = NL.generating;
+  if (NL.generating) return "";
+  if (current) return npcProfile(current, camps);
+  const q = NL.q.trim().toLowerCase();
+  const shown = all.filter(({n, camps}) =>
+    (!q || [n.name,n.role,n.place,n.notes].join(" ").toLowerCase().includes(q)) &&
+    (!NL.attitude || (n.attitude || "Unknown") === NL.attitude) &&
+    (!NL.camp || (NL.camp === "-" ? !camps.length : camps.includes(NL.camp))));
+  const tabs = npcPlaceTabs(shown.map(g => g.n), NL.tab);
+  NL.tab = tabs.cur;
+  const rows = shown.filter(g => tabs.keep(g.n)).sort((a,b) => Number(NL.stars.has(b.lib)) - Number(NL.stars.has(a.lib)));
+  $("#npcCountLabel").textContent = `${rows.length} of ${all.length} NPCs`;
+  return `${all.length ? tabs.html("nltab") : ""}
+    ${rows.length ? `<div class="ru-npc-entries">${rows.map(g => npcRosterCard(g,camps)).join("")}</div>` :
+      `<div class="card empty"><h2>${all.length ? "No matching NPCs" : "Your NPC roster"}</h2><p>${all.length ? "Clear filters to see all saved NPCs." : "Choose New NPC to write a profile or Generate NPCs to create a cast for your campaign."}</p></div>`}`;
 }
 let npcPortraitBusy = false;
 function npcPortraitTarget(mode, id) {
@@ -350,6 +403,7 @@ function loadNpcLibraryPortraits(box) {
         let pic=surface.querySelector("img");
         if (!pic) { pic=document.createElement("img"); pic.className="ru-catalog-photo"; pic.alt=""; surface.prepend(pic); }
         pic.src=result.image; pic.removeAttribute("data-ru-npc-portrait");
+        if (!label) return; // The gallery thumbnail has no editing controls.
         label.textContent="Synced to your account";
         const change=surface.querySelector('[data-npc-portrait="choose"]'), remove=surface.querySelector('[data-npc-portrait="remove"]');
         change.textContent="Change image";
@@ -359,7 +413,7 @@ function loadNpcLibraryPortraits(box) {
         surface.querySelector("[data-ru-npc-portrait]")?.remove();
       } else {
         const key=npcPortraitTarget("lib",id)?.img;
-        if (key && await MAPIMG.get(key) && surface.isConnected && AccountArt.scope()===owner) {
+        if (migration && key && await MAPIMG.get(key) && surface.isConnected && AccountArt.scope()===owner) {
           migration.hidden=false; label.textContent="Saved in this browser only";
         }
       }
@@ -375,31 +429,58 @@ function loadNpcLibraryPortraits(box) {
   }
 }
 function renderNpcLib(listOnly) {
-  const box = $("#npcLib"); if (!box) return;
+  const box = $("#npcLib"), all = npcGroups(), camps = Store.list();
   if (NL.camp && NL.camp !== "-" && !Store.get(NL.camp)) NL.camp = "";
-  if (listOnly && $("#npcLibList")) { $("#npcLibList").innerHTML = npcLibListHTML(); loadNpcLibraryPortraits(box); return; }
-  const camps = Store.list(), n = npcGroups().length;
-  $("#npcLibQ").value = NL.q;
-  $("#npcLibCamp").innerHTML = `<option value="">All campaigns (${n})</option><option value="-">Not in a campaign</option>${camps.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}`;
-  $("#npcLibCamp").value = NL.camp;
-  box.innerHTML = `<div class="sec-h"><h3>Your NPCs</h3><span class="sp"></span><button class="btn sm" type="button" data-nl="new">+ New NPC</button></div>
-    <p class="hint" style="margin:0 0 8px">Every NPC from your campaigns. Tick a campaign to put an NPC in it; an NPC can be in several. Use 📍 Move to… to file NPCs under a place from the <a href="#world">World</a> tab, and the tabs to see one place at a time (a city's tab includes the places inside it). A change here or in the Campaign Tracker changes the NPC everywhere.</p>
-    <div id="npcLibList">${npcLibListHTML()}</div>`;
+  if (!listOnly) {
+    $("#npcLibQ").value = NL.q;
+    $("#npcLibCamp").innerHTML = `<option value="">All campaigns</option><option value="-">Not in a campaign</option>${camps.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}`;
+    $("#npcLibCamp").value = NL.camp;
+    const attitudes = new Set([...npcAttitudes(), ...all.map(g => g.n.attitude).filter(Boolean)]);
+    $("#npcFilterAtt").innerHTML = '<option value="">All attitudes</option>' + [...attitudes].map(a => `<option>${esc(a)}</option>`).join("");
+    $("#npcFilterAtt").value = NL.attitude;
+  }
+  $("#npcLibList").innerHTML = npcLibListHTML(all,camps);
   loadNpcLibraryPortraits(box);
 }
+function npcRosterBack() {
+  const id = NL.selected, generator = NL.generating;
+  NL.selected = ""; NL.generating = false;
+  renderNpcLib();
+  const target = generator ? $("#npcGenerate") : $(`#npcLib [data-lib="${CSS.escape(id)}"] [data-nl="open"]`);
+  (target || $("#npcLibQ")).focus();
+}
 (function initNpcLib() {
-  const box = $("#npcLib"); if (!box) return;
+  const box = $("#npcLib");
   $("#npcLibQ").addEventListener("input", e => { NL.q = e.target.value; renderNpcLib(true); });
   $("#npcLibCamp").addEventListener("change", e => { NL.camp = e.target.value; renderNpcLib(true); });
-  box.addEventListener("click", async e => {
+  $("#npcFilterAtt").addEventListener("change", e => { NL.attitude = e.target.value; renderNpcLib(true); });
+  $("#npcClear").addEventListener("click", () => { NL.q = NL.camp = NL.attitude = NL.tab = ""; renderNpcLib(); $("#npcLibQ").focus(); });
+  $("#npcBack").addEventListener("click", npcRosterBack);
+  $("#npcGenerate").addEventListener("click", () => { NL.generating = true; renderNpcLib(true); $("#npcRace").focus(); });
+  $("#view-npc").addEventListener("click", async e => {
     const b = e.target.closest("[data-nl]"); if (!b) return;
     const row = b.closest("[data-lib]"), lib = row && row.dataset.lib;
     if (b.dataset.nl === "new") {
       const id = uid("n"), n = { id, lib: "nl-" + id, name: "New NPC", role: "", attitude: "Unknown", notes: "", ...(NL.tab && wp(NL.tab) ? { placeId: NL.tab, place: wp(NL.tab).name } : {}) }, c = NL.camp && NL.camp !== "-" ? Store.get(NL.camp) : null;
       if (c) { c.npcs = c.npcs || []; c.npcs.push(n); Store.save(c); } else { const L = npcLoose(); L.push(n); npcLooseSave(L); }
-      NL.q = ""; NL.open.add(n.lib); renderNpcLib();
+      NL.selected = n.lib; renderNpcLib();
       const i = box.querySelector(`[data-lib="${n.lib}"] [data-nlf="name"]`); if (i) { i.focus(); i.select(); }
-    } else if (b.dataset.nl === "open") { NL.open.has(lib) ? NL.open.delete(lib) : NL.open.add(lib); renderNpcLib(true); const nb = box.querySelector(`[data-lib="${CSS.escape(lib)}"] [data-nl="open"]`); if (nb) nb.focus(); }
+    } else if (b.dataset.nl === "open" || b.dataset.nl === "edit") {
+      NL.selected = lib; renderNpcLib(true);
+      (b.dataset.nl === "edit" ? $('[data-nlf="name"]', box) : $("#npcBack")).focus();
+    } else if (b.dataset.nl === "star") {
+      NL.stars.has(lib) ? NL.stars.delete(lib) : NL.stars.add(lib);
+      renderNpcLib(true);
+      $(`[data-lib="${CSS.escape(lib)}"] [data-nl="star"]`, box)?.focus();
+    } else if (b.dataset.nl === "export") {
+      const n = npcGroups().find(g => g.lib === lib)?.n;
+      if (!n) return;
+      const text = [n.name,n.role,n.attitude,n.place,"",n.notes].join("\n");
+      const a = document.createElement("a");
+      a.download = (n.name || "NPC") + ".txt";
+      a.href = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    } else if (b.dataset.nl === "done") npcRosterBack();
     else if (b.dataset.nl === "del") npcLibDelete(lib);
   });
   box.addEventListener("click", e => { const t = e.target.closest("[data-nltab]"); if (!t) return; NL.tab = t.dataset.nltab; renderNpcLib(true); const nb = box.querySelector(`[data-nltab="${CSS.escape(NL.tab)}"]`); if (nb) nb.focus(); });
@@ -415,7 +496,10 @@ function renderNpcLib(listOnly) {
       return;
     }
     if (t.dataset.nlc) { npcLibToggle(row.dataset.lib, t.dataset.nlc, t.checked); renderNpcLib(true); const cb = box.querySelector(`[data-lib="${CSS.escape(row.dataset.lib)}"] [data-nlc="${CSS.escape(t.dataset.nlc)}"]`); if (cb) cb.focus(); return; }
-    if (t.dataset.nlf) { npcLibEdit(row.dataset.lib, t.dataset.nlf, t.value); if (t.dataset.nlf !== "notes") { const h = row.querySelector(".npc-lib-name"); if (h) h.innerHTML = `<b>${esc(row.querySelector('[data-nlf="name"]').value || "Unnamed NPC")}</b>${row.querySelector('[data-nlf="role"]').value ? ` <span class="muted">· ${esc(row.querySelector('[data-nlf="role"]').value)}</span>` : ""} <span class="tag">${esc(row.querySelector('[data-nlf="attitude"]').value)}</span>`; } }
+    if (t.dataset.nlf) {
+      npcLibEdit(row.dataset.lib, t.dataset.nlf, t.value);
+      if (t.dataset.nlf === "name") $(".npc-lib-name b", row).textContent = t.value || "Unnamed NPC";
+    }
   });
   box.addEventListener("input", e => {
     const t = e.target;
@@ -837,7 +921,7 @@ function wbCommit() {
   B.seed = newSeed(); B.o.name = ""; if (B.o.names) B.o.names = {};
   return top;
 }
-function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q = ""; if (lib) NL.open.add(lib); location.hash = "npc";
+function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q = NL.attitude = ""; NL.generating = false; NL.selected = lib || ""; location.hash = "npc";
   setTimeout(() => { const r = lib && document.querySelector(`#npcLib [data-lib="${CSS.escape(lib)}"]`); if (r) { r.scrollIntoView({ block: "center" }); const i = r.querySelector('[data-nlf="name"]'); if (i) i.focus({ preventScroll: true }); } }, 60); }
 (function initWorld() {
   const view = $("#view-world"); if (!view) return;

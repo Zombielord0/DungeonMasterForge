@@ -83,11 +83,21 @@ const server = createServer(async (req,res)=>{
       await or.locator(".ru-catalog-photo[data-photo-ready]").waitFor();
       assert.equal(await or.locator(".ru-npc-illustration").isVisible(),false,"portrait replaces the fallback illustration");
       assert.ok(await or.locator("img").evaluate(el=>el.decode().then(()=>el.naturalWidth>0)),"local NPC portrait loads");
-      await or.locator('[data-nl="open"]').click();
       await noReplacement("npc",or);
+      assert.ok(await page.locator("#npcForm").isHidden());
+      await or.locator('[data-nl="star"]').click();
+      assert.equal(await page.locator(".npc-lib-row").first().locator("[data-nl=star]").getAttribute("aria-pressed"),"true");
+      await page.locator("#npcFilterAtt").selectOption("Friendly");
+      assert.equal(await mara.count(),0);
+      await or.locator('[data-nl="open"]').click();
       await or.locator('[data-nlf="role"]').fill("Harbour master");
       await or.locator('[data-nlf="role"]').blur();
       await fit("NPCs");
+      await page.locator("#npcBack").click();
+      assert.equal(await page.locator("#npcFilterAtt").inputValue(),"Friendly");
+      assert.ok(await or.getByText("Harbour master").isVisible());
+      await page.locator("#npcClear").click();
+      assert.ok(await mara.isVisible());
       await button("npc","List").click();
       await page.evaluate(async()=>{ if(!await Store.flushForReload()) throw Error("Could not save NPC fixture"); });
       await page.reload();
@@ -104,6 +114,7 @@ const server = createServer(async (req,res)=>{
         const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button.click()]);
         await chooser.setFiles({name,mimeType,buffer:contents});
       };
+      await page.locator("#npcGenerate").click();
       await page.locator('#npcForm label:has(input[name="npcCount"][value="1"])').click();
       await page.locator('#npcForm button[type="submit"]').click();
       const draft=page.locator("#npcOut .npc-card");
@@ -121,6 +132,7 @@ const server = createServer(async (req,res)=>{
       const saved=page.locator(".npc-lib-row").filter({hasText:npcName});
       await saved.scrollIntoViewIfNeeded();
       await saved.locator("img[data-photo-ready]").waitFor();
+      await saved.locator('[data-nl="open"]').click();
       await upload(saved.getByRole("button",{name:/Change image for/}),tallImage);
       await page.waitForFunction(name=>[...document.querySelectorAll(".npc-lib-row")].find(el=>el.textContent.includes(name))
         ?.querySelector("img[data-photo-ready]")?.naturalHeight===1024,npcName);
@@ -130,6 +142,7 @@ const server = createServer(async (req,res)=>{
       await saved.getByRole("button",{name:/Remove image for/}).click();
       await saved.locator(".ru-npc-illustration").waitFor();
       await page.reload();
+      await saved.locator('[data-nl="open"]').click();
       await saved.getByRole("button",{name:/Add image for/}).waitFor();
       await fit("NPC portraits");
 

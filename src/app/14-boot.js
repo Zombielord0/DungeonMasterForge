@@ -124,6 +124,7 @@ function roomSet(v) {
   window.dispatchEvent(new Event("forge-room"));
 }
 function route() {
+  if (location.hash !== "#npc") { NL.selected = ""; NL.generating = false; }
   if (typeof window.ruRosterBeforeRoute === "function") window.ruRosterBeforeRoute(); // internal routes keep the original sheet
   const views = (window.Portal && Portal.views) || ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
   let v = !window.Portal?.homeGuest?.() && views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";

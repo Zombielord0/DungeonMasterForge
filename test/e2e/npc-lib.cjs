@@ -32,6 +32,7 @@ const server = http.createServer((req, res) => {
   await p.goto(URL + "#npc"); await p.waitForTimeout(300);
   const row = () => p.locator(".npc-lib-row", { hasText: "Hilda" });
   check("Hilda is listed on the NPC tab", await row().count() === 1);
+  await row().locator('[data-nl="open"]').click();
   check("Alpha is ticked, Beta isn't", await row().locator(`[data-nlc="${ids.a}"]`).isChecked() && !(await row().locator(`[data-nlc="${ids.b}"]`).isChecked()));
 
   // tick Beta: a copy goes into Beta, linked to the same NPC
@@ -41,7 +42,6 @@ const server = http.createServer((req, res) => {
   check("the list still shows one Hilda", await row().count() === 1);
 
   // edit on the NPC tab: both campaigns change
-  await row().locator('[data-nl="open"]').click();
   await row().locator('[data-nlf="role"]').fill("Master smith");
   await row().locator('[data-nlf="attitude"]').selectOption("Hostile"); await p.waitForTimeout(100);
   st = await p.evaluate(ids => [ids.a, ids.b].map(id => Store.get(id).npcs[0]).map(n => n.role + "/" + n.attitude), ids);
@@ -60,34 +60,43 @@ const server = http.createServer((req, res) => {
 
   // untick both: Hilda stays in Your NPCs, not in a campaign
   await p.goto(URL + "#npc"); await p.waitForTimeout(200);
+  await row().locator('[data-nl="open"]').click();
   await row().locator(`label:has([data-nlc="${ids.a}"])`).click(); await p.waitForTimeout(150);
   await row().locator(`label:has([data-nlc="${ids.b}"])`).click(); await p.waitForTimeout(150);
   st = await p.evaluate(ids => ({ a: Store.get(ids.a).npcs.length, b: Store.get(ids.b).npcs.length, loose: npcLoose().map(n => n.name + "/" + n.role) }), ids);
   check("unticking every campaign keeps Hilda, in no campaign", st.a === 0 && st.b === 0 && st.loose.join() === "Hilda/Master smith", JSON.stringify(st));
+  await p.click("#npcBack");
   await p.selectOption("#npcLibCamp", "-"); await p.waitForTimeout(100);
   check("'Not in a campaign' filter shows her", await row().count() === 1);
   // and back into Beta
+  await row().locator('[data-nl="open"]').click();
   await row().locator(`label:has([data-nlc="${ids.b}"])`).click(); await p.waitForTimeout(150);
   st = await p.evaluate(ids => ({ b: Store.get(ids.b).npcs.map(n => n.name), loose: npcLoose().length }), ids);
   check("ticking again moves her back into a campaign", st.b.join() === "Hilda" && st.loose === 0, JSON.stringify(st));
+  await p.click("#npcBack");
   await p.selectOption("#npcLibCamp", ""); await p.waitForTimeout(100);
 
   // places: move Hilda to a new place, see the tab, and the place in the Tracker
   answer = "Saltmarsh";
+  await row().locator('[data-nl="open"]').click();
   await row().locator("[data-nlmove]").selectOption("\u0001new"); await p.waitForTimeout(200);
   st = await p.evaluate(ids => [ids.a, ids.b].flatMap(id => Store.get(id).npcs.map(n => n.place)), ids);
   check("Move to → New place files Hilda under it, in every campaign", st.length === 1 && st[0] === "Saltmarsh", JSON.stringify(st));
   const salt = await p.evaluate(() => (W.places.find(x => x.name === "Saltmarsh") || {}).id);
+  await p.click("#npcBack");
   check("New place makes a World place, and its tab appears", !!salt && await p.locator(`[data-nltab="${salt}"]`).count() === 1);
   await p.click('[data-nl="new"]'); await p.waitForTimeout(150); await p.keyboard.type("Old Tom"); await p.keyboard.press("Tab");
+  await p.click("#npcBack");
   await p.click(`[data-nltab="${salt}"]`); await p.waitForTimeout(100);
   let names = await p.locator(".npc-lib-row .npc-lib-name b").allTextContents();
   check("the Saltmarsh tab shows only Saltmarsh NPCs", names.join() === "Hilda", names.join());
   await p.click('[data-nltab="-"]'); await p.waitForTimeout(100);
   names = await p.locator(".npc-lib-row .npc-lib-name b").allTextContents();
   check("the No place tab shows the rest", names.join() === "Old Tom", names.join());
+  await p.getByRole("button",{name:"Open Old Tom"}).click();
   await p.locator(".npc-lib-row", { hasText: "Old Tom" }).locator("[data-nlmove]").selectOption(salt); await p.waitForTimeout(150);
   check("moving to an existing place works", await p.evaluate(salt => { const n = npcLoose().find(n => n.name === "Old Tom"); return n.place === "Saltmarsh" && n.placeId === salt; }, salt));
+  await p.click("#npcBack");
   await p.click('[data-nltab=""]'); await p.waitForTimeout(100);
   await p.locator(".npc-lib-row", { hasText: "Old Tom" }).locator('[data-nl="del"]').click(); await p.click("#modalYes"); await p.waitForTimeout(150);
 
@@ -117,8 +126,10 @@ const server = http.createServer((req, res) => {
   await p.goto(URL + "#npc"); await p.waitForTimeout(300);
   const ember = await p.evaluate(() => Store.list().find(c => c.name === "Ember Reach").id);
   const g = p.locator(".npc-lib-row", { hasText: "Garrick Vane" });
+  await g.locator('[data-nl="open"]').click();
   check("imported NPC is on the NPC tab, ticked for its campaign", await g.count() === 1 && await g.locator(`[data-nlc="${ember}"]`).isChecked());
   const ash = await p.evaluate(() => { const n = npcGroups().find(g => g.n.name === "Garrick Vane").n, w = W.places.find(x => x.name === "Ashford"); return n.place === "Ashford" && w && n.placeId === w.id ? w.id : ""; });
+  await p.click("#npcBack");
   check("imported NPC is filed under the World place its tags name", !!ash && await p.locator(`[data-nltab="${ash}"]`).count() === 1);
   const encs = await p.evaluate(() => Store.list().find(c => c.name === "Ember Reach").encounters.map(e => ({ n: e.name, foes: e.enemies.map(m => m.stat + ":" + m.ac + "/" + m.hp), notes: e.notes })));
   const amb = encs.find(e => e.n === "Ambush on the Ford"), quiet = encs.find(e => e.n === "Quiet Shrine");

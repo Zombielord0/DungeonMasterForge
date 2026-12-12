@@ -59,7 +59,7 @@ const probe = sel => {
     check(`${size}: a generated adventure is on the rulebook parchment, in Metamorphous (owner's pick, 2026-11-24), readable`, r.roots > 0 && r.onPaper === r.roots && r.meta === r.roots && !r.faint.length, JSON.stringify(r));
     const head = await p.evaluate(() => { const t = document.querySelector("#genOut .gen-title"); const st = getComputedStyle(t); return { tt: st.textTransform, color: st.color }; });
     check(`${size}: its titles are steel-blue capitals`, head.tt === "uppercase" && head.color === "rgb(29, 59, 91)", JSON.stringify(head));
-    await p.goto(URL + "#npc"); await p.click("#view-npc form button[type=submit]"); await p.waitForTimeout(600);
+    await p.goto(URL + "#npc"); await p.click("#npcGenerate"); await p.click("#view-npc form button[type=submit]"); await p.waitForTimeout(600);
     r = await p.evaluate(probe, "#npcOut .npc-card");
     check(`${size}: NPC cards are on the parchment, in Metamorphous, and readable`, r.roots > 0 && r.onPaper === r.roots && r.meta === r.roots && !r.faint.length, JSON.stringify(r));
     await p.goto(URL + "#monsters"); await p.click('label.opt:has(input[value="forge"])').catch(() => {}); await p.click("#fgForm button[type=submit]"); await p.waitForTimeout(700);

@@ -2072,3 +2072,51 @@ body:has(:is(#view-spells,#view-items).active) #characterReference[data-compendi
 
 /* An account portrait fits the existing roster frame without stretching the card. */
 .ru-roster-card .ru-character-portrait-img{position:absolute;inset:0;padding:4px}
+
+/* Saved NPCs use the character roster's card and action components. */
+#view-npc [hidden]{display:none!important}
+#npcBrowse .ru-npc-browse>*{min-width:0;max-width:100%}
+#npcFilterAtt{flex:1 1 150px}
+#npcBrowse .ru-npc-browse :is(input,select,button),#npcBack,.npc-tools button{min-height:44px}
+.npc-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.npc-tools .ru-view-picker{margin:0 0 0 auto}
+#npcCountLabel{margin-inline:6px}
+#npcGenerator{margin-top:14px}
+#view-npc[data-ru-collection="grid"] #npcLib .ru-npc-entries{grid-template-columns:repeat(auto-fill,minmax(min(100%,325px),1fr));gap:14px}
+#npcLib .ru-roster-entry .ru-npc-portrait{display:grid;grid-template-columns:1fr;align-items:center;padding:3px;margin:0;min-width:0}
+#npcLib .ru-roster-entry .ru-npc-portrait :is(img,svg){width:100%;height:116px;object-fit:contain}
+#npcLib .ru-roster-entry .ru-roster-info{display:flex;align-items:flex-start}
+#npcLib .ru-roster-card{font:inherit;text-transform:none;letter-spacing:normal;color:var(--ru-ivory);text-align:left}
+#npcLib .ru-roster-actions button{padding:6px 10px;min-width:40px}
+#npcLib .ru-roster-actions [aria-pressed=true]{background:var(--ru-antique-selected);color:var(--ru-gold-bright)}
+#npcLib .npc-tabs{margin-bottom:12px}
+#npcLib .npc-profile{min-width:0;overflow-wrap:anywhere}
+#npcLib .npc-profile h2{font:600 clamp(24px,3vw,38px) Georgia,serif;color:var(--ru-ivory);margin:0}
+.npc-profile-head{display:grid;grid-template-columns:minmax(200px,28%) minmax(0,1fr);gap:16px}
+#npcLib .npc-profile .ru-npc-portrait{display:flex;flex-direction:column;justify-content:center}
+#npcLib .npc-profile .ru-npc-portrait :is(img,svg){width:100%;height:180px;object-fit:contain}
+#npcLib .npc-profile .ru-npc-portrait-actions{flex-flow:row wrap;justify-content:center}
+.npc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.npc-fields label,.npc-profile-head>*{min-width:0}
+#npcLib .npc-fields :is(input,select){display:block;width:100%!important;max-width:100%;min-height:44px;margin-top:5px}
+#npcLib .npc-profile .npc-camps{margin-bottom:14px}
+#npcLib .npc-profile textarea{display:block;margin-block:6px 12px;min-height:150px}
+#npcLib .npc-profile .ru-roster-actions{padding:0}
+@media(min-width:760px){
+  #view-npc[data-ru-collection=list] .ru-roster-entry{flex-direction:row;align-items:center}
+  #view-npc[data-ru-collection=list] .ru-roster-card{grid-template-columns:82px 1fr;min-height:96px;padding:12px}
+  #view-npc[data-ru-collection=list] #npcLib .ru-roster-portrait{min-height:0}
+  #view-npc[data-ru-collection=list] #npcLib .ru-roster-portrait :is(img,svg){height:74px}
+  #view-npc[data-ru-collection=list] .ru-roster-actions{padding:12px}
+}
+@media(max-width:759px){
+  .npc-profile-head,.npc-fields{grid-template-columns:minmax(0,1fr)}
+  #npcBrowse .ru-npc-browse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #npcBrowse :is(#npcLibQ,#npcClear){grid-column:1/-1}
+  #npcBrowse .npc-tools>button{flex:1 1 auto}
+  #npcLib .ru-roster-actions{justify-content:center;gap:4px}
+  #npcLib .ru-roster-actions button{padding-inline:7px}
+  #view-npc[data-ru-collection=list] #npcLib .ru-roster-card{grid-template-columns:60px 1fr;min-height:0}
+  #view-npc[data-ru-collection=list] #npcLib .ru-roster-portrait{min-height:0}
+  #view-npc[data-ru-collection=list] #npcLib .ru-roster-portrait :is(img,svg){height:62px}
+}
