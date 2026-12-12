@@ -43,8 +43,10 @@ function hdrShrink(y) {
   const field = e => e && e.matches && e.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select") && !e.closest("header, #gate");
   addEventListener("scroll", () => {
     const y = scrollY, d = y - lastY; lastY = y;
-    if (!hdrPhone.matches) { set(false); hdrShrink(y); return; }
+    // Home keeps the approved wordmark and artwork alignment. Let its content
+    // scroll in short windows without switching to the compact tool header.
     if (H.classList.contains("on-home")) { set(false); return; }
+    if (!hdrPhone.matches) { set(false); hdrShrink(y); return; }
     if (performance.now() < hdrHold) return;
     if (!document.getElementById("newsPanel").hidden) { set(false); return; } // What's new opens from the header
     if (typing) { set(true); return; }
@@ -175,7 +177,11 @@ function route() {
   if (v === "home" && window.homeReady) renderHome(); /* 22-home.js */
   roomSet(v);
   /* the Home screen stands alone: no side menu or phone bar until someone picks where to start (owner, 2026-12-09) */
-  document.documentElement.classList.toggle("on-home", v === "home"); if (v === "home") document.documentElement.classList.remove("fside-open");
+  document.documentElement.classList.toggle("on-home", v === "home");
+  if (v === "home") {
+    document.documentElement.classList.remove("fside-open");
+    if (!hdrPhone.matches) hdrShrink(0);
+  }
   hdrSync();
   mobileNavSync(v);
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */

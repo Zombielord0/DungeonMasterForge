@@ -186,6 +186,37 @@ async function checkLogoAtScroll(p, label, phone) {
     await p.setViewportSize({width:874,height:624});
     check("desktop Home search is hidden and takes up no banner space", await p.locator("#ruDesktopSearch").evaluate(el => !el.getClientRects().length));
     await p.setViewportSize({width:1440,height:900});
+    // A short desktop window or signed-in campaign controls can make Home scroll.
+    // Force overflow without changing the artwork or toolbar under test.
+    await p.setViewportSize({width:874,height:420});
+    const homeScroll = await p.evaluate(async () => {
+      const host = document.querySelector("#view-home");
+      const logo = host.querySelector(".ru-hero-art img");
+      const space = document.createElement("div");
+      space.style.height = "1000px";
+      host.append(space);
+      const settle = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await settle();
+      const mark = () => {
+        const {x,y} = logo.getBoundingClientRect();
+        const brand = document.querySelector("header .ru-brand img").getBoundingClientRect();
+        return {x,y,brandX:brand.x,brandY:brand.y,brandH:brand.height,scroll:scrollY,compact:document.documentElement.classList.contains("hdr-auto")};
+      };
+      const top = mark();
+      window.scrollTo({top:500,behavior:"instant"});
+      await settle();
+      const down = mark();
+      window.scrollTo({top:0,behavior:"instant"});
+      await settle();
+      const back = mark();
+      space.remove();
+      return {top,down,back};
+    });
+    const {top,down,back} = homeScroll;
+    check("short desktop Home wordmark stays anchored while scrolling down and back",
+      down.scroll>=400 && back.scroll===0 && !down.compact &&
+      [down,back].every(mark => ["x","y","brandX","brandY","brandH"].every(key => Math.abs(mark[key]-top[key])<1)),JSON.stringify(homeScroll));
+    await p.setViewportSize({width:1440,height:900});
     check("the page is called Realms Unbound", (await p.title()) === "Realms Unbound");
     await checkLogoAtScroll(p,"desktop",false);
     check("Home's top-bar link is marked", await p.evaluate(() => document.querySelector('.ru-topnav [data-ru="home"]').classList.contains("active")));
