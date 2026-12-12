@@ -62,16 +62,45 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
         },{asset,mark});
         check(`${variant}: ${asset} loads its own framed art and keeps the focal detail in view`,
           Object.values(dimensions).every(Boolean),JSON.stringify(dimensions));
+        const wall=await pg.locator("#bgScene").evaluate(async (el,{asset,mark})=>{
+          const css=getComputedStyle(el), rect=el.getBoundingClientRect();
+          const url=css.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+          if (!url) return {missing:true};
+          const img=new Image(); img.src=url; await img.decode();
+          const W=rect.width,H=rect.height,k=Math.max(W/img.naturalWidth,H/img.naturalHeight);
+          const x=(W-img.naturalWidth*k)*parseFloat(css.backgroundPositionX)/100+mark[0]*img.naturalWidth*k;
+          return { exact:url===getComputedStyle(document.querySelector(".view.active .ru-collection-hero")).backgroundImage.match(/url\("([^"]+)"\)/)?.[1],
+            viewport:css.position==="fixed" && css.backgroundSize==="cover" && W===innerWidth && H===innerHeight,
+            focal:x>=0 && x<=W, dimmed:css.filter==="brightness(0.69)",
+            room:document.documentElement.dataset.room===asset };
+        },{asset,mark});
+        check(`${variant}: ${asset} fills the room with its own artwork, not just the banner`,
+          !wall.missing&&Object.values(wall).every(Boolean),JSON.stringify(wall));
         if(asset==="chat") {
           const flame=hero.locator('.ru-fire-patch[style*="chat-header"]');
           await flame.waitFor({state:"attached"});
+          await pg.waitForFunction(()=>__forgeBg.room==="chat" && __forgeBg.torches.length===1);
+          const frames=await pg.evaluate(()=>__forgeBg.frames);
+          await pg.waitForFunction(before=>__forgeBg.frames>before,frames);
           check(`${variant}: only the painted Chat lantern is animated`,await hero.locator(".ru-fire-patch").count()===1);
+          const pulse=await flame.evaluate(el=>{
+            const effect=el.getAnimations().find(a=>a.animationName==="ru-firelight")?.effect;
+            return effect ? {peak:Math.max(...effect.getKeyframes().map(k=>Number(k.opacity))),duration:effect.getTiming().duration} : null;
+          });
+          check(`${variant}: firelight is 50% stronger at the same flicker speed`,pulse?.peak===.99&&pulse?.duration===2770,JSON.stringify(pulse));
           await pg.emulateMedia({reducedMotion:"reduce"});
           await flame.waitFor({state:"detached"});
+          const staticFrames=await pg.evaluate(()=>__forgeBg.frames);
+          await pg.waitForTimeout(180);
+          check(`${variant}: reduced motion also freezes the room lantern`,await pg.evaluate(()=>__forgeBg.frames)===staticFrames);
           check(`${variant}: reduced motion keeps Chat artwork static`,await flame.count()===0);
           await pg.emulateMedia({reducedMotion:"no-preference"});
         } else check(`${variant}: Journal daylight has no fire overlay`,await hero.locator(".ru-fire-patch").count()===0);
       }
+      await pg.evaluate(()=>{location.hash="roster";});
+      await pg.waitForFunction(()=>document.documentElement.dataset.room==="armoury");
+      check(`${variant}: leaving Chat restores the next tab’s normal backdrop`,
+        await pg.locator("#bgScene").evaluate(el=>getComputedStyle(el).backgroundImage.includes("room-armoury")&&getComputedStyle(el).filter==="none"));
       if (variant==="phone") await pg.setViewportSize({width:390,height:760});
     }
 

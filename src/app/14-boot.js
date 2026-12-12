@@ -114,7 +114,7 @@ const ROOM_OF = {
   monsters: "beasthall",
   tracker: "warroom", generate: "warroom", "dm-settings": "warroom", party: "warroom",
   roster: "armoury", character: "armoury", items: "armoury",
-  npc: "tavern",
+  npc: "tavern", journal: "journal", whispers: "chat",
   world: "maproom", map: "maproom",
 };
 function roomSet(v) {

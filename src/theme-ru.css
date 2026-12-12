@@ -28,6 +28,18 @@ body{background:var(--ru-bg) var(--ru-stone) center/256px!important;color:var(--
 /* The old header torches are retired; illustrated scenes have their own firelight. */
 body::before{display:none;animation:none}
 body:has(#view-home.active) #bgScene,.torch,.flame-cv{display:none!important}
+/* The Journal and Chat illustrations also fill their rooms. Keep the useful
+   detail in the cover crop and soften the scenery behind the panels. */
+html:not(.gate-home):is([data-room=journal],[data-room=chat]) #bgScene{filter:brightness(.69)}
+html:not(.gate-home)[data-room=journal] #bgScene{
+  background-image:url("/assets/backdrop-room-journal-header.webp");
+  background-position:15% center;
+}
+html:not(.gate-home)[data-room=chat] #bgScene{
+  background-image:url("/assets/backdrop-room-chat-header.webp");
+  background-position:77% center;
+}
+
 body:not(:has(#view-home.active)){background:none!important}
 h1,h2,h3,h4{text-shadow:0 2px 4px #000a;letter-spacing:.02em}
 a{color:var(--gold2)}
@@ -1923,9 +1935,9 @@ body:has(#view-home.active) #ruHomeFire{display:block}
 .ru-fire-in-view>.ru-fire-layer>.ru-fire-patch{animation-play-state:running}
 html.ru-fire-paused .ru-fire-patch{animation-play-state:paused!important}
 @keyframes ru-firelight{
-  0%,100%{opacity:.42} 12%{opacity:.16} 23%{opacity:.66}
-  32%{opacity:.38} 47%{opacity:.57} 58%{opacity:.22}
-  71%{opacity:.59} 84%{opacity:.29} 92%{opacity:.53}
+  0%,100%{opacity:.63} 12%{opacity:.24} 23%{opacity:.99}
+  32%{opacity:.57} 47%{opacity:.855} 58%{opacity:.33}
+  71%{opacity:.885} 84%{opacity:.435} 92%{opacity:.795}
 }
 @media(prefers-reduced-motion:reduce),print{.ru-fire-layer{display:none!important}}
 

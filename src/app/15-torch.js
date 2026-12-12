@@ -6,7 +6,12 @@
   const COARSE = matchMedia("(pointer: coarse)").matches;
   const L = (x, y, k = "torch") => ({ x, y, k });
   const WARROOM_WIDE = { w: 1672, h: 941, lights: [L(.075, .2), L(.933, .2), L(.903, .677, "lantern")] };
+  // The illustrated headers are reused as cover art in these two rooms.
+  const journal = { w: 1680, h: 560, lights: [] };
+  const chat = { w: 1680, h: 560, lights: [L(.768, .668, "lantern")] };
   const BACKDROPS = {
+    journal: { wide: journal, tall: journal },
+    chat: { wide: chat, tall: chat },
     corridor: {
       wide: { w: 2560, h: 1429, lights: [L(.284, .322), L(.716, .322)] },   /* laptops, TVs, phones on their side */
       tall: { w: 1080, h: 1935, lights: [L(.179, .392), L(.824, .392)] },   /* phones held upright */
@@ -27,7 +32,7 @@
     maproom: { wide: WARROOM_WIDE, tall: { w: 941, h: 1672, lights: [L(.02, .2, "candle"), L(.013, .47, "candle"), L(.96, .32, "candle")] } },
   };
   // Radii in image heights. The tall artwork has smaller lights relative to its height.
-  const firelightGain = 1.30;
+  const firelightGain = 1.95; // 50% stronger painted flames; keep crystal lighting unchanged.
   const radius = { torch: .092, fire: .135, candle: .047, lantern: .085, crystal: .063 };
   const reach = (kind, unit) => radius[kind] * unit * (scene === "tall" ? .61 : 1);
   const cv = document.createElement("canvas");
@@ -104,7 +109,12 @@
     scene = matchMedia("(max-aspect-ratio: 3/4)").matches ? "tall" : "wide";
     const pic = BACKDROPS[room][scene];
     const scale = Math.max(W/pic.w, H/pic.h);
-    const ox = (W - pic.w*scale)/2, oy = (H - pic.h*scale)/2;
+    // Follow the actual cover position so off-center mobile crops still
+    // light the painted lantern instead of a neighboring patch of scenery.
+    const css = getComputedStyle(cv);
+    const anchor = value => value.endsWith("%") ? parseFloat(value)/100 : .5;
+    const ox = (W - pic.w*scale)*anchor(css.backgroundPositionX);
+    const oy = (H - pic.h*scale)*anchor(css.backgroundPositionY);
     torches = pic.lights.map(({ x, y, k }, i) => ({
       x: ox + x*pic.w*scale, y: oy + y*pic.h*scale, kind: k, unit: pic.h*scale, ph: i*2.4 + x
     })).filter(t => {
@@ -115,7 +125,7 @@
     visible = !!cv.clientWidth;
     if (motion.matches || document.hidden || !torches.length || !visible) return;
     // Follow the actual CSS asset, including the map room's wide fallback.
-    const url = getComputedStyle(cv).backgroundImage.match(/^url\("(.+)"\)$/);
+    const url = css.backgroundImage.match(/^url\("(.+)"\)$/);
     if (!url) return;
     const image = new Image();
     image.onload = () => {
