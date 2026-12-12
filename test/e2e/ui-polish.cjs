@@ -96,7 +96,7 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     await p.waitForFunction(() => scrollY > 260 && document.documentElement.classList.contains("hdr-auto"));
     const still = { moved: Math.round(await docTop() - before) };
     check("laptop: nothing below the header moves when it shrinks", Math.abs(still.moved) <= 1, JSON.stringify(still));
-    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
+    await p.evaluate(() => scrollTo(0, 0)); await p.waitForFunction(() => scrollY === 0 && !document.documentElement.classList.contains("hdr-auto"));
     const hb = await p.evaluate(() => ({ h: Math.round(document.querySelector("header").getBoundingClientRect().height), full: !document.documentElement.classList.contains("hdr-auto") && !!document.querySelector(".ru-brand img").getClientRects().length }));
     check("laptop: the full header comes back at the top", hb.full && hb.h >= hs, JSON.stringify(hb)); /* the tabs moved to the side menu (2026-11-24), so the full header is one row */
     await p.goto(URL + "#character"); await p.waitForTimeout(400);
@@ -129,7 +129,7 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     await p.goto(URL + "#generate"); await p.waitForTimeout(400);
     await p.click("#genForm button[type=submit]"); await p.waitForTimeout(500);
     await p.evaluate(() => scrollTo(0, 700)); await p.waitForTimeout(300);
-    await p.setViewportSize({ width: 375, height: 812 }); await p.waitForTimeout(300);
+    await p.setViewportSize({ width: 375, height: 812 }); await p.waitForFunction(() => !document.documentElement.classList.contains("hdr-auto") && !document.querySelector("header").style.marginBottom);
     const st = await p.evaluate(() => ({ auto: document.documentElement.classList.contains("hdr-auto"), margin: document.querySelector("header").style.marginBottom }));
     check("narrowing to phone width while the header is slim leaves no gap", !st.auto && !st.margin, JSON.stringify(st));
     await ctx.close();

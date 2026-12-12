@@ -2248,3 +2248,15 @@ body:has(#newsPanel:not([hidden])) #hbAlert{display:none}
 @media(prefers-reduced-motion:reduce){
   section.view.active{animation:none}
 }
+/* Keep all six shortcuts in reach on short phones. Retain their descriptions
+   for assistive technology while using icon and title as the compact face. */
+@media(max-width:375px) and (max-height:620px){
+  #view-home .ru-roles,#view-home .ru-home-access{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-home .ru-features{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #view-home .ru-feature{min-height:66px;padding:6px 3px}
+  body:has(#view-home.active) main{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  #view-home .ru-feature strong{font-size:12px}
+  #view-home .ru-feature small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #view-home .ru-home-access-btn{font-size:13px}
+  #view-home .ru-role small{margin-top:2px}
+}

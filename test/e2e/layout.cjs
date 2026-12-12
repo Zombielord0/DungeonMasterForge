@@ -13,8 +13,8 @@ const server = http.createServer((req, res) => {
 const TABS = ["generate", "npc", "monsters", "character", "roster", "spells", "feats", "items", "map", "tracker", "homebrew"];
 const SIZES = { phone: { width: 390, height: 640, touch: true }, tablet: { width: 768, height: 1024, touch: true }, laptop: { width: 1366, height: 768, touch: false } };
 // heights of small controls on a computer with a mouse, before this work (they must not change)
-const MOUSE_H = { ".btn.sm": 27, ".icon-btn": 26, ".ctr-b": 26, ".cond": 27, "#spLevels .chip": 32 };
-const TOUCH_SEL = [".btn.sm", ".icon-btn", ".ctr-b", ".cond", "#spLevels .chip"];
+const MOUSE_H = { ".btn.sm": 27, ".icon-btn:not(#sideFoldBtn)": 26, ".ctr-b": 26, ".cond": 27, "#spLevels .chip": 32 };
+const TOUCH_SEL = [".btn.sm", ".icon-btn:not(#sideFoldBtn)", ".ctr-b", ".cond", "#spLevels .chip"];
 
 async function page(browser, size, URL) {
   const S = SIZES[size] || size;
@@ -155,6 +155,10 @@ async function characterSetup(p) {
     }
     // tap sizes
     await go(p, URL, "roster");
+    if (size !== "phone") {
+      const fold = await p.locator("#sideFoldBtn").boundingBox();
+      check(size + ": sidebar toggle is at least 44px", fold && fold.width >= 44 && fold.height >= 44);
+    }
     const sizes = async () => p.evaluate(sels => Object.fromEntries(sels.map(s => [s, [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })])), TOUCH_SEL);
     if (size === "phone") {
       await p.getByRole("tab", { name: "Play", exact: true }).tap();

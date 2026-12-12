@@ -92,6 +92,7 @@ async function checkInitiative(p, edition, phone) {
       &&alt.fontFamily.startsWith("system-ui")&&alt.fontWeight==="400";
   },phone);
   check(edition+" Literata vitals and regular system sans attack buttons",typography);
+  await tile.waitFor({state:"visible"});
   const size=await tile.boundingBox();
   check(edition+" initiative tile is a full-size accessible button",size.width>=44&&size.height>=44&&/^Roll initiative(?: \([+-]\d+\))?$/.test(await tile.getAttribute(phone?"title":"aria-label")));
   if (phone) await tile.tap();
