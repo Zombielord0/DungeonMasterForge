@@ -1746,7 +1746,7 @@ html.map-running{overflow:hidden}
   #view-map.map-run #hostCard,#view-map.map-run #roomKeyCard{overflow:visible}
   .map-rtabs{order:0}
 }
-@media (max-width:760px), (pointer:coarse) and (max-width:950px){
+@media (max-width:950px){
   #view-map.map-run .map-runbar{flex-wrap:wrap}
   #view-map.map-run .map-runbar b{min-width:0;overflow-wrap:anywhere}
   #view-map.map-run :is(.map-tools,.map-rtabs,.map-runbar) button{min-width:44px;min-height:44px}
