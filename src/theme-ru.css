@@ -2238,7 +2238,7 @@ body:has(#newsPanel:not([hidden])) #hbAlert{display:none}
   [data-ru-workspace] :is(input:not([type]),input[type=text],input[type=search],textarea,select){font-size:16px}
 }
 @media(min-width:601px){
-  #fside #sideFoldBtn{min-width:36px;min-height:36px}
+  #fside #sideFoldBtn{min-width:44px;min-height:44px}
 }
 #view-home :is(.ru-feature,.ru-role):focus-visible,
 #fside :is(a,button):focus-visible{
