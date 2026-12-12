@@ -141,8 +141,21 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await A.reload(); await ready(A); await saved(A);
     check("a campaign deleted on B is gone from A", !(await camps(A)).includes("Scratch"), (await camps(A)).join(", "));
 
-    // 8. the connection drops: changes stay on the device and upload later
+    // 8. The connection drops. Pin a real stale revision after the list tests
+    // above reload B; do not depend on its campaign revision from step 5.
     await B.route("**/api/me/docs**", r => r.abort());
+    const beforeOffline = "A saved while B was offline";
+    const pinned = await A.evaluate(async ({id, notes}) => {
+      const {docs} = await (await fetch("/api/me/docs")).json();
+      const row = docs.find(d => d.id === id);
+      const reply = await fetch("/api/me/docs/" + id, {
+        method:"PUT", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({data:{...row.data,notes},baseVersion:row.version}),
+      });
+      return reply.status;
+    }, {id:cid, notes:beforeOffline});
+    check("A's later version is confirmed before B edits offline", pinned === 200 &&
+      (await docs(A)).docs.find(x=>x.id===cid)?.data.notes===beforeOffline, String(pinned));
     await B.evaluate(() => { const c = Store.list().find(c => c.name === "Home Game: Act II"); c.quests = [{ id: "q1", name: "Find the bell", status: "Active" }]; Store.save(c); });
     await B.waitForTimeout(3500);
     check("offline: the change is kept on the device", await B.evaluate(() => Object.keys(Cloud.meta.dirty).length === 1));
@@ -152,10 +165,10 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await B.unroute("**/api/me/docs**");
     await B.reload(); await ready(B); await saved(B);
     d = await docs(B);
-    // B went offline with a copy older than A's last save (step 5), so its change is kept as a copy, not written over A's
+    // B's cached revision is older than the account's, so its edit is kept as a copy.
     const copy = d.docs.find(x => x.data && x.data.name === "Home Game: Act II (copy from this device)");
     check("back online: a change made on an out-of-date copy uploads as a copy", !!copy && (copy.data.quests || []).length === 1, d.docs.map(x => x.data && x.data.name).join(", "));
-    check("…and the other device's version is left as it was", d.docs.find(x => x.id === cid).data.notes === "from A" && !(d.docs.find(x => x.id === cid).data.quests || []).length);
+    check("…and the other device's version is left as it was", d.docs.find(x => x.id === cid).data.notes === beforeOffline && !(d.docs.find(x => x.id === cid).data.quests || []).length);
     // an up-to-date device offline: its change simply uploads
     await B.route("**/api/me/docs**", r => r.abort());
     await B.evaluate(id => { const c = Store.get(id); c.loot = [{ id: "l1", name: "Silver bell" }]; Store.save(c); }, cid);
