@@ -75,6 +75,7 @@
     "test:pulse": "node tools/build.mjs --quiet && node test/e2e/pulse.cjs",
     "test:fight": "node tools/build.mjs --quiet && node test/e2e/fight.cjs",
     "test:c8-combat": "node tools/build.mjs --quiet && node test/e2e/c8-combat.cjs",
+    "test:presentation-windows": "node tools/build.mjs --quiet && node test/e2e/presentation-windows.cjs",
     "test:maplayout": "node tools/build.mjs --quiet && node test/e2e/map-layout.cjs",
     "test:mbuild": "node tools/build.mjs --quiet && node test/e2e/monster-builder.cjs",
     "test:c6-monsters": "node tools/build.mjs --quiet && node test/e2e/c6-monsters.cjs",

@@ -1436,7 +1436,7 @@ function encCard(c, e) {
       <button class="btn sm ${fighting ? "primary" : ""}" data-ea="next" data-eid="${e.id}" ${order.length ? "" : "disabled"}>Next turn ▶</button>
       ${combatHistory(e).some(row => !row.undone) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">Undo combat action</button>` : ""}
       <button class="btn sm" data-ea="reset" data-eid="${e.id}">Reset</button>
-      <button class="btn sm" data-ea="tv" data-eid="${e.id}" title="Show the turn order on the player screen (TV). Monsters show as Bloodied or Down, never their HP.">${HOST.enc && HOST.enc.eid === e.id ? "📺 Off TV" : "📺 Show on TV"}</button>
+      <button class="btn sm" data-ea="tv" data-eid="${e.id}" title="Show the turn order on the player screen (TV). Monsters show as Bloodied or Down, never their HP.">${(HOST.enc?.eid === e.id || ruDisplayIs("fight","eid",e.id)) ? "📺 Off TV" : "📺 Show on TV"}</button>
       ${window.Portal?.linkedTrackerId?.() === c.id ? `<button class="btn sm" data-ea="players" data-eid="${e.id}" title="Show the turn order on your players' phones. Monsters show as Bloodied or Down, never their HP.">${playersFight(c.id, e.id) ? "📱 Off players' phones" : "📱 Show players"}</button>` : ""}
       <span class="muted" style="font-size:14px">${e.round ? `Round <b>${e.round}</b>` : "Not started"}</span>
       <details class="enc-more"><summary class="btn sm">More</summary>${sessionQueueButton("encounters", e)}<button class="btn sm" type="button" data-ea="saveTemplate" data-eid="${esc(e.id)}">Save as template</button></details>
@@ -1518,7 +1518,7 @@ function encounterWorkspace(c) {
     <span>Round <b>${esc(e.round || 0)}</b></span><button type="button" class="btn primary" data-work-action="next" ${encOrder(c,e).length ? "" : "disabled"}>Next turn ▶</button></div>
     <table><caption>Initiative</caption><thead><tr><th>Creature</th><th>Init</th><th>HP / Max</th></tr></thead><tbody>${rows.join("") || '<tr><td colspan="3">No combatants yet.</td></tr>'}</tbody></table>
     <aside><details class="ru-fight-notes" ${hdrPhone.matches ? "" : "open"}><summary>Encounter notes</summary><p>${esc(e.notes || "No notes yet.")}</p></details>
-    <div class="ru-enc-actions"><button type="button" class="btn" data-work-action="creature">Add creature</button><button type="button" class="btn" data-work-action="roll">Roll initiative</button><button type="button" class="btn" data-work-action="fight">Open fight controls</button></div></aside></section>`;
+    <div class="ru-enc-actions"><button type="button" class="btn" data-work-action="creature">Add creature</button><button type="button" class="btn" data-work-action="roll">Roll initiative</button><button type="button" class="btn" data-work-action="fight">Open fight controls</button><button type="button" class="btn" data-ru-fight-console data-ru-eid="${esc(e.id)}">Pop out fight</button></div></aside></section>`;
 }
 
 function refreshEncounterWorkspace(c) {
@@ -1815,6 +1815,8 @@ async function encClick(ev) {
     renderTracker(); return;
   }
   if (a === "tv" && e) {
+    if (ruDisplayIs("fight","eid",e.id)) { ruDisplayClose("fight"); rerenderEnc(c,e); return; }
+    if (ruDungeonDisplayLive()) { ruDisplayOpen("fight",{cid:c.id,eid:e.id}); rerenderEnc(c,e); return; }
     if (HOST.enc && HOST.enc.eid === e.id) { HOST.enc = null; toast("Turn order taken off the TV"); }
     else { selectMapCampaign(c.id); HOST.enc = { cid: c.id, eid: e.id }; if (HOST.show === "handout") { HOST.show = "map"; handoutUI(); } hostEnsure(); toast("Turn order is on the TV"); }
     hostSend(); renderTracker(); return;

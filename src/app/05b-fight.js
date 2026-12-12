@@ -630,8 +630,10 @@ function fightRender({ keepAmounts = false } = {}) {
       <div class="ru-fight-utility" role="group" aria-label="Encounter controls">
         ${rolled ? "" : `<button class="btn sm primary" type="button" data-ea="roll" data-eid="${esc(e.id)}">🎲 Roll enemy initiative</button>`}
         <button class="btn sm" type="button" data-farea="open">💥 Area effect</button>
-        <button class="btn sm" type="button" data-ea="tv" data-eid="${esc(e.id)}">${HOST.enc && HOST.enc.eid === e.id ? "📺 Off TV" : "📺 Show on TV"}</button>
+        <button class="btn sm" type="button" data-ea="tv" data-eid="${esc(e.id)}">${(HOST.enc?.eid === e.id || ruDisplayIs("fight","eid",e.id)) ? "📺 Off TV" : "📺 Show on TV"}</button>
         ${combatHistory(e).some(r => !r.undone) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">↶ Undo</button>` : ""}
+        <button class="btn sm" type="button" data-ru-fight-display>Separate player turn order</button>
+        <button class="btn sm" type="button" data-ru-fight-console>Pop out fight</button>
         <button class="btn sm" type="button" data-fmin="minimize" title="Return to the map or encounter without closing the fight">Minimize</button>
         <button class="btn sm" type="button" data-fclose="1">✕ Close</button>
       </div></div>

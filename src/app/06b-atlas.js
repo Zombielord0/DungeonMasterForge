@@ -551,8 +551,8 @@ function atlasFound(p, on) {
    name is never drawn on it. A click on the DM's map (not on a pin) pings the TV. */
 const ATLAS_TV = { labels: [], pic: false };
 function atlasTvLabels() { return ATLAS_TV.labels.slice(); }
-function atlasTvCanvas() {
-  const id = HOST.atlas && HOST.atlas.id, m = id && atlasOf(id); if (!m) return null;
+function atlasTvCanvas(id = HOST.atlas?.id) {
+  const m = id && atlasOf(id); if (!m) return null;
   const picture = m.img ? ATLAS_PICS.get(m.img) || atlasBlank(m) : null, cv = document.createElement("canvas");
   const r = atlasDraw(cv, m, { player: true, picture, pins: atlasPins(id, true), names: m.img ? [] : (m.names || []).filter(f => f.name), title: atlasName(id) });
   ATLAS_TV.labels = r.labels; ATLAS_TV.pic = !!m.img && ATLAS_PICS.has(m.img);
@@ -561,6 +561,8 @@ function atlasTvCanvas() {
 const atlasOnTv = id => HOST.show === "atlas" && HOST.atlas && HOST.atlas.id === id;
 function atlasTvSync(id) { if (atlasOnTv(id) && HOST.on) hostSend(); }
 function atlasTv(id) {
+  if (ruDisplayIs("world","id",id)) { ruDisplayClose("world"); renderWorld(); return; }
+  if (ruDungeonDisplayLive()) { ruDisplayOpen("world",{id}); renderWorld(); return; }
   if (atlasOnTv(id)) { HOST.show = "map"; HOST.atlas = null; toast("The map is off the TV"); }
   else { HOST.atlas = { id }; HOST.show = "atlas"; hostEnsure(); toast(`${atlasName(id)} is on the TV, showing only the places the players have found`); }
   handoutUI(); hostSend(); renderWorld();
@@ -583,7 +585,8 @@ function atlasViewHTML() {
       <button class="btn sm" type="button" data-at="preview3d" aria-haspopup="dialog" style="flex:0 0 auto">3D preview</button>`}
       <label class="btn sm" style="flex:0 0 auto" title="Use your own map picture (Inkarnate, Wonderdraft, a book scan) instead of the generated land">⬆ ${m.img ? "Replace the picture" : "Import a map"}<input type="file" id="atlasFile" accept="image/*" hidden></label>
       ${m.img ? `<button class="btn sm" type="button" data-at="gen" style="flex:0 0 auto">Use generated land</button>` : ""}
-      <button class="btn sm primary" type="button" data-at="tv" style="flex:0 0 auto">${HOST.show === "atlas" && HOST.atlas && HOST.atlas.id === id ? "📺 Off TV" : "📺 Show on TV"}</button></div>
+      <button class="btn sm primary" type="button" data-at="tv" style="flex:0 0 auto">${atlasOnTv(id) || ruDisplayIs("world","id",id) ? "📺 Off TV" : "📺 Show on TV"}</button>
+      <button class="btn sm" type="button" data-ru-world-display>Open separate player display</button></div>
     <div class="atlas-wrap"><canvas id="atlasCv" aria-label="Map of ${esc(name)}"></canvas><div id="atlasMenu" class="atlas-menu" hidden></div></div>
     <p class="hint" style="margin:6px 0 0">Dashed pins are places the players haven't found; the TV leaves them out. Click a pin to reveal it or open it, drag it to move it${id === "world" ? ", and click a region's name to open its map" : ""}.</p>
     ${off.length ? `<p class="hint">Not on the map: ${off.map(x => `<button class="chip" type="button" data-at="unhide" data-id="${esc(x.p.id)}">${esc(x.p.name)} ＋</button>`).join(" ")}</p>` : ""}
@@ -703,7 +706,13 @@ function atlasHit(e) {
   view.addEventListener("pointerup", e => {
     const d = ATLAS_VIEW.drag; ATLAS_VIEW.drag = null; if (!d || e.target.id !== "atlasCv") return;
     if (d.moved) { worldSave(); return; }
-    if (!d.pin) { atlasMenuHide(); if (atlasOnTv(W.atlasId) && HOST.on) { const r = e.target.getBoundingClientRect(); hostPing((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); } return; }
+    if (!d.pin) {
+      atlasMenuHide();
+      const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      if (atlasOnTv(W.atlasId) && HOST.on) hostPing(x,y);
+      if (ruDisplayIs("world","id",W.atlasId)) ruDisplayPing("world",x,y);
+      return;
+    }
     if (d.pin.area && W.atlasId === "world") { atlasOpen(d.pin.id); return; }
     atlasMenuShow(d.pin);
   });

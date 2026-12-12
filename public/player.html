@@ -31,7 +31,15 @@
 <script>
 (() => {
   const cv = document.getElementById("tv"), g = cv.getContext("2d"), wait = document.getElementById("wait");
-  const ch = new BroadcastChannel("dmforge.map"), up = new BroadcastChannel("dmforge.map.tv"); // DM → TV pictures; TV → DM hello/bye
+  const kind = { "#dungeon": "dungeon", "#world": "world", "#fight": "fight" }[location.hash];
+  let owner = kind ? window.opener : null;
+  if (owner && new URLSearchParams(location.search).get("from") === "dm-console") {
+    try { owner = owner.opener?.location.origin === location.origin ? owner.opener : null; }
+    catch { owner = null; }
+  }
+  const ch = kind ? null : new BroadcastChannel("dmforge.map");
+  const up = kind ? null : new BroadcastChannel("dmforge.map.tv");
+  if (kind) document.title = ({ dungeon:"Dungeon Map", world:"World Map", fight:"Turn Order" }[kind]) + " · Player Screen";
   let img = null, pings = [], arrival = 0, shown = 0;
   window.tvFrames = 0; // pictures shown so far (used by the automated checks)
   window.tvRect = null; // where the map picture sits on screen (used by the automated checks)
@@ -54,8 +62,7 @@
     if (pings.length) requestAnimationFrame(draw);
   }
 
-  ch.onmessage = async e => {
-    const m = e.data || {};
+  const receive = async (m = {}) => {
     if (m.t === "frame" && m.blob instanceof Blob) {
       const version = ++arrival;
       try {
@@ -74,13 +81,18 @@
       img = null; wait.hidden = false; draw();
     }
   };
+  if (ch) ch.onmessage = e => receive(e.data);
+  if (owner) addEventListener("message", e => {
+    if (e.origin === location.origin && e.source === owner && e.data?.kind === kind) receive(e.data);
+  });
   addEventListener("resize", draw);
   addEventListener("dblclick", () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); });
   let idle; addEventListener("mousemove", () => { document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 2500); });
   idle = setTimeout(() => document.body.classList.add("idle"), 4000);
-  addEventListener("pagehide", () => up.postMessage({ t: "bye" }));
+  addEventListener("pagehide", () => up?.postMessage({ t: "bye" }));
   draw();
-  up.postMessage({ t: "hello" });
+  if (owner) owner.postMessage({ t: "ru-present-ready", kind }, location.origin);
+  else up?.postMessage({ t: "hello" });
 })();
 </script>
 </body>
