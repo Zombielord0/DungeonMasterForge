@@ -70,7 +70,7 @@ function openCompendiumReader(name, html, trigger, monsterIdentity) {
 }
 /* Standalone action catalogs share the reference reader, pagination and result
    styling. Their own filters and acquisition actions stay in their modules. */
-function catalogBrowser(prefix, noun, rowHTML, detailHTML, emptyHTML) {
+function catalogBrowser(prefix, noun, rowHTML, detailHTML, emptyHTML, mountDetail) {
   const list = $("#" + prefix + "List"), host = $("#" + prefix + "Reader"), count = $("#" + prefix + "Count");
   const browser = list.closest(".compendium-browser");
   let rows = [], page = 0, size = COMPENDIUM_PAGE_SIZE;
@@ -97,9 +97,10 @@ function catalogBrowser(prefix, noun, rowHTML, detailHTML, emptyHTML) {
   function open(entry, trigger) {
     clearReaderSelections();
     trigger.setAttribute("aria-current", "true");
-    return characterReference(entry.n, detailHTML(entry), trigger, undefined, {
+    const dialog = characterReference(entry.n, detailHTML(entry), trigger, undefined, {
       compendiumReader: true, host: compendiumReaderDesktop.matches ? host : null
     });
+    return mountDetail ? mountDetail(dialog,entry) : dialog;
   }
   compendiumReaderDesktop.addEventListener("change", mode);
   browser.addEventListener("click", e => {
@@ -293,9 +294,10 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     const rank = !query ? 0 : normalizedName === query ? 2 : Number(normalizedName.startsWith(query));
     matches.push({ kind, name, source, group, open, ed, rank, detail });
   };
-  const reference = (name, body, trigger, overview = null, rulesFirst = false, monsterIdentity = null) => {
+  const reference = (name, body, trigger, overview = null, rulesFirst = false, monsterIdentity = null, itemIdentity = null) => {
     const html = bookOverviewTabs(overview, body, { first: true, rulesFirst });
-    return openCompendiumReader(name, html, trigger, monsterIdentity);
+    const dialog = openCompendiumReader(name, html, trigger, monsterIdentity);
+    return itemIdentity ? mountEntityArt(dialog,name,itemIdentity,"item") : dialog;
   };
   if (wants("Spell")) {
     spLoad();
@@ -317,7 +319,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     for (const item of [...IT.data[ed], ...itCustomList()]) {
       const detail = type === "Item" ? [item.cat, item.kind !== "gear" ? rarName(item) : item.magicRarity, item.att ? "Requires attunement" : ""].filter(Boolean).join(" · ") : "";
       add("Item", item.n, item.src, item.kind === "custom", b => reference(item.n, itDetail(item, false), b,
-        revisedEquipmentBookOverview(ed, item), false), itemRulesIncomplete(item) ? "Reference only" : "", "", null, detail);
+        revisedEquipmentBookOverview(ed, item), false, null, itemArtIdentity(ed,item)), itemRulesIncomplete(item) ? "Reference only" : "", "", null, detail);
     }
   }
   if (showMonsters) {
@@ -426,7 +428,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
         button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry) ?? supplementalSpeciesBookOverview(ed, entry) ?? speciesReferenceLook(ed, entry)
           ?? (entry.kind === "Background" ? backgroundOverview(ed, entry.name, entry, entry.details) : entry.kind === "Feat" ? featReferenceOverview(entry)
             : entry.kind === "Subclass" ? subclassReferenceOverview(ed, entry) : entry.kind === "Class" ? classReferenceOverview(ed, entry) : null), false,
-        entry.kind === "Monster" ? ["printing", bsPrintingRef({ n: entry.name, src: entry.src, page: entry.page }, ed)] : null), entry.srdGlossary ? "Rules glossary" : "Book reference", "", null, detail);
+        entry.kind === "Monster" ? ["printing", bsPrintingRef({ n: entry.name, src: entry.src, page: entry.page }, ed)] : null, entry.kind === "Item" ? itemArtIdentity(ed,entry) : null), entry.srdGlossary ? "Rules glossary" : "Book reference", "", null, detail);
     }
   }
   matches.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));

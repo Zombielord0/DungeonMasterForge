@@ -4,7 +4,8 @@ const COMPENDIUM_ART_STORE = "monsterArt";
 function compendiumArtScope() {
   const scope = window.Portal?.characterScope?.();
   const account = typeof scope === "string" && /^(?:private|campaign):([^:]+)/.exec(scope);
-  if (account) return "account:" + account[1];
+  const owner=AccountArt.scope();
+  if (owner || account) return "account:" + (owner || account[1]);
   if (window.Portal?.signedIn?.()) return null;
   return "device";
 }
@@ -57,13 +58,37 @@ async function compendiumArtEncode(file) {
 }
 function showCompendiumMonster(title, html, trigger, identity, options) {
   const dialog = characterReference(title, html, trigger, undefined, options);
+  return mountEntityArt(dialog, title, identity, "monster");
+}
+function entityArtKey(scope, identity, kind) {
+  return JSON.stringify([scope, kind === "monster" ? identity : [kind,identity]]);
+}
+function itemArtIdentity(ed, item) {
+  const name=String(item.n || item.name || "").trim().toLowerCase();
+  if(item.kind==="custom" && item.id) return ["custom",item.id];
+  return name ? ["printing",ed,item.src || "",name] : null;
+}
+async function itemArtForCard(ed, item) {
+  const identity=itemArtIdentity(ed,item),scope=compendiumArtScope(),owner=AccountArt.scope();
+  if(!identity || !scope)return null;
+  if(owner)try {
+    const result=await AccountArt.get("item",JSON.stringify(identity),owner);
+    if(result.version>0)return compendiumArtValid(result.image)?result.image:null;
+  }catch{if(AccountArt.scope()!==owner)return null;}
+  const local=await compendiumArtIO("readonly",store=>store.get(entityArtKey(scope,identity,"item"))).catch(()=>null);
+  return compendiumArtValid(local) && compendiumArtScope()===scope ? local : null;
+}
+function mountEntityArt(dialog, title, identity, kind) {
   const scope = compendiumArtScope();
   if (!scope || !identity) return dialog;
-  const owner = AccountArt.scope(), key = JSON.stringify([scope, identity]), section = document.createElement("section");
+  const owner = AccountArt.scope(), key = entityArtKey(scope, identity, kind), section = document.createElement("section");
   section.className = "compendium-monster-art";
-  section.setAttribute("aria-label", "Personal monster artwork");
+  section.dataset.artKind = kind;
+  section.setAttribute("aria-label", kind === "monster" ? "Personal monster artwork" : "Item artwork");
   section.innerHTML = '<img alt="" hidden><div class="row"><button class="btn sm" type="button" disabled>Add image</button><button class="btn sm" type="button" hidden>Remove image</button><button class="btn sm" type="button" hidden>Sync browser image</button><span class="muted" data-art-location>Saved in this browser only</span></div><p class="hint" role="status"></p><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose monster image" hidden>';
+  const cloudKey = kind === "monster" ? identity : JSON.stringify(identity);
   const [add, remove, migrate] = $$("button", section), img = $("img", section), input = $("input", section), status = $("[role=status]", section);
+  if (kind !== "monster") input.setAttribute("aria-label", "Choose item image");
   img.alt = "Custom artwork for " + title;
   $(".character-reference-body", dialog).prepend(section);
   const current = () => section.isConnected && dialog.open && compendiumArtScope() === scope;
@@ -105,8 +130,8 @@ function showCompendiumMonster(title, html, trigger, identity, options) {
       local = data;
       if (owner) {
         try {
-          if (!cloud) cloud = await AccountArt.get("monster",identity,owner);
-          cloud = await AccountArt.put("monster",identity,data,cloud.version,owner);
+          if (!cloud) cloud = await AccountArt.get(kind,cloudKey,owner);
+          cloud = await AccountArt.put(kind,cloudKey,data,cloud.version,owner);
         } catch (e) {
           if (!cloud?.image) draw(local);
           locationLabel.textContent = "New image saved in this browser only";
@@ -122,16 +147,16 @@ function showCompendiumMonster(title, html, trigger, identity, options) {
   };
   migrate.onclick = () => edit(async () => {
     if (!owner || !compendiumArtValid(local)) return;
-    const latest = await AccountArt.get("monster",identity,owner);
+    const latest = await AccountArt.get(kind,cloudKey,owner);
     if (latest.version > 0) { cloud = latest; show(); throw Error("The account already has an image change. Choose Replace image to make another change."); }
-    cloud = await AccountArt.put("monster",identity,local,0,owner);
+    cloud = await AccountArt.put(kind,cloudKey,local,0,owner);
     show(); status.textContent = "Image synced.";
   }, "Syncing image…");
   remove.onclick = () => edit(async () => {
     if (owner) {
       try {
-        if (!cloud) cloud = await AccountArt.get("monster",identity,owner);
-        cloud = await AccountArt.remove("monster",identity,cloud.version,owner);
+        if (!cloud) cloud = await AccountArt.get(kind,cloudKey,owner);
+        cloud = await AccountArt.remove(kind,cloudKey,cloud.version,owner);
       } catch (e) { if (e.status !== 501) throw e; }
     }
     await compendiumArtIO("readwrite", store => store.delete(key));
@@ -144,7 +169,7 @@ function showCompendiumMonster(title, html, trigger, identity, options) {
   (async () => {
     try {
       local = await compendiumArtIO("readonly", store => store.get(key));
-      if (owner) cloud = await AccountArt.get("monster",identity,owner);
+      if (owner) cloud = await AccountArt.get(kind,cloudKey,owner);
     } catch { if (current()) status.textContent = "Couldn't load all image storage. Try reopening this entry."; }
     if (!current()) return;
     show();

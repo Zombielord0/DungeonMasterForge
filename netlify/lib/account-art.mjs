@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-const kinds = new Set(["character", "npc", "monster"]);
+const kinds = new Set(["character", "npc", "monster", "item", "gear"]);
 const MAX_DATA = 190000;
 const MAX_SLOTS = 1000;
 const reply = (body, status = 200) => Response.json(body, { status, headers: { "cache-control": "private, no-store", "x-content-type-options": "nosniff" } });

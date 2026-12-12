@@ -65,7 +65,7 @@ const ROOT=path.join(__dirname,"../.."), PORT=8916, URL=`http://localhost:${PORT
     // Create two synthetic records as normal initial test data and use real portrait controls below.
     await a.evaluate(async()=>{
       const c=pcEnsure(generateCharacter({name:"Painted Hero",seed:"ART-ACCOUNT",ed:"2024",cls:"Fighter",level:1}));
-      c.id="painted-hero";PCS.roster.push(c);pcPersist();await Portal.flushForReload();
+      c.id="painted-hero";c.inv=[{id:"art-kit",n:"Travel Sketchbook",qty:1,note:"Ink and pencil."}];PCS.roster.push(c);pcPersist();await Portal.flushForReload();
       npcLooseSave([{id:"inkkeeper",lib:"inkkeeper",name:"The Inkkeeper",notes:"Test portrait notes"}]);
       await Cloud.flushForReload();
     });
@@ -130,5 +130,41 @@ const ROOT=path.join(__dirname,"../.."), PORT=8916, URL=`http://localhost:${PORT
     const isolated=await monster(other);assert.equal(await isolated.art.locator("img").isVisible(),false);
     assert.deepEqual(errors,[]);
     console.log("PASS sign-in, per-account isolation, format checks and stale-version protection");
+
+    // A catalog entry gets personal art, as does a specific manually added inventory item.
+    await isolated.dlg.getByRole("button",{name:"Close",exact:true}).click();
+    async function catalogItem(p){
+      await open(p,"compendium");
+      await p.selectOption("#compendiumType","Item"); await p.fill("#compendiumQuery","Longsword");
+      await p.locator("#compendiumResults [data-compendium-result]").filter({hasText:"Longsword"}).first().click();
+      const dialog=p.locator("#characterReference[open]");
+      const panel=dialog.locator('[data-art-kind="item"]');
+      await panel.locator("button").first().waitFor();
+      return {dialog,panel};
+    }
+    await gone.dlg.getByRole("button",{name:"Close",exact:true}).click();
+    const sword=await catalogItem(a);
+    await sword.panel.getByLabel("Choose item image").setInputFiles(file(await img(a,190,100,"#84856f")));
+    await sword.panel.getByText("Image synced.",{exact:true}).waitFor();
+    const swordImage=await sword.panel.locator("img").getAttribute("src");
+    await sword.dialog.getByRole("button",{name:"Close",exact:true}).click();
+    const different=await catalogItem(other);assert.equal(await different.panel.locator("img").isVisible(),false);
+    await a.evaluate(()=>{location.hash="items";});
+    await a.waitForSelector("#view-items.active");await a.locator('input[name="itEd"][value="2024"]').check();await a.fill("#itQ","Longsword");
+    await a.locator("#itList .compendium-entry").filter({hasText:"Longsword"}).first().locator('[data-it="toggle"]').click();
+    const it=a.locator("#characterReference[open]");
+    await it.locator('[data-art-kind="item"]').getByText("Synced to your account",{exact:true}).waitFor();
+    assert.equal(await it.locator('[data-art-kind="item"] img').getAttribute("src"),swordImage);
+    await it.getByRole("button",{name:"Export item card"}).click();
+    await a.locator(".icards .icard img").waitFor();
+    assert.equal(await a.locator(".icards .icard img").getAttribute("src"),swordImage);
+    await a.locator('#sheetOverlay [data-sh="close"]').click();
+    await open(a,"roster");
+    const sketch=a.getByRole("button",{name:/Item details for Travel Sketchbook/});
+    await sketch.click();
+    const gear=a.locator('#characterReference[open] [data-art-kind="gear"]');
+    await gear.getByLabel("Choose item image").setInputFiles(file(await img(a,130,180,"#43627b")));
+    await gear.getByText("Image synced.",{exact:true}).waitFor();
+    console.log("PASS ordinary catalog and custom inventory artwork, item-card export, and isolation");
   }finally{await browser?.close();srv.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

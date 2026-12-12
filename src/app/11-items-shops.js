@@ -305,7 +305,7 @@ function renderItems(reveal) {
     x => bookOverviewTabs(revisedEquipmentBookOverview(IT.ed,x), itDetail(x), {first:true}),
     () => IT.mode === "custom" && !IT.custom.length
       ? '<div class="empty"><p>No custom items yet. Choose “Create custom item” to build one.</p></div>'
-      : '<div class="empty"><p>No items match. Try clearing a filter.</p></div>');
+      : '<div class="empty"><p>No items match. Try clearing a filter.</p></div>', (d,x)=>mountEntityArt(d,x.n,itemArtIdentity(IT.ed,x),"item"));
   return itBrowser.set(list, reveal);
 }
 // pay a price (in gp) from a character's coins, making change; returns false if they can't afford it
@@ -364,19 +364,20 @@ function itLoot(x) {
   c.loot.unshift({ id: uid("l"), item: x.n, ref: x.id, itemRules: inventoryRulesSnapshot(x), holder: "", value: x.c, notes: `${itTypeLine(x)}. ${String(x.d || "").replace(/\*\*/g, "").slice(0, 700)}` });
   Store.save(c); toast(`${x.n} added to “${c.name}” loot`);
 }
-function itCardHTML(x) {
+function itCardHTML(x, artwork = null) {
   const st = (x.st || []).slice(); if (x.kind !== "gear" && x.att) st.push(["Attunement", "Required" + x.att.replace(/^Required/, "")]);
   return `<div class="icard r-${x.kind === "gear" ? "g" : R_CLASS[x.rk] || "v"}">
     <h2>${esc(x.n)}</h2><div class="ty">${esc(itTypeLine(x))}</div>
+    ${compendiumArtValid(artwork) ? `<img src="${esc(artwork)}" alt="" style="display:block;max-width:100%;width:100%;height:140px;object-fit:contain;margin:4px auto">` : ""}
     ${st.map(([k, v]) => `<div class="st"><b>${esc(k)}:</b> ${esc(v)}</div>`).join("")}
     <div class="ds">${spFormat(x.d || "")}</div>
     <div class="ft"><span>${esc(x.c)}</span><span>${x.kind === "gear" ? "" : `<span class="rb">${esc(rarName(x))}</span>`}${x.w ? ` ${esc(x.w + " lb")}` : ""}</span></div></div>`;
 }
-function itCardFile(x) {
+function itCardFile(x, artwork = null) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(x.n)} · Item Card</title><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet"><style>${ITEMCARD_CSS}
-body{margin:0;padding:24px;background:#5a5a5a}@media print{body{background:#fff;padding:0}}</style></head><body><div class="icards">${itCardHTML(x)}</div></body></html>`;
+body{margin:0;padding:24px;background:#5a5a5a}@media print{body{background:#fff;padding:0}}</style></head><body><div class="icards">${itCardHTML(x,artwork)}</div></body></html>`;
 }
-function itOpenCard(x) { openOverlay(`<div class="icards">${itCardHTML(x)}</div>`, x.n.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + "-item-card.html", itCardFile(x), "Item card"); }
+async function itOpenCard(x) { const scope=compendiumArtScope(),artwork=await itemArtForCard(IT.ed,x); if (scope!==compendiumArtScope()) return; $("#characterReference[open]")?.close(); openOverlay(`<div class="icards">${itCardHTML(x,artwork)}</div>`, x.n.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + "-item-card.html", itCardFile(x,artwork), "Item card"); }
 
 /* ---- custom item builder ---- */
 const CI_TYPES = ["Wondrous Item", "Weapon", "Armor", "Shield", "Ammunition", "Ring", "Rod", "Staff", "Wand", "Potion", "Scroll"];
