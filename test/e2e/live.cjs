@@ -190,7 +190,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       await rex.waitForFunction(n => nopes.length > n, rexNopes, { timeout: 3000 }).catch(() => { });
       const rexDenied = await rex.evaluate(({ n, id }) => nopes.slice(n).some(x => x.id === id && typeof x.why === "string"), { n: rexNopes, id: guideMove.id });
       const guideAfterRex = await dm.evaluate(id => { const t=HOST.tokens.find(t=>t.id===id); return [t.x,t.y]; }, guide);
-      check("a player without that grant cannot move the granted token", !!guideMove.to && JSON.stringify(guideBefore) === JSON.stringify(guideAfterRex) && !rexDenied, JSON.stringify({guideMove,guideBefore,guideAfterRex}));
+      check("a player without that grant cannot move the granted token", !!guideMove.to && JSON.stringify(guideBefore) === JSON.stringify(guideAfterRex) && rexDenied, JSON.stringify({guideMove,guideBefore,guideAfterRex}));
       await mv(pl2, guideMove.id, ...guideMove.to, guideMove.map);
       await dm.waitForFunction(([id,x,y])=>{const t=HOST.tokens.find(t=>t.id===id);return t&&t.x===x&&t.y===y;}, [guideMove.id,...guideMove.to], {timeout:4000}).catch(()=>{});
       let guidePos = await dm.evaluate(id => { const t=HOST.tokens.find(t=>t.id===id); return [t.x,t.y]; }, guide);
