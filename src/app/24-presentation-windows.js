@@ -146,6 +146,9 @@ function ruDungeonConsole() {
     button("Close player display", () => {
       ruDisplayClose("dungeon"); state.render();
     },bar);
+    const liveButton = button("Go live for remote players", () => {
+      if (valid() && !LIVE.role && Portal.linkedTrackerId()) $("#liveGo").click();
+    },bar);
     const edit = add("div"); edit.className = "tools";
     const label = add("label", "Map tool ", edit), tool = add("select", "", label);
     for (const [value, text] of [["room","Room"],["brush","Brush"],["box","Box"],["secret","Secret door"],["token","Move token"],["ping","Ping"]]) add("option", text, tool).value = value;
@@ -166,7 +169,7 @@ function ruDungeonConsole() {
     const frame = add("div"); frame.className = "map";
     const cv = add("canvas","",frame); cv.setAttribute("aria-label","Dungeon map, DM view");
     const valid = () => state.source.map === currentMap && state.source.key === HOST.key;
-    const active = () => valid() && ruDungeonDisplayLive();
+    const active = () => valid() && (ruDungeonDisplayLive() || liveHostCurrent());
     function reveal(x,y,v) {
       const d = currentMap, tmp = new Uint8Array(d.W * d.H);
       fogRevealRoom(d,tmp,x,y); fogSnap(); tmp.forEach((on,i) => { if (on) HOST.fog[i] = v; }); fogChanged();
@@ -180,7 +183,11 @@ function ruDungeonConsole() {
     cv.addEventListener("pointerdown", ev => {
       if (!active() || ev.button !== 0) return;
       const d=currentMap, p=cell(ev), t=ev.shiftKey?"ping":tool.value,v=+mode.value;
-      if(t==="ping"){ruDungeonPing(p.fx,p.fy);return;}
+      if(t==="ping"){
+        ruDungeonPing(p.fx,p.fy);
+        if(liveHostCurrent())liveSendAll(()=>({t:"ping",x:p.fx,y:p.fy,by:"DM"}));
+        return;
+      }
       if(!p.inGrid)return;
       if(t==="room"){reveal(p.x,p.y,v);return;}
       if(t==="secret"){
@@ -217,7 +224,12 @@ function ruDungeonConsole() {
     state.render = () => {
       const ok=valid(), on=active(), d=state.source.map;
       text(h,(d.params.name || "Dungeon") + " · DM");
-      text(status,!ok ? "The map changed. Open Present to players again for the new dungeon." : on ? "Showing this dungeon on the player display." : "Open the player display to control the fog.");
+      const remote=liveHostCurrent(), local=ruDungeonDisplayLive();
+      liveButton.hidden=!window.Portal?.linkedTrackerId();
+      liveButton.disabled=!ok||remote||$("#liveGo").disabled;
+      text(status,!ok ? "The map changed. Open Present to players again for the new dungeon." :
+        remote ? (local ? "Live for remote players and on the local display." : "Live for remote players.") :
+        local ? "Showing this dungeon on the player display." : "Open a local player display or go live to control the fog.");
       [tool,mode,brush,toggleRoom,...fogButtons].forEach(b=>{b.disabled=!on;});
       rooms.disabled=!ok;
       frame.hidden=!ok;

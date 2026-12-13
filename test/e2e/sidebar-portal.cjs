@@ -25,6 +25,7 @@ async function walk(p, who, phone) {
     await p.click(`#fside nav a[data-view="${v}"]`); await p.waitForTimeout(600);
     const st = await p.evaluate(v => { const s = document.querySelector("section.view.active"); return { id: s && s.id, text: s ? s.innerText.trim().length : 0, w: document.documentElement.scrollWidth, screen: document.documentElement.clientWidth }; }, v);
     check(`${who}: ${v} opens`, st.id === "view-" + v && st.text > 0 && (!phone || st.w <= st.screen + 1) && !p.__errs.length, JSON.stringify(st) + " " + p.__errs.join(" | "));
+    if (v === "live") { await p.click("#liveLeave"); await p.waitForTimeout(300); } /* the table is full screen (like Run): leave by its Back button */
     const secs = await p.evaluate(v => [...document.querySelectorAll(`#fside [data-subs-of="${v}"] [data-side-sec]`)].map(b => b.dataset.sideSec), v);
     for (const s of secs) {
       p.__errs.length = 0;

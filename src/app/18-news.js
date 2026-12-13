@@ -4,6 +4,11 @@
 const NEWS = [
   { id:"2026-12-12-qa-save-and-table-tools", date:"2026-12-12", title:"Safer saves and easier table setup", go:"home", items:["Private character edits can be recovered when two tabs disagree. World Builder keeps unfinished campaign saves available to retry. Home opens faster for new visitors, and the phone sheet has customizable quick actions. The Player Display has a Full screen button."] },
   { id:"2026-12-12-home-wordmark-anchor", date:"2026-12-12", title:"Keep the Home title in place", go:"home", items:["The desktop Home wordmark stays aligned with the painted scene when the page scrolls. Tool pages still use the compact scrolling toolbar."] },
+  { id:"2026-12-09-live-table", date:"2026-12-09", title:"The Live table: play together on your phones", go:"map", items:[
+    "Playing online, or at the table with everyone on a phone? In the Dungeon Map’s Run mode, the DM can press ▶ Go live. Players then join from their own screens and see the map with only what the DM has revealed.",
+    "Players move their own heroes by dragging them, and ping the map to point something out. The DM can lock movement and end the table at any time.",
+    "Heroes, NPCs and monsters can now show a picture on the map. The DM can also change the name players see for a token (✎), or hide it as ???."
+  ] },
   { id:"2026-12-12-home-tools-cleanup", date:"2026-12-12", title:"A simpler Home page", go:"home", items:["Home keeps the main shortcuts and campaign controls. The header menus provide access to the rest of the tools."] },
   { id:"2026-12-12-world-map-save-labels", date:"2026-12-12", title:"Safer World map saves and clearer controls", go:"world", items:["A failed World map save preserves the previous map and tells you what happened. Backup explains which pictures it includes, map hints match mouse and touch, and more form fields have accessible names."] },
   { id:"2026-12-12-navigation-campaign-titles", date:"2026-12-12", title:"Clearer navigation and campaign titles", go:"tracker", items:["Switching tools brings the new page heading into view. The sidebar announces the current page, and long campaign names wrap above the Tracker with a Rename button."] },

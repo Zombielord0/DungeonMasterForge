@@ -9,7 +9,7 @@ const SIDE_GROUPS = [
   ["DM Toolkit", ["generate", "npc", "world", "monsters", "map", "tracker", "dm-settings"]],
   ["Characters", ["roster"]],
   ["Rules", ["compendium", "spells", "feats", "items", "homebrew"]],
-  ["Players", ["party", "journal", "whispers"]],
+  ["Players", ["party", "journal", "whispers", "live"]],
   ["Feedback", ["requests"]]
 ];
 const SIDE_SECTIONS = {

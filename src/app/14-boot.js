@@ -182,6 +182,7 @@ function route() {
     document.documentElement.classList.remove("fside-open");
     if (!hdrPhone.matches) hdrShrink(0);
   }
+  liveViewRoute(v); /* the players' table, full screen (03h-live-player.js) */
   hdrSync();
   mobileNavSync(v);
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */

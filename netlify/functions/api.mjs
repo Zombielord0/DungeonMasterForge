@@ -8,10 +8,15 @@ let db, pulse;
 /* the change counter lives in Netlify Blobs, not the database (docs/superpowers/specs/2026-11-29-live-pulse-design.md).
    Strong consistency, so a page sees a bump straight after the write. */
 const pulseStore = () => pulseFrom(getStore({ name: "forge-pulse", consistency: "strong" }));
+const liveStore = preview => pulseFrom(getStore({ name: preview ? "forge-live-preview-v1" : "forge-live", consistency: "strong" }));
 
 export default async (req, context) => {
   db ??= getDatabase().pool;
   try { pulse ??= pulseStore(); } catch { pulse = null; }
+  let live;
+  if (/^\/api\/campaigns\/[^/]+\/live(?:\/|$)/.test(new URL(req.url).pathname)) {
+    try { live = liveStore(context?.deploy?.context === "deploy-preview"); } catch { /* live routes report unavailable */ }
+  }
   let user = null, identityChecked = false;
   try {
     const u = await getUser(); identityChecked = true;
@@ -27,7 +32,7 @@ export default async (req, context) => {
       }
     } catch { /* Return unavailable, leaving the browser copy in place. */ }
   }
-  const response = await handle(req, user, db, pulse, art);
+  const response = await handle(req, user, db, pulse, art, live);
   // Opt into the lightweight public welcome only on a definitive sign-out.
   // An Identity outage or a different server must use normal startup.
   if (identityChecked && !user && req.method === "GET" &&

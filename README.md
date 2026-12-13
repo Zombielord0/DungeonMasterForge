@@ -67,6 +67,10 @@ The Dungeon Map tab has three parts:
 
 Everything stays on your computer, and no internet traffic or Netlify usage happens during play. Fog is remembered on this computer. Press **Save** to keep it with a campaign.
 
+## Live table
+
+Play online, or at the table with everyone on their phones. In the Dungeon Map's **Run** mode, the DM presses **▶ Go live**. Signed-in players of the campaign then open **Live table** (or tap **Join the table** on the banner) and see the map with the DM's fog, so they only see what the DM has revealed. Players drag their own hero to move it (walls, other tokens and hidden squares stop a move), ping the map to point something out, and see the distance in feet. The DM can **Lock player movement** and **End** the table. Heroes, NPCs and monsters can have a picture, and the ✎ beside a token sets the name players see (blank shows ???). It connects each player straight to the DM's browser; the owner can add a relay for strict networks (see `docs/features/live-table.md`).
+
 ## Shops
 
 On the **Items** tab, press **🏪 Generate a shop**. Choose the kind of shop, the settlement (village, town or city) and the party's level, and press **🎲 Roll again** until you like it. **Buy** takes the coins from the character chosen in "Give items to" and adds the item to their inventory.
