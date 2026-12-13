@@ -2,13 +2,14 @@
 
 Design: `docs/superpowers/specs/2026-12-08-live-table-design.md`. Check: `npm run test:live` (port 8889).
 
-Signed-in players see the DM's map on their own phone or laptop and move their own heroes. The DM's browser is the host. Each player connects straight to it over one WebRTC data channel (`table`, in order, reliable). The server only passes the first hello messages and says whether a table is open. Nothing is stored about play.
+Signed-in players see the DM's map on their own phone or laptop and move their own heroes. During a live session, the DM can also grant a selected player permission to move a specific extra token, then revoke that grant. Grants end when the session ends. The DM's browser is the host. Each player connects straight to it over one WebRTC data channel (`table`, in order, reliable). The server only passes the first hello messages and says whether a table is open. Nothing is stored about play.
 
 ## The DM's side (Dungeon Map, Run mode)
 
 - The **Live table** box (`#liveBox`, `liveUi`) shows when the DM has a linked Tracker campaign, or is already live.
 - **▶ Go live** (`#liveGo`): needs a map open. It loads that map's fog (`hostLoad`), calls `liveHostStart` (POST `/live`, which makes a session id), then collects offers. It warns on a phone that the table stops if the screen sleeps.
 - **Lock / Unlock player movement** (`#liveLock`, `LIVE.locked`): while locked, every move is refused with `locked`, and players see "movement locked".
+- **Grant token movement** (`#livePerms`): choose a joined player and a token, then grant or revoke that pair. Players can move their own heroes automatically; extra grants apply only to that token and player for the current session. Fog visibility, floor, occupancy, wall and movement-lock checks still apply.
 - **End** (`#liveEnd`, `liveHostStop`): drops every player and calls DELETE `/live`.
 - **Second tab:** if another tab of the same DM goes live, this tab sees a different session id on its next change-counter tick and calls `liveTakenOver`. It stops quietly without ending the new table and shows "Hosting moved to another tab."
 
@@ -44,7 +45,7 @@ One record per campaign in the `live` blob store: `{ sid, dm, at, offers, answer
 | `scene` | DM | the player-safe scene (below) |
 | `map` | DM | a new map picture is coming: `{ id, ppg }` |
 | `pic` + binary | both | a picture sent in 16 KB chunks: a `{ t:"pic", id, n, i, last, type }` header, then the bytes. The receiver rebuilds it and fires a `blob` event. Only webp, png and jpeg, 8 MB at most. The map's id is `map:<map id>`; a token's is its picture id |
-| `move` | player | `{ map, id, x, y }` in squares |
+| `move` | player | `{ map, id, x, y }` in squares; the DM's browser checks token ownership or an explicit session grant |
 | `nope` | DM | a move was refused: `why` is `locked`, `map`, `notmine` or `blocked` |
 | `ping` | both | a point on the map as fractions 0 to 1. The DM rate-limits to one per 400 ms and shows it on the DM's map and TV (`hostPing`) |
 | `hello` | player | "send me the scene"; sent 2.5 s after connecting if nothing arrived |
@@ -58,7 +59,7 @@ Each player is sent their own scene, again only when it changed (`liveRefresh` w
 
 - `map`: id, name, W, H, `ppg` (pixels per square, at most 4096 px on the long side);
 - `fog`: the DM's fog, encoded (`fogEncode`);
-- `tokens`: `id`, `name`, `kind`, `x`, `y`, `size`, `facing`, `pic` (a picture id), `state` ("Bloodied" or "Down", else blank), and `mine`, true when the token is a hero owned by that player;
+- `tokens`: `id`, `name`, `kind`, `x`, `y`, `size`, `facing`, `pic` (a picture id), `state` ("Bloodied" or "Down", else blank), `mine` (true when the token is a hero owned by that player), and `canMove` (true for an owned hero or token the DM has granted to that player);
 - `locked`.
 
 The player-safe picture is drawn from the map and covered squares are blacked out before encoding. When fog or revealed doors change, the picture key changes. If the fog is missing or belongs to a different map, every square counts as hidden. Live scenes and player movement stay tied to the campaign linked when the DM went live.
@@ -73,9 +74,9 @@ The player-safe picture is drawn from the map and covered squares are blacked ou
 
 ## The player's view (`#live`, `03h-live-player.js`)
 
-- The map fills the screen, with the DM's fog as black. Phones: one finger drags your own hero or pans the map, two fingers pinch, hold a token to see its name, and token touch targets are at least 22 px. Laptops: drag, mouse wheel zoom, hover for names.
+- The map fills the screen, with the DM's fog as black. Phones: one finger drags a token you can move or pans the map, two fingers pinch, hold a token to see its name, and token touch targets are at least 22 px. Laptops: drag, mouse wheel zoom, hover for names.
 - Buttons: **Move**, **Ping**, **Names**, Leave. Dragging shows the distance in feet (5 ft a square, diagonals count 5 ft).
-- Your own heroes have a gold ring. Moves are checked on the DM's browser (`liveOnMove`): your own token only, this map, not locked, onto an empty floor square the DM has revealed, with no wall in the way. Every kind of "no" gets the same answer (`blocked`), so a player can't probe for hidden squares or walls.
+- Your own heroes have a gold ring; extra tokens the DM lets you move have a blue ring. Moves are checked on the DM's browser (`liveOnMove`): only owned or granted tokens, this map, not locked, onto an empty floor square the DM has revealed, with no wall in the way. Every kind of "no" gets the same answer (`blocked`), so a player can't probe for hidden squares or walls.
 - A "paused" cover shows while not connected (`liveOverlay`) with a Retry button.
 
 ## Riding the DM's change counter

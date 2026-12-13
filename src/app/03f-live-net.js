@@ -77,6 +77,7 @@ async function liveHostStop() {
   for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
   LIVE.busy.clear(); const was = LIVE.role === "dm", cid=LIVE.camp;
   LIVE.role = null; LIVE.sid = null; LIVE.camp=null; LIVE.tracker=null;
+  if (typeof liveMoveReset === "function") liveMoveReset();
   if (was && cid) await Portal.api(livePath("",cid), { method: "DELETE" });
 }
 async function liveFetchOffers() {

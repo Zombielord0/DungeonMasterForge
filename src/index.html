@@ -339,6 +339,16 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         <div class="live-box" id="liveBox" hidden>
           <div class="row"><button class="btn primary" type="button" id="liveGo">▶ Go live</button><button class="btn" type="button" id="liveLock" aria-pressed="false" hidden>Lock player movement</button><button class="btn" type="button" id="liveEnd" hidden>End the live table</button></div>
           <p class="hint" id="liveStatus" style="margin:6px 0 10px" aria-live="polite">Signed-in players join from their own screens and move their own heroes. You keep the fog.</p>
+          <details id="livePerms" class="live-permissions" hidden>
+            <summary>Grant token movement</summary>
+            <p class="hint">Players can always move their own heroes. Grant a player control of specific extra tokens for this session. Fog, walls, occupied spaces and the movement lock still apply.</p>
+            <div class="row live-grant-controls">
+              <div class="field"><label for="liveGrantPlayer">Player</label><select id="liveGrantPlayer"><option value="">Choose a player</option></select></div>
+              <div class="field"><label for="liveGrantToken">Token</label><select id="liveGrantToken"><option value="">Choose a token</option></select></div>
+              <button class="btn sm" type="button" id="liveGrantAdd" disabled>Grant movement</button>
+            </div>
+            <ul id="liveGrantList" class="live-grant-list" aria-live="polite"><li class="muted">No extra movement permissions granted.</li></ul>
+          </details>
         </div>
         <button class="btn primary" type="button" data-ru-dungeon-console>Present to players</button>
         <button class="btn" type="button" id="hostStart">📺 Host for players</button>

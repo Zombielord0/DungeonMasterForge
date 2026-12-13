@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-13-live-token-movement-grants", date:"2026-12-13", title:"Share control of specific live tokens", go:"map", items:["During a live table, the DM can grant a player permission to move a specific extra token, then revoke it. Players can still move only where the DM has revealed, and the DM's movement lock still applies."] },
   { id:"2026-12-12-qa-save-and-table-tools", date:"2026-12-12", title:"Safer saves and easier table setup", go:"home", items:["Private character edits can be recovered when two tabs disagree. World Builder keeps unfinished campaign saves available to retry. Home opens faster for new visitors, and the phone sheet has customizable quick actions. The Player Display has a Full screen button."] },
   { id:"2026-12-12-home-wordmark-anchor", date:"2026-12-12", title:"Keep the Home title in place", go:"home", items:["The desktop Home wordmark stays aligned with the painted scene when the page scrolls. Tool pages still use the compact scrolling toolbar."] },
   { id:"2026-12-09-live-table", date:"2026-12-09", title:"The Live table: play together on your phones", go:"map", items:[

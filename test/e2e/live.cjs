@@ -169,6 +169,41 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
         return got.length >= 1 && got[0].id === id && typeof got[0].why === "string" && before === after ? true : JSON.stringify([got, before === after]);
       };
       check("moving someone else's token is refused", await refused(sq.t2[0], sq.free[0], sq.free[1], sq.map) === true);
+      // A DM can grant one connected player control of one specific token for this session.
+      const guide = await dm.evaluate(() => { tokAdd("Guide", "npc"); tokChanged(); return HOST.tokens.find(t => t.name === "Guide").id; });
+      await pl2.waitForFunction(id => scene.tokens.some(t => t.id === id && t.canMove === false), guide, { timeout: 3000 }).catch(() => { });
+      await dm.selectOption("#liveGrantPlayer", piaId); await dm.selectOption("#liveGrantToken", guide); await dm.click("#liveGrantAdd");
+      await pl2.waitForFunction(id => scene.tokens.some(t => t.id === id && t.canMove === true && !t.mine), guide, { timeout: 3000 }).catch(() => { });
+      await rex.waitForFunction(id => scene.tokens.some(t => t.id === id && t.canMove === false), guide, { timeout: 3000 }).catch(() => { });
+      const grantState = await Promise.all([
+        pl2.evaluate(id => { const t = scene.tokens.find(t => t.id === id); return t && { mine: t.mine, canMove: t.canMove }; }, guide),
+        rex.evaluate(id => { const t = scene.tokens.find(t => t.id === id); return t && { mine: t.mine, canMove: t.canMove }; }, guide)
+      ]);
+      check("the DM's token grant applies only to the selected player", grantState[0]?.mine === false && grantState[0]?.canMove === true && grantState[1]?.mine === false && grantState[1]?.canMove === false, JSON.stringify(grantState));
+      const guideMove = await dm.evaluate(id => {
+        const t = HOST.tokens.find(t => t.id === id), d = currentMap;
+        return { id:t.id, from:[t.x,t.y], to:tokFree(t.x,t.y), map:liveMapId(d) };
+      }, guide);
+      const rexNopes = await rex.evaluate(() => nopes.length), guideBefore = await dm.evaluate(id => { const t=HOST.tokens.find(t=>t.id===id); return [t.x,t.y]; }, guide);
+      await mv(rex, guideMove.id, ...guideMove.to, guideMove.map);
+      await rex.waitForFunction(n => nopes.length > n, rexNopes, { timeout: 3000 }).catch(() => { });
+      const rexDenied = await rex.evaluate(({ n, id }) => nopes.slice(n).some(x => x.id === id && typeof x.why === "string"), { n: rexNopes, id: guideMove.id });
+      const guideAfterRex = await dm.evaluate(id => { const t=HOST.tokens.find(t=>t.id===id); return [t.x,t.y]; }, guide);
+      check("a player without that grant cannot move the granted token", !!guideMove.to && JSON.stringify(guideBefore) === JSON.stringify(guideAfterRex) && !rexDenied, JSON.stringify({guideMove,guideBefore,guideAfterRex}));
+      await mv(pl2, guideMove.id, ...guideMove.to, guideMove.map);
+      await dm.waitForFunction(([id,x,y])=>{const t=HOST.tokens.find(t=>t.id===id);return t&&t.x===x&&t.y===y;}, [guideMove.id,...guideMove.to], {timeout:4000}).catch(()=>{});
+      let guidePos = await dm.evaluate(id => { const t=HOST.tokens.find(t=>t.id===id); return [t.x,t.y]; }, guide);
+      check("the selected player can move the granted token", guidePos[0] === guideMove.to[0] && guidePos[1] === guideMove.to[1], JSON.stringify({guidePos,guideMove}));
+      const lockedSpot = await dm.evaluate(id => {
+        const t=HOST.tokens.find(t=>t.id===id);return tokFree(t.x,t.y);
+      }, guide);
+      await dm.click("#liveLock"); await pl2.waitForFunction(() => scene.locked === true, null, { timeout: 3000 }).catch(() => { });
+      check("the DM's movement lock also blocks a granted token", !!lockedSpot && await pl2.evaluate(() => scene.locked) === true && await refused(guide, lockedSpot[0], lockedSpot[1], sq.map) === true);
+      await dm.click("#liveLock"); await pl2.waitForFunction(() => scene.locked === false, null, { timeout: 3000 }).catch(() => { });
+      await dm.locator(`[data-live-revoke-player="${piaId}"][data-live-revoke-token="${guide}"]`).click();
+      await pl2.waitForFunction(id => scene.tokens.some(t => t.id === id && t.canMove === false), guide, { timeout: 3000 }).catch(() => { });
+      check("the DM can revoke an extra token grant", await pl2.evaluate(id => scene.tokens.find(t => t.id === id)?.canMove === false, guide));
+      await dm.evaluate(id => { HOST.tokens = HOST.tokens.filter(t => t.id !== id); tokChanged(); }, guide);
       check("a move through a wall is refused", sq.behind && await refused(sq.t1[0], sq.behind[0], sq.behind[1], sq.map) === true, JSON.stringify(sq.behind));
       check("a move onto a wall square is refused", sq.wall && await refused(sq.t1[0], sq.wall[0], sq.wall[1], sq.map) === true, JSON.stringify(sq.wall));
       check("a move onto another token is refused", await refused(sq.t1[0], sq.t2[1], sq.t2[2], sq.map) === true);
@@ -461,10 +496,10 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
         return { far, pia, rex, json: JSON.stringify(pia), keys: pia.tokens.map(t => Object.keys(t).join(",")), key0: R.map(r => r.key || r.desc || r.text || "").filter(x => x && String(x).length > 6) };
       }).catch(e => String(e));
       const tk = (s, n) => s.tokens.find(t => t.name === n);
-      check("the scene holds only the allowed fields", sc && sc.pia && sc.keys.every(k => k === "id,name,kind,x,y,size,facing,pic,state,mine") && Object.keys(sc.pia).sort().join() === "fog,locked,map,t,tokens" && Object.keys(sc.pia.map).join() === "id,name,W,H,ppg" && !/Lurking Wraith|"hp"|"notes"|secretnote|wraithnote/.test(sc.json) && sc.key0.every(k => !sc.json.includes(k)) && !sc.far, JSON.stringify(sc).slice(0, 400));
+      check("the scene holds only the allowed fields", sc && sc.pia && sc.keys.every(k => k === "id,name,kind,x,y,size,facing,pic,state,mine,canMove") && Object.keys(sc.pia).sort().join() === "fog,locked,map,t,tokens" && Object.keys(sc.pia.map).join() === "id,name,W,H,ppg" && !/Lurking Wraith|"hp"|"notes"|secretnote|wraithnote/.test(sc.json) && sc.key0.every(k => !sc.json.includes(k)) && !sc.far, JSON.stringify(sc).slice(0, 400));
       check("party tokens are sent even under fog", sc && sc.pia && !!tk(sc.pia, "Pia") && !!tk(sc.pia, "Rex") && !!tk(sc.pia, "Goblin Boss"), JSON.stringify(sc && sc.pia && sc.pia.tokens.map(t => t.name)));
       check("an alias replaces the name", sc && sc.pia && !!tk(sc.pia, "Hooded figure") && !!tk(sc.pia, "???") && !/Mr Hidden Name|Real Secret Name/.test(sc.json));
-      check("only the owner's token is mine", sc && sc.pia && tk(sc.pia, "Pia").mine === true && tk(sc.pia, "Rex").mine === false && tk(sc.rex, "Rex").mine === true && tk(sc.rex, "Pia").mine === false && tk(sc.pia, "Goblin Boss").mine === false);
+      check("only the owner can move their token by default", sc && sc.pia && tk(sc.pia, "Pia").mine === true && tk(sc.pia, "Pia").canMove === true && tk(sc.pia, "Rex").mine === false && tk(sc.pia, "Rex").canMove === false && tk(sc.rex, "Rex").mine === true && tk(sc.rex, "Rex").canMove === true && tk(sc.rex, "Pia").mine === false && tk(sc.rex, "Pia").canMove === false && tk(sc.pia, "Goblin Boss").mine === false && tk(sc.pia, "Goblin Boss").canMove === false);
       const big = await op.evaluate(async () => {
         const img = document.createElement("canvas"); img.width = 8000; img.height = 6000; const g = img.getContext("2d"); g.fillStyle = "#468"; g.fillRect(0, 0, 8000, 6000);
         const d = { kind: "image", W: 80, H: 60, px: 100, ox: 0, oy: 0, img, params: { kind: "image", id: "big", imgId: "big", W: 80, H: 60 } };

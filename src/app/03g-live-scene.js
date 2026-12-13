@@ -1,8 +1,30 @@
 /* The Live table: what each player is sent (2026-12-08, docs/superpowers/specs/2026-12-08-live-table-design.md).
    Only this file decides what leaves the DM's browser for a player. A scene holds the map's size, the fog, and tokens with
-   their name (or alias), place, size, facing, picture id, "Bloodied"/"Down", and whether the token is the player's own.
+   their name (or alias), place, size, facing, picture id, "Bloodied"/"Down", and which tokens the player can move.
    Never added here: room key text, HP, AC, notes, foes on hidden squares, secret doors, traps. */
 const LIVE_PICS = new Map(); /* picture id -> data URL, filled as scenes are built, for the sender to ship */
+const LIVE_MOVE_GRANTS = new Map(); /* token id -> Set of player uids; only this live session */
+const LIVE_PLAYER_NAMES = new Map(); /* players who have joined this session, retained across reconnects */
+const LIVE_MOVE_TOKEN_NAMES = new Map(); /* names for grants when the DM changes maps */
+function liveMoveReset() { LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); }
+function liveHasMoveGrant(tokenId, uid) { return LIVE_MOVE_GRANTS.get(String(tokenId))?.has(String(uid)) === true; }
+function liveSetMoveGrant(tokenId, uid, allowed) {
+  tokenId = String(tokenId || ""); uid = String(uid || "");
+  if (!liveHostCurrent() || !tokenId || !LIVE_PLAYER_NAMES.has(uid)) return false;
+  const currentToken = mapCampaignTokens().find(t => String(t.id) === tokenId);
+  if (allowed && !currentToken || !allowed && !liveHasMoveGrant(tokenId, uid)) return false;
+  let players = LIVE_MOVE_GRANTS.get(tokenId);
+  if (allowed) {
+    if (!players) LIVE_MOVE_GRANTS.set(tokenId, players = new Set());
+    players.add(uid);
+    LIVE_MOVE_TOKEN_NAMES.set(tokenId, String(currentToken.name));
+  } else if (players) {
+    players.delete(uid);
+    if (!players.size) { LIVE_MOVE_GRANTS.delete(tokenId); LIVE_MOVE_TOKEN_NAMES.delete(tokenId); }
+  }
+  liveRefresh(); liveUi();
+  return true;
+}
 function liveMapId(d) { return fogKey(d.params); }
 function livePicId(s) { /* a short hash of the data URL: the same picture always gets the same id */
   let h = 0x811c9dc5, g = 0x01000193 ^ s.length;
@@ -45,10 +67,11 @@ function liveSceneFor(uid) {
     /* an aliased token's real picture would give it away */
     const url = typeof t.alias === "string" ? null : tokPic(t), pic = url ? livePicId(url) : null;
     if (pic) LIVE_PICS.set(pic, url);
+    const mine = !!(p && p.pcId && window.Portal && Portal.ownerOf && Portal.ownerOf(p.pcId) === uid);
     tokens.push({
       id: String(t.id), name: typeof t.alias === "string" ? (t.alias || "???") : String(t.name), kind: t.kind, x: t.x, y: t.y,
       size: t.size || 1, facing: t.facing || 0, pic, state: t.state === "Bloodied" || t.state === "Down" ? t.state : "",
-      mine: !!(p && p.pcId && window.Portal && Portal.ownerOf && Portal.ownerOf(p.pcId) === uid)
+      mine, canMove: mine || liveHasMoveGrant(t.id, uid)
     });
   }
   return { t: "scene", map: { id: liveMapId(d), name: String(d.params.name || ""), W: d.W, H: d.H, ppg }, fog: fogEncode(fog), tokens, locked: !!LIVE.locked };
@@ -103,7 +126,7 @@ async function liveSyncPeer(uid) {
     const b = liveDataBlob(LIVE_PICS.get(t.pic)); if (b) await liveSendBlob(uid, t.pic, b);
   }
 }
-/* a player's move: only their own token, on this map, onto an empty floor square, with no wall in the way */
+/* a player's move: only their own or DM-granted token, on this map, onto an empty floor square, with no wall in the way */
 function liveSegCross(a, b, c, e) {
   const cr = (o, p, q) => (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x);
   const d1 = cr(a, b, c), d2 = cr(a, b, e), d3 = cr(c, e, a), d4 = cr(c, e, b);
@@ -119,7 +142,7 @@ function liveOnMove(uid, m) {
   if (LIVE.locked) return no("locked");
   const t = mapCampaignTokens().find(x => String(x.id) === id);
   const sc = t && liveSceneFor(uid), own = sc && sc.tokens.find(x => x.id === id);
-  if (!t || !own || !own.mine) return no("notmine");
+  if (!t || !own || !own.canMove) return no("notmine");
   const x = m.x, y = m.y;
   /* one answer for every kind of refusal below, so a player can't probe for hidden squares, walls or foes */
   if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= d.W || y >= d.H) return no("blocked");
@@ -138,7 +161,7 @@ function liveOnPing(uid, m) {
   const now = Date.now(); if (now - (LIVE_PINGAT.get(uid) || 0) < 400) return; LIVE_PINGAT.set(uid, now);
   const p = LIVE.peers.get(uid); hostPing(+m.x, +m.y, p ? p.name : "Player");
 }
-liveOn("peer", (m, uid) => { if (LIVE.role !== "dm") return; LIVE_SENT.delete(uid); liveRefresh(); liveUi(); });
+liveOn("peer", (m, uid) => { if (LIVE.role !== "dm") return; const p = LIVE.peers.get(uid); if (p) LIVE_PLAYER_NAMES.set(uid, String(p.name || "Player")); LIVE_SENT.delete(uid); liveRefresh(); liveUi(); });
 liveOn("leave", (m, uid) => { if (LIVE.role !== "dm") return; LIVE_SENT.delete(uid); liveUi(); });
 liveOn("hello", (m, uid) => { if (LIVE.role !== "dm") return; LIVE_SENT.delete(uid); liveRefresh(); });
 liveOn("move", (m, uid) => liveOnMove(uid, m));
@@ -146,7 +169,7 @@ liveOn("ping", (m, uid) => liveOnPing(uid, m));
 /* another tab (or this one after a reload) started hosting: this tab stops without ending the new table */
 function liveTakenOver() {
   for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
-  LIVE.role = null; LIVE.sid = null; LIVE.camp = null; LIVE.tracker = null; LIVE_SENT.clear(); liveUi();
+  LIVE.role = null; LIVE.sid = null; LIVE.camp = null; LIVE.tracker = null; LIVE_SENT.clear(); liveMoveReset(); liveUi();
   if (typeof toast === "function") toast("Hosting moved to another tab.");
 }
 /* the Run mode controls */
@@ -159,7 +182,36 @@ function liveUi() {
   $("#liveLock").textContent = LIVE.locked ? "Unlock player movement" : "Lock player movement"; $("#liveLock").setAttribute("aria-pressed", String(!!LIVE.locked));
   const names = [...LIVE.peers.values()].filter(p => p.state === "open").map(p => p.name);
   $("#liveStatus").textContent = on ? "You're live. " + (names.length ? "At the table: " + names.join(", ") + "." : "Nobody has joined yet.") + " Players only see what you reveal." : "Signed-in players join from their own screens and move their own heroes. You keep the fog.";
+  livePermUi();
 }
+function livePermUi() {
+  const box = $("#livePerms"); if (!box) return;
+  const on = LIVE.role === "dm" && liveHostCurrent(); box.hidden = !on;
+  const player = $("#liveGrantPlayer"), token = $("#liveGrantToken"), list = $("#liveGrantList"), add = $("#liveGrantAdd");
+  if (!player || !token || !list || !add) return;
+  const oldPlayer = player.value, oldToken = token.value;
+  const players = [...LIVE_PLAYER_NAMES.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  const tokens = mapCampaignTokens();
+  player.innerHTML = '<option value="">Choose a player</option>' + players.map(([uid, name]) => `<option value="${esc(uid)}">${esc(name)}${LIVE.peers.get(uid)?.state === "open" ? "" : " (disconnected)"}</option>`).join("");
+  token.innerHTML = '<option value="">Choose a token</option>' + tokens.map(t => `<option value="${esc(String(t.id))}">${esc(String(t.name))}</option>`).join("");
+  if (players.some(([uid]) => uid === oldPlayer)) player.value = oldPlayer;
+  if (tokens.some(t => String(t.id) === oldToken)) token.value = oldToken;
+  const grants = [];
+  for (const [tokenId, uids] of LIVE_MOVE_GRANTS) for (const uid of uids) {
+    const t = tokens.find(x => String(x.id) === tokenId);
+    grants.push({ tokenId, uid, tokenName: t ? String(t.name) : LIVE_MOVE_TOKEN_NAMES.get(tokenId) || "Token on another map", playerName: LIVE_PLAYER_NAMES.get(uid) || "Player", connected: LIVE.peers.get(uid)?.state === "open" });
+  }
+  grants.sort((a, b) => a.tokenName.localeCompare(b.tokenName) || a.playerName.localeCompare(b.playerName));
+  list.innerHTML = grants.length ? grants.map(g => `<li><span>${esc(g.playerName)} may move <b>${esc(g.tokenName)}</b>${g.connected ? "" : " (disconnected)"}</span><button class="btn sm" type="button" data-live-revoke-player="${esc(g.uid)}" data-live-revoke-token="${esc(g.tokenId)}">Revoke</button></li>`).join("") : '<li class="muted">No extra movement permissions granted.</li>';
+  add.disabled = !on || !player.value || !token.value || liveHasMoveGrant(token.value, player.value);
+}
+$("#liveGrantPlayer").addEventListener("change", livePermUi);
+$("#liveGrantToken").addEventListener("change", livePermUi);
+$("#liveGrantAdd").addEventListener("click", () => liveSetMoveGrant($("#liveGrantToken").value, $("#liveGrantPlayer").value, true));
+$("#liveGrantList").addEventListener("click", e => {
+  const b = e.target.closest("[data-live-revoke-player]");
+  if (b) liveSetMoveGrant(b.dataset.liveRevokeToken, b.dataset.liveRevokePlayer, false);
+});
 $("#liveGo").addEventListener("click", async () => {
   if (LIVE.role === "dm") return;
   if (!currentMap) { toast("Open a map first."); return; }
@@ -170,7 +222,7 @@ $("#liveGo").addEventListener("click", async () => {
     if (!curCampForMap()) selectMapCampaign(linked);
     if (curCampForMap()?.id !== linked) throw new Error("Switch to this map’s campaign before going live.");
     hostLoad(currentMap);
-    LIVE_SENT.clear(); LIVE.locked = false;
+    LIVE_SENT.clear(); LIVE.locked = false; liveMoveReset();
     await liveHostStart();
     if (window.matchMedia && matchMedia("(pointer: coarse)").matches && innerWidth < 700) toast("Hosting from a phone works, but the table stops if this screen sleeps. A laptop is steadier.");
     else toast("You're live. Players can join the table.");

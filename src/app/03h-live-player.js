@@ -79,7 +79,7 @@ function liveDraw() {
   for (const t of list) {
     const c = liveTokC(t), r = liveTokR(t), img = t.pic ? LIVEV.pics.get(t.pic) || null : null;
     if (c.x < -r || c.y < -r || c.x > cv.width / dpr + r || c.y > cv.height / dpr + r) continue;
-    if (t.mine) { g.beginPath(); g.arc(c.x, c.y, r + 4, 0, 7); g.lineWidth = 2.5; g.strokeStyle = "#f6bd62"; g.stroke(); }
+    if (t.mine || t.canMove) { g.beginPath(); g.arc(c.x, c.y, r + 4, 0, 7); g.lineWidth = 2.5; g.strokeStyle = t.mine ? "#f6bd62" : "#7dd3fc"; g.stroke(); }
     tokenDraw(g, t, c.x, c.y, r, img);
     if (t.facing) { const a = (t.facing - 90) * Math.PI / 180; g.beginPath(); g.arc(c.x + Math.cos(a) * (r + 3), c.y + Math.sin(a) * (r + 3), 3, 0, 7); g.fillStyle = "#f6bd62"; g.fill(); }
   }
@@ -130,7 +130,7 @@ function liveHud() {
   if (mv) { mv.setAttribute("aria-pressed", String(LIVEV.mode === "move")); mv.classList.toggle("primary", LIVEV.mode === "move"); }
   if (pg) { pg.setAttribute("aria-pressed", String(LIVEV.mode === "ping")); pg.classList.toggle("primary", LIVEV.mode === "ping"); }
   if (nn) { nn.setAttribute("aria-pressed", String(LIVEV.showNames)); nn.classList.toggle("primary", LIVEV.showNames); }
-  const h = document.getElementById("liveHint"); if (h) h.textContent = LIVEV.mode === "ping" ? "Tap the map to point something out to everyone." : "Drag your hero to move. Drag the map to look around.";
+  const h = document.getElementById("liveHint"); if (h) h.textContent = LIVEV.mode === "ping" ? "Tap the map to point something out to everyone." : "Drag a token you’re allowed to move. Drag the map to look around.";
 }
 function liveViewRoute(v) {
   document.documentElement.classList.toggle("live-open", v === "live");
@@ -197,15 +197,15 @@ liveCvEl.addEventListener("pointerdown", e => {
   if (LIVEV.pointers.size > 2) return;
   const t = liveTokenAt(p.x, p.y), me = LIVEV.pointers.get(e.pointerId);
   if (t && e.pointerType === "touch") { clearTimeout(LIVEV.hold); LIVEV.hold = setTimeout(() => { if (me.still !== false) { LIVEV.hover = t.id; liveRedraw(); } }, 450); }
-  if (LIVEV.mode === "move" && t && t.mine && !LIVEV.scene.locked) { LIVEV.drag = { id: t.id, sx: t.x, sy: t.y, x: t.x, y: t.y, moved: false, size: t.size || 1 }; me.kind = "token"; }
-  else if (LIVEV.mode === "move" && t && t.mine && LIVEV.scene.locked && typeof toast === "function") { toast("The DM has locked movement."); me.kind = "pan"; }
+  if (LIVEV.mode === "move" && t && t.canMove && !LIVEV.scene.locked) { LIVEV.drag = { id: t.id, sx: t.x, sy: t.y, x: t.x, y: t.y, moved: false, size: t.size || 1 }; me.kind = "token"; }
+  else if (LIVEV.mode === "move" && t && t.canMove && LIVEV.scene.locked && typeof toast === "function") { toast("The DM has locked movement."); me.kind = "pan"; }
   else me.kind = "pan";
   e.preventDefault();
 });
 liveCvEl.addEventListener("pointermove", e => {
   const me = LIVEV.pointers.get(e.pointerId), p = liveLocal(e);
   if (!me) { /* a mouse hovering */
-    if (e.pointerType === "mouse" && LIVEV.scene) { const t = liveTokenAt(p.x, p.y), id = t ? t.id : null; if (id !== LIVEV.hover) { LIVEV.hover = id; liveCvEl.style.cursor = t && t.mine && LIVEV.mode === "move" ? "grab" : ""; liveRedraw(); } }
+    if (e.pointerType === "mouse" && LIVEV.scene) { const t = liveTokenAt(p.x, p.y), id = t ? t.id : null; if (id !== LIVEV.hover) { LIVEV.hover = id; liveCvEl.style.cursor = t && t.canMove && LIVEV.mode === "move" ? "grab" : ""; liveRedraw(); } }
     return;
   }
   const dx = p.x - me.x, dy = p.y - me.y; me.x = p.x; me.y = p.y;

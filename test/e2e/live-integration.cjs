@@ -36,6 +36,42 @@ const ROOT=path.resolve(__dirname,"../.."), PORT=8897, URL="http://localhost:"+P
       return [...g.getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data].slice(0,3).every(x=>x<8);
     });
     assert.equal(safe,true);
+    const grantSetup=await dm.evaluate(()=>{
+      const uid="integration-player";
+      LIVE_PLAYER_NAMES.set(uid,"Integration Player");
+      HOST.fog.fill(1); HOST.key=liveMapId(currentMap);
+      tokAdd("Permission guide","npc"); tokChanged();
+      const token=HOST.tokens.find(t=>t.name.startsWith("Permission guide"));
+      const targets=[];
+      for(let y=0;y<currentMap.H;y++) for(let x=0;x<currentMap.W;x++){
+        if(x===token.x&&y===token.y || !(currentMap.grid?.[y*currentMap.W+x]>0)) continue;
+        if(mapCampaignTokens().some(t=>t!==token&&t.x===x&&t.y===y)) continue;
+        const a={x:token.x+.5,y:token.y+.5},b={x:x+.5,y:y+.5};
+        if(mapVttWalls(currentMap).some(w=>liveSegCross(a,b,w[0],w[1]))) continue;
+        targets.push([x,y]);
+      }
+      liveUi();
+      return {uid,token:token.id,from:[token.x,token.y],to:targets[0]||null,map:liveMapId(currentMap)};
+    });
+    assert.ok(grantSetup.to,"the fixture should have a reachable floor square");
+    await dm.locator("#livePerms > summary").click();
+    await dm.selectOption("#liveGrantPlayer",grantSetup.uid);
+    await dm.selectOption("#liveGrantToken",grantSetup.token);
+    assert.equal(await dm.locator("#liveGrantAdd").isEnabled(),true);
+    assert.equal(await dm.evaluate(({uid,id,to,map})=>liveOnMove(uid,{t:"move",id,x:to[0],y:to[1],map}),{uid:grantSetup.uid,id:grantSetup.token,to:grantSetup.to,map:grantSetup.map}),false);
+    assert.deepEqual(await dm.evaluate(id=>{const t=HOST.tokens.find(t=>t.id===id);return[t.x,t.y]},grantSetup.token),grantSetup.from,"a player without a grant cannot move the token");
+    await dm.click("#liveGrantAdd");
+    assert.equal(await dm.locator(`[data-live-revoke-player="${grantSetup.uid}"][data-live-revoke-token="${grantSetup.token}"]`).count(),1);
+    assert.deepEqual(await dm.evaluate(({uid,id})=>({mine:liveSceneFor(uid).tokens.find(t=>t.id===id)?.canMove,other:liveSceneFor("other-player").tokens.find(t=>t.id===id)?.canMove}),{uid:grantSetup.uid,id:grantSetup.token}),{mine:true,other:false},"the grant is scoped to one player and token");
+    assert.equal(await dm.evaluate(({uid,id,to,map})=>liveOnMove(uid,{t:"move",id,x:to[0],y:to[1],map}),{uid:grantSetup.uid,id:grantSetup.token,to:grantSetup.to,map:grantSetup.map}),true);
+    assert.deepEqual(await dm.evaluate(id=>{const t=HOST.tokens.find(t=>t.id===id);return[t.x,t.y]},grantSetup.token),grantSetup.to,"the granted player can move the token");
+    await dm.click("#liveLock");
+    const lockedTarget=await dm.evaluate(id=>{const t=HOST.tokens.find(t=>t.id===id),d=currentMap;for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++){if((x!==t.x||y!==t.y)&&d.grid?.[y*d.W+x]>0&&!mapCampaignTokens().some(o=>o!==t&&o.x===x&&o.y===y)&&!mapVttWalls(d).some(w=>liveSegCross({x:t.x+.5,y:t.y+.5},{x:x+.5,y:y+.5},w[0],w[1])))return[x,y]}return null},grantSetup.token);
+    assert.ok(lockedTarget);
+    assert.equal(await dm.evaluate(({uid,id,to,map})=>liveOnMove(uid,{t:"move",id,x:to[0],y:to[1],map}),{uid:grantSetup.uid,id:grantSetup.token,to:lockedTarget,map:grantSetup.map}),false,"movement lock blocks a granted move");
+    await dm.click("#liveLock");
+    await dm.locator(`[data-live-revoke-player="${grantSetup.uid}"][data-live-revoke-token="${grantSetup.token}"]`).click();
+    assert.equal(await dm.evaluate(({uid,id,to,map})=>liveOnMove(uid,{t:"move",id,x:to[0],y:to[1],map}),{uid:grantSetup.uid,id:grantSetup.token,to:lockedTarget,map:grantSetup.map}),false,"a revoked grant no longer moves the token");
     const foreign=await dm.evaluate(()=>{
       const c=blankCampaign("Not this session");Store.save(c);renderCampList();mapPlaceFill();selectMapCampaign(c.id);
       return {c:c.id,linked:Portal.linkedTrackerId(),allowed:liveHostCurrent()};
@@ -44,6 +80,7 @@ const ROOT=path.resolve(__dirname,"../.."), PORT=8897, URL="http://localhost:"+P
     await dm.evaluate(()=>{selectMapCampaign(Portal.linkedTrackerId());});
     await dm.click("#liveEnd");
     await dm.waitForFunction(()=>LIVE.role===null);
+    assert.equal(await dm.evaluate(()=>LIVE_MOVE_GRANTS.size+LIVE_PLAYER_NAMES.size),0,"session permissions and player list clear when the live table ends");
     assert.equal(await dm.evaluate(async()=> (await (await fetch("/api/campaigns/"+Portal.campId()+"/live")).json()).on),false);
     assert.deepEqual(errors,[]);
     console.log("PASS signed-in DM can start from the pop-out, hide the map, keep remote hosting separate from TV, stop sharing a different campaign, and end the session");

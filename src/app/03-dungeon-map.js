@@ -1154,7 +1154,7 @@ function tokListRender() {
   const el = $("#tokList"); if (!el) return;
   el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}${typeof t.alias === "string" ? ` <span class="muted" title="Players see this name">(${esc(t.alias || "???")})</span>` : ""}<button type="button" data-tokalias="${esc(t.id)}" title="Name players see for ${esc(t.name)}" aria-label="Name players see for ${esc(t.name)}">✎</button>${typeof t.alias === "string" ? `<button type="button" data-tokreal="${esc(t.id)}" title="Show the real name to players" aria-label="Show the real name of ${esc(t.name)} to players">↺ Real name</button>` : ""}<button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
 }
-function tokChanged() { tokListRender(); fogChanged(); }
+function tokChanged() { tokListRender(); if (typeof livePermUi === "function") livePermUi(); fogChanged(); }
 $("#tokParty").addEventListener("click", () => {
   const c = curCampForMap();
   if (!c) { toast("Choose a campaign under Save to campaign."); return; }
