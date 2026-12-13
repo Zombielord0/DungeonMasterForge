@@ -63,7 +63,7 @@ async function checkPortrait(p, phone) {
   const imageSize=await displayed.boundingBox();
   check("Portrait opens in an uncropped larger viewer",imageSize.width>=250&&imageSize.height>=250
     &&await displayed.evaluate(e=>getComputedStyle(e).objectFit==="contain"));
-  const remove=p.getByRole("button",{name:"Remove portrait",exact:true});
+  const remove=dialog.getByRole("button",{name:"Remove portrait",exact:true});
   await remove.click();
   await p.getByRole("button",{name:"Import character portrait",exact:true}).waitFor();
   const placeholder = p.locator((phone ? ".ru-phone-portrait" : ".ru-sheet-portrait") + " .ru-painted-portrait");
