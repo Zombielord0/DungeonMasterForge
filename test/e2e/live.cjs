@@ -172,6 +172,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       // A DM can grant one connected player control of one specific token for this session.
       const guide = await dm.evaluate(() => { tokAdd("Guide", "npc"); tokChanged(); return HOST.tokens.find(t => t.name === "Guide").id; });
       await pl2.waitForFunction(id => scene.tokens.some(t => t.id === id && t.canMove === false), guide, { timeout: 3000 }).catch(() => { });
+      await dm.locator("#livePerms > summary").click();
       await dm.selectOption("#liveGrantPlayer", piaId); await dm.selectOption("#liveGrantToken", guide); await dm.click("#liveGrantAdd");
       await pl2.waitForFunction(id => scene.tokens.some(t => t.id === id && t.canMove === true && !t.mine), guide, { timeout: 3000 }).catch(() => { });
       await rex.waitForFunction(id => scene.tokens.some(t => t.id === id && t.canMove === false), guide, { timeout: 3000 }).catch(() => { });
