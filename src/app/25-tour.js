@@ -1,39 +1,47 @@
 /* 25-tour.js: the guided tour for new players (2026-12-14, owner's request).
-   A spotlight walks through the side menu one tab at a time (Next / Back / Skip). It starts by itself the first time
-   a signed-in player opens the site, and "? How to use" in the header plays it again for anyone. Only the tabs this
-   person can open are in it. On phones, where the menu is a drawer, each step is a centred card instead of a spotlight.
-   Remembered in dmforge.tour.v1 ("1" = seen); a display choice, so not in backups. */
+   Each step opens its tab and spotlights a real control on it (the search box, the Create button...) with a line on how
+   to use it. Next / Back / Skip. It starts by itself the first time a signed-in player opens the site, and "? How to use"
+   in the header plays it again. Only the tabs this person can open are in it. Skipping or finishing returns to the page
+   the person started on. Remembered in dmforge.tour.v1 ("1" = seen); a display choice, so not in backups. */
 const TOUR_KEY = "dmforge.tour.v1";
+/* view: the tab to open; sels: what to spotlight there (the first one showing); sel: a control in the header */
 const TOUR_STEPS = [
-  { title: "Welcome to Realms Unbound", text: "This quick tour shows where to find things. You can skip it now and replay it any time with “? How to use” at the top of the page." },
-  { view: "roster", title: "Characters", text: "Your character sheets. Hit points, attacks, spells, gear and dice rolls all live here, and your DM sees changes as you make them." },
-  { view: "spells", title: "Spells", text: "Look up any spell, see which ones you have prepared, and cast them from your sheet." },
-  { view: "compendium", title: "Compendium", text: "The rulebook. Search classes, species, backgrounds, monsters and more when you need to check a rule." },
-  { view: "items", title: "Items", text: "Weapons, armour, gear and magic items, with their rules and prices." },
-  { view: "feats", title: "Feats", text: "Browse every feat and what it needs." },
-  { view: "journal", title: "Journal", text: "What your DM shares with the party: session recaps, quests and notes. Check here if you forgot what happened." },
-  { view: "whispers", title: "Chat", text: "Message your DM privately, or talk to the whole party." },
+  { title: "Welcome to Realms Unbound", text: "This short tour opens each place you will use and shows how it works. Skip it any time and replay it later with “? How to use” at the top of the page." },
+  { view: "roster", sels: ["#fside nav"], phoneSels: ["#ruMobileMenu"], title: "The menu", text: "Every tab is in this menu. On a phone, open it with the ☰ button at the top left. We'll visit the main ones now." },
+  { view: "roster", sels: ["#ruRosterCreate", "#pcForgeBtn", "#view-roster h2"], title: "Characters", text: "Your adventurers live here. Use the highlighted button to build a new character; Import brings one in from another app. Open a character to track hit points, roll attacks and cast spells; your DM sees your changes." },
+  { view: "spells", sels: ["#spQ"], title: "Spells", text: "Type a spell name in the search box, or tap a level below it to narrow the list. Tap any spell to read its full rules, and use “More filters” to pick by class or school." },
+  { view: "compendium", sels: ["#compendiumQuery"], title: "Compendium", text: "The rulebook. Search for a class, species, monster or rule, then use Edition and Type to narrow it down. Pick a result in the list to read it." },
+  { view: "items", sels: ["#itQ"], title: "Items", text: "Search weapons, armour, gear and magic items. Open an item to see what it does and what it costs, and use Filters to narrow the list." },
+  { view: "feats", sels: ["#ftQ"], title: "Feats", text: "Search feats and read what each needs. Choose a character below to see only the feats they can take." },
+  { view: "journal", sels: ["#ruTabSearch-journal", "#journalMain"], title: "Journal", text: "What your DM shares with the party: quests, session recaps and notes. Check here when you forget what happened last session." },
+  { view: "whispers", sels: ["#whispersMain"], title: "Chat", text: "Talk to the whole party, or send a private message to your DM. A number appears on the menu when you have something new to read." },
   { sel: "#newsBtn", title: "What's new", text: "The bell lights up when the site gets something new." },
   { sel: "#tourBtn", title: "Need this again?", text: "Press “? How to use” whenever you want to see the tour again." }
 ];
-const TOUR = { i: 0, steps: [], opener: null };
+const TOUR = { i: 0, steps: [], opener: null, home: "", run: 0 };
 const tourSeen = () => { try { return localStorage.getItem(TOUR_KEY) === "1"; } catch (e) { return true; } };
 const tourMark = () => { try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) { /* private browsing */ } };
-function tourVisible(el) { return !!el && !el.hidden && el.getClientRects().length > 0; }
-function tourTarget(s) {
-  if (s.sel) { const el = document.querySelector(s.sel); return tourVisible(el) ? el : null; }
-  if (!s.view) return null;
-  const a = document.querySelector(`#fside nav a[data-view="${s.view}"]`);
-  return a && !a.hidden && (!window.sideCan || sideCan(s.view)) ? a : null;
+const tourShowing = el => !!el && !el.hidden && el.getClientRects().length > 0;
+const tourDrawer = () => typeof sideDrawer === "function" && sideDrawer();
+/* can this person open the tab? the side menu shows its link (Portal.views and the players' tabs decide that) */
+function tourCan(view) {
+  const a = document.querySelector(`#fside nav a[data-view="${view}"]`);
+  return !!a && !a.hidden && (!window.sideCan || sideCan(view));
 }
-/* the steps this person can use: a menu tab they can open, or a header button that is showing */
 function tourBuild() {
-  return TOUR_STEPS.filter(s => (!s.view && !s.sel) || (s.view && tourTarget(s)) || (s.sel && tourTarget(s)));
+  return TOUR_STEPS.filter(s => s.view ? tourCan(s.view) : s.sel ? tourShowing(document.querySelector(s.sel)) : true);
+}
+function tourTarget(s) {
+  if (s.sel) return document.querySelector(s.sel);
+  for (const q of (tourDrawer() && s.phoneSels) || s.sels || []) { const el = document.querySelector(q); if (tourShowing(el)) return el; }
+  return null;
 }
 function tourEnd() {
-  tourMark();
+  tourMark(); TOUR.run++;
   document.getElementById("tourLayer")?.remove();
-  removeEventListener("keydown", tourKey, true); removeEventListener("resize", tourPlace);
+  removeEventListener("keydown", tourKey, true); removeEventListener("resize", tourPlace); removeEventListener("scroll", tourPlace, true);
+  /* back to the page the person was on */
+  if (TOUR.home && (location.hash.slice(1) || "home") !== TOUR.home) location.hash = TOUR.home;
   const o = TOUR.opener; TOUR.opener = null; if (o && document.contains(o)) o.focus();
 }
 function tourKey(e) {
@@ -57,35 +65,51 @@ function tourGo(d) {
 function tourPlace() {
   const layer = document.getElementById("tourLayer"); if (!layer) return;
   const s = TOUR.steps[TOUR.i], spot = document.getElementById("tourSpot"), card = document.getElementById("tourCard");
-  const drawer = typeof sideDrawer === "function" && sideDrawer();
-  const el = s.view && drawer ? null : tourTarget(s);
-  layer.classList.toggle("nospot", !el);
-  if (!el) { spot.hidden = true; card.style.cssText = ""; card.classList.add("tour-center"); return; }
+  const el = tourTarget(s), ok = tourShowing(el);
+  layer.classList.toggle("nospot", !ok);
+  if (!ok) { spot.hidden = true; card.style.left = card.style.top = ""; card.classList.add("tour-center"); return; }
   card.classList.remove("tour-center");
   const r = el.getBoundingClientRect(), pad = 5;
   spot.hidden = false;
-  Object.assign(spot.style, { top: r.top - pad + "px", left: r.left - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
-  const cw = Math.min(card.offsetWidth || 320, innerWidth - 16), ch = card.offsetHeight || 200;
-  /* beside a left-hand menu item, below a header button */
-  let left = r.right + 16, top = r.top + r.height / 2 - ch / 2;
-  if (s.sel || left + cw > innerWidth - 8) { left = Math.min(Math.max(8, r.right - cw), innerWidth - cw - 8); top = r.bottom + 14; }
-  top = Math.min(Math.max(8, top), innerHeight - ch - 8);
+  Object.assign(spot.style, { top: r.top - pad + "px", left: r.left - pad + "px", width: r.width + pad * 2 + "px", height: Math.min(r.height, innerHeight * .6) + pad * 2 + "px" });
+  const cw = Math.min(card.offsetWidth || 340, innerWidth - 16), ch = card.offsetHeight || 200;
+  const below = innerHeight - r.bottom - 14, above = r.top - 14, rightRoom = innerWidth - r.right - 16;
+  let left, top;
+  if (rightRoom >= cw && r.width < innerWidth * .5) { left = r.right + 16; top = r.top + r.height / 2 - ch / 2; }       /* beside a menu item */
+  else if (below >= ch + 8) { left = r.left; top = r.bottom + 14; }                                                  /* under a search box */
+  else if (above >= ch + 8) { left = r.left; top = r.top - ch - 14; }
+  else { card.classList.add("tour-center"); card.style.left = card.style.top = ""; return; }
+  left = Math.min(Math.max(8, left), innerWidth - cw - 8); top = Math.min(Math.max(8, top), innerHeight - ch - 8);
   Object.assign(card.style, { left: left + "px", top: top + "px" });
 }
+/* open the step's tab, wait for it to draw, then place the card (a later Next cancels an earlier wait) */
+function tourShow(run) {
+  const s = TOUR.steps[TOUR.i];
+  let tries = 0;
+  const t = setInterval(() => {
+    if (run !== TOUR.run) return clearInterval(t);
+    const on = !s.view || ($("section.view.active")?.id === "view-" + s.view), el = on && tourTarget(s);
+    if ((el && tourShowing(el)) || ++tries > 12) {
+      clearInterval(t);
+      if (el && tourShowing(el)) el.scrollIntoView({ block: "center", behavior: "instant" });
+      tourPlace();
+    }
+  }, 120);
+}
 function tourRender() {
-  const s = TOUR.steps[TOUR.i], last = TOUR.i === TOUR.steps.length - 1, drawer = typeof sideDrawer === "function" && sideDrawer();
-  const card = document.getElementById("tourCard");
-  const where = s.view && drawer ? `<p class="tour-where">Open it from the ☰ menu at the top left.</p>` : "";
-  card.innerHTML = `<p class="tour-count">${TOUR.i + 1} of ${TOUR.steps.length}</p><h2 id="tourTitle">${esc(s.title)}</h2><p>${esc(s.text)}</p>${where}
+  const s = TOUR.steps[TOUR.i], last = TOUR.i === TOUR.steps.length - 1, card = document.getElementById("tourCard");
+  const run = ++TOUR.run;
+  if (s.view) { if (tourDrawer() && typeof sideClose === "function") sideClose(); if (location.hash.slice(1) !== s.view) location.hash = s.view; }
+  card.innerHTML = `<p class="tour-count">${TOUR.i + 1} of ${TOUR.steps.length}</p><h2 id="tourTitle">${esc(s.title)}</h2><p>${esc(s.text)}</p>
     <div class="tour-btns"><button type="button" class="btn sm" data-tour="skip">${last ? "Close" : "Skip tour"}</button><span></span>
     ${TOUR.i ? `<button type="button" class="btn sm" data-tour="back">Back</button>` : ""}<button type="button" class="btn sm primary ru-primary" data-tour="next">${last ? "Done" : "Next"}</button></div>`;
   card.setAttribute("aria-labelledby", "tourTitle");
-  tourPlace();
-  card.querySelector('[data-tour="next"]').focus();
+  tourPlace(); tourShow(run);
+  card.querySelector('[data-tour="next"]').focus({ preventScroll: true });
 }
 function tourStart(opener) {
   if (document.getElementById("tourLayer")) return;
-  TOUR.steps = tourBuild(); TOUR.i = 0; TOUR.opener = opener || null;
+  TOUR.steps = tourBuild(); TOUR.i = 0; TOUR.opener = opener || null; TOUR.home = location.hash.slice(1) || "home";
   if (!TOUR.steps.length) return;
   const layer = document.createElement("div");
   layer.id = "tourLayer";
@@ -95,18 +119,18 @@ function tourStart(opener) {
     const b = e.target.closest("[data-tour]");
     if (b) { const a = b.dataset.tour; if (a === "next") tourGo(1); else if (a === "back") tourGo(-1); else tourEnd(); }
   });
-  addEventListener("keydown", tourKey, true); addEventListener("resize", tourPlace);
+  addEventListener("keydown", tourKey, true); addEventListener("resize", tourPlace); addEventListener("scroll", tourPlace, true);
   tourRender();
 }
 (function tourBoot() {
   const btn = document.getElementById("tourBtn"); if (!btn) return;
   btn.addEventListener("click", () => tourStart(btn));
-  /* first visit: a signed-in player gets the tour by itself, once the menu shows their tabs */
-  /* automated browsers (the checks sign in as players) don't get it by itself, unless a check asks: window.TOUR_FORCE */
+  /* first visit: a signed-in player gets the tour by itself, once the menu shows their tabs.
+     Automated browsers (the checks sign in as players) don't get it by itself, unless a check asks: window.TOUR_FORCE */
   if (tourSeen() || (navigator.webdriver && !window.TOUR_FORCE)) return;
   let tries = 0;
   const t = setInterval(() => {
     if (tourSeen() || ++tries > 40) return clearInterval(t);
-    if (document.body.classList.contains("portal-player") && tourTarget({ view: "roster" })) { clearInterval(t); tourStart(null); }
+    if (document.body.classList.contains("portal-player") && tourCan("roster")) { clearInterval(t); tourStart(null); }
   }, 500);
 })();

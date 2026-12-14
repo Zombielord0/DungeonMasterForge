@@ -2292,5 +2292,6 @@ html.on-home :is(#fside,#mobileNav,#fsideScrim){display:none!important}
 #tourCard .tour-where{font-size:.85rem;color:var(--muted,#b9a98f)}
 .tour-btns{display:flex;gap:8px;align-items:center;margin-top:10px}.tour-btns span{flex:1}
 .tour-btns .btn{min-height:40px}
-@media (max-width:760px){#tourBtn{padding-inline:8px}}
+#tourBtn{white-space:nowrap}
+@media (max-width:760px){#tourBtn{padding-inline:12px}#tourBtn .tour-long{display:none}}
 body:not(.portal-player) #tourBtn{display:none!important}
