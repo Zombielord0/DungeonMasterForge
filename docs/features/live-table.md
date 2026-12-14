@@ -1,6 +1,6 @@
 # The Live table (stage 1, 2026-12-09)
 
-Design: `docs/superpowers/specs/2026-12-08-live-table-design.md`. Check: `npm run test:live` (port 8889).
+Design: `docs/superpowers/specs/2026-12-08-live-table-design.md`. Checks: `npm run test:live` (port 8889), and `npm run test:live-qa` (port 8879) for the fixes from the 2026-12-14 QA pass.
 
 Signed-in players see the DM's map on their own phone or laptop and move their own heroes. During a live session, the DM can also grant a selected player permission to move a specific extra token, then revoke that grant. Grants end when the session ends. The DM's browser is the host. Each player connects straight to it over one WebRTC data channel (`table`, in order, reliable). The server only passes the first hello messages and says whether a table is open. Nothing is stored about play.
 
@@ -62,7 +62,7 @@ Each player is sent their own scene, again only when it changed (`liveRefresh` w
 - `tokens`: `id`, `name`, `kind`, `x`, `y`, `size`, `facing`, `pic` (a picture id), `state` ("Bloodied" or "Down", else blank), `mine` (true when the token is a hero owned by that player), and `canMove` (true for an owned hero or token the DM has granted to that player);
 - `locked`.
 
-The player-safe picture is drawn from the map and covered squares are blacked out before encoding. When fog or revealed doors change, the picture key changes. If the fog is missing or belongs to a different map, every square counts as hidden. Live scenes and player movement stay tied to the campaign linked when the DM went live.
+The player-safe picture is drawn from the map and covered squares are blacked out before encoding. `liveMapPicture` copies `mapVttPicture`'s canvas onto a fresh one first and blacks out the copy, because for a generated or drawn map that canvas is the shared cached base (`mapBase`), still scaled, which the DM's map, the TV and the Roll20 export reuse (QA-1 to QA-3, 2026-12-14). When fog or revealed doors change, the picture key changes. If the fog is missing or belongs to a different map, every square counts as hidden. Live scenes and player movement stay tied to the campaign linked when the DM went live.
 
 **Never sent to players:** room key text, HP, AC, notes, foes or NPCs on hidden squares, unfound secret doors, traps, the boss marker, or a foe's real name behind an alias. Names are drawn as canvas text only, never put into HTML.
 

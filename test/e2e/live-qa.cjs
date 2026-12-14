@@ -1,0 +1,121 @@
+// The Live table's fixes from the 2026-12-14 QA pass (docs/features/live-table.md). Run with:  npm run test:live-qa
+//   node test/e2e/live-qa.cjs fog close     only those parts (fog, close, alias, labels, phone, banner)
+// The DM hosts on a laptop page; Pia joins from a laptop page and Pip from an iPhone-size page. Port 8879.
+const { spawn } = require("child_process"), path = require("path");
+const { chromium, devices } = require("playwright");
+const ROOT = path.join(__dirname, "..", ".."), PORT = 8879, URL = `http://localhost:${PORT}/`;
+const ONLY = process.argv.slice(2), part = n => !ONLY.length || ONLY.includes(n);
+let fails = 0;
+const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
+/* in every page: the mean of the brightest channel over a box of a picture (a Blob, an ImageBitmap or a canvas) */
+const PX_HELPER = () => {
+  window.__mean = async (src, x, y, w, h) => {
+    const bmp = src instanceof Blob ? await createImageBitmap(src) : src;
+    const cv = document.createElement("canvas"); cv.width = bmp.width; cv.height = bmp.height;
+    const g = cv.getContext("2d"); g.drawImage(bmp, 0, 0);
+    x = Math.max(0, Math.round(x)); y = Math.max(0, Math.round(y)); w = Math.max(1, Math.min(cv.width - x, Math.round(w ?? cv.width))); h = Math.max(1, Math.min(cv.height - y, Math.round(h ?? cv.height)));
+    const px = g.getImageData(x, y, w, h).data; let s = 0;
+    for (let i = 0; i < px.length; i += 4) s += Math.max(px[i], px[i + 1], px[i + 2]);
+    return s / (px.length / 4);
+  };
+};
+(async () => {
+  require("esbuild").buildSync({ absWorkingDir: ROOT, entryPoints: ["src/portal.js"], bundle: true, format: "esm", alias: { "@netlify/identity": "./test/e2e/fake-identity.js" }, outfile: ".dev/portal-live-qa.js", logLevel: "warning" });
+  const srv = spawn(process.execPath, ["test/e2e/server.mjs", ".dev/portal-live-qa.js", String(PORT)], { cwd: ROOT });
+  await new Promise((res, rej) => { srv.stdout.on("data", d => { if (/running/.test(String(d))) res(); }); srv.on("exit", c => rej(new Error("server exited " + c))); setTimeout(() => rej(new Error("server didn't start")), 20000); });
+  const browser = await chromium.launch(), errs = [];
+  const log = async () => (await (await fetch(URL + "__apilog")).json());
+  try {
+    const mkCtx = async phone => { const c = await browser.newContext(phone ? { ...devices["iPhone 13"], serviceWorkers: "block" } : { viewport: { width: 1280, height: 900 }, serviceWorkers: "block" }); await c.addInitScript(PX_HELPER); return c; };
+    const watch = (p, tag) => p.on("pageerror", e => errs.push(tag + ": " + e.message));
+    const ready = p => p.waitForFunction(() => typeof renderTracker === "function" && window.Portal);
+    const signUp = async (p, name, email) => {
+      await p.goto(URL); await ready(p); await p.click("#ruHomeSignIn"); await p.waitForSelector("#gate.open");
+      await p.click("text=New here? Create an account");
+      await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
+      await p.click("#gateForm button[type=submit]");
+    };
+    const dmCtx = await mkCtx(), dm = await dmCtx.newPage(); watch(dm, "dm");
+    await signUp(dm, "Kit", "kit@example.com"); await dm.waitForSelector("#dmForm");
+    await dm.fill("#dCamp", "Velmor"); await dm.click("#dmForm button[type=submit]");
+    await dm.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
+    const code = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].code);
+    const join = async (phone, name) => {
+      const ctx = await mkCtx(phone), p = await ctx.newPage(); watch(p, name);
+      await signUp(p, name, name.toLowerCase() + "@example.com"); await p.waitForSelector("#jCode");
+      await p.fill("#jCode", code); await p.fill("#jName", name); await p.click("#joinForm button[type=submit]");
+      await p.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
+      return { ctx, p, id: await p.evaluate(async () => (await (await fetch("/api/me")).json()).user.id) };
+    };
+    const pia = await join(false, "Pia");
+    await dm.waitForTimeout(1500);
+    /* the DM opens a generated map in Run mode with Pia's hero on it; fog: "none" hides everything */
+    const openMap = seed => dm.evaluate(([seed, piaId]) => {
+      Portal.ownerOf = id => ({ pcPia: piaId })[id] || null;
+      const c = Store.get(Portal.linkedTrackerId());
+      c.party = [{ id: "pa", name: "Pia", pcId: "pcPia" }]; Store.save(c); renderCampList();
+      location.hash = "map"; $("#mapSeed").value = seed; renderMap(); selectMapCampaign(c.id); mapMode("run");
+      hostLoad(currentMap); HOST.tokens = []; tokAdd("Pia", "pc", null, { partyId: "pa" }); HOST.fog.fill(0); tokChanged();
+      const d = currentMap;
+      return { W: d.W, H: d.H, ppg: liveMapPpg(d), cs: CS, rooms: d.rooms.map(r => ({ x: r.x, y: r.y, w: r.w, h: r.h })) };
+    }, [seed, pia.id]);
+    const goLive = async () => { await dm.click("#liveGo"); await dm.waitForFunction(() => LIVE.role === "dm" && !$("#liveEnd").hidden, null, { timeout: 10000 }); };
+    const setFog = rooms => dm.evaluate(rooms => {
+      const d = currentMap; HOST.fog.fill(rooms === "all" ? 1 : 0);
+      if (Array.isArray(rooms)) for (const i of rooms) { const r = d.rooms[i]; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) HOST.fog[y * d.W + x] = 1; }
+      tokChanged();
+    }, rooms);
+    /* the mean brightness of a room's inside on the picture the player has now (a quarter square in from its edges) */
+    const roomMean = (p, r) => p.evaluate(r => { const k = LIVEV.scene.map.ppg, m = k / 4; return __mean(LIVEV.mapImg, r.x * k + m, r.y * k + m, r.w * k - 2 * m, r.h * k - 2 * m); }, r);
+    /* waits for the player's next map picture after a fog change that reveals (or hides) room i */
+    const nextPic = async (p, mark) => {
+      await p.waitForFunction(m => LIVEV.mapImg && LIVEV.mapImg !== window[m], mark, { timeout: 15000 }).catch(() => { });
+      await p.waitForTimeout(300);
+    };
+
+    // ---- 1. QA-1, QA-2, QA-3: the fog mask on the live map picture
+    if (part("fog")) {
+      const m = await openMap("LQA1");
+      /* a Roll20 export before any live session: the reference picture */
+      const exportMean = () => dm.evaluate(async () => {
+        const keep = window.saveFile; let got = null; window.saveFile = (name, b) => { got = b; };
+        try { $("#mapExportRoll20").click(); const t0 = Date.now(); while (!got && Date.now() - t0 < 10000) await new Promise(r => setTimeout(r, 50)); }
+        finally { window.saveFile = keep; }
+        return got ? __mean(got, 0, 0) : -1;
+      });
+      const exp0 = await exportMean();
+      await goLive();
+      const joined = await pia.p.evaluate(() => liveJoin());
+      await pia.p.waitForFunction(() => LIVEV.scene && LIVEV.mapImg, null, { timeout: 20000 }).catch(() => { });
+      check("fog: the test map is a normal generated map, sent at more than 1 pixel a square with a canvas scale that isn't 1", joined === true && m.ppg > 1 && m.ppg / m.cs !== 1 && m.rooms.length >= 3, JSON.stringify({ joined, ppg: m.ppg, cs: m.cs, rooms: m.rooms.length }));
+      // b. a fresh, all-fogged map: revealing room 1, then room 2, shows them in the player's picture
+      await pia.p.evaluate(() => { window.__img0 = LIVEV.mapImg; });
+      await setFog([0]);
+      await nextPic(pia.p, "__img0");
+      const b1 = await roomMean(pia.p, m.rooms[0]);
+      await pia.p.evaluate(() => { window.__img1 = LIVEV.mapImg; });
+      await setFog([0, 1]);
+      await nextPic(pia.p, "__img1");
+      const b2 = await roomMean(pia.p, m.rooms[1]), b2a = await roomMean(pia.p, m.rooms[0]);
+      check("fog: after the DM reveals room 1 on a fogged map the player's picture shows it, and a further reveal shows that room too", b1 > 40 && b2 > 40 && b2a > 40, JSON.stringify({ room1: b1, room2: b2, room1Again: b2a }));
+      // c. the Roll20 export, once the live table has masked the fog on this map, is the same picture as before the session
+      const exp1 = await exportMean();
+      check("fog: the Roll20 export after the live table masked the fog isn't blacked out (same as before going live)", exp0 > 30 && Math.abs(exp1 - exp0) < 2, JSON.stringify({ before: exp0, after: exp1, ppg: m.ppg }));
+      // a. everything revealed except one room: that room is black in the picture the player receives, the others aren't
+      const hid = m.rooms.length - 1, shown = m.rooms.map((_, i) => i).filter(i => i !== hid);
+      await pia.p.evaluate(() => { window.__img2 = LIVEV.mapImg; });
+      /* a fresh cached base, so this check stands on its own (QA-1) rather than on the black left by the one above (QA-2) */
+      await dm.evaluate(hid => { const d = currentMap, r = d.rooms[hid]; d._base = null; HOST.fog.fill(1); for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) HOST.fog[y * d.W + x] = 0; tokChanged(); }, hid);
+      await nextPic(pia.p, "__img2");
+      const aHid = await roomMean(pia.p, m.rooms[hid]), aShown = await roomMean(pia.p, m.rooms[shown[0]]), aShown2 = await roomMean(pia.p, m.rooms[shown[1]]);
+      check("fog: a hidden room is black in the player's picture and revealed rooms are not", aHid <= 8 && aShown > 40 && aShown2 > 40, JSON.stringify({ hidden: aHid, shown: aShown, shown2: aShown2 }));
+      await dm.evaluate(() => liveHostStop()); await dm.evaluate(() => liveUi());
+      await pia.p.evaluate(() => liveLeave());
+    }
+
+    check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
+  } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
+  await browser.close(); srv.kill();
+  console.log(fails ? `\n${fails} FAILED` : "\nAll live QA checks passed");
+  process.exit(fails ? 1 : 0);
+})();

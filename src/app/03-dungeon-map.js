@@ -845,7 +845,8 @@ $("#mapExportFile").addEventListener("click", async () => {
   else saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...d.params, ...mapFogForExport(fogKey(d.params)) } }));
   toast("Map file downloaded.");
 });
-// the map picture at a VTT's pixels per square, without the header (players' version: no traps, secret doors as wall)
+// the map picture at a VTT's pixels per square, without the header (players' version: no traps, secret doors as wall).
+// Read only: for a generated or drawn map it is the shared cached base (mapBase), so callers copy it before drawing on it.
 function mapVttPicture(d, ppg) {
   if (d.kind === "image") { const cv = document.createElement("canvas"); cv.width = Math.round(d.W * ppg); cv.height = Math.round(d.H * ppg); cv.getContext("2d").drawImage(d.img, d.ox, d.oy, d.W * d.px, d.H * d.px, 0, 0, cv.width, cv.height); return cv; }
   return mapBase(d, false, true, HOST.key === fogKey(d.params) ? HOST.found : null, ppg / CS);

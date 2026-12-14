@@ -78,6 +78,7 @@
     "test:hbreq": "node tools/build.mjs --quiet && node test/e2e/hb-requests.cjs",
     "test:live-integration": "node tools/build.mjs --quiet && node test/e2e/live-integration.cjs",
     "test:live": "node tools/build.mjs --quiet && node test/e2e/live.cjs",
+    "test:live-qa": "node tools/build.mjs --quiet && node test/e2e/live-qa.cjs",
     "test:pulse": "node tools/build.mjs --quiet && node test/e2e/pulse.cjs",
     "test:fight": "node tools/build.mjs --quiet && node test/e2e/fight.cjs",
     "test:c8-combat": "node tools/build.mjs --quiet && node test/e2e/c8-combat.cjs",

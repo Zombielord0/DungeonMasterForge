@@ -36,7 +36,13 @@ async function liveMapPicture(d) {
   let ppg = liveMapPpg(d);
   const fog = liveFog(d);
   while (true) {
-    const cv = mapVttPicture(d, ppg), ctx = cv.getContext("2d");
+    /* mapVttPicture can hand back the map's shared cached base (mapBase), whose context still carries a scale. Never draw on
+       it: copy it onto a fresh canvas with no transform, and black out the hidden squares there, in device pixels. */
+    const src = mapVttPicture(d, ppg), cv = document.createElement("canvas");
+    cv.width = Math.round(d.W * ppg); cv.height = Math.round(d.H * ppg);
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(src, 0, 0, cv.width, cv.height);
     // Send a player-safe image, not a private image with only a client-side veil.
     for (let y=0; y<d.H; y++) for (let x=0; x<d.W;) {
       if (fog[y*d.W+x] === 1) { x++; continue; }
