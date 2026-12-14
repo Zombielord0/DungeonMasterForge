@@ -633,7 +633,7 @@ function fightRender({ keepAmounts = false } = {}) {
         ${rolled ? "" : `<button class="btn sm primary" type="button" data-ea="roll" data-eid="${esc(e.id)}">🎲 Roll enemy initiative</button>`}
         <button class="btn sm" type="button" data-farea="open">💥 Area effect</button>
         <button class="btn sm" type="button" data-ea="tv" data-eid="${esc(e.id)}">${(HOST.enc?.eid === e.id || ruDisplayIs("fight","eid",e.id)) ? "📺 Off TV" : "📺 Show on TV"}</button>
-        ${combatHistory(e).some(r => !r.undone) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">↶ Undo</button>` : ""}
+        ${combatUndoAvailable(e) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">↶ Undo</button>` : ""}
         <button class="btn sm" type="button" data-ru-fight-display>Separate player turn order</button>
         <button class="btn sm" type="button" data-ru-fight-console>Pop out fight</button>
         <button class="btn sm" type="button" data-fmin="minimize" title="Return to the map or encounter without closing the fight">Minimize</button>
@@ -764,7 +764,9 @@ document.addEventListener("click", e => {
     const pc=standardPCById(FIGHT.sel?.startsWith("pc:")?FIGHT.sel.slice(3):"");
     const attack=pc?.attacks?.[+critical.dataset.fightCrit];
     if(!pc||!attack||attack.save||!fightCanChangePC(pc)){toast("Only the DM or this hero's player can roll for that sheet.");return;}
-    rollDamage(pc,`${attack.name} damage`,attack,true);pcPersist();Store.save(c);fightRender();return;
+    const total=rollDamage(pc,`${attack.name} damage`,attack,true);
+    if(total!==null){combatRecordNote(en,`${pc.name}: ${attack.name} critical damage roll · ${total} damage`);pcPersist();Store.save(c);rerenderEnc(c,en);}
+    fightRender();return;
   }
   const deathAdjust=e.target.closest("[data-fight-death-adjust]");
   if(deathAdjust){

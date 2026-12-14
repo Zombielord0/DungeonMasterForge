@@ -1434,7 +1434,7 @@ function encCard(c, e) {
       <button class="btn sm ${fighting ? "" : "primary"}" data-ea="roll" data-eid="${e.id}">🎲 Roll enemy initiative</button>
       <label class="chk-inline" title="One initiative roll for each kind of monster, so all the goblins act together"><input type="checkbox" data-ef="groupInit" data-eid="${e.id}" ${e.groupInit ? "checked" : ""}> Group by monster</label>
       <button class="btn sm ${fighting ? "primary" : ""}" data-ea="next" data-eid="${e.id}" ${order.length ? "" : "disabled"}>Next turn ▶</button>
-      ${combatHistory(e).some(row => !row.undone) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">Undo combat action</button>` : ""}
+      ${combatUndoAvailable(e) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">Undo combat action</button>` : ""}
       <button class="btn sm" data-ea="reset" data-eid="${e.id}">Reset</button>
       <button class="btn sm" data-ea="tv" data-eid="${e.id}" title="Show the turn order on the player screen (TV). Monsters show as Bloodied or Down, never their HP.">${(HOST.enc?.eid === e.id || ruDisplayIs("fight","eid",e.id)) ? "📺 Off TV" : "📺 Show on TV"}</button>
       ${window.Portal?.linkedTrackerId?.() === c.id ? `<button class="btn sm" data-ea="players" data-eid="${e.id}" title="Show the turn order on your players' phones. Monsters show as Bloodied or Down, never their HP.">${playersFight(c.id, e.id) ? "📱 Off players' phones" : "📱 Show players"}</button>` : ""}
@@ -1485,11 +1485,13 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-openpc]"); if (o) { RC.id = o.dataset.openpc; location.hash = "roster"; renderRosterTab(); return; }
   const g = e.target.closest("[data-pg]"); if (!g) return;
   const inp = (g.closest("#fightWin") || document).querySelector(`[data-pgamt="${CSS.escape(g.dataset.pc)}"]`), v = Math.abs(parseInt(inp && inp.value) || 0); if (!v) { if (inp) inp.focus(); return; }
+  const campaign=curCamp(),inFight=!!g.closest("#fightWin");
+  const pc=PCS.roster.find(x=>x.id===g.dataset.pc);
+  const encounter=campaign&&(inFight?findEnc(campaign,FIGHT.eid):combatManualPCEncounter(campaign,pc));
   const damageType=g.dataset.pg==="damage"?(g.closest(".fight-row")?.querySelector("[data-fpcdamage-type]")?.value||""):"";
-  const campaign=g.closest("#fightWin")&&g.dataset.pg==="damage"?curCamp():null;
-  const encounter=campaign&&findEnc(campaign,FIGHT.eid);
-  const pc=encounter&&PCS.roster.find(x=>x.id===g.dataset.pc);
-  toast(encounter?combatApplyPCDamage(campaign,encounter,pc,v,{damageType}):actApply("pc:" + g.dataset.pc, v, g.dataset.pg,{damageType})); renderTracker();
+  const message=encounter&&pc?(g.dataset.pg==="damage"?combatApplyPCDamage(campaign,encounter,pc,v,{damageType}):combatApplyPCHeal(campaign,encounter,pc,v)):
+    actApply("pc:" + g.dataset.pc, v, g.dataset.pg,{damageType});
+  toast(message); renderTracker();
 });
 function encounterTemplatesHTML(c) {
   const templates = Array.isArray(c.encounterTemplates) ? c.encounterTemplates : [];
@@ -1558,6 +1560,9 @@ function combatSnapshot(e) {
 }
 function combatHistory(e) {
   return Array.isArray(e.combatHistory) ? e.combatHistory.filter(row => row && typeof row.label === "string" && Array.isArray(row.changes)) : [];
+}
+function combatUndoAvailable(e) {
+  return combatHistory(e).some(row => !row.undone && row.undoable !== false);
 }
 // Scoped to encounter actions, not general sheet undo.
 const COMBAT_PC_DAMAGE_FIELDS=["hpCur","hpTemp","death","condAuto","arcaneWard","active","starryFormUntil","samuraiDeathTurn","wowNoseReady","wowShiftInitiative","wowZandalariPending","wowFuryTurn","wowGravePending","wowVisage","lflShape","rthwBiteBonus","rthwEerieToken","rthwPounceTurn","tomeCamouflage","tomeRestfulSporesUsed","tomeIntegratedArms","tomeHunger","revelationTurn","speciesFormUntil","ravenQueenBlessing","eladrinSeasonSwap","speciesSunlight","subCompanions","inv","used","luckyNext"];
@@ -1650,6 +1655,34 @@ function combatRecord(e, before, label, concentrationBefore=null, campaign=null)
   const concentration=concentrationBefore&&campaign?combatConcentrationDelta(concentrationBefore,combatConcentrationSnapshot(campaign,e,concentrationBefore.damageTarget)):null;
   if (changes.length||concentration) e.combatHistory = [{ label, changes, ...(concentration?{concentration}:{}) }, ...combatHistory(e)].slice(0, 25);
 }
+function combatRecordNote(e, label) {
+  e.combatHistory = [{ label, changes: [], undoable: false }, ...combatHistory(e)].slice(0, 25);
+}
+function combatManualPCEncounter(c,pc) {
+  if(!c||!pc||(c.party||[]).every(pt=>pt.pcId!==pc.id))return null;
+  const active=(c.encounters||[]).filter(enc=>enc.status==="Active");
+  const fighting=typeof FIGHT!=="undefined"&&FIGHT.eid?active.find(enc=>enc.id===FIGHT.eid):null;
+  return fighting||active[0]||null;
+}
+function combatManualPCBefore(pc) {
+  const c=curCamp();
+  const e=combatManualPCEncounter(c,pc);
+  return e?[{campaign:c,encounter:e,before:combatSnapshot(e),concentrationBefore:combatConcentrationSnapshot(c,e,pc.id)}]:[];
+}
+function combatManualPCRecord(pc, snapshots, label) {
+  for(const item of snapshots||[]){
+    const {campaign:c,encounter:e,before,concentrationBefore}=item;
+    if(!c||!e||(c.party||[]).every(pt=>pt.pcId!==pc.id)||(c.encounters||[]).every(enc=>enc.id!==e.id))continue;
+    fightSync(c,e);
+    combatRecord(e,before,label,concentrationBefore,c);
+    Store.save(c);renderTracker();rerenderEnc(c,e);
+  }
+}
+function combatManualPCNote(pc,label) {
+  for(const {campaign:c,encounter:e} of combatManualPCBefore(pc)){
+    combatRecordNote(e,label);Store.save(c);renderTracker();rerenderEnc(c,e);
+  }
+}
 // Record the entire DM damage transaction, including any linked effects removed by fightSync.
 function combatApplyPCDamage(c,e,pc,amount,options={}){
   if(!pc||!(c.party||[]).some(pt=>pt.pcId===pc.id))return "That character is not in this campaign.";
@@ -1660,9 +1693,18 @@ function combatApplyPCDamage(c,e,pc,amount,options={}){
   Store.save(c);
   return message;
 }
+function combatApplyPCHeal(c,e,pc,amount){
+  if(!pc||!(c.party||[]).some(pt=>pt.pcId===pc.id))return "That character is not in this campaign.";
+  const before=combatSnapshot(e),concentrationBefore=combatConcentrationSnapshot(c,e,pc.id),hpBefore=+pc.hpCur||0;
+  const message=actApply("pc:"+pc.id,amount,"heal");
+  fightSync(c,e);
+  combatRecord(e,before,`${pc.name} regained ${Math.max(0,(+pc.hpCur||0)-hpBefore)} HP`,concentrationBefore,c);
+  Store.save(c);
+  return message;
+}
 
 function combatUndo(c, e) {
-  const action = combatHistory(e).find(row => !row.undone);
+  const action = combatHistory(e).find(row => !row.undone && row.undoable !== false);
   if (!action) return;
   const snap = combatSnapshot(e);
   const valid = action.changes.every(({ id, key, after }) => {

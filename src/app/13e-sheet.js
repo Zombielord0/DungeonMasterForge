@@ -162,12 +162,14 @@ function quickSheetVitalsHTML(name, { hp, current, temp, ac, speed, status, conc
   </section>`;
 }
 
-function commitSheetHP(c, previous, current) {
+const sheetCombatBefore = new WeakMap();
+function commitSheetHP(c, previous, current, combatBefore=[]) {
   const notes = previous === null || current === previous ? []
     : current < previous ? pcDamaged(c, previous - current, previous === 0)
     : pcHealed(c, previous === 0);
   if (notes.length) toast(notes.map(cap1).join(". ") + ".");
   pcRecompute(c); pcPersist(); renderRosterMain();
+  if(previous!==null&&current!==previous)combatManualPCRecord(c,combatBefore,`${c.name}: manual HP adjustment ${previous} → ${current}`);
 }
 
 const armorCastingWarningHTML = c => `<div id="rcArmorCastingWarning" class="enc" style="margin-top:10px" ${c.armorUntrained ? "" : "hidden"}>${esc(ARMOR_CASTING_WARNING)}</div>`;
@@ -352,9 +354,9 @@ spFiltersSync();
     if (!pcUsesStandardRules(c)) return;
     const hp = e.target.closest("[data-table-hp]");
     if (hp) {
-      const previous = +c.hpCur || 0;
+      const previous = +c.hpCur || 0,combatBefore=combatManualPCBefore(c);
       c.hpCur = clamp(previous + Number(hp.dataset.tableHp), 0, +c.hp || 0);
-      commitSheetHP(c, previous, c.hpCur);
+      commitSheetHP(c, previous, c.hpCur,combatBefore);
       const next = main.querySelector('[data-table-hp="' + hp.dataset.tableHp + '"]:not(:disabled)') || $("[data-table-hp]:not(:disabled)", main);
       next?.focus({ preventScroll: true });
       return;
@@ -480,7 +482,9 @@ spFiltersSync();
         if(k==="heavy"&&(!revisedHeavyMasteryEligible(c,a)||!await confirmBox("Heavy Weapon Mastery?","Confirm this weapon hit during the Attack action on your turn. Bonus-action and reaction attacks do not qualify.","Roll damage + proficiency")))return;
         if(k==="piercer"&&(!piercerEligible(c,a)||c.piercerUsed||!await confirmBox("Use Piercer?","Confirm a piercing hit and unused allowance. The lowest base damage die will be rerolled once; the replacement is retained even if lower.","Roll damage")))return;
         if(k==="charge"&&(!chargerDamageEligible(c,a)||!await confirmBox("Charge Attack?","Confirm at least 10 ft straight movement immediately before this melee Attack-action hit on your turn. Select damage instead of push.","Roll damage + d8")))return;
-        rollDamage(c,`${a.name} damage`,a,k==="crit"||ROLL.lastCrit===a.name,{savage:k==="savage",heavyMastery:k==="heavy",piercer:k==="piercer",charge:k==="charge"});ROLL.lastCrit="";
+        const total=rollDamage(c,`${a.name} damage`,a,k==="crit"||ROLL.lastCrit===a.name,{savage:k==="savage",heavyMastery:k==="heavy",piercer:k==="piercer",charge:k==="charge"});
+        if(k==="crit"&&total!==null)combatManualPCNote(c,`${c.name}: ${a.name} critical damage roll · ${total} damage`);
+        ROLL.lastCrit="";
       }
       if(k==="savage"||k==="piercer"||k==="charge"||k==="init"&&c.alertSwapReady||(+c.used?.luckfeat||0)!==luckBefore)renderRosterMain();
       return;
@@ -524,11 +528,11 @@ spFiltersSync();
     }
     if (e.target.closest("[data-concend]")) { toast(`Concentration on ${c.conc.spell} ends.`); delete c.conc; delete c.concCheck; pcPersist(); renderRosterMain(); return; }
     if (e.target.closest("[data-concsave]")) { concSave(c); pcPersist(); renderRosterMain(); return; }
-    if (e.target.closest("[data-deathsave]")) { deathSave(c); pcRecompute(c); pcPersist(); renderRosterMain(); return; }
+    if (e.target.closest("[data-deathsave]")) { const before=combatManualPCBefore(c);deathSave(c);pcRecompute(c);pcPersist();renderRosterMain();const roll=c.rollLog?.[0];combatManualPCRecord(c,before,`${c.name}: death save rolled${roll?.total!=null?` · ${roll.total}`:""}`);return; }
     const deathAdjust=e.target.closest("[data-death-adjust]");
-    if (deathAdjust) { if(deathSaveAdjust(c,deathAdjust.dataset.deathAdjust)){pcRecompute(c);pcPersist();renderRosterMain();} return; }
-    if (e.target.closest("[data-stabilize]")) { c.death = { s: 0, f: 0, stable: true }; pcPersist(); renderRosterMain(); toast(`${c.name} is stable at 0 hit points.`); return; }
-    if (e.target.closest("[data-revive]")) { c.death = { s: 0, f: 0 }; c.hpCur = 1; pcHealed(c, true); pcRecompute(c); pcPersist(); renderRosterMain(); return; }
+    if (deathAdjust) { const before=combatManualPCBefore(c),track=deathAdjust.dataset.deathAdjust;if(deathSaveAdjust(c,track)){pcRecompute(c);pcPersist();renderRosterMain();combatManualPCRecord(c,before,`${c.name}: manually added a death-save ${track==="s"?"success":"failure"}`);} return; }
+    if (e.target.closest("[data-stabilize]")) { const before=combatManualPCBefore(c);c.death = { s: 0, f: 0, stable: true }; pcPersist(); renderRosterMain(); toast(`${c.name} is stable at 0 hit points.`);combatManualPCRecord(c,before,`${c.name}: manually stabilized at 0 HP`);return; }
+    if (e.target.closest("[data-revive]")) { const before=combatManualPCBefore(c);c.death = { s: 0, f: 0 }; c.hpCur = 1; pcHealed(c, true); pcRecompute(c); pcPersist(); renderRosterMain();combatManualPCRecord(c,before,`${c.name}: manually revived to 1 HP`);return; }
     const fungal=e.target.closest("[data-fungal-action]");
     if(fungal){
       const op=fungal.dataset.fungalAction,id=fungal.dataset.fungalId;
@@ -663,9 +667,10 @@ spFiltersSync();
       const now = quick ? clamp(Math.trunc(t.valueAsNumber), 0, +c.hp || 0) : +t.value || 0;
       if (quick) c.hpCur = now;
       t.dataset.prev = t.value;
-      commitSheetHP(c, prev, now);
+      const combatBefore=sheetCombatBefore.get(t)||[];sheetCombatBefore.delete(t);
+      commitSheetHP(c, prev, now,combatBefore);
     }
-    else if (t.dataset.rf==="hpTemp") { pcRecompute(c);pcPersist();renderRosterMain(); }
+    else if (t.dataset.rf==="hpTemp") { const previous=t.dataset.prev===undefined?null:+t.dataset.prev,combatBefore=sheetCombatBefore.get(t)||[];sheetCombatBefore.delete(t);pcRecompute(c);pcPersist();renderRosterMain();if(previous!==null&&previous!==(+(c.hpTemp)||0))combatManualPCRecord(c,combatBefore,`${c.name}: manual temporary HP adjustment ${previous} → ${+(c.hpTemp)||0}`); }
     else if (t.dataset.formhp) { c.formHp = Math.max(0, parseInt(t.value) || 0); pcPersist(); renderRosterMain(); }
     else if (t.dataset.actpersist) { c.active = c.active || {}; if (t.value) c.active[t.dataset.actpersist] = t.value; else delete c.active[t.dataset.actpersist]; pcRecompute(c); pcPersist(); renderRosterMain(); }
     else if (t.dataset.fx) { c.fx = c.fx || {}; c.fx[t.dataset.fx] = t.checked; pcACApply(c); pcPersist(); renderRosterMain(); }
@@ -819,5 +824,11 @@ spFiltersSync();
   main.addEventListener("keydown", e => {
     if (e.key === "Enter" && e.target.hasAttribute("data-quick-hp")) e.target.blur();
   });
-  main.addEventListener("focusin", e => { if (e.target.matches('[data-rf="hpCur"]')) e.target.dataset.prev = e.target.value; });
+  main.addEventListener("focusin", e => {
+    if(e.target.matches('[data-rf="hpCur"],[data-rf="hpTemp"],[data-quick-hp]')){
+      const c=rosterCur();sheetCombatBefore.set(e.target,combatManualPCBefore(c));
+      if(e.target.matches('[data-rf="hpCur"]'))e.target.dataset.prev=e.target.value;
+      if(e.target.matches('[data-rf="hpTemp"]'))e.target.dataset.prev=e.target.value;
+    }
+  });
 })();

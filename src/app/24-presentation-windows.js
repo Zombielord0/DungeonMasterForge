@@ -279,7 +279,7 @@ function ruFightConsole(eid) {
       if(status.textContent!==msg)status.textContent=msg;
       next.disabled=!active||!e||!encOrder(c,e).length;
       roll.disabled=!active||!e;
-      undo.disabled=!active||!e||!combatHistory(e).some(r=>!r.undone);
+      undo.disabled=!active||!e||!combatUndoAvailable(e);
       const data=(who||[]).map(w=>[w.key,w.name,w.init??"—",w.pc?fightCharacterHP(w.pc):w.m?.hp??"—"]);
       const sig=JSON.stringify([data,key]);if(sig===last)return;last=sig;rows.replaceChildren();
       for(const [id,name,init,hp] of data){const row=add("tr","",rows);if(id===key)row.setAttribute("aria-current","step");add("th",name,row).scope="row";add("td",String(init),row);add("td",String(hp??"—"),row);}
