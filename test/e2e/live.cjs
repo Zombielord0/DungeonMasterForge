@@ -365,9 +365,12 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       check("joining from the banner shows the table view", view.hash === "#live" && view.active && !view.banner && view.scene && view.img, JSON.stringify(view));
       const px = await pip.evaluate(() => {
         const t = LIVEV.scene.tokens.find(t => t.name === "Pip"), p = liveTokenPx(t.id), cv = document.querySelector("#liveCanvas"), r = cv.getBoundingClientRect(), k = cv.width / r.width;
-        const d = cv.getContext("2d").getImageData(Math.round((p.x - r.left) * k), Math.round((p.y - r.top) * k), 1, 1).data; return { rgb: [d[0], d[1], d[2]], r: p.r, hasBar: !!document.querySelector("#liveBar #liveMove") };
+        const d = cv.getContext("2d").getImageData(Math.round((p.x - r.left) * k), Math.round((p.y - r.top) * k), 1, 1).data;
+        /* the 22 px touch minimum gives way only to a neighbour closer than that (45% of the way to its centre, test:live-qa) */
+        const near = Math.min(...LIVEV.scene.tokens.filter(o => o.id !== t.id).map(o => { const q = liveTokenPx(o.id); return Math.hypot(q.x - p.x, q.y - p.y); }));
+        return { rgb: [d[0], d[1], d[2]], r: p.r, min: Math.min(22, near * .45), hasBar: !!document.querySelector("#liveBar #liveMove") };
       });
-      check("the player sees the map and their token picture", Math.abs(px.rgb[0] - 0xe0) < 24 && Math.abs(px.rgb[1] - 0xa0) < 24 && Math.abs(px.rgb[2] - 0x20) < 24 && px.r >= 22 && px.hasBar, JSON.stringify(px));
+      check("the player sees the map and their token picture", Math.abs(px.rgb[0] - 0xe0) < 24 && Math.abs(px.rgb[1] - 0xa0) < 24 && Math.abs(px.rgb[2] - 0x20) < 24 && px.r >= px.min - .01 && px.hasBar, JSON.stringify(px));
       const lg = await pip.evaluate(() => window.__liveLog.join("\n"));
       check("a hidden foe is never received", lg.length > 200 && !lg.includes("Secret Ogre") && !lg.includes("secretogre"), String(lg.length));
 
