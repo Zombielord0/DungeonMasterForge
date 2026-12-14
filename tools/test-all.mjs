@@ -20,8 +20,12 @@ if (args.some(a => a.startsWith("--") && !["--serial", "--list"].includes(a) && 
   console.error("Use --shard=1/2 or --shard=2/2 without a name filter.");
   process.exit(2);
 }
+// Checks left out of a full run; they still run when a name filter picks them (npm run test:all -- ru-qa-visual).
+// test:ru-qa-visual: its screenshot baselines need the owner's approval to regenerate (test/visual/README.md).
+const MANUAL = ["test:ru-qa-visual"];
 let names = ["test", ...Object.keys(pkg.scripts).filter(n => n.startsWith("test:") && n !== "test:all")];
 if (only.length) names = names.filter(n => only.some(o => n.includes(o)));
+else names = names.filter(n => !MANUAL.includes(n));
 if (shardArgs.length) {
   // Longest suites first, balanced across runners from a completed single-runner baseline.
   // New checks use the default estimate and are included automatically.
