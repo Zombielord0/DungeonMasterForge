@@ -33,9 +33,18 @@ function liveClamp() {
 }
 /* screen (CSS px inside the stage) <-> map picture pixels */
 const liveToWorld = (sx, sy) => ({ x: (sx - LIVEV.panX) / LIVEV.zoom, y: (sy - LIVEV.panY) / LIVEV.zoom });
+/* a token's radius on screen: its size on the map, but at least 22 px on phones (11 on laptops) so it can be tapped, except
+   that the minimum never takes more than 45% of the way to another token's centre, so tokens side by side stay apart */
 function liveTokR(t) {
   const gm = liveGeom(), r = (t.size || 1) * gm.ppg * LIVEV.zoom * .42;
-  return livePhone() ? Math.max(r, 22) : Math.max(r, 11);
+  let min = livePhone() ? 22 : 11;
+  if (r >= min) return r;
+  const c = liveTokC(t);
+  for (const o of LIVEV.scene.tokens) {
+    if (o.id === t.id) continue;
+    const oc = liveTokC(o); min = Math.min(min, Math.hypot(oc.x - c.x, oc.y - c.y) * .45);
+  }
+  return Math.max(r, min);
 }
 function liveTokC(t) {
   const gm = liveGeom(), s = t.size || 1; let x = t.x, y = t.y;

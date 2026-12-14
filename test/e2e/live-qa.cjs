@@ -175,6 +175,24 @@ const PX_HELPER = () => {
       check("labels: with Names on, the names of two tokens side by side are both written and their boxes don't intersect", boxes.a && boxes.b && !hit(boxes.a, boxes.b), JSON.stringify(boxes));
     }
 
+    // ---- 5. tokens side by side on a phone stay apart
+    if (part("phone")) {
+      const p = (await getPip()).p;
+      await tableUp();
+      await pair(["ph1", "ph2"], ["Bandit", "Bandit Captain"], "npc");
+      await atTable(p, ["ph1", "ph2"]);
+      const g = await p.evaluate(() => { const a = liveTokenPx("ph1"), b = liveTokenPx("ph2"); return { a, b, d: Math.hypot(a.x - b.x, a.y - b.y), sq: LIVEV.scene.map.ppg * LIVEV.zoom, phone: livePhone() }; });
+      const overlap = Math.max(0, g.a.r + g.b.r - g.d), share = overlap / (2 * Math.min(g.a.r, g.b.r));
+      check("phone: on an iPhone-size page with the map fitted, two tokens on squares side by side overlap by less than 10%", g.phone && g.sq < 44 && share < .1 && g.a.r >= 2, JSON.stringify({ ...g, overlap, share }));
+      /* tap and hold still picks the right token */
+      const cdp = await p.context().newCDPSession(p);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: g.b.x, y: g.b.y, id: 1 }] });
+      await p.waitForTimeout(700);
+      const held = await p.evaluate(() => LIVEV.hover);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      check("phone: tap and hold on one of the two shows that token's name", held === "ph2", JSON.stringify({ held }));
+    }
+
     // ---- 2. QA-4: the table closes when the DM's hosting tab goes away without pressing End (last: it reloads the DM's page)
     if (part("close")) {
       const pip = await getPip();
