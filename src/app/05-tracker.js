@@ -1293,7 +1293,7 @@ function randHTML() {
     <button class="btn sm primary" type="button" id="randRoll" style="flex:0 0 auto">Roll</button><span class="muted" style="font-size:14px">Monsters that live there, sized for your party's level. It's added below.</span></div></div>`;
 }
 function newEncounter(chId, name, level, groups, extra = {}, c) {
-  return Object.assign({ id: uid("e"), chId, name, status: "Planned", level, enemies: makeEnemies(groups, c), round: 0, turn: null, pcInit: {}, notes: "" }, extra);
+  return Object.assign({ id: uid("e"), chId, name, status: "Planned", level, enemies: makeEnemies(groups, c), round: 0, turn: null, pcInit: {}, startedAt: 0, notes: "" }, extra);
 }
 function partySize(c) { return (c.gen && c.gen.settings && c.gen.settings.party) || (c.party || []).length || 4; }
 /* opts.classic: the 2014 multiplied total even in a 2024 campaign (the Gestalt rating needs it; C6 review fix) */
@@ -1382,7 +1382,7 @@ function encOrder(c, e) {
   /* allies that roll their own initiative (familiars, animated dead, 2014 conjured groups; C6.3) take their own place */
   const ownTurn = m => m.summoned?.ownInit && encounterCreaturePresent(m, e, c);
   const rows = e.enemies.filter(m => (!encounterAlly(m) || ownTurn(m)) && m.init !== "" && m.init !== null).map(m => ({ key: m.id, name: m.name, init: +m.init, foe: true, ...(encounterAlly(m) ? { ally: true } : {}), down: m.hp <= 0, dex: foeInit(m.stat, c, m.statEdition, m.statRef) }));
-  (c.party || []).forEach(p => { const v = e.pcInit && e.pcInit[p.id]; if (v !== undefined && v !== "") rows.push({ key: p.id, name: p.name || "Hero", init: +v, foe: false, down: false, dex: 99 }); });
+  (c.party || []).forEach(p => { const v = e.pcInit && e.pcInit[p.id]; if (v !== undefined && v !== "") { const pc=p.pcId?partyPCById(p.pcId):null; rows.push({ key: p.id, name: pc?.name || p.name || "Hero", init: +v, foe: false, down: false, dex: Number.isFinite(+pc?.mods?.dex)?+pc.mods.dex:0 }); } });
   rows.sort((a, b) => b.init - a.init || b.dex - a.dex);
   const allies=e.enemies.filter(m=>encounterAlly(m)&&encounterCreaturePresent(m,e,c));
   return rows.flatMap(row=>row.foe?[row]:[row,...allies.filter(m=>encounterAllyOwner(m)===row.key&&!m.summoned?.duringOwner&&!m.summoned?.ownInit)
@@ -1550,7 +1550,7 @@ function renderEncounters(c) {
   return h;
 }
 const COMBAT_FIELDS = ["hp", "init", "cond", "conds", "conc", "fungal", "summoned", "legendaryResistanceUsed", "econ"];
-const ENCOUNTER_STATE_FIELDS = ["status", "round", "turn", "pcInit", "prompts", "casts", "bossKit", "shadarBlessingEnds", "pcEcon"];
+const ENCOUNTER_STATE_FIELDS = ["status", "round", "turn", "pcInit", "startedAt", "prompts", "casts", "bossKit", "shadarBlessingEnds", "pcEcon"];
 const combatCopy = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
 function combatSnapshot(e) {
   return {
@@ -1682,6 +1682,27 @@ function combatManualPCNote(pc,label) {
   for(const {campaign:c,encounter:e} of combatManualPCBefore(pc)){
     combatRecordNote(e,label);Store.save(c);renderTracker();rerenderEnc(c,e);
   }
+}
+function combatSetPlayerInitiative(pc,total,{campaignId=null,at=null}={}) {
+  if(!pc||!Number.isSafeInteger(total))return false;
+  const campaigns=campaignId?[Store.get(campaignId)].filter(Boolean):[curCamp()].filter(Boolean);
+  let applied=false;
+  for(const c of campaigns){
+    const pt=(c.party||[]).find(x=>x.pcId===pc.id);if(!pt)continue;
+    const active=(c.encounters||[]).filter(x=>x.status==="Active").sort((a,b)=>(b.startedAt||0)-(a.startedAt||0));
+    const e=typeof FIGHT!=="undefined"&&FIGHT.eid?active.find(x=>x.id===FIGHT.eid)||active[0]:active[0];
+    if(!e)continue;
+    const rolledAt=at==null?null:(typeof at==="number"?at:Date.parse(at));
+    if(rolledAt!==null&&(!Number.isFinite(rolledAt)||!e.startedAt||rolledAt<e.startedAt))continue;
+    if(+e.pcInit?.[pt.id]===total)continue;
+    const before=combatSnapshot(e);e.pcInit=e.pcInit||{};e.pcInit[pt.id]=total;
+    const priorHistory=combatHistory(e),justStarted=(e.round||0)===1&&priorHistory[0]?.label==="Rolled enemy initiative";
+    if(justStarted){const order=encOrder(c,e).filter(x=>!x.down);if(order.length)e.turn=order[0].key;}
+    combatRecord(e,before,`${pc.name}: initiative ${total}`);
+    Store.save(c);rerenderEnc(c,e);if(typeof FIGHT!=="undefined"&&FIGHT.eid===e.id)fightRender();
+    applied=true;
+  }
+  return applied;
 }
 // Record the entire DM damage transaction, including any linked effects removed by fightSync.
 function combatApplyPCDamage(c,e,pc,amount,options={}){
@@ -1972,7 +1993,7 @@ async function encClick(ev) {
     });
     if (e.bossKit) { e.bossKit.state.pending=0; e.bossKit.state.resolved=0; e.bossKit.state.lastRound=0; e.bossKit.state.last=""; e.bossKit.state.rechargeRolls={}; e.bossKit.state.legendaryWindow=""; }
     rebaseCompanionActions(e,1,c);rebaseSummonExpiry(e,1);rebaseSummonActions(e,1);
-    e.round = 1; e.status = "Active"; const o = encOrder(c, e).filter(x => !x.down); e.turn = o.length ? o[0].key : null;
+    e.round = 1; e.status = "Active"; e.startedAt = Date.now(); const o = encOrder(c, e).filter(x => !x.down); e.turn = o.length ? o[0].key : null;
     fightOnTurn(c, e, null, 0); /* the first creature's start-of-turn saves */
   } else if (a === "next") {
     const o = encOrder(c, e).filter(x => !x.down); if (!o.length) return;
@@ -1981,7 +2002,7 @@ async function encClick(ev) {
     if (i === -1) { e.turn = o[0].key; e.round = e.round || 1; }
     else if (i + 1 >= o.length) { e.turn = o[0].key; e.round = (e.round || 1) + 1; }
     else e.turn = o[i + 1].key;
-    if (e.status === "Planned") e.status = "Active";
+    if (e.status === "Planned") { e.status = "Active"; if(!e.startedAt)e.startedAt=Date.now(); }
     fightOnTurn(c, e, prevTurn, prevRound); /* saves at the end and start of turns, conditions that end by themselves */
     if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) FIGHT.sel = null; /* the window follows whose turn it is */
   } else if (a === "reset") {
@@ -1992,7 +2013,7 @@ async function encClick(ev) {
       x.hp=encounterAlly(x)?0:x.max;x.init="";x.cond="";
       if(x.fungal)x.fungal.endRound=0;
       if(x.summoned)x.summoned.ended=true;
-    }); e.round = 0; e.turn = null; e.pcInit = {}; e.status = "Planned";
+    }); e.round = 0; e.turn = null; e.pcInit = {}; e.startedAt = 0; e.status = "Planned";
   }
   if (before) {
     const hpBefore = before.enemies.find(x => x.id === m?.id)?.hp;
@@ -2026,6 +2047,7 @@ function onEncField(ev, commit) {
   else if (f === "status") {
     if(t.value==="Active"&&e.enemies.some(m=>m.summoned?.companion&&!m.summoned.ended&&encounterCompanionLinkConflict(Store.list(),c,e,m,m.summoned))){t.value=e.status;toast("A companion is linked to another active encounter.");return;}
     e.status=t.value;
+    if(e.status==="Active"&&!e.startedAt)e.startedAt=Date.now();
     if(["Done","Complete","Completed"].includes(e.status))for(const m of e.enemies)if(m.summoned)m.summoned.ended=true;
   }
   else if (f === "map") e.mapId = (c.maps || []).find(m => m.id === t.value)?.id || "";

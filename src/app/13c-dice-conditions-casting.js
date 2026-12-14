@@ -211,7 +211,7 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   const luckSpent=luckyApplyNext(c,kind,S);
   delete c.alertSwapReady;
   const mode = S.adv.length && !S.dis.length ? "adv" : S.dis.length && !S.adv.length ? "dis" : "normal";
-  if (S.fail) { rollLog(o.logCharacter || c, { label, total: "Fail", note: `automatically fails (${S.fail})`, fail: true }); toast(`${label}: automatically fails (${S.fail})`); return { fail: true }; }
+  if (S.fail) { rollLog(o.logCharacter || c, { label, total: "Fail", kind, note: `automatically fails (${S.fail})`, fail: true }); toast(`${label}: automatically fails (${S.fail})`); return { fail: true }; }
   const dice = mode === "normal" ? [d20()] : [d20(), d20()];
   const curiosity=tomeLineage(c,"catfolk","Malkin")&&ab==="dex"&&["check","save"].includes(kind)&&c.halflingLuck!==false;
   const naturalOne=(hasHalflingLuck(c)&&c.halflingLuck!==false||curiosity)?dice.indexOf(1):-1;
@@ -238,7 +238,8 @@ function rollD20(c, label, bonus, kind, ab, o = {}) {
   const indomitable=classFeatureLevel(c,"Barbarian")>=18&&ab==="str"&&(kind==="check"||edOf(c)==="2024"&&kind==="save");
   const total=indomitable?Math.max(ordinary,+c.scores.str||0):ordinary, crit = raw >= (o.crit || 20), fumble = raw === 1;
   const why = [...S.adv.map(x => "adv: " + x), ...S.dis.map(x => "dis: " + x), ...(lucky!=null?[`${curiosity?"Charmed Curiosity":"Halfling Luck"}: rerolled 1 to ${lucky}`]:[]), ...(keep!==raw?[`${starFloor?"Starry Form (Dragon)":"Reliable Talent"}: ${raw} treated as ${keep}`]:[]),...(markBonus?[mark.feature+": +"+markBonus+" (1d"+markSides+")"]:[]),...(biteBonus?["Vampiric Bite: +"+biteBonus]:[]),...(atlasBonus?["Adventurer’s Atlas: +"+atlasBonus+" (1d4)"]:[]),...(total!==ordinary?["Indomitable Might: total raised to Strength score"]:[])].join(", ");
-  rollLog(o.logCharacter || c, { label, d: dice, keep, bonus: bonus + S.pen + markBonus + biteBonus + atlasBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: [why,lorwynMove?"Unpredictable Movement: immediately move up to "+lorwynMove+" ft":""].filter(Boolean).join(", ") });
+  rollLog(o.logCharacter || c, { label, kind, d: dice, keep, bonus: bonus + S.pen + markBonus + biteBonus + atlasBonus, total, mode, crit: kind === "attack" && crit, fumble: kind === "attack" && fumble, nat20: keep === 20, note: [why,lorwynMove?"Unpredictable Movement: immediately move up to "+lorwynMove+" ft":""].filter(Boolean).join(", ") });
+  if(kind==="init"&&typeof combatSetPlayerInitiative==="function")combatSetPlayerInitiative(o.logCharacter||c,total);
   toast(`${label}: ${total}${dice.length > 1 ? ` (${dice.join(" / ")}${mode === "adv" ? ", advantage" : ", disadvantage"})` : ` (d20 ${keep})`}${kind === "attack" && crit ? " — critical hit!" : kind === "attack" && fumble ? " — miss" : ""}`);
   if(lorwynMove)toast("Unpredictable Movement: immediately move up to "+lorwynMove+" ft.");
   return { total, keep, crit, fumble, mode, luckSpent, ...(lorwynMove?{lorwynMove}:{}) };
