@@ -121,7 +121,7 @@ function liveOverlay() {
   const p = LIVE.peers.get("dm"), conn = !!(p && p.state === "open" && LIVE.role === "player");
   o.hidden = conn;
   if (conn) return;
-  tx.textContent = LIVE.joining ? "Joining the table…" : Portal.isDM && Portal.isDM() ? "This is the players' view." : LIVEV.had ? "The DM's table is paused." : "The DM isn't live yet.";
+  tx.textContent = LIVE.joining ? "Joining the table…" : Portal.isDM && Portal.isDM() ? "This is the players' view." : LIVE.closed ? "The DM's table has closed." : LIVEV.had ? "The DM's table is paused." : "The DM isn't live yet.";
   b.hidden = !!LIVE.joining || (Portal.isDM && Portal.isDM());
 }
 function liveHud() {

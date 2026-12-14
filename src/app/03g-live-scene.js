@@ -195,8 +195,14 @@ liveOn("ping", (m, uid) => liveOnPing(uid, m));
 /* another tab (or this one after a reload) started hosting: this tab stops without ending the new table */
 function liveTakenOver() {
   for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
-  LIVE.role = null; LIVE.sid = null; LIVE.camp = null; LIVE.tracker = null; LIVE_SENT.clear(); liveMoveReset(); liveUi();
+  LIVE.role = null; LIVE.sid = null; LIVE.camp = null; LIVE.tracker = null; liveBeatStop(); LIVE_SENT.clear(); liveMoveReset(); liveUi();
   if (typeof toast === "function") toast("Hosting moved to another tab.");
+}
+/* the server says this tab's table is off (ended in another tab, or no heartbeat got through for 3 minutes) */
+function liveHostClosed() {
+  for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
+  LIVE.role = null; LIVE.sid = null; LIVE.camp = null; LIVE.tracker = null; liveBeatStop(); LIVE_SENT.clear(); liveMoveReset(); liveUi();
+  if (typeof toast === "function") toast("The live table has closed. Press Go live to open it again.");
 }
 /* the Run mode controls */
 function liveUi() {

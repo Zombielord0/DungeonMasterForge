@@ -113,6 +113,53 @@ const PX_HELPER = () => {
       await pia.p.evaluate(() => liveLeave());
     }
 
+    // ---- 2. QA-4: the table closes when the DM's hosting tab goes away without pressing End (last: it reloads the DM's page)
+    if (part("close")) {
+      const pip = await join(true, "Pip");
+      await openMap("LQA2"); await setFog("all"); await goLive();
+      const liveOnServer = p => p.evaluate(async () => (await (await fetch("/api/campaigns/" + Portal.campId() + "/live")).json()));
+      /* Pia sits on the table view; Pip is elsewhere and sees the "The DM is live" banner */
+      await pia.p.evaluate(() => { location.hash = "live"; });
+      await pia.p.waitForFunction(() => LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open" && document.querySelector("#livePaused").hidden, null, { timeout: 40000 }).catch(() => { });
+      const bannerUp = await pip.p.waitForSelector("#liveBanner", { timeout: 15000 }).then(() => true).catch(() => false);
+      const on0 = await liveOnServer(pia.p);
+      check("close: the player is at the table and the other player sees the banner", bannerUp && on0.on === true && await pia.p.evaluate(() => LIVE.peers.get("dm")?.state === "open"), JSON.stringify(on0));
+      const t0 = Date.now();
+      await dm.reload(); await ready(dm);
+      const told = await pia.p.waitForFunction(() => { const o = document.querySelector("#livePaused"); return o && !o.hidden && /has closed/.test(o.textContent) && !document.getElementById("liveBanner"); }, null, { timeout: 12000 }).then(() => true).catch(() => false);
+      const tTold = Date.now() - t0;
+      const gone = await pip.p.waitForFunction(() => !document.getElementById("liveBanner"), null, { timeout: 12000 }).then(() => true).catch(() => false);
+      const tGone = Date.now() - t0;
+      const on1 = await liveOnServer(pia.p);
+      const piaText = await pia.p.evaluate(() => document.querySelector("#livePausedText").textContent);
+      check("close: when the DM's page reloads, the server says off and within a few seconds the players are told the table has closed", told && gone && on1.on === false && tTold < 12000, JSON.stringify({ told, gone, on: on1.on, tTold, tGone, piaText }));
+      /* a player who presses Join now hears at once rather than after 30 s */
+      const tj = Date.now(), again = await pia.p.evaluate(() => liveJoin()), tJoin = Date.now() - tj;
+      check("close: joining a closed table answers at once", again === false && tJoin < 5000 && /has closed/.test(await pia.p.evaluate(() => (liveOverlay(), document.querySelector("#livePausedText").textContent))), JSON.stringify({ again, tJoin }));
+      // the DM's screen shows that the table stopped when the server no longer has it (here: ended from another of the DM's tabs)
+      await dm.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
+      await dm.waitForTimeout(1000);
+      await openMap("LQA2"); await setFog("all"); await goLive();
+      await dm.evaluate(async () => { const sid = LIVE.sid; await fetch("/api/campaigns/" + Portal.campId() + "/live?sid=" + encodeURIComponent(sid), { method: "DELETE" }); await liveBeat(); });
+      const dmSees = await dm.evaluate(() => ({ role: LIVE.role, go: !$("#liveGo").hidden, end: !$("#liveEnd").hidden }));
+      check("close: the DM's page shows the table stopped when the server says it's off", dmSees.role === null && dmSees.go && !dmSees.end, JSON.stringify(dmSees));
+      // a takeover: the old tab going away doesn't end the new tab's table
+      await goLive();
+      const dm2 = await dmCtx.newPage(); watch(dm2, "dm2");
+      await dm2.goto(URL); await ready(dm2); await dm2.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
+      await dm2.evaluate(() => { const c = Store.get(Portal.linkedTrackerId()); location.hash = "map"; $("#mapSeed").value = "LQA2"; renderMap(); selectMapCampaign(c.id); mapMode("run"); });
+      const sid2 = await dm2.evaluate(async () => { await liveHostStart(); return LIVE.sid; });
+      const oldStill = await dm.evaluate(() => LIVE.role === "dm" && !!LIVE.sid);
+      const tk = Date.now();
+      await dm.goto("about:blank"); /* the old tab's pagehide, before it noticed the takeover */
+      await dm2.waitForTimeout(2000);
+      const del = (await log()).filter(x => x.at >= tk && x.m === "DELETE" && /\/live$/.test(x.p));
+      const on2 = await liveOnServer(dm2);
+      check("close: an old tab's pagehide doesn't end a table another tab has taken over", oldStill && del.length >= 1 && on2.on === true && on2.sid === sid2, JSON.stringify({ oldStill, deletes: del.length, on2, sid2 }));
+      await dm2.evaluate(() => liveHostStop());
+      await pip.ctx.close();
+    }
+
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
   await browser.close(); srv.kill();

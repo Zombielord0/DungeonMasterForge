@@ -427,8 +427,8 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
 
       // the table pauses and recovers
       await dm.close();
-      const paused = await pip.waitForFunction(() => { const o = document.querySelector("#livePaused"); return o && !o.hidden && /paused/i.test(o.textContent); }, null, { timeout: 45000 }).then(() => true).catch(() => false);
-      check("the table pauses when the DM goes away", paused);
+      const paused = await pip.waitForFunction(() => { const o = document.querySelector("#livePaused"); return o && !o.hidden && /paused|has closed/i.test(o.textContent); }, null, { timeout: 45000 }).then(() => true).catch(() => false);
+      check("the table pauses (or says it has closed) when the DM goes away", paused);
       const dm2 = await dmCtx.newPage(); watch(dm2, "dm2");
       await dm2.goto(URL); await ready(dm2); await dm2.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
       await dm2.waitForTimeout(1500);

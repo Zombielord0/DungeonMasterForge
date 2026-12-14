@@ -3,12 +3,16 @@
 export const LIVE_MAX_SDP = 20000;
 export const LIVE_HANDSHAKE_MS = 2 * 60 * 1000; /* an unanswered offer, or an unfetched answer, goes stale after this */
 export const LIVE_SESSION_MS = 12 * 60 * 60 * 1000;
+/* the hosting DM's tab stamps `beat` about once a minute; a table with no heartbeat for this long counts as off
+   (a crashed tab or a lost connection, where pagehide never ran) */
+export const LIVE_BEAT_MS = 3 * 60 * 1000;
+export const liveIsOn = (r, now) => !!(r && r.sid && now - r.at < LIVE_SESSION_MS && now - (r.beat || r.at) < LIVE_BEAT_MS);
 const STUN = { urls: "stun:stun.cloudflare.com:3478" };
 
 /* a session description is text from the browser: only accept the plain shape, and never very big */
 export const liveSdpOk = s => typeof s === "string" && s.startsWith("v=0") && s.length <= LIVE_MAX_SDP;
 
-export const liveBlank = () => ({ sid: null, dm: null, at: 0, offers: {}, answers: {} });
+export const liveBlank = () => ({ sid: null, dm: null, at: 0, beat: 0, offers: {}, answers: {} });
 
 /* drops offers and answers older than two minutes (every entry carries `at`) */
 export function livePrune(rec, now) {

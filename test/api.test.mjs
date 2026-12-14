@@ -1107,7 +1107,7 @@ async function liveSetup() {
   const cid = made.body.id;
   await callL(AVA, "POST", "join", { code: made.body.code, displayName: "Ava the Bold" });
   await callL(BEN, "POST", "join", { code: made.body.code, displayName: "Ben" });
-  return { callL, LDM, cid, pulse };
+  return { callL, LDM, cid, pulse, live };
 }
 const SDP = "v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\ns=-\r\n";
 
@@ -1122,7 +1122,7 @@ test("live: only the DM opens a session, members see it, outsiders don't", async
   const out = await callL({ id: "u-out" }, "GET", `campaigns/${cid}/live`);
   assert.ok(out.status === 403 || out.status === 404);
   assert.equal((await callL(AVA, "DELETE", `campaigns/${cid}/live`)).status, 403);
-  assert.deepEqual((await callL(LDM, "DELETE", `campaigns/${cid}/live`)).body, { ok: true });
+  assert.deepEqual((await callL(LDM, "DELETE", `campaigns/${cid}/live`)).body, { ok: true, ended: true });
   assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.on, false);
 });
 
@@ -1162,6 +1162,56 @@ test("live: an offer bumps the live topic", async () => {
   assert.notEqual(t1, t0);
   await callL(LDM, "PUT", `campaigns/${cid}/live/answer`, { uid: "u-ava", sdp: SDP });
   assert.equal((await pulse.read(cid)).t.live, t1, "answers don't bump");
+});
+
+test("live: ending with an old session id leaves the newer session alone (a taken-over tab's pagehide)", async () => {
+  const { callL, LDM, cid, pulse } = await liveSetup();
+  const old = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  const now = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  assert.notEqual(old, now);
+  const t0 = (await pulse.read(cid)).t.live;
+  const stale = await callL(LDM, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(old)}`);
+  assert.equal(stale.status, 200);
+  assert.equal(stale.body.ended, false);
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid: now }, "the newer session is still on");
+  assert.equal((await pulse.read(cid)).t.live, t0, "an ignored end doesn't ring the topic");
+  assert.equal((await callL(AVA, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(now)}`)).status, 403, "players can't end it");
+  const ok = await callL(LDM, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(now)}`);
+  assert.equal(ok.body.ended, true);
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.on, false);
+  await callL(LDM, "POST", `campaigns/${cid}/live`);
+  assert.equal((await callL(LDM, "DELETE", `campaigns/${cid}/live`)).body.ended, true, "End without a session id still ends the table");
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.on, false);
+});
+
+test("live: a session with no heartbeat for 3 minutes counts as off", async () => {
+  const { callL, LDM, cid, live } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  const age = ms => live.update(cid.toLowerCase(), r => ({ ...r, at: Date.now() - ms, beat: Date.now() - ms }));
+  await age(2.5 * 60 * 1000);
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.on, true, "two and a half minutes is still on");
+  await age(4 * 60 * 1000);
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: false, sid: null });
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP })).status, 409, "offers to a silent table are refused");
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live/answer`)).body.closed, true, "a waiting player hears the table has closed");
+  assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/beat`, { sid })).status, 409, "a heartbeat doesn't bring a closed table back");
+});
+
+test("live: the hosting DM's heartbeat keeps the session on", async () => {
+  const { callL, LDM, cid, live, pulse } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  await live.update(cid.toLowerCase(), r => ({ ...r, beat: Date.now() - 2.5 * 60 * 1000 }));
+  const t0 = (await pulse.read(cid)).t.live;
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/beat`, { sid })).status, 403, "only the DM beats");
+  assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/beat`, { sid: "old" })).status, 409, "an old tab's heartbeat is refused");
+  assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/beat`, { sid })).status, 200);
+  assert.equal((await pulse.read(cid)).t.live, t0, "a heartbeat doesn't ring the topic");
+  const rec = await live.read(cid.toLowerCase());
+  assert.ok(Date.now() - rec.beat < 5000, "the heartbeat is stamped");
+  await live.update(cid.toLowerCase(), r => ({ ...r, beat: Date.now() - 2.5 * 60 * 1000 }));
+  await callL(LDM, "PUT", `campaigns/${cid}/live/beat`, { sid });
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid });
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live/answer`)).body.closed, undefined);
 });
 
 test("live: without the live store the routes say so", async () => {

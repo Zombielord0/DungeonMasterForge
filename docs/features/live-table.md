@@ -10,7 +10,9 @@ Signed-in players see the DM's map on their own phone or laptop and move their o
 - **▶ Go live** (`#liveGo`): needs a map open. It loads that map's fog (`hostLoad`), calls `liveHostStart` (POST `/live`, which makes a session id), then collects offers. It warns on a phone that the table stops if the screen sleeps.
 - **Lock / Unlock player movement** (`#liveLock`, `LIVE.locked`): while locked, every move is refused with `locked`, and players see "movement locked".
 - **Grant token movement** (`#livePerms`): choose a joined player and a token, then grant or revoke that pair. Players can move their own heroes automatically; extra grants apply only to that token and player for the current session. Fog visibility, floor, occupancy, wall and movement-lock checks still apply.
-- **End** (`#liveEnd`, `liveHostStop`): drops every player and calls DELETE `/live`.
+- **End** (`#liveEnd`, `liveHostStop`): drops every player and calls DELETE `/live?sid=…`.
+- **Leaving without End** (QA-4, 2026-12-14): when the hosting tab closes, reloads or navigates away, its `pagehide` sends DELETE `/live?sid=<its session>` with `fetch(…, { keepalive: true })` (the sign-in is the cookie, so no header is needed). The server ignores an end for a session id that isn't current, so a tab that was taken over can't end the newer table. A reload therefore ends the table; the DM presses Go live again and players rejoin by themselves.
+- **Heartbeat** (`liveBeat`, every 60 s while hosting): PUT `/live/beat` stamps `beat` on the session record. A table with no heartbeat for 3 minutes (`LIVE_BEAT_MS`) counts as off, for a crashed tab or a lost connection where `pagehide` never ran. If the heartbeat is refused (409), the tab checks `GET /live`: another tab's session means `liveTakenOver`, otherwise `liveHostClosed` stops hosting and tells the DM "The live table has closed". The DM's change-counter tick does the same when `GET /live` says off.
 - **Second tab:** if another tab of the same DM goes live, this tab sees a different session id on its next change-counter tick and calls `liveTakenOver`. It stops quietly without ending the new table and shows "Hosting moved to another tab."
 
 ## Joining (by account)
@@ -25,17 +27,18 @@ Only signed-in campaign members join; the server uses the sign-in and the member
 
 ## API routes (`netlify/lib/api.mjs` `liveRoute`, `netlify/lib/live.mjs`)
 
-One record per campaign in the `live` blob store: `{ sid, dm, at, offers, answers }`. Offers and answers older than 2 minutes are dropped (`livePrune`); a table older than 12 hours counts as off. An offer is at most 20,000 characters and must start `v=0` (`liveSdpOk`).
+One record per campaign in the `live` blob store: `{ sid, dm, at, beat, offers, answers }`. Offers and answers older than 2 minutes are dropped (`livePrune`); a table older than 12 hours, or with no heartbeat for 3 minutes, counts as off (`liveIsOn`). An offer is at most 20,000 characters and must start `v=0` (`liveSdpOk`).
 
 | Route | Who | What |
 | --- | --- | --- |
 | `GET /api/campaigns/:id/live` | members | `{ on, sid }` |
 | `POST /api/campaigns/:id/live` | DM | start: new `sid` (rings the `live` topic) |
-| `DELETE /api/campaigns/:id/live` | DM | end (rings the topic) |
+| `DELETE /api/campaigns/:id/live` | DM | end (rings the topic). With `?sid=`, only if that is the current session: `{ ok, ended }` |
+| `PUT .../live/beat` | DM | `{ sid }`: the hosting tab's heartbeat; 409 when that session is no longer on. Doesn't ring the topic |
 | `PUT .../live/offer` | players | `{ sid, sdp }`; the name comes from the members table |
 | `GET .../live/offers` | DM | offers not yet answered |
 | `PUT .../live/answer` | DM | `{ uid, sdp }` |
-| `GET .../live/answer` | players | their own answer, or `null` |
+| `GET .../live/answer` | players | their own answer, or `null`; `closed: true` when the table is off, so a joining player stops waiting |
 | `GET /api/live/ice` | signed in | ICE servers: Cloudflare TURN when both keys are set, else public STUN (`liveIce`) |
 
 ## Messages (JSON strings on the channel; `liveOn`, `liveSend`)
@@ -77,11 +80,15 @@ The player-safe picture is drawn from the map and covered squares are blacked ou
 - The map fills the screen, with the DM's fog as black. Phones: one finger drags a token you can move or pans the map, two fingers pinch, hold a token to see its name, and token touch targets are at least 22 px. Laptops: drag, mouse wheel zoom, hover for names.
 - Buttons: **Move**, **Ping**, **Names**, Leave. Dragging shows the distance in feet (5 ft a square, diagonals count 5 ft).
 - Your own heroes have a gold ring; extra tokens the DM lets you move have a blue ring. Moves are checked on the DM's browser (`liveOnMove`): only owned or granted tokens, this map, not locked, onto an empty floor square the DM has revealed, with no wall in the way. Every kind of "no" gets the same answer (`blocked`), so a player can't probe for hidden squares or walls.
-- A "paused" cover shows while not connected (`liveOverlay`) with a Retry button.
+- A "paused" cover shows while not connected (`liveOverlay`) with a Retry button. Once the page has seen the table on and the server then says off (`LIVE.sawOn`, `LIVE.closed`), it reads "The DM's table has closed." A join attempt on a closed table stops at once (the first `GET /live`, or `closed` on the answer check) instead of waiting 30 s.
 
 ## Riding the DM's change counter
 
 Pages normally check the change counter every few seconds (`docs/features/accounts.md`, "Live updates"). While a player is connected, `Portal.liveRelay` is true and the DM's browser passes on each counter it reads (`liveOnDmPulse`, `pulse` messages; `Portal.pulseFromLive` checks the shape), so the player's page doesn't ask. **Fallback:** if no counter arrives for 15 s (`PULSE_RELAY_MS`), the player asks for itself again, and as soon as the channel closes it asks straight away. A hosting DM counts as active, so a hidden-tab idle rule doesn't stop it.
+
+## Cost during play
+
+The design aims for near-zero Netlify credit use during play: nothing polls once players are connected, and players ride the DM's change counter. The one standing cost is the hosting tab's heartbeat (2026-12-14): one small `PUT /live/beat` a minute from one tab (one function call, one blob read and one write), for as long as the DM is live. It doesn't ring the change counter, so it wakes nobody else.
 
 ## The TV
 
