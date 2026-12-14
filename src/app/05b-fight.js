@@ -761,7 +761,7 @@ document.addEventListener("click", e => {
   }
   const critical=e.target.closest("[data-fight-crit]");
   if(critical){
-    const pc=standardPCById(FIGHT.sel?.startsWith("pc:")?FIGHT.sel.slice(3):"");
+    const selected=fightWho(c,en,FIGHT.sel),pc=selected?.t==="pc"?selected.pc:null;
     const attack=pc?.attacks?.[+critical.dataset.fightCrit];
     if(!pc||!attack||attack.save||!fightCanChangePC(pc)){toast("Only the DM or this hero's player can roll for that sheet.");return;}
     const total=rollDamage(pc,`${attack.name} damage`,attack,true);
@@ -770,8 +770,8 @@ document.addEventListener("click", e => {
   }
   const deathAdjust=e.target.closest("[data-fight-death-adjust]");
   if(deathAdjust){
-    const pc=standardPCById(deathAdjust.dataset.pc);
-    if(!pc||!fightCanChangePC(pc)||FIGHT.sel!==`pc:${pc.id}`){toast("Only the DM or this hero's player can change that sheet.");return;}
+    const pc=standardPCById(deathAdjust.dataset.pc),selected=fightWho(c,en,FIGHT.sel);
+    if(!pc||selected?.t!=="pc"||selected.pc?.id!==pc.id||!fightCanChangePC(pc)){toast("Only the DM or this hero's player can change that sheet.");return;}
     const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en,pc.id),track=deathAdjust.dataset.fightDeathAdjust;
     if(!deathSaveAdjust(pc,track))return;
     pcRecompute(pc);pcPersist();combatRecord(en,before,`${pc.name}: manually added a death-save ${track==="s"?"success":"failure"}`,concentrationBefore,c);
@@ -893,8 +893,8 @@ document.addEventListener("change", e => {
   const box = e.target.closest && e.target.closest("#fightWin"); if (!box) return;
   const c = curCamp(), en = c && findEnc(c, FIGHT.eid); if (!en) return;
   if(e.target.matches("[data-fight-hp-temp]")){
-    const pc=standardPCById(e.target.dataset.fightHpTemp);
-    if(!pc||!fightCanChangePC(pc)||FIGHT.sel!==`pc:${pc.id}`){fightRender();toast("Only the DM or this hero's player can change that sheet.");return;}
+    const pc=standardPCById(e.target.dataset.fightHpTemp),selected=fightWho(c,en,FIGHT.sel);
+    if(!pc||selected?.t!=="pc"||selected.pc?.id!==pc.id||!fightCanChangePC(pc)){fightRender();toast("Only the DM or this hero's player can change that sheet.");return;}
     const input=e.target,current=Math.max(0,Math.trunc(+pc.hpTemp||0)),value=input.valueAsNumber;
     if(!Number.isSafeInteger(value)||value<0){input.value=String(current);toast("Temporary hit points must be a whole number of zero or more.");return;}
     if(value===current)return;
