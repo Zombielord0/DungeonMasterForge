@@ -513,9 +513,10 @@ function fightRowHTML(c, e, w, turnKey) {
 }
 function fightCharacterHTML(pc) {
   const signed = value => value != null && value !== "" && Number.isFinite(+value) ? sgn(+value) : "—";
+  const canChange = fightCanChangePC(pc), hp = fightCharacterHP(pc), death = pc.death || { s: 0, f: 0 };
   const stats = [
     ["AC", pc.ac ?? "—"],
-    ["HP", `${fightCharacterHP(pc)}/${+pc.hp || 0}${+pc.hpTemp > 0 ? ` (+${+pc.hpTemp} temp)` : ""}`],
+    ["HP", `${hp}/${+pc.hp || 0}`],
     ["Speed", pc.speed == null || pc.speed === "" ? "—" : `${pc.speed} ft`],
     ["Initiative", signed(pc.init)],
     ["Passive Perception", pc.passive ?? "—"]
@@ -528,11 +529,12 @@ function fightCharacterHTML(pc) {
       <p class="sb-sub">${esc([raceLabel(pc), classLine(pc), pc.subclass, `${edOf(pc)} rules`].filter(Boolean).join(" · "))}</p>
       <button type="button" class="btn sm" data-fsheet>Open full character sheet</button>
     </div>
-    <div class="fight-stats">${stats.map(([label, value]) => `<span><b>${label}</b> ${esc(value)}</span>`).join("")}</div>
+    <div class="fight-stats">${stats.map(([label, value]) => label === "HP" ? `<span><b>${label}</b> ${esc(value)}${+pc.hpTemp > 0 ? ` (+${+pc.hpTemp} temp)` : ""}${canChange ? ` · Temp <input class="fight-hp-temp" type="number" min="0" step="1" value="${Math.max(0, Math.trunc(+pc.hpTemp || 0))}" data-fight-hp-temp="${esc(pc.id)}" aria-label="${esc(pc.name)} temporary hit points">` : ""}</span>` : `<span><b>${label}</b> ${esc(value)}</span>`).join("")}</div>
+    ${hp === 0 && !death.dead && pc.samuraiDeathTurn !== "pending" ? `<div class="fight-death-adjust" role="group" aria-label="Manually adjust ${esc(pc.name)} death saves"><span>Death saves ${+death.s || 0} successes · ${+death.f || 0} failures</span><button type="button" class="btn sm" data-fight-death-adjust="s" data-pc="${esc(pc.id)}" ${canChange && +death.s < 3 ? "" : "disabled"}>Add success</button><button type="button" class="btn sm" data-fight-death-adjust="f" data-pc="${esc(pc.id)}" ${canChange && +death.f < 3 ? "" : "disabled"}>Add failure</button></div>` : ""}
     ${pc.conc?.spell ? `<p>◎ Concentrating on <b>${esc(pc.conc.spell)}</b></p>` : ""}
     <div class="abil">${FIGHT_ABS.map(([key, label]) => `<div class="ab"><div class="n">${label}</div><div class="m">${signed(pc.mods?.[key])}</div><div class="s">${esc(pc.scores?.[key] ?? "—")}</div><div class="sv">Save ${signed(pcSaveBonus(pc, key))}</div></div>`).join("")}</div>
     ${defHTML(pc)}
-    ${attacks.length ? `<h4 class="sb-h">Attacks</h4>${attacks.map(a => `<p>${atkLine(a)}</p>`).join("")}` : ""}
+    ${attacks.length ? `<h4 class="sb-h">Attacks</h4>${attacks.map((a,i) => `<p>${atkLine(a)}${canChange&&!a.save?` <button type="button" class="btn sm" data-fight-crit="${i}" title="Confirm this hit was critical; roll doubled critical damage">Crit dmg</button>`:""}</p>`).join("")}` : ""}
     ${casting.length || spells.length ? `<h4 class="sb-h">Spells</h4>
       ${casting.map(s => `<p>${casting.length > 1 ? `<b>${esc(s.cls || pc.cls)}</b> · ` : ""}Spell save DC <b>${esc(s.dc)}</b> · Spell attack <b>${signed(s.atk)}</b></p>`).join("")}
       ${spells.length ? `<p>${spells.map(p => esc(p.n)).join(", ")}</p>` : ""}` : ""}
@@ -757,6 +759,22 @@ document.addEventListener("click", e => {
     if (w?.pc) fightOpenSheet(c, w.pc);
     return;
   }
+  const critical=e.target.closest("[data-fight-crit]");
+  if(critical){
+    const pc=standardPCById(FIGHT.sel?.startsWith("pc:")?FIGHT.sel.slice(3):"");
+    const attack=pc?.attacks?.[+critical.dataset.fightCrit];
+    if(!pc||!attack||attack.save||!fightCanChangePC(pc)){toast("Only the DM or this hero's player can roll for that sheet.");return;}
+    rollDamage(pc,`${attack.name} damage`,attack,true);pcPersist();Store.save(c);fightRender();return;
+  }
+  const deathAdjust=e.target.closest("[data-fight-death-adjust]");
+  if(deathAdjust){
+    const pc=standardPCById(deathAdjust.dataset.pc);
+    if(!pc||!fightCanChangePC(pc)||FIGHT.sel!==`pc:${pc.id}`){toast("Only the DM or this hero's player can change that sheet.");return;}
+    const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en,pc.id),track=deathAdjust.dataset.fightDeathAdjust;
+    if(!deathSaveAdjust(pc,track))return;
+    pcRecompute(pc);pcPersist();combatRecord(en,before,`${pc.name}: manually added a death-save ${track==="s"?"success":"failure"}`,concentrationBefore,c);
+    Store.save(c);rerenderEnc(c,en);fightRender();renderTracker();return;
+  }
   const econ=e.target.closest("[data-fecon],[data-fpower],[data-fpower-back]");
   if(econ){
     const w=fightWho(c,en,FIGHT.sel);if(!w||w.t!=="foe"||!foeEconOK(w.m))return;
@@ -872,6 +890,18 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   const box = e.target.closest && e.target.closest("#fightWin"); if (!box) return;
   const c = curCamp(), en = c && findEnc(c, FIGHT.eid); if (!en) return;
+  if(e.target.matches("[data-fight-hp-temp]")){
+    const pc=standardPCById(e.target.dataset.fightHpTemp);
+    if(!pc||!fightCanChangePC(pc)||FIGHT.sel!==`pc:${pc.id}`){fightRender();toast("Only the DM or this hero's player can change that sheet.");return;}
+    const input=e.target,current=Math.max(0,Math.trunc(+pc.hpTemp||0)),value=input.valueAsNumber;
+    if(!Number.isSafeInteger(value)||value<0){input.value=String(current);toast("Temporary hit points must be a whole number of zero or more.");return;}
+    if(value===current)return;
+    const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en,pc.id);
+    if(value===0||value>current)delete pc.armorerFieldSuit;
+    pc.hpTemp=value;if(value===0)endSymbioticEntity(pc);
+    pcRecompute(pc);pcPersist();combatRecord(en,before,`${pc.name}: temporary hit points ${current} → ${value}`,concentrationBefore,c);
+    Store.save(c);rerenderEnc(c,en);fightRender();renderTracker();return;
+  }
   if (e.target.dataset.fqk) {
     const w = fightWho(c, en, e.target.dataset.fqk), k = e.target.value; if (!w || !k) return;
     const before = combatSnapshot(en), concentrationBefore = combatConcentrationSnapshot(c,en);

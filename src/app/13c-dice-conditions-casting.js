@@ -424,6 +424,20 @@ function deathSave(c) {
   if (c.death.s >= 3) { c.death.stable = true; toast(`${c.name} is stable.`); }
   if (c.death.f >= 3) { c.death.dead = true; delete c.samuraiDeathTurn;delete c.conc;delete c.concCheck;artificerRecordDeath(c); companionOnOwnerDeath(c); toast(`${c.name} has died.`); }
 }
+function deathSaveAdjust(c, track) {
+  if (!c || !["s", "f"].includes(track) || +c.hpCur !== 0 || c.hpCur === "" || c.samuraiDeathTurn === "pending" || c.death?.dead) return false;
+  c.death = c.death || { s: 0, f: 0 };
+  if ((+c.death[track] || 0) >= 3) return false;
+  c.death[track] = Math.max(0, +c.death[track] || 0) + 1;
+  if (track === "f") c.death.stable = false;
+  else if (+c.death.s >= 3) c.death.stable = true;
+  if (c.death.stable) toast(`${c.name} is stable.`);
+  if (+c.death.f >= 3) {
+    c.death.dead = true; delete c.samuraiDeathTurn; delete c.conc; delete c.concCheck;
+    artificerRecordDeath(c); companionOnOwnerDeath(c); toast(`${c.name} has died.`);
+  }
+  return true;
+}
 function concSave(c) {
   const check=pendingConcentrationChecks(c)[0];if(!check)return;
   const dc = check.dc, spell=c.conc.spell, bonus = c.mods.con + (c.saves.includes("con") ? c.prof : 0) + itemSaveBonus(c);
@@ -449,7 +463,7 @@ function rcStatusHTML(c) {
     <div class="conc-row" id="sec-concentration"><span class="lbl" style="margin:0">Concentration</span>${c.conc ? `<span class="tag gold">${esc(c.conc.spell)}</span><button type="button" class="icon-btn" data-concend title="Stop concentrating" aria-label="Stop concentrating">✕</button>${c.concCheck ? `<button type="button" class="btn sm primary" data-concsave>🎲 CON save (DC ${c.concCheck})${pendingConcentrationChecks(c).length>1?` · ${pendingConcentrationChecks(c).length} pending`:""}</button>` : ""}` : `<input type="text" data-concset placeholder="Not concentrating — type a spell to start" aria-label="Concentrating on" style="max-width:280px">`}</div>
     ${D.dead ? `<div class="dying dead"><b>☠ ${esc(c.name)} has died.</b> <button type="button" class="btn sm" data-revive>Revive with 1 HP</button></div>`
       : c.samuraiDeathTurn==="pending"?`<div class="dying"><b>Strength before Death is available.</b> Use or decline it under Abilities.</div>`
-      : zero || D.s || D.f ? `<div class="dying"><b>${c.samuraiDeathTurn==="active"?"Strength before Death extra turn":D.stable ? "Stable at 0 HP" : "Dying"}</b><span class="dsr">Successes ${dots("s", D.s)}</span><span class="dsr">Failures ${dots("f", D.f)}</span>${D.stable ? "" : `<button type="button" class="btn sm primary" data-deathsave>🎲 Death save</button><button type="button" class="btn sm" data-stabilize>Stabilize</button>`}</div>` : ""}
+      : zero || D.s || D.f ? `<div class="dying"><b>${c.samuraiDeathTurn==="active"?"Strength before Death extra turn":D.stable ? "Stable at 0 HP" : "Dying"}</b><span class="dsr">Successes ${dots("s", D.s)}</span><span class="dsr">Failures ${dots("f", D.f)}</span>${D.stable ? "" : `<button type="button" class="btn sm primary" data-deathsave>🎲 Death save</button><button type="button" class="btn sm" data-stabilize>Stabilize</button>`}<button type="button" class="btn sm" data-death-adjust="s" ${+D.s >= 3 ? "disabled" : ""}>Add success</button><button type="button" class="btn sm" data-death-adjust="f" ${+D.f >= 3 ? "disabled" : ""}>Add failure</button></div>` : ""}
   </div>`;
 }
 /* ---- casting spells from the sheet: pick a slot, spend it, then roll what the spell does ---- */

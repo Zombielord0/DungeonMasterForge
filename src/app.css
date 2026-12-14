@@ -1812,6 +1812,8 @@ html.fight-open{overflow:hidden}
 .fight-dmg input{width:52px;padding:2px 4px}
 .fight-stats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .fight-stats span{background:var(--well);border:1px solid #000;border-radius:3px;padding:3px 8px;font-size:14px}
+.fight-stats .fight-hp-temp{width:64px;min-height:28px;padding:2px 4px}
+.fight-death-adjust{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0;padding:8px;background:var(--well);border:1px solid var(--line);border-radius:4px}
 .fight-character{overflow-wrap:anywhere}
 .fight-character-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:8px}
 .fight-character-top p{margin:0}

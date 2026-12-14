@@ -5,6 +5,7 @@ import vm from "node:vm";
 import { readFileSync } from "node:fs";
 const area = readFileSync(new URL("../src/app/05e-area-effects.js", import.meta.url), "utf8");
 const fight = readFileSync(new URL("../src/app/05b-fight.js", import.meta.url), "utf8");
+const dice = readFileSync(new URL("../src/app/13c-dice-conditions-casting.js", import.meta.url), "utf8");
 const undo = readFileSync(new URL("../src/app/13k-cast-undo.js", import.meta.url), "utf8");
 const stub = { document: { addEventListener() {} }, Store: { readOnly: false }, window: {}, FOE_ECON_SLOTS: [["action"], ["bonus"], ["reaction"]],
   COND_INCAP: ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"], condOn: (c, k) => !!(c.conds || {})[k], hasChoice: (c, k, id) => (c.choices?.[k] || []).includes(id),
@@ -13,6 +14,7 @@ const stub = { document: { addEventListener() {} }, Store: { readOnly: false }, 
 const ctx = vm.createContext(stub);
 vm.runInContext(area.slice(0, area.indexOf("/* ---- the panel ---- */")) + area.slice(area.indexOf("/* ---- C8.3"), area.indexOf("/* ---- events ---- */")), ctx);
 vm.runInContext(fight.slice(fight.indexOf("function fightSaveTotal("), fight.indexOf("function fightOnTurn(")), ctx);
+vm.runInContext(dice.slice(dice.indexOf("function deathSaveAdjust("), dice.indexOf("function concSave(")), ctx);
 const run = s => vm.runInContext(s, ctx);
 
 test("area damage: the save halves (rounding down), Evasion only on DEX saves for half", () => {
@@ -57,6 +59,20 @@ test("2014 Lucky: after the roll, one more d20 and keep the better; once per rol
   assert.equal(low.raw, 9, "a worse new die keeps the old one");
   assert.equal(run("fightResourceSave")({ ...spec, w: { pc: { ...pc, ed: "2024" } } }, p, "lucky14"), null, "2014 rules only");
   assert.equal(run("fightResourceSave")(spec, { }, "lucky14"), null, "only after a roll");
+});
+test("manual death-save adjustments enforce limits, stable state and death", () => {
+  const effects = [];
+  const c = vm.createContext({ toast() {}, artificerRecordDeath: () => effects.push("artificer"), companionOnOwnerDeath: () => effects.push("companion") });
+  vm.runInContext(dice.slice(dice.indexOf("function deathSaveAdjust("), dice.indexOf("function concSave(")), c);
+  const adjust = vm.runInContext("deathSaveAdjust", c), pc = { name: "Mira", hpCur: 0, death: { s: 0, f: 0 } };
+  assert.equal(adjust(pc, "s"), true); assert.equal(pc.death.s, 1); assert.ok(!pc.death.stable);
+  adjust(pc, "s"); assert.equal(adjust(pc, "s"), true); assert.equal(pc.death.stable, true);
+  assert.equal(adjust(pc, "s"), false, "success count is capped at three");
+  adjust(pc, "f"); assert.equal(pc.death.stable, false, "a new failure clears stable status");
+  adjust(pc, "f"); assert.equal(adjust(pc, "f"), true); assert.equal(pc.death.dead, true);
+  assert.deepEqual(effects, ["artificer", "companion"]);
+  assert.equal(adjust(pc, "f"), false, "death-save controls stop once dead");
+  assert.equal(adjust({ hpCur: 1, death: {} }, "s"), false, "death saves require zero HP");
 });
 test("cast undo: puts back only what the cast changed, and only while it's unchanged", () => {
   const c2 = vm.createContext({ document: { addEventListener() {} }, rollLog() {}, pcPersist() {}, esc: s => s });
