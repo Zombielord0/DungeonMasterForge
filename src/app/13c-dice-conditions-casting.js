@@ -912,6 +912,33 @@ function castPick(how) {
   const fx = $("#castFx"); if (fx) fx.textContent = castPreview(c, sp, how, ACTX.cast.ed,$("#castSource")?.value);
   const expert=$("#expertDivinationChoice");if(expert)expert.innerHTML=expertDivinationHTML(c,sp,how,ACTX.cast.ed);
   const go = $("#actModal [data-castgo]"); if (go) go.disabled = false;
+  castSupportTargetsUpdate();
+}
+const PARTY_SUPPORT_TARGET_RULES = Object.freeze({
+  "Aid": { base: 3 }, "Bless": { base: 3, perSlot: 1 }, "Darkvision": { base: 1, perSlot: 1 },
+  "Death Ward": { base: 1 }, "Enlarge/Reduce": { base: 1 }, "Enhance Ability": { base: 1 },
+  "Fly": { base: 1, perSlot: 1 }, "Freedom of Movement": { base: 1 }, "Haste": { base: 1 },
+  "Heroism": { base: 1, perSlot: 1 }, "Invisibility": { base: 1, perSlot: 1 }, "Longstrider": { base: 1, perSlot: 1 },
+  "Magic Weapon": { base: 1 }, "Protection from Energy": { base: 1 }, "Protection from Evil and Good": { base: 1 },
+  "Shield of Faith": { base: 1 }, "Warding Bond": { base: 1 }
+});
+function spellSupportTargetLimit(sp,slot=sp?.l||0) {
+  const rule=PARTY_SUPPORT_TARGET_RULES[sp?.n];
+  return rule?rule.base+Math.max(0,(rule.perSlot||0)*(slot-(sp.l||0))):0;
+}
+function castSupportTargetsUpdate() {
+  const group=$("#castSupportTargets");if(!group)return;
+  const {ed}=ACTX.cast||{},sp=spellByCatalogKey(ed,ACTX.cast?.catalogKey),how=$("#castSlot")?.value;
+  const max=sp?spellSupportTargetLimit(sp,castSlotLevel(ACTX.c,sp,how,ed)):0,boxes=$('[data-cast-target]',group),selected=boxes.filter(x=>x.checked).length;
+  for(const box of boxes)box.disabled=!box.checked&&selected>=max;
+  const count=$("#castSupportTargetCount");if(count)count.textContent=`${selected} selected · choose up to ${max}`;
+  const go=$("#actModal [data-castgo]");if(go)go.disabled=!max||selected<1||selected>max;
+}
+function castSupportTargetsHTML(c,sp,how,ed) {
+  if(!spellSupportTargetLimit(sp,castSlotLevel(c,sp,how,ed)))return "";
+  const targets=typeof actTargets==="function"?actTargets(c).pcs:[];
+  if(!targets.length)return "";
+  return `<fieldset id="castSupportTargets" class="field" style="margin:10px 0 0"><legend>Choose party targets</legend><p class="hint" style="margin:2px 0 6px">Select up to the spell’s limit. The cast is recorded; apply its effects using the target sheets and spell rules.</p><div class="aoe-list">${targets.map(t=>`<label class="aoe-t"><input type="checkbox" data-cast-target="${esc(t.id)}"> ${esc(t.label)}</label>`).join("")}</div><small id="castSupportTargetCount" class="muted"></small></fieldset>`;
 }
 const ARMOR_CASTING_WARNING = "You can't cast spells while wearing armor or a shield you aren't trained with.";
 function castDialog(c, ed, name, o = {}) {
@@ -947,7 +974,7 @@ function castDialog(c, ed, name, o = {}) {
       <div id="castSourceGroup">${first?castSourceHTML(c,sp,first[0],ed):""}</div>
       <div id="expertDivinationChoice">${first?expertDivinationHTML(c,sp,first[0],ed):""}</div>
       <input type="hidden" id="castSlot" value="${first ? esc(first[0]) : ""}">
-      <p id="castFx" class="cast-fx">${esc(first ? castPreview(c, sp, first[0], ed) : opts.some(x => !x[3]) ? "No slots left for this spell. Choose another way to cast." : unavailable)}</p></div>
+      <p id="castFx" class="cast-fx">${esc(first ? castPreview(c, sp, first[0], ed) : opts.some(x => !x[3]) ? "No slots left for this spell. Choose another way to cast." : unavailable)}</p>${first?castSupportTargetsHTML(c,sp,first[0],ed):""}</div>
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Close</button><button class="btn primary" type="button" data-castgo style="flex:0 0 auto" ${first ? "" : "disabled"}>✦ Cast</button></div>`;
   }
   const sources = spellPreparationSources(c,sp.n,ed,sp);
@@ -956,6 +983,7 @@ function castDialog(c, ed, name, o = {}) {
   const preparation = sources.length ? `<p class="hint">${grantedSpellStatus(sp.l, sources)} · ${esc(sources.map(spellGrantLabel).join(" / "))}</p>${limits.length?`<p class="hint">${esc(limits.join(" "))}</p>`:""}` : "";
   actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p class="hint">${esc(sp.hb?"Homebrew":sp.src?dmBook(sp.src).name:"SRD "+ed)}</p>${preparation}${rules}${cast}`);
   const m = $("#actBox"); if (m) m.classList.add("spell-box");
+  castSupportTargetsUpdate();
 }
 function eredarHeroicPresence(c,sp,ed=edOf(c)){
   if(!azerothSpecies(c,"draenei")||ed!==edOf(c)||c.heroicInspiration||c.death?.dead)return false;
@@ -1004,6 +1032,11 @@ function castGoRun() {
   if (!castOpts(c, sp, ed).some(o => o[0] === how && !o[3])) { toast("That cast is unavailable"); return; }
   c.used = c.used || {};
   let slot = castSlotLevel(c, sp, how, ed);
+  const supportLimit=spellSupportTargetLimit(sp,slot),targetBoxes=$("[data-cast-target]:checked"),supportTargets=targetBoxes.map(box=>box.dataset.castTarget);
+  if(supportLimit){
+    const available=new Set((typeof actTargets==="function"?actTargets(c).pcs:[]).map(t=>t.id));
+    if(!supportTargets.length||supportTargets.length>supportLimit||supportTargets.some(id=>!available.has(id))){toast("Choose at least one current party target within this spell’s limit.");return;}
+  }
   if (/^slot\d$/.test(how)) { const r = R.find(x => x.key === how); if (!r || resLeft(c, r) < 1) { toast("No slot of that level left"); return; } c.used[how] = (+c.used[how] || 0) + 1; slot = +how.slice(4); }
   else if (how === "pact") { const r = R.find(x => x.key === "pact"); if (!r || resLeft(c, r) < 1) { toast("No pact slot left"); return; } c.used.pact = (+c.used.pact || 0) + 1; slot = +(r.name.match(/level (\d)/) || [])[1] || sp.l; }
   else if (how === "potentDragonmark") { const r = R.find(x => x.key === "potentDragonmark"); if (!r || resLeft(c, r) < 1) { toast("No Dragonmark slot left"); return; } c.used.potentDragonmark = (+c.used.potentDragonmark || 0) + 1; slot = potentSlotLevel(c); }
@@ -1013,6 +1046,7 @@ function castGoRun() {
     if (grant.max !== Infinity) c.used[how] = (+c.used[how] || 0) + 1;
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
+  if(supportTargets.length){const names=supportTargets.map(id=>PCS.roster.find(pc=>"pc:"+pc.id===id)?.name).filter(Boolean);if(names.length)notes.push(`Targets: ${names.join(", ")}. Apply the spell’s effects to these party members.`);}
   notes.push(...sourceCastNotes(K,sp),...spellSniperNotes(c,sp,ed));
   const greaterNote=greaterMarkCastNote(c,sp,how,ed);if(greaterNote)notes.push(greaterNote);
   const aberrantNote=recordAberrantCast(c,sp,K,ed);if(aberrantNote)notes.push(aberrantNote);

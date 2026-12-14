@@ -1030,7 +1030,7 @@ async function pulseRead() {
 }
 /* what each topic of the counter fetches; each returns false when it didn't get through, so it's asked again */
 const PULSE_LOAD = {
-  chars: async () => { const ok = await poll(),linked=Store.get(trackerId()),active=linked?.encounters?.some(e=>e.status==="Active"); return (isDM() && (location.hash === "#party"||active) ? await loadParty() : true) && ok; },
+  chars: async () => { const ok = await poll(); return (isDM() && location.hash === "#party" ? await loadParty() : true) && ok; },
   chat: () => loadChat(),
   hb: () => loadHomebrew(),
   shared: () => isDM() ? true : loadShared(),
@@ -1468,20 +1468,9 @@ async function loadParty() {
   if (!isDM()) return true;
   const [m, a] = await Promise.all([api(campPath("members")), api(campPath("activity"))]);
   if (m.ok) S.members = m.data;
-  if (a.ok) { S.activity = a.data; syncPartyInitiativeRolls(a.data); }
+  if (a.ok) S.activity = a.data;
   renderParty();
   return m.ok && a.ok;
-}
-
-function syncPartyInitiativeRolls(activity) {
-  const campaignId=trackerId();
-  if(!campaignId||typeof combatSetPlayerInitiative!=="function")return;
-  for(const row of [...(activity||[])].reverse()){
-    const match=/^🎲\s*Initiative:\s*(-?\d+)(?:\D|$)/.exec(String(row.summary||""));
-    if(!match)continue;
-    const pc=PCS.roster.find(x=>x.id===row.characterId);
-    if(pc)combatSetPlayerInitiative(pc,Number(match[1]),{campaignId,at:row.at});
-  }
 }
 
 function partyCard(c) {

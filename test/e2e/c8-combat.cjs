@@ -18,7 +18,7 @@ const W = "#fightWin";
 (async () => {
   await new Promise(r => server.listen(0, r));
   const URL = `http://localhost:${server.address().port}/`;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {});
   try {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block" });
     await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
@@ -28,6 +28,7 @@ const W = "#fightWin";
       const rogue = pcEnsure(generateCharacter({ seed: "c8r", name: "Vex", cls: "Rogue", level: 7, ed: "2014" }));
       const cleric = pcEnsure(generateCharacter({ seed: "c8c", name: "Odo", cls: "Cleric", level: 5, ed: "2014" }));
       cleric.feats.push({ f: "Feat: Lucky", d: "Luck points" });
+      cleric.prepared.push({ n: "Bless", l: 1, ed: "2014", cls: "Cleric" });
       rogue.hpCur = rogue.hp; cleric.hpCur = cleric.hp;
       PCS.roster = [rogue, cleric]; pcPersist();
       const c = blankCampaign("Cinders"); c.sourceRules = { ...(c.sourceRules || {}), edition: "2014" };
@@ -52,6 +53,20 @@ const W = "#fightWin";
 
     await p.click(`[data-fopen="${ids.eid}"]`); await p.waitForTimeout(200);
     await p.click(`${W} [data-ea="roll"]`); await p.waitForTimeout(200);
+
+    /* ---- Party targeting for support spells ---- */
+    await p.evaluate(i => castDialog(PCS.roster.find(c => c.id === i.cleric), "2014", "Bless"), ids);
+    check("Bless offers party members in its target picker",
+      await p.locator("#castSupportTargets [data-cast-target]").count() === 2 &&
+      await p.locator('#castSupportTargets [data-cast-target="pc:' + ids.rogue + '"]').count() === 1);
+    check("Bless requires at least one target before it can be cast", !(await p.locator("[data-castgo]").isEnabled()));
+    await p.check('#castSupportTargets [data-cast-target="pc:' + ids.rogue + '"]');
+    check("a selected ally is recorded in the cast result", await p.locator("[data-castgo]").isEnabled());
+    check("support target limits scale for Bless but Haste stays single target",
+      await p.evaluate(() => spellSupportTargetLimit({ n: "Bless", l: 1 }, 2) === 4 && spellSupportTargetLimit({ n: "Haste", l: 3 }, 5) === 1));
+    await p.click("[data-castgo]"); await p.waitForTimeout(100);
+    check("the cast result names the chosen party member", (await p.locator("#actBox").innerText()).includes("Targets: Vex") || (await p.locator("#toast").textContent()).includes("Targets: Vex"));
+    await p.click("#actModal [data-actclose]");
 
     /* ---- C8.1 / C8.2: an area effect ---- */
     await p.click(`${W} [data-farea="open"]`);

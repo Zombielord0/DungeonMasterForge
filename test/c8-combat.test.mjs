@@ -15,6 +15,7 @@ const ctx = vm.createContext(stub);
 vm.runInContext(area.slice(0, area.indexOf("/* ---- the panel ---- */")) + area.slice(area.indexOf("/* ---- C8.3"), area.indexOf("/* ---- events ---- */")), ctx);
 vm.runInContext(fight.slice(fight.indexOf("function fightSaveTotal("), fight.indexOf("function fightOnTurn(")), ctx);
 vm.runInContext(dice.slice(dice.indexOf("function deathSaveAdjust("), dice.indexOf("function concSave(")), ctx);
+vm.runInContext(dice.slice(dice.indexOf("const PARTY_SUPPORT_TARGET_RULES"), dice.indexOf("function castSupportTargetsUpdate")), ctx);
 const run = s => vm.runInContext(s, ctx);
 
 test("area damage: the save halves (rounding down), Evasion only on DEX saves for half", () => {
@@ -73,6 +74,14 @@ test("manual death-save adjustments enforce limits, stable state and death", () 
   assert.deepEqual(effects, ["artificer", "companion"]);
   assert.equal(adjust(pc, "f"), false, "death-save controls stop once dead");
   assert.equal(adjust({ hpCur: 1, death: {} }, "s"), false, "death saves require zero HP");
+});
+test("party support spell target limits scale by slot where the spell allows it", () => {
+  const limit=run("spellSupportTargetLimit");
+  assert.equal(limit({n:"Bless",l:1},1),3);
+  assert.equal(limit({n:"Bless",l:1},3),5);
+  assert.equal(limit({n:"Haste",l:3},5),1);
+  assert.equal(limit({n:"Aid",l:2},4),3);
+  assert.equal(limit({n:"Fireball",l:3},5),0,"non-support spells do not get the party picker");
 });
 test("cast undo: puts back only what the cast changed, and only while it's unchanged", () => {
   const c2 = vm.createContext({ document: { addEventListener() {} }, rollLog() {}, pcPersist() {}, esc: s => s });
