@@ -2277,3 +2277,20 @@ html.on-home :is(#fside,#mobileNav,#fsideScrim){display:none!important}
   #rqForm .rq-shot img{max-width:min(180px,100%)}
   #rqMain{overflow-wrap:anywhere}
 }
+
+/* the player tour (25-tour.js) */
+#tourLayer{position:fixed;inset:0;z-index:200}
+#tourShade{position:absolute;inset:0}
+#tourSpot{position:fixed;border-radius:6px;border:2px solid var(--gold2,#f3d7a0);box-shadow:0 0 0 9999px rgba(8,6,4,.78);pointer-events:none}
+#tourSpot[hidden]{display:none}
+#tourLayer.nospot #tourShade{background:rgba(8,6,4,.78)}
+#tourCard{position:fixed;width:min(340px,calc(100vw - 16px));box-sizing:border-box;padding:14px 16px;background:#1c1510;color:var(--text,#f5e8d1);border:1px solid var(--gold,#c7a264);border-radius:8px;box-shadow:0 8px 30px #000a}
+#tourCard.tour-center{left:50%;top:50%;transform:translate(-50%,-50%)}
+#tourCard h2{margin:2px 0 6px;font-size:1.15rem;color:var(--gold2,#f3d7a0)}
+#tourCard p{margin:0 0 8px;line-height:1.45}
+#tourCard .tour-count{font-size:.75rem;color:var(--muted,#b9a98f)}
+#tourCard .tour-where{font-size:.85rem;color:var(--muted,#b9a98f)}
+.tour-btns{display:flex;gap:8px;align-items:center;margin-top:10px}.tour-btns span{flex:1}
+.tour-btns .btn{min-height:40px}
+@media (max-width:760px){#tourBtn{padding-inline:8px}}
+body:not(.portal-player) #tourBtn{display:none!important}
