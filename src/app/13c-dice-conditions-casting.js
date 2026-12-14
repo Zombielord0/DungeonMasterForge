@@ -929,7 +929,7 @@ function spellSupportTargetLimit(sp,slot=sp?.l||0) {
 function castSupportTargetsUpdate() {
   const group=$("#castSupportTargets");if(!group)return;
   const {ed}=ACTX.cast||{},sp=spellByCatalogKey(ed,ACTX.cast?.catalogKey),how=$("#castSlot")?.value;
-  const max=sp?spellSupportTargetLimit(sp,castSlotLevel(ACTX.c,sp,how,ed)):0,boxes=$('[data-cast-target]',group),selected=boxes.filter(x=>x.checked).length;
+  const max=sp?spellSupportTargetLimit(sp,castSlotLevel(ACTX.c,sp,how,ed)):0,boxes=$$('[data-cast-target]',group),selected=boxes.filter(x=>x.checked).length;
   for(const box of boxes)box.disabled=!box.checked&&selected>=max;
   const count=$("#castSupportTargetCount");if(count)count.textContent=`${selected} selected · choose up to ${max}`;
   const go=$("#actModal [data-castgo]");if(go)go.disabled=!max||selected<1||selected>max;
@@ -1032,7 +1032,7 @@ function castGoRun() {
   if (!castOpts(c, sp, ed).some(o => o[0] === how && !o[3])) { toast("That cast is unavailable"); return; }
   c.used = c.used || {};
   let slot = castSlotLevel(c, sp, how, ed);
-  const supportLimit=spellSupportTargetLimit(sp,slot),targetBoxes=$("[data-cast-target]:checked"),supportTargets=targetBoxes.map(box=>box.dataset.castTarget);
+  const supportLimit=spellSupportTargetLimit(sp,slot),targetBoxes=$$("#castSupportTargets [data-cast-target]:checked"),supportTargets=targetBoxes.map(box=>box.dataset.castTarget);
   if(supportLimit){
     const available=new Set((typeof actTargets==="function"?actTargets(c).pcs:[]).map(t=>t.id));
     if(!supportTargets.length||supportTargets.length>supportLimit||supportTargets.some(id=>!available.has(id))){toast("Choose at least one current party target within this spell’s limit.");return;}

@@ -54,7 +54,21 @@ const W = "#fightWin";
     await p.click(`[data-fopen="${ids.eid}"]`); await p.waitForTimeout(200);
     await p.click(`${W} [data-ea="roll"]`); await p.waitForTimeout(200);
 
+    /* ---- Casting from the sheet, end to end (PR 41 review: the target picker threw on every cast) ---- */
+    await p.evaluate(i => { const pc = PCS.roster.find(c => c.id === i.cleric); pc.prepared.push({ n: "Guiding Bolt", l: 1, ed: "2014", cls: "Cleric" }); }, ids);
+    const ordBefore = (await pcs())[ids.cleric], ordErrs = errs.length;
+    await p.evaluate(i => castDialog(PCS.roster.find(c => c.id === i.cleric), "2014", "Guiding Bolt"), ids);
+    await p.waitForSelector("#actModal.open [data-castgo]");
+    check("an ordinary leveled spell has no party target picker", await p.locator("#castSupportTargets").count() === 0);
+    await p.evaluate(() => { const b = document.querySelector('#actModal [data-castlv="slot1"]'); if (b) b.click(); });
+    await p.click("#actModal [data-castgo]"); await p.waitForTimeout(150);
+    const ordAfter = (await pcs())[ids.cleric];
+    check("casting Guiding Bolt from the sheet spends a 1st-level slot without a page error",
+      (ordAfter.used.slot1 || 0) === (ordBefore.used.slot1 || 0) + 1 && errs.length === ordErrs, JSON.stringify(ordAfter.used) + " " + errs.slice(ordErrs).join(" | "));
+    await p.evaluate(() => { if (document.querySelector("#actModal.open")) actClose(); });
+
     /* ---- Party targeting for support spells ---- */
+    const blessBefore = (await pcs())[ids.cleric], blessErrs = errs.length;
     await p.evaluate(i => castDialog(PCS.roster.find(c => c.id === i.cleric), "2014", "Bless"), ids);
     check("Bless offers party members in its target picker",
       await p.locator("#castSupportTargets [data-cast-target]").count() === 2 &&
@@ -66,6 +80,10 @@ const W = "#fightWin";
       await p.evaluate(() => spellSupportTargetLimit({ n: "Bless", l: 1 }, 2) === 4 && spellSupportTargetLimit({ n: "Haste", l: 3 }, 5) === 1));
     await p.click("[data-castgo]"); await p.waitForTimeout(100);
     check("the cast result names the chosen party member", (await p.locator("#actBox").innerText()).includes("Targets: Vex") || (await p.locator("#toast").textContent()).includes("Targets: Vex"));
+    const blessAfter = (await pcs())[ids.cleric];
+    check("casting Bless with a party target spends a slot without a page error",
+      Object.values(blessAfter.used).reduce((a, b) => a + (+b || 0), 0) === Object.values(blessBefore.used).reduce((a, b) => a + (+b || 0), 0) + 1 && errs.length === blessErrs,
+      JSON.stringify(blessAfter.used) + " " + errs.slice(blessErrs).join(" | "));
     await p.click("#actModal [data-actclose]");
 
     /* ---- C8.1 / C8.2: an area effect ---- */
