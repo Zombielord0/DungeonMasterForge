@@ -23,7 +23,7 @@ Only signed-in campaign members join; the server uses the sign-in and the member
 2. It then checks `GET /live/answer` **once a second for at most 30 s** (`LIVE_ANSWER_MS`), only during the join. Nothing polls during play.
 3. The DM's page sees the new offer on its next change-counter tick (the offer rings the `live` topic) and `liveFetchOffers` makes an answer with `liveAnswer`, sent with `PUT /live/answer`.
 4. The channel opens (15 s limit). `LIVE.auto` is then set, so if the DM goes away and comes back (or starts again), the player rejoins without a click (`liveOnPulse`).
-5. A player who isn't on the table sees a "The DM is live" banner with **Join the table** (`liveBanner`). Sitting on the `#live` view joins by itself.
+5. A player who isn't on the table sees a "The DM is live" banner with **Join the table** (`liveBanner`), styled as the app's main button (`btn primary`) since 2026-12-14; it had looked greyed out. Sitting on the `#live` view joins by itself.
 
 ## API routes (`netlify/lib/api.mjs` `liveRoute`, `netlify/lib/live.mjs`)
 

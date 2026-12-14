@@ -137,6 +137,33 @@ const PX_HELPER = () => {
       await p.evaluate(() => { LIVEV.fitted = ""; liveDraw(); }); await p.waitForTimeout(200);
     };
 
+    // ---- 6. the "Join the table" button looks like the app's main button, not a greyed-out one
+    if (part("banner")) {
+      const p = (await getPip()).p;
+      await tableUp();
+      const up = await p.waitForSelector("#liveBanner button", { timeout: 15000 }).then(() => true).catch(() => false);
+      /* the button's main colour (the commonest in a picture of it) against its text colour, and a plain disabled button beside it */
+      await p.evaluate(() => { const b = document.createElement("button"); b.id = "__ref"; b.type = "button"; b.disabled = true; b.textContent = "Join the table"; document.getElementById("liveBanner").appendChild(b); });
+      const look = async sel => {
+        const shot = (await p.locator(sel).screenshot()).toString("base64");
+        return p.evaluate(async ([sel, b64]) => {
+          const bmp = await createImageBitmap(await (await fetch("data:image/png;base64," + b64)).blob());
+          const cv = document.createElement("canvas"); cv.width = bmp.width; cv.height = bmp.height; const g = cv.getContext("2d"); g.drawImage(bmp, 0, 0);
+          const px = g.getImageData(0, 0, cv.width, cv.height).data, bins = new Map();
+          for (let i = 0; i < px.length; i += 4) { const k = (px[i] >> 4) + "," + (px[i + 1] >> 4) + "," + (px[i + 2] >> 4); const e = bins.get(k) || { n: 0, r: 0, g: 0, b: 0 }; e.n++; e.r += px[i]; e.g += px[i + 1]; e.b += px[i + 2]; bins.set(k, e); }
+          const top = [...bins.values()].sort((a, b) => b.n - a.n)[0], bg = [top.r / top.n, top.g / top.n, top.b / top.n];
+          const fg = getComputedStyle(document.querySelector(sel)).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+          const L = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+          const a = L(bg), b = L(fg);
+          return { bg: bg.map(Math.round), fg, ratio: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
+        }, [sel, shot]);
+      };
+      const btn = await look("#liveBanner button:not(#__ref)"), ref = await look("#__ref");
+      await p.evaluate(() => document.getElementById("__ref").remove());
+      const diff = btn.bg.reduce((s, v, i) => s + Math.abs(v - ref.bg[i]), 0);
+      check("banner: Join the table looks like a main button (not the disabled grey) with text contrast of at least 4.5:1", up && btn.ratio >= 4.5 && diff > 60, JSON.stringify({ up, btn, ref, diff }));
+    }
+
     // ---- 3. an aliased token doesn't show its kind on the player's table
     if (part("alias")) {
       await tableUp();
