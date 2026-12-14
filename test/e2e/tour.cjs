@@ -20,8 +20,8 @@ async function open(browser, URL, vp) {
   return { p, ctx };
 }
 (async () => {
-  await new Promise(r => server.listen(8888, r));
-  const URL = "http://localhost:8888/", browser = await chromium.launch();
+  await new Promise(r => server.listen(8886, r));
+  const URL = "http://localhost:8886/", browser = await chromium.launch();
   /* laptop, offline visitor: no automatic tour, but the button plays it */
   let { p, ctx } = await open(browser, URL, { width: 1280, height: 800 });
   await p.waitForTimeout(1500);

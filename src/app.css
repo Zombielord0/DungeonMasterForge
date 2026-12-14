@@ -1027,7 +1027,7 @@ nav a[hidden]{display:none}
    It slides out of the way while scrolling down or typing (hdr-away, set by hdrAuto) and comes back on scroll-up. */
 @media (max-width:600px){
   html:not(.hdr-full) header{padding-top:6px;padding-bottom:6px}
-  html:not(.hdr-full) header>:not(.hdr-toggle):not(.hdr-mini-label):not(.news-btn):not(.forge-update):not(#installBtn){display:none}
+  html:not(.hdr-full) header>:not(.hdr-toggle):not(.hdr-mini-label):not(.news-btn):not(.forge-update):not(#installBtn):not(#tourBtn){display:none}
   header>#installBtn{min-height:44px;white-space:nowrap}
   .forge-update .btn{min-height:44px}
   header{transition:transform .22s ease;padding-top:max(6px,env(safe-area-inset-top))}
