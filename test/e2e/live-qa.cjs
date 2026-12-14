@@ -156,6 +156,25 @@ const PX_HELPER = () => {
       check("alias: aliased foes reach the player with no foe kind and are drawn a neutral grey; the DM still has them as foes", seen.al1 && seen.al1.kind !== "foe" && seen.al2 && seen.al2.kind !== "foe" && seen.al1.kind === seen.al2.kind && grey && dmKinds.join() === "foe,foe", JSON.stringify({ seen, dmKinds }));
     }
 
+    // ---- 4. names of tokens side by side don't overlap
+    if (part("labels")) {
+      await tableUp();
+      await pair(["lb1", "lb2"], ["Grimgor the Goblin", "Gruk the Goblin Shaman"], "foe");
+      await atTable(pia.p, ["lb1", "lb2"]);
+      const boxes = await pia.p.evaluate(() => {
+        if (!LIVEV.showNames) document.querySelector("#liveNames").click();
+        /* where each name is written on the canvas, taken from the drawing itself */
+        const rec = [], o = CanvasRenderingContext2D.prototype.fillText;
+        CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { if (this.canvas.id === "liveCanvas") rec.push({ t: String(t), x, y, w: this.measureText(t).width, align: this.textAlign }); return o.apply(this, arguments); };
+        try { liveDraw(); } finally { CanvasRenderingContext2D.prototype.fillText = o; }
+        const box = n => { const c = rec.find(r => r.t === n); return c && { x: c.x - c.w / 2 - 2, y: c.y - 13, w: c.w + 4, h: 17 }; };
+        const sq = LIVEV.scene.map.ppg * LIVEV.zoom;
+        return { a: box("Grimgor the Goblin"), b: box("Gruk the Goblin Shaman"), sq };
+      });
+      const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+      check("labels: with Names on, the names of two tokens side by side are both written and their boxes don't intersect", boxes.a && boxes.b && !hit(boxes.a, boxes.b), JSON.stringify(boxes));
+    }
+
     // ---- 2. QA-4: the table closes when the DM's hosting tab goes away without pressing End (last: it reloads the DM's page)
     if (part("close")) {
       const pip = await getPip();

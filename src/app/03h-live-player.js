@@ -83,11 +83,17 @@ function liveDraw() {
     tokenDraw(g, t, c.x, c.y, r, img);
     if (t.facing) { const a = (t.facing - 90) * Math.PI / 180; g.beginPath(); g.arc(c.x + Math.cos(a) * (r + 3), c.y + Math.sin(a) * (r + 3), 3, 0, 7); g.fillStyle = "#f6bd62"; g.fill(); }
   }
-  /* names: canvas text only */
+  /* names: canvas text only. Each name goes below its token, else above, else a line further out; a name that would
+     still run into another is left out (hover, or tap and hold, shows it). The hovered token's name is placed first. */
   g.font = "600 13px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
-  for (const t of list) {
-    if (!LIVEV.showNames && LIVEV.hover !== t.id) continue;
-    const c = liveTokC(t), r = liveTokR(t), y = c.y + r + 15, name = String(t.name).slice(0, 40);
+  const placed = [], hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const named = list.filter(t => LIVEV.showNames || LIVEV.hover === t.id).sort((a, b) => (b.id === LIVEV.hover) - (a.id === LIVEV.hover));
+  for (const t of named) {
+    const c = liveTokC(t), r = liveTokR(t), name = String(t.name).slice(0, 40), w = g.measureText(name).width + 4, h = 17;
+    const ys = [c.y + r + 15, c.y - r - 6, c.y + r + 15 + h, c.y - r - 6 - h];
+    let y = null;
+    for (const cy of ys) { const b = { x: c.x - w / 2, y: cy - 13, w, h }; if (!placed.some(p => hit(p, b))) { y = cy; placed.push(b); break; } }
+    if (y === null) { if (t.id !== LIVEV.hover) continue; y = ys[0]; }
     g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.85)"; g.strokeText(name, c.x, y); g.fillStyle = "#f3e3b8"; g.fillText(name, c.x, y);
   }
   /* the distance of a drag */
