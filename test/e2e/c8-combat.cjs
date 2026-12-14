@@ -73,11 +73,15 @@ const W = "#fightWin";
     check("Bless offers party members in its target picker",
       await p.locator("#castSupportTargets [data-cast-target]").count() === 2 &&
       await p.locator('#castSupportTargets [data-cast-target="pc:' + ids.rogue + '"]').count() === 1);
-    check("Bless requires at least one target before it can be cast", !(await p.locator("[data-castgo]").isEnabled()));
+    check("the party picker is optional: Bless can be cast with nobody ticked", await p.locator("[data-castgo]").isEnabled());
     await p.check('#castSupportTargets [data-cast-target="pc:' + ids.rogue + '"]');
     check("a selected ally is recorded in the cast result", await p.locator("[data-castgo]").isEnabled());
     check("support target limits scale for Bless but Haste stays single target",
       await p.evaluate(() => spellSupportTargetLimit({ n: "Bless", l: 1 }, 2) === 4 && spellSupportTargetLimit({ n: "Haste", l: 3 }, 5) === 1));
+    await p.check('#castSupportTargets [data-cast-target="pc:' + ids.cleric + '"]');
+    check("ticking past the 1st-level limit isn't possible (3 for Bless, 2 heroes here, so both stay open)",
+      await p.locator("#castSupportTargets [data-cast-target]:disabled").count() === 0 && await p.locator("[data-castgo]").isEnabled());
+    await p.uncheck('#castSupportTargets [data-cast-target="pc:' + ids.cleric + '"]');
     await p.click("[data-castgo]"); await p.waitForTimeout(100);
     check("the cast result names the chosen party member", (await p.locator("#actBox").innerText()).includes("Targets: Vex") || (await p.locator("#toast").textContent()).includes("Targets: Vex"));
     const blessAfter = (await pcs())[ids.cleric];

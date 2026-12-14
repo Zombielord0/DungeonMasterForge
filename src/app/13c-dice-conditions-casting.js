@@ -914,31 +914,37 @@ function castPick(how) {
   const go = $("#actModal [data-castgo]"); if (go) go.disabled = false;
   castSupportTargetsUpdate();
 }
+/* Party targets for support spells: an optional picker that only notes who was targeted. base = creatures at the
+   spell's own level; perSlot = extra creatures per slot level above it, from the SRD 5.1 "At Higher Levels" and
+   SRD 5.2 "Using a Higher-Level Spell Slot" text. by2024 / by2014 override an edition whose text differs.
+   Heroism 2014 keeps perSlot: SRD 5.1 has the clause, though data/spells.json's 2014 entry lost it. */
 const PARTY_SUPPORT_TARGET_RULES = Object.freeze({
-  "Aid": { base: 3 }, "Bless": { base: 3, perSlot: 1 }, "Darkvision": { base: 1, perSlot: 1 },
-  "Death Ward": { base: 1 }, "Enlarge/Reduce": { base: 1 }, "Enhance Ability": { base: 1 },
-  "Fly": { base: 1, perSlot: 1 }, "Freedom of Movement": { base: 1 }, "Haste": { base: 1 },
+  "Aid": { base: 3 }, "Bless": { base: 3, perSlot: 1 }, "Darkvision": { base: 1 },
+  "Death Ward": { base: 1 }, "Enlarge/Reduce": { base: 1 }, "Enhance Ability": { base: 1, perSlot: 1 },
+  "Fly": { base: 1, perSlot: 1 }, "Freedom of Movement": { base: 1, by2024: { perSlot: 1 } }, "Haste": { base: 1 },
   "Heroism": { base: 1, perSlot: 1 }, "Invisibility": { base: 1, perSlot: 1 }, "Longstrider": { base: 1, perSlot: 1 },
   "Magic Weapon": { base: 1 }, "Protection from Energy": { base: 1 }, "Protection from Evil and Good": { base: 1 },
   "Shield of Faith": { base: 1 }, "Warding Bond": { base: 1 }
 });
-function spellSupportTargetLimit(sp,slot=sp?.l||0) {
-  const rule=PARTY_SUPPORT_TARGET_RULES[sp?.n];
-  return rule?rule.base+Math.max(0,(rule.perSlot||0)*(slot-(sp.l||0))):0;
+function spellSupportTargetLimit(sp,slot=sp?.l||0,ed="2014") {
+  const named=sp&&!sp.hb?PARTY_SUPPORT_TARGET_RULES[sp.n]:null;if(!named)return 0;
+  const rule={...named,...(named["by"+ed]||{})};
+  return rule.base+Math.max(0,(rule.perSlot||0)*((+slot||0)-(sp.l||0)));
 }
 function castSupportTargetsUpdate() {
   const group=$("#castSupportTargets");if(!group)return;
   const {ed}=ACTX.cast||{},sp=spellByCatalogKey(ed,ACTX.cast?.catalogKey),how=$("#castSlot")?.value;
-  const max=sp?spellSupportTargetLimit(sp,castSlotLevel(ACTX.c,sp,how,ed)):0,boxes=$$('[data-cast-target]',group),selected=boxes.filter(x=>x.checked).length;
+  const max=sp?spellSupportTargetLimit(sp,castSlotLevel(ACTX.c,sp,how,ed),ed):0,boxes=$$('[data-cast-target]',group),selected=boxes.filter(x=>x.checked).length;
   for(const box of boxes)box.disabled=!box.checked&&selected>=max;
-  const count=$("#castSupportTargetCount");if(count)count.textContent=`${selected} selected · choose up to ${max}`;
-  const go=$("#actModal [data-castgo]");if(go)go.disabled=!max||selected<1||selected>max;
+  const count=$("#castSupportTargetCount");if(count)count.textContent=selected>max?`${selected} selected · this slot allows ${max}; untick some`:`${selected} selected · up to ${max}`;
+  /* the picker is optional (NPCs, summons, allies outside the party, a weapon): it only blocks a cast with too many ticked */
+  const go=$("#actModal [data-castgo]");if(go&&how)go.disabled=selected>max;
 }
 function castSupportTargetsHTML(c,sp,how,ed) {
-  if(!spellSupportTargetLimit(sp,castSlotLevel(c,sp,how,ed)))return "";
+  if(!spellSupportTargetLimit(sp,castSlotLevel(c,sp,how,ed),ed))return "";
   const targets=typeof actTargets==="function"?actTargets(c).pcs:[];
   if(!targets.length)return "";
-  return `<fieldset id="castSupportTargets" class="field" style="margin:10px 0 0"><legend>Choose party targets</legend><p class="hint" style="margin:2px 0 6px">Select up to the spell’s limit. The cast is recorded; apply its effects using the target sheets and spell rules.</p><div class="aoe-list">${targets.map(t=>`<label class="aoe-t"><input type="checkbox" data-cast-target="${esc(t.id)}"> ${esc(t.label)}</label>`).join("")}</div><small id="castSupportTargetCount" class="muted"></small></fieldset>`;
+  return `<fieldset id="castSupportTargets" class="field" style="margin:10px 0 0"><legend>Party targets (optional)</legend><p class="hint" style="margin:2px 0 6px">Tick party members to name them in the cast, up to the spell’s limit. Leave them clear for an NPC, a summon, an object or anyone outside the party. Apply the effects on the target sheets.</p><div class="aoe-list">${targets.map(t=>`<label class="aoe-t"><input type="checkbox" data-cast-target="${esc(t.id)}"> ${esc(t.label)}</label>`).join("")}</div><small id="castSupportTargetCount" class="muted"></small></fieldset>`;
 }
 const ARMOR_CASTING_WARNING = "You can't cast spells while wearing armor or a shield you aren't trained with.";
 function castDialog(c, ed, name, o = {}) {
@@ -1032,10 +1038,10 @@ function castGoRun() {
   if (!castOpts(c, sp, ed).some(o => o[0] === how && !o[3])) { toast("That cast is unavailable"); return; }
   c.used = c.used || {};
   let slot = castSlotLevel(c, sp, how, ed);
-  const supportLimit=spellSupportTargetLimit(sp,slot),targetBoxes=$$("#castSupportTargets [data-cast-target]:checked"),supportTargets=targetBoxes.map(box=>box.dataset.castTarget);
-  if(supportLimit){
+  const supportLimit=spellSupportTargetLimit(sp,slot,ed),targetBoxes=supportLimit?$$("#castSupportTargets [data-cast-target]:checked"):[],supportTargets=targetBoxes.map(box=>box.dataset.castTarget);
+  if(supportTargets.length){ /* optional: no ticks casts as before */
     const available=new Set((typeof actTargets==="function"?actTargets(c).pcs:[]).map(t=>t.id));
-    if(!supportTargets.length||supportTargets.length>supportLimit||supportTargets.some(id=>!available.has(id))){toast("Choose at least one current party target within this spell’s limit.");return;}
+    if(supportTargets.length>supportLimit||supportTargets.some(id=>!available.has(id))){toast(`Tick at most ${supportLimit} current party member${supportLimit===1?"":"s"} for this slot, or none.`);return;}
   }
   if (/^slot\d$/.test(how)) { const r = R.find(x => x.key === how); if (!r || resLeft(c, r) < 1) { toast("No slot of that level left"); return; } c.used[how] = (+c.used[how] || 0) + 1; slot = +how.slice(4); }
   else if (how === "pact") { const r = R.find(x => x.key === "pact"); if (!r || resLeft(c, r) < 1) { toast("No pact slot left"); return; } c.used.pact = (+c.used.pact || 0) + 1; slot = +(r.name.match(/level (\d)/) || [])[1] || sp.l; }

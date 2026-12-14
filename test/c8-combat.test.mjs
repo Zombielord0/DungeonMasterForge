@@ -83,6 +83,25 @@ test("party support spell target limits scale by slot where the spell allows it"
   assert.equal(limit({n:"Aid",l:2},4),3);
   assert.equal(limit({n:"Fireball",l:3},5),0,"non-support spells do not get the party picker");
 });
+test("party support target limits match the SRD higher-level text in each edition", () => {
+  const limit=run("spellSupportTargetLimit");
+  for (const ed of ["2014","2024"]) {
+    assert.equal(limit({n:"Darkvision",l:2},5,ed),1,`Darkvision ${ed} doesn't scale`);
+    assert.equal(limit({n:"Enhance Ability",l:2},2,ed),1,`Enhance Ability ${ed} at 2nd`);
+    assert.equal(limit({n:"Enhance Ability",l:2},4,ed),3,`Enhance Ability ${ed}: one more per slot above 2nd`);
+    assert.equal(limit({n:"Fly",l:3},5,ed),3);
+    assert.equal(limit({n:"Invisibility",l:2},3,ed),2);
+    assert.equal(limit({n:"Longstrider",l:1},3,ed),3);
+    assert.equal(limit({n:"Heroism",l:1},2,ed),2);
+    assert.equal(limit({n:"Aid",l:2},5,ed),3,"Aid's higher slots add hit points, not targets");
+    assert.equal(limit({n:"Magic Weapon",l:2},6,ed),1,"Magic Weapon's higher slots raise the bonus, not targets");
+    for (const n of ["Death Ward","Enlarge/Reduce","Haste","Protection from Energy","Protection from Evil and Good","Shield of Faith","Warding Bond"])
+      assert.equal(limit({n,l:1},9,ed),1,`${n} ${ed} stays one target`);
+  }
+  assert.equal(limit({n:"Freedom of Movement",l:4},6,"2014"),1,"2014 Freedom of Movement doesn't scale");
+  assert.equal(limit({n:"Freedom of Movement",l:4},6,"2024"),3,"2024 Freedom of Movement: one more per slot above 4");
+  assert.equal(limit({n:"Bless",l:1,hb:true},1,"2014"),0,"a homebrew spell with the same name isn't assumed to match");
+});
 test("cast undo: puts back only what the cast changed, and only while it's unchanged", () => {
   const c2 = vm.createContext({ document: { addEventListener() {} }, rollLog() {}, pcPersist() {}, esc: s => s });
   vm.runInContext(undo, c2);
