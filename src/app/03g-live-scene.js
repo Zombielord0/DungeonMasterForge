@@ -45,13 +45,19 @@ async function liveMapPicture(d) {
       ctx.fillStyle = "#000";
       ctx.fillRect(start*ppg,y*ppg,(x-start)*ppg,ppg);
     }
-    // Lossy WebP/JPEG can leave encoded image detail in pixels covered by fog.
-    // PNG keeps the privacy mask exact; reduce resolution only if needed to fit the 8 MB channel cap.
-    const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+    // The fogged squares are solid black on the canvas before it is encoded, so the encoder never sees what's under
+    // them: lossy WebP (JPEG where WebP can't be made) is safe and much smaller than PNG. Its only artefacts are faint
+    // smudges of the visible squares at their edges. Reduce resolution only if needed to fit the 8 MB channel cap.
+    const blob = await liveEncodePicture(cv);
     if (blob && blob.size <= LIVE_PIC_MAX) return { blob, ppg };
     if (ppg <= 1) throw new Error("The player-safe map image is too large to send");
     ppg = Math.max(1, Math.floor(ppg * 0.75));
   }
+}
+async function liveEncodePicture(cv) {
+  const as = type => new Promise(r => cv.toBlob(r, type, 0.85));
+  const webp = await as("image/webp");
+  return webp && webp.type === "image/webp" ? webp : as("image/jpeg"); /* a browser without WebP hands back PNG */
 }
 function liveFog(d) { return HOST.fog && HOST.fog.length === d.W * d.H && HOST.key === liveMapId(d) ? HOST.fog : new Uint8Array(d.W * d.H); }
 function liveSceneFor(uid) {
@@ -82,6 +88,19 @@ const LIVE_SENT = new Map(); /* uid -> what that player already has: { scene (JS
 const LIVE_MAPPICS = new Map(); /* map picture key -> Promise<{ blob, ppg }>; only the latest is kept */
 const LIVE_PINGAT = new Map();
 let liveTimer = 0, liveRunning = false, liveAgain = false;
+/* A fog brush stroke changes the fog many times a second. Each player gets the new fog in the scene at once (50 ms),
+   but a new map picture (up to a few MB) only once the fog has stayed still for LIVE_PIC_SETTLE ms, so a drag sends one.
+   Meanwhile the player keeps the older picture: newly revealed squares stay black a moment, and nothing hidden is sent. */
+const LIVE_PIC_SETTLE = 500;
+let livePicSeen = { key: "", at: 0 }, livePicTimer = 0;
+function livePicSettled(key) {
+  const now = Date.now();
+  if (livePicSeen.key !== key) livePicSeen = { key, at: now };
+  const wait = livePicSeen.at + LIVE_PIC_SETTLE - now;
+  if (wait <= 0) return true;
+  clearTimeout(livePicTimer); livePicTimer = setTimeout(liveRefresh, wait + 10);
+  return false;
+}
 /* a short wait (50 ms), then each player is sent their scene if it changed since the last one */
 function liveRefresh() { if (LIVE.role !== "dm") return; clearTimeout(liveTimer); liveTimer = setTimeout(liveRun, 50); }
 async function liveRun() {
@@ -105,16 +124,17 @@ function liveDataBlob(url) {
 async function liveSyncPeer(uid) {
   const p = LIVE.peers.get(uid), d = currentMap; if (!p || p.state !== "open" || !d || !liveHostCurrent()) return;
   const sc = liveSceneFor(uid); if (!sc) return;
-  let st = LIVE_SENT.get(uid); if (!st) LIVE_SENT.set(uid, st = { scene: "", pic: "", pics: new Set() });
+  let st = LIVE_SENT.get(uid); if (!st) LIVE_SENT.set(uid, st = { scene: "", pic: "", picMap: "", pics: new Set() });
   const key = livePicKey(d), json = JSON.stringify(sc);
   let mapPic = null;
-  if (st.pic !== key) {
+  /* a new map (or a new player) gets its picture at once; a fog change on the same map waits for the fog to settle */
+  if (st.pic !== key && (st.picMap !== sc.map.id || livePicSettled(key))) {
     if (!LIVE_MAPPICS.has(key)) { LIVE_MAPPICS.clear(); LIVE_MAPPICS.set(key, liveMapPicture(d)); }
     mapPic = LIVE_MAPPICS.get(key);
     const r = await mapPic;
     if (!r || !r.blob) throw new Error("The player-safe map image couldn't be created");
     if (!liveHostCurrent() || LIVE.peers.get(uid) !== p || currentMap !== d || livePicKey(d) !== key) return;
-    st.pic = key;
+    st.pic = key; st.picMap = sc.map.id;
     liveSend(uid, { t: "map", id: sc.map.id, ppg: sc.map.ppg });
     mapPic = r;
   }

@@ -138,6 +138,20 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
         await dm.evaluate(() => { HOST.fog.fill(1); tokChanged(); });
         await pl2.waitForFunction(r => fogDecode(scene.fog, r.W * r.H).every(v => v === 1), room, { timeout: 3000 }).catch(() => { });
       }
+      // a fog brush stroke (many fog changes in a row) sends the player one new map picture, not one per change
+      {
+        await pl2.waitForTimeout(800); /* let the picture for the last fog change arrive first */
+        await pl2.evaluate(() => { window.blobs2 = []; window.nScene0 = window.nScene; });
+        for (let i = 0; i < 12; i++) {
+          await dm.evaluate(i => { HOST.fog[i] = HOST.fog[i] ? 0 : 1; tokChanged(); }, i);
+          await dm.waitForTimeout(250); /* a slow brush drag: one change every quarter second for 3 s */
+        }
+        await pl2.waitForTimeout(1500);
+        const burst = await pl2.evaluate(() => ({ pics: blobs2.filter(id => id.startsWith("map:")).length, scenes: window.nScene - window.nScene0 }));
+        check("a burst of 12 fog changes sends the player 1 or 2 map pictures (each scene still goes at once)", burst.pics >= 1 && burst.pics <= 2 && burst.scenes >= 6, JSON.stringify(burst));
+        await dm.evaluate(() => { HOST.fog.fill(1); tokChanged(); });
+        await pl2.waitForTimeout(800);
+      }
       // squares: free floor next to Pia, a wall square, a floor square behind a wall
       const sq = await dm.evaluate(() => {
         const d = currentMap, W = d.W, t1 = HOST.tokens.find(t => t.name === "Pia"), t2 = HOST.tokens.find(t => t.name === "Rex");
@@ -509,8 +523,9 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       }).catch(e => String(e));
       check("big picture map is shrunk and stays aligned", big && big.w <= 4096 && big.h <= 4096 && big.w === big.W * big.ppg && big.ppg <= 70 && /^img\|big\|80x60$/.test(big.id) && big.a === big.b && big.a !== big.c, JSON.stringify(big));
       const masked = await op.evaluate(async () => {
+        /* open square red, hidden square green: any green in the sent picture would be hidden detail leaking */
         const img=document.createElement("canvas"); img.width=200; img.height=100;
-        const ctx=img.getContext("2d");ctx.fillStyle="#f02020";ctx.fillRect(0,0,200,100);
+        const ctx=img.getContext("2d");ctx.fillStyle="#f02020";ctx.fillRect(0,0,100,100);ctx.fillStyle="#20f020";ctx.fillRect(100,0,100,100);
         const d={kind:"image",W:2,H:1,px:100,ox:0,oy:0,img,params:{kind:"image",imgId:"mask-fixture",W:2,H:1}};
         const save={key:HOST.key,fog:HOST.fog};HOST.key=liveMapId(d);HOST.fog=new Uint8Array([1,0]);
         try {
@@ -519,11 +534,17 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
           const g=cv.getContext("2d");g.drawImage(bmp,0,0);bmp.close();
           const read=x=>Array.from(g.getImageData(x,Math.floor(ppg/2),1,1).data.slice(0,3));
           const covered=g.getImageData(ppg,0,ppg,ppg).data;
-          let coveredMax=0; for(let i=0;i<covered.length;i+=4) coveredMax=Math.max(coveredMax,covered[i],covered[i+1],covered[i+2]);
-          return {open:read(Math.floor(ppg/2)),covered:read(Math.floor(ppg*1.5)),coveredMax,type:blob.type};
+          /* lossy encoding smudges the open square's red a few pixels over the edge; that's the open square, not hidden detail */
+          let leak=-255,interiorMax=0,bleed=0;
+          for(let i=0;i<covered.length;i+=4){
+            const x=(i/4)%ppg, m=Math.max(covered[i],covered[i+1],covered[i+2]);
+            leak=Math.max(leak,covered[i+1]-covered[i]);
+            if(x>=8)interiorMax=Math.max(interiorMax,m); else bleed=Math.max(bleed,m);
+          }
+          return {open:read(Math.floor(ppg/2)),covered:read(Math.floor(ppg*1.5)),leak,interiorMax,bleed,type:blob.type};
         } finally {HOST.key=save.key;HOST.fog=save.fog;}
       });
-      check("sent image itself hides every covered pixel losslessly", masked.open[0]>150 && masked.coveredMax===0 && masked.covered.every(x=>x===0) && masked.type==="image/png",JSON.stringify(masked));
+      check("sent image hides the covered square: no trace of its green, near-black past the edge smudge (WebP or JPEG)", masked.open[0]>150 && masked.leak<=8 && masked.interiorMax<=8 && masked.covered.every(x=>x<=8) && /^image\/(webp|jpeg)$/.test(masked.type),JSON.stringify(masked));
       const fx = await op.evaluate(() => {
         const d = currentMap, r0 = d.rooms[0], c = curCampForMap(), W = d.W;
         d.rooms[0].notes = "NOTEZQX1 under the altar"; d.rooms[0].content = ["CONTENTZQX2 a trapped chest"];
