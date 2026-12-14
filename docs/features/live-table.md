@@ -73,7 +73,7 @@ The player-safe picture is drawn from the map and covered squares are blacked ou
 
 - Pictures: a hero's `c.portrait` (a sheet upload), an NPC's picture, a monster's `m.pic` (My monsters). Each is shrunk to at most 256 px and kept only as a `data:image/(webp|png|jpeg);base64,` URL. `tokPic` picks the picture, `livePicId` gives it a short hash id, and `liveSyncPeer` sends each picture once per player.
 - Tokens also have `t.facing` (turns toward the last move) and `t.alias`.
-- **✎** beside a token in the Run list sets the name players see (`t.alias`). A blank alias shows "???". **↺ Real name** removes the alias. An aliased token has no picture on the table, since the picture would give it away.
+- **✎** beside a token in the Run list sets the name players see (`t.alias`). A blank alias shows "???". **↺ Real name** removes the alias. An aliased token has no picture on the table, since the picture would give it away, and goes to players as kind `unknown`, drawn grey (`TOKEN_COLORS.unknown`), since red for foes or blue for NPCs would give it away too (2026-12-14). The DM still sees its real kind.
 
 ## The player's view (`#live`, `03h-live-player.js`)
 

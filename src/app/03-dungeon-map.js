@@ -464,7 +464,7 @@ function drawImageMap(cv, d, showGrid, o) {
   if (!player) { g.font = "italic 14px 'Crimson Pro', Georgia, serif"; g.textAlign = "right"; g.fillText(`Imported map · ${W} × ${H} squares · ${d.rooms.length} rooms`, W * CS - 14, TOP / 2); }
 }
 // tokens: a coloured disc with initials; Bloodied gets an orange ring, Down a grey disc with a cross
-const TOKEN_COLORS = { pc: "#2f8a4a", npc: "#2f5f9b", foe: "#9b2f2f" };
+const TOKEN_COLORS = { pc: "#2f8a4a", npc: "#2f5f9b", foe: "#9b2f2f", unknown: "#5f646b" }; /* unknown: an aliased token on the live table */
 /* a token's picture as a data URL: hero -> the character's portrait, NPC -> the Tracker NPC's picture, monster -> its My monsters picture.
    Only pictures that pass picOk. NPC pictures live in IndexedDB, so they're read once, shrunk and kept in TOK_NPCPIC. */
 const TOK_IMG = new Map(), TOK_NPCPIC = new Map();

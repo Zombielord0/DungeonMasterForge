@@ -80,8 +80,10 @@ function liveSceneFor(uid) {
     const url = typeof t.alias === "string" ? null : tokPic(t), pic = url ? livePicId(url) : null;
     if (pic) LIVE_PICS.set(pic, url);
     const mine = !!(p && p.pcId && window.Portal && Portal.ownerOf && Portal.ownerOf(p.pcId) === uid);
+    /* an aliased token goes as kind "unknown" (drawn grey): its real kind's colour would give a foe away */
+    const aliased = typeof t.alias === "string";
     tokens.push({
-      id: String(t.id), name: typeof t.alias === "string" ? (t.alias || "???") : String(t.name), kind: t.kind, x: t.x, y: t.y,
+      id: String(t.id), name: aliased ? (t.alias || "???") : String(t.name), kind: aliased ? "unknown" : t.kind, x: t.x, y: t.y,
       size: t.size || 1, facing: t.facing || 0, pic, state: t.state === "Bloodied" || t.state === "Down" ? t.state : "",
       mine, canMove: mine || liveHasMoveGrant(t.id, uid)
     });

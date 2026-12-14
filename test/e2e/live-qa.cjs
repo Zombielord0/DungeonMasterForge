@@ -113,9 +113,54 @@ const PX_HELPER = () => {
       await pia.p.evaluate(() => liveLeave());
     }
 
+    let pip = null;
+    const getPip = async () => pip || (pip = await join(true, "Pip"));
+    /* a live table on a revealed map, and two free floor squares side by side in a room away from Pia's hero */
+    const tableUp = async () => {
+      if (await dm.evaluate(() => LIVE.role === "dm" && currentMap && currentMap.params.seed === "LQA3")) return;
+      if (await dm.evaluate(() => LIVE.role === "dm")) await dm.evaluate(() => liveHostStop());
+      await openMap("LQA3"); await setFog("all"); await goLive();
+    };
+    const pair = (ids, names, kind) => dm.evaluate(([ids, names, kind]) => {
+      const d = currentMap, c = curCampForMap();
+      HOST.tokens = HOST.tokens.filter(t => t.kind === "pc");
+      const occ = (x, y) => HOST.tokens.some(t => t.x === x && t.y === y), fl = (x, y) => x >= 0 && y >= 0 && x < d.W && y < d.H && d.grid[y * d.W + x] > 0;
+      let at = null;
+      for (const r of d.rooms) { for (let y = r.y; y < r.y + r.h && !at; y++) for (let x = r.x; x < r.x + r.w - 1 && !at; x++) if (fl(x, y) && fl(x + 1, y) && !occ(x, y) && !occ(x + 1, y) && !HOST.tokens.some(t => Math.abs(t.x - x) < 4 && Math.abs(t.y - y) < 4)) at = [x, y]; if (at) break; }
+      ids.forEach((id, i) => HOST.tokens.push({ id, name: names[i], kind, x: at[0] + i, y: at[1], campaignId: c.id }));
+      tokChanged(); return at;
+    }, [ids, names, kind]);
+    /* a player page on the table view, connected, with these tokens in its scene and drawn */
+    const atTable = async (p, ids) => {
+      await p.evaluate(() => { if (location.hash !== "#live") location.hash = "live"; });
+      await p.waitForFunction(ids => document.querySelector("#view-live.active") && LIVE.peers.get("dm")?.state === "open" && LIVEV.scene && LIVEV.mapImg && ids.every(id => LIVEV.scene.tokens.some(t => t.id === id)), ids, { timeout: 40000 }).catch(() => { });
+      await p.evaluate(() => { LIVEV.fitted = ""; liveDraw(); }); await p.waitForTimeout(200);
+    };
+
+    // ---- 3. an aliased token doesn't show its kind on the player's table
+    if (part("alias")) {
+      await tableUp();
+      await pair(["al1", "al2"], ["Duke Veyra the Vampire", "Secret Spy"], "foe");
+      await dm.evaluate(() => { HOST.tokens.find(t => t.id === "al1").alias = ""; HOST.tokens.find(t => t.id === "al2").alias = "Hooded figure"; tokChanged(); });
+      await atTable(pia.p, ["al1", "al2"]);
+      await pia.p.waitForFunction(() => LIVEV.scene.tokens.some(t => t.id === "al2" && t.name === "Hooded figure"), null, { timeout: 5000 }).catch(() => { });
+      await pia.p.evaluate(() => liveDraw());
+      const seen = await pia.p.evaluate(() => {
+        const out = {}; for (const id of ["al1", "al2"]) { const t = LIVEV.scene.tokens.find(t => t.id === id); out[id] = t && { name: t.name, kind: t.kind }; }
+        const p = liveTokenPx("al1"), cv = document.querySelector("#liveCanvas"), r = cv.getBoundingClientRect(), k = cv.width / r.width;
+        out.px = Array.from(cv.getContext("2d").getImageData(Math.round((p.x - r.left) * k), Math.round((p.y - r.top) * k), 1, 1).data.slice(0, 3));
+        return out;
+      });
+      const dmKinds = await dm.evaluate(() => HOST.tokens.filter(t => t.id === "al1" || t.id === "al2").map(t => t.kind));
+      const [R, G, B] = seen.px, grey = Math.max(R, G, B) - Math.min(R, G, B) < 24;
+      check("alias: aliased foes reach the player with no foe kind and are drawn a neutral grey; the DM still has them as foes", seen.al1 && seen.al1.kind !== "foe" && seen.al2 && seen.al2.kind !== "foe" && seen.al1.kind === seen.al2.kind && grey && dmKinds.join() === "foe,foe", JSON.stringify({ seen, dmKinds }));
+    }
+
     // ---- 2. QA-4: the table closes when the DM's hosting tab goes away without pressing End (last: it reloads the DM's page)
     if (part("close")) {
-      const pip = await join(true, "Pip");
+      const pip = await getPip();
+      await pip.p.evaluate(() => { LIVE.auto = false; liveLeave(); location.hash = "home"; });
+      if (await dm.evaluate(() => LIVE.role === "dm")) await dm.evaluate(() => liveHostStop());
       await openMap("LQA2"); await setFog("all"); await goLive();
       const liveOnServer = p => p.evaluate(async () => (await (await fetch("/api/campaigns/" + Portal.campId() + "/live")).json()));
       /* Pia sits on the table view; Pip is elsewhere and sees the "The DM is live" banner */
@@ -157,7 +202,6 @@ const PX_HELPER = () => {
       const on2 = await liveOnServer(dm2);
       check("close: an old tab's pagehide doesn't end a table another tab has taken over", oldStill && del.length >= 1 && on2.on === true && on2.sid === sid2, JSON.stringify({ oldStill, deletes: del.length, on2, sid2 }));
       await dm2.evaluate(() => liveHostStop());
-      await pip.ctx.close();
     }
 
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
