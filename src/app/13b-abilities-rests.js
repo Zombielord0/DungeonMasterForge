@@ -2883,8 +2883,8 @@ function artificerPlanOptions(c){
  if(edOf(c)!=="2024"||clsLv(c,"Artificer")<2)return [];
  itLoad();return IT.data["2024"].filter(x=>artificerPlanEligible(clsLv(c,"Artificer"),x)).map(x=>[x.id,x.n+" ("+x.r+")","Catalog source: "+(x.src||"SRD")+(artificerGenericPlanEligible(clsLv(c,"Artificer"),x)?" · Confirm generic plan rarity/type and absence of curse with DM.":"")]);
 }
-function artificerKnownPlans(c){
- const allowed=new Set(artificerPlanOptions(c).map(x=>x[0]));
+function artificerKnownPlans(c,options=artificerPlanOptions(c)){ /* options: pass them when already built (one catalogue scan) */
+ const allowed=new Set(options.map(x=>x[0]));
  return [...new Set(choiceOf(c,"Replicate Magic Item"))].filter(id=>allowed.has(id)).slice(0,artificerPlanLimits("2024",clsLv(c,"Artificer")).known);
 }
 function artificerReplicas(c){return (c.inv||[]).filter(i=>i.artificerOrigin?.kind==="replica"&&i.artificerOrigin.owner===c.id&&+i.qty===1&&i.ref===i.artificerOrigin.plan);}
@@ -2942,8 +2942,9 @@ function artificerCreateTinker(c,id){
  const x=itFind(id);c.inv=c.inv||[];c.inv.push(artificerInventoryItem(c,x,"tinker"));return "Created "+x.n+" until the next Long Rest.";
 }
 function artificerCreateOptions(c){
- const active=new Set(artificerReplicas(c).map(i=>i.ref));
- return artificerPlanOptions(c).filter(x=>artificerKnownPlans(c).includes(x[0])&&!active.has(x[0]));
+ /* one catalogue scan: the known plans used to be rebuilt for every plan, about 5 s per sheet render at level 10 */
+ const active=new Set(artificerReplicas(c).map(i=>i.ref)),options=artificerPlanOptions(c),known=new Set(artificerKnownPlans(c,options));
+ return options.filter(x=>known.has(x[0])&&!active.has(x[0]));
 }
 function artificerReplicaDisplacements(c,ordered=artificerReplicaOrder(c,false)){
  const cap=artificerPlanLimits("2024",clsLv(c,"Artificer")).active;
@@ -2979,7 +2980,8 @@ function artificerDrain(c,id){
 }
 function artificerTransmuteOptions(c){
  if(edOf(c)!=="2024"||clsLv(c,"Artificer")<6)return [];
- return artificerReplicas(c).flatMap(i=>artificerCreateOptions(c).map(([id,n])=>[JSON.stringify([i.id,id]),i.n+" → "+n]));
+ const options=artificerCreateOptions(c);
+ return artificerReplicas(c).flatMap(i=>options.map(([id,n])=>[JSON.stringify([i.id,id]),i.n+" → "+n]));
 }
 function artificerTransmute(c,key){
  if(!artificerTransmuteOptions(c).some(x=>x[0]===key))return "No eligible transformation.";
