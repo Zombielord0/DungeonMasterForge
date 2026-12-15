@@ -2279,3 +2279,16 @@ html.landing-only #storeBadge{display:none!important}
   position:fixed;z-index:45;bottom:calc(62px + env(safe-area-inset-bottom));
   left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);
 }
+
+/* Encounters tab: compact rows that open into the planner */
+.encard .enc-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;min-height:44px}
+.encard .enc-rname{flex:1;min-width:140px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.encard .enc-row .enc-meta{margin:0}
+.encard .enc-rsum,.encard .enc-rstatus{font-size:13px;white-space:nowrap}
+.encard .enc-rstatus{border:1px solid var(--ru-line);border-radius:10px;padding:1px 8px;color:var(--ru-muted)}
+.encard.live .enc-rstatus{background:var(--ru-gold);color:#1a0f06;border-color:var(--ru-gold)}
+.encard .enc-chev{color:var(--ru-gold);transition:transform .15s;width:14px}
+.encard.open .enc-chev{transform:rotate(90deg)}
+.encard .enc-body{margin-top:10px;padding-top:10px;border-top:1px solid var(--ru-line)}
+.encard .enc-body[hidden]{display:none}
+.encard .add-foe input[type=search]{flex:1;min-width:200px}

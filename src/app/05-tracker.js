@@ -1407,15 +1407,24 @@ function encounterCatalog(c) {
   if (!rules) return null;
   return new Map(dmData("monsterData")[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false)).map(m => [m.n, m]));
 }
-function encCard(c, e) {
-  const M = encMath(c, e), order = encOrder(c, e);
-  const hpPct = m => Math.max(0, Math.min(100, Math.round(m.hp / (m.max || 1) * 100)));
+const openEncs = new Set();
+/* one shared, searchable list of every monster the campaign's rules allow, plus its own creatures */
+function encMonsterList(c) {
   const catalog = encounterCatalog(c);
   const opts = MON.map(m => m[0]).concat(VSTAT.map(v => v[0])).filter((n, i, a) => a.indexOf(n) === i && (!catalog || catalog.has(n)) && !(c.bestiary||[]).some(b=>b.name===n&&!campaignBestiaryEntryAllowed(c,b))).sort((a, b) => monCR(a) - monCR(b) || a.localeCompare(b));
   const mine = (c.bestiary || []).filter(b => campaignBestiaryEntryAllowed(c, b));
+  return `<datalist id="encMonList">${mine.map(b => `<option value="${esc(b.name)}" label="Campaign creature · CR ${crLabel(b.cr)}"></option>`).join("")}${opts.map(n => `<option value="${esc(n)}" label="CR ${crLabel(monCR(n))}"></option>`).join("")}</datalist>`;
+}
+function encCard(c, e) {
+  const M = encMath(c, e), order = encOrder(c, e);
+  const hpPct = m => Math.max(0, Math.min(100, Math.round(m.hp / (m.max || 1) * 100)));
+  const total = (c.encounters || []).length, open = openEncs.has(e.id) || e.status === "Active" || total <= 1;
   const guide = encGuide(c, e);
   const fighting = e.status === "Active" && (e.round || 0) > 0 && e.enemies.some(m => m.init !== "" && m.init !== null);
-  return `<div class="encard ${e.status === "Done" ? "done" : ""} ${e.status === "Active" ? "live" : ""}" id="enc-${e.id}">
+  const foes = e.enemies.filter(m => !encounterAlly(m)).length;
+  return `<div class="encard ${e.status === "Done" ? "done" : ""} ${e.status === "Active" ? "live" : ""} ${open ? "open" : ""}" id="enc-${e.id}">
+    <div class="enc-row" data-enc-toggle="${esc(e.id)}" role="button" tabindex="0" aria-expanded="${open}"><span class="enc-chev" aria-hidden="true">▶</span><span class="enc-rname">${esc(e.name || "Untitled encounter")}</span><span class="enc-meta"><span class="r ${M.rating}">${M.rating}</span></span><span class="muted enc-rsum">${foes} ${foes === 1 ? "foe" : "foes"} · ${M.raw.toLocaleString()} XP</span><span class="enc-rstatus">${esc(e.status)}${e.status === "Active" && e.round ? ` · R${esc(e.round)}` : ""}</span><button class="btn sm primary" type="button" data-fopen="${esc(e.id)}" title="Open this fight full screen: turn order, conditions, saves and concentration">▶ Run</button></div>
+    <div class="enc-body" ${open ? "" : "hidden"}>
     <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">
       <input type="text" data-ef="name" data-eid="${e.id}" value="${esc(e.name)}" style="flex:1;min-width:220px;font-weight:600" aria-label="Encounter name">
       <select data-ef="status" data-eid="${e.id}" style="width:auto;flex:0 0 auto" aria-label="Status">${["Planned", "Active", "Done"].map(s => `<option ${e.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
@@ -1454,10 +1463,11 @@ function encCard(c, e) {
         <td><button class="icon-btn" data-ea="delMon" data-eid="${e.id}" data-mid="${m.id}" title="Remove">✕</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No enemies yet. Add some below.</td></tr>`}
     </tbody></table>
     ${(c.party || []).length ? `<div class="pc-init"><span class="muted" style="font-size:14px">Hero initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${e.id}" data-pid="${p.id}" value="${e.pcInit && e.pcInit[p.id] !== undefined ? e.pcInit[p.id] : ""}" style="width:56px"></label>`).join("")}</div>` : `<p class="hint" style="margin:6px 0 0">Add heroes on the Party tab to track their initiative here too.</p>`}
-    <div class="row add-foe"><select data-addsel="${e.id}" aria-label="Monster">${mine.length ? `<optgroup label="Campaign creatures">${mine.map(b => `<option value="${esc(b.name)}">${esc(b.name)} (CR ${crLabel(b.cr)})</option>`).join("")}</optgroup><optgroup label="Monster list">` : ""}${opts.map(n => `<option value="${esc(n)}">${esc(n)} (CR ${crLabel(monCR(n))})</option>`).join("")}${mine.length ? "</optgroup>" : ""}</select><input type="number" min="1" max="20" value="1" data-addn="${e.id}" style="width:70px;flex:0 0 70px" aria-label="Count"><button class="btn sm" data-ea="addMon" data-eid="${e.id}">+ Add enemy</button></div>
+    <div class="row add-foe"><input type="search" list="encMonList" data-addsel="${e.id}" placeholder="Search every monster to add… (try “gob” or “dragon”)" autocomplete="off" aria-label="Search monsters to add" style="flex:1;min-width:200px"><input type="number" min="1" max="20" value="1" data-addn="${e.id}" style="width:70px;flex:0 0 70px" aria-label="Count"><button class="btn sm" data-ea="addMon" data-eid="${e.id}">+ Add enemy</button></div>
     <details class="brief guide" data-guide="${e.id}" ${openGuides.has(e.id) ? "open" : ""}><summary>How to run this encounter</summary><div>${guide.map(([h, b]) => Array.isArray(b) ? `<p><b>${h}:</b></p><ul class="plain tac">${b.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p><b>${h}:</b> ${esc(b)}</p>`).join("")}</div></details>
     ${e.treasure ? `<div class="enc-treasure">💰 <b>Treasure</b> (on the Loot tab): ${esc(e.treasure).replace(/\n/g, "<br>")}</div>` : ""}
     <textarea data-ef="notes" data-eid="${e.id}" placeholder="Encounter notes: what happened, loot dropped, who fled…" style="min-height:44px;margin-top:8px">${esc(e.notes)}</textarea>
+    </div>
   </div>`;
 }
 /* the party during play: AC, hit points, conditions, concentration, passive Perception, with damage and healing */
@@ -1543,7 +1553,7 @@ function renderEncounters(c) {
       <div class="sec-h"><h3>${ch ? `${esc(c.gen && c.gen.outline.kind === "oneshot" ? "Scene" : "Chapter")} ${i + 1}: ${esc(ch.title || "Untitled")}` : "Other encounters"}</h3><span class="sp"></span>${ch ? `<button class="btn sm" data-ea="addEnc" data-ch="${ch.id}">+ Add encounter</button>` : ""}</div>
       ${list.length ? list.map(e => encCard(c, e)).join("") : `<p class="muted" style="margin:0 0 6px">No encounters planned for this ${ch ? "chapter" : "campaign"} yet.</p>`}</div>`;
   let h = `<div class="ru-encounter-intro"><span class="ru-encounter-icon" aria-hidden="true"></span><div><h2>Encounters</h2><p>Plan encounters, track initiative, and run combat.</p></div></div>`
-    + encounterWorkspace(c) + encounterTemplatesHTML(c) + partyGlanceHTML(c) + randHTML() + `<p class="hint" style="margin-top:0">Each chapter's fights with enemy stats, HP and initiative tracking, and notes on how to run them. Roll initiative, enter damage, then press Next turn to step through the round.</p>`;
+    + encounterWorkspace(c) + encMonsterList(c) + encounterTemplatesHTML(c) + partyGlanceHTML(c) + randHTML() + `<p class="hint" style="margin-top:0">Each chapter's fights with enemy stats, HP and initiative tracking, and notes on how to run them. Roll initiative, enter damage, then press Next turn to step through the round.</p>`;
   h += c.chapters.map((ch, i) => group(ch, encs.filter(e => e.chId === ch.id), i)).join("");
   const orphans = encs.filter(e => !chIds.has(e.chId));
   if (orphans.length || !c.chapters.length) h += group(null, orphans, 0) + (c.chapters.length ? "" : `<button class="btn sm" data-ea="addEnc" data-ch="">+ Add encounter</button>`);
@@ -1810,6 +1820,13 @@ $("#fightBar").addEventListener("click", ev => {
 campMain.addEventListener("change", ev => { if (ev.target.id === "randEnv") RAND.env = ev.target.value; if (ev.target.id === "randDiff") RAND.diff = ev.target.value; });
 /* the encounter buttons (data-ea): on the Tracker, and in the fight window, which can sit over any tab (05b-fight.js) */
 async function encClick(ev) {
+  const tg = ev.target.closest("[data-enc-toggle]");
+  if (tg && !ev.target.closest("button, a, input, select")) {
+    const card = tg.closest(".encard"), id = tg.dataset.encToggle, now = !card.classList.contains("open");
+    card.classList.toggle("open", now); card.querySelector(".enc-body").hidden = !now; tg.setAttribute("aria-expanded", now);
+    now ? openEncs.add(id) : openEncs.delete(id);
+    return;
+  }
   const shortcut = ev.target.closest("[data-work-action]");
   if (shortcut) {
     const id = shortcut.closest("[data-work-enc]").dataset.workEnc;
@@ -1817,7 +1834,7 @@ async function encClick(ev) {
     if (!card) return;
     const action = shortcut.dataset.workAction;
     if (action === "fight") fightOpen(id);
-    else if (action === "creature") card.querySelector("[data-addsel]")?.focus();
+    else if (action === "creature") { openEncs.add(id); card.classList.add("open"); card.querySelector(".enc-body").hidden = false; card.querySelector("[data-addsel]")?.focus(); }
     else card.querySelector(`[data-ea="${action}"]`)?.click();
     return;
   }
@@ -1974,7 +1991,7 @@ async function encClick(ev) {
     const stored = entry && campaignBestiaryEntryAllowed(c, entry) ? entry : null;
     const monster = catalog?.get(nm);
     if (entry && !stored) { toast("That saved creature is outside the current source or completeness rules. Choose a verified printing."); return; }
-    if (!stored && (catalog ? !monster : ![...MON, ...VSTAT].some(m => m[0] === nm))) return;
+    if (!stored && (catalog ? !monster : ![...MON, ...VSTAT].some(m => m[0] === nm))) { toast(`No monster called “${nm}”. Pick one from the search list.`); return; }
     const have = e.enemies.filter(x => x.stat === nm && !x.boss).length;
     const rows = makeEnemies([{ name: nm, stat: nm, cr: monster?.cr ?? monCR(nm), count: n, boss: false }], stored ? c : undefined);
     if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; row.statEdition = c.sourceRules.edition; row.statRef = bsPrintingRef(monster, row.statEdition); if(Number.isFinite(monster.xp))row.xp=monster.xp; });
@@ -2025,6 +2042,11 @@ async function encClick(ev) {
   Store.save(c); rerenderEnc(c, e);
 }
 campMain.addEventListener("click", encClick);
+campMain.addEventListener("keydown", ev => {
+  const row = ev.target.closest?.("[data-enc-toggle]");
+  if (row && ev.target === row && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); row.click(); return; }
+  if (ev.key === "Enter" && ev.target.matches?.("input[data-addsel]")) { ev.preventDefault(); ev.target.closest(".add-foe").querySelector('[data-ea="addMon"]').click(); }
+});
 function onEncField(ev, commit) {
   const t = ev.target;
   if (commit && t.matches("[data-work-select]")) {

@@ -1,0 +1,46 @@
+// The Encounters tab (2026-12-15): compact rows that open, and the searchable monster list.
+// Run with:  npm run test:enc-rows
+const http = require("http"), fs = require("fs"), path = require("path");
+const { chromium } = require("playwright");
+const ROOT = path.join(__dirname, "..", "..", "public");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webp": "image/webp" };
+let fails = 0;
+const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
+const server = http.createServer((req, res) => {
+  const u = new URL(req.url, "http://x"), f = path.join(ROOT, u.pathname === "/" ? "index.html" : decodeURIComponent(u.pathname));
+  if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  fs.readFile(f, (e, b) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); res.end(b); });
+});
+
+(async () => {
+  await new Promise(r => server.listen(0, r));
+  const URL = `http://localhost:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1300, height: 900 }, serviceWorkers: "block" });
+  await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
+  const errs = [];
+  const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
+  await p.goto(URL + "#tracker"); await p.waitForFunction(() => typeof newEncounter === "function" && $("#storeBadge").textContent !== "Connecting…", null, { timeout: 15000 });
+  const ids = await p.evaluate(() => {
+    const c = blankCampaign("Rows"); Store.save(c); activeId = c.id;
+    const a = newEncounter(null, "Gate fight", 3, [{ name: "Goblin", stat: "Goblin", cr: 0.25, count: 2, boss: false }]);
+    const b = newEncounter(null, "Cellar fight", 3, []);
+    c.encounters.push(a, b); Store.save(c); subTab = "encounters"; renderTracker(); return { a: a.id, b: b.id };
+  });
+  const body = id => p.locator(`#enc-${id} .enc-body`);
+  check("with several encounters, planned ones start as one short row", !(await body(ids.a).isVisible()) && !(await body(ids.b).isVisible()));
+  await p.click(`#enc-${ids.a} .enc-rname`);
+  check("clicking a row opens its planner", await body(ids.a).isVisible());
+  await p.click(`#enc-${ids.a} .enc-rname`);
+  check("clicking it again closes it", !(await body(ids.a).isVisible()));
+  await p.click(`#enc-${ids.b} .enc-rname`);
+  const sel = `[data-addsel="${ids.b}"]`;
+  check("the add-monster box is a search with every monster in its list", await p.evaluate(s => { const i = document.querySelector(s), l = document.getElementById(i.getAttribute("list")); return i.type === "search" && l.options.length > 50; }, sel));
+  await p.fill(sel, "Goblin");
+  await p.press(sel, "Enter");
+  check("Enter adds the typed monster", await p.evaluate(id => curCamp().encounters.find(x => x.id === id).enemies.some(m => m.stat === "Goblin"), ids.b));
+  await p.evaluate(() => renderTracker());
+  check("no page errors", errs.length === 0, errs.join("; "));
+  await browser.close(); server.close();
+  console.log(fails ? `${fails} check(s) failed` : "All Encounters tab checks passed"); process.exit(fails ? 1 : 0);
+})();
