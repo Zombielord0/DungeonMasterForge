@@ -108,6 +108,13 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       const forged = await dm.evaluate(() => ({ got: dmGot.slice(), scene: LIVEV.scene === null, echoed: echoes.includes(3) }));
       check("a player can't send the DM's own message types", forged.echoed && forged.got.length === 0 && forged.scene, JSON.stringify(forged));
 
+      // a player's picture headers (and the chunks after them) never start a picture on the DM's page
+      await dm.evaluate(() => { window.dmBlobs = []; liveOn("blob", m => dmBlobs.push(m.id)); });
+      await pl.evaluate(() => { const dc = LIVE.peers.get("dm").dc; for (let i = 0; i < 5; i++) { dc.send(JSON.stringify({ t: "pic", id: "flood" + i, n: 9, i: 0, last: false, type: "image/png" })); dc.send(new ArrayBuffer(1000)); } liveSend("dm", { t: "echo", pad: "pics" }); });
+      await dm.waitForFunction(() => echoes.includes(4), null, { timeout: 3000 }).catch(() => { });
+      const pics = await dm.evaluate(() => ({ blobs: LIVE.blobs.size, dropped: LIVE.dropped.size, fired: dmBlobs.length, echoed: echoes.includes(4) }));
+      check("a player's picture headers make no picture on the DM's page", pics.echoed && pics.blobs === 0 && pics.dropped === 0 && pics.fired === 0, JSON.stringify(pics));
+
       // the players' handlers do nothing on the DM's page
       const ignored = await dm.evaluate(() => { LIVEV.scene = null; liveFire("scene", { t: "scene", map: { id: "fake", name: "", W: 1, H: 1, ppg: 10 }, fog: "", tokens: [], locked: false }, "x"); const ok = LIVEV.scene === null; LIVEV.scene = null; return ok; });
       check("player-side handlers ignore DM pages", ignored);

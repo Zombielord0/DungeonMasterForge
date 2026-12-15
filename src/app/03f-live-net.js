@@ -61,11 +61,11 @@ function liveWire(uid, peer, dc) {
       if (dm && ev.data.length > LIVE_IN_MAX) return; /* a player's message is small: drop a big one unread */
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (!m || typeof m.t !== "string" || m.t.length > 32 || LIVE_RESERVED.includes(m.t)) return; /* the sender can't pose as the built-in events */
-      if (m.t === "pic") { head = m; return; }
+      if (m.t === "pic") { if (!dm) head = m; return; } /* players never send pictures: on the DM's page a header starts nothing */
       if (dm && (LIVE_DM_ONLY.includes(m.t) || !liveRate(uid, "any"))) return; /* a player can't send the DM's own types, or flood */
       liveFire(m.t, m, uid); return;
     }
-    if (!head) return;
+    if (LIVE.role === "dm" || !head) return; /* binary chunks only come from the DM */
     const h = head; head = null;
     if (typeof h.id !== "string" || h.id.length > 64) return;
     const key = uid + "|" + h.id;

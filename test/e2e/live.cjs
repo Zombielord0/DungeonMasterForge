@@ -66,16 +66,25 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await dm.waitForFunction(() => got.length === 2, null, { timeout: 5000 }).catch(() => { });
     const fake = await dm.evaluate(() => ({ ev: ev.slice(), dblobs: dblobs.slice(), echoes: got.length }));
     check("a player can't send the built-in peer, leave or blob events", fake.ev.length === 0 && fake.dblobs.length === 0 && fake.echoes === 2, JSON.stringify(fake));
-    await pl.evaluate(() => liveSendBlob("dm", "big", new Blob([new Uint8Array(9 * 1024 * 1024)], { type: "image/webp" })));
-    await pl.evaluate(() => liveSendBlob("dm", "bad", new Blob([new Uint8Array(40000)], { type: "text/html" })));
-    await pl.evaluate(() => liveSendBlob("dm", "ok", new Blob([new Uint8Array(40000)], { type: "image/png" })));
-    await dm.waitForFunction(() => dblobs.includes("ok"), null, { timeout: 15000 }).catch(() => { });
-    const flood = await dm.evaluate(() => ({ dblobs: dblobs.slice(), left: LIVE.blobs.size }));
-    check("an oversized or wrong-type picture is dropped, a good one after it still arrives", JSON.stringify(flood.dblobs) === '["ok"]' && flood.left === 0, JSON.stringify(flood));
-    await pl.evaluate(() => { const p = LIVE.peers.get("dm"); p.dc.send(JSON.stringify({ t: "pic", id: "half", n: 9, i: 0, last: false, type: "image/png" })); p.dc.send(new ArrayBuffer(100)); });
-    await dm.waitForFunction(() => LIVE.blobs.size === 1, null, { timeout: 5000 }).catch(() => { });
-    await dm.evaluate(id => liveDrop(id, LIVE.peers.get(id)), piaId);
-    check("a dropped player's half-sent picture is cleared", await dm.evaluate(() => LIVE.blobs.size === 0));
+    // pictures only go from the DM to players (stage 2's channel guard): a player's picture starts nothing on the DM's page
+    await pl.evaluate(() => liveSendBlob("dm", "up", new Blob([new Uint8Array(40000)], { type: "image/png" })));
+    await pl.evaluate(() => liveSend("dm", { t: "echo", x: 10 }));
+    await dm.waitForFunction(() => got.length === 3, null, { timeout: 5000 }).catch(() => { });
+    const up = await dm.evaluate(() => ({ dblobs: dblobs.slice(), left: LIVE.blobs.size, dropped: LIVE.dropped.size, echoes: got.length }));
+    check("a player's picture makes no picture on the DM's page", up.echoes === 3 && up.dblobs.length === 0 && up.left === 0 && up.dropped === 0, JSON.stringify(up));
+    // the player's side: an oversized or wrong-type picture from the DM is dropped, a good one after it still arrives
+    await pl.evaluate(() => { window.blobs = []; });
+    await dm.evaluate(id => liveSendBlob(id, "big", new Blob([new Uint8Array(9 * 1024 * 1024)], { type: "image/webp" })), piaId);
+    await dm.evaluate(id => liveSendBlob(id, "bad", new Blob([new Uint8Array(40000)], { type: "text/html" })), piaId);
+    await dm.evaluate(id => liveSendBlob(id, "ok", new Blob([new Uint8Array(40000)], { type: "image/png" })), piaId);
+    await pl.waitForFunction(() => blobs.some(b => b.id === "ok"), null, { timeout: 15000 }).catch(() => { });
+    const flood = await pl.evaluate(() => ({ ids: blobs.map(b => b.id), left: LIVE.blobs.size }));
+    check("an oversized or wrong-type picture is dropped, a good one after it still arrives", JSON.stringify(flood.ids) === '["ok"]' && flood.left === 0, JSON.stringify(flood));
+    await dm.evaluate(id => { const p = LIVE.peers.get(id); p.dc.send(JSON.stringify({ t: "pic", id: "half", n: 9, i: 0, last: false, type: "image/png" })); p.dc.send(new ArrayBuffer(100)); }, piaId);
+    await pl.waitForFunction(() => LIVE.blobs.size === 1, null, { timeout: 5000 }).catch(() => { });
+    const halfIn = await pl.evaluate(() => LIVE.blobs.size);
+    await pl.evaluate(() => liveDrop("dm", LIVE.peers.get("dm")));
+    check("a dropped connection's half-sent picture is cleared", halfIn === 1 && await pl.evaluate(() => LIVE.blobs.size === 0), String(halfIn));
     await pl.evaluate(() => liveLeave());
     await pl.evaluate(() => liveJoin());
     await dm.waitForFunction(id => LIVE.peers.get(id) && LIVE.peers.get(id).state === "open", piaId, { timeout: 15000 }).catch(() => { });
