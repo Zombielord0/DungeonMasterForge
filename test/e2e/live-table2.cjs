@@ -218,8 +218,38 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       // Remove Pia: she is told, dropped, and the server refuses her; Rex stays
       const offers = []; pl.on("response", r => { if (/\/live\/offer$/.test(r.url()) && r.request().method() === "PUT") offers.push(r.status()); });
       await dm.evaluate(() => { window.toasts = []; const t = window.toast; window.toast = m => { toasts.push(String(m)); return t(m); }; window.confirmBox = () => Promise.resolve(true); });
+      /* everything Pia receives, in order; after "removed" nothing more may come */
+      /* Pia's page acts on "removed" only after 1.3 s, as a modified page could ignore it: what the DM sends meanwhile still arrives */
+      await pl.evaluate(() => { const hs = window.__hs = LIVE.handlers.removed.slice(); LIVE.handlers.removed = [(m, u) => setTimeout(() => hs.forEach(f => f(m, u)), 1300)]; });
+      await pl.evaluate(() => { window.__rx = []; LIVE.peers.get("dm").dc.addEventListener("message", e => { let t = "binary"; if (typeof e.data === "string") { try { t = JSON.parse(e.data).t; } catch { t = "?"; } } window.__rx.push(t); }); });
+      /* just before the block request, start a full resync for Pia with newly revealed fog (it is in flight when the wait begins);
+         once she is being removed, ring a pulse, a ping and another scene change */
+      await dm.evaluate(([pia, rexId]) => {
+        const api = Portal.api;
+        Portal.api = async (path, o) => {
+          if (/\/live\/block$/.test(path) && o && o.body && o.body.on) {
+            Portal.api = api;
+            LIVE_SENT.delete(pia); HOST.fog[HOST.fog.indexOf(0) >= 0 ? HOST.fog.indexOf(0) : 0] = 1; HOST.fog[0] = HOST.fog[0] ? 0 : 1; liveRefresh();
+            await new Promise(r => setTimeout(r, 80));
+          }
+          return api(path, o);
+        };
+        const t0 = Date.now(), tick = () => {
+          const p = LIVE.peers.get(pia);
+          if (p && p.state === "removing") {
+            liveOnDmPulse({ live: 1 }); liveOnPing(rexId, { x: 0.5, y: 0.5 });
+            const t = HOST.tokens.find(o => o.name === "Rex"); t.facing = (t.facing || 0) + 1; tokChanged(); liveRefresh();
+          } else if (Date.now() - t0 < 5000) setTimeout(tick, 5);
+        };
+        tick();
+      }, [piaId, rexId]);
       await dm.evaluate(id => document.querySelector(`#livePlayers [data-live-remove="${CSS.escape(id)}"]`)?.click(), piaId);
       await pl.waitForFunction(() => $("#livePausedText").textContent === "The DM removed you from this table.", null, { timeout: 3000 }).catch(() => { });
+      await dm.waitForTimeout(1500);
+      const rx = await pl.evaluate(() => window.__rx.slice());
+      const after = rx.slice(rx.indexOf("removed") + 1);
+      await pl.evaluate(() => { LIVE.handlers.removed = window.__hs; }); /* her own handler back (the delayed one has run) */
+      check("nothing but removed reaches a player once Remove starts", rx.includes("removed") && after.length === 0, JSON.stringify({ rx: rx.slice(-12), after }));
       const piaSide = await pl.evaluate(() => ({ text: $("#livePausedText").textContent, retry: $("#liveRetry").hidden, why: LIVE.why, auto: LIVE.auto }));
       const dmSide = await dm.evaluate(id => ({ has: LIVE.peers.has(id), row: [...document.querySelectorAll("#livePlayers li")].find(l => /Pia/.test(l.textContent))?.textContent || "", unblock: !!document.querySelector(`#livePlayers [data-live-unblock="${CSS.escape(id)}"]`), left: toasts.filter(t => /Pia/.test(t)) }), piaId);
       const again = await pl.evaluate(() => liveJoin());

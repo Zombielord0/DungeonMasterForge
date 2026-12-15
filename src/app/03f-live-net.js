@@ -62,7 +62,7 @@ function liveWire(uid, peer, dc) {
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (!m || typeof m.t !== "string" || m.t.length > 32 || LIVE_RESERVED.includes(m.t)) return; /* the sender can't pose as the built-in events */
       if (m.t === "pic") { if (!dm) head = m; return; } /* players never send pictures: on the DM's page a header starts nothing */
-      if (dm && (peer.state !== "open" || LIVE_DM_ONLY.includes(m.t) || !liveRate(uid, "any"))) return; /* nothing from a player being removed */ /* a player can't send the DM's own types, or flood */
+      if (dm && (peer.state !== "open" || LIVE_DM_ONLY.includes(m.t) || !liveRate(uid, "any"))) return; /* nothing from a player being removed; no DM-only types; no flood */
       liveFire(m.t, m, uid); return;
     }
     if (LIVE.role === "dm" || !head) return; /* binary chunks only come from the DM */
@@ -262,20 +262,21 @@ async function liveOnPulse() {
   if (!r.data.on && LIVE.role === "player") liveLeave();
   if (typeof liveOverlay === "function") liveOverlay();
 }
+/* a player being removed ("removing", set right after their "removed" goes out) is sent nothing more */
 function liveSend(uid, msg) {
   const p = LIVE.peers.get(LIVE.role === "player" ? "dm" : uid);
-  if (p && p.dc && p.dc.readyState === "open") { try { p.dc.send(JSON.stringify(msg)); } catch { } }
+  if (p && p.state !== "removing" && p.dc && p.dc.readyState === "open") { try { p.dc.send(JSON.stringify(msg)); } catch { } }
 }
 function liveSendAll(fn) {
   for (const uid of LIVE.peers.keys()) { const m = fn(uid); if (m) liveSend(uid, m); }
 }
 async function liveSendBlob(uid, id, blob) {
   const p = LIVE.peers.get(LIVE.role === "player" ? "dm" : uid);
-  if (!p || !p.dc || p.dc.readyState !== "open") return;
+  if (!p || p.state === "removing" || !p.dc || p.dc.readyState !== "open") return;
   const dc = p.dc, buf = await blob.arrayBuffer(), n = Math.max(1, Math.ceil(buf.byteLength / LIVE_CHUNK));
   dc.bufferedAmountLowThreshold = 256 * 1024;
   for (let i = 0; i < n; i++) {
-    if (dc.readyState !== "open") return;
+    if (dc.readyState !== "open" || p.state === "removing") return;
     if (dc.bufferedAmount > 1024 * 1024) await new Promise(res => { dc.addEventListener("bufferedamountlow", res, { once: true }); setTimeout(res, 2000); });
     dc.send(JSON.stringify({ t: "pic", id, n, i, last: i === n - 1, type: blob.type }));
     dc.send(buf.slice(i * LIVE_CHUNK, (i + 1) * LIVE_CHUNK));

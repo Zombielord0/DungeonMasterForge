@@ -151,15 +151,16 @@ async function liveSyncPeer(uid) {
     mapPic = LIVE_MAPPICS.get(key);
     const r = await mapPic;
     if (!r || !r.blob) throw new Error("The player-safe map image couldn't be created");
-    if (!liveHostCurrent() || LIVE.peers.get(uid) !== p || currentMap !== d || livePicKey(d) !== key) return;
+    if (!liveHostCurrent() || LIVE.peers.get(uid) !== p || p.state !== "open" || currentMap !== d || livePicKey(d) !== key) return;
     st.pic = key; st.picMap = sc.map.id;
     liveSend(uid, { t: "map", id: sc.map.id, ppg: sc.map.ppg });
     mapPic = r;
   }
   if (json !== st.scene) { st.scene = json; liveSend(uid, sc); }
-  if (mapPic) { if (!liveHostCurrent() || LIVE.peers.get(uid) !== p) return; await liveSendBlob(uid, "map:" + sc.map.id, mapPic.blob); }
+  if (mapPic) { if (!liveHostCurrent() || LIVE.peers.get(uid) !== p || p.state !== "open") return; await liveSendBlob(uid, "map:" + sc.map.id, mapPic.blob); }
   for (const t of sc.tokens) {
     if (!t.pic || st.pics.has(t.pic)) continue;
+    if (LIVE.peers.get(uid) !== p || p.state !== "open") return;
     st.pics.add(t.pic);
     const b = liveDataBlob(LIVE_PICS.get(t.pic)); if (b) await liveSendBlob(uid, t.pic, b);
   }
