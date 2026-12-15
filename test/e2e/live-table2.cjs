@@ -1,0 +1,129 @@
+// The Live table, stage 2 (docs/superpowers/specs/2026-12-14-live-table-stage2-design.md). Run with:  npm run test:live2
+// The DM hosts Velmor; Pia and Rex join by code and connect. Each task of stage 2 adds its block of checks below.
+// Builds the portal with the stand-in sign-in and starts the local copy on port 8885.
+const { spawn } = require("child_process"), path = require("path");
+const { chromium } = require("playwright");
+const ROOT = path.join(__dirname, "..", ".."), PORT = 8885, URL = `http://localhost:${PORT}/`;
+let fails = 0;
+const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
+/* a player asks the DM to move a token */
+const mv = (p, id, x, y, map) => p.evaluate(([id, x, y, map]) => liveSend("dm", { t: "move", map, id, x, y }), [id, x, y, map]);
+/* record what a page is sent: scenes, refusals, pings, map headers and pictures */
+const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; window.pings = []; window.maps = []; window.blobs2 = [];
+  liveOn("scene", m => { window.scene = m; window.nScene++; }); liveOn("nope", m => nopes.push(m)); liveOn("ping", m => pings.push(m)); liveOn("map", m => maps.push(m)); liveOn("blob", m => blobs2.push(m.id)); });
+(async () => {
+  require("esbuild").buildSync({ absWorkingDir: ROOT, entryPoints: ["src/portal.js"], bundle: true, format: "esm", alias: { "@netlify/identity": "./test/e2e/fake-identity.js" }, outfile: ".dev/portal-live2.js", logLevel: "warning" });
+  const srv = spawn(process.execPath, ["test/e2e/server.mjs", ".dev/portal-live2.js", String(PORT)], { cwd: ROOT });
+  await new Promise((res, rej) => { srv.stdout.on("data", d => { if (/running/.test(String(d))) res(); }); srv.on("exit", c => rej(new Error("server exited " + c))); setTimeout(() => rej(new Error("server didn't start")), 20000); });
+  const browser = await chromium.launch(), errs = [];
+  try {
+    const mkCtx = () => browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+    const watch = (p, tag) => p.on("pageerror", e => errs.push(tag + ": " + e.message));
+    const ready = p => p.waitForFunction(() => typeof renderTracker === "function" && window.Portal);
+    const signUp = async (p, name, email) => {
+      await p.goto(URL); await ready(p); await p.click("#ruHomeSignIn"); await p.waitForSelector("#gate.open");
+      await p.click("text=New here? Create an account");
+      await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
+      await p.click("#gateForm button[type=submit]");
+    };
+    const join = async (name, email, code) => {
+      const ctx = await mkCtx(), p = await ctx.newPage(); watch(p, name.toLowerCase());
+      await signUp(p, name, email); await p.waitForSelector("#jCode");
+      await p.fill("#jCode", code); await p.fill("#jName", name); await p.click("#joinForm button[type=submit]");
+      await p.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
+      const id = await p.evaluate(async () => (await (await fetch("/api/me")).json()).user.id);
+      return { p, id };
+    };
+    const dmCtx = await mkCtx(), dm = await dmCtx.newPage(); watch(dm, "dm");
+    await signUp(dm, "Kit", "kit@example.com"); await dm.waitForSelector("#dmForm");
+    await dm.fill("#dCamp", "Velmor"); await dm.click("#dmForm button[type=submit]");
+    await dm.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
+    const code = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].code);
+    const { p: pl, id: piaId } = await join("Pia", "pia@example.com", code);
+    const { p: rex, id: rexId } = await join("Rex", "rex@example.com", code);
+    await dm.waitForTimeout(2000);
+
+    // ---- the DM hosts: a map in Run mode with Pia's and Rex's tokens, all revealed, then Go live
+    const setup = async (seed, fresh) => dm.evaluate(([a, b, s, fresh]) => {
+      Portal.ownerOf = id => ({ pcPia: a, pcRex: b })[id] || null;
+      const c = Store.get(Portal.linkedTrackerId());
+      if (!c) throw new Error("Linked campaign tracker missing");
+      if (fresh) { c.party = [{ id: "pa", name: "Pia", pcId: "pcPia" }, { id: "pr", name: "Rex", pcId: "pcRex" }]; Store.save(c); }
+      renderCampList();
+      location.hash = "map"; $("#mapSeed").value = s; renderMap(); selectMapCampaign(c.id); mapMode("run");
+      if (fresh) { tokAdd("Pia", "pc", null, { partyId: "pa" }); tokAdd("Rex", "pc", null, { partyId: "pr" }); HOST.fog.fill(1); tokChanged(); }
+      return { vis: !$("#liveBox").hidden, n: HOST.tokens.length };
+    }, [piaId, rexId, seed, fresh]);
+    await setup("LIV2", true);
+    await dm.click("#liveGo");
+    await dm.waitForFunction(() => LIVE.role === "dm" && !$("#liveEnd").hidden, null, { timeout: 10000 }).catch(() => { });
+    await hook(pl); await hook(rex);
+    const jr = await Promise.all([pl.evaluate(() => liveJoin()), rex.evaluate(() => liveJoin())]);
+    await pl.waitForFunction(() => window.nScene > 0, null, { timeout: 20000 }).catch(() => { });
+    await rex.waitForFunction(() => window.nScene > 0, null, { timeout: 20000 }).catch(() => { });
+    check("set-up: both players join the DM's table", jr[0] === true && jr[1] === true, JSON.stringify(jr));
+    const settle = () => dm.waitForTimeout(800);
+    const sq = await dm.evaluate(() => {
+      const d = currentMap, W = d.W, t1 = HOST.tokens.find(t => t.name === "Pia");
+      const occ = (x, y) => HOST.tokens.some(t => t.x === x && t.y === y), fl = (x, y) => x >= 0 && y >= 0 && x < W && y < d.H && d.grid[y * W + x] > 0;
+      let free = null; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = t1.x + dx, y = t1.y + dy; if (fl(x, y) && !occ(x, y)) { free = [x, y]; break; } }
+      return { pia: [t1.id, t1.x, t1.y], free, map: liveMapId(d) };
+    });
+    await settle();
+
+    // ======== Task 1: guard the channel (rate limits, sizes, DM-only types) ========
+    {
+      // a burst of 40 moves, alternating between Pia's square and a free one next to it
+      await dm.evaluate(() => { window.accepted = 0; const orig = liveOnMove; window.liveOnMove = function (uid, m) { const r = orig(uid, m); if (r) window.accepted++; return r; }; });
+      const n0 = await pl.evaluate(() => nopes.length);
+      await pl.evaluate(([id, a, b, map]) => { for (let i = 0; i < 40; i++) { const [x, y] = i % 2 ? b : a; liveSend("dm", { t: "move", map, id, x, y }); } }, [sq.pia[0], sq.free, [sq.pia[1], sq.pia[2]], sq.map]);
+      await dm.waitForTimeout(2000);
+      const burst = { accepted: await dm.evaluate(() => window.accepted), nopes: await pl.evaluate(n => nopes.length - n, n0) };
+      check("a burst of 40 moves is cut to the move limit", burst.accepted >= 1 && burst.accepted <= 9 && burst.nopes <= 2, JSON.stringify(burst));
+
+      // ten hellos at once: the DM resends the scene for at most the burst
+      await dm.evaluate(id => { window.hellos = 0; const del = LIVE_SENT.delete; LIVE_SENT.delete = function (k) { if (k === id) window.hellos++; return del.call(this, k); }; }, piaId);
+      await pl.evaluate(() => { for (let i = 0; i < 10; i++) liveSend("dm", { t: "hello" }); });
+      await dm.waitForTimeout(1000);
+      const hellos = await dm.evaluate(() => window.hellos);
+      check("hello is rate-limited", hellos >= 1 && hellos <= 3, String(hellos));
+
+      // an oversized message never reaches a handler; a small one after it does
+      await dm.evaluate(() => { window.echoes = []; liveOn("echo", m => echoes.push(m.pad ? m.pad.length : 0)); });
+      await pl.evaluate(() => liveSend("dm", { t: "echo", pad: "x".repeat(3000) }));
+      await dm.waitForTimeout(300);
+      await pl.evaluate(() => liveSend("dm", { t: "echo", pad: "ok" }));
+      await dm.waitForFunction(() => echoes.includes(2), null, { timeout: 3000 }).catch(() => { });
+      const ech = await dm.evaluate(() => echoes.slice());
+      check("a player's oversized message is dropped", JSON.stringify(ech) === "[2]", JSON.stringify(ech));
+
+      // the DM's own message types, sent by a player
+      const dmOnly = ["scene", "nope", "pulse", "removed", "bubble", "rulers"];
+      await dm.evaluate(ts => { LIVEV.scene = null; window.dmGot = []; window.echoes = []; for (const t of ts) liveOn(t, () => dmGot.push(t)); }, dmOnly);
+      await pl.evaluate(ts => {
+        for (const t of ts) liveSend("dm", t === "scene" ? { t, map: { id: "fake", name: "", W: 1, H: 1, ppg: 10 }, fog: "", tokens: [], locked: false } : { t, p: {}, id: "x", why: "blocked" });
+        liveSend("dm", { t: "echo", pad: "end" });
+      }, dmOnly);
+      await dm.waitForFunction(() => echoes.includes(3), null, { timeout: 3000 }).catch(() => { });
+      const forged = await dm.evaluate(() => ({ got: dmGot.slice(), scene: LIVEV.scene === null, echoed: echoes.includes(3) }));
+      check("a player can't send the DM's own message types", forged.echoed && forged.got.length === 0 && forged.scene, JSON.stringify(forged));
+
+      // the players' handlers do nothing on the DM's page
+      const ignored = await dm.evaluate(() => { LIVEV.scene = null; liveFire("scene", { t: "scene", map: { id: "fake", name: "", W: 1, H: 1, ppg: 10 }, fog: "", tokens: [], locked: false }, "x"); const ok = LIVEV.scene === null; LIVEV.scene = null; return ok; });
+      check("player-side handlers ignore DM pages", ignored);
+
+      // a ping still goes round
+      await rex.evaluate(() => { window.pings = []; });
+      await pl.evaluate(() => liveSend("dm", { t: "ping", x: 0.25, y: 0.5 }));
+      await rex.waitForFunction(() => pings.length > 0, null, { timeout: 3000 }).catch(() => { });
+      const pg = await rex.evaluate(() => pings[0]);
+      check("pings still reach everyone", pg && pg.by === "Pia" && pg.x === 0.25, JSON.stringify(pg));
+      await settle();
+    }
+
+    check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
+  } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
+  await browser.close(); srv.kill();
+  console.log(fails ? `\n${fails} FAILED` : "\nAll live stage 2 checks passed");
+  process.exit(fails ? 1 : 0);
+})();

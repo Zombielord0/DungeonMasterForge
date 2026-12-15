@@ -158,27 +158,29 @@ function liveViewRoute(v) {
 }
 
 /* ---- messages ---- */
+/* every handler here is the player's: on the DM's page (or with no table) it does nothing */
 liveOn("scene", m => {
-  if (!m || !m.map || !Array.isArray(m.tokens) || typeof m.fog !== "string") return;
+  if (LIVE.role !== "player" || !m || !m.map || !Array.isArray(m.tokens) || typeof m.fog !== "string") return;
   const old = LIVEV.scene; LIVEV.scene = m; LIVEV.pending = null; LIVEV.had = true;
   if (!old || old.map.id !== m.map.id) { LIVEV.fitted = ""; if (LIVEV.mapImgId !== m.map.id) { LIVEV.mapImg = null; } }
   if (LIVEV.drag && !m.tokens.some(t => t.id === LIVEV.drag.id)) LIVEV.drag = null;
   liveHud(); liveRedraw();
 });
-liveOn("map", m => { if (m && typeof m.id === "string" && LIVEV.mapImgId !== m.id) { LIVEV.mapImg = null; } });
+liveOn("map", m => { if (LIVE.role === "player" && m && typeof m.id === "string" && LIVEV.mapImgId !== m.id) { LIVEV.mapImg = null; } });
 liveOn("blob", async m => {
-  if (!m || !m.blob) return;
+  if (LIVE.role !== "player" || !m || !m.blob) return;
   let bmp; try { bmp = await createImageBitmap(m.blob); } catch { return; }
   if (String(m.id).startsWith("map:")) { LIVEV.mapImg = bmp; LIVEV.mapImgId = String(m.id).slice(4); }
   else { LIVEV.pics.set(String(m.id), bmp); while (LIVEV.pics.size > LIVE_PIC_MAXN) LIVEV.pics.delete(LIVEV.pics.keys().next().value); }
   liveRedraw();
 });
 liveOn("ping", m => {
-  if (!m || typeof m.x !== "number" || typeof m.y !== "number" || !(m.x >= 0 && m.x <= 1 && m.y >= 0 && m.y <= 1)) return;
+  if (LIVE.role !== "player" || !m || typeof m.x !== "number" || typeof m.y !== "number" || !(m.x >= 0 && m.x <= 1 && m.y >= 0 && m.y <= 1)) return;
   LIVEV.pings.push({ x: m.x, y: m.y, by: typeof m.by === "string" ? m.by.slice(0, 30) : "", at: performance.now() }); if (LIVEV.pings.length > 8) LIVEV.pings.shift();
   liveRedraw();
 });
 liveOn("nope", m => {
+  if (LIVE.role !== "player") return;
   LIVEV.pending = null; LIVEV.drag = null; liveRedraw();
   if (typeof toast === "function") toast(m && m.why === "locked" ? "The DM has locked movement." : "You can't move there.");
 });
@@ -189,6 +191,7 @@ liveOn("peer", () => {
   clearTimeout(LIVEV.hello); LIVEV.hello = setTimeout(() => { if (!LIVEV.scene && LIVE.peers.get("dm")) liveSend("dm", { t: "hello" }); }, 2500);
 });
 liveOn("leave", () => {
+  if (LIVE.role !== "player") return;
   if (window.Portal && Portal.liveRelay) { Portal.liveRelay = false; if (Portal.pulseNow) Portal.pulseNow(); } /* back to asking for itself, straight away */
   liveOverlay(); liveRedraw();
 });

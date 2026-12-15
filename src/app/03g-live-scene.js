@@ -94,7 +94,6 @@ function liveSceneFor(uid) {
 /* ---- the DM hosts (2026-12-09): Go live, what each player is sent, and the checks on a player's move ---- */
 const LIVE_SENT = new Map(); /* uid -> what that player already has: { scene (JSON), pic (map picture key), pics (token picture ids) } */
 const LIVE_MAPPICS = new Map(); /* map picture key -> Promise<{ blob, ppg }>; only the latest is kept */
-const LIVE_PINGAT = new Map();
 let liveTimer = 0, liveRunning = false, liveAgain = false;
 /* A fog brush stroke changes the fog many times a second. Each player gets the new fog in the scene at once (50 ms),
    but a new map picture (up to a few MB) only once the fog has stayed still for LIVE_PIC_SETTLE ms, so a drag sends one.
@@ -186,14 +185,20 @@ function liveOnMove(uid, m) {
 }
 function liveOnPing(uid, m) {
   if (!liveHostCurrent() || !m || !(m.x >= 0 && m.x <= 1 && m.y >= 0 && m.y <= 1)) return;
-  const now = Date.now(); if (now - (LIVE_PINGAT.get(uid) || 0) < 400) return; LIVE_PINGAT.set(uid, now);
+  if (!liveRate(uid, "ping")) return;
   const p = LIVE.peers.get(uid); hostPing(+m.x, +m.y, p ? p.name : "Player");
 }
 liveOn("peer", (m, uid) => { if (LIVE.role !== "dm") return; const p = LIVE.peers.get(uid); if (p) LIVE_PLAYER_NAMES.set(uid, String(p.name || "Player")); LIVE_SENT.delete(uid); liveRefresh(); liveUi(); });
 liveOn("leave", (m, uid) => { if (LIVE.role !== "dm") return; LIVE_SENT.delete(uid); liveUi(); });
-liveOn("hello", (m, uid) => { if (LIVE.role !== "dm") return; LIVE_SENT.delete(uid); liveRefresh(); });
-liveOn("move", (m, uid) => liveOnMove(uid, m));
-liveOn("ping", (m, uid) => liveOnPing(uid, m));
+liveOn("hello", (m, uid) => { if (LIVE.role !== "dm" || !liveRate(uid, "hello")) return; LIVE_SENT.delete(uid); liveRefresh(); });
+liveOn("move", (m, uid) => {
+  if (LIVE.role !== "dm") return;
+  if (liveRate(uid, "move")) { liveOnMove(uid, m); return; }
+  /* over the limit: the move is dropped, and the player hears "blocked" at most once a second so their drag lets go */
+  const now = Date.now(); if (now - (LIVE_NOPE_AT.get(uid) || 0) < 1000) return; LIVE_NOPE_AT.set(uid, now);
+  liveSend(uid, { t: "nope", id: m && typeof m.id === "string" ? m.id.slice(0, 64) : "", why: "blocked" });
+});
+liveOn("ping", (m, uid) => { if (LIVE.role === "dm") liveOnPing(uid, m); });
 /* another tab (or this one after a reload) started hosting: this tab stops without ending the new table */
 function liveTakenOver() {
   for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);

@@ -10,6 +10,28 @@ function liveHostCurrent() {
   return LIVE.role === "dm" && LIVE.camp === Portal.campId() &&
     LIVE.tracker === Portal.linkedTrackerId() && curCampForMap()?.id === LIVE.tracker;
 }
+/* The channel guard (stage 2): on the DM's page every player message is checked before any handler sees it.
+   A string over LIVE_IN_MAX is dropped unread, the DM's own types are refused, and each type has a token bucket,
+   [burst, ms per token], with "any" covering every message (liveRate). Handlers call liveRate(uid, m.t) themselves. */
+const LIVE_IN_MAX = 2048;
+const LIVE_DM_ONLY = ["scene", "map", "nope", "pulse", "replaced", "removed", "bubble", "rulers"];
+const LIVE_LIMITS = { hello: [2, 2000], move: [8, 125], ping: [1, 400], ruler: [15, 67], area: [3, 2000], areaDel: [5, 500], roll: [3, 1000], dash: [2, 1000], any: [60, 17] };
+const LIVE_RATE = new Map(); /* uid -> Map<type, { n, at }> */
+const LIVE_NOPE_AT = new Map(); /* uid -> when a rate-limited move last got its "nope" (at most one a second) */
+function liveRate(uid, type) {
+  if (!LIVE_LIMITS[type]) return false;
+  let m = LIVE_RATE.get(uid); if (!m) LIVE_RATE.set(uid, m = new Map());
+  const now = Date.now(), fill = k => {
+    const [burst, ms] = LIVE_LIMITS[k]; let b = m.get(k);
+    if (!b) m.set(k, b = { n: burst, at: now });
+    else { b.n = Math.min(burst, b.n + (now - b.at) / ms); b.at = now; }
+    return b;
+  };
+  const b = fill(type), any = type === "any" ? b : fill("any");
+  if (b.n < 1 || any.n < 1) return false;
+  b.n--; if (any !== b) any.n--;
+  return true;
+}
 function liveOn(type, fn) { (LIVE.handlers[type] = LIVE.handlers[type] || []).push(fn); }
 function liveFire(type, msg, uid) { for (const fn of (LIVE.handlers[type] || []).slice()) { try { fn(msg, uid); } catch (e) { console.error("live handler", e); } } }
 async function liveIceServers() {
@@ -35,9 +57,12 @@ function liveWire(uid, peer, dc) {
   dc.onclose = () => liveDrop(uid, peer);
   dc.onmessage = ev => {
     if (typeof ev.data === "string") {
+      const dm = LIVE.role === "dm";
+      if (dm && ev.data.length > LIVE_IN_MAX) return; /* a player's message is small: drop a big one unread */
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (!m || typeof m.t !== "string" || m.t.length > 32 || LIVE_RESERVED.includes(m.t)) return; /* the sender can't pose as the built-in events */
       if (m.t === "pic") { head = m; return; }
+      if (dm && (LIVE_DM_ONLY.includes(m.t) || !liveRate(uid, "any"))) return; /* a player can't send the DM's own types, or flood */
       liveFire(m.t, m, uid); return;
     }
     if (!head) return;
@@ -59,7 +84,7 @@ function liveDrop(uid, peer) {
     try { peer.pc.close(); } catch { }
     for (const k of [...LIVE.blobs.keys()]) if (k.startsWith(uid + "|")) LIVE.blobs.delete(k);
     for (const k of [...LIVE.dropped]) if (k.startsWith(uid + "|")) LIVE.dropped.delete(k);
-    if (LIVE.peers.get(uid) === peer) { LIVE.peers.delete(uid); liveFire("leave", { t: "leave", uid }, uid); }
+    if (LIVE.peers.get(uid) === peer) { LIVE.peers.delete(uid); LIVE_RATE.delete(uid); LIVE_NOPE_AT.delete(uid); liveFire("leave", { t: "leave", uid }, uid); }
   }
 }
 async function liveHostStart() {
@@ -171,7 +196,8 @@ function liveLeave() {
   for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
   if (LIVE.role === "player") { LIVE.role = null; LIVE.sid=null; LIVE.camp=null; }
 }
-liveOn("replaced", () => {
+liveOn("replaced", (m, uid) => {
+  if (LIVE.role !== "player" || uid !== "dm") return;
   LIVE.auto = false;
   liveLeave();
 });
