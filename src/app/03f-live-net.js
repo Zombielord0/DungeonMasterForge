@@ -2,7 +2,7 @@
    The DM's browser hosts; each signed-in player's browser connects over one WebRTC data channel ("table", ordered, reliable).
    Introductions go through the campaign's /live routes: the player sends an offer and checks for the answer once a second for
    at most 30 s; nothing polls during play. Messages are JSON strings; pictures are a { t:"pic" } header then binary chunks. */
-const LIVE = { role: null, sid: null, peers: new Map(), handlers: {}, ice: null, busy: new Set(), blobs: new Map(), dropped: new Set(), joining: false, auto: false, locked: false, beat: 0, sawOn: false, why: null, quiet: false, ending: false, rejoin: null };
+const LIVE = { role: null, sid: null, peers: new Map(), handlers: {}, ice: null, busy: new Set(), blobs: new Map(), dropped: new Set(), joining: false, auto: false, locked: false, beat: 0, sawOn: false, why: null, quiet: false, selfLeave: false, ending: false, rejoin: null };
 const LIVE_RESERVED = ["peer", "leave", "blob", "unsteady", "steady"], LIVE_PIC_TYPES = ["image/webp", "image/png", "image/jpeg"], LIVE_PIC_MAX = 8 * 1024 * 1024;
 const LIVE_CHUNK = 16 * 1024, LIVE_GATHER_MS = 3000, LIVE_ANSWER_MS = 30000, LIVE_BEAT_EVERY = 60000;
 /* stage 2: a connection that goes "disconnected" gets 8 s to come back before it counts as dropped; after an unplanned
@@ -186,7 +186,7 @@ async function liveJoin() {
   LIVE.joining = true;
   if (LIVE.why !== "dropped" && LIVE.why !== "removed") LIVE.why = "joining"; /* a rejoin after a drop keeps "The DM left, waiting…" */
   try {
-    liveLeave();
+    LIVE.selfLeave = true; try { liveLeave(); } finally { LIVE.selfLeave = false; } /* a clean start: not the player's own Leave */
     const cid=Portal.campId();
     const s = await Portal.api(livePath("",cid));
     if (s.ok && s.data && !s.data.on) { LIVE.why = LIVE.sawOn ? "off" : null; liveBanner(false); } /* the table went while we weren't looking */
@@ -217,7 +217,7 @@ async function liveJoin() {
     await pc.setRemoteDescription({ type: "answer", sdp });
     const ok = await Promise.race([opened, new Promise(r => setTimeout(() => r(false), 15000))]);
     if (!ok) { liveDrop("dm", peer); return false; }
-    liveBanner(false); LIVE.auto = true; LIVE.why = null; /* from now on the table is rejoined by itself when the DM comes back */
+    liveBanner(false); LIVE.auto = true; LIVE.why = null; liveRejoinStop(); /* from now on the table is rejoined by itself when the DM comes back */
     return true;
   } catch (e) { console.error("live join", e); return false; }
   finally { LIVE.joining = false; if (LIVE.why === "joining") LIVE.why = null; }
@@ -249,7 +249,7 @@ function liveRejoin() {
 function liveRejoinStop() { if (LIVE.rejoin) { clearTimeout(LIVE.rejoin.t); LIVE.rejoin = null; } }
 /* a planned leave (the player's own, a new join replacing the old peer, replaced, removed): LIVE.quiet while it runs */
 function liveLeave() {
-  if (!LIVE.joining) liveRejoinStop(); /* a join's own clean start doesn't end the schedule it belongs to */
+  if (!LIVE.selfLeave) liveRejoinStop(); /* a join's own clean start doesn't end the schedule it belongs to; any other leave does */
   LIVE.quiet = true;
   try { for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p); } finally { LIVE.quiet = false; }
   if (LIVE.role === "player") { LIVE.role = null; LIVE.sid=null; LIVE.camp=null; }

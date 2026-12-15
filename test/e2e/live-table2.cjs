@@ -388,6 +388,22 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       await pl.waitForTimeout(30000);
       const after = { gets: liveGets(await apiLog(), piaId, tEnd), rejoin: await pl.evaluate(() => !!LIVE.rejoin), text: await pl.evaluate(() => $("#livePausedText").textContent) };
       check("a closed table stops the retries", closedTold && after.gets <= 2 && !after.rejoin && /You'll rejoin when the DM goes live again/.test(after.text), JSON.stringify({ closedTold, after }));
+      // the player's own Leave while a rejoin's try is in flight ends the schedule for good
+      const midLeave = await pl.evaluate(async () => {
+        const real = window.liveJoin, sleep = ms => new Promise(r => setTimeout(r, ms));
+        window.__joins = 0;
+        window.liveJoin = async () => { __joins++; LIVE.joining = true; await sleep(1500); LIVE.joining = false; return false; };
+        try {
+          liveRejoinStop(); LIVE.auto = true; LIVE.why = "dropped"; liveRejoin();
+          await sleep(2300); const inFlight = LIVE.joining && __joins === 1;
+          liveLeave();
+          await sleep(1500); const afterTry = !!LIVE.rejoin;
+          await sleep(6000);
+          return { inFlight, afterTry, later: !!LIVE.rejoin, joins: __joins };
+        } finally { window.liveJoin = real; liveRejoinStop(); LIVE.auto = false; }
+      });
+      check("Leave during a rejoin's try stops the rejoin", midLeave.inFlight && !midLeave.afterTry && !midLeave.later && midLeave.joins === 1, JSON.stringify(midLeave));
+
       await dm.evaluate(() => window.__tobs && __tobs.disconnect());
     }
 
