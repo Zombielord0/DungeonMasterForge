@@ -206,14 +206,17 @@ liveOn("peer", (m, uid) => {
   const p = LIVE.peers.get(uid), back = LIVE_PLAYER_NAMES.has(uid);
   if (p) LIVE_PLAYER_NAMES.set(uid, String(p.name || "Player"));
   LIVE_SENT.delete(uid); liveRefresh(); liveUi();
-  if (back && p && liveHostCurrent() && !LIVE_REMOVED.has(uid)) toast(LIVE_PLAYER_NAMES.get(uid) + " is back at the table");
+  if (back && p && !p.swap && liveHostCurrent() && !LIVE_REMOVED.has(uid)) toast(LIVE_PLAYER_NAMES.get(uid) + " is back at the table");
 });
 liveOn("leave", (m, uid) => {
   if (LIVE.role !== "dm") return;
   LIVE_SENT.delete(uid); liveUi();
-  /* not during the DM's own End, and never for a removed player */
-  if (!LIVE.ending && liveHostCurrent() && !LIVE_REMOVED.has(uid) && LIVE_PLAYER_NAMES.has(uid)) toast(LIVE_PLAYER_NAMES.get(uid) + " left the table");
+  /* not during the DM's own End, nor when the same player's new connection replaces the old one, and never for a removed player */
+  if (!LIVE.ending && !LIVE.quiet && liveHostCurrent() && !LIVE_REMOVED.has(uid) && LIVE_PLAYER_NAMES.has(uid)) toast(LIVE_PLAYER_NAMES.get(uid) + " left the table");
 });
+/* a connection inside its grace period: the row says reconnecting…, and no notice unless it drops for good */
+liveOn("unsteady", () => { if (LIVE.role === "dm") livePlayersUi(); });
+liveOn("steady", () => { if (LIVE.role === "dm") livePlayersUi(); });
 liveOn("hello", (m, uid) => { if (LIVE.role !== "dm" || !liveRate(uid, "hello")) return; LIVE_SENT.delete(uid); liveRefresh(); });
 liveOn("move", (m, uid) => {
   if (LIVE.role !== "dm") return;

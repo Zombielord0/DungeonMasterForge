@@ -131,14 +131,26 @@ function liveFeet(d) { return 5 * Math.max(Math.abs(d.x - d.sx), Math.abs(d.y - 
 function liveRedraw() { if (liveVisible()) liveDraw(); }
 
 /* ---- what the player's page shows around the map ---- */
+/* the cover over the map: shown whenever the player isn't connected, so a stale map never looks live. Its text comes
+   from LIVE.why (design, section 4); while the connection is unsteady only the top bar says "reconnecting…" */
+const LIVE_WHY_TEXT = {
+  joining: "Joining the table…", dropped: "The DM left, waiting…",
+  off: "The DM's table has closed. You'll rejoin when the DM goes live again.",
+  removed: "The DM removed you from this table.", replaced: "The table is open on your other screen."
+};
 function liveOverlay() {
   const o = document.getElementById("livePaused"), tx = document.getElementById("livePausedText"), b = document.getElementById("liveRetry"); if (!o) return;
   const p = LIVE.peers.get("dm"), conn = !!(p && p.state === "open" && LIVE.role === "player");
+  const rc = document.getElementById("liveConn"); if (rc) rc.hidden = !(conn && p.unsteady);
   o.hidden = conn;
   if (conn) return;
-  const removed = LIVE.why === "removed" && !(Portal.isDM && Portal.isDM());
-  tx.textContent = removed ? "The DM removed you from this table." : LIVE.joining ? "Joining the table…" : Portal.isDM && Portal.isDM() ? "This is the players' view." : LIVE.closed ? "The DM's table has closed." : LIVEV.had ? "The DM's table is paused." : "The DM isn't live yet.";
-  b.hidden = removed || !!LIVE.joining || (Portal.isDM && Portal.isDM());
+  const dm = !!(Portal.isDM && Portal.isDM()), why = dm ? null : LIVE.why || (LIVE.joining ? "joining" : null);
+  const text = dm ? "This is the players' view." : LIVE_WHY_TEXT[why] || (LIVEV.had ? "The DM's table is paused." : "The DM isn't live yet.");
+  if (why === "dropped") { /* the last dots pulse (still with reduced motion) */
+    const s = document.createElement("span"); s.className = "live-dots"; s.textContent = "…";
+    tx.replaceChildren(text.slice(0, -1), s);
+  } else tx.textContent = text;
+  b.hidden = dm || why === "joining" || why === "removed" || why === "replaced";
 }
 function liveHud() {
   const sc = LIVEV.scene, nm = document.getElementById("liveName"); if (nm) nm.textContent = sc ? String(sc.map.name || "The table") + (sc.locked ? " · movement locked" : "") : "The table";
@@ -191,11 +203,15 @@ liveOn("peer", () => {
   liveOverlay(); liveRedraw();
   clearTimeout(LIVEV.hello); LIVEV.hello = setTimeout(() => { if (!LIVEV.scene && LIVE.peers.get("dm")) liveSend("dm", { t: "hello" }); }, 2500);
 });
-liveOn("leave", () => {
+liveOn("leave", (m, uid) => {
   if (LIVE.role !== "player") return;
   if (window.Portal && Portal.liveRelay) { Portal.liveRelay = false; if (Portal.pulseNow) Portal.pulseNow(); } /* back to asking for itself, straight away */
+  /* an unplanned drop of a table we had joined: say so and rejoin by itself (never after Leave, a replacing join, replaced or removed) */
+  if (uid === "dm" && !LIVE.quiet && !LIVE.joining && LIVE.auto && !LIVE_WHY_STOP.includes(LIVE.why)) { LIVE.why = "dropped"; liveRejoin(); }
   liveOverlay(); liveRedraw();
 });
+liveOn("unsteady", (m, uid) => { if (LIVE.role === "player" && uid === "dm") liveOverlay(); });
+liveOn("steady", (m, uid) => { if (LIVE.role === "player" && uid === "dm") liveOverlay(); });
 liveOn("pulse", (m, uid) => { if (uid === "dm" && LIVE.role === "player" && m && window.Portal && Portal.pulseFromLive) Portal.pulseFromLive(m.p); });
 
 /* ---- touch, mouse and keys ---- */

@@ -316,6 +316,81 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       check("Remove buttons are big enough on a phone", Array.isArray(boxes) && boxes.length === 2 && boxes.every(([w, h]) => w >= 44 && h >= 44), JSON.stringify(boxes));
     }
 
+    // ======== Task 5: steadier connections, "The DM left, waiting…", and the bounded rejoin ========
+    {
+      const apiLog = async () => (await (await fetch(URL + "__apilog")).json());
+      const liveGets = (rows, uid, from, to = Infinity) => rows.filter(x => x.u === uid && x.m === "GET" && /\/live$/.test(x.p) && x.at >= from && x.at <= to).length;
+      const open = (p) => p.evaluate(() => LIVE.peers.get("dm")?.state === "open");
+      const reconnect = async p => { if (!await open(p)) await p.evaluate(() => liveJoin()); await p.waitForFunction(() => LIVE.peers.get("dm")?.state === "open", null, { timeout: 20000 }).catch(() => { }); };
+      await reconnect(pl); await reconnect(rex);
+      await pl.evaluate(() => { location.hash = "live"; });
+      await pl.waitForFunction(() => document.querySelector("#view-live.active"), null, { timeout: 5000 }).catch(() => { });
+      await settle();
+      /* every text the DM's toast shows from now on */
+      await dm.evaluate(() => { window.toastSeen = []; const el = $("#toast"); window.__tobs = new MutationObserver(() => toastSeen.push(el.textContent)); __tobs.observe(el, { childList: true, characterData: true, subtree: true }); });
+      const piaRow = () => dm.evaluate(() => [...document.querySelectorAll("#livePlayers li")].find(l => /Pia/.test(l.textContent))?.querySelector(".live-state")?.textContent || "");
+
+      // a short blip on the DM's side: Pia stays, her row says reconnecting…, no notice
+      const p0 = await dm.evaluate(id => { window.__pia = LIVE.peers.get(id); typeof livePeerState === "function" && livePeerState(id, __pia, "disconnected"); return !!__pia; }, piaId);
+      await dm.waitForTimeout(3000);
+      const mid = { has: await dm.evaluate(id => LIVE.peers.get(id) === window.__pia, piaId), row: await piaRow() };
+      await dm.evaluate(id => typeof livePeerState === "function" && livePeerState(id, window.__pia, "connected"), piaId);
+      await dm.waitForTimeout(9000);
+      const end = { has: await dm.evaluate(id => LIVE.peers.get(id) === window.__pia, piaId), row: await piaRow(), toasts: await dm.evaluate(() => toastSeen.slice()) };
+      check("a short blip is ridden out (the DM's side)", p0 && mid.has && mid.row === "reconnecting…" && end.has && end.row === "connected" && !end.toasts.some(t => /left the table/.test(t)), JSON.stringify({ mid, end }));
+
+      // the same on Pia's side: no cover over the map, only the top bar says reconnecting…
+      await pl.evaluate(() => { window.__dmp = LIVE.peers.get("dm"); typeof livePeerState === "function" && livePeerState("dm", __dmp, "disconnected"); });
+      await pl.waitForTimeout(3000);
+      const pmid = await pl.evaluate(() => ({ same: LIVE.peers.get("dm") === window.__dmp, cover: !$("#livePaused").hidden, bar: $("#liveConn") && !$("#liveConn").hidden ? $("#liveConn").textContent : "" }));
+      await pl.evaluate(() => typeof livePeerState === "function" && livePeerState("dm", window.__dmp, "connected"));
+      await pl.waitForTimeout(9000);
+      const pend = await pl.evaluate(() => ({ same: LIVE.peers.get("dm") === window.__dmp, open: window.__dmp.state === "open", cover: !$("#livePaused").hidden, bar: $("#liveConn") ? !$("#liveConn").hidden : null, rejoin: !!LIVE.rejoin }));
+      check("a short blip is ridden out (the player's side)", pmid.same && !pmid.cover && pmid.bar === "reconnecting…" && pend.same && pend.open && !pend.cover && pend.bar === false && !pend.rejoin, JSON.stringify({ pmid, pend }));
+
+      // a disconnect that lasts: dropped once the 8 s are up, with a notice
+      await dm.evaluate(() => { toastSeen.length = 0; });
+      await dm.evaluate(id => { window.__pia = LIVE.peers.get(id); typeof livePeerState === "function" && livePeerState(id, __pia, "disconnected"); }, piaId);
+      await dm.waitForTimeout(6000);
+      const at6 = await dm.evaluate(id => LIVE.peers.get(id) === window.__pia, piaId);
+      await dm.waitForTimeout(4000);
+      const at10 = await dm.evaluate(id => ({ gone: LIVE.peers.get(id) !== window.__pia, toasts: toastSeen.slice() }), piaId);
+      check("a lasting disconnect drops after the grace period", at6 && at10.gone && at10.toasts.includes("Pia left the table"), JSON.stringify({ at6, at10 }));
+      await pl.waitForFunction(() => LIVE.peers.get("dm")?.state === "open", null, { timeout: 25000 }).catch(() => { });
+      await reconnect(pl); await settle();
+
+      // the DM's side drops Pia: she sees "The DM left, waiting…" and comes back by herself, with at most 4 table checks
+      const tDrop = Date.now();
+      await dm.evaluate(id => liveDrop(id, LIVE.peers.get(id)), piaId);
+      const waiting = await pl.waitForFunction(() => !$("#livePaused").hidden && $("#livePausedText").textContent === "The DM left, waiting…", null, { timeout: 2000, polling: 50 }).then(() => true).catch(() => false);
+      const retryShown = await pl.evaluate(() => !$("#liveRetry").hidden);
+      const backIn = await pl.waitForFunction(() => LIVE.peers.get("dm")?.state === "open" && $("#livePaused").hidden, null, { timeout: 15000 }).then(() => true).catch(() => false);
+      const tBack = Date.now();
+      await pl.waitForTimeout(10000);
+      const rows = await apiLog();
+      const gets = { during: liveGets(rows, piaId, tDrop, tBack), after: liveGets(rows, piaId, tBack + 500, tBack + 10000), rejoin: await pl.evaluate(() => !!LIVE.rejoin) };
+      check("the player sees The DM left, waiting… and rejoins by itself", waiting && retryShown && backIn && gets.during <= 4 && gets.after === 0 && !gets.rejoin, JSON.stringify({ waiting, retryShown, backIn, secs: (tBack - tDrop) / 1000, gets }));
+
+      // the player's own leave never starts a rejoin
+      await pl.click("#liveLeave");
+      await pl.evaluate(() => liveLeave());
+      const quietLeave = [];
+      for (let i = 0; i < 5; i++) { await pl.waitForTimeout(1000); quietLeave.push(await pl.evaluate(() => !!LIVE.rejoin || LIVE.joining || LIVE.peers.has("dm"))); }
+      check("leaving on purpose doesn't rejoin", quietLeave.every(x => !x), JSON.stringify(quietLeave));
+      await pl.evaluate(() => { location.hash = "live"; });
+      await pl.waitForFunction(() => LIVE.peers.get("dm")?.state === "open", null, { timeout: 20000 }).catch(() => { });
+      await reconnect(pl); await settle();
+
+      // End: Pia is told the table has closed, and her retries stop
+      await dm.click("#liveEnd");
+      const tEnd = Date.now();
+      const closedTold = await pl.waitForFunction(() => !$("#livePaused").hidden && $("#livePausedText").textContent.startsWith("The DM's table has closed"), null, { timeout: 6000 }).then(() => true).catch(() => false);
+      await pl.waitForTimeout(30000);
+      const after = { gets: liveGets(await apiLog(), piaId, tEnd), rejoin: await pl.evaluate(() => !!LIVE.rejoin), text: await pl.evaluate(() => $("#livePausedText").textContent) };
+      check("a closed table stops the retries", closedTold && after.gets <= 2 && !after.rejoin && /You'll rejoin when the DM goes live again/.test(after.text), JSON.stringify({ closedTold, after }));
+      await dm.evaluate(() => window.__tobs && __tobs.disconnect());
+    }
+
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
   await browser.close(); srv.kill();

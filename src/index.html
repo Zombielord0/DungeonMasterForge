@@ -994,7 +994,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 </section>
 <!-- ================= LIVE TABLE (signed-in players: the DM's map, full screen; 03h-live-player.js) ================= -->
 <section class="view" id="view-live">
-  <div class="live-top" id="liveTop"><button class="btn sm" type="button" id="liveLeave">← Back</button><b id="liveName" class="live-name"></b><span class="sp"></span><button class="btn sm" type="button" id="liveNames" aria-pressed="false">Names</button></div>
+  <div class="live-top" id="liveTop"><button class="btn sm" type="button" id="liveLeave">← Back</button><b id="liveName" class="live-name"></b><span class="live-conn" id="liveConn" aria-live="polite" hidden>reconnecting…</span><span class="sp"></span><button class="btn sm" type="button" id="liveNames" aria-pressed="false">Names</button></div>
   <div class="live-stage" id="liveStage"><canvas id="liveCanvas" aria-label="The table's map"></canvas><div class="live-dist" id="liveDist" aria-live="polite" hidden></div>
     <div class="live-paused" id="livePaused"><p id="livePausedText">The DM isn't live yet.</p><button class="btn sm" type="button" id="liveRetry">Try again</button></div></div>
   <div class="live-bar" id="liveBar" role="group" aria-label="Table tools"><button class="btn" type="button" id="liveMove" aria-pressed="true">Move</button><button class="btn" type="button" id="livePing" aria-pressed="false">Ping</button><span class="live-hint muted" id="liveHint">Drag your hero to move. Drag the map to look around.</span></div>
