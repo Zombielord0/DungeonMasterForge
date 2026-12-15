@@ -178,6 +178,12 @@ ul.plain{margin:4px 0 0;padding-left:20px}
 .live-permissions{margin:8px 0;padding:8px 10px;border:1px solid rgba(246,189,98,.3);border-radius:8px;background:rgba(0,0,0,.16)}
 .live-permissions>summary{cursor:pointer;color:var(--gold,#f6bd62);font-weight:700}
 .live-permissions .hint{margin:6px 0 8px}
+.live-players{display:grid;gap:5px;margin:0 0 10px;padding:0;list-style:none}
+.live-players li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.2)}
+.live-players li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-players .live-state{font-size:.85em;opacity:.8}
+.live-players .live-state[data-state="removed"]{color:#e08a7a;opacity:1}
+@media (pointer:coarse){.live-players .btn{min-width:44px;min-height:44px}}
 .live-grant-controls{align-items:end}
 .live-grant-controls .field{margin:0;min-width:140px;flex:1}
 .live-grant-list{display:grid;gap:5px;margin:8px 0 0;padding:0;list-style:none}

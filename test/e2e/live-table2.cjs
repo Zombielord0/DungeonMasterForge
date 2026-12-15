@@ -203,6 +203,89 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       await settle();
     }
 
+    // ======== Task 4: who's connected, Remove, and notices ========
+    {
+      const rows = () => dm.evaluate(() => [...document.querySelectorAll("#livePlayers li")].map(li => li.textContent));
+      await dm.waitForFunction(() => document.querySelectorAll("#livePlayers li").length === 2, null, { timeout: 3000 }).catch(() => { });
+      const r0 = await rows();
+      const xss = await dm.evaluate(id => {
+        const p = LIVE.peers.get(id), was = p && p.name; if (p) p.name = "<img src=x onerror=window.__x=1>"; liveUi();
+        const li = [...document.querySelectorAll("#livePlayers li")], out = { text: li.some(l => l.textContent.includes("<img src=x")), img: !!document.querySelector("#livePlayers img"), x: typeof window.__x };
+        if (p) p.name = was; liveUi(); return out;
+      }, rexId);
+      check("the live box lists each player and their state", r0.length === 2 && r0.some(t => /Pia/.test(t) && /connected/.test(t)) && r0.some(t => /Rex/.test(t) && /connected/.test(t)) && xss.text && !xss.img && xss.x === "undefined", JSON.stringify({ r0, xss }));
+
+      // Remove Pia: she is told, dropped, and the server refuses her; Rex stays
+      const offers = []; pl.on("response", r => { if (/\/live\/offer$/.test(r.url()) && r.request().method() === "PUT") offers.push(r.status()); });
+      await dm.evaluate(() => { window.toasts = []; const t = window.toast; window.toast = m => { toasts.push(String(m)); return t(m); }; window.confirmBox = () => Promise.resolve(true); });
+      await dm.evaluate(id => document.querySelector(`#livePlayers [data-live-remove="${CSS.escape(id)}"]`)?.click(), piaId);
+      await pl.waitForFunction(() => $("#livePausedText").textContent === "The DM removed you from this table.", null, { timeout: 3000 }).catch(() => { });
+      const piaSide = await pl.evaluate(() => ({ text: $("#livePausedText").textContent, retry: $("#liveRetry").hidden, why: LIVE.why, auto: LIVE.auto }));
+      const dmSide = await dm.evaluate(id => ({ has: LIVE.peers.has(id), row: [...document.querySelectorAll("#livePlayers li")].find(l => /Pia/.test(l.textContent))?.textContent || "", unblock: !!document.querySelector(`#livePlayers [data-live-unblock="${CSS.escape(id)}"]`), left: toasts.filter(t => /Pia/.test(t)) }), piaId);
+      const again = await pl.evaluate(() => liveJoin());
+      const rexOk = { rex: await rex.evaluate(() => LIVE.peers.get("dm")?.state === "open"), dm: await dm.evaluate(id => LIVE.peers.get(id)?.state === "open", rexId) };
+      check("Remove drops the player and the server refuses them",
+        piaSide.text === "The DM removed you from this table." && piaSide.retry && !dmSide.has && /removed/.test(dmSide.row) && dmSide.unblock && dmSide.left.length === 0 &&
+        again === false && (offers.length === 0 || offers.every(s => s === 403)) && rexOk.rex && rexOk.dm, JSON.stringify({ piaSide, dmSide, again, offers, rexOk }));
+
+      // her change-counter checks show no banner and don't join
+      await pl.evaluate(() => liveOnPulse());
+      const quiet = await pl.evaluate(() => ({ banner: !!document.getElementById("liveBanner"), joining: LIVE.joining, text: $("#livePausedText").textContent }));
+      check("a removed player gets no banner and no auto-join", !quiet.banner && !quiet.joining && quiet.text === "The DM removed you from this table.", JSON.stringify(quiet));
+
+      // End (no "left" notices), then Go live: Pia's banner comes back and joining works
+      await dm.evaluate(() => { toasts.length = 0; });
+      await dm.click("#liveEnd"); await dm.waitForFunction(() => LIVE.role === null, null, { timeout: 5000 }).catch(() => { });
+      const endToasts = await dm.evaluate(() => toasts.slice());
+      await dm.click("#liveGo"); await dm.waitForFunction(() => LIVE.role === "dm" && !$("#liveEnd").hidden, null, { timeout: 10000 }).catch(() => { });
+      await pl.evaluate(() => liveOnPulse());
+      const banner = await pl.evaluate(() => !!document.getElementById("liveBanner"));
+      await pl.evaluate(() => document.querySelector("#liveBanner button")?.click());
+      await pl.waitForFunction(() => LIVE.peers.get("dm")?.state === "open", null, { timeout: 20000 }).catch(() => { });
+      const piaBack = await pl.evaluate(() => LIVE.peers.get("dm")?.state === "open");
+      check("a removed player can't come back until the next Go live", banner && piaBack && !endToasts.some(t => /left the table/.test(t)), JSON.stringify({ banner, piaBack, endToasts }));
+      await rex.waitForFunction(() => LIVE.peers.get("dm")?.state === "open", null, { timeout: 20000 }).catch(() => { });
+      if (!await rex.evaluate(() => LIVE.peers.get("dm")?.state === "open")) await rex.evaluate(() => liveJoin());
+      await pl.evaluate(() => { location.hash = ""; });
+      await settle();
+
+      // Let back in, within the session
+      await dm.evaluate(id => document.querySelector(`#livePlayers [data-live-remove="${CSS.escape(id)}"]`)?.click(), rexId);
+      await rex.waitForFunction(() => LIVE.why === "removed", null, { timeout: 3000 }).catch(() => { });
+      const wasOut = await rex.evaluate(() => LIVE.why === "removed" && LIVE.peers.get("dm")?.state !== "open");
+      await dm.waitForFunction(id => !!document.querySelector(`#livePlayers [data-live-unblock="${CSS.escape(id)}"]`), rexId, { timeout: 3000 }).catch(() => { });
+      await dm.evaluate(id => document.querySelector(`#livePlayers [data-live-unblock="${CSS.escape(id)}"]`)?.click(), rexId);
+      await dm.waitForFunction(id => !LIVE_REMOVED.has(id), rexId, { timeout: 3000 }).catch(() => { });
+      const letIn = await rex.evaluate(() => liveJoin());
+      check("Let back in works within the session", wasOut && letIn === true, JSON.stringify({ wasOut, letIn }));
+      await settle();
+
+      // the DM hears when Rex leaves and when he comes back
+      await rex.evaluate(() => { LIVE.auto = false; liveLeave(); });
+      await dm.waitForFunction(() => $("#toast").textContent === "Rex left the table", null, { timeout: 3000 }).catch(() => { });
+      const leftT = await dm.evaluate(() => $("#toast").textContent);
+      await rex.evaluate(() => liveJoin());
+      await dm.waitForFunction(() => $("#toast").textContent === "Rex is back at the table", null, { timeout: 5000 }).catch(() => { });
+      const backT = await dm.evaluate(() => $("#toast").textContent);
+      check("the DM is told when a player leaves and comes back", leftT === "Rex left the table" && backT === "Rex is back at the table", JSON.stringify({ leftT, backT }));
+      await settle();
+
+      // on a phone the buttons are big enough to tap
+      const phCtx = await browser.newContext({ storageState: await dmCtx.storageState(), viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
+      const ph = await phCtx.newPage(); watch(ph, "phone");
+      await ph.goto(URL); await ready(ph);
+      await ph.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 }).catch(() => { });
+      await ph.evaluate(() => { location.hash = "map"; });
+      await ph.waitForFunction(() => document.querySelector("#view-map.active"), null, { timeout: 5000 }).catch(() => { });
+      const boxes = await ph.evaluate(() => {
+        $("#mapSeed").value = "LIV2"; renderMap(); selectMapCampaign(Portal.linkedTrackerId()); mapMode("run");
+        LIVE_PLAYER_NAMES.set("u-pia", "Pia"); LIVE_REMOVED.set("u-rex", "Rex"); liveUi();
+        return [...document.querySelectorAll("#livePlayers button")].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+      }).catch(e => String(e));
+      await phCtx.close();
+      check("Remove buttons are big enough on a phone", Array.isArray(boxes) && boxes.length === 2 && boxes.every(([w, h]) => w >= 44 && h >= 44), JSON.stringify(boxes));
+    }
+
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
   await browser.close(); srv.kill();

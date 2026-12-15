@@ -6,7 +6,17 @@ const LIVE_PICS = new Map(); /* picture id -> data URL, filled as scenes are bui
 const LIVE_MOVE_GRANTS = new Map(); /* token id -> Set of player uids; only this live session */
 const LIVE_PLAYER_NAMES = new Map(); /* players who have joined this session, retained across reconnects */
 const LIVE_MOVE_TOKEN_NAMES = new Map(); /* names for grants when the DM changes maps */
-function liveMoveReset() { LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); }
+const LIVE_REMOVED = new Map(); /* uid -> name of players the DM removed this session (the server refuses their offers); cleared on Go live and End */
+function liveMoveReset() { LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); }
+/* the one clean-up point for a player who is removed: everything this session holds for them (later tasks add rulers and areas) */
+function liveForget(uid) {
+  uid = String(uid);
+  LIVE_PLAYER_NAMES.delete(uid); LIVE_SENT.delete(uid);
+  for (const [tokenId, players] of [...LIVE_MOVE_GRANTS]) {
+    players.delete(uid);
+    if (!players.size) { LIVE_MOVE_GRANTS.delete(tokenId); LIVE_MOVE_TOKEN_NAMES.delete(tokenId); }
+  }
+}
 function liveHasMoveGrant(tokenId, uid) { return LIVE_MOVE_GRANTS.get(String(tokenId))?.has(String(uid)) === true; }
 function liveSetMoveGrant(tokenId, uid, allowed) {
   tokenId = String(tokenId || ""); uid = String(uid || "");
@@ -190,8 +200,19 @@ function liveOnPing(uid, m) {
   if (!liveRate(uid, "ping")) return;
   const p = LIVE.peers.get(uid); hostPing(+m.x, +m.y, p ? p.name : "Player");
 }
-liveOn("peer", (m, uid) => { if (LIVE.role !== "dm") return; const p = LIVE.peers.get(uid); if (p) LIVE_PLAYER_NAMES.set(uid, String(p.name || "Player")); LIVE_SENT.delete(uid); liveRefresh(); liveUi(); });
-liveOn("leave", (m, uid) => { if (LIVE.role !== "dm") return; LIVE_SENT.delete(uid); liveUi(); });
+liveOn("peer", (m, uid) => {
+  if (LIVE.role !== "dm") return;
+  const p = LIVE.peers.get(uid), back = LIVE_PLAYER_NAMES.has(uid);
+  if (p) LIVE_PLAYER_NAMES.set(uid, String(p.name || "Player"));
+  LIVE_SENT.delete(uid); liveRefresh(); liveUi();
+  if (back && p && liveHostCurrent() && !LIVE_REMOVED.has(uid)) toast(LIVE_PLAYER_NAMES.get(uid) + " is back at the table");
+});
+liveOn("leave", (m, uid) => {
+  if (LIVE.role !== "dm") return;
+  LIVE_SENT.delete(uid); liveUi();
+  /* not during the DM's own End, and never for a removed player */
+  if (!LIVE.ending && liveHostCurrent() && !LIVE_REMOVED.has(uid) && LIVE_PLAYER_NAMES.has(uid)) toast(LIVE_PLAYER_NAMES.get(uid) + " left the table");
+});
 liveOn("hello", (m, uid) => { if (LIVE.role !== "dm" || !liveRate(uid, "hello")) return; LIVE_SENT.delete(uid); liveRefresh(); });
 liveOn("move", (m, uid) => {
   if (LIVE.role !== "dm") return;
@@ -203,13 +224,13 @@ liveOn("move", (m, uid) => {
 liveOn("ping", (m, uid) => { if (LIVE.role === "dm") liveOnPing(uid, m); });
 /* another tab (or this one after a reload) started hosting: this tab stops without ending the new table */
 function liveTakenOver() {
-  for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
+  liveDropAll();
   LIVE.role = null; LIVE.sid = null; LIVE.camp = null; LIVE.tracker = null; liveBeatStop(); LIVE_SENT.clear(); liveMoveReset(); liveUi();
   if (typeof toast === "function") toast("Hosting moved to another tab.");
 }
 /* the server says this tab's table is off (ended in another tab, or no heartbeat got through for 3 minutes) */
 function liveHostClosed() {
-  for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
+  liveDropAll();
   LIVE.role = null; LIVE.sid = null; LIVE.camp = null; LIVE.tracker = null; liveBeatStop(); LIVE_SENT.clear(); liveMoveReset(); liveUi();
   if (typeof toast === "function") toast("The live table has closed. Press Go live to open it again.");
 }
@@ -221,9 +242,61 @@ function liveUi() {
   if (typeof hostTools === "function") { hostTools(); if (currentMap) drawMapDM(); }
   $("#liveGo").hidden = on; $("#liveEnd").hidden = !on; $("#liveLock").hidden = !on;
   $("#liveLock").textContent = LIVE.locked ? "Unlock player movement" : "Lock player movement"; $("#liveLock").setAttribute("aria-pressed", String(!!LIVE.locked));
-  const names = [...LIVE.peers.values()].filter(p => p.state === "open").map(p => p.name);
-  $("#liveStatus").textContent = on ? "You're live. " + (names.length ? "At the table: " + names.join(", ") + "." : "Nobody has joined yet.") + " Players only see what you reveal." : "Signed-in players join from their own screens and move their own heroes. You keep the fog.";
-  livePermUi();
+  const n = [...LIVE.peers.values()].filter(p => p.state === "open").length;
+  $("#liveStatus").textContent = on ? "You're live. " + (n ? "" : "Nobody has joined yet. ") + "Players only see what you reveal." : "Signed-in players join from their own screens and move their own heroes. You keep the fog.";
+  livePlayersUi(); livePermUi();
+}
+/* who is at the table: one row per player who joined this session, and each removed player */
+function livePlayerState(uid) {
+  if (LIVE_REMOVED.has(uid)) return "removed";
+  const p = LIVE.peers.get(uid);
+  if (p && p.state === "open") return p.unsteady ? "reconnecting…" : "connected";
+  return "left";
+}
+function livePlayersUi() {
+  const list = $("#livePlayers"); if (!list) return;
+  const rows = [...LIVE_PLAYER_NAMES].filter(([uid]) => !LIVE_REMOVED.has(uid)).concat([...LIVE_REMOVED])
+    .map(([uid, name]) => [uid, String(LIVE.peers.get(uid)?.name || name || "Player")]).sort((a, b) => a[1].localeCompare(b[1]));
+  list.hidden = !rows.length;
+  list.innerHTML = rows.map(([uid, name]) => {
+    const st = livePlayerState(uid), out = st === "removed";
+    return `<li><b>${esc(name)}</b><span class="live-state" data-state="${esc(st)}">${esc(st)}</span>` +
+      (out ? `<button class="btn sm" type="button" data-live-unblock="${esc(uid)}">Let back in</button>` : `<button class="btn sm" type="button" data-live-remove="${esc(uid)}">Remove</button>`) + "</li>";
+  }).join("");
+}
+/* Remove: the server refuses the player first, then they are told and dropped */
+async function liveRemove(uid) {
+  uid = String(uid || "");
+  if (!liveHostCurrent() || !uid || LIVE_REMOVED.has(uid)) return false;
+  const p = LIVE.peers.get(uid), name = String(p?.name || LIVE_PLAYER_NAMES.get(uid) || "Player");
+  if (!await confirmBox("Remove " + name + " from the table?", "They can't rejoin until you end the table and go live again.", "Remove")) return false;
+  if (!liveHostCurrent()) return false;
+  const r = await Portal.api(livePath("/block"), { method: "PUT", body: { sid: LIVE.sid, uid, on: true } });
+  if (!r.ok) { toast("Couldn't remove them. Try again."); return false; }
+  LIVE_REMOVED.set(uid, name); liveForget(uid);
+  const peer = LIVE.peers.get(uid);
+  if (peer) {
+    liveSend(uid, { t: "removed" });
+    if (peer.state === "open") peer.state = "removing"; /* nothing more is sent to them or taken from them */
+    /* let "removed" leave before the connection closes */
+    const dc = peer.dc, t0 = Date.now();
+    while (dc && dc.readyState === "open" && dc.bufferedAmount > 0 && Date.now() - t0 < 1000) await new Promise(res => setTimeout(res, 20));
+    await new Promise(res => setTimeout(res, 150));
+    liveDrop(uid, peer);
+  }
+  liveRefresh(); liveUi();
+  return true;
+}
+/* Let back in: the server takes them off its list; they join again from their own screen */
+async function liveUnblock(uid) {
+  uid = String(uid || "");
+  if (!liveHostCurrent() || !LIVE_REMOVED.has(uid)) return false;
+  const r = await Portal.api(livePath("/block"), { method: "PUT", body: { sid: LIVE.sid, uid, on: false } });
+  if (!r.ok) { toast("Couldn't let them back in. Try again."); return false; }
+  const name = LIVE_REMOVED.get(uid); LIVE_REMOVED.delete(uid);
+  LIVE_PLAYER_NAMES.set(uid, name); /* listed as "left" until they join again */
+  liveUi();
+  return true;
 }
 function livePermUi() {
   const box = $("#livePerms"); if (!box) return;
@@ -246,6 +319,11 @@ function livePermUi() {
   list.innerHTML = grants.length ? grants.map(g => `<li><span>${esc(g.playerName)} may move <b>${esc(g.tokenName)}</b>${g.connected ? "" : " (disconnected)"}</span><button class="btn sm" type="button" data-live-revoke-player="${esc(g.uid)}" data-live-revoke-token="${esc(g.tokenId)}">Revoke</button></li>`).join("") : '<li class="muted">No extra movement permissions granted.</li>';
   add.disabled = !on || !player.value || !token.value || liveHasMoveGrant(token.value, player.value);
 }
+$("#livePlayers").addEventListener("click", e => {
+  const rm = e.target.closest("[data-live-remove]"), ub = e.target.closest("[data-live-unblock]");
+  if (rm) liveRemove(rm.dataset.liveRemove);
+  else if (ub) liveUnblock(ub.dataset.liveUnblock);
+});
 $("#liveGrantPlayer").addEventListener("change", livePermUi);
 $("#liveGrantToken").addEventListener("change", livePermUi);
 $("#liveGrantAdd").addEventListener("click", () => liveSetMoveGrant($("#liveGrantToken").value, $("#liveGrantPlayer").value, true));

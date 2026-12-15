@@ -2,7 +2,7 @@
    The DM's browser hosts; each signed-in player's browser connects over one WebRTC data channel ("table", ordered, reliable).
    Introductions go through the campaign's /live routes: the player sends an offer and checks for the answer once a second for
    at most 30 s; nothing polls during play. Messages are JSON strings; pictures are a { t:"pic" } header then binary chunks. */
-const LIVE = { role: null, sid: null, peers: new Map(), handlers: {}, ice: null, busy: new Set(), blobs: new Map(), dropped: new Set(), joining: false, auto: false, locked: false, beat: 0, sawOn: false, closed: false };
+const LIVE = { role: null, sid: null, peers: new Map(), handlers: {}, ice: null, busy: new Set(), blobs: new Map(), dropped: new Set(), joining: false, auto: false, locked: false, beat: 0, sawOn: false, closed: false, why: null, quiet: false, ending: false };
 const LIVE_RESERVED = ["peer", "leave", "blob"], LIVE_PIC_TYPES = ["image/webp", "image/png", "image/jpeg"], LIVE_PIC_MAX = 8 * 1024 * 1024;
 const LIVE_CHUNK = 16 * 1024, LIVE_GATHER_MS = 3000, LIVE_ANSWER_MS = 30000, LIVE_BEAT_EVERY = 60000;
 const livePath = (x, cid = LIVE.camp ?? Portal.campId()) => `campaigns/${cid}/live${x || ""}`;
@@ -62,7 +62,7 @@ function liveWire(uid, peer, dc) {
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (!m || typeof m.t !== "string" || m.t.length > 32 || LIVE_RESERVED.includes(m.t)) return; /* the sender can't pose as the built-in events */
       if (m.t === "pic") { if (!dm) head = m; return; } /* players never send pictures: on the DM's page a header starts nothing */
-      if (dm && (LIVE_DM_ONLY.includes(m.t) || !liveRate(uid, "any"))) return; /* a player can't send the DM's own types, or flood */
+      if (dm && (peer.state !== "open" || LIVE_DM_ONLY.includes(m.t) || !liveRate(uid, "any"))) return; /* nothing from a player being removed */ /* a player can't send the DM's own types, or flood */
       liveFire(m.t, m, uid); return;
     }
     if (LIVE.role === "dm" || !head) return; /* binary chunks only come from the DM */
@@ -100,11 +100,16 @@ async function liveHostStart() {
   await liveFetchOffers();
 }
 async function liveHostStop() {
-  for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
+  liveDropAll();
   LIVE.busy.clear(); const was = LIVE.role === "dm", cid=LIVE.camp, sid=LIVE.sid;
   LIVE.role = null; LIVE.sid = null; LIVE.camp=null; LIVE.tracker=null; liveBeatStop();
   if (typeof liveMoveReset === "function") liveMoveReset();
   if (was && cid) await Portal.api(livePath(sid ? "?sid=" + encodeURIComponent(sid) : "",cid), { method: "DELETE" });
+}
+/* the DM's own End (or losing the table): every player drops, with no "left the table" notices */
+function liveDropAll() {
+  LIVE.ending = true;
+  try { for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p); } finally { LIVE.ending = false; }
 }
 /* The hosting tab's heartbeat: about once a minute, so a table whose tab crashed or lost its connection (no pagehide)
    counts as off on the server after 3 minutes. A refusal means the table closed (or another tab took it over). */
@@ -165,6 +170,8 @@ async function liveJoin() {
     const cid=Portal.campId();
     const s = await Portal.api(livePath("",cid));
     if (s.ok && s.data && !s.data.on && LIVE.sawOn) { LIVE.closed = true; liveBanner(false); } /* the table went while we weren't looking */
+    if (s.ok && s.data && s.data.removed) { LIVE.why = "removed"; LIVE.auto = false; liveBanner(false); return false; } /* the DM removed us: no offer */
+    if (s.ok && s.data && LIVE.why === "removed") LIVE.why = null; /* a new Go live (or Let back in) */
     if (!s.ok || !s.data.on || Portal.campId()!==cid) return false;
     LIVE.sawOn = true; LIVE.closed = false;
     const pc = new RTCPeerConnection({ iceServers: await liveIceServers() });
@@ -175,7 +182,10 @@ async function liveJoin() {
     await pc.setLocalDescription(await pc.createOffer());
     await liveGathered(pc);
     const put = await Portal.api(livePath("/offer",cid), { method: "PUT", body: { sid: s.data.sid, sdp: pc.localDescription.sdp } });
-    if (!put.ok) { liveDrop("dm", peer); return false; }
+    if (!put.ok) {
+      if (put.status === 403 && put.data && put.data.removed) { LIVE.why = "removed"; LIVE.auto = false; }
+      liveDrop("dm", peer); return false;
+    }
     const t0 = Date.now(); let sdp = null;
     while (!sdp && Date.now() - t0 < LIVE_ANSWER_MS && peer.state !== "closed") {
       await new Promise(r => setTimeout(r, 1000));
@@ -192,14 +202,23 @@ async function liveJoin() {
   } catch (e) { console.error("live join", e); return false; }
   finally { LIVE.joining = false; }
 }
+/* a planned leave (the player's own, a new join replacing the old peer, replaced, removed): LIVE.quiet while it runs */
 function liveLeave() {
-  for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p);
+  LIVE.quiet = true;
+  try { for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p); } finally { LIVE.quiet = false; }
   if (LIVE.role === "player") { LIVE.role = null; LIVE.sid=null; LIVE.camp=null; }
 }
 liveOn("replaced", (m, uid) => {
   if (LIVE.role !== "player" || uid !== "dm") return;
   LIVE.auto = false;
   liveLeave();
+});
+/* the DM removed this player: leave, and don't come back by yourself until the DM's next Go live */
+liveOn("removed", (m, uid) => {
+  if (LIVE.role !== "player" || uid !== "dm") return;
+  LIVE.auto = false; LIVE.why = "removed";
+  liveLeave(); liveBanner(false);
+  if (typeof liveOverlay === "function") liveOverlay();
 });
 /* the "The DM is live" banner (players): text only, no HTML from outside */
 function liveBanner(on) {
@@ -231,6 +250,8 @@ async function liveOnPulse() {
   if (LIVE.role === "player" && connected && connected.state === "open" && LIVE.sid) { liveBanner(false); return; }
   const r = await Portal.api(livePath());
   if (!r.ok) return;
+  if (r.data.removed) { LIVE.why = "removed"; LIVE.auto = false; liveBanner(false); if (typeof liveOverlay === "function") liveOverlay(); return; } /* no banner, no auto-join */
+  if (LIVE.why === "removed") LIVE.why = null; /* the DM went live again, or let us back in */
   if (r.data.on) { LIVE.sawOn = true; LIVE.closed = false; } else if (LIVE.sawOn) LIVE.closed = true;
   const mine = LIVE.peers.get("dm"), isConnected = mine && mine.state === "open";
   if (r.data.on && LIVE.auto && !LIVE.joining && (!isConnected || (LIVE.sid && r.data.sid !== LIVE.sid))) { liveJoin(); return; } /* the DM came back (or started again): rejoin without a click */

@@ -125,9 +125,9 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       const jr = await Promise.all([pl2.evaluate(() => liveJoin()), rex.evaluate(() => liveJoin())]);
       await pl2.waitForFunction(() => window.nScene > 0 && maps.length > 0 && blobs2.includes("map:" + maps[0].id), null, { timeout: 20000 }).catch(() => { });
       await rex.waitForFunction(() => window.nScene > 0, null, { timeout: 20000 }).catch(() => { });
-      const st0 = await dm.evaluate(() => $("#liveStatus").textContent);
+      const st0 = await dm.evaluate(() => [...document.querySelectorAll("#livePlayers li")].filter(li => /connected/.test(li.textContent)).map(li => li.textContent).join(" | "));
       check("both players connect and are sent the map and its picture", jr[0] === true && jr[1] === true && await pl2.evaluate(() => maps.length >= 1 && blobs2.includes("map:" + maps[0].id) && scene.map.id === maps[0].id), JSON.stringify(jr));
-      check("the status line lists who is connected", /Pia/.test(st0) && /Rex/.test(st0), st0);
+      check("the live box lists who is connected", /Pia/.test(st0) && /Rex/.test(st0), st0);
       // Go live alone (no TV window): the fog tools and party tokens work, and the player sees the result
       {
         const en = await dm.evaluate(() => ({ tv: HOST.on, disabled: $("#fogTools").disabled, fogging: $("#mapCanvas").classList.contains("fogging") }));

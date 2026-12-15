@@ -136,8 +136,9 @@ function liveOverlay() {
   const p = LIVE.peers.get("dm"), conn = !!(p && p.state === "open" && LIVE.role === "player");
   o.hidden = conn;
   if (conn) return;
-  tx.textContent = LIVE.joining ? "Joining the table…" : Portal.isDM && Portal.isDM() ? "This is the players' view." : LIVE.closed ? "The DM's table has closed." : LIVEV.had ? "The DM's table is paused." : "The DM isn't live yet.";
-  b.hidden = !!LIVE.joining || (Portal.isDM && Portal.isDM());
+  const removed = LIVE.why === "removed" && !(Portal.isDM && Portal.isDM());
+  tx.textContent = removed ? "The DM removed you from this table." : LIVE.joining ? "Joining the table…" : Portal.isDM && Portal.isDM() ? "This is the players' view." : LIVE.closed ? "The DM's table has closed." : LIVEV.had ? "The DM's table is paused." : "The DM isn't live yet.";
+  b.hidden = removed || !!LIVE.joining || (Portal.isDM && Portal.isDM());
 }
 function liveHud() {
   const sc = LIVEV.scene, nm = document.getElementById("liveName"); if (nm) nm.textContent = sc ? String(sc.map.name || "The table") + (sc.locked ? " · movement locked" : "") : "The table";
