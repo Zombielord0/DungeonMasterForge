@@ -7,10 +7,11 @@ const LIVE_MOVE_GRANTS = new Map(); /* token id -> Set of player uids; only this
 const LIVE_PLAYER_NAMES = new Map(); /* players who have joined this session, retained across reconnects */
 const LIVE_MOVE_TOKEN_NAMES = new Map(); /* names for grants when the DM changes maps */
 const LIVE_REMOVED = new Map(); /* uid -> name of players the DM removed this session (the server refuses their offers); cleared on Go live and End */
-function liveMoveReset() { LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); }
-/* the one clean-up point for a player who is removed: everything this session holds for them (later tasks add rulers and areas) */
+function liveMoveReset() { LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); liveRulersReset(); }
+/* the one clean-up point for a player who is removed: everything this session holds for them (Task 8 adds areas) */
 function liveForget(uid) {
   uid = String(uid);
+  liveRulerGone(uid); LIVE_RULER_KEYS.delete(uid);
   LIVE_PLAYER_NAMES.delete(uid); LIVE_SENT.delete(uid);
   for (const [tokenId, players] of [...LIVE_MOVE_GRANTS]) {
     players.delete(uid);
@@ -210,7 +211,7 @@ liveOn("peer", (m, uid) => {
 });
 liveOn("leave", (m, uid) => {
   if (LIVE.role !== "dm") return;
-  LIVE_SENT.delete(uid); liveUi();
+  LIVE_SENT.delete(uid); liveRulerGone(uid); liveUi();
   /* not during the DM's own End, nor when the same player's new connection replaces the old one, and never for a removed player */
   if (!LIVE.ending && !LIVE.quiet && liveHostCurrent() && !LIVE_REMOVED.has(uid) && LIVE_PLAYER_NAMES.has(uid)) toast(LIVE_PLAYER_NAMES.get(uid) + " left the table");
 });
@@ -226,6 +227,111 @@ liveOn("move", (m, uid) => {
   liveSend(uid, { t: "nope", id: m && typeof m.id === "string" ? m.id.slice(0, 64) : "", why: "blocked" });
 });
 liveOn("ping", (m, uid) => { if (LIVE.role === "dm") liveOnPing(uid, m); });
+
+/* ---- measuring (stage 2): players' shared rulers are checked here and passed on; the DM's own ruler tool ---- */
+/* uid -> a short random id for this session: what other players see instead of an account id */
+const LIVE_RULER_KEYS = new Map();
+/* uid -> a shared ruler being held { key, by, map, x0, y0, x1, y1, timer }: drawn on the DM's map, gone 5 s after its last word */
+const LIVE_RULERS = new Map();
+/* the DM's own ruler while the button is held: { id (pointer), x0, y0, x1, y1, out: { last, timer, sent } } */
+let LIVE_DM_RULER = null;
+function liveRulerKey(uid) {
+  let k = LIVE_RULER_KEYS.get(uid);
+  if (!k) { const a = new Uint8Array(6); crypto.getRandomValues(a); k = [...a].map(b => (b % 36).toString(36)).join(""); LIVE_RULER_KEYS.set(uid, k); }
+  return k;
+}
+/* text from a player, before it is passed on: control characters out, cut short */
+function liveCleanText(s, n) { return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f-\u009f]/g, "").slice(0, n); }
+/* to everyone at the table except the ruler's owner */
+function liveRulerRelay(uid, msg) { liveSendAll(u => u === uid ? null : msg); }
+/* a player's ruler is gone (released, expired, left, removed): the others are told at once */
+function liveRulerGone(uid) {
+  const r = LIVE_RULERS.get(uid); if (!r) return;
+  clearTimeout(r.timer); LIVE_RULERS.delete(uid);
+  liveRulerRelay(uid, { t: "rulers", key: r.key, off: true });
+  if (typeof mapOverlayDraw === "function") mapOverlayDraw();
+}
+/* Go live, End, or losing the table: no rulers, no keys, and the DM's ruler tool put away */
+function liveRulersReset() {
+  for (const r of LIVE_RULERS.values()) clearTimeout(r.timer);
+  LIVE_RULERS.clear(); LIVE_RULER_KEYS.clear();
+  if (LIVE_DM_RULER) clearTimeout(LIVE_DM_RULER.out.timer);
+  LIVE_DM_RULER = null;
+}
+/* { t:"ruler", map, x0, y0, x1, y1 } or { t:"ruler", off:true }: integers on this map, within the rate limit, or nothing */
+liveOn("ruler", (m, uid) => {
+  if (LIVE.role !== "dm" || !liveHostCurrent() || !m || !liveRate(uid, "ruler")) return;
+  const p = LIVE.peers.get(uid); if (!p || p.state !== "open") return;
+  if (m.off === true) { liveRulerGone(uid); return; }
+  const d = currentMap; if (!d || m.map !== liveMapId(d)) return;
+  const v = [m.x0, m.y0, m.x1, m.y1];
+  if (!v.every(Number.isInteger) || m.x0 < 0 || m.x1 < 0 || m.y0 < 0 || m.y1 < 0 || m.x0 >= d.W || m.x1 >= d.W || m.y0 >= d.H || m.y1 >= d.H) return;
+  const old = LIVE_RULERS.get(uid); if (old) clearTimeout(old.timer);
+  const r = { key: liveRulerKey(uid), by: liveCleanText(p.name || LIVE_PLAYER_NAMES.get(uid) || "Player", 40) || "Player", map: m.map, x0: m.x0, y0: m.y0, x1: m.x1, y1: m.y1 };
+  r.timer = setTimeout(() => { if (LIVE_RULERS.get(uid) === r) { LIVE_RULERS.delete(uid); mapOverlayDraw(); } }, 5000);
+  LIVE_RULERS.set(uid, r);
+  liveRulerRelay(uid, { t: "rulers", key: r.key, by: r.by, x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1 });
+  mapOverlayDraw();
+});
+/* the DM's ruler tool: while Measure is on, a press on the map measures instead of painting fog or dragging tokens */
+function liveToolSet(tool) {
+  if (LIVE_DM_RULER) liveDmRulerEnd();
+  MAPUI.liveTool = tool || null;
+  liveToolUi(); mapOverlayDraw();
+}
+function liveToolUi() {
+  const on = LIVE.role === "dm" && liveHostCurrent(), box = $("#liveDmTools"); if (!box) return;
+  if (!on && MAPUI.liveTool) { if (LIVE_DM_RULER) liveDmRulerEnd(); MAPUI.liveTool = null; }
+  box.hidden = !on;
+  const ms = $("#liveDmMeasure"), measuring = MAPUI.liveTool === "measure";
+  ms.setAttribute("aria-pressed", String(measuring)); ms.classList.toggle("primary", measuring);
+  $("#liveDmRulerShareBox").hidden = !measuring; $("#liveDmToolHint").hidden = !measuring;
+}
+/* the hosting pointerdown in 03-dungeon-map.js calls this first while MAPUI.liveTool is set; true = the press is taken */
+function liveToolDown(e) {
+  if (MAPUI.liveTool !== "measure") return false;
+  const d = currentMap, c = canvasCell(e); if (!d || !c) return true;
+  if (LIVE_DM_RULER) liveDmRulerEnd();
+  const x = Math.max(0, Math.min(d.W - 1, c.x)), y = Math.max(0, Math.min(d.H - 1, c.y));
+  LIVE_DM_RULER = { id: e.pointerId, x0: x, y0: y, x1: x, y1: y, out: { last: 0, timer: 0, sent: false } };
+  try { e.target.setPointerCapture(e.pointerId); } catch { }
+  liveDmRulerPush(); mapOverlayDraw();
+  return true;
+}
+/* shared only with Share on and both ends on revealed squares; otherwise it stays on the DM's screen (and the table is told off) */
+function liveDmRulerPush() {
+  const r = LIVE_DM_RULER; if (!r) return;
+  liveRulerOut(r.out, () => {
+    const d = currentMap; if (LIVE_DM_RULER !== r || !d) return;
+    const fog = liveFog(d), share = liveHostCurrent() && $("#liveDmRulerShare").checked && fog[r.y0 * d.W + r.x0] === 1 && fog[r.y1 * d.W + r.x1] === 1;
+    if (share) { liveSendAll(() => ({ t: "rulers", key: liveRulerKey("dm"), by: "DM", x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1 })); r.out.sent = true; }
+    else if (r.out.sent) { liveSendAll(() => ({ t: "rulers", key: liveRulerKey("dm"), off: true })); r.out.sent = false; }
+  });
+}
+function liveDmRulerEnd() {
+  const r = LIVE_DM_RULER; if (!r) return;
+  clearTimeout(r.out.timer); LIVE_DM_RULER = null;
+  if (r.out.sent) liveSendAll(() => ({ t: "rulers", key: liveRulerKey("dm"), off: true }));
+  mapOverlayDraw();
+}
+/* drawn on the DM's map overlay (g is in map units: CS a square, the grid starting at TOP) */
+function liveRulersDraw(g) {
+  if (LIVE.role !== "dm" || !currentMap) return;
+  const d = currentMap, id = liveMapId(d), at = (x, y) => ({ x: (x + .5) * CS, y: TOP + (y + .5) * CS });
+  for (const r of LIVE_RULERS.values()) if (r.map === id) liveRulerDraw(g, at(r.x0, r.y0), at(r.x1, r.y1), liveRulerLabel(r), "#7dd3fc", CS / 24);
+  const r = LIVE_DM_RULER; if (r) liveRulerDraw(g, at(r.x0, r.y0), at(r.x1, r.y1), liveRulerLabel(r), "#f6bd62", CS / 24);
+}
+$("#mapCanvas").addEventListener("pointermove", e => {
+  const r = LIVE_DM_RULER, d = currentMap; if (!r || e.pointerId !== r.id || !d) return;
+  const c = canvasCell(e); if (!c) return;
+  const x = Math.max(0, Math.min(d.W - 1, c.x)), y = Math.max(0, Math.min(d.H - 1, c.y));
+  if (x === r.x1 && y === r.y1) return;
+  r.x1 = x; r.y1 = y; liveDmRulerPush(); mapOverlayDraw();
+});
+const liveDmRulerUp = e => { if (LIVE_DM_RULER && e.pointerId === LIVE_DM_RULER.id) liveDmRulerEnd(); };
+$("#mapCanvas").addEventListener("pointerup", liveDmRulerUp); $("#mapCanvas").addEventListener("pointercancel", liveDmRulerUp);
+$("#liveDmMeasure").addEventListener("click", () => liveToolSet(MAPUI.liveTool === "measure" ? null : "measure"));
+$("#liveDmRulerShare").addEventListener("change", () => { if (LIVE_DM_RULER) liveDmRulerPush(); });
 /* another tab (or this one after a reload) started hosting: this tab stops without ending the new table */
 function liveTakenOver() {
   liveDropAll();
@@ -248,7 +354,7 @@ function liveUi() {
   $("#liveLock").textContent = LIVE.locked ? "Unlock player movement" : "Lock player movement"; $("#liveLock").setAttribute("aria-pressed", String(!!LIVE.locked));
   const n = [...LIVE.peers.values()].filter(p => p.state === "open").length;
   $("#liveStatus").textContent = on ? "You're live. " + (n ? "" : "Nobody has joined yet. ") + "Players only see what you reveal." : "Signed-in players join from their own screens and move their own heroes. You keep the fog.";
-  livePlayersUi(); livePermUi();
+  livePlayersUi(); livePermUi(); liveToolUi();
 }
 /* who is at the table: one row per player who joined this session, and each removed player */
 function livePlayerState(uid) {

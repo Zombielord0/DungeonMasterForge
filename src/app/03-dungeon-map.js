@@ -903,7 +903,8 @@ function drawMapDM() {
   liveRefresh(); /* the live table: map, fog and token changes all come through here */
 }
 /* ---- reading the map: hover a room <-> its key entry, click to jump, zoom and drag ---- */
-const MAPUI = { zoom: 1, hover: null, pan: null, drag: null };
+/* liveTool: the live table's DM tool ("measure", or null); while set, presses on the hosted map measure instead of painting fog or dragging tokens */
+const MAPUI = { zoom: 1, hover: null, pan: null, drag: null, liveTool: null };
 const MAP_ZOOMS = [1, 1.5, 2, 3];
 function mapRoomAt(c) { const d = currentMap; if (!d || !c || !c.inGrid) return null; if (d.kind === "image") return d.rooms.find(o => o.cx === c.x && o.cy === c.y) || null; const r = d.rid[c.y * d.W + c.x]; return r < 0 ? null : d.rooms.find(o => d.rid[o.cy * d.W + o.cx] === r) || null; }
 function mapSetHover(num) {
@@ -914,8 +915,13 @@ function mapSetHover(num) {
 function mapOverlayDraw() {
   const ov = $("#mapOverlay"), cv = $("#mapCanvas"), d = currentMap; if (!d) return;
   ov.width = cv.width; ov.height = cv.height; const g = ov.getContext("2d"), k = cv.width / (d.W * CS); g.setTransform(k, 0, 0, k, 0, 0);
-  const o = MAPUI.hover && d.rooms.find(r => r.num === MAPUI.hover); if (!o) { if (MED.on) medOverlay(); return; }
-  if (d.kind === "image") { g.strokeStyle = "#e8a33d"; g.lineWidth = 3; g.shadowColor = "rgba(232,163,61,.9)"; g.shadowBlur = 8; g.beginPath(); g.arc(o.cx * CS + CS / 2, TOP + o.cy * CS + CS / 2, 14, 0, 7); g.stroke(); return; }
+  g.save(); const room = mapOverlayRoom(g, d); g.restore();
+  if (room !== "image" && MED.on) medOverlay();
+  if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveRulersDraw(g); } /* the live table's rulers: the DM's own and the players' shared ones */
+}
+function mapOverlayRoom(g, d) {
+  const o = MAPUI.hover && d.rooms.find(r => r.num === MAPUI.hover); if (!o) return;
+  if (d.kind === "image") { g.strokeStyle = "#e8a33d"; g.lineWidth = 3; g.shadowColor = "rgba(232,163,61,.9)"; g.shadowBlur = 8; g.beginPath(); g.arc(o.cx * CS + CS / 2, TOP + o.cy * CS + CS / 2, 14, 0, 7); g.stroke(); return "image"; }
   const rid = d.rid[o.cy * d.W + o.cx], same = (x, y) => x >= 0 && y >= 0 && x < d.W && y < d.H && d.rid[y * d.W + x] === rid;
   g.translate(0, TOP); g.fillStyle = "rgba(232,163,61,.14)"; g.strokeStyle = "#e8a33d"; g.lineWidth = 2.5; g.shadowColor = "rgba(232,163,61,.8)"; g.shadowBlur = 6; g.beginPath();
   for (let y = 0; y < d.H; y++) for (let x = 0; x < d.W; x++) {
@@ -924,7 +930,6 @@ function mapOverlayDraw() {
     if (!same(x - 1, y)) { g.moveTo(X, Y); g.lineTo(X, Y + CS); } if (!same(x + 1, y)) { g.moveTo(X + CS, Y); g.lineTo(X + CS, Y + CS); }
   }
   g.stroke();
-  if (MED.on) medOverlay();
 }
 function mapZoom(z) {
   const w = $("#mapWrap"), cx = (w.scrollLeft + w.clientWidth / 2) / w.scrollWidth, cy = (w.scrollTop + w.clientHeight / 2) / w.scrollHeight;
@@ -1247,6 +1252,7 @@ const fogTool = () => $("input[name=fogTool]:checked").value, fogVal = () => $("
 let fogDrag = null;
 $("#mapCanvas").addEventListener("pointerdown", e => {
   if (!hostOn() || !currentMap || e.button !== 0) return;
+  if (MAPUI.liveTool && liveToolDown(e)) return; /* the live table's Measure: no fog, no token drag */
   const c = canvasCell(e); if (!c) return;
   if (e.shiftKey) {
     if (ruDungeonDisplayLive()) ruDungeonPing(c.fx, c.fy);

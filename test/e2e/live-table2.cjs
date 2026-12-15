@@ -468,6 +468,152 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       await octx.close();
     }
 
+    // ======== Task 7: measuring, with rulers shared while held ========
+    {
+      const { devices } = require("playwright");
+      const open = p => p.evaluate(() => LIVE.peers.get("dm")?.state === "open");
+      const reconnect = async p => { if (!await open(p)) await p.evaluate(() => liveJoin()); await p.waitForFunction(() => LIVE.peers.get("dm")?.state === "open", null, { timeout: 20000 }).catch(() => { }); };
+      /* Task 5 ended the table: the DM goes live again, every square revealed. Pia's laptop steps aside for her phone. */
+      await pl.evaluate(() => { LIVE.auto = false; liveLeave(); location.hash = ""; });
+      await dm.evaluate(() => { HOST.fog.fill(1); fogChanged(); });
+      await dm.click("#liveGo");
+      await dm.waitForFunction(() => LIVE.role === "dm" && !$("#liveEnd").hidden, null, { timeout: 10000 }).catch(() => { });
+      await reconnect(rex);
+      /* every string Rex receives from here on */
+      const rexLog = () => rex.evaluate(() => { window.__liveLog = []; LIVE.peers.get("dm").dc.addEventListener("message", e => { if (typeof e.data === "string") window.__liveLog.push(e.data); }); });
+      await rexLog();
+      const rexRulers = () => rex.evaluate(() => window.__liveLog.map(s => { try { return JSON.parse(s); } catch { return {}; } }).filter(m => m.t === "rulers"));
+
+      const phCtx = await browser.newContext({ ...devices["iPhone 13"], hasTouch: true, storageState: await pl.context().storageState(), serviceWorkers: "block" });
+      await phCtx.addInitScript(() => { window.__liveLog = []; const o = RTCPeerConnection.prototype.createDataChannel; RTCPeerConnection.prototype.createDataChannel = function (...a) { const dc = o.apply(this, a); dc.addEventListener("message", e => { if (typeof e.data === "string") window.__liveLog.push(e.data); }); return dc; }; });
+      const pp = await phCtx.newPage(); watch(pp, "pia-phone");
+      await pp.goto(URL); await ready(pp);
+      await pp.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 }).catch(() => { });
+      await pp.evaluate(() => { location.hash = "live"; });
+      await pp.waitForFunction(() => document.querySelector("#view-live.active") && LIVE.peers.get("dm")?.state === "open" && LIVEV.scene && LIVEV.scene.tokens.some(t => t.name === "Pia"), null, { timeout: 30000 }).catch(() => { });
+      await pp.waitForTimeout(500);
+      const pin = await pp.evaluate(() => { const t = LIVEV.scene.tokens.find(t => t.name === "Pia"); return { id: t.id, x: t.x, y: t.y, W: LIVEV.scene.map.W, map: LIVEV.scene.map.id }; }).catch(e => ({ err: String(e) }));
+      check("set-up: Pia's phone is at the table", !!pin.id, JSON.stringify(pin));
+
+      const btn = await pp.locator("#liveMeasure").boundingBox().catch(() => null);
+      check("the Measure button is on the bar and big enough", !!btn && btn.width >= 44 && btn.height >= 44 && await pp.locator("#liveMeasure").isVisible(), JSON.stringify(btn));
+      await pp.tap("#liveMeasure").catch(() => { });
+
+      const cdp = await phCtx.newCDPSession(pp);
+      const touch = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts });
+      const dx = pin.x + 3 < pin.W ? 3 : -3;
+      const press = async () => {
+        const from = await pp.evaluate(id => liveTokenPx(id), pin.id), to = await pp.evaluate(([x, y]) => liveCellPx(x, y), [pin.x + dx, pin.y]);
+        await touch("touchStart", [{ x: from.x, y: from.y, id: 1 }]);
+        for (let i = 1; i <= 6; i++) { await touch("touchMove", [{ x: from.x + (to.x - from.x) * i / 6, y: from.y + (to.y - from.y) * i / 6, id: 1 }]); await pp.waitForTimeout(40); }
+        await pp.waitForTimeout(250);
+      };
+      const release = () => touch("touchEnd", []);
+
+      // measuring alone: the measurer sees it, nobody else is sent anything
+      await rex.evaluate(() => { window.__liveLog.length = 0; });
+      await press();
+      const held = await pp.evaluate(() => typeof LIVEV.ruler === "object" && LIVEV.ruler ? { r: { x0: LIVEV.ruler.x0, y0: LIVEV.ruler.y0, x1: LIVEV.ruler.x1, y1: LIVEV.ruler.y1 }, label: typeof liveRulerLabel === "function" ? liveRulerLabel(LIVEV.ruler) : "" } : null);
+      await release(); await pp.waitForTimeout(300);
+      const gone = await pp.evaluate(() => LIVEV.ruler === null);
+      const tokenStill = await pp.evaluate(([id, x, y]) => { const t = LIVEV.scene.tokens.find(t => t.id === id); return t.x === x && t.y === y; }, [pin.id, pin.x, pin.y]);
+      check("measuring shows the distance live to the measurer",
+        !!held && held.r.x0 === pin.x && held.r.y0 === pin.y && held.r.x1 === pin.x + dx && held.r.y1 === pin.y && held.label.startsWith("15 ft") && gone && tokenStill, JSON.stringify({ held, gone, tokenStill }));
+      check("an unshared ruler sends nothing", (await rexRulers()).length === 0, JSON.stringify(await rexRulers()));
+
+      // Share on: Rex sees the ruler while Pia holds it, then it goes
+      const shareBox = await pp.locator("#liveRulerShare").evaluate(el => { const r = (el.closest("label") || el).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }).catch(() => null);
+      await pp.tap("#liveRulerShare").catch(() => { });
+      await pp.evaluate(() => { window.__liveLog.length = 0; });
+      await rex.evaluate(() => { window.__liveLog.length = 0; });
+      await press();
+      await rex.waitForFunction(() => LIVEV.rulers && LIVEV.rulers.size === 1, null, { timeout: 3000 }).catch(() => { });
+      const mid = { size: await rex.evaluate(() => LIVEV.rulers ? LIVEV.rulers.size : -1), got: await rexRulers() };
+      await release();
+      await rex.waitForFunction(() => LIVEV.rulers && LIVEV.rulers.size === 0, null, { timeout: 2000 }).catch(() => { });
+      const fin = { size: await rex.evaluate(() => LIVEV.rulers ? LIVEV.rulers.size : -1), got: await rexRulers(), own: await pp.evaluate(() => window.__liveLog.filter(s => /"rulers"/.test(s)).length) };
+      const on = mid.got.filter(m => !m.off), last = on[on.length - 1] || {};
+      const noId = mid.got.concat(fin.got).every(m => !Object.values(m).some(v => String(v) === piaId) && !JSON.stringify(m).includes(piaId));
+      check("a shared ruler reaches the others while held, then goes",
+        !!shareBox && shareBox[1] >= 44 && mid.size === 1 && on.length >= 1 && on.every(m => m.by === "Pia" && typeof m.key === "string" && [m.x0, m.y0, m.x1, m.y1].every(Number.isInteger)) &&
+        last.x1 === pin.x + dx && noId && fin.got.some(m => m.off === true && m.key === last.key) && fin.size === 0 && fin.own === 0,
+        JSON.stringify({ shareBox, mid, fin, noId }));
+
+      // a ruler whose release never arrives goes after 5 s
+      await pp.evaluate(map => liveSend("dm", { t: "ruler", map, x0: 1, y0: 1, x1: 2, y1: 2 }), pin.map);
+      await rex.waitForFunction(() => LIVEV.rulers && LIVEV.rulers.size === 1, null, { timeout: 3000 }).catch(() => { });
+      const stuck0 = await rex.evaluate(() => LIVEV.rulers ? LIVEV.rulers.size : -1);
+      await rex.waitForTimeout(6000);
+      const stuck1 = await rex.evaluate(() => LIVEV.rulers ? LIVEV.rulers.size : -1);
+      check("a stuck ruler expires", stuck0 === 1 && stuck1 === 0, JSON.stringify({ stuck0, stuck1 }));
+
+      // a flood of rulers is cut to the limit
+      await rex.evaluate(() => { window.__liveLog.length = 0; });
+      await pp.evaluate(map => { for (let i = 0; i < 100; i++) liveSend("dm", { t: "ruler", map, x0: 1, y0: 1, x1: 1 + (i % 5), y1: 2 }); }, pin.map);
+      await rex.waitForTimeout(1500);
+      const flood = (await rexRulers()).filter(m => !m.off).length;
+      check("rulers are rate-limited", flood >= 1 && flood <= 20, String(flood));
+      await pp.evaluate(() => liveSend("dm", { t: "ruler", off: true }));
+      await rex.waitForTimeout(2000);
+
+      // bad rulers never reach the others; a good one after them does
+      await rex.evaluate(() => { window.__liveLog.length = 0; });
+      await pp.evaluate(map => {
+        for (const bad of [{ x1: 1.5 }, { x1: 9999 }, { map: "not-this-map" }, { x0: "3" }, { y1: -1 }]) liveSend("dm", { t: "ruler", map, x0: 1, y0: 1, x1: 2, y1: 2, ...bad });
+        liveSend("dm", { t: "ruler", map, x0: 1, y0: 1, x1: 4, y1: 1 });
+      }, pin.map);
+      await rex.waitForFunction(() => window.__liveLog.some(s => /"rulers"/.test(s)), null, { timeout: 3000 }).catch(() => { });
+      await rex.waitForTimeout(400);
+      const badGot = await rexRulers();
+      check("bad rulers are dropped", badGot.length === 1 && badGot[0].x1 === 4 && badGot[0].y1 === 1, JSON.stringify(badGot));
+
+      // a player who drops takes their ruler with them at once
+      await rex.waitForFunction(() => LIVEV.rulers && LIVEV.rulers.size === 1, null, { timeout: 2000 }).catch(() => { });
+      await rex.evaluate(() => { window.__liveLog.length = 0; });
+      await dm.evaluate(id => liveDrop(id, LIVE.peers.get(id)), piaId);
+      await rex.waitForFunction(() => LIVEV.rulers && LIVEV.rulers.size === 0, null, { timeout: 2000 }).catch(() => { });
+      const dropGot = { size: await rex.evaluate(() => LIVEV.rulers ? LIVEV.rulers.size : -1), off: (await rexRulers()).some(m => m.off === true) };
+      check("a player who leaves takes their ruler away", dropGot.size === 0 && dropGot.off, JSON.stringify(dropGot));
+      await phCtx.close();
+
+      // the DM measures: shared only when both ends are revealed, and the press paints no fog
+      const dmSq = await dm.evaluate(() => {
+        const d = currentMap; HOST.fog.fill(1); const fogged = [d.W - 2, d.H - 2]; HOST.fog[fogged[1] * d.W + fogged[0]] = 0; fogChanged();
+        $("input[name=fogTool][value=brush]").checked = true;
+        return { a: [2, 2], b: [6, 2], fogged };
+      });
+      const dmCtl = await dm.evaluate(() => { const b = $("#liveDmMeasure"); if (!b) return null; b.click(); const s = $("#liveDmRulerShare"); if (s && !s.checked) s.click(); return { tool: MAPUI.liveTool, pressed: b.getAttribute("aria-pressed"), share: !!(s && s.checked) }; });
+      const dmDown = (a, b) => dm.evaluate(([a, b]) => {
+        const cv = $("#mapCanvas"), r = cv.getBoundingClientRect(), d = currentMap;
+        const at = ([x, y]) => ({ clientX: r.left + (x + .5) * CS * r.width / (d.W * CS), clientY: r.top + (TOP + (y + .5) * CS) * r.height / (d.H * CS + TOP) });
+        window.__fog0 = fogEncode(HOST.fog);
+        cv.dispatchEvent(new PointerEvent("pointerdown", { ...at(a), button: 0, pointerId: 7, pointerType: "mouse", bubbles: true }));
+        cv.dispatchEvent(new PointerEvent("pointermove", { ...at(b), pointerId: 7, pointerType: "mouse", bubbles: true }));
+      }, [a, b]);
+      const dmUp = () => dm.evaluate(() => { $("#mapCanvas").dispatchEvent(new PointerEvent("pointerup", { pointerId: 7, pointerType: "mouse", bubbles: true })); return fogEncode(HOST.fog) === window.__fog0; });
+      await rex.evaluate(() => { window.__liveLog.length = 0; });
+      await dmDown(dmSq.a, dmSq.b);
+      /* the press goes at once, the drag's end at most 100 ms later */
+      await rex.waitForFunction(x1 => window.__liveLog.some(s => /"rulers"/.test(s) && JSON.parse(s).x1 === x1), dmSq.b[0], { timeout: 3000 }).catch(() => { });
+      const dmHeld = { got: await rexRulers(), ruler: await dm.evaluate(() => typeof LIVE_DM_RULER !== "undefined" && LIVE_DM_RULER ? [LIVE_DM_RULER.x0, LIVE_DM_RULER.y0, LIVE_DM_RULER.x1, LIVE_DM_RULER.y1] : null) };
+      const fogSame = await dmUp();
+      await rex.waitForTimeout(500);
+      const dmOff = (await rexRulers()).some(m => m.off === true);
+      await rex.evaluate(() => { window.__liveLog.length = 0; });
+      await dmDown(dmSq.fogged, dmSq.b);
+      await rex.waitForTimeout(1000);
+      const fromFog = await rexRulers();
+      const fogSame2 = await dmUp();
+      const dmGot = dmHeld.got.filter(m => !m.off);
+      check("the DM can measure and share",
+        !!dmCtl && dmCtl.tool === "measure" && dmCtl.pressed === "true" && dmCtl.share && dmGot.length >= 1 && dmGot.every(m => m.by === "DM") &&
+        dmGot[dmGot.length - 1].x0 === dmSq.a[0] && dmGot[dmGot.length - 1].x1 === dmSq.b[0] && dmOff && fromFog.length === 0 && fogSame && fogSame2,
+        JSON.stringify({ dmCtl, dmHeld, dmOff, fromFog, fogSame, fogSame2 }));
+      const dmOffTool = await dm.evaluate(() => { $("#liveDmMeasure").click(); $("input[name=fogTool][value=room]").checked = true; return MAPUI.liveTool; });
+      check("turning Measure off gives the map back to the fog tools", dmOffTool === null, String(dmOffTool));
+      await settle();
+    }
+
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
   await browser.close(); srv.kill();
