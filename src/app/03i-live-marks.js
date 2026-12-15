@@ -10,9 +10,10 @@ const LIVE_AREA_MAX = { cone: 120, sphere: 120, cube: 120, line: 300 };
 /* is this spell area sane? (the DM's page checks every area a player sends; W and H are the map's squares) */
 function liveAreaOk(a, W, H) {
   if (!a || typeof a !== "object" || !LIVE_AREA_SHAPES.includes(a.shape)) return false;
+  if (!Number.isInteger(W) || !Number.isInteger(H) || W < 1 || H < 1) return false;
   const { size, width, dir, x, y } = a, half = v => Number.isFinite(v) && Math.round(v * 2) === v * 2;
   if (!Number.isInteger(size) || size % 5 || size < 5 || size > LIVE_AREA_MAX[a.shape]) return false;
-  if (width !== undefined && !(Number.isInteger(width) && width % 5 === 0 && width >= 5 && width <= 30)) return false;
+  if (width !== undefined && !(a.shape === "line" && Number.isInteger(width) && width % 5 === 0 && width >= 5 && width <= 30)) return false;
   if (!Number.isFinite(dir) || Math.abs(dir) > 7) return false;
   if (!half(x) || !half(y) || x < 0 || x > W || y < 0 || y > H) return false;
   if ((a.shape === "sphere" || a.shape === "cube") && (!Number.isInteger(x) || !Number.isInteger(y))) return false;
@@ -29,7 +30,7 @@ function liveAreaSnap(shape, wx, wy) {
 function liveAreaCells(a, W, H) {
   const E = 1e-9, s = a.size / 5, w = (a.width || 5) / 5, dir = a.dir || 0, co = Math.cos(dir), si = Math.sin(dir), out = [];
   const sx = co >= -E ? 1 : -1, sy = si >= -E ? 1 : -1;
-  const r = Math.ceil(s) + 1;
+  const r = Math.max(Math.ceil(s), Math.ceil(w / 2)) + 1;
   const x0 = Math.max(0, Math.floor(a.x) - r), x1 = Math.min(W - 1, Math.ceil(a.x) + r);
   const y0 = Math.max(0, Math.floor(a.y) - r), y1 = Math.min(H - 1, Math.ceil(a.y) + r);
   for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {

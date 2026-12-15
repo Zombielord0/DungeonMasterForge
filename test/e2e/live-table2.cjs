@@ -444,6 +444,27 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       check("bad areas are refused", R.has && R.good.every(x => x === true) && R.bad.every(x => x === false), J({ good: R.good, bad: R.bad }));
       check("origins snap", R.has && J(R.snap) === J([{ x: 10, y: 10 }, { x: 10, y: 10.5 }]), J(R.snap));
       check("marker names", R.has && J(R.names) === J(["Prone", "Concentrating", "Exhaustion 2"]), J(R.names));
+      const fz = await op.evaluate(() => {
+        const W = 40, H = 40, E = 1e-9;
+        const brute = a => { const out = [], s = a.size / 5, w = (a.width || 5) / 5, co = Math.cos(a.dir), si = Math.sin(a.dir);
+          for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const cx = i + .5 - a.x, cy = j + .5 - a.y, t = cx * co + cy * si, q = -cx * si + cy * co; let ok = false;
+            if (a.shape === "sphere") ok = Math.hypot(cx, cy) <= s + E;
+            else if (a.shape === "cube") { const sx = co >= -E ? 1 : -1, sy = si >= -E ? 1 : -1, u = cx * sx, v = cy * sy; ok = u >= -E && u <= s + E && v >= -E && v <= s + E; }
+            else if (a.shape === "cone") ok = t > E && Math.hypot(cx, cy) <= s + E && Math.abs(q) <= t / 2 + E;
+            else ok = t > E && t <= s + E && (Math.abs(q) < w / 2 - E || (Math.abs(Math.abs(q) - w / 2) <= E && q > 0));
+            if (ok) out.push(j * W + i); } return out; };
+        let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+        const bad = [], cases = [{ shape: "line", x: 10, y: 10, size: 5, dir: 0, width: 30 }];
+        for (let k = 0; k < 60; k++) { const shape = LIVE_AREA_SHAPES[k % 4], pt = shape === "sphere" || shape === "cube";
+          cases.push({ shape, x: pt ? 5 + Math.floor(rnd() * 30) : 5 + Math.floor(rnd() * 60) / 2, y: pt ? 5 + Math.floor(rnd() * 30) : 5 + Math.floor(rnd() * 60) / 2,
+            size: 5 * (1 + Math.floor(rnd() * (shape === "line" ? 20 : 12))), dir: (rnd() - .5) * 12, width: shape === "line" ? 5 * (1 + Math.floor(rnd() * 6)) : undefined }); }
+        for (const a of cases) if (liveAreaCells(a, W, H).join() !== brute(a).join()) bad.push(JSON.stringify(a));
+        return { n: cases.length, bad: bad.slice(0, 3),
+          widthOnLine: liveAreaOk({ shape: "cone", x: 10, y: 10, size: 15, dir: 0, width: 10 }, 40, 40) === false,
+          badWH: [liveAreaOk(cases[1], 0, 40), liveAreaOk(cases[1], 40.5, 40), liveAreaOk(cases[1], NaN, 40), liveAreaOk(cases[1], 40, -1)].every(x => x === false) };
+      });
+      check("area squares match a brute-force centre rule, including short wide lines", fz.n === 61 && fz.bad.length === 0, JSON.stringify(fz.bad));
+      check("width is for lines only, and the map size must be sound", fz.widthOnLine && fz.badWH, JSON.stringify(fz));
       await octx.close();
     }
 
