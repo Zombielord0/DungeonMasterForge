@@ -127,7 +127,7 @@ function liveDraw() {
   if (LIVEV.pings.length && !LIVEV.raf) LIVEV.raf = requestAnimationFrame(() => { LIVEV.raf = 0; liveDraw(); });
 }
 /* 5 ft a square; a diagonal counts 5 ft too (5e 2024) */
-function liveFeet(d) { return 5 * Math.max(Math.abs(d.x - d.sx), Math.abs(d.y - d.sy)) + " ft"; }
+function liveFeet(d) { return liveFeetSq(d.sx, d.sy, d.x, d.y) + " ft"; }
 function liveRedraw() { if (liveVisible()) liveDraw(); }
 
 /* ---- what the player's page shows around the map ---- */

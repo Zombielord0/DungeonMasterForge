@@ -407,6 +407,46 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       await dm.evaluate(() => window.__tobs && __tobs.disconnect());
     }
 
+    // ======== Task 6: the shared rules (feet, spell-area squares, marker names), on an offline page ========
+    {
+      const octx = await mkCtx(); await octx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
+      const op = await octx.newPage(); watch(op, "offline");
+      await op.goto(URL); await op.waitForFunction(() => typeof renderTracker === "function");
+      const R = await op.evaluate(() => {
+        const has = typeof liveFeetSq === "function" && typeof liveAreaCells === "function" && typeof liveAreaOk === "function" && typeof liveAreaSnap === "function" && typeof liveMarkName === "function";
+        if (!has) return { has };
+        const n = (a, W = 40, H = 40) => liveAreaCells(a, W, H), P = Math.PI;
+        const cube = n({ shape: "cube", x: 10, y: 10, size: 15, dir: P / 4 }), cube2 = n({ shape: "cube", x: 10, y: 10, size: 15, dir: -3 * P / 4 });
+        const cone = n({ shape: "cone", x: 10, y: 10, size: 15, dir: 0 });
+        const l0 = n({ shape: "line", x: 10, y: 10, size: 60, dir: 0 }), l1 = n({ shape: "line", x: 10, y: 10, size: 60, dir: P / 2 });
+        const big = liveAreaCells({ shape: "sphere", x: 0, y: 0, size: 120 }, 10, 10);
+        const good = [{ shape: "sphere", x: 10, y: 10, size: 20, dir: 0 }, { shape: "cube", x: 10, y: 10, size: 15, dir: P / 4 }, { shape: "cone", x: 10, y: 10.5, size: 15, dir: 0 }, { shape: "line", x: 10, y: 10, size: 60, dir: 0, width: 10 }];
+        const bad = [{ shape: "hex" }, { size: 7 }, { size: 0 }, { shape: "cone", size: 125 }, { shape: "line", size: 305 }, { shape: "line", size: 60, width: 35 }, { dir: NaN }, { x: 10.3 }, { shape: "sphere", x: 10.5 }, { x: -1 }, { x: 41 }]
+          .map(o => Object.assign({ shape: "cone", x: 10, y: 10, size: 15, dir: 0 }, o));
+        return { has,
+          feet: [liveFeetSq(0, 0, 3, 0), liveFeetSq(0, 0, 3, 3), liveFeetSq(2, 5, 0, 1)],
+          sph: [n({ shape: "sphere", x: 10, y: 10, size: 20 }).length, n({ shape: "sphere", x: 10, y: 10, size: 10 }).length],
+          cube: [cube.length, cube[0], cube2.length, cube2.every(i => i % 40 <= 9 && Math.floor(i / 40) <= 9)],
+          cone: [cone.join(), n({ shape: "cone", x: 10, y: 10.5, size: 15, dir: 0 }).length, n({ shape: "cone", x: 10, y: 10, size: 15, dir: P / 4 }).length],
+          line: [l0.length, l0.every(i => Math.floor(i / 40) === 10), l1.length, l1.every(i => i % 40 === 9),
+            n({ shape: "line", x: 10, y: 10, size: 60, dir: 0, width: 10 }).length, n({ shape: "line", x: 10, y: 10, size: 30, dir: P / 4 }).length],
+          clip: [big.length, big.every(i => i < 100)],
+          good: good.map(a => liveAreaOk(a, 40, 40)), bad: bad.map(a => liveAreaOk(a, 40, 40)),
+          snap: [liveAreaSnap("sphere", 10.4, 9.7), liveAreaSnap("cone", 10.1, 10.45)],
+          names: [liveMarkName("prone"), liveMarkName("conc"), liveMarkName("exhaustion", 2)] };
+      });
+      const J = JSON.stringify;
+      check("feet use 5 ft a square, diagonals 5 ft", R.has && J(R.feet) === "[15,15,20]", J(R.feet));
+      check("area squares follow the centre rule", R.has && J(R.sph) === "[52,12]" && R.cube[0] === 9 && R.cube[1] === 410 && R.cube[2] === 9 && R.cube[3]
+        && R.cone[0] === [9 * 40 + 11, 9 * 40 + 12, 10 * 40 + 11, 10 * 40 + 12].join() && R.cone[1] === 5 && R.cone[2] === 6
+        && R.line[0] === 12 && R.line[1] && R.line[2] === 12 && R.line[3] && R.line[4] === 24 && R.line[5] === 4, J(R));
+      check("areas stay on the map", R.has && R.clip[0] > 0 && R.clip[1], J(R.clip));
+      check("bad areas are refused", R.has && R.good.every(x => x === true) && R.bad.every(x => x === false), J({ good: R.good, bad: R.bad }));
+      check("origins snap", R.has && J(R.snap) === J([{ x: 10, y: 10 }, { x: 10, y: 10.5 }]), J(R.snap));
+      check("marker names", R.has && J(R.names) === J(["Prone", "Concentrating", "Exhaustion 2"]), J(R.names));
+      await octx.close();
+    }
+
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
   await browser.close(); srv.kill();
