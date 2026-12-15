@@ -88,7 +88,7 @@ Pages normally check the change counter every few seconds (`docs/features/accoun
 
 ## Cost during play
 
-The design aims for near-zero Netlify credit use during play: nothing polls once players are connected, and players ride the DM's change counter. The one standing cost is the hosting tab's heartbeat (2026-12-14): one small `PUT /live/beat` a minute from one tab (one function call, one blob read and one write), for as long as the DM is live. It doesn't ring the change counter, so it wakes nobody else.
+The design aims for near-zero Netlify credit use during play: nothing polls once players are connected, and players ride the DM's change counter. The one standing cost is the hosting tab's heartbeat (2026-12-14): one small `PUT /live/beat` a minute from one tab (one function call, one blob read and one write), for as long as the DM is live. It doesn't ring the change counter, so it wakes nobody else. A session record with no `beat` (started by a tab still running older code) counts from its start time `at`, so right after a deploy such a table goes off 3 minutes after it began; pressing Go live again fixes it.
 
 ## The TV
 
