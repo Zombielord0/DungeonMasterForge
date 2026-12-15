@@ -1407,7 +1407,7 @@ function encounterCatalog(c) {
   if (!rules) return null;
   return new Map(dmData("monsterData")[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false)).map(m => [m.n, m]));
 }
-const openEncs = new Set();
+const openEncs = new Set(), closedEncs = new Set();
 /* one shared, searchable list of every monster the campaign's rules allow, plus its own creatures */
 function encMonsterList(c) {
   const catalog = encounterCatalog(c);
@@ -1418,7 +1418,7 @@ function encMonsterList(c) {
 function encCard(c, e) {
   const M = encMath(c, e), order = encOrder(c, e);
   const hpPct = m => Math.max(0, Math.min(100, Math.round(m.hp / (m.max || 1) * 100)));
-  const total = (c.encounters || []).length, open = openEncs.has(e.id) || e.status === "Active" || total <= 1;
+  const total = (c.encounters || []).length, open = openEncs.has(e.id) || (!closedEncs.has(e.id) && (e.status === "Active" || total <= 1));
   const guide = encGuide(c, e);
   const fighting = e.status === "Active" && (e.round || 0) > 0 && e.enemies.some(m => m.init !== "" && m.init !== null);
   const foes = e.enemies.filter(m => !encounterAlly(m)).length;
@@ -1824,7 +1824,7 @@ async function encClick(ev) {
   if (tg && !ev.target.closest("button, a, input, select")) {
     const card = tg.closest(".encard"), id = tg.dataset.encToggle, now = !card.classList.contains("open");
     card.classList.toggle("open", now); card.querySelector(".enc-body").hidden = !now; tg.setAttribute("aria-expanded", now);
-    now ? openEncs.add(id) : openEncs.delete(id);
+    if (now) { openEncs.add(id); closedEncs.delete(id); } else { openEncs.delete(id); closedEncs.add(id); }
     return;
   }
   const shortcut = ev.target.closest("[data-work-action]");
@@ -1985,7 +1985,7 @@ async function encClick(ev) {
     } else m.hp=Math.min(m.max,m.hp+v);
   } else if (a === "delMon") { e.enemies = e.enemies.filter(x => x !== m); if (e.turn === b.dataset.mid) e.turn = null; refreshHostedTokens(); }
   else if (a === "addMon") {
-    const nm = document.querySelector(`[data-addsel="${e.id}"]`).value, n = clamp(parseInt(document.querySelector(`[data-addn="${e.id}"]`).value) || 1, 1, 20);
+    const typed = document.querySelector(`[data-addsel="${e.id}"]`).value.trim(), nm = [...document.querySelectorAll("#encMonList option")].map(o => o.value).find(v => v.toLowerCase() === typed.toLowerCase()) || typed, n = clamp(parseInt(document.querySelector(`[data-addn="${e.id}"]`).value) || 1, 1, 20);
     if (!nm) return;
     const catalog = encounterCatalog(c), entry = campaignCreature(c, nm);
     const stored = entry && campaignBestiaryEntryAllowed(c, entry) ? entry : null;

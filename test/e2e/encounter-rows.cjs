@@ -36,10 +36,12 @@ const server = http.createServer((req, res) => {
   await p.click(`#enc-${ids.b} .enc-rname`);
   const sel = `[data-addsel="${ids.b}"]`;
   check("the add-monster box is a search with every monster in its list", await p.evaluate(s => { const i = document.querySelector(s), l = document.getElementById(i.getAttribute("list")); return i.type === "search" && l.options.length > 50; }, sel));
-  await p.fill(sel, "Goblin");
+  await p.fill(sel, " goblin ");
   await p.press(sel, "Enter");
   check("Enter adds the typed monster", await p.evaluate(id => curCamp().encounters.find(x => x.id === id).enemies.some(m => m.stat === "Goblin"), ids.b));
   await p.evaluate(() => renderTracker());
+  await p.click(`#enc-${ids.b} .enc-rname`); await p.evaluate(() => renderTracker());
+  check("a row you closed stays closed after the page redraws", !(await body(ids.b).isVisible()));
   check("no page errors", errs.length === 0, errs.join("; "));
   await browser.close(); server.close();
   console.log(fails ? `${fails} check(s) failed` : "All Encounters tab checks passed"); process.exit(fails ? 1 : 0);
