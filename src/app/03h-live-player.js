@@ -89,7 +89,7 @@ function liveDraw() {
     const c = liveTokC(t), r = liveTokR(t), img = t.pic ? LIVEV.pics.get(t.pic) || null : null;
     if (c.x < -r || c.y < -r || c.x > cv.width / dpr + r || c.y > cv.height / dpr + r) continue;
     if (t.mine || t.canMove) { g.beginPath(); g.arc(c.x, c.y, r + 4, 0, 7); g.lineWidth = 2.5; g.strokeStyle = t.mine ? "#f6bd62" : "#7dd3fc"; g.stroke(); }
-    tokenDraw(g, t, c.x, c.y, r, img);
+    tokenDraw(g, t, c.x, c.y, r, img, { player: true });
     if (t.facing) { const a = (t.facing - 90) * Math.PI / 180; g.beginPath(); g.arc(c.x + Math.cos(a) * (r + 3), c.y + Math.sin(a) * (r + 3), 3, 0, 7); g.fillStyle = "#f6bd62"; g.fill(); }
   }
   /* names: canvas text only. Each name goes below its token, else above, else a line further out; a name that would

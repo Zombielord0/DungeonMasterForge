@@ -128,6 +128,81 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       await settle();
     }
 
+    // ======== Task 2: hidden tokens ========
+    {
+      // foe "Lurker" on a revealed floor square next to Pia's token
+      const lk = await dm.evaluate(() => {
+        const d = currentMap, W = d.W, pia = HOST.tokens.find(t => t.name === "Pia");
+        const occ = (x, y) => HOST.tokens.some(t => t.x === x && t.y === y), fl = (x, y) => x >= 0 && y >= 0 && x < W && y < d.H && d.grid[y * W + x] > 0;
+        let at = null; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = pia.x + dx, y = pia.y + dy; if (fl(x, y) && !occ(x, y)) { at = [x, y]; break; } }
+        /* the DM-view pixel at that square before Lurker stands there: the floor */
+        const px = () => { const cv = $("#mapCanvas"), k = cv.width / (W * CS); return [...cv.getContext("2d").getImageData(Math.round((at[0] * CS + CS / 2) * k), Math.round((at[1] * CS + CS / 2 - 5 + TOP) * k), 1, 1).data].slice(0, 3); };
+        drawMapDM(); const floor = px();
+        HOST.tokens.push({ id: "tLurker", name: "Lurker", kind: "foe", x: at[0], y: at[1], campaignId: curCampForMap().id }); tokChanged();
+        return { at, floor, pia: [pia.id, pia.x, pia.y] };
+      });
+      await settle();
+      /* a pixel inside a token's disc (above its letters) in a player picture drawn at scale 2 */
+      const pxAt = (fn, at) => dm.evaluate(([fn, at]) => { const cv = window[fn](); return [...cv.getContext("2d").getImageData((at[0] * CS + CS / 2) * 2, (at[1] * CS + CS / 2 - 5 + TOP) * 2, 1, 1).data].slice(0, 3); }, [fn, at]);
+      const dmPx = at => dm.evaluate(at => { drawMapDM(); const cv = $("#mapCanvas"), k = cv.width / (currentMap.W * CS); return [...cv.getContext("2d").getImageData(Math.round((at[0] * CS + CS / 2) * k), Math.round((at[1] * CS + CS / 2 - 5 + TOP) * k), 1, 1).data].slice(0, 3); }, at);
+      const foeRgb = [0x9b, 0x2f, 0x2f], near = (a, b, n = 40) => !!a && a.every((v, i) => Math.abs(v - b[i]) <= n);
+      const shown = { tv: await pxAt("hostFrameCanvas", lk.at), pd: await dm.evaluate(() => typeof ruDungeonCanvas === "function").then(ok => ok ? pxAt("ruDungeonCanvas", lk.at) : null), dmv: await dmPx(lk.at) };
+      const sawLurker = await pl.evaluate(() => (window.scene?.tokens || []).some(t => t.name === "Lurker"));
+
+      // the switch: every chip has one; clicking Lurker's hides it
+      await pl.evaluate(() => { window.__liveLog = []; LIVE.peers.get("dm").dc.addEventListener("message", e => { if (typeof e.data === "string") window.__liveLog.push(e.data); }); });
+      const sw = await dm.evaluate(() => {
+        const chips = document.querySelectorAll("#tokList .tok-chip"), all = [...chips].every(c => c.querySelector("[data-tokhide]"));
+        const b = document.querySelector('#tokList [data-tokhide="tLurker"]'); if (b) b.click();
+        const after = document.querySelector('#tokList [data-tokhide="tLurker"]');
+        return { n: chips.length, all, hidden: HOST.tokens.find(t => t.id === "tLurker").hidden === true, pressed: after && after.getAttribute("aria-pressed") };
+      });
+      check("the token list has a Hidden from players switch", sw.n >= 3 && sw.all && sw.hidden && sw.pressed === "true", JSON.stringify(sw));
+      await settle();
+
+      // Pia's scene loses Lurker; nothing after the hide names it; her move onto its square is accepted
+      await dm.waitForTimeout(1500); /* the move limit refills after Task 1's burst */
+      await mv(pl, lk.pia[0], lk.at[0], lk.at[1], sq.map);
+      await settle();
+      const hid = await pl.evaluate(() => ({ lurker: (window.scene?.tokens || []).some(t => t.name === "Lurker" || t.id === "tLurker"), log: window.__liveLog.filter(s => /Lurker/.test(s)).length, n: window.__liveLog.length }));
+      const piaAt = await dm.evaluate(id => { const t = HOST.tokens.find(x => x.id === id); return [t.x, t.y]; }, lk.pia[0]);
+      check("a hidden token is never received and doesn't block moves", sawLurker && !hid.lurker && hid.log === 0 && hid.n > 0 && piaAt[0] === lk.at[0] && piaAt[1] === lk.at[1], JSON.stringify({ sawLurker, hid, piaAt, at: lk.at }));
+      // Pia's token goes back where it was, off Lurker's square
+      await dm.evaluate(([id, x, y]) => { const t = HOST.tokens.find(o => o.id === id); t.x = x; t.y = y; tokChanged(); }, lk.pia);
+      await settle();
+
+      const hiddenPx = { tv: await pxAt("hostFrameCanvas", lk.at), pd: shown.pd ? await pxAt("ruDungeonCanvas", lk.at) : null, dmv: await dmPx(lk.at) };
+      check("the TV picture leaves hidden tokens out", near(shown.tv, foeRgb) && !near(hiddenPx.tv, foeRgb), JSON.stringify({ shown: shown.tv, hidden: hiddenPx.tv }));
+      check("the Player Display leaves hidden tokens out", near(shown.pd, foeRgb) && !near(hiddenPx.pd, foeRgb), JSON.stringify({ shown: shown.pd, hidden: hiddenPx.pd }));
+      check("the DM still sees a hidden token, faded", near(shown.dmv, foeRgb) && !near(hiddenPx.dmv, foeRgb) && !near(hiddenPx.dmv, lk.floor, 12), JSON.stringify({ floor: lk.floor, shown: shown.dmv, hidden: hiddenPx.dmv }));
+
+      // saved with the map's fog and tokens, in backups, and on re-opening the map
+      await dm.evaluate(() => tokChanged()); await dm.waitForTimeout(700);
+      const saved = await dm.evaluate(() => {
+        const k = (fogStoreRead()[HOST.key] || {}).k || [], st = k.find(t => t.id === "tLurker");
+        const bk = String(backupData()["dmforge.fog.v1"] || "");
+        HOST.key = null; hostLoad(currentMap);
+        const re = HOST.tokens.find(t => t.id === "tLurker");
+        return { stored: !!st && st.hidden === true, backup: bk.includes('"hidden":true'), reopened: !!re && re.hidden === true };
+      });
+      check("hidden is saved with the map and in backups", saved.stored && saved.backup && saved.reopened, JSON.stringify(saved));
+
+      // a hidden hero isn't sent, even to its owner
+      await dm.evaluate(id => { const t = HOST.tokens.find(o => o.id === id); t.hidden = true; tokChanged(); }, lk.pia[0]);
+      await settle();
+      const heroGone = { pia: await pl.evaluate(id => (window.scene?.tokens || []).some(t => t.id === id), lk.pia[0]), rex: await rex.evaluate(id => (window.scene?.tokens || []).some(t => t.id === id), lk.pia[0]) };
+      check("a hidden hero isn't sent, even to its owner", !heroGone.pia && !heroGone.rex, JSON.stringify(heroGone));
+      await dm.evaluate(id => { const t = HOST.tokens.find(o => o.id === id); delete t.hidden; tokChanged(); }, lk.pia[0]);
+
+      // revealing Lurker sends it again
+      await dm.evaluate(() => document.querySelector('#tokList [data-tokhide="tLurker"]')?.click());
+      await pl.waitForFunction(() => (window.scene?.tokens || []).some(t => t.id === "tLurker"), null, { timeout: 3000 }).catch(() => { });
+      const back = await pl.evaluate(() => (window.scene?.tokens || []).some(t => t.id === "tLurker"));
+      const unp = await dm.evaluate(() => ({ hidden: !!HOST.tokens.find(t => t.id === "tLurker").hidden, pressed: document.querySelector('#tokList [data-tokhide="tLurker"]')?.getAttribute("aria-pressed") }));
+      check("revealing it sends it again", back && !unp.hidden && unp.pressed === "false", JSON.stringify({ back, unp }));
+      await settle();
+    }
+
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
   await browser.close(); srv.kill();

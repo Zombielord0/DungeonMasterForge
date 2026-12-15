@@ -457,7 +457,7 @@ function drawImageMap(cv, d, showGrid, o) {
     g.fillStyle = "#fdfaf2"; g.font = "bold 11px Cinzel, Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(r.num), X, Y + .5);
   });
   bossDrawMarkers(g, o.bossMarkers);
-  mapDrawTokens(g, o.tokens);
+  mapDrawTokens(g, o.tokens, { player });
   if (fog) { g.fillStyle = player ? FOG_PLAYER : FOG_DM; g.beginPath(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!fog[y * W + x]) g.rect(x * CS, y * CS, CS, CS); g.fill(); }
   g.restore();
   g.fillStyle = "#2a2018"; g.font = "700 20px Cinzel, Georgia, serif"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(d.params.name || "Map", 14, TOP / 2);
@@ -499,8 +499,15 @@ function tokImage(t) {
   if (!im) { im = new Image(); im.decoding = "async"; im.onload = () => { im._ok = true; tokRedraw(); }; im.src = u; TOK_IMG.set(u, im); if (TOK_IMG.size > 80) TOK_IMG.delete(TOK_IMG.keys().next().value); }
   return im._ok ? im : null;
 }
-/* one token at (cx, cy), radius r: a round picture with a 3 px ring, or a coloured disc with its letters. Bloodied: orange ring; Down: grey with a cross */
-function tokenDraw(g, t, cx, cy, r, img) {
+/* one token at (cx, cy), radius r: a round picture with a 3 px ring, or a coloured disc with its letters. Bloodied: orange ring; Down: grey with a cross.
+   A token hidden from players (t.hidden) is drawn faded with a dashed ring, on the DM's own view only (o.player draws nothing hidden). */
+function tokenDraw(g, t, cx, cy, r, img, o = {}) {
+  if (t.hidden) {
+    if (o.player) return;
+    g.save(); g.globalAlpha = .45; tokenDraw(g, { ...t, hidden: false }, cx, cy, r, img); g.restore();
+    g.save(); g.setLineDash([3, 2]); g.lineWidth = 1.5; g.strokeStyle = "#fdfaf2"; g.beginPath(); g.arc(cx, cy, r + 2.5, 0, 7); g.stroke(); g.restore();
+    return;
+  }
   const down = t.state === "Down", ring = t.state === "Bloodied" ? "#f08a24" : TOKEN_COLORS[t.kind] || TOKEN_COLORS.npc;
   if (img) {
     g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.clip();
@@ -517,8 +524,8 @@ function tokenDraw(g, t, cx, cy, r, img) {
   }
   if (down) { g.strokeStyle = "#1a1612"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx - 5, cy - 5); g.lineTo(cx + 5, cy + 5); g.moveTo(cx + 5, cy - 5); g.lineTo(cx - 5, cy + 5); g.stroke(); }
 }
-function mapDrawTokens(g, tokens) {
-  (tokens || []).forEach(t => tokenDraw(g, t, t.x * CS + CS / 2, t.y * CS + CS / 2, CS * .42, tokImage(t)));
+function mapDrawTokens(g, tokens, o = {}) {
+  (tokens || []).forEach(t => tokenDraw(g, t, t.x * CS + CS / 2, t.y * CS + CS / 2, CS * .42, tokImage(t), o));
 }
 function drawDungeon(cv, d, showGrid, o = {}) {
   if (d.kind === "image") return drawImageMap(cv, d, showGrid, o);
@@ -539,7 +546,7 @@ function drawDungeon(cv, d, showGrid, o = {}) {
     g.fillStyle = "#fdfaf2"; g.font = "bold 11px Cinzel, Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(r.num), X, Y + .5);
   });
   bossDrawMarkers(g, o.bossMarkers);
-  mapDrawTokens(g, o.tokens); // under the fog, so tokens in fogged squares stay hidden from players
+  mapDrawTokens(g, o.tokens, { player }); // under the fog, so tokens in fogged squares stay hidden from players
   if (fog) {
     g.fillStyle = player ? FOG_PLAYER : FOG_DM; g.beginPath();
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!fog[y * W + x]) g.rect(x * CS, y * CS, CS, CS);
@@ -995,7 +1002,7 @@ function hostFrameCanvas() {
     if (cv) { const f = hostEnc(); if (f) tvDrawInitStrip(cv, tvInitRows(f.c, f.e, { conds: true }), f.e.round); return cv; }
   }
   const f = hostEnc();
-  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: HOST.fog, found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenView(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); }
+  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: HOST.fog, found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenPublic(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); }
   if (f) { const rows = tvInitRows(f.c, f.e, { conds: true }); if (cv) tvDrawInitStrip(cv, rows, f.e.round); else cv = tvInitBoard(rows, f.e.round); bossDrawClocks(cv,f.e); }
   if (!cv) { cv = document.createElement("canvas"); cv.width = 1920; cv.height = 1080; const g = cv.getContext("2d"); g.fillStyle = "#0b0a09"; g.fillRect(0, 0, 1920, 1080); } // nothing to show yet: a dark screen
   return cv;
@@ -1128,6 +1135,8 @@ function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for 
     return { ...t, state };
   });
 }
+/* the tokens every player-facing picture may show (the TV, the Player Display): never one the DM has hidden */
+function tokenPublic() { return tokenView().filter(t => !t.hidden).map(({ marks, ...t }) => t); }
 function tokFree(tx, ty) { // the nearest floor square to (tx,ty) without a token
   const d = currentMap, seen = new Set([ty * d.W + tx]), q = [[tx, ty]], tokens = mapCampaignTokens();
   while (q.length) {
@@ -1153,7 +1162,7 @@ function tokName(base) {
 }
 function tokListRender() {
   const el = $("#tokList"); if (!el) return;
-  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}${typeof t.alias === "string" ? ` <span class="muted" title="Players see this name">(${esc(t.alias || "???")})</span>` : ""}<button type="button" data-tokalias="${esc(t.id)}" title="Name players see for ${esc(t.name)}" aria-label="Name players see for ${esc(t.name)}">✎</button>${typeof t.alias === "string" ? `<button type="button" data-tokreal="${esc(t.id)}" title="Show the real name to players" aria-label="Show the real name of ${esc(t.name)} to players">↺ Real name</button>` : ""}<button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
+  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}${typeof t.alias === "string" ? ` <span class="muted" title="Players see this name">(${esc(t.alias || "???")})</span>` : ""}<button type="button" data-tokalias="${esc(t.id)}" title="Name players see for ${esc(t.name)}" aria-label="Name players see for ${esc(t.name)}">✎</button>${typeof t.alias === "string" ? `<button type="button" data-tokreal="${esc(t.id)}" title="Show the real name to players" aria-label="Show the real name of ${esc(t.name)} to players">↺ Real name</button>` : ""}<button type="button" data-tokhide="${esc(t.id)}" aria-pressed="${!!t.hidden}" title="Hidden from players" aria-label="Hidden from players: ${esc(t.name)}">${t.hidden ? "🚫" : "👁"}</button><button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
 }
 function tokChanged() { tokListRender(); if (typeof livePermUi === "function") livePermUi(); fogChanged(); }
 $("#tokParty").addEventListener("click", () => {
@@ -1174,6 +1183,8 @@ $("#tokAdd").addEventListener("click", () => { const n = $("#tokName").value.tri
 $("#tokList").addEventListener("click", e => {
   const del = e.target.closest("[data-tokdel]");
   if (del) { HOST.tokens = HOST.tokens.filter(t => t.id !== del.dataset.tokdel); tokChanged(); return; }
+  const hide = e.target.closest("[data-tokhide]");
+  if (hide) { const t = HOST.tokens.find(x => x.id === hide.dataset.tokhide); if (t) { if (t.hidden) delete t.hidden; else t.hidden = true; tokChanged(); } return; }
   const real = e.target.closest("[data-tokreal]");
   if (real) { const t = HOST.tokens.find(x => x.id === real.dataset.tokreal); if (t) { delete t.alias; tokChanged(); } return; }
   const a = e.target.closest("[data-tokalias]"); if (!a) return;

@@ -73,6 +73,7 @@ function liveSceneFor(uid) {
   const fog = liveFog(d);
   const tokens = [];
   for (const t of tokenView()) {
+    if (t.hidden) continue; /* hidden by the DM: never sent, not even to the hero's own player */
     const seen = t.kind === "pc" || fog[t.y * d.W + t.x] === 1;
     if (!seen) continue;
     const p = t.kind === "pc" && c ? (t.partyId ? (c.party || []).find(x => x.id === t.partyId) : (c.party || []).find(x => x.name === t.name || x.name === tokBase(t.name))) : null;
@@ -175,7 +176,8 @@ function liveOnMove(uid, m) {
   if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= d.W || y >= d.H) return no("blocked");
   if (liveFog(d)[y * d.W + x] !== 1) return no("blocked");
   if (d.grid && !(d.grid[y * d.W + x] > 0)) return no("blocked");
-  if (mapCampaignTokens().some(o => o !== t && o.x === x && o.y === y)) return no("blocked");
+  /* a hidden token doesn't block: refusing the square would tell the player something is there */
+  if (mapCampaignTokens().some(o => o !== t && !o.hidden && o.x === x && o.y === y)) return no("blocked");
   const a = { x: t.x + .5, y: t.y + .5 }, b = { x: x + .5, y: y + .5 };
   if (mapVttWalls(d).some(w => liveSegCross(a, b, w[0], w[1]))) return no("blocked");
   if (x === t.x && y === t.y) return true;
