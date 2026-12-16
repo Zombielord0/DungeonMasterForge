@@ -172,3 +172,21 @@ Under the 2024 rules, an older book's background that has no Origin feat of its 
 - **Reset:** needs two presses and puts the rules stat block back.
 
 Check: `npm run test:companion-custom`.
+
+## The roll animation (2026-12-16)
+
+`13c1-fx.js` (shared with the fight and spell animations; see below). `rollLog(c, e, fx)` calls `rollFx(e, fx)` after the roll is logged, the dock redrawn and the roll shared, so the animation can never hold a roll up. `rollFxPlan` turns the log entry into what to show: d20 tests use `e.d` and `e.mode` (both dice for advantage or disadvantage, the unused one dimmed; a natural 20 gets `nat20`, a natural 1 `nat1`; the total pops beside the die when it differs from the face). Damage passes `{ die }` from the weapon's dice as the `fx` hint (flat damage with no die doesn't animate); other numeric entries animate only when their label or note names a die (`2d10`). Those dice land blank and their total pops beside them. A wider critical range (`e.crit`) glows gold like a natural 20. Entries that aren't rolls (`"✦"`, `"↶"`, automatic failures) don't animate. The `fx` hint is never saved in `c.rollLog` or sent by `Portal.rolled`.
+
+- Motion: 330 ms tumble, then a 220 ms pop, gold glow or red shake (`ROLL_FX_TIMES`; keep the two under 600 ms). The result then rests about a second and fades. The picture is `aria-hidden` (the toast already says the result) and ignores the pointer.
+- Only the screen that rolled shows it: nothing goes to the TV, the live table or other players.
+- On or off: `fxOn()`, one switch for rolls, fights and spells. Reduced motion always turns it off. Otherwise `dmforge.fx.v1` ("on"/"off", set by "Animations" in the open roll dock or the fight window, `fxToggleHTML`), and with no choice it's on for laptops and off for phones (`FX_PHONE`, the same phone test as the sheet's).
+- Check: `npm run test:rollfx`.
+
+## Fight and spell animations (2026-12-16)
+
+Also `13c1-fx.js`. One helper, `fx(kind, el, o)`, restarts a short class on an element and, for some kinds, floats an `aria-hidden` piece over it: `hit` (red flash and shake, `o.text` "−N"), `heal` (green, "+N"), `down` (a fading ☠), `turn` (a gold glow) and `spell` (a burst drawn by `fxBurst`). Everything is gone after 600 ms.
+
+- Fights: `fightRender` ends with `fxFightRows(e, box, all, turnKey)`. It keeps each row's HP and the turn from the last drawing (`FX_FIGHT`) and animates only what changed, so every path (damage buttons, area spells, healing, undo, a hero's sheet) gets the same effect without hooking each one. The first drawing of a window (just opened, or reopened) and a minimized window only remember. Rows are found by `data-fkey`. The HP bar slides from its old width (`fxDrain`).
+- Spells: `castGo` calls `fxSpell(school, ed, name)` once the cast went through (the character changed). It bursts over the open spell window, or else over the spell's bubble, in the school's shape and colour (`FX_SCHOOLS`: evocation orange burst, abjuration blue ripples, necromancy green, enchantment pink, conjuration gold swirl, divination pale ripples, illusion violet swirl, transmutation teal swirl).
+- Nothing is saved with the encounter or the character, and nothing is sent to the TV, the live table or players' phones.
+- Check: `npm run test:fightfx`.

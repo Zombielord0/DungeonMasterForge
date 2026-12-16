@@ -2296,33 +2296,6 @@ html.landing-only #storeBadge{display:none!important}
 /* the yes/no box must sit above the full-screen fight window (z-index 62), or Complete combat and Re-roll could not be answered */
 #modal.open{z-index:70}
 
-/* Effects (25-fx.js): short, decorative, never in the way of clicks */
-#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
-.fx-roll{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);animation:fx-rise 1.7s ease-out forwards}
-.fx-die{width:84px;height:84px;display:grid;place-items:center;font:700 1.9rem Georgia,serif;color:var(--ru-ivory);background:linear-gradient(160deg,#c43a30,#5a090a);border:2px solid var(--ru-rim);clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);animation:fx-tumble .45s linear 1;filter:drop-shadow(0 4px 10px #000c)}
-.fx-roll.fx-done .fx-die{animation:fx-pop .25s ease-out 1}
-.fx-nat20 .fx-die{background:linear-gradient(160deg,#f3d7a0,#bc8742);color:#1a0f06;filter:drop-shadow(0 0 18px #ffd37a)}
-.fx-nat1 .fx-die{background:linear-gradient(160deg,#6b1010,#1a0505);animation:fx-tumble .45s linear 1,fx-shake .4s .45s 1}
-.fx-cast{position:absolute;left:50%;top:45%;width:30px;height:30px;margin:-15px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--fx-c) 35%,transparent 70%);box-shadow:0 0 40px var(--fx-c);animation:fx-burst .9s ease-out forwards}
-.fx-num{position:absolute;transform:translateX(-50%);font:700 1.6rem Georgia,serif;text-shadow:0 2px 4px #000,0 0 10px #000;animation:fx-float 1.1s ease-out forwards}
-.fx-dmg{color:#ff6a5a}.fx-heal{color:#8fe28a}
-tr.fx-hit,.fight-row.fx-hit{animation:fx-flash-red .5s ease-out 1}
-tr.fx-heal,.fight-row.fx-heal{animation:fx-flash-green .5s ease-out 1}
-.encard tr.cur,.fight-row.cur,.fight-row[aria-current]{animation:fx-turn 2.2s ease-in-out infinite}
-#view-roster.active #rosterMain #rollDock .rd-head [data-fxtoggle]{min-width:44px;min-inline-size:44px}
-[data-fxtoggle].off{opacity:.5}
-@keyframes fx-tumble{to{transform:rotate(360deg)}}
-@keyframes fx-pop{50%{transform:scale(1.25)}}
-@keyframes fx-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-@keyframes fx-rise{0%{opacity:0;transform:translate(-50%,20px)}12%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
-@keyframes fx-burst{0%{transform:scale(.2);opacity:1}100%{transform:scale(9);opacity:0}}
-@keyframes fx-float{0%{opacity:0;margin-top:0}15%{opacity:1}100%{opacity:0;margin-top:-60px}}
-@keyframes fx-flash-red{0%{background:#ae24247a}100%{background:transparent}}
-@keyframes fx-flash-green{0%{background:#3f8a3a66}100%{background:transparent}}
-@keyframes fx-turn{0%,100%{box-shadow:inset 0 0 0 0 #f3d7a000}50%{box-shadow:inset 0 0 14px 0 #f3d7a05c}}
-html.fx-off #fxLayer{display:none}
-html.fx-off .encard tr.cur,html.fx-off .fight-row.cur,html.fx-off tr.fx-hit,html.fx-off tr.fx-heal,html.fx-off .fight-row.fx-hit,html.fx-off .fight-row.fx-heal{animation:none}
-@media(prefers-reduced-motion:reduce){#fxLayer{display:none}.encard tr.cur,.fight-row.cur{animation:none}}
 /* One header card on the standard sheet (2026-12-16): the overview, scores, vitals,
    conditions, character details and rests together. */
 #view-roster.active #rosterMain .sheet-head{padding:18px 20px;container-type:inline-size}
