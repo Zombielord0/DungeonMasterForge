@@ -536,6 +536,7 @@ const ATLAS_VIEW = { labels: [], drag: null, menu: null, pic: false };
 function atlasName(id) { return atlasIsWorld(id) ? wdName(id) : (wp(id) || {}).name || "Region"; }
 function atlasOpen(id) {
   if (!W.loaded) worldLoad();
+  if (atlasIsWorld(id)) { W.curSet = true; wdSetCur(id); } else if (wp(id)) { W.curSet = true; wdSetCur(wpWorld(wp(id))); } /* a map opens in its own world */
   W.mode = "atlas"; W.atlasId = id; ATLAS_VIEW.menu = null;
   if (atlasOf(id)) { const before = JSON.stringify(atlasOf(id).pins); atlasPinsFill(id); if (JSON.stringify(atlasOf(id).pins) !== before) worldSave(); }
   renderWorld();
@@ -591,7 +592,7 @@ function atlasViewHTML() {
     <div class="atlas-wrap"><canvas id="atlasCv" aria-label="Map of ${esc(name)}"></canvas><div id="atlasMenu" class="atlas-menu" hidden></div></div>
     <p class="hint" style="margin:6px 0 0">Dashed pins are places the players haven't found; the TV leaves them out. Click a pin to reveal it or open it, drag it to move it${atlasIsWorld(id) ? ", and click a region's name to open its map" : ""}.</p>
     ${off.length ? `<p class="hint">Not on the map: ${off.map(x => `<button class="chip" type="button" data-at="unhide" data-id="${esc(x.p.id)}">${esc(x.p.name)} ＋</button>`).join(" ")}</p>` : ""}
-    ${!m.img && (m.names || []).length ? `<div class="field" style="margin-top:10px"><label>Names on the map</label><div class="atlas-names">${m.names.map(f => `<label class="lbl" style="margin:0">${{ mountains: "⛰ Mountains", forest: "🌲 Forest", river: "〰 River", sea: "🌊 Sea", lake: "💧 Lake" }[f.kind] || f.kind}<input type="text" maxlength="60" data-atname="${esc(f.id)}" value="${esc(f.name)}" placeholder="(no name)"></label>`).join("")}</div></div>` : ""}
+    ${!m.img && (m.names || []).length ? `<div class="field" style="margin-top:10px"><label>Names on the map</label><div class="atlas-names">${m.names.map(f => `<label class="lbl" style="margin:0">${{ mountains: "⛰ Mountains", forest: "🌲 Forest", river: "〰 River", sea: "🌊 Sea", lake: "💧 Lake" }[f.kind] || esc(f.kind)}<input type="text" maxlength="60" data-atname="${esc(f.id)}" value="${esc(f.name)}" placeholder="(no name)"></label>`).join("")}</div></div>` : ""}
   </div>`;
 }
 function atlasRender() {

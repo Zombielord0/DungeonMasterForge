@@ -557,8 +557,8 @@ function wpOptionsHTML(cur, noneLabel, skip, only) {
   return `<option value="" ${cur && wp(cur) ? "" : "selected"}>${cur && wp(cur) ? "No place" : noneLabel}</option>${out.join("")}${noneLabel === "(top level)" ? "" : `<option value="${NL_NEW}">＋ New place…</option>`}`;
 }
 /* a value from a place <select>: a place, "" (none) or NL_NEW (asks for a name). null = cancelled */
-function wpPick(v, who) {
-  if (v === NL_NEW) { const a = prompt(`New place${who ? ` for ${who}` : ""} (a city, town, tavern, dungeon…). You can fill it in on the World tab.`, ""); const name = a === null ? "" : a.trim().slice(0, 80); if (!name) return null; const dirty = W.dirty, p = wpNew({ name, type: wpGuessType(name) }); if (!worldSave()) { W.places = W.places.filter(x => x !== p); W.dirty = dirty; return null; } return p; }
+function wpPick(v, who, world) {
+  if (v === NL_NEW) { const a = prompt(`New place${who ? ` for ${who}` : ""} (a city, town, tavern, dungeon…). You can fill it in on the World tab.`, ""); const name = a === null ? "" : a.trim().slice(0, 80); if (!name) return null; const dirty = W.dirty, p = wpNew({ name, type: wpGuessType(name), ...(world ? { world } : {}) }); if (!worldSave()) { W.places = W.places.filter(x => x !== p); W.dirty = dirty; return null; } return p; }
   return v ? wp(v) : "";
 }
 /* the place tabs above an NPC list (NPC tab and the Tracker): one per place NPCs are in; a place's tab includes the places inside it */
@@ -584,7 +584,7 @@ function wpNestGuess() {
   const pool = W.places.filter(x => core(x.name).length >= 3);
   for (const a of todo) {
     a.nestTried = true; W.dirty = true;
-    const ra = WP_SIZE[a.type] ?? 3, fits = b => b.id !== a.id && !wpUnder(a.id).has(b.id) && ((WP_SIZE[b.type] ?? 3) < ra || (a.type === "other" && b.type !== "other"));
+    const aw = wpWorld(a), ra = WP_SIZE[a.type] ?? 3, fits = b => b.id !== a.id && wpWorld(b) === aw && !wpUnder(a.id).has(b.id) && ((WP_SIZE[b.type] ?? 3) < ra || (a.type === "other" && b.type !== "other"));
     const named = (text, re) => pool.filter(b => fits(b) && new RegExp(re(esc2(core(b.name))), "i").test(text));
     const tags = (a.tags || []).join(" | ");
     const secs = (a.sections || []).filter(x => /location|region|located|part of|parent|within|where|area/i.test(x.t || "")).map(x => String(x.x || "").split("\n")[0]).join(" | ");
@@ -602,8 +602,8 @@ function npcPlaceFix(n, c) {
   const name = String(n.place || "").trim().toLowerCase();
   if (!name) { if (n.placeId) { delete n.placeId; return true; } return false; }
   let p = c && (c.lore || []).map(l => l.wpId && wp(l.wpId)).find(x => x && x.name.toLowerCase() === name);
-  const wid = c ? campWorld(c) : null, named = W.places.filter(x => x.name.toLowerCase() === name); /* a campaign's NPCs look in its own world first */
-  p = p || (wid && named.find(x => wpWorld(x) === wid)) || named[0] || wpNew({ name: String(n.place).trim().slice(0, 80), type: wpGuessType(n.place), ...(wid ? { world: wid } : {}) });
+  const wid = c ? campWorld(c) : null, named = W.places.filter(x => x.name.toLowerCase() === name); /* a campaign's NPCs only match places in its own world */
+  p = p || named.find(x => wpWorld(x) === (wid || WD_MAIN)) || wpNew({ name: String(n.place).trim().slice(0, 80), type: wpGuessType(n.place), ...(wid ? { world: wid } : {}) });
   n.placeId = p.id; n.place = p.name; return true;
 }
 function worldAdopt() {
@@ -613,7 +613,7 @@ function worldAdopt() {
     for (const l of c.lore || []) {
       if (l.type !== "place") { if (l.wpId) { delete l.wpId; ch = true; } continue; }
       let p = l.wpId && wp(l.wpId);
-      if (!p) { const named = W.places.filter(x => x.name.toLowerCase() === String(l.name || "").trim().toLowerCase()); p = (l.mwId && W.places.find(x => x.mwId === l.mwId)) || named.find(x => wpWorld(x) === campWorld(c)) || named[0]; }
+      if (!p) { const named = W.places.filter(x => x.name.toLowerCase() === String(l.name || "").trim().toLowerCase()); p = (l.mwId && W.places.find(x => x.mwId === l.mwId)) || named.find(x => wpWorld(x) === campWorld(c)); } /* a same-name place in another world is a different place */
       if (!p) p = wpNew({ ...(l.wpId ? { id: l.wpId } : {}), world: campWorld(c), name: String(l.name || "Untitled").slice(0, 120), type: wpGuessType((l.tags || []).filter(t => !/\s/.test(String(t).trim())).join(" "), l.name, String(l.desc || "").slice(0, 300)), desc: l.desc || "", sections: JSON.parse(JSON.stringify(l.sections || [])), tags: (l.tags || []).slice(), ...(l.imgUrl ? { imgUrl: l.imgUrl } : {}), ...(l.mwId ? { mwId: l.mwId } : {}) });
       if (l.wpId !== p.id) { l.wpId = p.id; ch = true; }
     }
@@ -646,11 +646,11 @@ async function wpDelete(p) {
   const kids = W.places.filter(x => x.parent === p.id), up = wp(p.parent), npcN = npcGroups().filter(g => g.n.placeId === p.id).length, camps = wpCamps(p.id);
   const msg = [`Delete “${p.name}”?`, kids.length ? `The ${kids.length} place${kids.length === 1 ? "" : "s"} inside it move up to ${up ? up.name : "the top level"}.` : "", npcN ? `Its ${npcN} NPC${npcN === 1 ? "" : "s"} move to ${up ? up.name : "no place"}.` : "", camps.length ? `It's also taken out of the Lore of ${camps.map(c => c.name).join(", ")}.` : ""].filter(Boolean).join(" ");
   if (!(await confirmBox("Delete place?", msg, "Delete"))) return;
-  const oldPlaces = W.places.slice(), oldParents = kids.map(x => [x, x.parent]), oldDirty = W.dirty;
-  kids.forEach(x => { x.parent = p.parent || null; });
+  const oldPlaces = W.places.slice(), oldParents = kids.map(x => [x, x.parent, x.world]), oldDirty = W.dirty, pw = wpWorld(p);
+  kids.forEach(x => { x.parent = p.parent || null; if (!x.parent) x.world = pw; }); /* children moved to the top stay in its world */
   W.places = W.places.filter(x => x.id !== p.id);
   if (!worldSave()) {
-    W.places = oldPlaces; oldParents.forEach(([child, parent]) => { child.parent = parent; }); W.dirty = oldDirty;
+    W.places = oldPlaces; oldParents.forEach(([child, parent, world]) => { child.parent = parent; if (world === undefined) delete child.world; else child.world = world; }); W.dirty = oldDirty;
     renderWorld(); return;
   }
   if (p.map && p.map.imgId) mapImgTidy(p.map.imgId);
@@ -1167,7 +1167,7 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
       renderWorld();
       return;
     }
-    if (k === "world") { wdSetCur(p.world); W.sel = p.id; renderWorld(); toast(`${p.name} moved to ${wdName(p.world)}`); return; }
+    if (k === "world") { wdSetCur(p.world); W.sel = p.id; renderWorld(); toast(`${p.name} moved to ${wdName(p.world)}`); const f = $("#wpWorld"); if (f) f.focus(); return; }
     wpSyncOut(p);
     if (k === "desc") return;
     renderWorld(k === "name"); if (k !== "name") { const f = $(`#worldMain [data-wf="${k}"]`); if (f) f.focus(); }

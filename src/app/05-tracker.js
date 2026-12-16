@@ -331,7 +331,7 @@ function renderSub(c) {
     (items.length ? items.map(it => `<div class="item${subTab === "npcs" ? " npc-row" : ""}">` + (subTab === "npcs" ? npcPicHTML(it) + `<div class="npc-body">` : "") + (() => {
       const [first, ...rest] = L.fields; const inline = rest.filter(f => f[1] !== "textarea"), areas = rest.filter(f => f[1] === "textarea");
       return `<div class="item-h">${fieldHTML(subTab, it, first)}${subTab === "loot" ? lootGiveHTML(c, it) : ""}${["npcs", "loot"].includes(subTab) ? sessionQueueButton(subTab, it) : ""}<button class="icon-btn" data-del="${subTab}" data-id="${it.id}" title="Delete">✕</button></div>
-        ${inline.length ? `<div class="row" style="margin-top:6px">${inline.map(f => fieldHTML(subTab, it, f)).join("")}${subTab === "npcs" ? `<select class="npc-move" data-npcplace="${esc(it.id)}" aria-label="Place for ${esc(it.name || "this NPC")}" title="Place">${wpOptionsHTML(it.placeId, "📍 Place…")}</select>` : ""}</div>` : ""}
+        ${inline.length ? `<div class="row" style="margin-top:6px">${inline.map(f => fieldHTML(subTab, it, f)).join("")}${subTab === "npcs" ? `<select class="npc-move" data-npcplace="${esc(it.id)}" aria-label="Place for ${esc(it.name || "this NPC")}" title="Place">${wpOptionsHTML(it.placeId, "📍 Place…", null, campWorld(c))}</select>` : ""}</div>` : ""}
         ${areas.map(f => fieldHTML(subTab, it, f)).join("")}`;
     })() + (subTab === "npcs" ? `</div>` : "") + `</div>`).join("") : `<p class="muted">Nothing here yet.</p>`);
 }
@@ -474,7 +474,7 @@ $("#importFile").addEventListener("change", async e => {
     ["chapters", "encounters", "sessions", "party", "npcs", "lore", "quests", "loot", "maps"].forEach(k => { if (!Array.isArray(merged[k])) merged[k] = []; });
     const restored = await restoreCampaignPictures(merged, pictures);
     Store.save(merged); activeId = merged.id; renderTracker();
-    const got = await campExtrasAdopt(extras); worldAdopt();
+    const got = await campExtrasAdopt(extras); worldAdopt(); renderTracker(); /* its World box shows the world the file brought */
     if (restored) got.push(`${restored} uploaded picture${restored === 1 ? "" : "s"}`);
     toast(got.length ? `Campaign imported, with ${got.join(", ")}` : "Campaign imported");
   } catch { toast("That file isn't a Forge campaign export"); }
@@ -579,7 +579,7 @@ async function campExtrasAdopt(ex) {
     const repin = a => a && a.pins ? { ...a, pins: Object.fromEntries(Object.entries(a.pins).map(([k, v]) => [map[k] || k, v])) } : a; // pins follow places that matched by name
     add.forEach(x => { x.parent = x.parent ? map[x.parent] || null : null; if (x.atlas) x.atlas = repin(x.atlas); W.places.push(x); });
     /* the campaign's own world (worldDef): a world this browser doesn't have is made, with the file's map */
-    const newWorld = def && !wdRec(def.id) ? { id: def.id, type: "world", name: String(def.name || "").trim().slice(0, 80) || "Imported world", ...(ex.worldMap && ex.worldMap.seed ? { atlas: repin(ex.worldMap) } : {}) } : null;
+    const newWorld = def && !wdRec(def.id) ? { id: def.id, type: "world", name: String(def.name || "").trim().slice(0, 80) || "Imported world", ...(ex.worldMap && ex.worldMap.seed ? { atlas: (({ img, imgW, imgH, ...m }) => m)(repin(ex.worldMap)) } : {}) } : null;
     if (newWorld) { W.worlds.push(newWorld); out.push(`the world “${newWorld.name}”`); }
     const wmap = !def && !W.atlas && ex.worldMap && ex.worldMap.seed;
     if (wmap) { W.atlas = repin(ex.worldMap); out.push("the World map"); }
@@ -595,7 +595,7 @@ campMain.addEventListener("click", e => { const t = e.target.closest("[data-tnta
 campMain.addEventListener("change", e => {
   const t = e.target; if (!t.dataset || !t.dataset.npcplace) return;
   const c = curCamp(), n = c && (c.npcs || []).find(x => x.id === t.dataset.npcplace); if (!n) return;
-  const pl = wpPick(t.value, n.name); if (pl === null) { renderTracker(); return; }
+  const pl = wpPick(t.value, n.name, campWorld(c)); if (pl === null) { renderTracker(); return; }
   if (pl) { n.placeId = pl.id; n.place = pl.name; } else { delete n.placeId; delete n.place; }
   Store.save(c); npcSync(n); renderTracker(); toast(pl ? `${n.name || "NPC"} moved to ${pl.name}` : `${n.name || "NPC"} has no place now`);
   const sel = campMain.querySelector(`[data-npcplace="${CSS.escape(n.id)}"]`); if (sel) sel.focus();

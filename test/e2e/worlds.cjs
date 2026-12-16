@@ -34,8 +34,10 @@ const server = http.createServer((req, res) => {
     a.lore.push({ id: "lo1", name: "Ashford", type: "place", tags: ["Location"], desc: "A river town.", wpId: "p1" });
     Store.save(a); Store.save(b); return { a: a.id, b: b.id };
   });
+  await p.evaluate(() => Store.flushForReload());
   await p.reload(); await p.waitForFunction(() => typeof renderWorld === "function" && $("#storeBadge").textContent !== "Connecting…", null, { timeout: 15000 });
   await p.goto(URL + "#world"); await p.waitForSelector("#worldPick");
+  await p.click('#worldSide label.opt:has(input[value="tree"])'); await p.waitForTimeout(100); /* the nested view lists every top-level place */
   let st = await p.evaluate(ids => ({ worlds: wdList(), cur: W.cur, map: !!atlasOf("world") && atlasOf("world").seed, place: wpWorld(wp("p1")), camp: Store.get(ids.a).worldId, campW: campWorld(Store.get(ids.a)),
     opts: $$("#worldPick option").map(o => o.textContent), tree: !!$('#worldTree [data-id="p1"]') }), ids);
   check("an existing map and places stay as the first world", st.worlds.length === 1 && st.cur === "world" && st.map === "at-OLD1" && st.place === "world" && st.tree, JSON.stringify(st));
@@ -92,6 +94,11 @@ const server = http.createServer((req, res) => {
   await p.click("[data-campworld]"); await p.waitForSelector("#atlasCv");
   st = await p.evaluate(() => ({ hash: location.hash, cur: W.cur, mode: W.mode, view: W.atlasId }));
   check("🌍 Open shows the campaign's world map", st.hash === "#world" && st.cur === eld && st.mode === "atlas" && st.view === eld, JSON.stringify(st));
+
+  /* a campaign's NPCs and Lore only match places in its own world */
+  st = await p.evaluate(id => { const c = Store.get(id); c.npcs.push({ id: "n9", name: "Bran", role: "Miller", attitude: "Friendly", place: "Ashford", notes: "" }); Store.save(c); worldAdopt();
+    const n = Store.get(id).npcs.find(x => x.id === "n9"), pl = wp(n.placeId); return { id: n.placeId, world: pl && wpWorld(pl) }; }, ids.a);
+  check("an NPC in another world's campaign gets its own place, not the first world's of the same name", st.id !== "p1" && st.world === eld, JSON.stringify(st));
 
   /* rename */
   promptAnswer = "Eldoria Prime";
