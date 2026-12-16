@@ -58,8 +58,8 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
       assert.ok(await fx.evaluate(el=>el.classList.contains("nat1")&&!el.classList.contains("nat20")));
       assert.equal(await fx.locator(".rfx-die b").textContent(),"1");
     });
-    await check("all the motion stays under 600 ms and the picture goes away by itself",async()=>{
-      await forcedD20(page,12);
+    for(const face of [12,20,1])await check("all the motion stays under 600 ms and the picture goes away by itself (natural "+face+")",async()=>{
+      await forcedD20(page,face);
       const times=await page.evaluate(()=>new Promise(done=>{
         const el=document.querySelector(".roll-fx"),start=performance.now(),seen=new Set();
         const look=()=>{
@@ -71,6 +71,7 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
         };look();
       }));
       assert.ok(times.land<520,JSON.stringify(times));
+      assert.ok(times.durations.some(d=>d>=300)&&times.durations.some(d=>d<300),JSON.stringify(times));
       const tumble=Math.max(...times.durations.filter(d=>d>=300)),land=Math.max(...times.durations.filter(d=>d<300));
       assert.ok(tumble+land<600,JSON.stringify(times));
       await page.locator(".roll-fx").waitFor({state:"detached",timeout:2500});
@@ -89,12 +90,20 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
       const now=await page.evaluate(()=>({log:rosterCur().rollLog[0],toast:document.querySelector("#toast").textContent,
         fx:document.querySelector(".roll-fx")?.dataset.sides}));
       assert.ok(now.log.dmg&&now.toast.includes(now.log.total+" damage"),JSON.stringify(now));
-      if(die)assert.equal(now.fx,String(die),JSON.stringify(now));
+      if(die){assert.equal(now.fx,String(die),JSON.stringify(now));
+        await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:1000});
+        assert.equal(await page.locator(".roll-fx .rfx-total").textContent(),String(now.log.total),"the damage total pops beside the die");}
       assert.deepEqual(Object.keys(now.log).sort(),["dmg","label","note","t","total"],"the saved and shared roll has no animation fields");
     });
-    await check("rolls that aren't dice don't animate",async()=>{
+    await check("rolls that aren't dice don't animate, flat damage included",async()=>{
       await page.evaluate(()=>{rollFxClear();rollLog(rosterCur(),{label:"Vigilant Guardian",total:"✦",note:"swap places"});});
       assert.equal(await page.locator(".roll-fx").count(),0);
+      await page.evaluate(()=>rollLog(rosterCur(),{label:"Club damage",total:4,note:"4",dmg:true},{die:0}));
+      assert.equal(await page.locator(".roll-fx").count(),0);
+    });
+    await check("a critical hit on a 19 glows gold like a natural 20",async()=>{
+      await page.evaluate(()=>rollLog(rosterCur(),{label:"Champion attack",kind:"attack",d:[19],keep:19,mode:"normal",total:24,crit:true}));
+      assert.equal(await page.locator(".roll-fx.nat20").count(),1);
     });
     await check("Roll animations in the roll dock turns it off for this device",async()=>{
       await openDock(page);

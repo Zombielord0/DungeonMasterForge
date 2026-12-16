@@ -1,8 +1,8 @@
 /* 13c1-roll-fx.js: the dice roll animation (2026-12-16).
    rollLog (13c) calls rollFx for every roll. The die that was rolled tumbles for about a third of a second, then
    the result pops: a natural 20 glows gold and a natural 1 shakes red. All the motion together stays under 600 ms,
-   the result then rests a moment and fades. It never blocks: the roll, the log and the toast happen first, and the
-   picture ignores the pointer. It only plays on the screen that rolled; nothing is sent to the TV, the live table
+   the result then rests a moment and fades. It never blocks: the roll is logged, the dock redrawn and the roll shared
+   first, and the picture ignores the pointer. It only plays on the screen that rolled; nothing is sent to the TV, the live table
    or other players. Off when the device asks for less motion, off by default on phones, and switched with
    "Roll animations" in the roll dock (dmforge.rollFx.v1, "on" or "off": a choice for this device, not backed up). */
 const ROLL_FX_KEY = "dmforge.rollFx.v1";
@@ -41,13 +41,15 @@ function rollFxPlan(e, hint = {}) {
     if (faces.length !== e.d.length) return null;
     const raw = e.mode === "adv" ? Math.max(...faces) : e.mode === "dis" ? Math.min(...faces) : faces[0];
     const total = typeof e.total === "number" && e.total !== raw ? e.total : null;
-    return { sides: 20, faces, keep: faces.indexOf(raw), total, nat20: raw === 20, nat1: raw === 1 };
+    // a wider critical range (Champion's 19) glows gold too, as the toast calls it a critical hit
+    return { sides: 20, faces, keep: faces.indexOf(raw), total, nat20: raw === 20 || !!e.crit, nat1: raw === 1 };
   }
   if (typeof e.total !== "number" || !Number.isFinite(e.total)) return null;
   const named = String(e.label || "") + " " + String(e.note || "");
-  const sides = +hint.die || +(named.match(/\b\d*d(4|6|8|10|12|20|100)\b/) || [])[1] || (e.dmg ? 6 : 0);
+  const sides = +hint.die || +(named.match(/\b\d*d(4|6|8|10|12|20|100)\b/) || [])[1] || 0;
   if (!sides) return null;
-  return { sides, faces: [e.total], keep: 0, total: null, nat20: false, nat1: false };
+  // a total can be bigger than one die, so the die lands blank and the total pops beside it
+  return { sides, faces: [null], keep: 0, total: e.total, nat20: false, nat1: false };
 }
 
 function rollFxClear() {
@@ -82,7 +84,7 @@ function rollFxShow(p) {
   const flicker = () => nums.forEach(n => { n.textContent = String(1 + Math.floor(Math.random() * top)); });
   flicker();
   for (let ms = 75; ms < ROLL_FX_TIMES.tumble - 40; ms += 75) later(ms, flicker);
-  later(ROLL_FX_TIMES.tumble, () => { nums.forEach((n, i) => { n.textContent = String(p.faces[i]); }); el.classList.add("rfx-land"); });
+  later(ROLL_FX_TIMES.tumble, () => { nums.forEach((n, i) => { n.textContent = p.faces[i] == null ? "" : String(p.faces[i]); }); el.classList.add("rfx-land"); });
   later(ROLL_FX_TIMES.rest, () => el.classList.add("rfx-out"));
   later(ROLL_FX_TIMES.rest + ROLL_FX_TIMES.fade, () => { if (rollFxNow === now) rollFxClear(); });
 }
