@@ -2363,3 +2363,19 @@ html.live-open{overflow:hidden}
 .live-hint{font-size:14px;flex:1;min-width:140px}
 @media (max-width:760px){.live-top .btn,.live-bar .btn{min-height:44px}}
 nav a[data-view=live]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 4.5v9L12 21l-8-4.5v-9z'/%3E%3Cpath d='M12 3l-4 9h8zM4 7.5l4 4.5M20 7.5l-4 4.5M8 12l4 9 4-9'/%3E%3C/svg%3E")}
+/* Customized artificer companions (13l-companion-custom.js) */
+.cc-extra{margin:6px 0;overflow:hidden}
+.cc-art{float:right;width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #4a4640;margin:0 0 6px 10px}
+.cc-desc{white-space:normal;overflow-wrap:anywhere}
+.cc-effects li{margin:4px 0;overflow-wrap:anywhere}
+.cc-spell{margin:10px 0;padding:8px 10px;border:1px solid #4a4640;border-radius:8px}
+.cc-box .cc-row{gap:10px;flex-wrap:wrap;align-items:flex-end}
+.cc-box .cc-row .field{flex:1 1 140px;min-width:0}
+.cc-box textarea{width:100%;box-sizing:border-box}
+.cc-score-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.cc-score-grid input{width:100%;box-sizing:border-box}
+@media (max-width:560px){.cc-score-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cc-effect{margin:8px 0;padding:6px 10px;border:1px solid #4a4640;border-radius:8px}
+.cc-h{margin:14px 0 6px}
+.cc-pic{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cc-pic .cc-art{float:none;margin:0}

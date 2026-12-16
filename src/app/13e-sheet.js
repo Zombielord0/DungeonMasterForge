@@ -541,6 +541,13 @@ spFiltersSync();
       else if(result)toast(result);
       return;
     }
+    const ccOpenBtn=e.target.closest("[data-cc-open]");
+    if(ccOpenBtn){ccOpen(c,ccOpenBtn.dataset.ccOpen);return;}
+    const ccRollBtn=e.target.closest("[data-cc-roll]");
+    if(ccRollBtn){
+      const msg=ccRoll(c,ccRollBtn.dataset.ccRoll,+ccRollBtn.dataset.ccIndex);
+      if(msg&&typeof msg==="object"){if(msg.amount!==undefined)actResultDialog(c,msg);else toast(msg.msg);}else if(msg)toast(msg);return;
+    }
     const comp=e.target.closest("[data-companion-op]");
     if(comp){
       const key=comp.dataset.companionKey,op=comp.dataset.companionOp;if(!Object.hasOwn(SUB_COMPANIONS,key))return;

@@ -1004,7 +1004,7 @@ function castDialog(c, ed, name, o = {}) {
   const limits = sources.filter(source=>source.restriction)
     .map(source=>`${source.name} grant: ${source.restriction}.`);
   const preparation = sources.length ? `<p class="hint">${grantedSpellStatus(sp.l, sources)} · ${esc(sources.map(spellGrantLabel).join(" / "))}</p>${limits.length?`<p class="hint">${esc(limits.join(" "))}</p>`:""}` : "";
-  actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p class="hint">${esc(sp.hb?"Homebrew":sp.src?dmBook(sp.src).name:"SRD "+ed)}</p>${preparation}${rules}${cast}`);
+  actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p class="hint">${esc(sp.hb?"Homebrew":sp.src?dmBook(sp.src).name:"SRD "+ed)}</p>${preparation}${rules}${ccSpellHTML(c,sp,ed)}${cast}`);
   const m = $("#actBox"); if (m) m.classList.add("spell-box");
   castSupportTargetsUpdate();
 }
