@@ -14,7 +14,7 @@ function liveMoveReset() { LIVE.enforce = false; LIVE_MOVED.clear(); LIVE_MOVE_G
 function liveForget(uid) {
   uid = String(uid);
   liveRulerGone(uid); LIVE_RULER_KEYS.delete(uid); liveAreasGone(uid);
-  LIVE_PLAYER_NAMES.delete(uid); LIVE_SENT.delete(uid);
+  LIVE_PLAYER_NAMES.delete(uid); LIVE_SENT.delete(uid); LIVE_FOGS.delete(uid);
   for (const [tokenId, players] of [...LIVE_MOVE_GRANTS]) {
     players.delete(uid);
     if (!players.size) { LIVE_MOVE_GRANTS.delete(tokenId); LIVE_MOVE_TOKEN_NAMES.delete(tokenId); }
@@ -45,9 +45,9 @@ function livePicId(s) { /* a short hash of the data URL: the same picture always
   return (h >>> 0).toString(36) + (g >>> 0).toString(36) + s.length.toString(36);
 }
 function liveMapPpg(d) { return Math.min(70, Math.floor(4096 / Math.max(d.W, d.H))); }
-async function liveMapPicture(d) {
+async function liveMapPicture(d, fog) {
   let ppg = liveMapPpg(d);
-  const fog = liveFog(d);
+  fog = fog || liveFog(d);
   while (true) {
     /* mapVttPicture can hand back the map's shared cached base (mapBase), whose context still carries a scale. Never draw on
        it: copy it onto a fresh canvas with no transform, and black out the hidden squares there, in device pixels. */
@@ -83,17 +83,23 @@ function liveSceneFor(uid) {
   const d = currentMap, c = curCampForMap(); if (!d) return null;
   const ppg = liveMapPpg(d);
   /* fail closed: the DM's fog counts only when it is this map's; otherwise every square is hidden (party tokens still go) */
-  const fog = liveFog(d), mf = tokMarkFight(c);
+  const dmFog = liveFog(d), mf = tokMarkFight(c);
+  /* stage 3: with lighting on, this player's own squares: fog = what they may draw, lit = what they see now */
+  const lt = liveLightFor(uid, d, dmFog), fog = lt ? lt.fog : dmFog;
+  LIVE_FOGS.set(uid, fog);
   const tokens = [];
   for (const t of tokenView()) {
-    if (t.hidden) continue; /* hidden by the DM: never sent, not even to the hero's own player */
-    const seen = t.kind === "pc" || fog[t.y * d.W + t.x] === 1;
-    if (!seen) continue;
     const p = livePartyOf(t, c);
+    const mine = !!(p && p.pcId && window.Portal && Portal.ownerOf && Portal.ownerOf(p.pcId) === uid);
+    if (t.hidden && !mine) continue; /* hidden by the DM: never sent to anyone but the hero's own player (owner, 2026-12-16) */
+    const here = (x, y) => fog[y * d.W + x] === 1 && (!lt || lt.lit[y * d.W + x] === 1);
+    let seen = t.kind === "pc" || fog[t.y * d.W + t.x] === 1;
+    /* with lighting on, a foe, NPC or object must stand on a square they see now, any square of its size */
+    if (lt && t.kind !== "pc") { seen = false; const sz = t.size || 1; for (let j = 0; j < sz && !seen; j++) for (let i = 0; i < sz; i++) { if (t.x + i < d.W && t.y + j < d.H && here(t.x + i, t.y + j)) { seen = true; break; } } }
+    if (!seen) continue;
     /* an aliased token's real picture would give it away */
     const url = typeof t.alias === "string" ? null : tokPic(t), pic = url ? livePicId(url) : null;
     if (pic) LIVE_PICS.set(pic, url);
-    const mine = !!(p && p.pcId && window.Portal && Portal.ownerOf && Portal.ownerOf(p.pcId) === uid);
     /* an aliased token goes as kind "unknown" (drawn grey): its real kind's colour would give a foe away */
     const aliased = typeof t.alias === "string";
     const canMove = mine || liveHasMoveGrant(t.id, uid), tok = {
@@ -112,7 +118,9 @@ function liveSceneFor(uid) {
   }
   /* spell areas: only those starting next to a revealed square; their squares are worked out on the player's page */
   const areas = LIVE_AREAS.filter(liveAreaPublic).map(a => ({ ...liveAreaShown(a), mine: a.owner === uid }));
-  return { t: "scene", map: { id: liveMapId(d), name: String(d.params.name || ""), W: d.W, H: d.H, ppg }, fog: fogEncode(fog), tokens, locked: !!LIVE.locked, enforce: !!LIVE.enforce, areas };
+  const sc = { t: "scene", map: { id: liveMapId(d), name: String(d.params.name || ""), W: d.W, H: d.H, ppg }, fog: fogEncode(fog), tokens, locked: !!LIVE.locked, enforce: !!LIVE.enforce, areas };
+  if (lt) { sc.lit = fogEncode(lt.lit); sc.seen = liveLightOf().seen; } /* squares seen now; whether the rest stay drawn greyed */
+  return sc;
 }
 
 /* ---- the DM hosts (2026-12-09): Go live, what each player is sent, and the checks on a player's move ---- */
@@ -123,11 +131,11 @@ let liveTimer = 0, liveRunning = false, liveAgain = false;
    but a new map picture (up to a few MB) only once the fog has stayed still for LIVE_PIC_SETTLE ms, so a drag sends one.
    Meanwhile the player keeps the older picture: newly revealed squares stay black a moment, and nothing hidden is sent. */
 const LIVE_PIC_SETTLE = 500;
-let livePicSeen = { key: "", at: 0 }, livePicTimer = 0;
+const livePicSeen = new Map(); let livePicTimer = 0; /* picture key -> when it was first wanted (each player has their own picture with lighting on) */
 function livePicSettled(key) {
   const now = Date.now();
-  if (livePicSeen.key !== key) livePicSeen = { key, at: now };
-  const wait = livePicSeen.at + LIVE_PIC_SETTLE - now;
+  if (!livePicSeen.has(key)) { while (livePicSeen.size >= 40) livePicSeen.delete(livePicSeen.keys().next().value); livePicSeen.set(key, now); }
+  const wait = livePicSeen.get(key) + LIVE_PIC_SETTLE - now;
   if (wait <= 0) return true;
   clearTimeout(livePicTimer); livePicTimer = setTimeout(liveRefresh, wait + 10);
   return false;
@@ -149,7 +157,7 @@ async function liveRun() {
   } catch (e) { console.error("live refresh", e); }
   liveRunning = false;
 }
-function livePicKey(d) { return liveMapId(d) + "|" + livePicId(fogEncode(liveFog(d))) + "|" + [...HOST.found].sort().join(";"); }
+function livePicKey(d, fog) { return liveMapId(d) + "|" + livePicId(fogEncode(fog || liveFog(d))) + "|" + [...HOST.found].sort().join(";"); }
 function liveDataBlob(url) {
   const m = /^data:(image\/(?:webp|png|jpeg));base64,([A-Za-z0-9+/=]+)$/.exec(String(url || "")); if (!m) return null;
   try { const bin = atob(m[2]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: m[1] }); } catch { return null; }
@@ -158,15 +166,15 @@ async function liveSyncPeer(uid) {
   const p = LIVE.peers.get(uid), d = currentMap; if (!p || p.state !== "open" || !d || !liveHostCurrent()) return;
   const sc = liveSceneFor(uid); if (!sc) return;
   let st = LIVE_SENT.get(uid); if (!st) LIVE_SENT.set(uid, st = { scene: "", pic: "", picMap: "", pics: new Set() });
-  const key = livePicKey(d), json = JSON.stringify(sc);
+  const pf = LIVE_FOGS.get(uid) || liveFog(d), key = livePicKey(d, pf), json = JSON.stringify(sc);
   let mapPic = null;
   /* a new map (or a new player) gets its picture at once; a fog change on the same map waits for the fog to settle */
   if (st.pic !== key && (st.picMap !== sc.map.id || livePicSettled(key))) {
-    if (!LIVE_MAPPICS.has(key)) { LIVE_MAPPICS.clear(); LIVE_MAPPICS.set(key, liveMapPicture(d)); }
+    if (!LIVE_MAPPICS.has(key)) { while (LIVE_MAPPICS.size >= 12) LIVE_MAPPICS.delete(LIVE_MAPPICS.keys().next().value); LIVE_MAPPICS.set(key, liveMapPicture(d, pf)); }
     mapPic = LIVE_MAPPICS.get(key);
     const r = await mapPic;
     if (!r || !r.blob) throw new Error("The player-safe map image couldn't be created");
-    if (!liveHostCurrent() || LIVE.peers.get(uid) !== p || p.state !== "open" || currentMap !== d || livePicKey(d) !== key) return;
+    if (!liveHostCurrent() || LIVE.peers.get(uid) !== p || p.state !== "open" || currentMap !== d || livePicKey(d, LIVE_FOGS.get(uid) || liveFog(d)) !== key) return;
     st.pic = key; st.picMap = sc.map.id;
     liveSend(uid, { t: "map", id: sc.map.id, ppg: sc.map.ppg });
     mapPic = r;
@@ -354,11 +362,12 @@ function liveToolUi() {
   ar.setAttribute("aria-pressed", String(placing)); ar.classList.toggle("primary", placing);
   $("#liveDmAreaPanel").hidden = !(on && placing); $("#liveDmAreaHint").hidden = !placing;
   if (placing) liveDmAreaPanel();
-  liveAreasUi();
+  liveAreasUi(); liveLightUi();
 }
 /* the hosting pointerdown in 03-dungeon-map.js calls this first while MAPUI.liveTool is set; true = the press is taken */
 function liveToolDown(e) {
   if (MAPUI.liveTool === "area") { liveDmAreaDown(e); return true; }
+  if (MAPUI.liveTool === "door" || MAPUI.liveTool === "light") return liveLightToolDown(e, MAPUI.liveTool);
   if (MAPUI.liveTool !== "measure") return false;
   const d = currentMap, c = canvasCell(e); if (!d || !c) return true;
   if (LIVE_DM_RULER) liveDmRulerEnd();

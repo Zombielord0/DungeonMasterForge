@@ -1,0 +1,168 @@
+/* The Live table's dynamic lighting, the DM's side (stage 3, 2026-12-16): the map's lighting settings, doors, lights, what each player
+   can see, what they have seen before, "View as player". The rules are in 03j-live-sight.js; what is sent is built in liveSceneFor
+   (03g). Settings live in HOST.light and are saved with the map's fog (fogStorePut). Nothing here is ever sent to a player except
+   the finished masks: the squares they see now (lit) and the squares they may draw (fog). */
+const LIVE_LIGHT_DEFAULT = () => ({ on: false, ambient: "lit", seen: true, lights: [], open: [] });
+const LIVE_FOGS = new Map(); /* uid -> the fog mask last built for them (what their picture is baked from) */
+let LIVE_LC = null, LIVE_SEEN_DIRTY = 0, LIVE_VIEW_AS = "", LIVE_PLACE = { b: 20, d: 20 };
+
+/* the saved shape, cleaned: a bad or old save never breaks the table */
+function liveLightSettings(raw) {
+  const o = LIVE_LIGHT_DEFAULT(); if (!raw || typeof raw !== "object") return o;
+  o.on = raw.on === true; o.ambient = raw.ambient in LIVE_AMBIENT ? raw.ambient : "lit"; o.seen = raw.seen !== false;
+  if (Array.isArray(raw.lights)) o.lights = raw.lights.slice(0, 60).map(l => { const c = liveLightCleanFt(l); return c && Number.isInteger(+l.x) && Number.isInteger(+l.y) ? { x: +l.x, y: +l.y, ...c } : null; }).filter(Boolean);
+  if (Array.isArray(raw.open)) o.open = raw.open.filter(k => /^\d{1,4},\d{1,4}$/.test(String(k))).slice(0, 400).map(String);
+  return o;
+}
+function liveLightOf() { if (!HOST.light) HOST.light = LIVE_LIGHT_DEFAULT(); return HOST.light; }
+function liveLightHasWalls(d) { return !!d && (d.kind !== "image" || (Array.isArray(d.walls) && d.walls.length > 0)); }
+function liveLightActive(d) { return !!d && liveLightOf().on && liveLightHasWalls(d); }
+function liveFloorFn(d) { if (d.kind === "image") return () => true; const { W, H, grid } = d; return (x, y) => x >= 0 && y >= 0 && x < W && y < H && grid[y * W + x] > 0; }
+/* the doors the DM can open: all of a generated or drawn map's doors, except secret ones nobody has found */
+function liveDoorList(d) {
+  if (!d || d.kind === "image" || !Array.isArray(d.doors)) return [];
+  const found = HOST.key === fogKey(d.params) ? HOST.found : new Set();
+  return d.doors.filter(dr => !dr.secret || found.has(dr.x + "," + dr.y)).map((dr, i) => ({ k: dr.x + "," + dr.y, dr, n: i + 1 }));
+}
+/* the map's walls, plus every closed door as a wall */
+function liveLightWalls(d) {
+  const walls = mapVttWalls(d).slice(), open = new Set(liveLightOf().open);
+  for (const o of liveDoorList(d)) if (!open.has(o.k)) walls.push(mapDoorEdge(o.dr));
+  return walls;
+}
+/* one pass of the maths for the whole table: walls, light levels, each token's mask on demand. Kept for a moment and while nothing moved */
+function liveLightCompute(d) {
+  if (!liveLightActive(d)) return null;
+  const L = liveLightOf(), toks = mapCampaignTokens();
+  const sig = [HOST.key, [...HOST.found].sort().join(";"), L.open.join(";"), L.ambient, JSON.stringify(L.lights), d.W, d.H, (d.walls || []).length,
+    toks.map(t => [t.id, t.x, t.y, t.size || 1, t.light ? t.light.b + "/" + t.light.d : 0, t.dv === undefined ? "" : t.dv].join(",")).join("|")].join("#");
+  if (LIVE_LC && LIVE_LC.d === d && LIVE_LC.sig === sig && Date.now() - LIVE_LC.at < 1500) return LIVE_LC;
+  const W = d.W, H = d.H, floor = liveFloorFn(d), idx = liveWallIndex(W, H, liveLightWalls(d)), levels = new Uint8Array(W * H).fill(LIVE_AMBIENT[L.ambient]);
+  if (L.ambient !== "lit") {
+    for (const l of L.lights) liveLightLevels(idx, l.x, l.y, l, floor, levels);
+    for (const t of toks) { const l = liveLightCleanFt(t.light); if (l) { const o = ((t.size || 1) - 1) / 2; liveLightLevels(idx, t.x + o, t.y + o, l, floor, levels); } }
+  }
+  const c = curCampForMap(), masks = new Map();
+  const cc = { d, sig, at: Date.now(), W, H, idx, floor, levels, mask(t) {
+    const k = String(t.id); let m = masks.get(k);
+    if (!m) { const p = livePartyOf(t, c), pc = p && p.pcId ? partyPCById(p.pcId) : null; const dv = Number.isFinite(+t.dv) && t.dv !== null && t.dv !== "" && t.dv !== undefined ? Math.max(0, +t.dv) : liveDarkvisionFt(pc && pc.traits);
+      masks.set(k, m = liveSightMask(idx, { x: t.x, y: t.y, size: t.size || 1, dv }, levels, floor)); }
+    return m;
+  } };
+  return LIVE_LC = cc;
+}
+/* the tokens whose eyes a player looks through: their own or granted heroes, else the whole party's */
+function liveViewersFor(uid, toks, c) {
+  const mine = toks.filter(t => { const p = livePartyOf(t, c); return (p && p.pcId && window.Portal && Portal.ownerOf && Portal.ownerOf(p.pcId) === uid) || liveHasMoveGrant(t.id, uid); });
+  return mine.length ? mine : toks.filter(t => t.kind === "pc");
+}
+function liveSeenOf(d, uid) { if (!HOST.seen) HOST.seen = {}; const n = d.W * d.H; let s = HOST.seen[uid]; if (!s || s.length !== n) HOST.seen[uid] = s = new Uint8Array(n); return s; }
+/* what one player is shown while lighting is on: { fog (the squares they may draw), lit (squares they see now) } or null when it's off.
+   The squares seen now are added to what they have seen before, but only where the DM's fog is open. */
+function liveLightFor(uid, d, dmFog) {
+  const cc = liveLightCompute(d); if (!cc) return null;
+  const toks = mapCampaignTokens(), c = curCampForMap(), n = d.W * d.H;
+  const lit = liveMaskAnd(dmFog, liveMaskUnion(liveViewersFor(uid, toks, c).map(t => cc.mask(t)), n));
+  const seen = liveSeenOf(d, uid); let grew = false;
+  for (let k = 0; k < n; k++) if (lit[k] && !seen[k]) { seen[k] = 1; grew = true; }
+  if (grew) { LIVE_SEEN_DIRTY = Date.now(); clearTimeout(liveLightFor.t); liveLightFor.t = setTimeout(() => { if (typeof fogSaveLocal === "function") fogSaveLocal(); }, 2000); }
+  return { fog: liveMaskAnd(dmFog, seen), lit };
+}
+/* the TV: everyone's heroes together. Its own remembered squares are kept under the key "tv" */
+function liveLightTv(d, dmFog) {
+  const cc = liveLightCompute(d); if (!cc) return null;
+  const toks = mapCampaignTokens().filter(t => t.kind === "pc" && !t.hidden), n = d.W * d.H;
+  const lit = liveMaskAnd(dmFog, liveMaskUnion(toks.map(t => cc.mask(t)), n)), seen = liveSeenOf(d, "tv");
+  for (let k = 0; k < n; k++) if (lit[k]) seen[k] = 1;
+  return { fog: liveMaskAnd(dmFog, seen), lit };
+}
+/* what the DM sees while viewing as a hero: { fog, lit } for that one token, with its own seen-before kept under its own key */
+function liveLightViewAs(d, tokId) {
+  const cc = liveLightCompute(d), dmFog = liveFog(d), t = mapCampaignTokens().find(x => String(x.id) === String(tokId)); if (!cc || !t) return null;
+  const lit = liveMaskAnd(dmFog, cc.mask(t)), seen = liveSeenOf(d, "view:" + t.id);
+  for (let k = 0; k < lit.length; k++) if (lit[k]) seen[k] = 1;
+  return { fog: liveMaskAnd(dmFog, seen), lit };
+}
+function liveLightForget(d) { HOST.seen = {}; LIVE_SEEN_DIRTY = Date.now(); fogSaveLocal(); liveRefresh(); mapOverlayDraw(); }
+/* saved with the map's fog: the seen-before masks, one per player (account id) */
+function liveSeenEncode() { const o = {}; for (const [k, v] of Object.entries(HOST.seen || {})) if (!k.startsWith("view:") && v.some(x => x)) o[k] = fogEncode(v); return o; }
+function liveSeenDecode(o, n) { const r = {}; if (o && typeof o === "object") for (const [k, v] of Object.entries(o).slice(0, 40)) if (typeof v === "string" && v.length < 400000) r[String(k).slice(0, 80)] = fogDecode(v, n); return r; }
+
+/* ---- the DM's tools: Doors and Lights on the map, the Lighting panel, View as player ---- */
+function liveLightToolDown(e, tool) {
+  const d = currentMap, c = canvasCell(e); if (!d || !c || !c.inGrid) return true;
+  const L = liveLightOf();
+  if (tool === "door") {
+    let best = null, bd = 2.5;
+    for (const o of liveDoorList(d)) { const e2 = mapDoorEdge(o.dr), mx = (e2[0].x + e2[1].x) / 2, my = (e2[0].y + e2[1].y) / 2, dist = Math.hypot(mx - c.x - .5, my - c.y - .5); if (dist < bd) { bd = dist; best = o; } }
+    if (!best) { toast("No door near there. Click on a door."); return true; }
+    const i = L.open.indexOf(best.k); if (i >= 0) L.open.splice(i, 1); else L.open.push(best.k);
+    toast(i >= 0 ? "Door closed" : "Door opened");
+  } else {
+    const at = L.lights.findIndex(l => l.x === c.x && l.y === c.y);
+    if (at >= 0) { L.lights.splice(at, 1); toast("Light removed"); } else if (L.lights.length >= 60) toast("That's enough lights on one map."); else { const l = liveLightCleanFt(LIVE_PLACE); if (l) L.lights.push({ x: c.x, y: c.y, ...l }); }
+  }
+  liveLightChanged(); return true;
+}
+function liveLightChanged() { LIVE_LC = null; fogSaveLocal(); liveLightUi(); drawMapDM(); liveRefresh(); if (HOST.on) hostSend(); }
+function liveLightDraw(g) {
+  const d = currentMap; if (!d || LIVE.role !== "dm") return;
+  const L = liveLightOf(), view = LIVE_VIEW_AS && liveLightActive(d) ? liveLightViewAs(d, LIVE_VIEW_AS) : null;
+  g.save(); g.translate(0, TOP);
+  if (view) { /* View as player: what that hero sees, the rest covered */
+    for (let y = 0; y < d.H; y++) for (let x = 0; x < d.W; x++) { const k = y * d.W + x; if (!view.fog[k]) { g.fillStyle = "rgba(0,0,0,.93)"; g.fillRect(x * CS, y * CS, CS, CS); } else if (!view.lit[k]) { g.fillStyle = L.seen ? "rgba(0,0,0,.5)" : "rgba(0,0,0,.93)"; g.fillRect(x * CS, y * CS, CS, CS); } }
+  }
+  if (L.on && (MAPUI.liveTool === "door" || MAPUI.liveTool === "light" || LIVE_VIEW_AS)) {
+    const open = new Set(L.open);
+    for (const o of liveDoorList(d)) { const e = mapDoorEdge(o.dr), isOpen = open.has(o.k); g.strokeStyle = isOpen ? "#6fd18c" : "#e0524a"; g.lineWidth = 4; g.beginPath(); g.moveTo(e[0].x * CS, e[0].y * CS); g.lineTo(e[1].x * CS, e[1].y * CS); g.stroke(); }
+    g.font = "600 " + Math.round(CS * .8) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    for (const l of L.lights) { g.fillStyle = "rgba(255,200,80,.18)"; g.beginPath(); g.arc((l.x + .5) * CS, (l.y + .5) * CS, (l.b + l.d) / 5 * CS, 0, 7); g.fill(); g.fillStyle = "#fff"; g.fillText("💡", (l.x + .5) * CS, (l.y + .5) * CS); }
+  }
+  g.restore();
+}
+function liveLightUi() {
+  const box = $("#liveLightPanel"); if (!box) return;
+  const dm = LIVE.role === "dm" && liveHostCurrent(), d = currentMap; box.hidden = !dm; if (!dm || !d) return;
+  const L = liveLightOf(), walls = liveLightHasWalls(d);
+  $("#liveLightOn").checked = L.on; $("#liveLightOn").disabled = !walls;
+  $("#liveLightWarn").hidden = walls;
+  $("#liveLightBody").hidden = !(L.on && walls);
+  $("#liveLightAmbient").value = L.ambient; $("#liveLightSeen").checked = L.seen;
+  const doors = liveDoorList(d), open = new Set(L.open);
+  $("#liveLightDoorInfo").textContent = d.kind === "image" ? "" : doors.length ? `${doors.filter(o => open.has(o.k)).length} of ${doors.length} doors open` : "No doors on this map";
+  for (const t of ["door", "light"]) { const b = $("#liveDm" + t[0].toUpperCase() + t.slice(1)); if (b) { b.setAttribute("aria-pressed", String(MAPUI.liveTool === t)); b.classList.toggle("primary", MAPUI.liveTool === t); } }
+  $("#liveLightKind").hidden = MAPUI.liveTool !== "light";
+  /* the heroes and other tokens: a light each, and who to view as */
+  const toks = mapCampaignTokens(), pick = $("#liveLightViewAs");
+  const opts = ['<option value="">Off</option>'].concat(toks.filter(t => t.kind === "pc").map(t => `<option value="${esc(String(t.id))}">${esc(t.name)}</option>`));
+  if (pick.dataset.sig !== opts.join("")) { pick.innerHTML = opts.join(""); pick.dataset.sig = opts.join(""); }
+  if (!toks.some(t => String(t.id) === LIVE_VIEW_AS)) LIVE_VIEW_AS = ""; pick.value = LIVE_VIEW_AS;
+  const rows = toks.filter(t => t.kind !== "foe" || t.light).slice(0, 40).map(t => { const cur = t.light ? (LIVE_LIGHTS.find(l => l.b === t.light.b && l.d === t.light.d) || { key: "custom" }).key : "";
+    return `<label class="live-light-row"><span>${esc(t.name)}</span><select data-livelighttok="${esc(String(t.id))}" aria-label="Light carried by ${esc(t.name)}"><option value="">No light</option>${LIVE_LIGHTS.map(l => `<option value="${l.key}"${cur === l.key ? " selected" : ""}>${esc(l.name)} (${l.b}/${l.d})</option>`).join("")}${cur === "custom" ? `<option value="custom" selected>Custom (${t.light.b}/${t.light.d})</option>` : ""}</select></label>`; });
+  $("#liveLightTokens").innerHTML = rows.join("");
+}
+function liveLightWire() {
+  const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+  on("liveLightOn", "change", e => { liveLightOf().on = e.target.checked; if (e.target.checked) toast("Lighting on. Walls and doors now block what players see."); liveLightChanged(); });
+  on("liveLightAmbient", "change", e => { liveLightOf().ambient = e.target.value in LIVE_AMBIENT ? e.target.value : "lit"; liveLightChanged(); });
+  on("liveLightSeen", "change", e => { liveLightOf().seen = e.target.checked; liveLightChanged(); });
+  on("liveDmDoor", "click", () => liveToolSet(MAPUI.liveTool === "door" ? null : "door"));
+  on("liveDmLight", "click", () => liveToolSet(MAPUI.liveTool === "light" ? null : "light"));
+  on("liveLightDoorsOpen", "click", () => { const d = currentMap; if (!d) return; liveLightOf().open = liveDoorList(d).map(o => o.k); liveLightChanged(); });
+  on("liveLightDoorsShut", "click", () => { liveLightOf().open = []; liveLightChanged(); });
+  on("liveLightForget", "click", () => { if (currentMap) liveLightForget(currentMap); toast("Players' seen-before areas cleared."); });
+  on("liveLightViewAs", "change", e => { LIVE_VIEW_AS = e.target.value; mapOverlayDraw(); });
+  on("liveLightKind", "change", e => { const v = e.target.value, k = liveLightByKey(v); if (k) LIVE_PLACE = k; else if (v === "custom") { $("#liveLightCustom").hidden = false; return; } $("#liveLightCustom").hidden = true; });
+  on("liveLightCustomB", "change", () => { const b = +$("#liveLightCustomB").value, dd = +$("#liveLightCustomD").value; const l = liveLightCleanFt({ b, d: dd }); if (l) LIVE_PLACE = l; });
+  on("liveLightCustomD", "change", () => { const b = +$("#liveLightCustomB").value, dd = +$("#liveLightCustomD").value; const l = liveLightCleanFt({ b, d: dd }); if (l) LIVE_PLACE = l; });
+  const tk = document.getElementById("liveLightTokens");
+  if (tk) tk.addEventListener("change", e => {
+    const s = e.target.closest("select[data-livelighttok]"); if (!s) return;
+    const t = HOST.tokens.find(x => String(x.id) === s.dataset.livelighttok); if (!t) return;
+    const k = liveLightByKey(s.value); if (k) t.light = k; else if (!s.value) delete t.light;
+    LIVE_LC = null; tokChanged(); liveLightUi();
+  });
+}
+/* the TV's fog: the DM's, or with lighting on, the part of it the party's heroes have seen */
+function liveTvFog(d) { if (!HOST.fog || !liveLightActive(d)) return HOST.fog; const r = liveLightTv(d, HOST.fog); return r ? r.fog : HOST.fog; }
+liveLightWire();

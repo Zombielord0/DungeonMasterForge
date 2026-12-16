@@ -2452,3 +2452,9 @@ body:has(.cast-box) #toast{opacity:0;visibility:hidden}
 #tourBtn{white-space:nowrap}
 @media (max-width:760px){#tourBtn{padding-inline:12px}#tourBtn .tour-long{display:none}}
 body:not(.portal-player) #tourBtn{display:none!important}
+/* Live table stage 3: the Lighting box */
+.live-light-panel{display:grid;gap:8px;margin:8px 0}
+.live-light-panel .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.live-light-row{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.live-light-tokens{display:grid;gap:4px;max-height:180px;overflow:auto}
+.live-light-panel input[type=number]{width:64px}
