@@ -220,7 +220,7 @@ function sheetSubclassFieldHTML(c) {
   const id = esc(c.id);
   if (needsSubclass(c)) return `<label class="rc-sub">Subclass<button class="rc-sub-btn need" type="button" data-subpick="${id}" title="${esc(c.cls)} subclass not chosen"><span>Choose…</span><span class="rc-sub-act" aria-hidden="true">⚠</span></button></label>`;
   if (c.subclass) return `<label class="rc-sub">Subclass<button class="rc-sub-btn" type="button" data-subchange="${id}" title="Pick a different ${esc(c.cls)} subclass, for example the book version instead of a homebrew copy"><span>${esc(c.subclass)}</span><span class="rc-sub-act">Change</span></button></label>`;
-  return `<label class="rc-sub">Subclass<span class="rc-sub-btn muted">At level ${subclassLevel(edOf(c), c.cls)}</span></label>`;
+  return `<label class="rc-sub">Subclass<span class="rc-sub-btn muted">At level ${esc(subclassLevel(edOf(c), c.cls))}</span></label>`;
 }
 function rosterHTML(c) {
   const isb = itemSaveBonus(c), sv = a => c.mods[a] + (c.saves.includes(a) ? c.prof : 0) + isb;
