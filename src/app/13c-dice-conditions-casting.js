@@ -188,8 +188,8 @@ function rollMark(c, kind, ab, o) {
 const ROLL = { mode: "normal", open: false };
 const d20 = () => 1 + Math.floor(Math.random() * 20);
 const hasHalflingLuck=c=>c.race==="Halfling"&&c.traits?.includes(edOf(c)==="2024"?"Luck":"Lucky");
-/* o.share: share this roll whatever the tick says (the live table's dice button) */
-function rollLog(c, e, o) { c.rollLog = [{ t: Date.now(), ...e }, ...(c.rollLog || [])].slice(0, 30); pcPersist(); const d = $("#rollDock"); if (d) d.outerHTML = rollDockHTML(c); if (window.Portal && Portal.rolled) Portal.rolled(c, e, o); if (typeof fxRoll === "function") fxRoll(e); }
+/* o.share: share this roll whatever the tick says (the live table's dice button). o.die: the weapon's die, a hint for the roll animation on this screen only (13c1-fx.js), never saved or shared */
+function rollLog(c, e, o) { c.rollLog = [{ t: Date.now(), ...e }, ...(c.rollLog || [])].slice(0, 30); pcPersist(); const d = $("#rollDock"); if (d) d.outerHTML = rollDockHTML(c); if (window.Portal && Portal.rolled) Portal.rolled(c, e, o); if (typeof rollFx === "function") rollFx(e, o); }
 /* signed in as a player: a tick in the roll dock shares rolls with the DM's activity feed and the live table (src/portal.js, Portal.rolled) */
 const SHARE_ROLLS_KEY = "dmforge.shareRolls";
 const rollShareHTML = () => window.Portal && Portal.cloud && !Portal.isDM() ? `<label class="check rd-share"><input type="checkbox" data-rdshare ${localStorage.getItem(SHARE_ROLLS_KEY) === "1" ? "checked" : ""}><span>Share my rolls with the DM and the live table</span></label>` : "";
@@ -347,16 +347,16 @@ function rollDamage(c, label, a, crit, options={}) {
     txt.push("Savage Attacks: "+extra.text);
   }
   total = Math.max(0, total);
-  rollLog(c, { label, total, note: `${crit ? "critical: dice doubled · " : ""}${txt.join(" · ")}`, dmg: true });
+  rollLog(c, { label, total, note: `${crit ? "critical: dice doubled · " : ""}${txt.join(" · ")}`, dmg: true }, { die: +(String(a.dmg).match(/d(\d+)/) || [])[1] || 0 });
   toast(`${label}: ${total} damage${crit ? " (critical)" : ""}`);
   return total;
 }
 function rollDockHTML(c) {
   const L = c.rollLog || [];
   return `<div class="roll-dock ${ROLL.open ? "open" : ""}" id="rollDock" ${CharacterProgression.isGestalt(c) ? "data-gestalt-roll-dock" : ""} aria-label="Dice rolls">
-    <div class="rd-head"><button type="button" class="btn sm" data-rdtoggle aria-expanded="${ROLL.open}">🎲 Rolls${L.length ? ` · ${esc(String(L[0].total))}` : ""}</button><button type="button" class="btn sm${(() => { try { return localStorage.getItem("dmforge.fx.v1") === "off" ? " off" : ""; } catch (_) { return ""; } })()}" data-fxtoggle title="Turn roll and fight effects on or off" aria-label="Roll and fight effects">✨</button>
+    <div class="rd-head"><button type="button" class="btn sm" data-rdtoggle aria-expanded="${ROLL.open}">🎲 Rolls${L.length ? ` · ${esc(String(L[0].total))}` : ""}</button>
       <div class="seg rd-mode" role="radiogroup" aria-label="Next roll">${[["normal", "Normal"], ["adv", "Adv."], ["dis", "Dis."]].map(([v, l]) => `<label class="opt"><input type="radio" name="rollMode" value="${v}" ${ROLL.mode === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
-    ${ROLL.open ? rollShareHTML() : ""}
+    ${ROLL.open ? rollShareHTML() + fxToggleHTML() : ""}
     ${ROLL.open&&pcUsesStandardRules(c)&&revisedLuckyResource(c)?`<label class="check rd-share"><input type="checkbox" data-lucky-next ${c.luckyNext?"checked":""} ${resLeft(c,revisedLuckyResource(c))||c.luckyNext?"":"disabled"}><span>Lucky: spend 1 point on next D20 Test (${resLeft(c,revisedLuckyResource(c))} left)</span></label>`:""}
     ${ROLL.open&&pcUsesStandardRules(c)&&(hasHalflingLuck(c)||tomeLineage(c,"catfolk","Malkin"))?`<label class="check rd-share"><input type="checkbox" data-halfling-luck ${c.halflingLuck!==false?"checked":""}><span>Reroll a natural 1 with ${tomeLineage(c,"catfolk","Malkin")?"Charmed Curiosity (Dexterity checks and saves)":"Halfling Luck"}</span></label>`:""}
     ${ROLL.open ? `<ol class="rd-list">${L.length ? L.map(e => `<li class="${e.crit || e.nat20 ? "crit" : ""} ${e.fumble ? "fumble" : ""}"><span class="rd-t">${new Date(e.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> <b>${esc(e.label)}</b> <span class="rd-total">${esc(String(e.total))}</span>${e.d ? `<small>d20 ${esc(e.d.join(" / "))}${e.bonus ? ` ${esc(sgn(e.bonus))}` : ""}${e.mode && e.mode !== "normal" ? (e.mode === "adv" ? " · advantage" : " · disadvantage") : ""}</small>` : ""}${e.note ? `<small>${esc(e.note)}</small>` : ""}</li>`).join("") : `<li class="muted">Click a skill, save, ability, initiative or attack to roll.</li>`}</ol>${L.length ? `<button type="button" class="btn sm" data-rdclear style="margin-top:6px">Clear</button>` : ""}` : ""}</div>`;
@@ -973,7 +973,7 @@ function castDialog(c, ed, name, o = {}) {
   }
   const sp = o.prepared?savedSpellRecord(o.prepared):o.catalogKey?spellByCatalogKey(ed,o.catalogKey):spellOf(ed,name);
   if(!sp){characterReference(name,"<p>The saved spell is missing or its printing is ambiguous. The entry is preserved. Remove and select the correct source from the spell list; no other printing or edition is substituted.</p>",document.activeElement);return;}
-  ACTX.c = c; ACTX.cast = { ed, name, catalogKey:spellCatalogKey(sp) };
+  ACTX.c = c; ACTX.cast = { ed, name, catalogKey:spellCatalogKey(sp), school:sp.s };
   const subclassCast=summonSubclassCast(c,sp,ed);
   const components=subclassCast?String(sp.cp||"").replace(/M/g,""):[sp.cp,sp.m?`(${sp.m})`:""].filter(Boolean).join(" ");
   const stats = [["Casting time", sp.t], ["Range", sp.r], ["Components", components], ["Duration", `${sp.co ? "Concentration, " : ""}${sp.du || ""}`]].filter(([, v]) => v);
@@ -1037,11 +1037,11 @@ function recordAberrantCast(c,sp,caster,ed){
 }
 /* C8.3: every cast can be undone (13k-cast-undo.js) while nothing else on the sheet has changed */
 function castGo() {
-  const c = ACTX.c, spell = ACTX.cast?.name;
+  const c = ACTX.c, spell = ACTX.cast?.name, cast = ACTX.cast;
   if (!c || !ACTX.cast) return castGoRun();
   const before = JSON.stringify(c);
   try { castGoRun(); }
-  finally { if (JSON.stringify(c) !== before) { castUndoTake(c, before, spell); castUndoOffer(c); if (!$("#actModal.open") && location.hash === "#roster") renderRosterMain(); } }
+  finally { if (JSON.stringify(c) !== before) { castUndoTake(c, before, spell); castUndoOffer(c); if (!$("#actModal.open") && location.hash === "#roster") renderRosterMain(); fxSpell(cast.school, cast.ed, cast.name); } }
 }
 function castGoRun() {
   const c = ACTX.c;

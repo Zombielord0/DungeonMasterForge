@@ -25,6 +25,16 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:all -- --shard=1/2
+        env:
+          RU_VISUAL_ACTUALS: ${{ runner.temp }}/qa-visual
+      # When a screenshot check fails, keep GitHub's own picture so a new baseline can come from it
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-visual-actuals-1
+          path: ${{ runner.temp }}/qa-visual
+          if-no-files-found: ignore
+          retention-days: 14
   test_shard_2:
     name: Test suite 2/2
     runs-on: ubuntu-latest
@@ -41,6 +51,16 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:all -- --shard=2/2
+        env:
+          RU_VISUAL_ACTUALS: ${{ runner.temp }}/qa-visual
+      # When a screenshot check fails, keep GitHub's own picture so a new baseline can come from it
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-visual-actuals-2
+          path: ${{ runner.temp }}/qa-visual
+          if-no-files-found: ignore
+          retention-days: 14
   # Preserve the existing required check name. Cancellation or skipping is not a pass.
   checks:
     runs-on: ubuntu-latest

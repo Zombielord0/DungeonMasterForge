@@ -1082,7 +1082,7 @@ nav a[hidden]{display:none}
    It slides out of the way while scrolling down or typing (hdr-away, set by hdrAuto) and comes back on scroll-up. */
 @media (max-width:600px){
   html:not(.hdr-full) header{padding-top:6px;padding-bottom:6px}
-  html:not(.hdr-full) header>:not(.hdr-toggle):not(.hdr-mini-label):not(.news-btn):not(.forge-update):not(#installBtn){display:none}
+  html:not(.hdr-full) header>:not(.hdr-toggle):not(.hdr-mini-label):not(.news-btn):not(.forge-update):not(#installBtn):not(#tourBtn){display:none}
   header>#installBtn{min-height:44px;white-space:nowrap}
   .forge-update .btn{min-height:44px}
   header{transition:transform .22s ease;padding-top:max(6px,env(safe-area-inset-top))}
@@ -1199,6 +1199,59 @@ nav a[hidden]{display:none}
 .ds{width:13px;height:13px;border-radius:50%;border:1px solid #777;display:inline-block}
 .ds.s.on{background:#6fb150;border-color:#6fb150}
 .ds.f.on{background:#c0392b;border-color:#c0392b}
+/* the roll animation (13c1-fx.js): the rolled die tumbles, then the result pops; under 600 ms of motion, never in the way */
+.roll-fx{position:fixed;z-index:59;display:flex;align-items:center;gap:8px;pointer-events:none;transition:opacity .15s}
+.roll-fx.rfx-center{left:0;right:0;justify-content:center;bottom:calc(150px + env(safe-area-inset-bottom))}
+.roll-fx.rfx-out{opacity:0}
+.rfx-die{position:relative;width:64px;height:64px;display:grid;place-items:center;animation:rfx-tumble .33s cubic-bezier(.2,.8,.3,1) both}
+.rfx-die.rfx-dim{width:46px;height:46px;opacity:.5}
+.rfx-die svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rfx-die svg :is(polygon,rect):not(.rfx-edge){fill:#2b211a;stroke:var(--gold);stroke-width:4;stroke-linejoin:round}
+.rfx-die svg .rfx-edge{fill:none;stroke:rgba(227,154,59,.45);stroke-width:2;stroke-linejoin:round}
+.rfx-die b{position:relative;font:700 1.35rem/1 "Crimson Pro",Georgia,serif;color:var(--text);font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+.rfx-die.rfx-dim b{font-size:1rem}
+.rfx-total{font:700 1.6rem/1 "Crimson Pro",Georgia,serif;color:var(--gold2);background:var(--slab);border:1px solid #7a4415;border-radius:6px;padding:4px 10px;box-shadow:0 6px 16px rgba(0,0,0,.6);opacity:0}
+.roll-fx.rfx-land .rfx-die:not(.rfx-dim) b,.roll-fx.rfx-land .rfx-total{animation:rfx-pop .22s ease-out both}
+.roll-fx.nat20.rfx-land .rfx-die:not(.rfx-dim){animation:rfx-glow .22s ease-out both}
+.roll-fx.nat20.rfx-land .rfx-die:not(.rfx-dim) svg :is(polygon,rect):not(.rfx-edge){stroke:var(--gold2)}
+.roll-fx.nat20.rfx-land .rfx-die:not(.rfx-dim) b{color:var(--gold2)}
+.roll-fx.nat1.rfx-land .rfx-die:not(.rfx-dim){animation:rfx-shake .22s linear both}
+.roll-fx.nat1.rfx-land .rfx-die:not(.rfx-dim) svg :is(polygon,rect):not(.rfx-edge){stroke:#e0574b;fill:#3a1714}
+.roll-fx.nat1.rfx-land .rfx-die:not(.rfx-dim) b{color:#ff8a7c}
+@keyframes rfx-tumble{from{transform:translateY(22px) rotate(-260deg) scale(.55);opacity:0}45%{opacity:1}to{transform:none;opacity:1}}
+@keyframes rfx-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.25);opacity:1}to{transform:none;opacity:1}}
+@keyframes rfx-glow{0%{filter:drop-shadow(0 0 0 rgba(246,189,98,0))}50%{filter:drop-shadow(0 0 16px rgba(246,189,98,1))}to{filter:drop-shadow(0 0 9px rgba(246,189,98,.85))}}
+@keyframes rfx-shake{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-6deg)}40%{transform:translateX(5px) rotate(5deg)}60%{transform:translateX(-4px) rotate(-3deg)}80%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.roll-fx{display:none}}
+/* Fight and spell effects (13c1-fx.js): all under 600 ms, none for reduced motion */
+.fx-host{position:relative}
+.fx-hit{animation:fx-hit .45s ease-out var(--fx-hit-d,0s)}
+.fx-heal{animation:fx-heal .45s ease-out var(--fx-heal-d,0s)}
+.fx-turn{animation:fx-turn .55s ease-out var(--fx-turn-d,0s)}
+.fx-hit.fx-turn{animation:fx-hit .45s ease-out var(--fx-hit-d,0s),fx-turn .55s ease-out var(--fx-turn-d,0s)}
+.fx-heal.fx-turn{animation:fx-heal .45s ease-out var(--fx-heal-d,0s),fx-turn .55s ease-out var(--fx-turn-d,0s)}
+@keyframes fx-hit{0%{background:rgba(214,48,49,.45);transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}100%{transform:translateX(0)}}
+@keyframes fx-heal{0%{background:rgba(80,190,100,.4)}}
+@keyframes fx-turn{0%{box-shadow:0 0 0 0 rgba(242,193,78,.9)}100%{box-shadow:0 0 0 10px rgba(242,193,78,0)}}
+.fx-float{position:absolute;right:10px;top:2px;font-weight:700;font-size:15px;pointer-events:none;z-index:3;animation:fx-float .58s ease-out forwards;text-shadow:0 1px 2px #000}
+.fx-float-hit{color:#ff5d52}
+.fx-float-heal{color:#6fd36a}
+@keyframes fx-float{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.fx-skull{position:absolute;left:50%;top:50%;font-size:26px;pointer-events:none;z-index:3;color:#e8e2d0;animation:fx-skull .58s ease-out forwards}
+@keyframes fx-skull{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}35%{opacity:.95;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.hpbar span.fx-drain{transition:width .45s ease-out}
+.fx-spell{position:fixed;width:0;height:0;pointer-events:none;z-index:70}
+.fx-spell i{position:absolute;left:calc(var(--fx-s) / -2);top:calc(var(--fx-s) / -2);width:var(--fx-s);height:var(--fx-s);border-radius:50%;opacity:0}
+.fx-spell-burst i{background:radial-gradient(circle,var(--fx-c) 0,transparent 65%);animation:fx-burst .55s ease-out forwards}
+.fx-spell-burst i+i{animation-delay:.08s;animation-duration:.45s}
+.fx-spell-ripple i{border:3px solid var(--fx-c);animation:fx-ripple .55s ease-out forwards}
+.fx-spell-ripple i+i{animation-delay:.12s;animation-duration:.43s}
+.fx-spell-swirl i{border:3px solid transparent;border-top-color:var(--fx-c);border-left-color:var(--fx-c);animation:fx-swirl .55s ease-out forwards}
+.fx-spell-swirl i+i{animation-direction:reverse;animation-duration:.5s}
+@keyframes fx-burst{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(1.1)}}
+@keyframes fx-ripple{0%{opacity:.9;transform:scale(.15)}100%{opacity:0;transform:scale(1)}}
+@keyframes fx-swirl{0%{opacity:.9;transform:scale(.3) rotate(0)}100%{opacity:0;transform:scale(1) rotate(300deg)}}
+@media (prefers-reduced-motion:reduce){.fx-float,.fx-skull,.fx-spell{display:none}.fx-hit,.fx-heal,.fx-turn,.fx-hit.fx-turn,.fx-heal.fx-turn{animation:none}.hpbar span.fx-drain{transition:none}}
 .roll-dock{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;max-width:min(380px,calc(100vw - 28px));background:var(--slab);border:1px solid #7a4415;border-radius:6px;padding:8px;box-shadow:0 8px 22px rgba(0,0,0,.65)}
 .rd-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rd-mode{flex:0 0 auto}
@@ -2382,3 +2435,20 @@ nav a[data-view=live]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .cc-pic .cc-art{float:none;margin:0}
 /* a toast must not sit over the controls of an open spell window */
 body:has(.cast-box) #toast{opacity:0;visibility:hidden}
+/* the player tour (25-tour.js) */
+#tourLayer{position:fixed;inset:0;z-index:200}
+#tourShade{position:absolute;inset:0}
+#tourSpot{position:fixed;border-radius:6px;border:2px solid var(--gold2,#f3d7a0);box-shadow:0 0 0 9999px rgba(8,6,4,.78);pointer-events:none}
+#tourSpot[hidden]{display:none}
+#tourLayer.nospot #tourShade{background:rgba(8,6,4,.78)}
+#tourCard{position:fixed;width:min(340px,calc(100vw - 16px));box-sizing:border-box;padding:14px 16px;background:#1c1510;color:var(--text,#f5e8d1);border:1px solid var(--gold,#c7a264);border-radius:8px;box-shadow:0 8px 30px #000a}
+#tourCard.tour-center{left:50%;top:50%;transform:translate(-50%,-50%)}
+#tourCard h2{margin:2px 0 6px;font-size:1.15rem;color:var(--gold2,#f3d7a0)}
+#tourCard p{margin:0 0 8px;line-height:1.45}
+#tourCard .tour-count{font-size:.75rem;color:var(--muted,#b9a98f)}
+#tourCard .tour-where{font-size:.85rem;color:var(--muted,#b9a98f)}
+.tour-btns{display:flex;gap:8px;align-items:center;margin-top:10px}.tour-btns span{flex:1}
+.tour-btns .btn{min-height:40px}
+#tourBtn{white-space:nowrap}
+@media (max-width:760px){#tourBtn{padding-inline:12px}#tourBtn .tour-long{display:none}}
+body:not(.portal-player) #tourBtn{display:none!important}
