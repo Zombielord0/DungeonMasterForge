@@ -56,7 +56,7 @@ function hoardRoll(tier, seed, ed) {
     else groups.push({ kind: "art", name: cap1(`${r.pick(HOARD_ART_THINGS)} ${r.pick(HOARD_ART_HOW)}`), each: v, qty: 1 });
   }
   itLoad();
-  const pool = ((IT.data && IT.data[ed === "2014" ? "2014" : "2024"]) || []).filter(x => x.kind === "magic" && x.rk >= 0 && x.rk <= 4);
+  const pool = ((IT.data && IT.data[ed === "2014" ? "2014" : "2024"]) || []).filter(x => x.kind === "magic" && x.rk >= 0 && x.rk <= 4 && !itemRulesIncomplete(x));
   const M = HOARD_MAGIC[tier], items = [], seen = new Set();
   for (let i = r.int(M.n[0], M.n[1]); i > 0; i--) {
     let roll = r.int(1, M.w.reduce((a, b) => a + b, 0)), rk = 0;
