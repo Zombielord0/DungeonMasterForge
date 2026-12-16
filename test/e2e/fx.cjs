@@ -26,6 +26,8 @@ const server = http.createServer((req, res) => {
   const p = await mk("no-preference");
   await p.evaluate(() => fxRoll({ label: "Attack", d: [20], keep: 20, total: 25, nat20: true }));
   check("a natural 20 shows the gold die", await p.locator(".fx-roll.fx-nat20").count() === 1);
+  await p.evaluate(() => { document.getElementById("fxLayer").innerHTML = ""; fxRoll({ label: "Cure Wounds", total: 105 }); });
+  check("a healing total over 20 floats a number, not a d20 die", await p.locator(".fx-roll").count() === 0 && await p.locator(".fx-num").count() === 1);
   await p.evaluate(() => fxRoll({ label: "Cast Fire Bolt", school: "Evocation", total: "✦" }));
   check("a cast shows a burst", await p.locator(".fx-cast").count() === 1);
   await p.waitForTimeout(1900);

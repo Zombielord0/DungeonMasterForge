@@ -1487,6 +1487,7 @@ nav a[hidden]{display:none}
 .progression-table td, .progression-table th { padding: .5rem; border-bottom: 1px solid var(--line); }
 .progression-table tbody th { color: var(--gold); }
 .progression-table th { text-align: left; vertical-align: top; }
+.progression-table thead th:first-child { white-space: nowrap; }
 .progression-table td div + div { margin-top: .3rem; }
 .progression-table td div > .muted { white-space: pre-line; }
 .ref-row { white-space: pre-line; }
@@ -2379,3 +2380,5 @@ nav a[data-view=live]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .cc-h{margin:14px 0 6px}
 .cc-pic{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cc-pic .cc-art{float:none;margin:0}
+/* a toast must not sit over the controls of an open spell window */
+body:has(.cast-box) #toast{opacity:0;visibility:hidden}

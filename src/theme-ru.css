@@ -2309,6 +2309,7 @@ html.landing-only #storeBadge{display:none!important}
 tr.fx-hit,.fight-row.fx-hit{animation:fx-flash-red .5s ease-out 1}
 tr.fx-heal,.fight-row.fx-heal{animation:fx-flash-green .5s ease-out 1}
 .encard tr.cur,.fight-row.cur,.fight-row[aria-current]{animation:fx-turn 2.2s ease-in-out infinite}
+#view-roster.active #rosterMain #rollDock .rd-head [data-fxtoggle]{min-width:44px;min-inline-size:44px}
 [data-fxtoggle].off{opacity:.5}
 @keyframes fx-tumble{to{transform:rotate(360deg)}}
 @keyframes fx-pop{50%{transform:scale(1.25)}}

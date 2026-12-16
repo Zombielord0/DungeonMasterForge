@@ -20,6 +20,7 @@ function fxRoll(e) {
   if (e.dmg) { fxNumber(`${e.total}`, "dmg", null); return; }
   const final = e.d ? (e.keep ?? e.total) : e.total;
   if (final === undefined || final === null || typeof e.total === "string") return;
+  if (!(final >= 1 && final <= 20)) { fxNumber(String(final), "total", null); return; } /* damage, healing and sums are not a d20 */
   const el = document.createElement("div");
   el.className = "fx-roll" + (e.nat20 || e.crit ? " fx-nat20" : "") + (e.fumble ? " fx-nat1" : "");
   el.innerHTML = `<div class="fx-die"><span></span></div>`;
