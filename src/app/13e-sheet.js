@@ -499,12 +499,10 @@ spFiltersSync();
       const k=cd.dataset.cond,adding=!condOn(c,k);
       const apply=cause=>{
         if(cause===null)return;
-        const protection=adding&&speciesConditionProtection(c,k,cause);
-        if(protection){toast(protection);return;}
-        c.conds={...(c.conds||{})};if(adding)c.conds[k]=true;else delete c.conds[k];
-        if(k==="unconscious")delete c.condAuto;
-        if(c.conds[k]&&COND_INCAP.includes(k)&&c.conc){toast(`${cap1(k)}: concentration on ${c.conc.spell} ends.`);delete c.conc;delete c.concCheck;}
-        pcRecompute(c);pcPersist();renderRosterMain();$(`[data-cond="${k}"]`,main)?.focus();
+        const r=pcCondToggle(c,k,adding,cause,{items:false}); /* the sheet's buttons never checked item immunities */
+        if(r.msg)toast(r.msg);
+        if(!r.ok)return;
+        pcPersist();renderRosterMain();$(`[data-cond="${k}"]`,main)?.focus();
       };
       if(adding&&k==="unconscious"&&speciesMagicalSleepProtection(c))
         choiceBox("Cause of unconsciousness",speciesMagicalSleepProtection(c)+" protects against magical sleep, not all unconsciousness.",WARFORGED_UNCONSCIOUS_CAUSES,"Apply").then(apply);

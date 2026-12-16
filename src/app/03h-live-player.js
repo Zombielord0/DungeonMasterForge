@@ -5,7 +5,8 @@
    Nothing here puts text from the table into HTML. Check: npm run test:live. */
 const LIVEV = { scene: null, mapImg: null, mapImgId: null, pics: new Map(), zoom: 1, panX: 0, panY: 0, fitted: "", drag: null, mode: "move", showNames: false, hover: null, pointers: new Map(), pending: null, pings: [], had: false, raf: 0, hold: 0, pinch: null,
   ruler: null, rulers: new Map(), share: false, rulerOut: { last: 0, timer: 0, keep: 0, sent: false },
-  area: { shape: "sphere", size: 20, width: 5 }, areaDraft: null, areaAt: 0 };
+  area: { shape: "sphere", size: 20, width: 5 }, areaDraft: null, areaAt: 0,
+  statusOpen: false, statusId: null, markHint: null, markHintT: 0 };
 const LIVE_PIC_MAXN = 80;
 const liveVisible = () => !!document.querySelector("#view-live.active");
 const livePhone = () => window.matchMedia("(max-width:760px)").matches;
@@ -96,7 +97,7 @@ function liveDraw() {
     const c = liveTokC(t), r = liveTokR(t), img = t.pic ? LIVEV.pics.get(t.pic) || null : null;
     if (c.x < -r || c.y < -r || c.x > cv.width / dpr + r || c.y > cv.height / dpr + r) continue;
     if (t.mine || t.canMove) { g.beginPath(); g.arc(c.x, c.y, r + 4, 0, 7); g.lineWidth = 2.5; g.strokeStyle = t.mine ? "#f6bd62" : "#7dd3fc"; g.stroke(); }
-    tokenDraw(g, t, c.x, c.y, r, img, { player: true });
+    tokenDraw(g, { ...t, marks: liveMarksShown(t) }, c.x, c.y, r, img, { player: true });
     if (t.facing) { const a = (t.facing - 90) * Math.PI / 180; g.beginPath(); g.arc(c.x + Math.cos(a) * (r + 3), c.y + Math.sin(a) * (r + 3), 3, 0, 7); g.fillStyle = "#f6bd62"; g.fill(); }
   }
   /* names: canvas text only. Each name goes below its token, else above, else a line further out; a name that would
@@ -111,6 +112,13 @@ function liveDraw() {
     for (const cy of ys) { const b = { x: c.x - w / 2, y: cy - 13, w, h }; if (!placed.some(p => hit(p, b))) { y = cy; placed.push(b); break; } }
     if (y === null) { if (t.id !== LIVEV.hover) continue; y = ys[0]; }
     g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.85)"; g.strokeText(name, c.x, y); g.fillStyle = "#f3e3b8"; g.fillText(name, c.x, y);
+    /* holding or hovering a token adds its markers' full names on a line under (or over) its name: canvas text only */
+    const ml = t.id === LIVEV.hover ? liveMarksShown(t).join(", ") : "";
+    if (ml) {
+      g.font = "600 12px Georgia, serif"; const y2 = y < c.y ? y - 15 : y + 15, w2 = g.measureText(ml).width + 4;
+      placed.push({ x: c.x - w2 / 2, y: y2 - 12, w: w2, h: 15 });
+      g.strokeText(ml, c.x, y2); g.fillStyle = "#d8c8f5"; g.fillText(ml, c.x, y2); g.font = "600 13px Georgia, serif";
+    }
   }
   /* the distance of a drag */
   const d = LIVEV.drag;
@@ -192,6 +200,52 @@ function liveDashToken() {
   return ts.find(t => t.mine) || ts[0] || null;
 }
 function liveRedraw() { if (liveVisible()) liveDraw(); }
+
+/* ---- condition markers (stage 2, task 10): the badges a token shows, and the Status panel for the player's own hero ---- */
+/* a token's marker names as drawn: what the DM sent, or, just after the player changed their own hero, that change at once
+   (until the next scene or 15 s) */
+function liveMarksShown(t) {
+  if (!t) return [];
+  const h = LIVEV.markHint;
+  if (h && h.id === t.id && Date.now() - h.at < 15000) return h.marks.slice();
+  return Array.isArray(t.marks) ? t.marks.slice() : [];
+}
+/* the player's own heroes on the table (the DM sends cid only on those) */
+function liveStatusToks() { return ((LIVEV.scene && LIVEV.scene.tokens) || []).filter(t => t.mine && typeof t.cid === "string" && t.cid); }
+/* the player's own character for a token: the open sheet if it's that one, else the roster's */
+function liveStatusPC(t) { return !t ? null : currentPC && currentPC.id === t.cid ? currentPC : PCS.roster.find(c => c.id === t.cid) || null; }
+/* the Status button and panel: the player's heroes (named from their own sheets) and the 14 conditions as toggles */
+function liveStatusUi() {
+  const b = document.getElementById("liveStatusBtn"), p = document.getElementById("liveStatusPanel"), toks = liveStatusToks();
+  if (!toks.length) LIVEV.statusOpen = false;
+  if (b) { b.hidden = !toks.length; b.setAttribute("aria-pressed", String(LIVEV.statusOpen)); b.classList.toggle("primary", LIVEV.statusOpen); }
+  if (!p) return;
+  p.hidden = !LIVEV.statusOpen;
+  if (p.hidden) { p.replaceChildren(); LIVEV.statusHtml = ""; return; }
+  const t = toks.find(x => x.id === LIVEV.statusId) || toks[0]; LIVEV.statusId = t.id;
+  const on = liveMarksShown(t), nameOf = x => { const pc = liveStatusPC(x); return pc && pc.name ? String(pc.name) : "Your hero"; };
+  const html = `<div class="live-status-who" role="group" aria-label="Hero">${toks.map(x => `<button class="btn${x.id === t.id ? " primary" : ""}" type="button" data-live-status-tok="${esc(x.id)}" aria-pressed="${x.id === t.id}">${esc(nameOf(x))}</button>`).join("")}</div>`
+    + `<div class="live-cond-grid" role="group" aria-label="Conditions">${CONDS.map(([k, l, d]) => { const pr = on.includes(liveMarkName(k)); return `<button class="btn${pr ? " primary" : ""}" type="button" data-live-cond="${esc(k)}" aria-pressed="${pr}" title="${esc(d)}">${esc(l)}</button>`; }).join("")}</div>`;
+  if (html !== LIVEV.statusHtml || !p.firstChild) { LIVEV.statusHtml = html; p.innerHTML = html; } /* unchanged: kept, so focus stays put */
+}
+/* a toggle in the Status panel: the player's own sheet, saved the usual way (the DM's page picks it up through the character
+   sync and sends new scenes); nothing about it goes over the table's channel */
+function liveStatusToggle(k) {
+  if (LIVE.role !== "player") return;
+  const t = liveStatusToks().find(x => x.id === LIVEV.statusId), c = liveStatusPC(t);
+  if (!t) return;
+  if (!c) { toast("Your character isn't loaded on this screen yet."); return; }
+  const name = liveMarkName(k), shown = liveMarksShown(t), on = !shown.includes(name);
+  const r = liveCondWrite(c, k, on); if (r.msg) toast(r.msg); if (!r.ok) return;
+  pcPersist();
+  /* the marker at once, until the DM's next scene */
+  let next = shown.filter(n => n !== name); if (on) next.push(name);
+  if (!c.conc) next = next.filter(n => n !== "Concentrating");
+  const rank = n => { const i = LIVE_MARK_ORDER.findIndex(k => liveMarkName(k) === n || (k === "exhaustion" && /^Exhaustion\b/.test(n))); return i < 0 ? 99 : i; };
+  LIVEV.markHint = { id: t.id, marks: next.sort((a, b) => rank(a) - rank(b)).slice(0, 8), at: Date.now() };
+  clearTimeout(LIVEV.markHintT); LIVEV.markHintT = setTimeout(() => { LIVEV.markHint = null; liveStatusUi(); liveRedraw(); }, 15000);
+  liveStatusUi(); liveRedraw();
+}
 
 /* ---- spell areas (stage 2): the panel and the drawing, shared with the DM's page (03g) and the TV ---- */
 const LIVE_AREA_NAMES = { sphere: "Sphere", cone: "Cone", line: "Line", cube: "Cube" };
@@ -303,6 +357,7 @@ function liveHud() {
   if (ap) { ap.hidden = LIVEV.mode !== "area"; if (!ap.hidden) { liveAreaPanelShow(ap, LIVEV.area); liveAreaMineUi(); } }
   if (nn) { nn.setAttribute("aria-pressed", String(LIVEV.showNames)); nn.classList.toggle("primary", LIVEV.showNames); }
   const h = document.getElementById("liveHint"); if (h) h.textContent = LIVEV.mode === "ping" ? "Tap the map to point something out to everyone." : LIVEV.mode === "measure" ? "Drag from a token or square to measure. With Share on, the table sees it while you hold." : LIVEV.mode === "area" ? "Press where the spell starts, drag to aim, let go to place it." : "Drag a token you’re allowed to move. Drag the map to look around." + (sc && sc.enforce ? " The DM enforces speed." : "");
+  liveStatusUi();
   const ds = document.getElementById("liveDash"), dt = liveDashToken();
   if (ds) { ds.hidden = !dt; ds.disabled = !!(dt && dt.move.dash >= 2); ds.textContent = dt && dt.move.dash ? `Dash (${dt.move.dash})` : "Dash"; }
 }
@@ -322,7 +377,14 @@ liveOn("scene", m => {
   if (LIVE.role !== "player" || !m || !m.map || !Array.isArray(m.tokens) || typeof m.fog !== "string") return;
   /* areas: only sound ones are drawn (the same check as the DM's) */
   m.areas = Array.isArray(m.areas) ? m.areas.filter(a => a && typeof a.id === "string" && liveAreaOk({ shape: a.shape, x: a.x, y: a.y, dir: a.dir, size: a.size, ...(a.width !== undefined ? { width: a.width } : {}) }, m.map.W, m.map.H)).slice(0, 30) : [];
+  /* markers: names only, at most 8 of at most 24 characters; cid only as a short string */
+  for (const t of m.tokens) {
+    if (!t || typeof t !== "object") continue;
+    t.marks = Array.isArray(t.marks) ? t.marks.filter(x => typeof x === "string").slice(0, 8).map(x => x.replace(/[\u0000-\u001f\u007f-\u009f]/g, "").slice(0, 24)) : [];
+    if (t.cid !== undefined && (typeof t.cid !== "string" || t.cid.length > 64)) delete t.cid;
+  }
   const old = LIVEV.scene; LIVEV.scene = m; LIVEV.pending = null; LIVEV.had = true;
+  LIVEV.markHint = null; clearTimeout(LIVEV.markHintT);
   if (!old || old.map.id !== m.map.id) { LIVEV.fitted = ""; if (LIVEV.mapImgId !== m.map.id) { LIVEV.mapImg = null; } liveRulersClear(); if (old) liveRulerEnd(); LIVEV.areaDraft = null; }
   liveAreaMineUi();
   if (LIVEV.drag && !m.tokens.some(t => t.id === LIVEV.drag.id)) LIVEV.drag = null;
@@ -488,6 +550,12 @@ $("#liveMove").addEventListener("click", () => { LIVEV.mode = "move"; LIVEV.area
 $("#livePing").addEventListener("click", () => { LIVEV.mode = "ping"; LIVEV.areaDraft = null; liveRulerEnd(); liveHud(); liveRedraw(); });
 $("#liveMeasure").addEventListener("click", () => { LIVEV.mode = "measure"; LIVEV.drag = null; LIVEV.areaDraft = null; liveHud(); liveRedraw(); });
 $("#liveDash").addEventListener("click", () => { const t = liveDashToken(); if (t && LIVE.role === "player") liveSend("dm", { t: "dash", id: t.id }); });
+$("#liveStatusBtn").addEventListener("click", () => { LIVEV.statusOpen = !LIVEV.statusOpen; liveStatusUi(); });
+$("#liveStatusPanel").addEventListener("click", e => {
+  const h = e.target.closest("[data-live-status-tok]"), k = e.target.closest("[data-live-cond]");
+  if (h) { LIVEV.statusId = h.dataset.liveStatusTok; liveStatusUi(); }
+  else if (k) { liveStatusToggle(k.dataset.liveCond); document.querySelector(`#liveStatusPanel [data-live-cond="${CSS.escape(k.dataset.liveCond)}"]`)?.focus(); }
+});
 $("#liveArea").addEventListener("click", () => { LIVEV.mode = "area"; LIVEV.drag = null; liveRulerEnd(); liveHud(); liveRedraw(); });
 liveAreaPanelWire(document.getElementById("liveAreaPanel"), LIVEV.area);
 $("#liveAreaMine").addEventListener("click", e => { const b = e.target.closest("[data-live-area-del]"); if (b && LIVE.role === "player") liveSend("dm", { t: "areaDel", id: b.dataset.liveAreaDel }); });

@@ -1082,6 +1082,202 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       check("Enforce speed is big enough on touch screens", coarse);
     }
 
+    // ======== Task 10: condition markers that follow the sheets and the fight window ========
+    {
+      const J = JSON.stringify;
+      const { devices } = require("playwright");
+      // the sheet and the table toggle conditions the same way (an offline page)
+      {
+        const oc = await mkCtx(); await oc.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
+        const op = await oc.newPage(); watch(op, "offline10");
+        await op.goto(URL); await op.waitForFunction(() => typeof renderTracker === "function");
+        const same = await op.evaluate(() => {
+          if (typeof pcCondToggle !== "function") return { missing: true };
+          const c = pcEnsure(generateCharacter({ seed: "Toggle", name: "Toggle", ed: "2024", race: "Human", cls: "Wizard", level: 1 }));
+          const a = pcCondToggle(c, "prone", true), prone = !!(c.conds || {}).prone;
+          c.conc = { spell: "Sleep", since: 1 };
+          const b = pcCondToggle(c, "stunned", true), concGone = !c.conc && !!c.conds.stunned;
+          const bad = pcCondToggle(c, "nope", true), off = pcCondToggle(c, "prone", false);
+          return { a: a.ok, prone, b: b.ok, concGone, bad: bad.ok, badMsg: typeof bad.msg === "string", off: off.ok && !c.conds.prone };
+        });
+        /* the sheet's own condition buttons still work */
+        await op.evaluate(() => { const c = pcEnsure(generateCharacter({ seed: "Sheet", name: "Sheety", ed: "2024", race: "Human", cls: "Fighter", level: 1 })); PCS.roster.push(c); RC.id = c.id; location.hash = "roster"; renderRosterTab(); });
+        await op.waitForSelector('#rosterMain [data-cond="prone"], [data-cond="prone"]', { timeout: 8000 }).catch(() => { });
+        await op.click('[data-cond="prone"]').catch(() => { });
+        const sheet = await op.evaluate(() => { const c = PCS.roster.find(x => x.name === "Sheety"); return { on: !!(c && c.conds && c.conds.prone), pressed: $('[data-cond="prone"]')?.getAttribute("aria-pressed") }; });
+        await oc.close();
+        check("the sheet and the table toggle conditions the same way", same.a && same.prone && same.b && same.concGone && same.bad === false && same.badMsg && same.off && sheet.on && sheet.pressed === "true", J({ same, sheet }));
+      }
+
+      /* the real heroes from Task 9: Pia's Ilsa and Rex's Brom */
+      const piaPc = await pl.evaluate(() => (PCS.roster.find(c => c.name === "Ilsa") || {}).id || null);
+      const rexPc = await rex.evaluate(() => (PCS.roster.find(c => c.name === "Brom") || {}).id || null);
+      /* a fresh map: both heroes, a goblin in an Active fight, an NPC; everything revealed */
+      const K = await dm.evaluate(([a, b, pa, pr]) => {
+        Portal.ownerOf = id => ({ pcPia: a, pcRex: b, [pa]: a, [pr]: b })[id] || null;
+        const c = Store.get(Portal.linkedTrackerId());
+        location.hash = "map"; $("#mapSeed").value = "LIV2-MARK"; renderMap(); selectMapCampaign(c.id); mapMode("run");
+        for (const t of mapCampaignTokens().slice()) HOST.tokens.splice(HOST.tokens.indexOf(t), 1);
+        $("#tokParty").click();
+        const pp = c.party.find(p => p.pcId === pa), rp = c.party.find(p => p.pcId === pr);
+        for (const t of mapCampaignTokens().slice()) if (!pp || !rp || (t.partyId !== pp.id && t.partyId !== rp.id)) HOST.tokens.splice(HOST.tokens.indexOf(t), 1);
+        const d = currentMap, free = []; for (let y = 1; y < d.H - 1 && free.length < 4; y++) for (let x = 1; x < d.W - 1 && free.length < 4; x++) if (d.grid[y * d.W + x] > 0 && !free.some(f => Math.abs(f[0] - x) + Math.abs(f[1] - y) < 4)) free.push([x, y]);
+        const pt = mapCampaignTokens().find(t => pp && t.partyId === pp.id), rt = mapCampaignTokens().find(t => rp && t.partyId === rp.id);
+        pt.x = free[0][0]; pt.y = free[0][1]; rt.x = free[1][0]; rt.y = free[1][1];
+        c.encounters = (c.encounters || []).filter(e => e.id !== "encMark");
+        c.encounters.push({ id: "encMark", name: "Marker trial", status: "Active", startedAt: Date.now(), round: 1, turn: pp.id, pcInit: { [pp.id]: 15, [rp.id]: 12 }, level: 1, notes: "weak to fire", enemies: [{ id: "encMarkg", name: "Goblin", stat: "Goblin", cr: 0.25, ac: 15, hp: 7, max: 7, init: 10 }] });
+        HOST.tokens.push({ id: "tGobM", name: "Goblin", kind: "foe", x: free[2][0], y: free[2][1], campaignId: c.id, encounterId: "encMark", foeId: "encMarkg" });
+        HOST.tokens.push({ id: "tNpcM", name: "Old Tam", kind: "npc", x: free[3][0], y: free[3][1], campaignId: c.id });
+        Store.save(c); HOST.fog.fill(1); tokChanged(); fogChanged();
+        return { map: liveMapId(d), pia: String(pt.id), rex: String(rt.id), pp: pp.id, rp: rp.id, gob: [free[2][0], free[2][1]] };
+      }, [piaId, rexId, piaPc, rexPc]);
+      for (const p of [pl, rex]) {
+        if (!await p.evaluate(() => Array.isArray(window.nopes))) await hook(p);
+        await p.evaluate(() => { location.hash = "live"; });
+        await p.waitForFunction(() => document.querySelector("#view-live.active"), null, { timeout: 5000 }).catch(() => { });
+        if (!await p.evaluate(() => LIVE.peers.get("dm")?.state === "open")) await p.evaluate(() => liveJoin());
+        await p.waitForFunction(m => LIVE.peers.get("dm")?.state === "open" && window.scene && scene.map.id === m, K.map, { timeout: 20000 }).catch(() => { });
+        /* everything the DM sends this page, as text, and every type this page sends */
+        await p.evaluate(() => {
+          window.__markLog = []; LIVE.peers.get("dm").dc.addEventListener("message", e => { if (typeof e.data === "string") window.__markLog.push(e.data); });
+          window.__sent = []; if (!window.__sendWrapped) { const real = liveSend; window.liveSend = (u, m) => { window.__sent.push(m && m.t); return real(u, m); }; window.__sendWrapped = true; }
+        });
+      }
+      await settle();
+      const marksOn = (p, id) => p.evaluate(id => { const t = window.scene && scene.tokens.find(t => t.id === id); return t ? t.marks : undefined; }, id);
+      /* waits until a token's marks hold every name in need (need = []: until it has none) */
+      const waitMarks = (p, id, need, ms = 12000) => p.waitForFunction(([id, need]) => { const t = window.scene && scene.tokens.find(t => t.id === id); return t && Array.isArray(t.marks) && (need.length ? need.every(n => t.marks.includes(n)) : t.marks.length === 0); }, [id, need], { timeout: ms }).catch(() => { });
+
+      // a hero's sheet conditions show as markers: Pia sets Prone on her own sheet
+      await pl.evaluate(id => { location.hash = "roster"; RC.id = id; renderRosterTab(); }, piaPc);
+      await pl.waitForSelector('[data-cond="prone"]', { timeout: 8000 }).catch(() => { });
+      await pl.click('[data-cond="prone"]').catch(() => { });
+      await pl.evaluate(() => { location.hash = "live"; });
+      await waitMarks(rex, K.pia, ["Prone"]);
+      const sheetMarks = await marksOn(rex, K.pia);
+      check("a hero's sheet conditions show as markers", Array.isArray(sheetMarks) && sheetMarks.includes("Prone"), J(sheetMarks));
+
+      // concentration and exhaustion show by name only
+      await pl.evaluate(id => { const c = PCS.roster.find(x => x.id === id); concStart(c, "Bless"); c.exh = 2; pcPersist(); }, piaPc);
+      await waitMarks(rex, K.pia, ["Concentrating", "Exhaustion 2"]);
+      const ce = await marksOn(rex, K.pia), bless = await rex.evaluate(() => window.__markLog.filter(s => /Bless/.test(s)).length);
+      check("concentration and exhaustion show by name only", Array.isArray(ce) && ce.includes("Concentrating") && ce.includes("Exhaustion 2") && bless === 0 && ce.every(n => n.length <= 24), J({ ce, bless }));
+      /* Pia's sheet back to plain */
+      await pl.evaluate(id => { const c = PCS.roster.find(x => x.id === id); delete c.conc; c.exh = 0; c.conds = {}; pcPersist(); }, piaPc);
+      await waitMarks(rex, K.pia, []);
+
+      // a foe's fight conditions show as markers; the condition's own details and the encounter's notes never go
+      await dm.evaluate(() => {
+        const c = Store.get(Portal.linkedTrackerId()), e = findEnc(c, "encMark"), w = fightWho(c, e, "foe:encMarkg");
+        fightAddCond(c, e, w, { k: "poisoned", ends: "saveEnd", save: { ab: "con", dc: 13 }, src: { by: null, name: "Hidden Hag", spell: "Ray of Sickness" }, note: "smells of garlic" });
+        Store.save(c); rerenderEnc(c, e);
+      });
+      await waitMarks(pl, "tGobM", ["Poisoned"]);
+      const gm = await marksOn(pl, "tGobM"), leak = await pl.evaluate(() => window.__markLog.filter(s => /weak to fire|Hidden Hag|Ray of Sickness|garlic|saveEnd|"dc"/.test(s)).length);
+      check("a foe's fight conditions show as markers", Array.isArray(gm) && gm.includes("Poisoned") && leak === 0, J({ gm, leak }));
+
+      // an aliased foe shows only plainly visible markers
+      await dm.evaluate(() => {
+        const c = Store.get(Portal.linkedTrackerId()), e = findEnc(c, "encMark"), w = fightWho(c, e, "foe:encMarkg");
+        fightAddCond(c, e, w, { k: "prone", ends: "removed" }); w.m.conc = { castId: "cx", spell: "Hold Person" };
+        HOST.tokens.find(t => t.id === "tGobM").alias = "Shadow";
+        Store.save(c); rerenderEnc(c, e); tokChanged();
+      });
+      await pl.waitForFunction(() => { const t = window.scene && scene.tokens.find(t => t.id === "tGobM"); return t && t.name === "Shadow"; }, null, { timeout: 5000 }).catch(() => { });
+      await settle();
+      const am = await marksOn(pl, "tGobM");
+      check("an aliased foe shows only plainly visible markers", J(am) === '["Prone"]', J(am));
+      await dm.evaluate(() => {
+        const c = Store.get(Portal.linkedTrackerId()), e = findEnc(c, "encMark"), w = fightWho(c, e, "foe:encMarkg");
+        for (const cd of [...fightCondList(e, w)]) fightRemoveCond(c, e, w, cd.id); w.m.conc = null;
+        delete HOST.tokens.find(t => t.id === "tGobM").alias; Store.save(c); rerenderEnc(c, e); tokChanged();
+      });
+      await waitMarks(pl, "tGobM", [], 5000);
+
+      // the DM sets markers on any token from the chip's ◉ chooser
+      const choose = (id, k) => dm.evaluate(([id, k]) => {
+        const b = document.querySelector(`#tokList [data-tokmarks="${id}"]`); if (!b) return { chip: false };
+        b.click(); const m = document.getElementById("liveCondModal"), x = m && m.querySelector(`[data-live-cond="${k}"]`);
+        if (!x) return { chip: true, open: !!(m && m.classList.contains("open")) };
+        x.click(); const pressed = m.querySelector(`[data-live-cond="${k}"]`).getAttribute("aria-pressed");
+        return { chip: true, open: m.classList.contains("open"), pressed };
+      }, [id, k]);
+      const closeChooser = () => dm.evaluate(() => { const c = document.getElementById("liveCondClose"); if (c) c.click(); });
+      const npc = await choose("tNpcM", "restrained"); await closeChooser(); await dm.waitForTimeout(700);
+      const npcSaved = await dm.evaluate(() => ({ conds: HOST.tokens.find(t => t.id === "tNpcM").conds, stored: ((fogStoreRead()[HOST.key] || {}).k || []).find(t => t.id === "tNpcM")?.conds }));
+      await waitMarks(pl, "tNpcM", ["Restrained"], 5000);
+      const npcPia = await marksOn(pl, "tNpcM");
+      const gob = await choose("tGobM", "stunned"); await closeChooser();
+      const gobConds = await dm.evaluate(() => (findEnc(Store.get(Portal.linkedTrackerId()), "encMark").enemies[0].conds || []).map(c => c.k));
+      const hero = await choose(K.rex, "grappled"); await closeChooser();
+      await rex.waitForFunction(id => { const c = PCS.roster.find(x => x.id === id); return c && c.conds && c.conds.grappled; }, rexPc, { timeout: 15000 }).catch(() => { });
+      const rexSheet = await rex.evaluate(id => !!(PCS.roster.find(x => x.id === id)?.conds || {}).grappled, rexPc);
+      /* the fight also holds Grappled for Brom; removing it in the chooser takes both away */
+      await dm.evaluate(rp => { const c = Store.get(Portal.linkedTrackerId()), e = findEnc(c, "encMark"), w = fightWho(c, e, "pc:" + rp); fightAddCond(c, e, w, { k: "grappled", ends: "removed" }); Store.save(c); }, K.rp);
+      const before = await dm.evaluate(() => { const c = Store.get(Portal.linkedTrackerId()), e = findEnc(c, "encMark"); return tvInitRows(c, e, { conds: true }).map(r => r.name + ":" + (r.conds || []).join("/")); });
+      const heroOff = await choose(K.rex, "grappled"); await closeChooser();
+      const after = await dm.evaluate(rp => { const c = Store.get(Portal.linkedTrackerId()), e = findEnc(c, "encMark"); return { pc: ((e.pcConds || {})[rp] || []).map(x => x.k), rows: tvInitRows(c, e, { conds: true }).map(r => r.name + ":" + (r.conds || []).join("/")) }; }, K.rp);
+      check("the DM sets markers on any token",
+        npc.pressed === "true" && J(npcSaved.conds) === '["restrained"]' && J(npcSaved.stored) === '["restrained"]' && Array.isArray(npcPia) && npcPia.includes("Restrained") &&
+        gob.pressed === "true" && gobConds.includes("stunned") && hero.pressed === "true" && rexSheet &&
+        before.some(r => /Grappled/.test(r)) && heroOff.pressed === "false" && after.pc.length === 0 && !after.rows.some(r => /Grappled/.test(r)),
+        J({ npc, npcSaved, npcPia, gob, gobConds, hero, rexSheet, before, heroOff, after }));
+
+      // players set markers on their own hero, which updates their sheet
+      await pl.click("#liveStatusBtn").catch(() => { });
+      const panel = await pl.evaluate(() => { const p = $("#liveStatusPanel"); return p && !p.hidden ? { toks: [...p.querySelectorAll("[data-live-status-tok]")].map(b => b.dataset.liveStatusTok), conds: p.querySelectorAll("[data-live-cond]").length } : null; });
+      /* the badge's spot on Pia's own token, before and after */
+      const badgePx = () => pl.evaluate(id => {
+        const t = LIVEV.scene.tokens.find(t => t.id === id); if (!t || typeof tokBadgeSpots !== "function") return null;
+        liveDraw(); const c = liveTokC(t), r = liveTokR(t), s = tokBadgeSpots(1, c.x, c.y, r)[0], cv = liveCv(), k = cv.width / cv.getBoundingClientRect().width;
+        return [...cv.getContext("2d").getImageData(Math.round(s.x * k), Math.round((s.y + s.r * .7) * k), 1, 1).data].slice(0, 3);
+      }, K.pia);
+      const px0 = await badgePx();
+      await pl.click('#liveStatusPanel [data-live-cond="poisoned"]').catch(() => { });
+      const mine = await pl.evaluate(([id, tid]) => ({ sheet: !!(PCS.roster.find(x => x.id === id)?.conds || {}).poisoned, shown: typeof liveMarksShown === "function" ? liveMarksShown(LIVEV.scene.tokens.find(t => t.id === tid)) : null }), [piaPc, K.pia]);
+      const px1 = await badgePx();
+      await waitMarks(rex, K.pia, ["Poisoned"]);
+      const rexSees = await marksOn(rex, K.pia);
+      check("players set markers on their own hero, which updates their sheet",
+        !!panel && J(panel.toks) === J([K.pia]) && panel.conds === 14 && mine.sheet && Array.isArray(mine.shown) && mine.shown.includes("Poisoned") && !!px0 && !!px1 && px0.join() !== px1.join() && Array.isArray(rexSees) && rexSees.includes("Poisoned"),
+        J({ panel, mine, px0, px1, rexSees }));
+
+      // players can't set markers on others: no entry for Rex's hero or the goblin, and no other message types go out
+      const sent = await pl.evaluate(() => [...new Set(window.__sent)]);
+      const okTypes = ["hello", "move", "ping", "ruler", "area", "areaDel", "roll", "dash"];
+      check("players can't set markers on others", !!panel && !panel.toks.includes(K.rex) && !panel.toks.includes("tGobM") && sent.every(t => okTypes.includes(t)), J({ toks: panel && panel.toks, sent }));
+
+      // the TV draws no token markers (the goblin is Stunned); the DM's own map does
+      const tvSpot = () => dm.evaluate(at => {
+        const s = tokBadgeSpots(1, at[0] * CS + CS / 2, at[1] * CS + CS / 2, CS * .42)[0], x = Math.round(s.x * 2), y = Math.round((TOP + s.y + s.r * .7) * 2);
+        const tv = [...hostFrameCanvas().getContext("2d").getImageData(x, y, 1, 1).data].slice(0, 3);
+        const dmCv = document.createElement("canvas"); drawDungeon(dmCv, currentMap, false, { fog: HOST.fog, found: HOST.found, scale: 2, tokens: tokenView() });
+        return { tv, dm: [...dmCv.getContext("2d").getImageData(x, y, 1, 1).data].slice(0, 3) };
+      }, K.gob);
+      const hasTv = await dm.evaluate(() => typeof tokBadgeSpots === "function");
+      const withM = hasTv ? await tvSpot() : null;
+      await dm.evaluate(() => { const c = Store.get(Portal.linkedTrackerId()), e = findEnc(c, "encMark"), w = fightWho(c, e, "foe:encMarkg"); for (const cd of [...fightCondList(e, w)]) fightRemoveCond(c, e, w, cd.id); Store.save(c); });
+      const noM = hasTv ? await tvSpot() : null;
+      check("the TV draws no token markers", !!withM && withM.tv.join() === noM.tv.join() && withM.dm.join() !== noM.dm.join(), J({ withM, noM }));
+      await dm.evaluate(() => { const c = Store.get(Portal.linkedTrackerId()), e = findEnc(c, "encMark"); e.status = "Done"; Store.save(c); liveRefresh(); });
+
+      // marker controls are big enough on a phone (this page takes Pia's seat at the table)
+      const phCtx = await browser.newContext({ ...devices["iPhone 13"], hasTouch: true, storageState: await pl.context().storageState(), serviceWorkers: "block" });
+      const pp = await phCtx.newPage(); watch(pp, "pia-phone10");
+      await pp.goto(URL); await ready(pp);
+      await pp.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 }).catch(() => { });
+      await pp.evaluate(() => { location.hash = "live"; });
+      await pp.waitForFunction(() => window.LIVEV && LIVEV.scene && LIVEV.scene.tokens.some(t => t.mine), null, { timeout: 20000 }).catch(() => { });
+      await pp.tap("#liveStatusBtn").catch(() => { });
+      const sizes = await pp.evaluate(() => {
+        const p = $("#liveStatusPanel"); if (!p || p.hidden) return null;
+        return [...p.querySelectorAll("button"), $("#liveStatusBtn")].filter(b => b.offsetParent !== null).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+      }).catch(e => String(e));
+      await phCtx.close();
+      const dmSizes = await dm.evaluate(() => { document.querySelector('#tokList [data-tokmarks="tNpcM"]')?.click(); const m = $("#liveCondModal"); const s = m ? [...m.querySelectorAll("[data-live-cond]")].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }) : null; $("#liveCondClose")?.click(); return s; });
+      check("marker controls are big enough on a phone", Array.isArray(sizes) && sizes.length >= 15 && sizes.every(([w, h]) => w >= 44 && h >= 44) && Array.isArray(dmSizes) && dmSizes.length === 14 && dmSizes.every(([w, h]) => w >= 44 && h >= 44), J({ sizes, dmSizes }));
+    }
+
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
   await browser.close(); srv.kill();

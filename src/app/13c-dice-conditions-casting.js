@@ -49,6 +49,22 @@ function conditionLinksHTML(ed, text) {
 }
 const COND_INCAP = ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"];
 const condOn = (c, k) => !!(c.conds || {})[k];
+/* turn one of the 14 conditions on or off on a character (the sheet's buttons, the live table's chooser and Status panel):
+   species protection, Unconscious's automatic flag, an incapacitating condition ending concentration, then pcRecompute.
+   o.items: false skips item immunities (the sheet's own buttons, which never checked them). Doesn't save: callers do.
+   Returns { ok: true, msg } (msg: a note to show, or "") or { ok: false, msg } when refused */
+function pcCondToggle(c, k, on, cause = "other", o = {}) {
+  if (!c || !CONDS.some(([x]) => x === k)) return { ok: false, msg: "That isn't a condition." };
+  const protection = on && speciesConditionProtection(c, k, cause);
+  if (protection) return { ok: false, msg: protection };
+  if (on && o.items !== false && itemConditionImmunities(c).includes(k)) return { ok: false, msg: `${c.name || "This character"} is immune to ${k}.` };
+  c.conds = { ...(c.conds || {}) }; if (on) c.conds[k] = true; else delete c.conds[k];
+  if (k === "unconscious") delete c.condAuto;
+  let msg = "";
+  if (c.conds[k] && COND_INCAP.includes(k) && c.conc) { msg = `${cap1(k)}: concentration on ${c.conc.spell} ends.`; delete c.conc; delete c.concCheck; }
+  pcRecompute(c);
+  return { ok: true, msg };
+}
 const exhOf = c => clamp(+c.exh || 0, 0, 6);
 const WARFORGED_EXHAUSTION_CAUSES=[["other","Other exhaustion (spell, effect, etc.)"],["dehydration","Dehydration"],["malnutrition","Malnutrition"],["suffocation","Suffocation"]];
 const WARFORGED_UNCONSCIOUS_CAUSES=[["other","Other unconsciousness"],["magicalSleep","Magical sleep"]];

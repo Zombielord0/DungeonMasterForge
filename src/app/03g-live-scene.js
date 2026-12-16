@@ -83,7 +83,7 @@ function liveSceneFor(uid) {
   const d = currentMap, c = curCampForMap(); if (!d) return null;
   const ppg = liveMapPpg(d);
   /* fail closed: the DM's fog counts only when it is this map's; otherwise every square is hidden (party tokens still go) */
-  const fog = liveFog(d);
+  const fog = liveFog(d), mf = tokMarkFight(c);
   const tokens = [];
   for (const t of tokenView()) {
     if (t.hidden) continue; /* hidden by the DM: never sent, not even to the hero's own player */
@@ -99,8 +99,12 @@ function liveSceneFor(uid) {
     const canMove = mine || liveHasMoveGrant(t.id, uid), tok = {
       id: String(t.id), name: aliased ? (t.alias || "???") : String(t.name), kind: aliased ? "unknown" : t.kind, x: t.x, y: t.y,
       size: t.size || 1, facing: t.facing || 0, pic, state: t.state === "Bloodied" || t.state === "Down" ? t.state : "",
-      mine, canMove
+      mine, canMove,
+      /* condition names only (tokMarkNames whitelists them); an aliased token only the plainly visible ones */
+      marks: tokMarkNames(t, c, mf, aliased)
     };
+    /* the player's own hero: its character id, so their Status panel can change their own sheet */
+    if (mine) tok.cid = String(p.pcId).slice(0, 64);
     /* the movement allowance, only on a hero this player can move: its speed and this turn's count, nothing else from the sheet */
     const al = canMove ? liveAllowance(t) : null;
     if (al) tok.move = { speed: al.speed, used: al.used, dash: al.dash, fight: al.fight };
@@ -680,3 +684,75 @@ $("#liveEnforce").addEventListener("click", () => { LIVE.enforce = !LIVE.enforce
    the counter just read (portal.js calls this; a failed read passes null and sends nothing). Hosting also counts as active. */
 function liveOnDmPulse(p) { if (liveHostCurrent() && p && typeof p === "object") liveSendAll(() => ({ t: "pulse", p })); }
 function liveHosting() { return LIVE.role === "dm"; }
+
+/* ---- condition markers (stage 2, task 10): the DM's chooser, and writing a condition where it lives ---- */
+/* one of the 14 conditions on or off on a character: a standard sheet through pcCondToggle; a Gestalt one just its conds.
+   Doesn't save. Both sides use it: the DM's chooser on a hero, a player's Status panel on their own character */
+function liveCondWrite(pc, k, on) {
+  if (!pc || !CONDS.some(([x]) => x === k)) return { ok: false, msg: "That isn't a condition." };
+  if (pcUsesStandardRules(pc)) return pcCondToggle(pc, k, on);
+  const cs = { ...(pc.conds || {}) }; if (on) cs[k] = true; else delete cs[k]; pc.conds = cs;
+  return { ok: true, msg: "" };
+}
+/* the DM sets a condition on a token: a hero's sheet (and on removal the fight's entries for it too, so the TV strip agrees),
+   a linked foe's fight conditions, or the token's own t.conds */
+function liveCondSet(t, k, on) {
+  const tok = t && HOST.tokens.find(x => x.id === t.id);
+  if (!tok || !CONDS.some(([x]) => x === k)) return { ok: false, msg: "" };
+  const c = curCampForMap(), f = tokMarkFight(c), s = tokMarkSrc(tok, c);
+  let r = { ok: true, msg: "" };
+  if (s.kind === "hero") {
+    r = liveCondWrite(s.pc, k, on);
+    if (r.ok) {
+      const w = !on && f && f.c.id === c.id ? fightWho(f.c, f.e, "pc:" + s.p.id) : null;
+      if (w) { for (const cd of fightCondList(f.e, w).filter(x => x.k === k)) fightRemoveCond(f.c, f.e, w, cd.id); Store.save(f.c); rerenderEnc(f.c, f.e); }
+      pcPersist();
+    }
+  } else if (s.kind === "foe") {
+    const list = fightCondList(s.e, s.w);
+    if (on) { if (!list.some(x => x.k === k) && !fightAddCond(c, s.e, s.w, { k, ends: "removed" })) r = { ok: false, msg: "" }; }
+    else for (const cd of list.filter(x => x.k === k)) fightRemoveCond(c, s.e, s.w, cd.id);
+    Store.save(c); rerenderEnc(c, s.e); /* redraws the fight window when it shows this fight */
+  } else {
+    const cs = (Array.isArray(tok.conds) ? tok.conds : []).filter(x => x !== k && CONDS.some(([y]) => y === x));
+    if (on) cs.push(k);
+    if (cs.length) tok.conds = cs; else delete tok.conds;
+  }
+  if (r.msg) toast(r.msg);
+  tokChanged();
+  return r;
+}
+/* the chooser's contents: the 14 conditions as toggles; Concentrating and Exhaustion shown but changed on the sheet or in the fight window */
+function liveCondChooser(t) {
+  const c = curCampForMap(), info = tokMarkInfo(t, c, tokMarkFight(c)), on = info.keys;
+  const where = info.src.kind === "hero" ? "Changes the hero's character sheet." : info.src.kind === "foe" ? "Changes this creature in its fight." : "Kept on this token.";
+  const ro = [on.includes("conc") ? "Concentrating" : "", on.includes("exhaustion") ? liveMarkName("exhaustion", info.exh) : ""].filter(Boolean);
+  return `<h3 id="liveCondTitle">Conditions: ${esc(t.name)}</h3><p class="hint">${esc(where)} Players see the names only.</p>
+    <div class="live-cond-grid" role="group" aria-label="Conditions">${CONDS.map(([k, l, d]) => `<button class="btn${on.includes(k) ? " primary" : ""}" type="button" data-live-cond="${esc(k)}" aria-pressed="${on.includes(k)}" title="${esc(d)}">${esc(l)}</button>`).join("")}</div>
+    ${ro.length ? `<p class="hint">${ro.map(esc).join(" · ")}: ended on the sheet or in the fight window.</p>` : ""}`;
+}
+let LIVE_COND_TOK = null;
+function liveCondShow() {
+  const t = HOST.tokens.find(x => x.id === LIVE_COND_TOK), body = $("#liveCondBody");
+  if (!t || !body) { liveCondClose(); return; }
+  body.innerHTML = liveCondChooser(t);
+}
+function liveCondOpen(id) {
+  if (!HOST.tokens.some(x => x.id === id)) return;
+  LIVE_COND_TOK = id; liveCondShow();
+  const m = $("#liveCondModal"); m.classList.add("open"); m.querySelector("[data-live-cond]")?.focus();
+}
+function liveCondClose() {
+  const m = $("#liveCondModal"), id = LIVE_COND_TOK; if (!m) return;
+  m.classList.remove("open"); LIVE_COND_TOK = null;
+  if (id) document.querySelector(`#tokList [data-tokmarks="${CSS.escape(id)}"]`)?.focus();
+}
+$("#liveCondModal").addEventListener("click", e => {
+  if (e.target.id === "liveCondModal" || e.target.closest("#liveCondClose")) { liveCondClose(); return; }
+  const b = e.target.closest("[data-live-cond]"); if (!b) return;
+  const t = HOST.tokens.find(x => x.id === LIVE_COND_TOK); if (!t) { liveCondClose(); return; }
+  const k = b.dataset.liveCond;
+  liveCondSet(t, k, b.getAttribute("aria-pressed") !== "true");
+  liveCondShow(); $(`#liveCondBody [data-live-cond="${CSS.escape(k)}"]`)?.focus();
+});
+$("#liveCondModal").addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); liveCondClose(); } });

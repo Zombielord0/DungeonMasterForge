@@ -1030,7 +1030,7 @@ async function pulseRead() {
 }
 /* what each topic of the counter fetches; each returns false when it didn't get through, so it's asked again */
 const PULSE_LOAD = {
-  chars: async () => { const ok = await poll(),linked=Store.get(trackerId()),active=linked?.encounters?.some(e=>e.status==="Active"); return (isDM() && (location.hash === "#party"||active) ? await loadParty() : true) && ok; },
+  chars: async () => { const ok = await poll(),linked=Store.get(trackerId()),active=linked?.encounters?.some(e=>e.status==="Active"); return (isDM() && (location.hash === "#party"||active||(typeof liveHosting === "function" && liveHosting())) ? await loadParty() : true) && ok; },
   chat: () => loadChat(),
   hb: () => loadHomebrew(),
   shared: () => isDM() ? true : loadShared(),
@@ -1470,6 +1470,7 @@ async function loadParty() {
   if (m.ok) S.members = m.data;
   if (a.ok) { S.activity = a.data; syncPartyInitiativeRolls(a.data); }
   renderParty();
+  if (typeof liveRefresh === "function") liveRefresh(); /* the live table: heroes' sheets (their condition markers) go out in new scenes */
   return m.ok && a.ok;
 }
 

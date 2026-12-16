@@ -523,6 +523,19 @@ function tokenDraw(g, t, cx, cy, r, img, o = {}) {
     g.fillStyle = "#fdfaf2"; g.font = `bold ${tag.length > 2 ? 7 : 8.5}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tag, cx, cy + .5);
   }
   if (down) { g.strokeStyle = "#1a1612"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx - 5, cy - 5); g.lineTo(cx + 5, cy + 5); g.moveTo(cx + 5, cy - 5); g.lineTo(cx - 5, cy + 5); g.stroke(); }
+  tokenDrawMarks(g, t.marks, cx, cy, r);
+}
+/* condition markers (live table, stage 2): up to 3 round badges with a two-letter code along the token's top, then "+n".
+   t.marks only exists on the DM's own views and the players' table; tokenPublic strips it, so the TV draws none */
+function tokenDrawMarks(g, marks, cx, cy, r) {
+  if (!Array.isArray(marks) || !marks.length) return;
+  const n = Math.min(marks.length, 3), extra = marks.length - n, spots = tokBadgeSpots(n + (extra > 0 ? 1 : 0), cx, cy, r);
+  g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+  spots.forEach((s, i) => {
+    g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fillStyle = "#3b1f5c"; g.fill(); g.lineWidth = 1; g.strokeStyle = "#f6bd62"; g.stroke();
+    g.fillStyle = "#fdfaf2"; g.font = `bold ${Math.max(5, s.r * 1.05)}px Georgia, serif`; g.fillText(i < n ? liveMarkCode(marks[i]) : "+" + extra, s.x, s.y + .5);
+  });
+  g.restore();
 }
 function mapDrawTokens(g, tokens, o = {}) {
   (tokens || []).forEach(t => tokenDraw(g, t, t.x * CS + CS / 2, t.y * CS + CS / 2, CS * .42, tokImage(t), o));
@@ -1130,14 +1143,14 @@ function refreshHostedTokens() {
   tokListRender(); liveRefresh();
   if (HOST.on) { drawMapDM(); hostSend(); }
 }
-function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for monsters
-  const f = hostEnc(), enemies = f?.e.enemies || [];
+function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for monsters, and their condition markers' names (marks)
+  const f = hostEnc(), enemies = f?.e.enemies || [], c = curCampForMap(), mf = tokMarkFight(c);
   return mapCampaignTokens().map(t => {
     const foe = t.kind !== "foe" ? null : t.foeId
       ? (t.encounterId === f?.e.id && enemies.find(m => m.id === t.foeId))
       : enemies.find(m => m.name === t.name) || enemies.find(m => m.name === tokBase(t.name));
     const state = !foe ? "" : foe.hp <= 0 ? "Down" : foe.hp <= foe.max / 2 ? "Bloodied" : "";
-    return { ...t, state };
+    return { ...t, state, marks: tokMarkNames(t, c, mf) };
   });
 }
 /* the tokens every player-facing picture may show (the TV, the Player Display): never one the DM has hidden */
@@ -1167,7 +1180,7 @@ function tokName(base) {
 }
 function tokListRender() {
   const el = $("#tokList"); if (!el) return;
-  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}${typeof t.alias === "string" ? ` <span class="muted" title="Players see this name">(${esc(t.alias || "???")})</span>` : ""}<button type="button" data-tokalias="${esc(t.id)}" title="Name players see for ${esc(t.name)}" aria-label="Name players see for ${esc(t.name)}">✎</button>${typeof t.alias === "string" ? `<button type="button" data-tokreal="${esc(t.id)}" title="Show the real name to players" aria-label="Show the real name of ${esc(t.name)} to players">↺ Real name</button>` : ""}<button type="button" data-tokhide="${esc(t.id)}" aria-pressed="${!!t.hidden}" title="Hidden from players" aria-label="Hidden from players: ${esc(t.name)}">${t.hidden ? "🚫" : "👁"}</button><button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
+  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}${typeof t.alias === "string" ? ` <span class="muted" title="Players see this name">(${esc(t.alias || "???")})</span>` : ""}<button type="button" data-tokalias="${esc(t.id)}" title="Name players see for ${esc(t.name)}" aria-label="Name players see for ${esc(t.name)}">✎</button>${typeof t.alias === "string" ? `<button type="button" data-tokreal="${esc(t.id)}" title="Show the real name to players" aria-label="Show the real name of ${esc(t.name)} to players">↺ Real name</button>` : ""}<button type="button" data-tokmarks="${esc(t.id)}" title="Conditions on ${esc(t.name)}" aria-label="Conditions on ${esc(t.name)}">◉</button><button type="button" data-tokhide="${esc(t.id)}" aria-pressed="${!!t.hidden}" title="Hidden from players" aria-label="Hidden from players: ${esc(t.name)}">${t.hidden ? "🚫" : "👁"}</button><button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
 }
 function tokChanged() { tokListRender(); if (typeof livePermUi === "function") livePermUi(); fogChanged(); }
 $("#tokParty").addEventListener("click", () => {
@@ -1188,6 +1201,8 @@ $("#tokAdd").addEventListener("click", () => { const n = $("#tokName").value.tri
 $("#tokList").addEventListener("click", e => {
   const del = e.target.closest("[data-tokdel]");
   if (del) { HOST.tokens = HOST.tokens.filter(t => t.id !== del.dataset.tokdel); tokChanged(); return; }
+  const marks = e.target.closest("[data-tokmarks]");
+  if (marks) { liveCondOpen(marks.dataset.tokmarks); return; }
   const hide = e.target.closest("[data-tokhide]");
   if (hide) { const t = HOST.tokens.find(x => x.id === hide.dataset.tokhide); if (t) { if (t.hidden) delete t.hidden; else t.hidden = true; tokChanged(); } return; }
   const real = e.target.closest("[data-tokreal]");
