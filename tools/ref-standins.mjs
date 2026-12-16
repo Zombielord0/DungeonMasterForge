@@ -1,5 +1,5 @@
-// Free stand-ins for the monster book references (owner, 2026-12-08). The 1,008 legacy monster references are
-// Wizards of the Coast books outside the SRD, so their stat blocks can't be published here. Each one gets the closest
+// Free stand-ins for the monster book references (owner, 2026-12-08). The 1,136 legacy monster references are
+// Wizards of the Coast books outside the SRD (the 2014 Monster Manual's 128 added 2026-12-16), so their stat blocks can't be published here. Each one gets the closest
 // free stat block instead, picked by creature type, challenge rating, size and shared name words (for example a
 // "Duergar Soulblade" gets a duergar). The pick is fixed (the same data always gives the same stand-in) and joined onto
 // the reference as `standIn: { n, src }` (src null for the SRD). Used by tools/build.mjs; tested in test/ref-standins.test.mjs.

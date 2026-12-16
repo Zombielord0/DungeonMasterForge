@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-16-mm2014-references", date:"2026-12-16", title:"More 2014 Monster Manual monsters in the Compendium", go:"compendium", items:["128 monsters from the 2014 Monster Manual that aren't in the free rules, such as the Beholder, Mind Flayer, Displacer Beast and Bullywug, now show in the Compendium with their book and page and a short description written for the Forge. Their book stat blocks can't be shown here, so each one offers a free stand-in with a full stat block you can run instead."] },
   { id:"2026-12-12-home-tools-cleanup", date:"2026-12-12", title:"A simpler Home page", go:"home", items:["Home keeps the main shortcuts and campaign controls. The header menus provide access to the rest of the tools."] },
   { id:"2026-12-12-world-map-save-labels", date:"2026-12-12", title:"Safer World map saves and clearer controls", go:"world", items:["A failed World map save preserves the previous map and tells you what happened. Backup explains which pictures it includes, map hints match mouse and touch, and more form fields have accessible names."] },
   { id:"2026-12-12-navigation-campaign-titles", date:"2026-12-12", title:"Clearer navigation and campaign titles", go:"tracker", items:["Switching tools brings the new page heading into view. The sidebar announces the current page, and long campaign names wrap above the Tracker with a Rename button."] },
