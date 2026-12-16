@@ -95,6 +95,18 @@ const assert=require("node:assert/strict");
       await initiative.click();
       assert.equal(await page.evaluate(()=>rosterCur().rollLog[0].label),"Initiative");
       console.log("PASS",ed,width,"Hit Dice buttons fit and the Initiative tile rolls");
+      // The approved mockup: six tiles under the scores, the details row, and name/HP/AC behind the pencil.
+      const vis=sel=>page.locator(sel).evaluateAll(els=>els.filter(e=>e.getClientRects().length).map(e=>e.textContent.trim()));
+      assert.deepEqual((await vis("#rosterMain .sheet-head #sec-hp > .vit > span:last-child")).map(t=>t.replace(/ \(.*/,"")),["Temp HP","Speed","Proficiency","Passive Perception","Hit dice","Size"]);
+      assert.equal(await page.locator('#rosterMain [data-rf="hpCur"]').isVisible(),false);
+      assert.equal(await page.locator("#rosterMain .sheet-head .portrait-box").isVisible(),false);
+      assert.equal(await page.locator("#rosterMain .sheet-head .rc-sub").count(),1);
+      await page.locator('#ruSheetSummary [data-ru-edit="hp"]').click();
+      assert.ok(await page.locator('#rosterMain [data-rf="hpCur"]').evaluate(el=>document.activeElement===el));
+      assert.ok(await page.locator('#rosterMain [data-rf="name"]').isVisible()&&await page.locator('#rosterMain [data-rf="ac"]').isVisible());
+      await page.locator("#ruSheetSummary .ru-sheet-edit").click();
+      assert.equal(await page.locator('#rosterMain [data-rf="name"]').isVisible(),false);
+      console.log("PASS",ed,width,"header matches the mockup; the pencil and HP plate open name, HP and AC");
       for(const [label,sel] of Object.entries(jumps)){
         const button=page.locator("#rosterMain [data-ru-head-foot] .ru-sheet-jumps").getByRole("button",{name:label,exact:true});
         try {

@@ -136,6 +136,7 @@ const W = "#fightWin";
     const beforeSheet = await enc();
     await p.fill("#fcDC", "17");
     await p.click("#fightDetails [data-fsheet]");
+    await p.locator("#view-roster.active #ruSheetSummary .ru-sheet-edit").click(); /* name, HP and AC sit behind the header's pencil */
     const sheet = p.locator('#view-roster.active #rosterMain [data-rf="name"]');
     check("Run Fight opens the visible editable sheet for the selected hero",
       await sheet.isVisible() && await sheet.inputValue() === "Mira" && !await p.locator(W).isVisible());

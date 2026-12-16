@@ -122,6 +122,7 @@ function nextBuild(dir) {
     const reload = dm.getByRole("button", { name: "Reload", exact: true });
     await reload.waitFor();
     rejectWrites = true;
+    await dm.locator("#ruSheetSummary .ru-sheet-edit").click(); /* name, HP and AC sit behind the header's pencil */
     await dm.locator('[data-rf="name"]').fill("Waiting for retry");
     await reload.click();
     await dm.getByText("Some changes are still saving. Try Reload again.").waitFor();

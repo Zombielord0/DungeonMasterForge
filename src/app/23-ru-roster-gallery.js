@@ -133,6 +133,7 @@ function paintedPortrait(record) {
         if(edit&&!edit.disabled&&!edit.hidden){revealSheetTableTarget(edit);edit.click();}
       }else{
         const field=main.querySelector('[data-rf="name"], .title-input');
+        if(field&&typeof sheetHeadEdit==='function')sheetHeadEdit(rosterCur(),true);
         if(field){revealSheetTableTarget(field);foldOpen(field);if(field.getClientRects().length){field.focus({preventScroll:true});field.scrollIntoView({block:'center'});}}
       }
       return;
@@ -368,7 +369,17 @@ function paintedPortrait(record) {
     edit.setAttribute('aria-label',editLabel);edit.title=editLabel;edit.append(icon('edit'));
     const editTarget=()=>main.querySelector(gestalt?'button[data-gbedit]':'[data-rf="name"], .title-input');
     edit.hidden=!editTarget();edit.disabled=!!editTarget()?.disabled;
+    // The standard sheet keeps name, current and max HP and AC behind this pencil (and the HP and AC plates).
+    const openEdit=focusSel=>{
+      const open=!sheetHeadEditing(c)||!!focusSel;sheetHeadEdit(c,open);
+      edit.setAttribute('aria-expanded',String(open));
+      const target=open?main.querySelector(focusSel||'[data-rf="name"]'):null;
+      if(target?.getClientRects().length&&!target.disabled){target.focus({preventScroll:true});target.select?.();}
+    };
+    const inHead=!gestalt&&!!headTop&&!!main.querySelector('.sheet-head [data-rf="name"]');
+    if(inHead)edit.setAttribute('aria-expanded',String(sheetHeadEditing(c)));
     edit.addEventListener('click',()=>{
+      if(inHead){openEdit();return;}
       const target=editTarget();if(!target?.getClientRects().length||target.disabled)return;
       if(gestalt){target.click();return;}
       target.scrollIntoView({block:'center'});target.focus({preventScroll:true});
@@ -376,8 +387,9 @@ function paintedPortrait(record) {
     const meta=make('div',null,'ru-sheet-identity-meta');meta.append(make('p',description),edit);identity.append(title,meta);head.append(portrait,identity);content.append(head);
     const vitals=make('div',null,'ru-sheet-vitals');
     for(const [kind,label,value] of [['hp','HP',hp!==''&&max!==''?`${hp} / ${max}`:''],['ac','AC',ac],['init','Initiative',initiative]]){
-      const interactive=kind==='init'&&canRollInitiative;
-      const tile=make(interactive?'button':'div',null,'ru-sheet-vital');
+      const interactive=kind==='init'&&canRollInitiative, editable=inHead&&kind!=='init'&&!!main.querySelector(kind==='hp'?'[data-rf="hpCur"]':'[data-rf="ac"]');
+      const tile=make(interactive||editable?'button':'div',null,'ru-sheet-vital');
+      if(editable){tile.type='button';tile.dataset.ruEdit=kind;tile.title=kind==='hp'?'Change current and max HP':'Change armor class';tile.setAttribute('aria-label',`${label} ${value||''}. ${tile.title}`);tile.addEventListener('click',()=>openEdit(kind==='hp'?'[data-rf="hpCur"]':'[data-rf="ac"]'));}
       tile.dataset.kind=kind;
       const caption=make('small',null,'ru-vital-caption');
       caption.append(icon(kind),make('span',interactive?'Roll initiative':label));

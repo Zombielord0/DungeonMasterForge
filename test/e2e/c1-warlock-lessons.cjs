@@ -87,7 +87,7 @@ const server = http.createServer(async (req, res) => {
     await picker.selectOption("lessons:Alert");
     assert.equal((await stats()).init,base.init+base.prof);
     assert.equal((await stats()).level,7);
-    await p.locator('[data-roll="init"]').click();
+    await p.locator('#ruSheetSummary [data-ru-initiative]').click();
     assert.equal((await stats()).ready,true);
     await picker.selectOption("lessons:Tough");
     let st=await stats();assert.deepEqual([st.hp,st.cur],[base.hp+14,base.hp-4]);

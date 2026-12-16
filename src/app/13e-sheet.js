@@ -206,41 +206,58 @@ function setSubclassPrinting(c,cls,printing){
   pcSubSync(c);syncGrantedSpells(c);pcSubNumbers(c);pcRecompute(c);
   return true;
 }
+/* The header card's quick edit: name, current and max HP and AC open from the pencil or the HP and AC plates. */
+let SHEET_HEAD_EDIT = "";
+function sheetHeadEditing(c) { return !!c && SHEET_HEAD_EDIT === c.id; }
+function sheetHeadEdit(c, on) { SHEET_HEAD_EDIT = on && c ? c.id : ""; $("#rosterMain .sheet-head")?.classList.toggle("head-editing", !!SHEET_HEAD_EDIT); }
+function sheetSizeVitHTML(c) {
+  const sizes = speciesSizeOptions(edOf(c), c.race), extra = `${speciesFormActive(c,"Large Form")?'<small class="vit-note">Large Form: Large</small>':""}${revisedEberronSpecies(c,"changeling")&&["Small","Medium"].includes(c.efotaShape)?`<small class="vit-note">Transformed: ${esc(c.efotaShape)}</small>`:""}`;
+  if (!sizes.length && !extra) return "";
+  const val = sizes.length > 1 ? `<select data-species-size aria-label="Species size">${sizes.map(n => `<option ${baseSpeciesSize(edOf(c), c.race, c.speciesSize) === n ? "selected" : ""}>${n}</option>`).join("")}</select>` : `<b>${esc(sizes[0] || "")}</b>`;
+  return `<div class="vit vit-size">${extra}${val}<span>Size</span></div>`;
+}
+function sheetSubclassFieldHTML(c) {
+  const id = esc(c.id);
+  if (needsSubclass(c)) return `<label class="rc-sub">Subclass<button class="rc-sub-btn need" type="button" data-subpick="${id}" title="${esc(c.cls)} subclass not chosen"><span>Choose…</span><span class="rc-sub-act" aria-hidden="true">⚠</span></button></label>`;
+  if (c.subclass) return `<label class="rc-sub">Subclass<button class="rc-sub-btn" type="button" data-subchange="${id}" title="Pick a different ${esc(c.cls)} subclass, for example the book version instead of a homebrew copy"><span>${esc(c.subclass)}</span><span class="rc-sub-act">Change</span></button></label>`;
+  return `<label class="rc-sub">Subclass<span class="rc-sub-btn muted">At level ${subclassLevel(edOf(c), c.cls)}</span></label>`;
+}
 function rosterHTML(c) {
   const isb = itemSaveBonus(c), sv = a => c.mods[a] + (c.saves.includes(a) ? c.prof : 0) + isb;
   const D = c.hookDetail || { story: "", questions: [], use: "" };
   const wt = c.inv.reduce((s, i) => s + invRowWeight(c, i) * (+i.qty || 0), 0);
   const L = c.spell ? spellLimits(c) : null;
   return `${quickSheetHTML(c)}
-  <div class="card sheet-head" data-table-group="play" data-table-vitals>
+  <div class="card sheet-head${sheetHeadEditing(c) ? " head-editing" : ""}" data-table-group="play" data-table-vitals>
     <div class="sheet-head-top" data-ru-head-top></div>
     <div class="abil">${AB.map(a => `<div class="ab"><div class="n">${AB_NAME[a]}</div><div class="ab-line"><input type="number" min="1" max="30" class="ab-in" data-rs="${a}" value="${c.scores[a]}" aria-label="${AB_FULL[a]} score"><button type="button" class="m roll-b" data-roll="check:${a}" title="Roll a ${AB_FULL[a]} check">${rollMark(c, "check", a)}${sgn(c.mods[a])}</button></div>${c.itemScores?.[a] ? `<span class="ab-item" title="Your own score is ${esc(c.scores[a])}; the item's score counts while it works">${esc(c.itemScores[a])} with ${esc(c.itemScoreFrom?.[a] || "an item")}</span>` : ""}<button type="button" class="sv roll-b ${c.saves.includes(a) ? "p" : ""}" data-roll="save:${a}" title="Roll a ${AB_FULL[a]} saving throw">save ${sgn(sv(a))}${c.saves.includes(a) ? " ●" : ""}${rollMark(c, "save", a)}</button></div>`).join("")}</div>
     <div class="vitals" id="sec-hp">
-      ${[["hpCur", "Current HP"], ["hp", "Max HP"], ["hpTemp", "Temp HP"], ["ac", "Armor class"], ["speed", "Speed (ft)"]].map(([k, l]) => `<div class="vit"><input type="number" data-rf="${k}" value="${esc(c[k] ?? "")}" aria-label="${l}"><span>${l}</span></div>`).join("")}
-      <div class="vit"><button type="button" class="roll-b vit-roll" data-roll="init" title="Roll initiative">${rollMark(c, "init", "dex")}${sgn(c.init)}</button><span>Initiative</span></div><div class="vit"><b>${sgn(c.prof)}</b><span>Proficiency</span></div><div class="vit" data-table-passive><b>${c.passive}</b><span>Passive Perception</span></div><div class="vit">${resCtr(c, pcResources(c).find(r => r.key === "hd"))}<span>Hit dice (d${c.hd})</span></div>
+      ${[["hpCur", "Current HP"], ["hp", "Max HP"], ["ac", "Armor class"]].map(([k, l]) => `<div class="vit vit-edit"><input type="number" data-rf="${k}" value="${esc(c[k] ?? "")}" aria-label="${l}"><span>${l}</span></div>`).join("")}
+      ${[["hpTemp", "Temp HP"], ["speed", "Speed (ft)"]].map(([k, l]) => `<div class="vit"><input type="number" data-rf="${k}" value="${esc(c[k] ?? "")}" aria-label="${l}"><span>${l}</span></div>`).join("")}
+      <div class="vit vit-init"><button type="button" class="roll-b vit-roll" data-roll="init" title="Roll initiative">${rollMark(c, "init", "dex")}${sgn(c.init)}</button><span>Initiative</span></div><div class="vit"><b>${sgn(c.prof)}</b><span>Proficiency</span></div><div class="vit" data-table-passive><b>${c.passive}</b><span>Passive Perception</span></div><div class="vit">${resCtr(c, pcResources(c).find(r => r.key === "hd"))}<span>Hit dice (d${c.hd})</span></div>${sheetSizeVitHTML(c)}
     </div><div id="rcSpeedLine">${rcSpeedLine(c)}</div>${defHTML(c)}${choiceHTML(c,"Strange Endurance")}${choiceHTML(c,"Eredar Lineage")}<div id="sec-conditions">${rcStatusHTML(c)}</div>
     <div class="rc-setup" data-table-more="setup">
     <div class="portrait-box">${picOk(c.portrait) ? `<img class="portrait" src="${esc(c.portrait)}" alt="Portrait of ${esc(c.name)}" width="96" height="96">` : `<span class="portrait empty" aria-hidden="true">No portrait</span>`}<label class="btn sm portrait-up">${picOk(c.portrait) ? "Change portrait" : "Upload portrait"}<input type="file" accept="image/*" data-portrait hidden></label>${picOk(c.portrait) ? `<button class="btn sm" type="button" data-ra="portraitDel">Remove portrait</button>` : ""}</div>
     <div class="rc-grid">
       <label class="rc-name">Name<input class="title-input" type="text" data-rf="name" value="${esc(c.name)}" aria-label="Character name"></label>
-      ${subclassPrintingHTML(c)}
-      ${speciesSizeHTML(edOf(c),c.race,c.speciesSize,"data-species-size")}
-      ${speciesFormActive(c,"Large Form")?'<span class="tag">Large Form: Large</span>':""}${revisedEberronSpecies(c,"changeling")&&["Small","Medium"].includes(c.efotaShape)?`<span class="tag">Transformed: ${esc(c.efotaShape)}</span>`:""}
-      <label>Level<input type="number" min="1" max="20" data-rlv="1" value="${c.level}"></label>
+      <label>Level<input type="number" min="1" max="20" data-rlv="1" value="${c.level}" title="Changes save automatically. Changing the level rebuilds hit points, proficiency, features, spell slots and ability scores; your notes, inventory and spells stay."></label>
       <label>Gender<select data-rf="gender">${c.gender ? "" : `<option value="">Not set</option>`}${GENDERS.map(([v, l]) => `<option value="${v}" ${c.gender === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label>Alignment<input type="text" data-rf="align" value="${esc(c.align || "")}"></label>
       <label>Player<input type="text" data-rf="player" value="${esc(c.player || "")}" placeholder="Player name"></label>
       <label>Experience<input type="number" min="0" data-rf="xp" value="${esc(c.xp ?? "")}" placeholder="XP"></label>
+      ${sheetSubclassFieldHTML(c)}
+      ${subclassPrintingHTML(c)}
     </div>
     <div class="gen-sub"><span class="tag gold">${esc(raceLabel(c))} ${esc((c.multi || []).length ? classLine(c) : c.cls)}</span>${(c.multi || []).length ? `<span class="tag">Level ${totalLv(c)}</span>` : ""}<span class="tag">${esc(edOf(c))} rules</span><span class="tag">${esc(c.bg)}</span>${c.custom ? `<span class="tag">Custom build</span>` : ""}</div>
-    ${lvBarHTML(c)}
+    <div class="head-actions">
+    ${lvBarHTML(c, false, true)}
     <div class="actions">
       ${[c, ...(c.multi || [])].filter(x => Object.hasOwn(CLASS_DATA, x.cls)).map(x => progressionButton(edOf(c), "class", x.cls, x.subclass || "", x.cls + " progression")).join("")}
       ${Object.hasOwn(PC_RACES[edOf(c)], c.race) ? progressionButton(edOf(c), "species", c.race, c.sub || c.ancestry || "", "Species progression") : ""}
-      <button class="btn sm" type="button" data-ra="sheet">⎙ Export character sheet</button><button class="btn sm" type="button" data-ra="cards" title="Printable cards for this character's prepared spells">🃏 Spell cards</button><button class="btn sm" type="button" data-ra="copy">Copy as text</button><button class="btn sm" type="button" data-pcfile title="A Forge character file you can import again, here or on another device">⬇ Save as file</button>${edOf(c) === "2024" && typeof gbAvailable === "function" && gbAvailable() ? `<button class="btn sm" type="button" data-pcconvert title="Make a Gestalt version of this character; this one stays as it is">⇄ Convert to Gestalt</button>` : ""}${characterDeleteButton(c)}
+      <button class="btn sm" type="button" data-ra="cards" title="Printable cards for this character's prepared spells">Spell cards</button><button class="btn sm" type="button" data-ra="sheet" title="Export character sheet">Export sheet</button><button class="btn sm" type="button" data-ra="copy">Copy as text</button><button class="btn sm" type="button" data-pcfile title="A Forge character file you can import again, here or on another device">Save as file</button>${edOf(c) === "2024" && typeof gbAvailable === "function" && gbAvailable() ? `<button class="btn sm" type="button" data-pcconvert title="Make a Gestalt version of this character; this one stays as it is">⇄ Convert to Gestalt</button>` : ""}${characterDeleteButton(c)}
+    </div>
     </div>
     ${hbRejectedHTML(c)}${hbStale(c) ? `<div class="lv-bar"><span class="lv-need">⚠ Homebrew this character uses has changed.</span><button class="btn sm" type="button" data-hbupdate="${esc(c.id)}" title="Rebuilds the numbers from the homebrew; current HP, notes, inventory and spells stay">Update sheet</button></div>` : ""}
-    <p class="hint">Changes save automatically. Level up, or changing the level, rebuilds hit points, proficiency, features, spell slots and ability scores for the new level; your notes, inventory and spells stay.</p>
     ${characterPartyActions(c)}
     </div>
     <div class="sheet-head-foot" data-ru-head-foot><div class="rest-btns"><button class="btn primary" type="button" data-rest="short" title="One hour: spend hit dice to heal and regain short-rest abilities">☾ Short rest</button><button class="btn primary" type="button" data-rest="long" title="${coreElfTrance(c)?"Trance: confirm "+coreLongRestHours(c)+" game hours of meditation and other rest requirements":everlastingSpecies(c)?"Everlasting: confirm four hours inactive, motionless and conscious":(revisedEberronSpecies(c,"warforged")||azerothSpecies(c,"mechagnome"))?"Sentry’s Rest: confirm six hours motionless and conscious":tomeDormancyEligible(c)?"Confirm six hours of dormancy and other long-rest requirements":"Eight hours: confirm the usual rest requirements"}">✦ Long rest${coreElfTrance(c)?" (4h Trance)":everlastingSpecies(c)?" (4h Everlasting)":(revisedEberronSpecies(c,"warforged")||azerothSpecies(c,"mechagnome"))?" (6h Sentry’s Rest)":tomeDormancyEligible(c)?" (6h dormancy)":""}</button></div></div>
