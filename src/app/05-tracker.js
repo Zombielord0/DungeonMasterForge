@@ -1775,6 +1775,7 @@ const encPending = new Set();
 function rerenderEnc(c, e) {
   // Deferred so a focused input being replaced (which fires blur/change) can't re-enter mid-update.
   if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); // keep the TV's turn order current
+  if (typeof liveRefresh === "function") liveRefresh(); /* the live table: a new turn, a fight started or ended, or an undo can clear unpinned spell areas */
   if (encPending.has(e.id)) return; encPending.add(e.id);
   setTimeout(() => { encPending.delete(e.id); const el = document.getElementById("enc-" + e.id); const cc = curCamp(); const ee = cc && findEnc(cc, e.id); if (el && ee) { el.outerHTML = encCard(cc, ee); refreshEncounterWorkspace(cc); } fightBarSync(); if (FIGHT.eid === e.id) fightRender(); }, 0);
 }
@@ -1813,7 +1814,9 @@ $("#fightBar").addEventListener("click", ev => {
       const i = o.findIndex(x => x.key === e.turn), prevTurn = e.turn, prevRound = e.round || 0;
       if (i === -1) e.turn = o[0].key; else if (i + 1 >= o.length) { e.turn = o[0].key; e.round = (e.round || 1) + 1; } else e.turn = o[i + 1].key;
       fightOnTurn(c, e, prevTurn, prevRound);
-      combatRecord(e, before, `Advanced turn · Round ${e.round}`); Store.save(c); if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); fightBarSync(); return;
+      combatRecord(e, before, `Advanced turn · Round ${e.round}`); Store.save(c); if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); fightBarSync();
+      if (typeof liveRefresh === "function") liveRefresh(); /* the live table: a new turn clears unpinned spell areas */
+      return;
     }
     const b = cardFor(id).querySelector('[data-ea="next"]'); if (b) b.click();
   }
@@ -1932,6 +1935,7 @@ async function encClick(ev) {
     Store.save(c);
     if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) fightClose();
     renderTracker(); toast(`“${e.name}” is complete.`);
+    if (typeof liveRefresh === "function") liveRefresh(); /* the live table: the fight is over, so its unpinned spell areas go */
     return;
   }
   if (a === "delEnc") {

@@ -178,11 +178,55 @@ ul.plain{margin:4px 0 0;padding-left:20px}
 .live-permissions{margin:8px 0;padding:8px 10px;border:1px solid rgba(246,189,98,.3);border-radius:8px;background:rgba(0,0,0,.16)}
 .live-permissions>summary{cursor:pointer;color:var(--gold,#f6bd62);font-weight:700}
 .live-permissions .hint{margin:6px 0 8px}
+.live-players{display:grid;gap:5px;margin:0 0 10px;padding:0;list-style:none}
+.live-players li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.2)}
+.live-players li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-players .live-state{font-size:.85em;opacity:.8}
+.live-players .live-state[data-state="removed"]{color:#e08a7a;opacity:1}
+.live-tools{align-items:center;margin:0 0 10px}
+.live-share{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--line,rgba(246,189,98,.3));border-radius:8px;cursor:pointer;font-weight:600}
+.live-share[hidden]{display:none}
+.live-share input{width:20px;height:20px;margin:0}
+@media (pointer:coarse){.live-tools .btn{min-width:44px;min-height:44px}}
+@media (pointer:coarse){.live-players .btn{min-width:44px;min-height:44px}}
+@media (pointer:coarse){#liveEnforce{min-width:44px;min-height:44px}}
+/* spell areas (stage 2): the panel on the players' bar and in the live box, and the lists of areas */
+.live-area-panel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.live-area-panel[hidden]{display:none}
+.live-area-panel .btn{min-width:44px;min-height:44px}
+.live-area-panel .btn[aria-pressed=true]{border-color:#c9a24b}
+.live-shapes{display:flex;flex-wrap:wrap;gap:6px}
+.live-num{display:inline-flex;align-items:center;gap:4px}
+.live-num[hidden]{display:none}
+.live-num label{font-weight:600;margin-right:2px}
+.live-num input{width:64px;min-height:44px;text-align:center}
+.live-area-mine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%}
+.live-area-list{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.live-area-list li{display:flex;align-items:center;gap:6px;padding:2px 4px 2px 8px;border-radius:6px;background:rgba(0,0,0,.25)}
+.live-area-list .btn[aria-pressed=true]{border-color:#c9a24b;background:rgba(201,162,75,.25)}
+.live-area-table{margin:0 0 10px}
+.live-area-table>b{display:block;margin:0 0 5px;color:var(--gold,#f6bd62)}
+@media (pointer:coarse){.live-area-list .btn{min-width:44px;min-height:44px}}
 .live-grant-controls{align-items:end}
 .live-grant-controls .field{margin:0;min-width:140px;flex:1}
 .live-grant-list{display:grid;gap:5px;margin:8px 0 0;padding:0;list-style:none}
 .live-grant-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.2)}
 .tok-chip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px}
+.tok-chip [data-tokhide][aria-pressed="true"]{color:var(--gold,#f6bd62)}
+@media (pointer:coarse){.tok-chip [data-tokhide],.tok-chip [data-tokmarks]{min-width:44px;min-height:44px}}
+/* condition markers (stage 2): the DM's chooser (above the map's Run mode) and the players' Status panel */
+#liveCondModal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:70;padding:20px}
+#liveCondModal.open{display:flex}
+#liveCondModal .box{position:relative;background:var(--slab);border:1px solid #7a4415;border-radius:var(--radius);padding:20px;max-width:520px;width:100%;max-height:calc(100dvh - 40px);overflow:auto}
+#liveCondModal h3{margin:0 0 4px}
+.live-cond-grid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.live-cond-grid .btn,#liveCondModal .btn{min-width:44px;min-height:44px}
+.live-cond-grid .btn[aria-pressed=true]{border-color:#c9a24b}
+.live-status-who{display:flex;flex-wrap:wrap;gap:6px}
+.live-status-who[hidden],.live-shapes[hidden]{display:none}
+/* dice on the table (stage 2): the 🎲 panel on the players' bar (bubbles are drawn on the canvas) */
+.live-dice-panel .hint{flex-basis:100%;margin:0}
+@media (pointer:coarse){#liveDice{min-width:44px;min-height:44px}}
 .rand-enc{padding:10px 14px;margin-bottom:12px}
 .key-room.hl{background:rgba(232,163,61,.12);box-shadow:inset 3px 0 0 #e8a33d}
 #mapCanvas.fogging{cursor:crosshair;touch-action:none}
@@ -2304,9 +2348,15 @@ html.live-open{overflow:hidden}
 .live-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .live-dist{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(20,16,10,.92);color:var(--gold2);border:1px solid #c9a24b;border-radius:6px;padding:4px 12px;font:700 17px Cinzel,serif;pointer-events:none}
 .live-dist[hidden]{display:none}
+.live-dist.over{color:#ef4444;border-color:#ef4444}
 .live-paused{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(7,8,13,.82);color:#f3e3b8;font:600 18px Cinzel,serif;text-align:center;padding:20px}
 .live-paused[hidden]{display:none}
 .live-paused p{margin:0}
+.live-conn{font:600 13px Georgia,serif;color:#f6bd62;white-space:nowrap}
+.live-conn[hidden]{display:none}
+.live-dots{display:inline-block;animation:liveDots 1.4s ease-in-out infinite}
+@keyframes liveDots{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.live-dots{animation:none}}
 .live-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .live-bar .btn{min-height:44px;min-width:84px}
 .live-bar .btn[aria-pressed=true]{border-color:#c9a24b}

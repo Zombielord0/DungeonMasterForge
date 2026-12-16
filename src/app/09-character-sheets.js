@@ -70,6 +70,7 @@ function pcEnsure(c) { if (pcUsesStandardRules(c)) { pcNums(c); if(c.death?.dead
 function pcPersist() {
   PCS.cur = currentPC; PCS.updated = Date.now();
   if (currentPC) { const i = PCS.roster.findIndex(x => x.id === currentPC.id); if (i >= 0) PCS.roster[i] = currentPC; }
+  if (typeof liveRefresh === "function") liveRefresh(); /* the live table: a hero's conditions show as markers (debounced; only while the DM hosts) */
   // Signed in to a campaign: save the sheet to the account. Party membership is separate.
   if (window.Portal && (Portal.cloud || Portal.privateMode?.())) { Portal.changed(); return; }
   pcWriteLocal();
