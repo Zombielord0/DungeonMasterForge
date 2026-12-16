@@ -96,9 +96,18 @@ const server = http.createServer((req, res) => {
   check("🌍 Open shows the campaign's world map", st.hash === "#world" && st.cur === eld && st.mode === "atlas" && st.view === eld, JSON.stringify(st));
 
   /* a campaign's NPCs and Lore only match places in its own world */
-  st = await p.evaluate(id => { const c = Store.get(id); c.npcs.push({ id: "n9", name: "Bran", role: "Miller", attitude: "Friendly", place: "Ashford", notes: "" }); Store.save(c); worldAdopt();
-    const n = Store.get(id).npcs.find(x => x.id === "n9"), pl = wp(n.placeId); return { id: n.placeId, world: pl && wpWorld(pl) }; }, ids.a);
-  check("an NPC in another world's campaign gets its own place, not the first world's of the same name", st.id !== "p1" && st.world === eld, JSON.stringify(st));
+  st = await p.evaluate(ids => {
+    const mill = W.places.find(x => x.name === "Ashford Mill"), a = Store.get(ids.a), b = Store.get(ids.b);
+    a.npcs.push({ id: "n9", name: "Bran", role: "Miller", attitude: "Friendly", place: "Ashford Mill", notes: "" }); Store.save(a);
+    b.npcs.push({ id: "n8", name: "Cora", role: "Miller", attitude: "Friendly", place: "Ashford Mill", notes: "" }); Store.save(b); worldAdopt();
+    const na = Store.get(ids.a).npcs.find(x => x.id === "n9"), nb = Store.get(ids.b).npcs.find(x => x.id === "n8");
+    return { mill: mill.id, millWorld: wpWorld(mill), a: na.placeId, aWorld: wp(na.placeId) && wpWorld(wp(na.placeId)), b: nb.placeId };
+  }, ids);
+  check("an NPC in another world's campaign gets its own place, not the first world's of the same name", st.millWorld === "world" && st.a !== st.mill && st.aWorld === eld, JSON.stringify(st));
+  check("an NPC in a first-world campaign still finds that place", st.b === st.mill, JSON.stringify(st));
+  promptAnswer = "Hollow Fen";
+  st = await p.evaluate(ids => { const was = W.cur; W.cur = WD_MAIN; const pl = wpPick(NL_NEW, "Bran", campWorld(Store.get(ids.a))); W.cur = was; return pl && wpWorld(pl); }, ids); /* the first world on screen: the place still goes to the campaign's */
+  check("＋ New place for a campaign's NPC goes into the campaign's world", st === eld, String(st));
 
   /* rename */
   promptAnswer = "Eldoria Prime";
@@ -129,10 +138,12 @@ const server = http.createServer((req, res) => {
   /* a campaign file carries its world and map to another browser */
   const ex = await p.evaluate(id => { worldLoad(); const c = Store.get(id); c.lore[0].wpId = W.places.find(x => wpWorld(x) === c.worldId && !x.parent).id; Store.save(c); return JSON.parse(JSON.stringify(campExtras(c))); }, ids.a);
   check("a campaign's export names its world and brings its map", ex.worldDef && ex.worldDef.id === eld && ex.worldDef.name === "Eldoria Prime" && ex.worldMap && !!ex.worldMap.seed, JSON.stringify(ex.worldDef));
+  ex.worldMap.img = "atlas-world"; /* a picture key in a file must not point the new world at this browser's pictures */
   const q = await open();
   await q.evaluate(() => localStorage.setItem(WORLD_KEY, JSON.stringify({ places: [{ id: "q1", name: "Elsewhere", type: "town", parent: null }] })));
-  st = await q.evaluate(async ex => { worldLoad(); const out = await campExtrasAdopt(ex); const w = wdRec(ex.worldDef.id); return { out, made: !!w && w.name, map: !!(w && w.atlas && w.atlas.seed), placesIn: w ? [...wdPlaces(w.id)].length : 0, firstMap: !!W.atlas, mainPlaces: [...wdPlaces("world")].length }; }, ex);
+  st = await q.evaluate(async ex => { worldLoad(); const out = await campExtrasAdopt(ex); const w = wdRec(ex.worldDef.id); return { out, made: !!w && w.name, map: !!(w && w.atlas && w.atlas.seed), img: w && w.atlas && w.atlas.img, placesIn: w ? [...wdPlaces(w.id)].length : 0, firstMap: !!W.atlas, mainPlaces: [...wdPlaces("world")].length }; }, ex);
   check("importing it makes the world with its map and places", st.made === "Eldoria Prime" && st.map && st.placesIn > 0, JSON.stringify(st));
+  check("an imported world's map keeps no picture key from the file", st.img === undefined, JSON.stringify(st));
   check("and leaves the other browser's own world alone", !st.firstMap && st.mainPlaces === 1, JSON.stringify(st));
   const bad = await q.evaluate(async () => { const n = W.worlds.length; await campExtrasAdopt({ worldDef: { id: "<img src=x>", name: "Bad" }, world: [{ id: "wd-x", type: "world", name: "Sneaky" }] }); return W.worlds.length - n; });
   check("an import with a malformed world id or a world hidden in its places adds no world", bad === 0, String(bad));

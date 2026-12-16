@@ -603,7 +603,7 @@ function npcPlaceFix(n, c) {
   if (!name) { if (n.placeId) { delete n.placeId; return true; } return false; }
   let p = c && (c.lore || []).map(l => l.wpId && wp(l.wpId)).find(x => x && x.name.toLowerCase() === name);
   const wid = c ? campWorld(c) : null, named = W.places.filter(x => x.name.toLowerCase() === name); /* a campaign's NPCs only match places in its own world */
-  p = p || named.find(x => wpWorld(x) === (wid || WD_MAIN)) || wpNew({ name: String(n.place).trim().slice(0, 80), type: wpGuessType(n.place), ...(wid ? { world: wid } : {}) });
+  p = p || named.find(x => wpWorld(x) === (wid || WD_MAIN)) || (!c && named[0]) || wpNew({ name: String(n.place).trim().slice(0, 80), type: wpGuessType(n.place), ...(wid ? { world: wid } : {}) });
   n.placeId = p.id; n.place = p.name; return true;
 }
 function worldAdopt() {
