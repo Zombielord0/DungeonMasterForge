@@ -50,6 +50,7 @@ const server = http.createServer((req, res) => {
   await p.click('#fightWin [data-ea="complete"]'); await p.waitForSelector("#modal.open");
   await p.click("#modalYes"); await p.waitForTimeout(300);
   check("Complete combat marks the encounter Done and closes the fight window", await p.evaluate(id => curCamp().encounters.find(x => x.id === id).status === "Done" && !document.getElementById("fightWin"), ids.a));
+  check("Complete combat leaves no turn-order display open for the finished fight", await p.evaluate(id => !ruDisplayIs("fight", "eid", id), ids.a));
   check("no page errors", errs.length === 0, errs.join("; "));
   await browser.close(); server.close();
   console.log(fails ? `${fails} check(s) failed` : "All Encounters tab checks passed"); process.exit(fails ? 1 : 0);

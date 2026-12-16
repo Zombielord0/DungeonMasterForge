@@ -1927,6 +1927,7 @@ async function encClick(ev) {
     e.status = "Done"; e.turn = null;
     if (canXP) await encAwardXP(c, e, false);
     if (HOST.enc && HOST.enc.eid === e.id) { HOST.enc = null; hostSend(); }
+    if (ruDisplayIs("fight", "eid", e.id)) ruDisplayClose("fight");
     if (playersFight(c.id, e.id)) playersFightSet(null);
     Store.save(c);
     if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) fightClose();
