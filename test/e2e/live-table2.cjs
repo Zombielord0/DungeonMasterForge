@@ -1538,6 +1538,21 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       check("the DM's own sheet changes refresh the markers", dmPc && Array.isArray(rx0) && !rx0.includes("Prone") && Array.isArray(rx1) && rx1.includes("Prone"), J({ dmPc, rx0, rx1 }));
       await dm.evaluate(id => { const c = PCS.roster.find(x => x.id === id); if (c) { pcCondToggle(c, "prone", false, "other", { items: false }); pcPersist(); } location.hash = "map"; }, rexPc);
 
+      // fix 5: a roll the server refused makes no bubble
+      await fresh();
+      await rex.evaluate(() => { window.__bubbles = []; });
+      await pl.route("**/api/campaigns/*/rolls", r => r.request().method() === "POST" ? r.fulfill({ status: 500, contentType: "application/json", body: "{}" }) : r.continue());
+      if (await pl.evaluate(() => !!document.getElementById("liveDicePanel")?.hidden)) await pl.click("#liveDice", { timeout: 3000 }).catch(() => { });
+      await pl.click("#liveDiceRoll", { timeout: 3000 }).catch(() => { });
+      await dm.waitForTimeout(2000);
+      const refused = await rex.evaluate(() => window.__bubbles.length);
+      await pl.unroute("**/api/campaigns/*/rolls");
+      await fresh();
+      await pl.click("#liveDiceRoll", { timeout: 3000 }).catch(() => { });
+      await rex.waitForFunction(() => window.__bubbles.length > 0, null, { timeout: 3000 }).catch(() => { });
+      const posted = await rex.evaluate(() => window.__bubbles.length);
+      check("a roll the server refused makes no bubble", refused === 0 && posted === 1, J({ refused, posted }));
+
     }
 
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));

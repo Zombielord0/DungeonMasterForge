@@ -1780,8 +1780,9 @@ function shareRoll(c, e, o) {
   const mode = e.mode === "adv" ? " (advantage)" : e.mode === "dis" ? " (disadvantage)" : "";
   const extra = e.crit ? " · critical hit!" : e.fumble ? " · natural 1" : e.nat20 ? " · natural 20" : "";
   const text = `${e.label}: ${e.total}${mode}${extra}`;
-  api(campPath("rolls"), { method: "POST", body: { characterId: c.id, text } }).catch(() => { });
-  if (typeof liveRollOut === "function") liveRollOut(c.id, text);
+  /* the live table's bubble only once the roll is really posted (api() resolves with ok:false when the server refuses) */
+  api(campPath("rolls"), { method: "POST", body: { characterId: c.id, text } })
+    .then(r => { if (r && r.ok && typeof liveRollOut === "function") liveRollOut(c.id, text); }).catch(() => { });
 }
 
 /* ------------------------------------------------------------ chat (DM <-> each player, and the players' party chat) */
