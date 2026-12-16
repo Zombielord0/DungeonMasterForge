@@ -1440,6 +1440,7 @@ function encCard(c, e) {
         </select></label>` : ""}
       ${(c.maps || []).some(m => m.id === e.mapId) ? `<button class="btn sm" type="button" data-openmap="${esc(e.mapId)}">Open encounter map</button>` : ""}
       <button class="btn sm primary" type="button" data-fopen="${esc(e.id)}" title="Open this fight full screen: turn order, conditions, saves and concentration">▶ Run fight</button>
+      <button class="btn sm" type="button" data-ea="complete" data-eid="${e.id}" title="Finish the fight: mark it Done and offer to award its XP">✔ Complete combat</button>
       <button class="btn sm ${fighting ? "" : "primary"}" data-ea="roll" data-eid="${e.id}">🎲 Roll enemy initiative</button>
       <label class="chk-inline" title="One initiative roll for each kind of monster, so all the goblins act together"><input type="checkbox" data-ef="groupInit" data-eid="${e.id}" ${e.groupInit ? "checked" : ""}> Group by monster</label>
       <button class="btn sm ${fighting ? "primary" : ""}" data-ea="next" data-eid="${e.id}" ${order.length ? "" : "disabled"}>Next turn ▶</button>
@@ -1819,6 +1820,15 @@ $("#fightBar").addEventListener("click", ev => {
 });
 campMain.addEventListener("change", ev => { if (ev.target.id === "randEnv") RAND.env = ev.target.value; if (ev.target.id === "randDiff") RAND.diff = ev.target.value; });
 /* the encounter buttons (data-ea): on the Tracker, and in the fight window, which can sit over any tab (05b-fight.js) */
+/* split an encounter's XP between the party's saved characters (the 🏆 button and Complete combat) */
+async function encAwardXP(c, e, ask) {
+  const M = encMath(c, e), P = partyChars(c).filter(x => x.pc).map(x => x.pc); if (!P.length || !M.raw) return;
+  if (ask && e.xpAwarded && !(await confirmBox("Award XP again?", `${M.raw.toLocaleString()} XP from “${e.name}” was already split between the party. Award it again?`, "Award again"))) return;
+  const share = Math.floor(M.raw / P.length), ready = [];
+  P.forEach(pc => { pc.xp = (+pc.xp || 0) + share; const nx = xpNext(pc); if (nx !== null && pc.xp >= nx) ready.push(pc.name); });
+  e.xpAwarded = true; Store.save(c); pcPersist(); renderTracker();
+  toast(`${share.toLocaleString()} XP each to ${P.map(x => x.name).join(", ")}.${ready.length ? ` Ready to level up: ${ready.join(", ")}.` : ""}`);
+}
 async function encClick(ev) {
   const tg = ev.target.closest("[data-enc-toggle]");
   if (tg && !ev.target.closest("button, a, input, select")) {
@@ -1908,13 +1918,19 @@ async function encClick(ev) {
     return;
   }
   if (!e) return;
-  if (a === "xp") {
-    const M = encMath(c, e), P = partyChars(c).filter(x => x.pc).map(x => x.pc); if (!P.length || !M.raw) return;
-    if (e.xpAwarded && !(await confirmBox("Award XP again?", `${M.raw.toLocaleString()} XP from “${e.name}” was already split between the party. Award it again?`, "Award again"))) return;
-    const share = Math.floor(M.raw / P.length), ready = [];
-    P.forEach(pc => { pc.xp = (+pc.xp || 0) + share; const nx = xpNext(pc); if (nx !== null && pc.xp >= nx) ready.push(pc.name); });
-    e.xpAwarded = true; Store.save(c); pcPersist(); renderTracker();
-    toast(`${share.toLocaleString()} XP each to ${P.map(x => x.name).join(", ")}.${ready.length ? ` Ready to level up: ${ready.join(", ")}.` : ""}`);
+  if (a === "xp") { await encAwardXP(c, e, true); return; }
+  if (a === "complete") {
+    const M = encMath(c, e), P = partyChars(c).filter(x => x.pc), canXP = P.length && M.raw && !e.xpAwarded;
+    const msg = canXP ? `“${e.name}” will be marked Done, and ${M.raw.toLocaleString()} XP (${Math.floor(M.raw / P.length).toLocaleString()} each) will be split between ${P.length} ${P.length === 1 ? "hero" : "heroes"}.`
+      : `“${e.name}” will be marked Done.${e.xpAwarded ? " Its XP was already awarded." : ""}`;
+    if (!(await confirmBox("Complete combat?", msg, canXP ? "Complete and award XP" : "Complete combat", { tone: "primary" }))) return;
+    e.status = "Done"; e.turn = null;
+    if (canXP) await encAwardXP(c, e, false);
+    if (HOST.enc && HOST.enc.eid === e.id) { HOST.enc = null; hostSend(); }
+    if (playersFight(c.id, e.id)) playersFightSet(null);
+    Store.save(c);
+    if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) fightClose();
+    renderTracker(); toast(`“${e.name}” is complete.`);
     return;
   }
   if (a === "delEnc") {

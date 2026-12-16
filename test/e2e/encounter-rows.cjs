@@ -42,6 +42,14 @@ const server = http.createServer((req, res) => {
   await p.evaluate(() => renderTracker());
   await p.click(`#enc-${ids.b} .enc-rname`); await p.evaluate(() => renderTracker());
   check("a row you closed stays closed after the page redraws", !(await body(ids.b).isVisible()));
+  await p.evaluate(id => fightOpen(id), ids.a);
+  await p.waitForSelector("#fightWin");
+  check("the fight window has Group by monster and Complete combat", await p.locator('#fightWin [data-ef="groupInit"]').count() === 1 && await p.locator('#fightWin [data-ea="complete"]').count() === 1);
+  await p.check(`#fightWin [data-ef="groupInit"]`);
+  check("Group by monster in the fight window saves on the encounter", await p.evaluate(id => curCamp().encounters.find(x => x.id === id).groupInit === true, ids.a));
+  await p.click('#fightWin [data-ea="complete"]'); await p.waitForSelector("#modal.open");
+  await p.click("#modalYes"); await p.waitForTimeout(300);
+  check("Complete combat marks the encounter Done and closes the fight window", await p.evaluate(id => curCamp().encounters.find(x => x.id === id).status === "Done" && !document.getElementById("fightWin"), ids.a));
   check("no page errors", errs.length === 0, errs.join("; "));
   await browser.close(); server.close();
   console.log(fails ? `${fails} check(s) failed` : "All Encounters tab checks passed"); process.exit(fails ? 1 : 0);

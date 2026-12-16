@@ -2292,3 +2292,6 @@ html.landing-only #storeBadge{display:none!important}
 .encard .enc-body{margin-top:10px;padding-top:10px;border-top:1px solid var(--ru-line)}
 .encard .enc-body[hidden]{display:none}
 .encard .add-foe input[type=search]{flex:1;min-width:200px}
+
+/* the yes/no box must sit above the full-screen fight window (z-index 62), or Complete combat and Re-roll could not be answered */
+#modal.open{z-index:70}
