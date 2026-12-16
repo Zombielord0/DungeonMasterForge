@@ -122,6 +122,7 @@ Live site: https://dungeonmasterforge.netlify.app (Netlify; production branch `m
 | `05d-foe-turns.js` | Each foe's turn in the fight window (C6.2, 2026-12-08): Action, Bonus action, Reaction and limited or Recharge powers (`foeTurnHTML`, `foeTurnStart`, `m.econ`) |
 | `06-npcs-world.js` | NPC generator, Your NPCs, the World tab and World builder |
 | `06b-atlas.js` | World and region maps: terrain (`atlasTerrain`), drawing (`atlasDraw`), pins (`atlasPinsFill`), the map view, import, the TV |
+| `06d-worlds.js` | Several worlds: each with its own map and places, campaigns linked to one (`c.worldId`), the new-world maker |
 | `07a-classes.js` | `CLASS_DATA`, class feature text, subclasses (`subclassList`, `subclassLevel`), `classList`, homebrew classes (`hbClassData`) |
 | `07b-feats-homebrew.js` | Feats (`FEATS`, `featList`), homebrew (`HB`, `hbApply`, `HB_FX`, `hbEffects`), pending homebrew |
 | `07c-species.js` | Species (`PC_RACES`, `raceInfo`), their defences, species features by level |

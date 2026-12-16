@@ -38,7 +38,7 @@ Moved here from `CLAUDE.md` on 2026-11-17, unchanged except that `public/index.h
 
 ## World tab (2026-11-17)
 
-- **Data:** `W.places = [{id, name, type, parent, desc, sections?, tags?, imgUrl?, mwId?}]` in localStorage `dmforge.world.v1` (`worldLoad`/`worldSave`, in `BACKUP_KEYS`). It's shared by every campaign. Types and icons are in `WP_TYPES`; `wpGuessType(...texts)` guesses one (tags first, then name, then description).
+- **Data:** `W.places = [{id, name, type, parent, desc, sections?, tags?, imgUrl?, mwId?}]` in localStorage `dmforge.world.v1` (`worldLoad`/`worldSave`, in `BACKUP_KEYS`). Every campaign that uses the same world shares it. Since 2026-12-16 a DM can keep several worlds (top-level places carry `world`, campaigns carry `worldId`; see Several worlds in `world-maps.md`). Types and icons are in `WP_TYPES`; `wpGuessType(...texts)` guesses one (tags first, then name, then description).
   - Helpers: `wp(id)`, `wpPath`/`wpPathText`, `wpKids(id)` (a place whose parent is missing counts as top level), `wpUnder(id)` (itself plus everything inside), `wpNew`.
 - **Lore link:** a campaign has a place when its Lore has `{type:"place", wpId}`.
   - `worldAdopt()` links Lore places to World places (by `wpId`, then `mwId`, then name; otherwise it makes one), and turns NPC `place` names into `placeId` (`npcPlaceFix`). It runs after `Store.init`, on the NPC and World tabs, in the Tracker's NPCs tab, after Lore saves and after both kinds of campaign import.

@@ -437,8 +437,9 @@ function atlasDraw(cv, m, o = {}) {
    map, m marks a pin the DM moved. "Found by the players" is place.found (one campaign per world). */
 const ATLAS_PIN = new Set(["city", "town", "village", "dungeon", "landmark", "wilderness", "other"]);
 const ATLAS_STOP = new Set(["city", "town", "village", "dungeon"]); // what's inside these isn't on a terrain map
-function atlasOf(id) { if (id === "world") return W.atlas || null; const p = wp(id); return p && p.type === "region" ? p.atlas || null : null; }
-function atlasSet(id, m) { if (id === "world") W.atlas = m; else wp(id).atlas = m; return m; }
+/* a world's map: "world" (the first world) is W.atlas, another world's is on its record (06d-worlds.js) */
+function atlasOf(id) { if (atlasIsWorld(id)) return id === WD_MAIN ? W.atlas || null : wdRec(id).atlas || null; const p = wp(id); return p && p.type === "region" ? p.atlas || null : null; }
+function atlasSet(id, m) { if (id === WD_MAIN) W.atlas = m; else if (atlasIsWorld(id)) wdRec(id).atlas = m; else wp(id).atlas = m; return m; }
 function atlasMake(id, o = {}) {
   const m = { v: 2, seed: uid("at"), shape: ATLAS_SHAPES[o.shape] ? o.shape : "coast", land: ATLAS_LANDS[o.land] ? o.land : "balanced", climate: ATLAS_CLIMATES[o.climate] ? o.climate : "temperate", pins: {}, names: [] };
   m.names = atlasNames(m); return atlasSet(id, m);
@@ -451,7 +452,7 @@ function atlasPlaces(id) {
     if (ATLAS_PIN.has(k.type)) out.push({ p: k, area: false });
     if (!ATLAS_STOP.has(k.type)) walk(k.id);
   });
-  if (id === "world") W.places.filter(x => !x.parent || !wp(x.parent)).forEach(x => { if (x.type === "region") out.push({ p: x, area: true }); else if (ATLAS_PIN.has(x.type)) out.push({ p: x, area: false }); });
+  if (atlasIsWorld(id)) wpRoots(id).forEach(x => { if (x.type === "region") out.push({ p: x, area: true }); else if (ATLAS_PIN.has(x.type)) out.push({ p: x, area: false }); });
   else walk(id);
   return out;
 }
@@ -532,7 +533,7 @@ function atlasPins(id, player) {
    W.mode = "atlas" with W.atlasId (a region id or "world") shows atlasViewHTML() in #worldMain. On the canvas: press a pin
    and drag to move it; click a pin for its menu (#atlasMenu); click a region's name to open its map. */
 const ATLAS_VIEW = { labels: [], drag: null, menu: null, pic: false };
-function atlasName(id) { return id === "world" ? "The World" : (wp(id) || {}).name || "Region"; }
+function atlasName(id) { return atlasIsWorld(id) ? wdName(id) : (wp(id) || {}).name || "Region"; }
 function atlasOpen(id) {
   if (!W.loaded) worldLoad();
   W.mode = "atlas"; W.atlasId = id; ATLAS_VIEW.menu = null;
@@ -569,7 +570,7 @@ function atlasTv(id) {
 }
 function atlasViewHTML() {
   const id = W.atlasId, m = atlasOf(id), name = atlasName(id), sel = (attr, opts, v) => `<select ${attr}>${Object.entries(opts).map(([k, l]) => `<option value="${k}" ${k === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
-  const back = id === "world" ? "" : `<button class="btn sm" type="button" data-at="back" style="flex:0 0 auto">← ${esc(name)}</button>`;
+  const back = atlasIsWorld(id) ? wdToolsHTML(id) : `<button class="btn sm" type="button" data-at="back" style="flex:0 0 auto">← ${esc(name)}</button>`;
   if (!m) return `<div class="card atlas-card"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><h2 style="margin:0;flex:1">🗺️ ${esc(name)}</h2>${back}</div>
     <p class="muted">No map yet. Choose the kind of land and make one; you can roll again until you like it.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end"><div class="field" style="flex:0 1 160px"><label>Shape</label>${sel("data-at-shape", ATLAS_SHAPES, "coast")}</div>
@@ -588,7 +589,7 @@ function atlasViewHTML() {
       <button class="btn sm primary" type="button" data-at="tv" style="flex:0 0 auto">${atlasOnTv(id) || ruDisplayIs("world","id",id) ? "📺 Off TV" : "📺 Show on TV"}</button>
       <button class="btn sm" type="button" data-ru-world-display>Open separate player display</button></div>
     <div class="atlas-wrap"><canvas id="atlasCv" aria-label="Map of ${esc(name)}"></canvas><div id="atlasMenu" class="atlas-menu" hidden></div></div>
-    <p class="hint" style="margin:6px 0 0">Dashed pins are places the players haven't found; the TV leaves them out. Click a pin to reveal it or open it, drag it to move it${id === "world" ? ", and click a region's name to open its map" : ""}.</p>
+    <p class="hint" style="margin:6px 0 0">Dashed pins are places the players haven't found; the TV leaves them out. Click a pin to reveal it or open it, drag it to move it${atlasIsWorld(id) ? ", and click a region's name to open its map" : ""}.</p>
     ${off.length ? `<p class="hint">Not on the map: ${off.map(x => `<button class="chip" type="button" data-at="unhide" data-id="${esc(x.p.id)}">${esc(x.p.name)} ＋</button>`).join(" ")}</p>` : ""}
     ${!m.img && (m.names || []).length ? `<div class="field" style="margin-top:10px"><label>Names on the map</label><div class="atlas-names">${m.names.map(f => `<label class="lbl" style="margin:0">${{ mountains: "⛰ Mountains", forest: "🌲 Forest", river: "〰 River", sea: "🌊 Sea", lake: "💧 Lake" }[f.kind] || f.kind}<input type="text" maxlength="60" data-atname="${esc(f.id)}" value="${esc(f.name)}" placeholder="(no name)"></label>`).join("")}</div></div>` : ""}
   </div>`;
@@ -666,7 +667,7 @@ function atlasHit(e) {
       return;
     }
     const a = b.dataset.at;
-    if (a === "world") atlasOpen("world");
+    if (a === "world") atlasOpen(wdCur());
     else if (a === "open") atlasOpen(b.dataset.id || W.sel);
     else if (a === "back") { W.mode = "place"; W.sel = id; renderWorld(); }
     else if (a === "make") {
@@ -713,7 +714,7 @@ function atlasHit(e) {
       if (ruDisplayIs("world","id",W.atlasId)) ruDisplayPing("world",x,y);
       return;
     }
-    if (d.pin.area && W.atlasId === "world") { atlasOpen(d.pin.id); return; }
+    if (d.pin.area && atlasIsWorld(W.atlasId)) { atlasOpen(d.pin.id); return; }
     atlasMenuShow(d.pin);
   });
 })();

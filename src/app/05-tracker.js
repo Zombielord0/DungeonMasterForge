@@ -194,6 +194,7 @@ function renderTrackerMain() {
       <div class="camp-title-actions"><button class="btn sm" id="exportCamp">Export campaign</button><button class="btn sm danger" id="delCamp">Delete</button></div></div>
     <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap">
       <div style="flex:0 0 auto" class="row"><label class="lbl" for="campPartyLevel" style="margin:0">Party level</label><input id="campPartyLevel" type="number" min="1" max="20" data-field="currentLevel" value="${c.currentLevel || 1}" style="width:70px"></div>
+      ${!window.Portal?.views || Portal.views.includes("world") ? `<div style="flex:0 1 auto" class="row camp-world"><label class="lbl" for="campWorld" style="margin:0">World</label><select id="campWorld" data-field="worldId" style="max-width:220px">${wdOptionsHTML(campWorld(c))}</select><button class="btn sm" type="button" data-campworld="1" title="Open this world's map on the World tab">🌍 Open</button></div>` : ""}
       <div style="flex:1;min-width:200px"><div class="row" style="justify-content:space-between;font-size:14px" ><span class="muted">Story progress</span><span><b id="pctTxt">${pct}%</b> <span class="muted">(${done}/${tot} ${c.gen && c.gen.outline.kind === "oneshot" ? "scenes" : "chapters"})</span></span></div><div class="progress"><div id="pctBar" style="width:${pct}%"></div></div></div>
     </div>
     <div class="stats"><span><b>${c.sessions.length}</b> sessions played</span><span><b>${active}</b> active quests</span><span><b>${c.party.length}</b> heroes</span><span><b>${c.npcs.length}</b> NPCs</span></div>
@@ -483,8 +484,9 @@ $("#importFile").addEventListener("change", async e => {
 function campExtras(c) {
   const ids = new Set([...(c ? c.lore || [] : []).map(l => l.wpId), ...(c ? c.npcs || [] : []).map(n => n.placeId)].filter(id => id && wp(id)));
   [...ids].forEach(id => wpPath(wp(id)).forEach(x => ids.add(x.id)));
-  const world = W.places.filter(p => ids.has(p.id));
-  return { items: IT.custom.map(({ hay, hayD, ...x }) => x), homebrew: HB.list.slice(), monsters: MB.lib.slice(), world, ...(W.atlas && world.some(p => p.type === "region" && !p.parent) ? { worldMap: W.atlas } : {}) };
+  const world = W.places.filter(p => ids.has(p.id)), wid = campWorld(c), wmap = atlasOf(wid), named = wid !== WD_MAIN || wdRec(WD_MAIN);
+  /* the campaign's world travels with it: its name (worldDef) and its map, when the campaign has a place on it */
+  return { items: IT.custom.map(({ hay, hayD, ...x }) => x), homebrew: HB.list.slice(), monsters: MB.lib.slice(), world, ...(named ? { worldDef: { id: wid, name: wdName(wid) } } : {}), ...(wmap && world.some(p => !p.parent && (p.type === "region" || ATLAS_PIN.has(p.type))) ? { worldMap: wmap } : {}) };
 }
 function campaignPictureRefs(c) {
   const refs = [];
@@ -567,20 +569,28 @@ async function campExtrasAdopt(ex) {
   });
   if (nm && mbSaveLib()) { bsCustomRefresh(); if (MB.f) mbRenderLib(); out.push(plural(nm, "custom monster")); }
   // World places (with their parents): same id or same name counts as having it
-  if (Array.isArray(ex.world) && ex.world.length) {
-    if (!W.loaded) worldLoad();
+  if (!W.loaded) worldLoad();
+  const exPlaces = Array.isArray(ex.world) ? ex.world : [];
+  if (exPlaces.length || ex.worldDef) {
     const map = {}, add = [];
-    ex.world.forEach(x => { if (!x || !x.id || !x.name) return; const had = wp(x.id) || W.places.find(y => lc(y.name) === lc(x.name)); if (had) map[x.id] = had.id; else { add.push({ ...x }); map[x.id] = x.id; } });
+    const def = ex.worldDef && typeof ex.worldDef.id === "string" && /^wd-[\w-]{1,40}$/.test(ex.worldDef.id) ? ex.worldDef : null;
+    const into = def ? def.id : WD_MAIN, have = into === WD_MAIN || !!wdRec(into), sameWorld = y => have && wpWorld(y) === into; /* a same-name place only counts in the world the campaign uses (none yet in a world this browser lacks) */
+    exPlaces.forEach(x => { if (!x || !x.id || !x.name || wdIs(x)) return; const had = wp(x.id) || W.places.find(y => lc(y.name) === lc(x.name) && sameWorld(y)); if (had) map[x.id] = had.id; else { add.push({ ...x }); map[x.id] = x.id; } });
     const repin = a => a && a.pins ? { ...a, pins: Object.fromEntries(Object.entries(a.pins).map(([k, v]) => [map[k] || k, v])) } : a; // pins follow places that matched by name
     add.forEach(x => { x.parent = x.parent ? map[x.parent] || null : null; if (x.atlas) x.atlas = repin(x.atlas); W.places.push(x); });
-    const wmap = !W.atlas && ex.worldMap && ex.worldMap.seed;
+    /* the campaign's own world (worldDef): a world this browser doesn't have is made, with the file's map */
+    const newWorld = def && !wdRec(def.id) ? { id: def.id, type: "world", name: String(def.name || "").trim().slice(0, 80) || "Imported world", ...(ex.worldMap && ex.worldMap.seed ? { atlas: repin(ex.worldMap) } : {}) } : null;
+    if (newWorld) { W.worlds.push(newWorld); out.push(`the world “${newWorld.name}”`); }
+    const wmap = !def && !W.atlas && ex.worldMap && ex.worldMap.seed;
     if (wmap) { W.atlas = repin(ex.worldMap); out.push("the World map"); }
-    if (add.length || wmap) { worldSave(); if (add.length) out.push(plural(add.length, "World place")); }
+    if (add.length || wmap || newWorld) { worldSave(); if (add.length) out.push(plural(add.length, "World place")); }
   }
   return out;
 }
 const campMain = $("#campMain");
 const TN = { tab: "" }; /* the Tracker NPCs tab's place tab */
+/* the campaign's world: 🌍 Open shows that world's map on the World tab */
+campMain.addEventListener("click", e => { if (!e.target.closest("[data-campworld]")) return; const c = curCamp(); if (!c) return; W.curSet = true; wdSetCur(campWorld(c)); W.camp = ""; W.mode = "atlas"; W.atlasId = W.cur; location.hash = "world"; });
 campMain.addEventListener("click", e => { const t = e.target.closest("[data-tntab]"); if (!t) return; TN.tab = t.dataset.tntab; renderTracker(); const nb = campMain.querySelector(`[data-tntab="${CSS.escape(TN.tab)}"]`); if (nb) nb.focus(); });
 campMain.addEventListener("change", e => {
   const t = e.target; if (!t.dataset || !t.dataset.npcplace) return;
