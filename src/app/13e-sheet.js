@@ -348,7 +348,7 @@ spFiltersSync();
       }
       if (e.target.closest("[data-rdtoggle]")) { ROLL.open = !ROLL.open; $("#rollDock").outerHTML = rollDockHTML(c); $("[data-rdtoggle]")?.focus(); return; }
       if (e.target.closest("[data-rdclear]")) { c.rollLog = []; pcPersist(); $("#rollDock").outerHTML = rollDockHTML(c); $("[data-rdtoggle]")?.focus(); return; }
-      if (e.target.matches("[data-rdshare]")) { localStorage.setItem(SHARE_ROLLS_KEY, e.target.checked ? "1" : "0"); toast(e.target.checked ? "Your rolls now show in the DM's activity feed" : "Your rolls stay on your screen"); }
+      if (e.target.matches("[data-rdshare]")) { localStorage.setItem(SHARE_ROLLS_KEY, e.target.checked ? "1" : "0"); toast(e.target.checked ? "Your rolls now show in the DM's activity feed and on the live table" : "Your rolls stay on your screen"); }
       return;
     }
     if (!pcUsesStandardRules(c)) return;
@@ -492,7 +492,7 @@ spFiltersSync();
     if (e.target.closest("[data-rdtoggle]")) { ROLL.open = !ROLL.open; $("#rollDock").outerHTML = rollDockHTML(c); const t = $("[data-rdtoggle]"); if (t) t.focus(); return; }
     if(e.target.matches("[data-lucky-next]")){const r=revisedLuckyResource(c);if(r&&resLeft(c,r)&&e.target.checked)c.luckyNext=true;else delete c.luckyNext;pcPersist();return;}
     if(e.target.matches("[data-halfling-luck]")){c.halflingLuck=e.target.checked;pcPersist();return;}
-    if (e.target.matches("[data-rdshare]")) { localStorage.setItem(SHARE_ROLLS_KEY, e.target.checked ? "1" : "0"); toast(e.target.checked ? "Your rolls now show in the DM's activity feed" : "Your rolls stay on your screen"); return; }
+    if (e.target.matches("[data-rdshare]")) { localStorage.setItem(SHARE_ROLLS_KEY, e.target.checked ? "1" : "0"); toast(e.target.checked ? "Your rolls now show in the DM's activity feed and on the live table" : "Your rolls stay on your screen"); return; }
     if (e.target.closest("[data-rdclear]")) { c.rollLog = []; pcPersist(); $("#rollDock").outerHTML = rollDockHTML(c); return; }
     const cd = e.target.closest("[data-cond]");
     if (cd) {

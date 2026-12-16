@@ -79,7 +79,7 @@ const Portal = window.Portal = {
   /* the campaign's Gestalt rules (Phase 10): the DM's Tracker campaign, or what the DM shared */
   /* null while a player's page hasn't heard the rules yet: the server, which checks every save, decides meanwhile */
   gestaltRules: () => isDM() ? Store.get(trackerId())?.gestaltRules : S.sharedLoaded ? S.shared.journal?.data?.gestaltRules : null,
-  rolled: (c, e) => shareRoll(c, e),
+  rolled: (c, e, o) => shareRoll(c, e, o),
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
   artworkOwner: () => S.user?.id ?? null,
@@ -1772,13 +1772,16 @@ function renderTurnBar() {
   bar.innerHTML = `<details ${wasOpen ? "open" : ""}><summary>⚔ ${esc(T.name || "Fight")}${+T.round > 0 ? ` · Round ${+T.round}` : ""}${you ? ` · <b>Your turn!</b>` : cur ? ` · Now: <b>${esc(cur.name)}</b>${next && next !== cur ? ` · Next: ${esc(next.name)}` : ""}` : " · Rolling initiative…"}</summary>
     <div class="tb-list">${T.rows.map(chip).join("")}</div></details>`;
 }
-/* a player's roll, shared with the DM's activity feed when they've ticked "Share my rolls with the DM" */
-function shareRoll(c, e) {
-  if (!Portal.cloud || isDM() || localStorage.getItem("dmforge.shareRolls") !== "1" || !c || !S.party.has(c.id) || !e) return;
+/* a player's roll, shared with the DM's activity feed when they've ticked "Share my rolls with the DM and the live table",
+   or when it comes from the live table's dice button (o.share: a roll at the table is public); also over their token on the table */
+function shareRoll(c, e, o) {
+  const share = (o && o.share === true) || localStorage.getItem("dmforge.shareRolls") === "1";
+  if (!Portal.cloud || isDM() || !share || !c || !S.party.has(c.id) || !e) return;
   const mode = e.mode === "adv" ? " (advantage)" : e.mode === "dis" ? " (disadvantage)" : "";
   const extra = e.crit ? " · critical hit!" : e.fumble ? " · natural 1" : e.nat20 ? " · natural 20" : "";
   const text = `${e.label}: ${e.total}${mode}${extra}`;
   api(campPath("rolls"), { method: "POST", body: { characterId: c.id, text } }).catch(() => { });
+  if (typeof liveRollOut === "function") liveRollOut(c.id, text);
 }
 
 /* ------------------------------------------------------------ chat (DM <-> each player, and the players' party chat) */

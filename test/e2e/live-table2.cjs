@@ -1278,6 +1278,168 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       check("marker controls are big enough on a phone", Array.isArray(sizes) && sizes.length >= 15 && sizes.every(([w, h]) => w >= 44 && h >= 44) && Array.isArray(dmSizes) && dmSizes.length === 14 && dmSizes.every(([w, h]) => w >= 44 && h >= 44), J({ sizes, dmSizes }));
     }
 
+    // ======== Task 11: dice on the table (bubbles over the roller's token, and the table's dice button) ========
+    {
+      const J = JSON.stringify;
+      const { devices } = require("playwright");
+      /* the real heroes from Task 9: Pia's Ilsa and Rex's Brom */
+      const piaPc = await pl.evaluate(() => (PCS.roster.find(c => c.name === "Ilsa") || {}).id || null);
+      const rexPc = await rex.evaluate(() => (PCS.roster.find(c => c.name === "Brom") || {}).id || null);
+      /* a fresh map with just the two heroes, well apart and away from the top edge; everything revealed */
+      const D = await dm.evaluate(([a, b, pa, pr]) => {
+        Portal.ownerOf = id => ({ pcPia: a, pcRex: b, [pa]: a, [pr]: b })[id] || null;
+        const c = Store.get(Portal.linkedTrackerId());
+        location.hash = "map"; $("#mapSeed").value = "LIV2-DICE"; renderMap(); selectMapCampaign(c.id); mapMode("run");
+        for (const t of mapCampaignTokens().slice()) HOST.tokens.splice(HOST.tokens.indexOf(t), 1);
+        $("#tokParty").click();
+        const pp = c.party.find(p => p.pcId === pa), rp = c.party.find(p => p.pcId === pr);
+        for (const t of mapCampaignTokens().slice()) if (!pp || !rp || (t.partyId !== pp.id && t.partyId !== rp.id)) HOST.tokens.splice(HOST.tokens.indexOf(t), 1);
+        const d = currentMap, free = [];
+        for (let y = 4; y < d.H - 1 && free.length < 2; y++) for (let x = 6; x < d.W - 6 && free.length < 2; x++) if (d.grid[y * d.W + x] > 0 && !free.some(f => Math.abs(f[1] - y) < 5)) free.push([x, y]);
+        const pt = mapCampaignTokens().find(t => pp && t.partyId === pp.id), rt = mapCampaignTokens().find(t => rp && t.partyId === rp.id);
+        pt.x = free[0][0]; pt.y = free[0][1]; rt.x = free[1][0]; rt.y = free[1][1];
+        HOST.fog.fill(1); tokChanged(); fogChanged();
+        return { map: liveMapId(d), pia: String(pt.id), rex: String(rt.id), piaAt: [pt.x, pt.y] };
+      }, [piaId, rexId, piaPc, rexPc]);
+      for (const p of [pl, rex]) {
+        if (!await p.evaluate(() => Array.isArray(window.nopes))) await hook(p);
+        await p.evaluate(() => { location.hash = "live"; });
+        await p.waitForFunction(() => document.querySelector("#view-live.active"), null, { timeout: 5000 }).catch(() => { });
+        if (!await p.evaluate(() => LIVE.peers.get("dm")?.state === "open")) await p.evaluate(() => liveJoin());
+        await p.waitForFunction(m => LIVE.peers.get("dm")?.state === "open" && window.scene && scene.map.id === m, D.map, { timeout: 20000 }).catch(() => { });
+        await p.evaluate(() => { window.__bubbles = []; if (!window.__bubHooked) { liveOn("bubble", m => window.__bubbles.push(m)); window.__bubHooked = true; } });
+      }
+      await settle();
+      const fresh = () => dm.evaluate(ids => ids.forEach(i => LIVE_RATE.delete(i)), [piaId, rexId]);
+      const clearBub = () => Promise.all([pl, rex].map(p => p.evaluate(() => { window.__bubbles = []; })));
+      const rexBub = () => rex.evaluate(() => window.__bubbles.slice());
+      const rolls = () => dm.evaluate(async () => { const me = await (await fetch("/api/me")).json(); return (await (await fetch(`/api/campaigns/${me.campaigns[0].id}/activity`)).json()).map(a => a.summary).filter(s => /^🎲/.test(s)); });
+      const dmBub = () => dm.evaluate(() => typeof LIVE_BUBBLES === "undefined" ? null : LIVE_BUBBLES.map(b => ({ id: b.id, text: b.text })));
+      const lastLog = () => pl.evaluate(id => { const c = PCS.roster.find(x => x.id === id); return c && c.rollLog && c.rollLog[0] ? { label: c.rollLog[0].label, total: c.rollLog[0].total, d: c.rollLog[0].d, mode: c.rollLog[0].mode } : null; }, piaPc);
+      const waitBub = (pred, ms = 3000) => rex.waitForFunction(pred, null, { timeout: ms }).catch(() => { });
+
+      // a shared roll from the sheet pops up over the roller's token
+      await fresh(); await clearBub();
+      const n0 = (await rolls()).length;
+      await pl.evaluate(id => { localStorage.setItem("dmforge.shareRolls", "0"); location.hash = "roster"; RC.id = id; ROLL.open = true; renderRosterTab(); }, piaPc);
+      await pl.waitForSelector("[data-rdshare]", { state: "attached", timeout: 8000 }).catch(() => { });
+      const tick = await pl.evaluate(() => { const b = document.querySelector("[data-rdshare]"); if (!b) return null; b.click(); return { on: b.checked, text: b.closest("label").textContent.trim() }; });
+      await pl.evaluate(() => document.querySelector('[data-roll="save:dex"]')?.click());
+      await waitBub(() => window.__bubbles.length > 0);
+      await dm.waitForTimeout(600);
+      const s1 = { log: await lastLog(), rex: await rexBub(), dm: await dmBub(), feed: (await rolls()).slice(0, n0 + 2) };
+      const n1 = (await rolls()).length;
+      check("a shared roll from the sheet pops up over the roller's token",
+        !!tick && tick.on && tick.text === "Share my rolls with the DM and the live table" && !!s1.log && s1.rex.length === 1 && s1.rex[0].id === D.pia && s1.rex[0].text.includes(String(s1.log.total)) &&
+        Array.isArray(s1.dm) && s1.dm.some(b => b.id === D.pia) && n1 === n0 + 1 && s1.feed.some(s => s.includes(s1.log.label)),
+        J({ tick, s1, n0, n1 }));
+
+      // a private roll stays private: the tick off, a sheet roll gives Rex nothing and the feed no line
+      await fresh(); await clearBub();
+      const untick = await pl.evaluate(() => { const b = document.querySelector("[data-rdshare]"); if (!b) return null; b.click(); return b.checked; });
+      await pl.evaluate(() => document.querySelector('[data-roll="save:dex"]')?.click());
+      await dm.waitForTimeout(1500);
+      const s2 = { rex: await rexBub(), n: (await rolls()).length };
+      check("a private roll stays private", untick === false && s2.rex.length === 0 && s2.n === n1, J({ untick, s2, n1 }));
+
+      // the table's dice button rolls and shares, tick or not
+      await pl.evaluate(() => { location.hash = "live"; });
+      await pl.waitForFunction(() => document.querySelector("#view-live.active"), null, { timeout: 5000 }).catch(() => { });
+      await fresh(); await clearBub();
+      const btn = await pl.evaluate(() => { const b = document.getElementById("liveDice"); return b ? { hidden: b.hidden, disabled: b.disabled } : null; });
+      await pl.click("#liveDice", { timeout: 3000 }).catch(() => { });
+      await pl.click('#liveDicePanel [data-live-die="20"]', { timeout: 3000 }).catch(() => { });
+      for (let i = 0; i < 3; i++) await pl.click('#liveDicePanel [data-live-dstep="mod"][data-by="1"]', { timeout: 3000 }).catch(() => { });
+      await pl.click("#liveDiceRoll", { timeout: 3000 }).catch(() => { });
+      await waitBub(() => window.__bubbles.length > 0);
+      await dm.waitForTimeout(600);
+      const s3 = { btn, log: await lastLog(), rex: await rexBub(), n: (await rolls()).length, feed: (await rolls())[0] };
+      check("the table's dice button rolls and shares",
+        !!btn && !btn.hidden && !btn.disabled && !!s3.log && /^Table: 1d20\+3/.test(s3.log.label) && s3.rex.length === 1 && s3.rex[0].id === D.pia && s3.rex[0].text.includes(String(s3.log.total)) &&
+        s3.n === n1 + 1 && typeof s3.feed === "string" && s3.feed.includes("Table: 1d20+3"),
+        J({ s3, n1 }));
+
+      // advantage rolls two d20s and keeps the higher
+      await fresh();
+      await pl.click('#liveDicePanel [data-live-dmode="adv"]', { timeout: 3000 }).catch(() => { });
+      await pl.click("#liveDiceRoll", { timeout: 3000 }).catch(() => { });
+      await pl.waitForTimeout(300);
+      const s4 = await lastLog();
+      check("advantage rolls two d20s", !!s4 && Array.isArray(s4.d) && s4.d.length === 2 && s4.total === Math.max(...s4.d) + 3 && s4.mode === "adv" && /^Table: 1d20\+3/.test(s4.label), J(s4));
+      await pl.click('#liveDicePanel [data-live-dmode="normal"]', { timeout: 3000 }).catch(() => { });
+
+      // forged and oversized rolls are dropped: someone else's character, then 5,000 characters, then 200 (cut to 80)
+      await pl.waitForTimeout(4300); /* the earlier bubbles are gone */
+      await fresh(); await clearBub();
+      await pl.evaluate(([own, other]) => {
+        liveSend("dm", { t: "roll", cid: other, text: "nat 20" });
+        liveSend("dm", { t: "roll", cid: own, text: "x".repeat(5000) });
+        liveSend("dm", { t: "roll", cid: own, text: "y".repeat(200) });
+      }, [piaPc, rexPc]);
+      await dm.waitForTimeout(1200);
+      const s5 = await rexBub();
+      check("forged and oversized rolls are dropped", s5.length === 1 && s5[0].id === D.pia && s5[0].text === "y".repeat(80), J(s5.map(b => ({ id: b.id, n: b.text && b.text.length, t: String(b.text).slice(0, 12) }))));
+
+      // bubbles are text, not HTML
+      await fresh(); await clearBub();
+      await pl.evaluate(own => liveSend("dm", { t: "roll", cid: own, text: "<img src=x onerror=window.__x=1>" }), piaPc);
+      await waitBub(() => window.__bubbles.length > 0);
+      await rex.waitForTimeout(300);
+      const s6 = await rex.evaluate(() => { try { liveDraw(); } catch (e) { return { err: String(e) }; } return { got: window.__bubbles.map(b => b.text), x: typeof window.__x, imgs: document.querySelectorAll("#view-live img").length, drawn: typeof LIVEV.bubbles !== "undefined" && LIVEV.bubbles.some(b => b.text === "<img src=x onerror=window.__x=1>") }; });
+      check("bubbles are text, not HTML", !!s6.got && J(s6.got) === J(["<img src=x onerror=window.__x=1>"]) && s6.x === "undefined" && s6.imgs === 0 && s6.drawn, J(s6));
+
+      // rolls are rate-limited: 10 at once give at most 4 bubbles
+      await fresh(); await clearBub();
+      await pl.evaluate(own => { for (let i = 0; i < 10; i++) liveSend("dm", { t: "roll", cid: own, text: "Flood " + i }); }, piaPc);
+      await dm.waitForTimeout(1200);
+      const s7 = (await rexBub()).length;
+      check("rolls are rate-limited", s7 >= 1 && s7 <= 4, String(s7));
+
+      // a hidden hero's roll makes no bubble
+      await pl.waitForTimeout(4300);
+      await fresh(); await clearBub();
+      await dm.evaluate(id => { const t = HOST.tokens.find(t => String(t.id) === id); t.hidden = true; tokChanged(); }, D.pia);
+      await settle();
+      await pl.evaluate(own => liveSend("dm", { t: "roll", cid: own, text: "Hidden: 12" }), piaPc);
+      await dm.waitForTimeout(1200);
+      const s8 = { rex: await rexBub(), dm: await dmBub() };
+      await dm.evaluate(id => { const t = HOST.tokens.find(t => String(t.id) === id); delete t.hidden; tokChanged(); }, D.pia);
+      await pl.waitForFunction(id => window.scene && scene.tokens.some(t => t.id === id && t.mine), D.pia, { timeout: 8000 }).catch(() => { });
+      check("a hidden hero's roll makes no bubble", s8.rex.length === 0 && Array.isArray(s8.dm) && !s8.dm.some(b => b.text === "Hidden: 12"), J(s8));
+
+      // the TV shows the bubble for a moment: a strip of pixels above Pia's token, just after her table roll and 5 s later
+      await fresh();
+      await dm.waitForFunction(() => typeof LIVE_BUBBLES !== "undefined" && LIVE_BUBBLES.length === 0, null, { timeout: 6000 }).catch(() => { });
+      /* the panel closed itself while Pia had no hero on the table */
+      if (await pl.evaluate(() => !!document.getElementById("liveDicePanel")?.hidden)) await pl.click("#liveDice", { timeout: 3000 }).catch(() => { });
+      await pl.click("#liveDiceRoll", { timeout: 3000 }).catch(() => { });
+      await dm.waitForFunction(() => typeof LIVE_BUBBLES !== "undefined" && LIVE_BUBBLES.length > 0, null, { timeout: 3000 }).catch(() => { });
+      const strip = () => dm.evaluate(at => {
+        const cv = hostFrameCanvas(), g = cv.getContext("2d"), k = cv.width / (currentMap.W * CS), cx = (at[0] * CS + CS / 2) * k, cy = (TOP + at[1] * CS + CS / 2) * k;
+        const out = []; for (let dy = 12; dy <= 26; dy += 2) for (let dx = -16; dx <= 16; dx += 4) out.push(...[...g.getImageData(Math.round(cx + dx * k / 2), Math.round(cy - CS * .42 * k - dy * k / 2), 1, 1).data].slice(0, 3));
+        return out.join(",");
+      }, D.piaAt);
+      const had = await dm.evaluate(() => typeof LIVE_BUBBLES !== "undefined" ? LIVE_BUBBLES.length : 0);
+      const tv0 = await strip(); await dm.waitForTimeout(5000); const tv1 = await strip();
+      const gone = await dm.evaluate(() => typeof LIVE_BUBBLES !== "undefined" ? LIVE_BUBBLES.length : -1);
+      check("the TV shows the bubble for a moment", had === 1 && gone === 0 && tv0 !== tv1, J({ had, gone, tv0: tv0.slice(0, 60), tv1: tv1.slice(0, 60) }));
+
+      // the dice panel is big enough on a phone (this page takes Pia's seat at the table)
+      const phCtx = await browser.newContext({ ...devices["iPhone 13"], hasTouch: true, storageState: await pl.context().storageState(), serviceWorkers: "block" });
+      const pp = await phCtx.newPage(); watch(pp, "pia-phone11");
+      await pp.goto(URL); await ready(pp);
+      await pp.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 }).catch(() => { });
+      await pp.evaluate(() => { location.hash = "live"; });
+      await pp.waitForFunction(() => window.LIVEV && LIVEV.scene && LIVEV.scene.tokens.some(t => t.mine), null, { timeout: 20000 }).catch(() => { });
+      await pp.tap("#liveDice").catch(() => { });
+      const sizes = await pp.evaluate(() => {
+        const p = document.getElementById("liveDicePanel"); if (!p || p.hidden) return null;
+        return [...p.querySelectorAll("button"), document.getElementById("liveDice")].filter(b => b.offsetParent !== null).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+      }).catch(e => String(e));
+      await phCtx.close();
+      check("the dice panel is big enough on a phone", Array.isArray(sizes) && sizes.length >= 12 && sizes.every(([w, h]) => w >= 44 && h >= 44), J(sizes));
+    }
+
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
   await browser.close(); srv.kill();

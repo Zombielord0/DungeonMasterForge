@@ -9,7 +9,7 @@ const LIVE_MOVE_TOKEN_NAMES = new Map(); /* names for grants when the DM changes
 const LIVE_REMOVED = new Map(); /* uid -> name of players the DM removed this session (the server refuses their offers); cleared on Go live and End */
 /* token id -> { stamp, ft, dash }: feet moved by players and Dashes taken in the turn named by stamp. The DM's own drags never count */
 const LIVE_MOVED = new Map();
-function liveMoveReset() { LIVE.enforce = false; LIVE_MOVED.clear(); LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); liveRulersReset(); liveAreasReset(); }
+function liveMoveReset() { LIVE.enforce = false; LIVE_MOVED.clear(); LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); liveRulersReset(); liveAreasReset(); liveBubblesReset(); }
 /* the one clean-up point for a player who is removed: everything this session holds for them, their rulers and areas included */
 function liveForget(uid) {
   uid = String(uid);
@@ -143,6 +143,7 @@ async function liveRun() {
       if (!liveHostCurrent() || !currentMap) break;
       hostLoad(currentMap); /* the scene fails closed without this map's fog */
       liveSweepAreas(); /* a new turn in the fight, or another map: unpinned areas go */
+      liveBubblesSweep(); /* another map: its dice bubbles go */
       for (const uid of [...LIVE.peers.keys()]) await liveSyncPeer(uid);
     } while (liveAgain);
   } catch (e) { console.error("live refresh", e); }
@@ -528,10 +529,12 @@ function liveAreasDraw(g) {
 /* the TV picture and the Player Display (drawn at the scale of drawDungeon's canvas): the areas players can see */
 function livePublicOverlay(cv, d) {
   if (!cv || !d || d !== currentMap) return;
-  const list = liveAreasPublic(); if (!list.length) return;
+  const list = liveAreasPublic(), bubs = liveBubblesPublic(); if (!list.length && !bubs.length) return;
   const g = cv.getContext("2d"), k = cv.width / (d.W * CS);
   g.save(); g.setTransform(k, 0, 0, k, 0, TOP * k);
   for (const a of list) liveAreaPaint(g, a, d.W, d.H, CS, { color: "#7dd3fc", lw: 1 });
+  /* dice bubbles over the tokens players can see (canvas text only) */
+  for (const b of bubs) liveBubbleDraw(g, b.x * CS + CS / 2, b.y * CS + CS / 2, CS * .42, b.texts, CS / 24); /* where mapDrawTokens puts the token */
   g.restore();
 }
 /* "Areas on the table" in the live box: who, what, ✕ and 📌 */
@@ -550,6 +553,81 @@ $("#liveAreaList").addEventListener("click", e => {
 });
 $("#liveDmArea").addEventListener("click", () => liveToolSet(MAPUI.liveTool === "area" ? null : "area"));
 liveAreaPanelWire($("#liveDmAreaPanel"), LIVE_DM_AREA_ST);
+/* ---- dice on the table (stage 2, task 11): a player's shared roll pops up over their hero's token for 4 s ---- */
+/* the bubbles showing now, oldest first: { id (token id), map, text, at }; at most 2 a token */
+const LIVE_BUBBLES = [];
+const LIVE_BUBBLE_MS = 4000, LIVE_BUBBLE_EACH = 2, LIVE_BUBBLE_ALL = 40;
+let liveBubbleTimer = 0;
+/* { t:"roll", cid, text } from an open player: their own character (Portal.ownerOf), with a token on this map that isn't hidden,
+   within the rate limit; the text trimmed, control characters out, cut to 80. Then { t:"bubble", id, text } goes to every
+   player whose last scene holds that token, and the DM's map and the TV show it */
+function liveOnRoll(uid, m) {
+  uid = String(uid);
+  const p = LIVE.peers.get(uid);
+  if (!liveHostCurrent() || !m || !p || p.state !== "open" || !liveRate(uid, "roll")) return false;
+  const cid = m.cid; if (typeof cid !== "string" || !cid || cid.length > 64 || typeof m.text !== "string") return false;
+  if (!window.Portal || !Portal.ownerOf || Portal.ownerOf(cid) !== uid) return false;
+  const d = currentMap, c = curCampForMap(); if (!d || !c) return false;
+  const t = mapCampaignTokens().find(x => !x.hidden && livePartyOf(x, c)?.pcId === cid); if (!t) return false;
+  const text = liveCleanText(m.text.trim(), 80).trim(); if (!text) return false;
+  const id = String(t.id), mine = LIVE_BUBBLES.filter(b => b.id === id);
+  if (mine.length >= LIVE_BUBBLE_EACH) LIVE_BUBBLES.splice(LIVE_BUBBLES.indexOf(mine[0]), 1);
+  if (LIVE_BUBBLES.length >= LIVE_BUBBLE_ALL) LIVE_BUBBLES.shift();
+  LIVE_BUBBLES.push({ id, map: liveMapId(d), text, at: Date.now() });
+  for (const [u, st] of LIVE_SENT) {
+    const q = LIVE.peers.get(u); if (!q || q.state !== "open") continue;
+    let has = false; try { has = JSON.parse(st.scene || "{}").tokens?.some(x => x.id === id) === true; } catch { }
+    if (has) liveSend(u, { t: "bubble", id, text });
+  }
+  liveBubblesChanged();
+  return true;
+}
+/* the DM's map and the TV follow; the next expiry is timed */
+function liveBubblesChanged() {
+  clearTimeout(liveBubbleTimer); liveBubbleTimer = 0;
+  if (LIVE_BUBBLES.length) liveBubbleTimer = setTimeout(liveBubblesExpire, Math.max(20, LIVE_BUBBLES[0].at + LIVE_BUBBLE_MS - Date.now() + 10));
+  if (currentMap) mapOverlayDraw();
+  hostSend();
+}
+function liveBubblesExpire() {
+  liveBubbleTimer = 0;
+  const now = Date.now(), n = LIVE_BUBBLES.length;
+  for (let i = n - 1; i >= 0; i--) if (now - LIVE_BUBBLES[i].at >= LIVE_BUBBLE_MS) LIVE_BUBBLES.splice(i, 1);
+  if (LIVE_BUBBLES.length !== n) liveBubblesChanged();
+  else if (LIVE_BUBBLES.length) liveBubbleTimer = setTimeout(liveBubblesExpire, Math.max(20, LIVE_BUBBLES[0].at + LIVE_BUBBLE_MS - now + 10));
+}
+/* another map: its bubbles go */
+function liveBubblesSweep() {
+  const id = currentMap ? liveMapId(currentMap) : null, n = LIVE_BUBBLES.length;
+  for (let i = n - 1; i >= 0; i--) if (LIVE_BUBBLES[i].map !== id) LIVE_BUBBLES.splice(i, 1);
+  if (LIVE_BUBBLES.length !== n) liveBubblesChanged();
+}
+/* Go live, End, or losing the table: none, and no timer */
+function liveBubblesReset() {
+  clearTimeout(liveBubbleTimer); liveBubbleTimer = 0;
+  if (!LIVE_BUBBLES.length) return;
+  LIVE_BUBBLES.length = 0; if (currentMap) mapOverlayDraw(); hostSend();
+}
+/* token id -> its bubbles' texts (oldest first), for this map's tokens players may see: never a hidden one */
+function liveBubblesFor(tokens) {
+  const d = currentMap, out = new Map(); if (!d || !LIVE_BUBBLES.length) return out;
+  const id = liveMapId(d), now = Date.now();
+  for (const b of LIVE_BUBBLES) {
+    if (b.map !== id || now - b.at >= LIVE_BUBBLE_MS) continue;
+    const t = tokens.find(x => String(x.id) === b.id); if (!t || t.hidden) continue;
+    if (!out.has(b.id)) out.set(b.id, { t, texts: [] });
+    out.get(b.id).texts.push(b.text);
+  }
+  return out;
+}
+/* the bubbles the TV and the Player Display show (and what the Player Display's redraw watches) */
+function liveBubblesPublic() { return liveHostCurrent() ? [...liveBubblesFor(tokenPublic()).values()].map(v => ({ id: String(v.t.id), x: v.t.x, y: v.t.y, texts: v.texts })) : []; }
+/* on the DM's map overlay (map units, the grid starting at TOP) */
+function liveBubblesDraw(g) {
+  if (LIVE.role !== "dm" || !currentMap) return;
+  for (const { t, texts } of liveBubblesFor(mapCampaignTokens()).values()) liveBubbleDraw(g, t.x * CS + CS / 2, TOP + t.y * CS + CS / 2, CS * .42, texts, CS / 24);
+}
+liveOn("roll", (m, uid) => { if (LIVE.role === "dm") liveOnRoll(uid, m); });
 /* another tab (or this one after a reload) started hosting: this tab stops without ending the new table */
 function liveTakenOver() {
   liveDropAll();

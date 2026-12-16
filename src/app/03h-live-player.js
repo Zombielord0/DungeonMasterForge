@@ -1,12 +1,13 @@
 /* The Live table, the player's side (2026-12-09, docs/superpowers/specs/2026-12-08-live-table-design.md).
    #live shows the DM's map full screen: the map picture, the DM's fog as black, tokens (drawn with tokenDraw), names as canvas text only.
-   Messages in: scene (with the spell areas), map + its picture, token pictures, ping, nope, rulers (others' shared rulers).
-   Messages out: move (squares), ping (fractions 0-1), hello, ruler (squares, only with Share on and while held), area, areaDel.
+   Messages in: scene (with the spell areas), map + its picture, token pictures, ping, nope, rulers (others' shared rulers), bubble (dice).
+   Messages out: move (squares), ping (fractions 0-1), hello, ruler (squares, only with Share on and while held), area, areaDel, roll.
    Nothing here puts text from the table into HTML. Check: npm run test:live. */
 const LIVEV = { scene: null, mapImg: null, mapImgId: null, pics: new Map(), zoom: 1, panX: 0, panY: 0, fitted: "", drag: null, mode: "move", showNames: false, hover: null, pointers: new Map(), pending: null, pings: [], had: false, raf: 0, hold: 0, pinch: null,
   ruler: null, rulers: new Map(), share: false, rulerOut: { last: 0, timer: 0, keep: 0, sent: false },
   area: { shape: "sphere", size: 20, width: 5 }, areaDraft: null, areaAt: 0,
-  statusOpen: false, statusId: null, markHint: null, markHintT: 0 };
+  statusOpen: false, statusId: null, markHint: null, markHintT: 0,
+  bubbles: [], dice: { open: false, die: 20, n: 1, mod: 0, mode: "normal", who: null }, diceWhoHtml: "" };
 const LIVE_PIC_MAXN = 80;
 const liveVisible = () => !!document.querySelector("#view-live.active");
 const livePhone = () => window.matchMedia("(max-width:760px)").matches;
@@ -143,6 +144,12 @@ function liveDraw() {
   const sq = (x, y) => ({ x: (x + .5) * gm.ppg * LIVEV.zoom + LIVEV.panX, y: (y + .5) * gm.ppg * LIVEV.zoom + LIVEV.panY });
   for (const r of LIVEV.rulers.values()) liveRulerDraw(g, sq(r.x0, r.y0), sq(r.x1, r.y1), liveRulerLabel(r), "#7dd3fc");
   if (LIVEV.ruler) liveRulerDraw(g, sq(LIVEV.ruler.x0, LIVEV.ruler.y0), sq(LIVEV.ruler.x1, LIVEV.ruler.y1), liveRulerLabel(LIVEV.ruler), "#f6bd62");
+  /* dice bubbles over their tokens, on top of everything (canvas text only) */
+  const bt = Date.now(); LIVEV.bubbles = LIVEV.bubbles.filter(b => bt - b.at < LIVE_BUBBLE_MS);
+  for (const t of sc.tokens) {
+    const texts = LIVEV.bubbles.filter(b => b.id === t.id).map(b => b.text); if (!texts.length) continue;
+    const c = liveTokC(t); liveBubbleDraw(g, c.x, c.y, liveTokR(t), texts);
+  }
   if (LIVEV.pings.length && !LIVEV.raf) LIVEV.raf = requestAnimationFrame(() => { LIVEV.raf = 0; liveDraw(); });
 }
 /* ---- measuring (stage 2): a ruler from square centre to square centre, 5 ft a square (liveFeetSq) ---- */
@@ -200,6 +207,77 @@ function liveDashToken() {
   return ts.find(t => t.mine) || ts[0] || null;
 }
 function liveRedraw() { if (liveVisible()) liveDraw(); }
+
+/* ---- dice on the table (stage 2, task 11): bubbles over tokens, and the 🎲 panel ---- */
+/* a token's dice bubbles on a 2D canvas (both sides and the TV): rounded boxes stacked above the token, the newest nearest,
+   at most 2. Canvas text only; sc scales them (1 = screen pixels) */
+function liveBubbleDraw(g, cx, cy, r, texts, sc = 1) {
+  const list = (texts || []).slice(-2).map(t => String(t).replace(/[\u0000-\u001f\u007f-\u009f]/g, "").slice(0, 80)).filter(Boolean);
+  if (!list.length) return;
+  g.save(); g.font = `600 ${13 * sc}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.setLineDash([]);
+  const h = 22 * sc, gap = 4 * sc;
+  let bottom = cy - r - 7 * sc;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const text = list[i], w = g.measureText(text).width + 16 * sc, x = cx - w / 2, y = bottom - h;
+    g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, 6 * sc); else g.rect(x, y, w, h);
+    if (i === list.length - 1) { g.moveTo(cx - 5 * sc, bottom); g.lineTo(cx, bottom + 5 * sc); g.lineTo(cx + 5 * sc, bottom); }
+    g.fillStyle = "#f6ecd2"; g.fill(); g.lineWidth = 1.5 * sc; g.strokeStyle = "#c9a24b"; g.stroke();
+    g.fillStyle = "#2a1d0e"; g.fillText(text, cx, y + h / 2 + .5 * sc);
+    bottom = y - gap;
+  }
+  g.restore();
+}
+/* the player's page passes a shared roll on to the table (portal.js shareRoll calls this); the DM's page checks it */
+function liveRollOut(cid, text) {
+  if (LIVE.role !== "player" || LIVE.peers.get("dm")?.state !== "open" || typeof cid !== "string" || !cid || typeof text !== "string") return;
+  liveSend("dm", { t: "roll", cid: cid.slice(0, 64), text: text.slice(0, 80) });
+}
+const LIVE_DICE = [4, 6, 8, 10, 12, 20, 100], LIVE_DICE_MODES = ["normal", "adv", "dis"];
+/* the panel's settings, made sound: a known die, 1 to 10 of them, a modifier of -20 to +20 */
+function liveDiceFix(st) {
+  st.die = Number(st.die); if (!LIVE_DICE.includes(st.die)) st.die = 20;
+  const int = (v, lo, hi, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
+  st.n = int(st.n, 1, 10, 1); st.mod = int(st.mod, -20, 20, 0);
+  if (!LIVE_DICE_MODES.includes(st.mode)) st.mode = "normal";
+  return st;
+}
+function liveDiceExpr(st) { return st.n + "d" + st.die + (st.mod ? (st.mod > 0 ? "+" : "") + st.mod : ""); }
+/* the hero the roll is for: the one picked in the panel, else the player's first hero on the table */
+function liveDiceTok() { const toks = liveStatusToks(); return toks.find(t => t.id === LIVEV.dice.who) || toks[0] || null; }
+function liveDiceUi() {
+  const b = document.getElementById("liveDice"), p = document.getElementById("liveDicePanel"), toks = liveStatusToks(), st = liveDiceFix(LIVEV.dice);
+  if (!toks.length) st.open = false;
+  if (b) { b.disabled = !toks.length; b.setAttribute("aria-pressed", String(st.open)); b.classList.toggle("primary", st.open); }
+  if (!p) return;
+  p.hidden = !st.open; if (p.hidden) return;
+  const t = liveDiceTok(); st.who = t.id;
+  for (const x of p.querySelectorAll("[data-live-die]")) { const on = Number(x.dataset.liveDie) === st.die; x.setAttribute("aria-pressed", String(on)); x.classList.toggle("primary", on); }
+  for (const x of p.querySelectorAll("[data-live-dmode]")) { const on = x.dataset.liveDmode === st.mode; x.setAttribute("aria-pressed", String(on)); x.classList.toggle("primary", on); }
+  p.querySelector("[data-live-dmoderow]").hidden = st.die !== 20;
+  p.querySelector("[data-live-dcount]").value = String(st.n); p.querySelector("[data-live-dmod]").value = String(st.mod);
+  document.getElementById("liveDiceExpr").textContent = liveDiceExpr(st) + (st.die === 20 && st.mode !== "normal" ? (st.mode === "adv" ? " with advantage" : " with disadvantage") : "");
+  /* the hero buttons, only for a player with more than one hero on the table (named from their own sheets) */
+  const who = document.getElementById("liveDiceWho"), nameOf = x => { const pc = liveStatusPC(x); return pc && pc.name ? String(pc.name) : "Your hero"; };
+  const html = toks.length > 1 ? toks.map(x => `<button class="btn${x.id === t.id ? " primary" : ""}" type="button" data-live-dice-who="${esc(x.id)}" aria-pressed="${x.id === t.id}">${esc(nameOf(x))}</button>`).join("") : "";
+  who.hidden = !html; if (html !== LIVEV.diceWhoHtml) { LIVEV.diceWhoHtml = html; who.innerHTML = html; }
+}
+/* Roll: rollDice for each die, twice for advantage or disadvantage on a d20; logged on the hero's own sheet and always shared
+   (a roll at the table is public), so the DM, the activity feed and the bubble all get it */
+function liveDiceRoll() {
+  if (LIVE.role !== "player") return;
+  const st = liveDiceFix(LIVEV.dice), t = liveDiceTok(), c = liveStatusPC(t);
+  if (!t) return;
+  if (!c) { toast("Your character isn't loaded on this screen yet."); return; }
+  const expr = liveDiceExpr(st), mode = st.die === 20 ? st.mode : "normal", sum = a => a.reduce((s, v) => s + v, 0);
+  const once = () => Array.from({ length: st.n }, () => rollDice("1d" + st.die).total);
+  const a = once(), b = mode === "normal" ? null : once();
+  const keep = !b ? a : mode === "adv" ? (sum(b) > sum(a) ? b : a) : (sum(b) < sum(a) ? b : a);
+  const e = { label: "Table: " + expr, total: sum(keep) + st.mod, mode };
+  if (st.die === 20) { e.d = b ? [...a, ...b] : a; if (st.mod) e.bonus = st.mod; if (st.n === 1 && keep[0] === 20) e.nat20 = true; }
+  else e.note = "d" + st.die + ": " + a.join(" + ");
+  rollLog(c, e, { share: true });
+  toast(e.label + ": " + e.total);
+}
 
 /* ---- condition markers (stage 2, task 10): the badges a token shows, and the Status panel for the player's own hero ---- */
 /* a token's marker names as drawn: what the DM sent, or, just after the player changed their own hero, that change at once
@@ -357,7 +435,7 @@ function liveHud() {
   if (ap) { ap.hidden = LIVEV.mode !== "area"; if (!ap.hidden) { liveAreaPanelShow(ap, LIVEV.area); liveAreaMineUi(); } }
   if (nn) { nn.setAttribute("aria-pressed", String(LIVEV.showNames)); nn.classList.toggle("primary", LIVEV.showNames); }
   const h = document.getElementById("liveHint"); if (h) h.textContent = LIVEV.mode === "ping" ? "Tap the map to point something out to everyone." : LIVEV.mode === "measure" ? "Drag from a token or square to measure. With Share on, the table sees it while you hold." : LIVEV.mode === "area" ? "Press where the spell starts, drag to aim, let go to place it." : "Drag a token you’re allowed to move. Drag the map to look around." + (sc && sc.enforce ? " The DM enforces speed." : "");
-  liveStatusUi();
+  liveStatusUi(); liveDiceUi();
   const ds = document.getElementById("liveDash"), dt = liveDashToken();
   if (ds) { ds.hidden = !dt; ds.disabled = !!(dt && dt.move.dash >= 2); ds.textContent = dt && dt.move.dash ? `Dash (${dt.move.dash})` : "Dash"; }
 }
@@ -385,7 +463,7 @@ liveOn("scene", m => {
   }
   const old = LIVEV.scene; LIVEV.scene = m; LIVEV.pending = null; LIVEV.had = true;
   LIVEV.markHint = null; clearTimeout(LIVEV.markHintT);
-  if (!old || old.map.id !== m.map.id) { LIVEV.fitted = ""; if (LIVEV.mapImgId !== m.map.id) { LIVEV.mapImg = null; } liveRulersClear(); if (old) liveRulerEnd(); LIVEV.areaDraft = null; }
+  if (!old || old.map.id !== m.map.id) { LIVEV.fitted = ""; if (LIVEV.mapImgId !== m.map.id) { LIVEV.mapImg = null; } liveRulersClear(); if (old) liveRulerEnd(); LIVEV.areaDraft = null; LIVEV.bubbles = []; }
   liveAreaMineUi();
   if (LIVEV.drag && !m.tokens.some(t => t.id === LIVEV.drag.id)) LIVEV.drag = null;
   liveHud(); liveRedraw();
@@ -418,7 +496,7 @@ liveOn("peer", () => {
 });
 liveOn("leave", (m, uid) => {
   if (LIVE.role !== "player") return;
-  if (uid === "dm") { liveRulersClear(); liveRulerEnd(); }
+  if (uid === "dm") { liveRulersClear(); liveRulerEnd(); LIVEV.bubbles = []; }
   if (window.Portal && Portal.liveRelay) { Portal.liveRelay = false; if (Portal.pulseNow) Portal.pulseNow(); } /* back to asking for itself, straight away */
   /* an unplanned drop of a table we had joined: say so and rejoin by itself (never after Leave, a replacing join, replaced or removed) */
   if (uid === "dm" && !LIVE.quiet && !LIVE.joining && LIVE.auto && !LIVE_WHY_STOP.includes(LIVE.why)) { LIVE.why = "dropped"; liveRejoin(); }
@@ -436,6 +514,17 @@ liveOn("rulers", (m, uid) => {
   const r = { x0: m.x0, y0: m.y0, x1: m.x1, y1: m.y1, by: typeof m.by === "string" ? m.by.replace(/[\u0000-\u001f\u007f-\u009f]/g, "").slice(0, 40) : "" };
   r.timer = setTimeout(() => { if (LIVEV.rulers.get(m.key) === r) { LIVEV.rulers.delete(m.key); liveRedraw(); } }, 5000);
   LIVEV.rulers.set(m.key, r); liveRedraw();
+});
+/* a dice bubble: { id, text } for a token in this player's scene; at most 2 a token, each for 4 s; canvas text only */
+liveOn("bubble", (m, uid) => {
+  if (LIVE.role !== "player" || uid !== "dm" || !m || typeof m.id !== "string" || m.id.length > 64 || typeof m.text !== "string") return;
+  const sc = LIVEV.scene; if (!sc || !sc.tokens.some(t => t.id === m.id)) return;
+  const text = m.text.replace(/[\u0000-\u001f\u007f-\u009f]/g, "").slice(0, 80); if (!text) return;
+  const same = LIVEV.bubbles.filter(b => b.id === m.id);
+  if (same.length >= 2) LIVEV.bubbles.splice(LIVEV.bubbles.indexOf(same[0]), 1);
+  LIVEV.bubbles.push({ id: m.id, text, at: Date.now() }); if (LIVEV.bubbles.length > 40) LIVEV.bubbles.shift();
+  setTimeout(liveRedraw, LIVE_BUBBLE_MS + 30);
+  liveRedraw();
 });
 liveOn("unsteady", (m, uid) => { if (LIVE.role === "player" && uid === "dm") liveOverlay(); });
 liveOn("steady", (m, uid) => { if (LIVE.role === "player" && uid === "dm") liveOverlay(); });
@@ -555,6 +644,23 @@ $("#liveStatusPanel").addEventListener("click", e => {
   const h = e.target.closest("[data-live-status-tok]"), k = e.target.closest("[data-live-cond]");
   if (h) { LIVEV.statusId = h.dataset.liveStatusTok; liveStatusUi(); }
   else if (k) { liveStatusToggle(k.dataset.liveCond); document.querySelector(`#liveStatusPanel [data-live-cond="${CSS.escape(k.dataset.liveCond)}"]`)?.focus(); }
+});
+$("#liveDice").addEventListener("click", () => { if (!liveStatusToks().length) return; LIVEV.dice.open = !LIVEV.dice.open; liveDiceUi(); });
+$("#liveDicePanel").addEventListener("click", e => {
+  const st = LIVEV.dice, die = e.target.closest("[data-live-die]"), stp = e.target.closest("[data-live-dstep]"), md = e.target.closest("[data-live-dmode]"), who = e.target.closest("[data-live-dice-who]");
+  if (e.target.closest("#liveDiceRoll")) { liveDiceRoll(); return; }
+  if (die) st.die = Number(die.dataset.liveDie);
+  else if (stp) st[stp.dataset.liveDstep] = (Number(st[stp.dataset.liveDstep]) || 0) + (Number(stp.dataset.by) || 0);
+  else if (md) st.mode = md.dataset.liveDmode;
+  else if (who) st.who = who.dataset.liveDiceWho;
+  else return;
+  liveDiceUi();
+});
+$("#liveDicePanel").addEventListener("change", e => {
+  if (e.target.matches("[data-live-dcount]")) LIVEV.dice.n = e.target.value;
+  else if (e.target.matches("[data-live-dmod]")) LIVEV.dice.mod = e.target.value;
+  else return;
+  liveDiceUi();
 });
 $("#liveArea").addEventListener("click", () => { LIVEV.mode = "area"; LIVEV.drag = null; liveRulerEnd(); liveHud(); liveRedraw(); });
 liveAreaPanelWire(document.getElementById("liveAreaPanel"), LIVEV.area);

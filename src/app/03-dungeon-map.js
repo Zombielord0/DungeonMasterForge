@@ -930,7 +930,7 @@ function mapOverlayDraw() {
   ov.width = cv.width; ov.height = cv.height; const g = ov.getContext("2d"), k = cv.width / (d.W * CS); g.setTransform(k, 0, 0, k, 0, 0);
   g.save(); const room = mapOverlayRoom(g, d); g.restore();
   if (room !== "image" && MED.on) medOverlay();
-  if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveAreasDraw(g); liveRulersDraw(g); } /* the live table's spell areas and rulers: the DM's own and the players' */
+  if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveAreasDraw(g); liveRulersDraw(g); liveBubblesDraw(g); } /* the live table's spell areas, rulers and dice bubbles: the DM's own and the players' */
 }
 function mapOverlayRoom(g, d) {
   const o = MAPUI.hover && d.rooms.find(r => r.num === MAPUI.hover); if (!o) return;
