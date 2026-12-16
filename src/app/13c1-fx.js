@@ -1,0 +1,206 @@
+/* 13c1-fx.js: small animations for rolls, fights and spells (2026-12-16). CSS only, no libraries.
+   One switch for all of them: fxOn(). Reduced motion always turns them off; otherwise "Animations" (in the open Rolls
+   dock and the fight window) sets dmforge.fx.v1 to "on" or "off" for this device (not backed up), and with no choice
+   they're on for laptops and off for phones. Every effect is under 600 ms of motion, ignores the pointer, is hidden
+   from screen readers, and runs after the change it shows has happened, so it never holds anything up. They only play
+   on the screen where the thing happened: nothing is sent to the TV, the live table or other players.
+   - Rolls: rollLog (13c) calls rollFx. The rolled die tumbles for about a third of a second, then the result pops: a
+     natural 20 (or another critical hit) glows gold and a natural 1 shakes red. The result rests a moment and fades.
+   - Fights: fightRender (05b) calls fxFightRows, which compares each row's HP with the last drawing: a hit flashes red
+     and shakes with a floating "−N", healing floats a green "+N", the HP bar drains smoothly, a foe dropping to 0
+     shows a fading skull, and a new turn glows gold.
+   - Spells: castGo (13c) calls fxSpell after a cast goes through: a short burst over the spell's bubble (or the spell
+     window), tinted by its school. */
+const FX_KEY = "dmforge.fx.v1";
+const FX_PHONE = "(max-width:600px), (pointer:coarse) and (max-width:950px)";
+const ROLL_FX_TIMES = Object.freeze({ tumble: 330, land: 220, rest: 1400, fade: 150 });
+const ROLL_FX_SHAPES = {
+  4: `<polygon points="50,6 94,88 6,88"/><path class="rfx-edge" d="M50,6V62L6,88M50,62L94,88"/>`,
+  6: `<rect x="10" y="10" width="80" height="80" rx="12"/>`,
+  8: `<polygon points="50,4 94,50 50,96 6,50"/><path class="rfx-edge" d="M6,50H94"/>`,
+  10: `<polygon points="50,4 94,42 50,96 6,42"/><path class="rfx-edge" d="M6,42L50,58L94,42M50,58V96"/>`,
+  12: `<polygon points="50,4 95,37 78,92 22,92 5,37"/><polygon class="rfx-edge" points="50,26 72,42 64,70 36,70 28,42"/>`,
+  20: `<polygon points="50,3 91,26 91,74 50,97 9,74 9,26"/><polygon class="rfx-edge" points="50,24 76,68 24,68"/>`
+};
+let rollFxNow = null;
+
+const fxReduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fxChoice() {
+  try { const v = localStorage.getItem(FX_KEY); return v === "on" || v === "off" ? v : ""; } catch { return ""; }
+}
+/* reduced motion always wins; otherwise the device's own choice, or on for laptops and off for phones */
+function fxWanted() {
+  if (fxReduced()) return false;
+  const v = fxChoice();
+  return v ? v === "on" : !matchMedia(FX_PHONE).matches;
+}
+const fxOn = () => fxWanted() && !document.hidden;
+function fxToggleHTML(cls = "check rd-share") {
+  const reduced = fxReduced();
+  return `<label class="${cls}"><input type="checkbox" data-fxtoggle ${fxWanted() ? "checked" : ""} ${reduced ? "disabled" : ""}><span>Animations${reduced ? " (off: this device asks for less motion)" : ""}</span></label>`;
+}
+
+/* the shared helper: put a short effect class on an element and, for some kinds, a floating piece over it.
+   kind: "hit", "heal", "down", "turn" or "spell"; o.text is a floating number; o.tint a spell school. */
+const FX_KINDS = Object.freeze({ hit: "fx-hit", heal: "fx-heal", down: "fx-down", turn: "fx-turn" });
+const FX_LIFE = 600;
+function fx(kind, el, o = {}) {
+  if (!el || !el.isConnected || !fxOn()) return null;
+  if (kind === "spell") return fxBurst(el, o.tint);
+  const cls = FX_KINDS[kind]; if (!cls) return null;
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  let piece = null;
+  if (o.text != null || kind === "down") {
+    piece = document.createElement("span");
+    piece.className = kind === "down" ? "fx-skull" : "fx-float " + (kind === "heal" ? "fx-float-heal" : "fx-float-hit");
+    piece.setAttribute("aria-hidden", "true");
+    piece.textContent = kind === "down" ? "☠" : String(o.text);
+    if (getComputedStyle(el).position === "static") el.classList.add("fx-host");
+    el.append(piece);
+  }
+  setTimeout(() => { el.classList.remove(cls); piece?.remove(); }, FX_LIFE + 40);
+  return piece || el;
+}
+
+/* what to show for a roll log entry, or null when it wasn't a dice roll (a failed check, a ✦ note, an undo) */
+function rollFxPlan(e, hint = {}) {
+  if (!e || e.fail) return null;
+  if (Array.isArray(e.d) && e.d.length) {
+    const faces = e.d.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 20);
+    if (faces.length !== e.d.length) return null;
+    const raw = e.mode === "adv" ? Math.max(...faces) : e.mode === "dis" ? Math.min(...faces) : faces[0];
+    const total = typeof e.total === "number" && e.total !== raw ? e.total : null;
+    // a wider critical range (Champion's 19) glows gold too, as the toast calls it a critical hit
+    return { sides: 20, faces, keep: faces.indexOf(raw), total, nat20: raw === 20 || !!e.crit, nat1: raw === 1 };
+  }
+  if (typeof e.total !== "number" || !Number.isFinite(e.total)) return null;
+  const named = String(e.label || "") + " " + String(e.note || "");
+  const sides = +hint.die || +(named.match(/\b\d*d(4|6|8|10|12|20|100)\b/) || [])[1] || 0;
+  if (!sides) return null;
+  // a total can be bigger than one die, so the die lands blank and the total pops beside it
+  return { sides, faces: [null], keep: 0, total: e.total, nat20: false, nat1: false };
+}
+
+function rollFxClear() {
+  if (!rollFxNow) return;
+  rollFxNow.timers.forEach(clearTimeout);
+  rollFxNow.el.remove();
+  rollFxNow = null;
+}
+/* sits just above the roll dock's button, or above the toast when the dock isn't on screen */
+function rollFxPlace(el) {
+  const t = document.querySelector("#rollDock [data-rdtoggle]");
+  const r = t && t.getClientRects().length ? t.getBoundingClientRect() : null;
+  if (r && r.top > 90 && r.bottom <= innerHeight) {
+    el.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
+    el.style.bottom = Math.round(innerHeight - r.top + 10) + "px";
+  } else el.classList.add("rfx-center");
+}
+function rollFxShow(p) {
+  rollFxClear();
+  const shape = ROLL_FX_SHAPES[p.sides] || ROLL_FX_SHAPES[p.sides === 100 ? 10 : 6];
+  const el = document.createElement("div");
+  el.className = "roll-fx" + (p.nat20 ? " nat20" : "") + (p.nat1 ? " nat1" : "");
+  el.setAttribute("aria-hidden", "true");
+  el.dataset.sides = String(p.sides);
+  el.innerHTML = p.faces.map((_, i) => `<span class="rfx-die${i === p.keep ? "" : " rfx-dim"}"><svg viewBox="0 0 100 100">${shape}</svg><b></b></span>`).join("")
+    + (p.total == null ? "" : `<b class="rfx-total">${esc(String(p.total))}</b>`);
+  rollFxPlace(el);
+  document.body.append(el);
+  const now = rollFxNow = { el, timers: [] }, later = (ms, fn) => now.timers.push(setTimeout(fn, ms));
+  const nums = [...el.querySelectorAll(".rfx-die b")], top = p.sides === 100 ? 100 : p.sides;
+  // the faces flicker while the die tumbles; the real number shows as it lands
+  const flicker = () => nums.forEach(n => { n.textContent = String(1 + Math.floor(Math.random() * top)); });
+  flicker();
+  for (let ms = 75; ms < ROLL_FX_TIMES.tumble - 40; ms += 75) later(ms, flicker);
+  later(ROLL_FX_TIMES.tumble, () => { nums.forEach((n, i) => { n.textContent = p.faces[i] == null ? "" : String(p.faces[i]); }); el.classList.add("rfx-land"); });
+  later(ROLL_FX_TIMES.rest, () => el.classList.add("rfx-out"));
+  later(ROLL_FX_TIMES.rest + ROLL_FX_TIMES.fade, () => { if (rollFxNow === now) rollFxClear(); });
+}
+/* called by rollLog after the roll is logged; a problem here must never get in the way of the roll itself */
+function rollFx(e, hint) {
+  try {
+    if (!fxOn()) return;
+    const plan = rollFxPlan(e, hint || {});
+    if (plan) rollFxShow(plan);
+  } catch (err) { console.warn("roll animation skipped", err); }
+}
+
+document.addEventListener("change", e => {
+  const box = e.target.closest && e.target.closest("[data-fxtoggle]");
+  if (!box) return;
+  try { localStorage.setItem(FX_KEY, box.checked ? "on" : "off"); } catch {}
+  for (const other of document.querySelectorAll("[data-fxtoggle]")) other.checked = box.checked;
+  if (!box.checked) rollFxClear();
+  toast(box.checked ? "Animations on for this screen" : "Animations off for this screen");
+});
+
+/* ---- fights: what changed since the fight window was last drawn ---- */
+const FX_FIGHT = { eid: null, hp: new Map(), turn: null };
+function fxRowHP(w) {
+  if (w.t === "foe") return { hp: +w.m.hp || 0, max: +w.m.max || 0 };
+  if (w.pc) return { hp: fightCharacterHP(w.pc), max: +w.pc.hp || 0 };
+  return null;
+}
+/* the bar starts from the old width and slides to the new one */
+function fxDrain(bar, was, now) {
+  if (!bar || !was.max || !now.max) return;
+  const to = bar.style.width, pct = v => Math.max(0, Math.min(100, Math.round(v.hp / v.max * 100)));
+  bar.style.transition = "none"; bar.style.width = pct(was) + "%"; void bar.offsetWidth;
+  bar.style.transition = ""; bar.classList.add("fx-drain"); bar.style.width = to;
+  setTimeout(() => bar.classList.remove("fx-drain"), FX_LIFE);
+}
+/* called at the end of fightRender: the first drawing of a fight only remembers, later ones animate the changes */
+function fxFightRows(e, box, all, turnKey) {
+  try {
+    /* a new window (just opened, or reopened after closing) only remembers, so changes made while it was shut don't replay */
+    const fresh = FX_FIGHT.eid !== e.id || box.dataset.fxSeen !== "1", prev = FX_FIGHT.hp, prevTurn = FX_FIGHT.turn;
+    box.dataset.fxSeen = "1"; FX_FIGHT.eid = e.id; FX_FIGHT.hp = new Map(); FX_FIGHT.turn = turnKey;
+    for (const w of all) { const v = fxRowHP(w); if (v) FX_FIGHT.hp.set(w.key, v); }
+    if (fresh || FIGHT.minimized || !fxOn()) return;
+    const row = key => box.querySelector(`.fight-row[data-fkey="${CSS.escape(key)}"]`);
+    for (const [key, now] of FX_FIGHT.hp) {
+      const was = prev.get(key), el = was && was.hp !== now.hp ? row(key) : null;
+      if (!el) continue;
+      fxDrain(el.querySelector(".hpbar span"), was, now);
+      const diff = now.hp - was.hp;
+      fx(diff < 0 ? "hit" : "heal", el, { text: diff < 0 ? "−" + -diff : "+" + diff });
+      if (key.startsWith("foe:") && was.hp > 0 && now.hp <= 0 && now.max) fx("down", el.querySelector(".fight-main"));
+    }
+    if (turnKey && prevTurn && prevTurn !== turnKey) fx("turn", row(turnKey));
+  } catch (err) { console.warn("fight animation skipped", err); }
+}
+
+/* ---- spells: a short burst tinted by the school ([shape, colour]) ---- */
+const FX_SCHOOLS = Object.freeze({
+  abjuration: ["ripple", "#5aa9ff"], conjuration: ["swirl", "#f2c14e"], divination: ["ripple", "#d6e6ff"],
+  enchantment: ["burst", "#ff7ad1"], evocation: ["burst", "#ff8a2b"], illusion: ["swirl", "#b28cff"],
+  necromancy: ["burst", "#6fd36a"], transmutation: ["swirl", "#3fd0c0"]
+});
+function fxBurst(el, school) {
+  const [shape, colour] = FX_SCHOOLS[String(school || "").toLowerCase()] || ["burst", "#e39a3b"];
+  const r = el.getBoundingClientRect();
+  if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) return null;
+  const layer = document.createElement("div");
+  layer.className = "fx-spell fx-spell-" + shape;
+  layer.setAttribute("aria-hidden", "true");
+  layer.dataset.school = String(school || "").toLowerCase();
+  layer.style.left = Math.round(r.left + r.width / 2) + "px";
+  layer.style.top = Math.round(r.top + Math.min(r.height, 220) / 2) + "px";
+  layer.style.setProperty("--fx-c", colour);
+  layer.style.setProperty("--fx-s", Math.round(Math.max(90, Math.min(240, r.width, r.height * 1.5))) + "px");
+  layer.innerHTML = "<i></i><i></i>";
+  document.body.append(layer);
+  setTimeout(() => layer.remove(), FX_LIFE + 40);
+  return layer;
+}
+/* called by castGo after a cast went through: over the open spell window, or else the spell's bubble on the sheet */
+function fxSpell(school, ed, name) {
+  try {
+    if (!name || !fxOn()) return;
+    const open = document.querySelector("#actModal.open #actBox");
+    const bubble = [...document.querySelectorAll("#rcPrepared [data-spell]")].find(b => b.dataset.spell === ed + "|" + name && b.getClientRects().length);
+    const target = open || bubble;
+    if (target) fx("spell", target, { tint: school });
+  } catch (err) { console.warn("spell animation skipped", err); }
+}

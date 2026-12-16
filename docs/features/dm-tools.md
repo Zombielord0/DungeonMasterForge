@@ -102,6 +102,7 @@ Moved here from `CLAUDE.md` on 2026-11-17, unchanged except that `public/index.h
 
 The owner asked for condition drop-downs for foes and heroes in a fight, and reminders for concentration and spells' saves. They then chose a full-screen fight window. Design: `docs/superpowers/specs/2026-11-25-fight-window-design.md`. Code: `src/app/05b-fight.js`. Check: `npm run test:fight`.
 - **Opening:** **▶ Run fight** on an encounter card (`data-fopen`). The window (`#fightWin`) sits on `<body>` and runs the encounter's own handlers (`encClick`, `onEncField`), so `data-ea` (roll, next, dmg, heal, tv, undo) and `data-ef` (heroes' initiative) work in it over any tab. `renderTracker` and `rerenderEnc` redraw it. Close it with ✕ or Esc.
+- **Animations (2026-12-16):** hits, healing, a foe dropping and the new turn get short effects on the DM's screen only (`fxFightRows` in `13c1-fx.js`, called at the end of `fightRender`; rows carry `data-fkey`). The "Animations" switch sits beside Group by monster. See `docs/features/characters.md`, Fight and spell animations.
 - **Creatures** are keyed `foe:<enemy id>` and `pc:<party id>` (`fightWho`, `fightAll`).
 - **Conditions:**
   - foes keep `m.conds` (`{id, k, ends, save {ab, dc}, src {by, name, spell}, castId, untilRound, seenStart}`);

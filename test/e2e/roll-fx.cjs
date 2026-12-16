@@ -1,6 +1,6 @@
-// The dice roll animation (13c1-roll-fx.js): a rolled die tumbles and the result pops, a natural 20 glows gold,
+// The roll animation (13c1-fx.js): a rolled die tumbles and the result pops, a natural 20 glows gold,
 // a natural 1 shakes red, the motion stays under 600 ms and never blocks, it's off for reduced motion and off by
-// default on phones, "Roll animations" in the roll dock switches it, and nothing extra is saved or shared.
+// default on phones, "Animations" in the roll dock switches it, and nothing extra is saved or shared.
 const http=require("node:http"), fs=require("node:fs"), path=require("node:path");
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
@@ -105,31 +105,31 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
       await page.evaluate(()=>rollLog(rosterCur(),{label:"Champion attack",kind:"attack",d:[19],keep:19,mode:"normal",total:24,crit:true}));
       assert.equal(await page.locator(".roll-fx.nat20").count(),1);
     });
-    await check("Roll animations in the roll dock turns it off for this device",async()=>{
+    await check("Animations in the roll dock turns it off for this device",async()=>{
       await openDock(page);
-      const box=page.locator("#rollDock [data-rollfx]");
+      const box=page.locator("#rollDock [data-fxtoggle]");
       assert.ok(await box.isChecked());
       await box.uncheck();
-      assert.equal(await page.evaluate(()=>localStorage.getItem("dmforge.rollFx.v1")),"off");
+      assert.equal(await page.evaluate(()=>localStorage.getItem("dmforge.fx.v1")),"off");
       await forcedD20(page,20);
       assert.equal(await page.locator(".roll-fx").count(),0);
-      await page.locator("#rollDock [data-rollfx]").check();
+      await page.locator("#rollDock [data-fxtoggle]").check();
       await forcedD20(page,20);
       assert.equal(await page.locator(".roll-fx").count(),1);
-      assert.ok(!(await page.evaluate(()=>BACKUP_KEYS.includes("dmforge.rollFx.v1"))),"a device choice, not in backups");
+      assert.ok(!(await page.evaluate(()=>BACKUP_KEYS.includes("dmforge.fx.v1"))),"a device choice, not in backups");
     });
     await check("no page errors on a laptop",async()=>assert.deepEqual(errors,[]));
     await ctx.close();
 
     const reduced=await sheet(browser,{viewport:{width:1280,height:860},reducedMotion:"reduce"});
     await check("reduced motion: no animation, and the switch says why",async()=>{
-      await reduced.page.evaluate(()=>localStorage.setItem("dmforge.rollFx.v1","on"));
+      await reduced.page.evaluate(()=>localStorage.setItem("dmforge.fx.v1","on"));
       await forcedD20(reduced.page,20);
       assert.equal(await reduced.page.locator(".roll-fx").count(),0);
       await openDock(reduced.page);
-      const box=reduced.page.locator("#rollDock [data-rollfx]");
+      const box=reduced.page.locator("#rollDock [data-fxtoggle]");
       assert.ok(await box.isDisabled()&&!(await box.isChecked()));
-      assert.match(await reduced.page.locator("#rollDock label:has([data-rollfx])").innerText(),/less motion/);
+      assert.match(await reduced.page.locator("#rollDock label:has([data-fxtoggle])").innerText(),/less motion/);
       assert.deepEqual(reduced.errors,[]);
     });
     await reduced.ctx.close();
@@ -139,7 +139,7 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
       await forcedD20(phone.page,20);
       assert.equal(await phone.page.locator(".roll-fx").count(),0);
       await openDock(phone.page);
-      const box=phone.page.locator("#rollDock [data-rollfx]");
+      const box=phone.page.locator("#rollDock [data-fxtoggle]");
       assert.ok(!(await box.isChecked()));
       await box.check();
       await forcedD20(phone.page,20);
