@@ -1440,6 +1440,66 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       check("the dice panel is big enough on a phone", Array.isArray(sizes) && sizes.length >= 12 && sizes.every(([w, h]) => w >= 44 && h >= 44), J(sizes));
     }
 
+    // ======== Task 12: small fixes the reviews parked ========
+    {
+      const J = JSON.stringify;
+      /* the real heroes from Task 9: Pia's Ilsa and Rex's Brom */
+      const piaPc = await pl.evaluate(() => (PCS.roster.find(c => c.name === "Ilsa") || {}).id || null);
+      const rexPc = await rex.evaluate(() => (PCS.roster.find(c => c.name === "Brom") || {}).id || null);
+      /* a fresh map with just the two heroes, well apart; everything revealed; no fight running */
+      const F = await dm.evaluate(([a, b, pa, pr]) => {
+        Portal.ownerOf = id => ({ pcPia: a, pcRex: b, [pa]: a, [pr]: b })[id] || null;
+        const c = Store.get(Portal.linkedTrackerId());
+        for (const e of c.encounters || []) if (e.status === "Active") e.status = "Done";
+        Store.save(c);
+        location.hash = "map"; $("#mapSeed").value = "LIV2-FIX"; renderMap(); selectMapCampaign(c.id); mapMode("run");
+        for (const t of mapCampaignTokens().slice()) HOST.tokens.splice(HOST.tokens.indexOf(t), 1);
+        $("#tokParty").click();
+        const pp = c.party.find(p => p.pcId === pa), rp = c.party.find(p => p.pcId === pr);
+        for (const t of mapCampaignTokens().slice()) if (!pp || !rp || (t.partyId !== pp.id && t.partyId !== rp.id)) HOST.tokens.splice(HOST.tokens.indexOf(t), 1);
+        const d = currentMap, free = [];
+        for (let y = 4; y < d.H - 1 && free.length < 2; y++) for (let x = 6; x < d.W - 6 && free.length < 2; x++) if (d.grid[y * d.W + x] > 0 && !free.some(f => Math.abs(f[1] - y) < 5)) free.push([x, y]);
+        const pt = mapCampaignTokens().find(t => pp && t.partyId === pp.id), rt = mapCampaignTokens().find(t => rp && t.partyId === rp.id);
+        pt.x = free[0][0]; pt.y = free[0][1]; rt.x = free[1][0]; rt.y = free[1][1];
+        for (const x of (typeof LIVE_AREAS === "undefined" ? [] : LIVE_AREAS.slice())) liveAreaRemove(x.id);
+        HOST.fog.fill(1); tokChanged(); fogChanged();
+        return { map: liveMapId(d), pia: String(pt.id), rex: String(rt.id), piaAt: [pt.x, pt.y], pp: pp.id, rp: rp.id };
+      }, [piaId, rexId, piaPc, rexPc]);
+      for (const p of [pl, rex]) {
+        if (!await p.evaluate(() => Array.isArray(window.nopes))) await hook(p);
+        await p.evaluate(() => { location.hash = "live"; });
+        await p.waitForFunction(() => document.querySelector("#view-live.active"), null, { timeout: 5000 }).catch(() => { });
+        if (!await p.evaluate(() => LIVE.peers.get("dm")?.state === "open")) await p.evaluate(() => liveJoin());
+        await p.waitForFunction(m => LIVE.peers.get("dm")?.state === "open" && window.scene && scene.map.id === m, F.map, { timeout: 20000 }).catch(() => { });
+        await p.evaluate(() => { window.__bubbles = []; if (!window.__bubHooked) { liveOn("bubble", m => window.__bubbles.push(m)); window.__bubHooked = true; } });
+      }
+      await settle();
+      const fresh = () => dm.evaluate(ids => ids.forEach(i => LIVE_RATE.delete(i)), [piaId, rexId]);
+      const sceneAreas = p => p.evaluate(() => (window.scene && window.scene.areas) || []);
+      const marksOn = (p, id) => p.evaluate(id => { const t = window.scene && scene.tokens.find(t => t.id === id); return t ? t.marks : undefined; }, id);
+
+      // fix 1: Complete combat clears unpinned fight areas from the table
+      await fresh();
+      await dm.evaluate(pp => {
+        const c = Store.get(Portal.linkedTrackerId()); c.encounters = (c.encounters || []).filter(e => e.id !== "encFix1");
+        c.encounters.push({ id: "encFix1", name: "Last stand", status: "Active", startedAt: Date.now(), round: 1, turn: pp, pcInit: { [pp]: 15 }, level: 1, enemies: [] });
+        Store.save(c); liveRefresh();
+      }, F.pp);
+      await dm.waitForTimeout(300);
+      await pl.evaluate(([map, at]) => liveSend("dm", { t: "area", map, shape: "sphere", x: at[0], y: at[1], dir: 0, size: 10 }), [F.map, F.piaAt]);
+      await pl.waitForFunction(() => (window.scene?.areas || []).length === 1, null, { timeout: 3000 }).catch(() => { });
+      const c0 = { pia: (await sceneAreas(pl)).length, stamp: await dm.evaluate(() => (typeof LIVE_AREAS === "undefined" ? [] : LIVE_AREAS).map(a => a.stamp || "")) };
+      await dm.evaluate(() => {
+        activeId = Portal.linkedTrackerId(); renderTracker();
+        window.__realConfirm = confirmBox; confirmBox = async () => true;
+        const b = document.createElement("button"); b.dataset.ea = "complete"; b.dataset.eid = "encFix1"; campMain.append(b); b.click(); b.remove();
+      });
+      await pl.waitForFunction(() => (window.scene?.areas || []).length === 0, null, { timeout: 2000 }).catch(() => { });
+      const c1 = { pia: (await sceneAreas(pl)).length, status: await dm.evaluate(() => { confirmBox = window.__realConfirm; return findEnc(Store.get(Portal.linkedTrackerId()), "encFix1").status; }) };
+      check("Complete combat clears unpinned fight areas from the table", c0.pia === 1 && /^encFix1:1:/.test(c0.stamp[0] || "") && c1.status === "Done" && c1.pia === 0, J({ c0, c1 }));
+
+    }
+
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
   await browser.close(); srv.kill();

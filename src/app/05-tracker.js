@@ -1935,6 +1935,7 @@ async function encClick(ev) {
     Store.save(c);
     if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) fightClose();
     renderTracker(); toast(`“${e.name}” is complete.`);
+    if (typeof liveRefresh === "function") liveRefresh(); /* the live table: the fight is over, so its unpinned spell areas go */
     return;
   }
   if (a === "delEnc") {
