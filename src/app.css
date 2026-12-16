@@ -1184,8 +1184,10 @@ nav a[hidden]{display:none}
 .fx-hit{animation:fx-hit .45s ease-out}
 .fx-heal{animation:fx-heal .45s ease-out}
 .fx-turn{animation:fx-turn .55s ease-out}
-@keyframes fx-hit{0%{background:rgba(214,48,49,.45);transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}100%{background:transparent;transform:translateX(0)}}
-@keyframes fx-heal{0%{background:rgba(80,190,100,.4)}100%{background:transparent}}
+.fx-hit.fx-turn{animation:fx-hit .45s ease-out,fx-turn .55s ease-out}
+.fx-heal.fx-turn{animation:fx-heal .45s ease-out,fx-turn .55s ease-out}
+@keyframes fx-hit{0%{background:rgba(214,48,49,.45);transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}100%{transform:translateX(0)}}
+@keyframes fx-heal{0%{background:rgba(80,190,100,.4)}}
 @keyframes fx-turn{0%{box-shadow:0 0 0 0 rgba(242,193,78,.9)}100%{box-shadow:0 0 0 10px rgba(242,193,78,0)}}
 .fx-float{position:absolute;right:10px;top:2px;font-weight:700;font-size:15px;pointer-events:none;z-index:3;animation:fx-float .58s ease-out forwards;text-shadow:0 1px 2px #000}
 .fx-float-hit{color:#ff5d52}
@@ -1205,7 +1207,7 @@ nav a[hidden]{display:none}
 @keyframes fx-burst{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(1.1)}}
 @keyframes fx-ripple{0%{opacity:.9;transform:scale(.15)}100%{opacity:0;transform:scale(1)}}
 @keyframes fx-swirl{0%{opacity:.9;transform:scale(.3) rotate(0)}100%{opacity:0;transform:scale(1) rotate(300deg)}}
-@media (prefers-reduced-motion:reduce){.fx-float,.fx-skull,.fx-spell{display:none}.fx-hit,.fx-heal,.fx-turn{animation:none}.hpbar span.fx-drain{transition:none}}
+@media (prefers-reduced-motion:reduce){.fx-float,.fx-skull,.fx-spell{display:none}.fx-hit,.fx-heal,.fx-turn,.fx-hit.fx-turn,.fx-heal.fx-turn{animation:none}.hpbar span.fx-drain{transition:none}}
 .roll-dock{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;max-width:min(380px,calc(100vw - 28px));background:var(--slab);border:1px solid #7a4415;border-radius:6px;padding:8px;box-shadow:0 8px 22px rgba(0,0,0,.65)}
 .rd-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rd-mode{flex:0 0 auto}

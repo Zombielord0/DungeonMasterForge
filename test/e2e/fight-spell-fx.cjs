@@ -80,6 +80,18 @@ const row=key=>`${W} .fight-row[data-fkey="${key}"]`;
       await page.waitForTimeout(750);
       assert.equal(await page.locator(`${W} .fx-float, ${W} .fx-hit, ${W} .fx-drain`).count(),0);
     });
+    await check("the window's own − button animates, and the effect survives the redraws that follow it",async()=>{
+      await page.waitForTimeout(700);
+      await page.fill(`${W} [data-amt="${ids.g1}"]`,"1");
+      await page.click(`${W} [data-ea="dmg"][data-mid="${ids.g1}"]`);
+      await page.evaluate(()=>{fightRender();renderTracker();}); /* what area effects and typed damage do straight after */
+      const r=page.locator(row(g1));
+      assert.ok(await r.evaluate(el=>el.classList.contains("fx-hit")),"still flashing after the extra redraws");
+      assert.equal(await r.locator(".fx-float-hit").count(),1,"one floating number, not one per redraw");
+      assert.equal(await r.locator(".fx-float-hit").textContent(),"−1");
+      await page.waitForTimeout(750);
+      assert.equal(await page.locator(`${W} .fx-float, ${W} .fx-hit`).count(),0,"and still gone in time");
+    });
     await check("healing flashes green with a +N",async()=>{
       await hurtFoe(page,ids,1,-2);
       const r=page.locator(row(g1));
@@ -97,7 +109,8 @@ const row=key=>`${W} .fight-row[data-fkey="${key}"]`;
       assert.equal(await skull.count(),0);
     });
     await check("a hero taking damage gets the same red flash",async()=>{
-      await page.evaluate(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);pcDamaged(pc,2,false);pcPersist();fightRender();},ids);
+      await page.evaluate(i=>{const c=curCamp(),e=findEnc(c,i.eid),pc=PCS.roster.find(x=>x.id===i.pcId);
+        combatApplyPCDamage(c,e,pc,2);Store.save(c);pcPersist();fightRender();},ids);
       assert.ok(await page.locator(row("pc:pt1")).evaluate(el=>el.classList.contains("fx-hit")));
       assert.equal(await page.locator(`${row("pc:pt1")} .fx-float-hit`).textContent(),"−2");
     });

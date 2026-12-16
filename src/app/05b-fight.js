@@ -723,6 +723,7 @@ function fightOpenSheet(c, pc) {
   const hash = location.hash;
   FIGHT.sheet = { cid: c.id, hash, scroll: scrollY, mapFrom: hash === "#map" && MAPMODE.m === "run" ? MAPMODE.from : null };
   $("#fightWin").hidden = true;
+  delete $("#fightWin").dataset.fxSeen; /* 13c1-fx.js: coming back from the sheet doesn't replay its changes */
   document.documentElement.classList.remove("fight-open");
   RC.id = pc.id; CB.on = false; forgeOpen(false);
   const back = $("#fightSheetReturn");

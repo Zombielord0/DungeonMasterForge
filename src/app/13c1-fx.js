@@ -41,24 +41,33 @@ function fxToggleHTML(cls = "check rd-share") {
 }
 
 /* the shared helper: put a short effect class on an element and, for some kinds, a floating piece over it.
-   kind: "hit", "heal", "down", "turn" or "spell"; o.text is a floating number; o.tint a spell school. */
+   kind: "hit", "heal", "down", "turn" or "spell"; o.text is a floating number; o.tint a spell school;
+   o.ago picks an effect up that many ms in, when a redraw has replaced the element it was playing on. */
 const FX_KINDS = Object.freeze({ hit: "fx-hit", heal: "fx-heal", down: "fx-down", turn: "fx-turn" });
 const FX_LIFE = 600;
 function fx(kind, el, o = {}) {
   if (!el || !el.isConnected || !fxOn()) return null;
   if (kind === "spell") return fxBurst(el, o.tint);
   const cls = FX_KINDS[kind]; if (!cls) return null;
-  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  const lag = Math.max(0, Math.min(FX_LIFE, +o.ago || 0)), delay = lag ? -lag + "ms" : "";
+  el.classList.remove(cls); void el.offsetWidth;
+  if (kind !== "down") el.style.animationDelay = delay;
+  el.classList.add(cls);
+  const token = el.__fx = {};
   let piece = null;
   if (o.text != null || kind === "down") {
     piece = document.createElement("span");
     piece.className = kind === "down" ? "fx-skull" : "fx-float " + (kind === "heal" ? "fx-float-heal" : "fx-float-hit");
     piece.setAttribute("aria-hidden", "true");
     piece.textContent = kind === "down" ? "☠" : String(o.text);
+    piece.style.animationDelay = delay;
     if (getComputedStyle(el).position === "static") el.classList.add("fx-host");
     el.append(piece);
   }
-  setTimeout(() => { el.classList.remove(cls); piece?.remove(); }, FX_LIFE + 40);
+  setTimeout(() => {
+    piece?.remove();
+    if (el.__fx === token) { el.classList.remove(cls); if (kind !== "down") el.style.animationDelay = ""; }
+  }, FX_LIFE + 40 - lag);
   return piece || el;
 }
 
@@ -136,38 +145,53 @@ document.addEventListener("change", e => {
 });
 
 /* ---- fights: what changed since the fight window was last drawn ---- */
-const FX_FIGHT = { eid: null, hp: new Map(), turn: null };
+/* live: the effects still playing, so a second redraw straight after the first (rerenderEnc, renderTracker,
+   area effects) puts them back on the new rows instead of wiping them */
+const FX_FIGHT = { eid: null, hp: new Map(), turn: null, live: [] };
 function fxRowHP(w) {
   if (w.t === "foe") return { hp: +w.m.hp || 0, max: +w.m.max || 0 };
   if (w.pc) return { hp: fightCharacterHP(w.pc), max: +w.pc.hp || 0 };
   return null;
 }
-/* the bar starts from the old width and slides to the new one */
-function fxDrain(bar, was, now) {
+/* the bar starts from the old width and slides to the new one (ago: already that far into the slide) */
+function fxDrain(bar, was, now, ago = 0) {
   if (!bar || !was.max || !now.max) return;
   const to = bar.style.width, pct = v => Math.max(0, Math.min(100, Math.round(v.hp / v.max * 100)));
   bar.style.transition = "none"; bar.style.width = pct(was) + "%"; void bar.offsetWidth;
-  bar.style.transition = ""; bar.classList.add("fx-drain"); bar.style.width = to;
-  setTimeout(() => bar.classList.remove("fx-drain"), FX_LIFE);
+  bar.style.transition = ""; bar.style.transitionDelay = ago ? -ago + "ms" : "";
+  bar.classList.add("fx-drain"); bar.style.width = to;
+  setTimeout(() => { bar.classList.remove("fx-drain"); bar.style.transitionDelay = ""; }, Math.max(0, FX_LIFE - ago));
+}
+function fxFightPlay(x, row, ago) {
+  const el = row(x.key); if (!el) return;
+  if (x.kind === "down") { fx("down", el.querySelector(".fight-main"), { ago }); return; }
+  if (x.kind === "turn") { fx("turn", el, { ago }); return; }
+  fxDrain(el.querySelector(".hpbar span"), x.was, x.now, ago);
+  fx(x.kind, el, { text: x.text, ago });
 }
 /* called at the end of fightRender: the first drawing of a fight only remembers, later ones animate the changes */
 function fxFightRows(e, box, all, turnKey) {
   try {
-    /* a new window (just opened, or reopened after closing) only remembers, so changes made while it was shut don't replay */
+    /* a new window (just opened, reopened after closing, or back from a hero's sheet) only remembers,
+       so changes made while it was shut or hidden don't replay */
     const fresh = FX_FIGHT.eid !== e.id || box.dataset.fxSeen !== "1", prev = FX_FIGHT.hp, prevTurn = FX_FIGHT.turn;
     box.dataset.fxSeen = "1"; FX_FIGHT.eid = e.id; FX_FIGHT.hp = new Map(); FX_FIGHT.turn = turnKey;
     for (const w of all) { const v = fxRowHP(w); if (v) FX_FIGHT.hp.set(w.key, v); }
-    if (fresh || FIGHT.minimized || !fxOn()) return;
-    const row = key => box.querySelector(`.fight-row[data-fkey="${CSS.escape(key)}"]`);
+    if (fresh || FIGHT.minimized || !fxOn()) { FX_FIGHT.live = []; return; }
+    const t = performance.now(), added = [];
     for (const [key, now] of FX_FIGHT.hp) {
-      const was = prev.get(key), el = was && was.hp !== now.hp ? row(key) : null;
-      if (!el) continue;
-      fxDrain(el.querySelector(".hpbar span"), was, now);
+      const was = prev.get(key);
+      if (!was || was.hp === now.hp) continue;
       const diff = now.hp - was.hp;
-      fx(diff < 0 ? "hit" : "heal", el, { text: diff < 0 ? "−" + -diff : "+" + diff });
-      if (key.startsWith("foe:") && was.hp > 0 && now.hp <= 0 && now.max) fx("down", el.querySelector(".fight-main"));
+      added.push({ key, kind: diff < 0 ? "hit" : "heal", text: diff < 0 ? "−" + -diff : "+" + diff, was, now, start: t });
+      if (key.startsWith("foe:") && was.hp > 0 && now.hp <= 0 && now.max) added.push({ key, kind: "down", start: t });
     }
-    if (turnKey && prevTurn && prevTurn !== turnKey) fx("turn", row(turnKey));
+    if (turnKey && prevTurn && prevTurn !== turnKey) added.push({ key: turnKey, kind: "turn", start: t });
+    /* a new effect on a row replaces the old one of the same sort; ones nearly over aren't put back */
+    const same = (a, b) => a.key === b.key && (a.kind === b.kind || (a.kind !== "down" && a.kind !== "turn" && b.kind !== "down" && b.kind !== "turn"));
+    FX_FIGHT.live = [...FX_FIGHT.live.filter(x => t - x.start < FX_LIFE - 50 && !added.some(n => same(n, x))), ...added];
+    const row = key => box.querySelector(`.fight-row[data-fkey="${CSS.escape(key)}"]`);
+    for (const x of FX_FIGHT.live) fxFightPlay(x, row, t - x.start);
   } catch (err) { console.warn("fight animation skipped", err); }
 }
 
