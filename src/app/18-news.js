@@ -17,6 +17,7 @@ const NEWS = [
     "Players move their own heroes by dragging them, and ping the map to point something out. The DM can lock movement and end the table at any time.",
     "Heroes, NPCs and monsters can now show a picture on the map. The DM can also change the name players see for a token (✎), or hide it as ???."
   ] },
+  { id:"2026-12-14-player-tour", date:"2026-12-14", title:"A quick tour for new players", go:"home", items:["The first time a player opens the site, a short tour shows where to find their character, spells, the rulebook, the Journal and Chat. Press “? How to use” at the top of the page to see it again."] },
   { id:"2026-12-12-home-tools-cleanup", date:"2026-12-12", title:"A simpler Home page", go:"home", items:["Home keeps the main shortcuts and campaign controls. The header menus provide access to the rest of the tools."] },
   { id:"2026-12-12-world-map-save-labels", date:"2026-12-12", title:"Safer World map saves and clearer controls", go:"world", items:["A failed World map save preserves the previous map and tells you what happened. Backup explains which pictures it includes, map hints match mouse and touch, and more form fields have accessible names."] },
   { id:"2026-12-12-navigation-campaign-titles", date:"2026-12-12", title:"Clearer navigation and campaign titles", go:"tracker", items:["Switching tools brings the new page heading into view. The sidebar announces the current page, and long campaign names wrap above the Tracker with a Rename button."] },
