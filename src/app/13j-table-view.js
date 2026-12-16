@@ -84,6 +84,9 @@ function applySheetTable(c, main, state) {
   const more = { setup, features, notes };
   panels.get("more").append(setup, features, notes);
 
+  /* The character details sit inside the header card; on phones they keep their own "Character setup" fold. */
+  const nestedSetup = $('[data-table-vitals] [data-table-more="setup"]', main);
+  if (nestedSetup) setup.append(nestedSetup);
   const nodes = [...main.children].flatMap(node => node.classList.contains("sheet-boxes") ? [...node.children] : [node]);
   for (const node of nodes) {
     if (node.matches(".mobile-sheet-quick, .draft-bar, .box-reset")) continue;

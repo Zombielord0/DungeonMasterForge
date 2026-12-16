@@ -28,9 +28,9 @@ const assert=require("node:assert/strict");
         const q=s=>document.querySelector(s), main=q("#rosterMain");
         const native={attacks:q("#sec-attacks"),vitals:q("[data-table-vitals]"),setup:q('[data-table-more="setup"]')};
         const before=(a,b)=>!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
-        const head=q(".ru-sheet-summary-content"), y=el=>Math.round(el.getBoundingClientRect().top);
-        return {before:before(native.attacks,native.vitals)&&before(native.vitals,native.setup),
-          sameRow:Math.abs(y(head.querySelector(".ru-sheet-head"))-y(head.querySelector(".ru-sheet-vitals")))<32,
+        const head=q(".ru-sheet-summary-content"), mid=el=>{const r=el.getBoundingClientRect();return Math.round(r.top+r.height/2);};
+        return {before:before(native.vitals,native.attacks)&&native.vitals.contains(native.setup)&&native.vitals.contains(q("#ruSheetSummary"))&&native.vitals.contains(q(".ru-sheet-jumps")),
+          sameRow:Math.abs(mid(head.querySelector(".ru-sheet-head"))-mid(head.querySelector(".ru-sheet-vitals")))<32,
           complete:!!main.querySelector('#sec-conditions')&&!!main.querySelector('#sec-gear')&&!!main.querySelector('[data-progression="class"]')&&!!main.querySelector('[data-progression="species"]')};
       });
       assert.ok(playFirst.before&&playFirst.complete,JSON.stringify(playFirst));
@@ -72,7 +72,7 @@ const assert=require("node:assert/strict");
       assert.ok(await page.locator("#ruSheetSummary").evaluate(el=>getComputedStyle(el,"::after").borderImageSource.includes("ru-home-antique-frame")));
       console.log("PASS",ed,"fresh reload has thin rounded buttons inside the framed header");
       const outer=await page.evaluate(()=>{
-        const marks=["[data-table-abilities]","#sec-attacks","[data-table-vitals]","[data-table-readiness]",'[data-table-more="setup"]'];
+        const marks=["[data-table-abilities]","#sec-attacks","[data-table-vitals]","[data-table-readiness]"];
         return marks.map(s=>{
           const panel=document.querySelector("#rosterMain "+s);
           const frame=panel&&getComputedStyle(panel,"::after");
@@ -96,7 +96,7 @@ const assert=require("node:assert/strict");
       assert.equal(await page.evaluate(()=>rosterCur().rollLog[0].label),"Initiative");
       console.log("PASS",ed,width,"Hit Dice buttons fit and the Initiative tile rolls");
       for(const [label,sel] of Object.entries(jumps)){
-        const button=page.locator("#ruSheetSummary .ru-sheet-jumps").getByRole("button",{name:label,exact:true});
+        const button=page.locator("#rosterMain [data-ru-head-foot] .ru-sheet-jumps").getByRole("button",{name:label,exact:true});
         try {
           await page.evaluate(()=>window.scrollTo(0,0));
           await button.click({timeout:3000});
@@ -112,13 +112,13 @@ const assert=require("node:assert/strict");
         } catch(err) {fails++;console.error("FAIL",ed,label,err.message);}
       }
       await page.evaluate(()=>window.scrollTo(0,0));
-      await page.locator("#ruSheetSummary").getByRole("button",{name:"Short rest",exact:true}).click({timeout:3000});
+      await page.locator("#rosterMain [data-ru-head-foot]").getByRole("button",{name:/Short rest/}).click({timeout:3000});
       const short=page.locator("#actModal.open");
       if(await short.isVisible()&&/short rest/i.test(await short.innerText()))console.log("PASS",ed,"header short rest opens native choices");
       else {fails++;console.error("FAIL",ed,"header short rest did not open native choices");}
       if(await short.isVisible())await short.locator("[data-actclose]").first().click();
       await page.evaluate(()=>window.scrollTo(0,0));
-      const rest=page.locator("#ruSheetSummary").getByRole("button",{name:"Long rest",exact:true});
+      const rest=page.locator("#rosterMain [data-ru-head-foot]").getByRole("button",{name:/Long rest/});
       const before=await page.evaluate(()=>({current:rosterCur().hpCur,max:rosterCur().hp}));
       await rest.click({timeout:3000});
       const healed=await page.evaluate(()=>rosterCur().hpCur);
