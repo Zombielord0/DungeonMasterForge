@@ -22,6 +22,7 @@ const srv = http.createServer((req, res) => {
     res.writeHead(200, {"content-type": TYPES[path.extname(file)] || "application/octet-stream"}).end(data);
   });
 });
+const visualFailures = [];
 const test = (name, condition) => { assert.ok(condition, name); console.log("PASS " + name); };
 const scope = page => page.locator(".view.active");
 async function route(page, hash, view) {
@@ -88,7 +89,10 @@ async function shot(page, file) {
       fs.mkdirSync(actualDir, {recursive:true});
       fs.writeFileSync(path.join(actualDir,file+".jpg"),data);
     }
-    test(file + ": " + (delta*100).toFixed(2) + "% of pixels changed materially (limit 1.20%)", delta <= 0.012);
+    const label = file + ": " + (delta*100).toFixed(2) + "% of pixels changed materially (limit 1.20%)";
+    // Keep going after a changed screen, so one run saves the picture of every screen that changed.
+    if (delta <= 0.012) console.log("PASS " + label);
+    else { console.log("FAIL " + label); visualFailures.push(label); }
   } finally { await comparePage.close(); }
 }
 async function visual(browser, url) {
@@ -256,6 +260,9 @@ async function auditChecks(browser, url) {
     test("unsupported fullscreen does not advertise an unusable action", await unavailable.locator("#playerFullscreen").isHidden());
     await context.close();
     await auditChecks(browser,url);
-    if (fingerprints) await visual(browser,url);
+    if (fingerprints) {
+      await visual(browser,url);
+      assert.ok(visualFailures.length === 0, visualFailures.join("; "));
+    }
   } finally { await browser.close(); srv.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });
