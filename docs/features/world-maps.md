@@ -17,6 +17,16 @@ A painted-atlas map per World region, plus one for the whole world, with the Wor
   - Backups include the world key and the imported pictures.
   - Campaign files carry region maps inside their places, plus `worldMap` when the campaign uses a top-level region. `campExtrasAdopt` remaps pin keys for places matched by name.
 
+## Several worlds (2026-12-16)
+A DM can keep more than one world, each with its own world map and places, and link each Tracker campaign to one (a DM's request). Code: `src/app/06d-worlds.js`. Test: `npm run test:worlds`.
+- **Ids:** the first world is `"world"` (`WD_MAIN`). Its map is still `W.atlas`, the world doc's top-level `atlas`, so saves from before worlds keep working unchanged: every existing place and campaign belongs to it without anything being written.
+- **Other worlds** are records `{ id: "wd-…", type: "world", name, atlas? }` kept in the world doc's `places` list, so account sync merges them one by one like places. `worldLoad` keeps them apart in `W.worlds`; `worldSave` writes them back first. A record with the id `"world"` only names the first world (made when it's renamed).
+- **A place's world** is its top-level place's `world` field (`wpWorld`); missing or unknown means `"world"`. Moving a top-level place to another world (the World box on its page) moves everything inside it. New top-level places join the world on screen (`W.cur`).
+- **A campaign's world** is `c.worldId` (`campWorld`); missing or unknown means `"world"`. The Tracker's campaign header has a World box and 🌍 Open. The World tab starts on the open campaign's world; a place opened from elsewhere shows its own world.
+- **Atlas ids:** `atlasOf`, `atlasSet`, `atlasName` and `atlasPlaces` take any world id (`atlasIsWorld`); a world's map shows Rename world and, for worlds other than the first, Delete world (its places and campaigns move to the first world).
+- **New world** (`W.mode = "newworld"`, `wdNewHTML`): shape, land, climate, kingdoms and towns, drawn with `wbRegionPlaces` and pinned on the new map; it can be linked to a campaign as it's made.
+- **Campaign files** carry `worldDef: { id, name }` (for a world other than an unnamed first one) and that world's map as `worldMap`. Importing makes the world when the browser doesn't have it; a same-name place only counts as a match inside the campaign's world. Ids must look like `wd-…`.
+
 ## Drawing (`atlasDraw(cv, m, o)`)
 - 1600 × 1100, or an imported picture's shape with its long side at 1600.
 - The look is "Painted atlas":
