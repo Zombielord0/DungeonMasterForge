@@ -172,7 +172,7 @@ function rollMark(c, kind, ab, o) {
 const ROLL = { mode: "normal", open: false };
 const d20 = () => 1 + Math.floor(Math.random() * 20);
 const hasHalflingLuck=c=>c.race==="Halfling"&&c.traits?.includes(edOf(c)==="2024"?"Luck":"Lucky");
-function rollLog(c, e) { c.rollLog = [{ t: Date.now(), ...e }, ...(c.rollLog || [])].slice(0, 30); pcPersist(); const d = $("#rollDock"); if (d) d.outerHTML = rollDockHTML(c); if (window.Portal && Portal.rolled) Portal.rolled(c, e); }
+function rollLog(c, e) { c.rollLog = [{ t: Date.now(), ...e }, ...(c.rollLog || [])].slice(0, 30); pcPersist(); const d = $("#rollDock"); if (d) d.outerHTML = rollDockHTML(c); if (window.Portal && Portal.rolled) Portal.rolled(c, e); if (typeof fxRoll === "function") fxRoll(e); }
 /* signed in as a player: a tick in the roll dock shares rolls with the DM's activity feed (src/portal.js, Portal.rolled) */
 const SHARE_ROLLS_KEY = "dmforge.shareRolls";
 const rollShareHTML = () => window.Portal && Portal.cloud && !Portal.isDM() ? `<label class="check rd-share"><input type="checkbox" data-rdshare ${localStorage.getItem(SHARE_ROLLS_KEY) === "1" ? "checked" : ""}><span>Share my rolls with the DM</span></label>` : "";
@@ -337,7 +337,7 @@ function rollDamage(c, label, a, crit, options={}) {
 function rollDockHTML(c) {
   const L = c.rollLog || [];
   return `<div class="roll-dock ${ROLL.open ? "open" : ""}" id="rollDock" ${CharacterProgression.isGestalt(c) ? "data-gestalt-roll-dock" : ""} aria-label="Dice rolls">
-    <div class="rd-head"><button type="button" class="btn sm" data-rdtoggle aria-expanded="${ROLL.open}">🎲 Rolls${L.length ? ` · ${esc(String(L[0].total))}` : ""}</button>
+    <div class="rd-head"><button type="button" class="btn sm" data-rdtoggle aria-expanded="${ROLL.open}">🎲 Rolls${L.length ? ` · ${esc(String(L[0].total))}` : ""}</button><button type="button" class="btn sm" data-fxtoggle title="Turn roll and fight effects on or off" aria-label="Roll and fight effects">✨</button>
       <div class="seg rd-mode" role="radiogroup" aria-label="Next roll">${[["normal", "Normal"], ["adv", "Adv."], ["dis", "Dis."]].map(([v, l]) => `<label class="opt"><input type="radio" name="rollMode" value="${v}" ${ROLL.mode === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
     ${ROLL.open ? rollShareHTML() : ""}
     ${ROLL.open&&pcUsesStandardRules(c)&&revisedLuckyResource(c)?`<label class="check rd-share"><input type="checkbox" data-lucky-next ${c.luckyNext?"checked":""} ${resLeft(c,revisedLuckyResource(c))||c.luckyNext?"":"disabled"}><span>Lucky: spend 1 point on next D20 Test (${resLeft(c,revisedLuckyResource(c))} left)</span></label>`:""}
@@ -1090,7 +1090,7 @@ function castGoRun() {
   else if (sp.co) { const ended = concStart(c, sp.n); if (ended) notes.push(ended); notes.push(`Concentrating on ${sp.n}.`); }
   if(K.coldFireBlade&&startColdFireBlade(c,K,slot))notes.push("The blade is conjured; use Cold Fire Blade in Attacks on a Magic action. Casting does not make an attack.");
   notes.push(...feyTeleportOptions(c,sp,ed));
-  rollLog(c, { label: `Cast ${sp.n}`, total: sp.l ? `L${slot}` : "✦", note: how === "free" ? "no slot" : how === "ritual" ? "ritual" : "" });
+  rollLog(c, { label: `Cast ${sp.n}`, school: sp.s, total: sp.l ? `L${slot}` : "✦", note: how === "free" ? "no slot" : how === "ritual" ? "ritual" : "" });
   pcPersist();
   if(K.coldFireBlade){actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p><button class="btn" type="button" data-actclose>Close</button>`);return;}
   const dice = spellDice(c, sp, P, slot, K), count = P.count + (P.countPer ? Math.max(0, slot - sp.l) : 0), type = P.type ? ` ${P.type.toLowerCase()}` : "";
