@@ -10,7 +10,9 @@
    written with esc(); the art must pass picOk and CC_PIC_MAX. */
 const CC_KEYS = ["steel", "steel24", "homunculus", "homunculus24"];
 const CC_SIZES = ["Tiny", "Small", "Medium", "Large", "Huge"];
-const CC_PIC_MAX = 60000;
+const CC_PIC_MAX = 40000;
+/* Stay under the server's 300 KB sheet limit, with room for the rest of the sheet. */
+const CC_SHEET_MAX = 280000;
 const CC_MAX_EFFECTS = 10;
 const CC_DICE_RE = /^(\d{1,2})d(4|6|8|10|12|20)([+-]\d{1,2})?$/;
 const CC_SCORE_LABELS = ["STR", "DEX", "CON", "INT", "WIS", "CHA"];
@@ -195,9 +197,14 @@ function ccOpen(c, key) {
 function ccSave() {
   const { c, key } = ACTX.cc, errors = [], clean = ccClean(ccRead(), errors);
   if (errors.length) { $("[data-cc-status]").textContent = errors.join(" "); return; }
-  const all = c.companionCustom && typeof c.companionCustom === "object" && !Array.isArray(c.companionCustom) ? c.companionCustom : {};
+  const all = c.companionCustom && typeof c.companionCustom === "object" && !Array.isArray(c.companionCustom) ? { ...c.companionCustom } : {};
   if (clean) all[key] = clean; else delete all[key];
-  if (Object.keys(all).length) c.companionCustom = all; else delete c.companionCustom;
+  const next = Object.keys(all).length ? all : undefined;
+  if (new TextEncoder().encode(JSON.stringify({ ...c, companionCustom: next })).length > CC_SHEET_MAX) {
+    $("[data-cc-status]").textContent = "This character sheet is too full to save more art. Remove a picture here or from another companion, then save again.";
+    return;
+  }
+  if (next) c.companionCustom = next; else delete c.companionCustom;
   pcRecompute(c); pcPersist(); actClose();
   toast(clean ? `Saved ${clean.name || ccRules(c, key)?.name || "your companion"}.` : "Nothing to change: it uses the rules.");
 }
