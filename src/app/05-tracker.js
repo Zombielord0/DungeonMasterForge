@@ -194,6 +194,7 @@ function renderTrackerMain() {
       <div class="camp-title-actions"><button class="btn sm" id="exportCamp">Export campaign</button><button class="btn sm danger" id="delCamp">Delete</button></div></div>
     <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap">
       <div style="flex:0 0 auto" class="row"><label class="lbl" for="campPartyLevel" style="margin:0">Party level</label><input id="campPartyLevel" type="number" min="1" max="20" data-field="currentLevel" value="${c.currentLevel || 1}" style="width:70px"></div>
+      ${!window.Portal?.views || Portal.views.includes("world") ? `<div style="flex:0 1 auto" class="row camp-world"><label class="lbl" for="campWorld" style="margin:0">World</label><select id="campWorld" data-field="worldId" style="max-width:220px">${wdOptionsHTML(campWorld(c))}</select><button class="btn sm" type="button" data-campworld="1" title="Open this world's map on the World tab">🌍 Open</button></div>` : ""}
       <div style="flex:1;min-width:200px"><div class="row" style="justify-content:space-between;font-size:14px" ><span class="muted">Story progress</span><span><b id="pctTxt">${pct}%</b> <span class="muted">(${done}/${tot} ${c.gen && c.gen.outline.kind === "oneshot" ? "scenes" : "chapters"})</span></span></div><div class="progress"><div id="pctBar" style="width:${pct}%"></div></div></div>
     </div>
     <div class="stats"><span><b>${c.sessions.length}</b> sessions played</span><span><b>${active}</b> active quests</span><span><b>${c.party.length}</b> heroes</span><span><b>${c.npcs.length}</b> NPCs</span></div>
@@ -330,7 +331,7 @@ function renderSub(c) {
     (items.length ? items.map(it => `<div class="item${subTab === "npcs" ? " npc-row" : ""}">` + (subTab === "npcs" ? npcPicHTML(it) + `<div class="npc-body">` : "") + (() => {
       const [first, ...rest] = L.fields; const inline = rest.filter(f => f[1] !== "textarea"), areas = rest.filter(f => f[1] === "textarea");
       return `<div class="item-h">${fieldHTML(subTab, it, first)}${subTab === "loot" ? lootGiveHTML(c, it) : ""}${["npcs", "loot"].includes(subTab) ? sessionQueueButton(subTab, it) : ""}<button class="icon-btn" data-del="${subTab}" data-id="${it.id}" title="Delete">✕</button></div>
-        ${inline.length ? `<div class="row" style="margin-top:6px">${inline.map(f => fieldHTML(subTab, it, f)).join("")}${subTab === "npcs" ? `<select class="npc-move" data-npcplace="${esc(it.id)}" aria-label="Place for ${esc(it.name || "this NPC")}" title="Place">${wpOptionsHTML(it.placeId, "📍 Place…")}</select>` : ""}</div>` : ""}
+        ${inline.length ? `<div class="row" style="margin-top:6px">${inline.map(f => fieldHTML(subTab, it, f)).join("")}${subTab === "npcs" ? `<select class="npc-move" data-npcplace="${esc(it.id)}" aria-label="Place for ${esc(it.name || "this NPC")}" title="Place">${wpOptionsHTML(it.placeId, "📍 Place…", null, campWorld(c))}</select>` : ""}</div>` : ""}
         ${areas.map(f => fieldHTML(subTab, it, f)).join("")}`;
     })() + (subTab === "npcs" ? `</div>` : "") + `</div>`).join("") : `<p class="muted">Nothing here yet.</p>`);
 }
@@ -473,7 +474,7 @@ $("#importFile").addEventListener("change", async e => {
     ["chapters", "encounters", "sessions", "party", "npcs", "lore", "quests", "loot", "maps"].forEach(k => { if (!Array.isArray(merged[k])) merged[k] = []; });
     const restored = await restoreCampaignPictures(merged, pictures);
     Store.save(merged); activeId = merged.id; renderTracker();
-    const got = await campExtrasAdopt(extras); worldAdopt();
+    const got = await campExtrasAdopt(extras); worldAdopt(); renderTracker(); /* its World box shows the world the file brought */
     if (restored) got.push(`${restored} uploaded picture${restored === 1 ? "" : "s"}`);
     toast(got.length ? `Campaign imported, with ${got.join(", ")}` : "Campaign imported");
   } catch { toast("That file isn't a Forge campaign export"); }
@@ -483,8 +484,9 @@ $("#importFile").addEventListener("change", async e => {
 function campExtras(c) {
   const ids = new Set([...(c ? c.lore || [] : []).map(l => l.wpId), ...(c ? c.npcs || [] : []).map(n => n.placeId)].filter(id => id && wp(id)));
   [...ids].forEach(id => wpPath(wp(id)).forEach(x => ids.add(x.id)));
-  const world = W.places.filter(p => ids.has(p.id));
-  return { items: IT.custom.map(({ hay, hayD, ...x }) => x), homebrew: HB.list.slice(), monsters: MB.lib.slice(), world, ...(W.atlas && world.some(p => p.type === "region" && !p.parent) ? { worldMap: W.atlas } : {}) };
+  const world = W.places.filter(p => ids.has(p.id)), wid = campWorld(c), wmap = atlasOf(wid), named = wid !== WD_MAIN || wdRec(WD_MAIN);
+  /* the campaign's world travels with it: its name (worldDef) and its map, when the campaign has a place on it */
+  return { items: IT.custom.map(({ hay, hayD, ...x }) => x), homebrew: HB.list.slice(), monsters: MB.lib.slice(), world, ...(named ? { worldDef: { id: wid, name: wdName(wid) } } : {}), ...(wmap && world.some(p => !p.parent && (p.type === "region" || ATLAS_PIN.has(p.type))) ? { worldMap: wmap } : {}) };
 }
 function campaignPictureRefs(c) {
   const refs = [];
@@ -567,25 +569,33 @@ async function campExtrasAdopt(ex) {
   });
   if (nm && mbSaveLib()) { bsCustomRefresh(); if (MB.f) mbRenderLib(); out.push(plural(nm, "custom monster")); }
   // World places (with their parents): same id or same name counts as having it
-  if (Array.isArray(ex.world) && ex.world.length) {
-    if (!W.loaded) worldLoad();
+  if (!W.loaded) worldLoad();
+  const exPlaces = Array.isArray(ex.world) ? ex.world : [];
+  if (exPlaces.length || ex.worldDef) {
     const map = {}, add = [];
-    ex.world.forEach(x => { if (!x || !x.id || !x.name) return; const had = wp(x.id) || W.places.find(y => lc(y.name) === lc(x.name)); if (had) map[x.id] = had.id; else { add.push({ ...x }); map[x.id] = x.id; } });
+    const def = ex.worldDef && typeof ex.worldDef.id === "string" && /^wd-[\w-]{1,40}$/.test(ex.worldDef.id) ? ex.worldDef : null;
+    const into = def ? def.id : WD_MAIN, have = into === WD_MAIN || !!wdRec(into), sameWorld = y => have && wpWorld(y) === into; /* a same-name place only counts in the world the campaign uses (none yet in a world this browser lacks) */
+    exPlaces.forEach(x => { if (!x || !x.id || !x.name || wdIs(x)) return; const had = wp(x.id) || W.places.find(y => lc(y.name) === lc(x.name) && sameWorld(y)); if (had) map[x.id] = had.id; else { add.push({ ...x }); map[x.id] = x.id; } });
     const repin = a => a && a.pins ? { ...a, pins: Object.fromEntries(Object.entries(a.pins).map(([k, v]) => [map[k] || k, v])) } : a; // pins follow places that matched by name
     add.forEach(x => { x.parent = x.parent ? map[x.parent] || null : null; if (x.atlas) x.atlas = repin(x.atlas); W.places.push(x); });
-    const wmap = !W.atlas && ex.worldMap && ex.worldMap.seed;
+    /* the campaign's own world (worldDef): a world this browser doesn't have is made, with the file's map */
+    const newWorld = def && !wdRec(def.id) ? { id: def.id, type: "world", name: String(def.name || "").trim().slice(0, 80) || "Imported world", ...(ex.worldMap && ex.worldMap.seed ? { atlas: (({ img, imgW, imgH, ...m }) => m)(repin(ex.worldMap)) } : {}) } : null;
+    if (newWorld) { W.worlds.push(newWorld); out.push(`the world “${newWorld.name}”`); }
+    const wmap = !def && !W.atlas && ex.worldMap && ex.worldMap.seed;
     if (wmap) { W.atlas = repin(ex.worldMap); out.push("the World map"); }
-    if (add.length || wmap) { worldSave(); if (add.length) out.push(plural(add.length, "World place")); }
+    if (add.length || wmap || newWorld) { worldSave(); if (add.length) out.push(plural(add.length, "World place")); }
   }
   return out;
 }
 const campMain = $("#campMain");
 const TN = { tab: "" }; /* the Tracker NPCs tab's place tab */
+/* the campaign's world: 🌍 Open shows that world's map on the World tab */
+campMain.addEventListener("click", e => { if (!e.target.closest("[data-campworld]")) return; const c = curCamp(); if (!c) return; W.curSet = true; wdSetCur(campWorld(c)); W.camp = ""; W.mode = "atlas"; W.atlasId = W.cur; location.hash = "world"; });
 campMain.addEventListener("click", e => { const t = e.target.closest("[data-tntab]"); if (!t) return; TN.tab = t.dataset.tntab; renderTracker(); const nb = campMain.querySelector(`[data-tntab="${CSS.escape(TN.tab)}"]`); if (nb) nb.focus(); });
 campMain.addEventListener("change", e => {
   const t = e.target; if (!t.dataset || !t.dataset.npcplace) return;
   const c = curCamp(), n = c && (c.npcs || []).find(x => x.id === t.dataset.npcplace); if (!n) return;
-  const pl = wpPick(t.value, n.name); if (pl === null) { renderTracker(); return; }
+  const pl = wpPick(t.value, n.name, campWorld(c)); if (pl === null) { renderTracker(); return; }
   if (pl) { n.placeId = pl.id; n.place = pl.name; } else { delete n.placeId; delete n.place; }
   Store.save(c); npcSync(n); renderTracker(); toast(pl ? `${n.name || "NPC"} moved to ${pl.name}` : `${n.name || "NPC"} has no place now`);
   const sel = campMain.querySelector(`[data-npcplace="${CSS.escape(n.id)}"]`); if (sel) sel.focus();
@@ -1775,6 +1785,7 @@ const encPending = new Set();
 function rerenderEnc(c, e) {
   // Deferred so a focused input being replaced (which fires blur/change) can't re-enter mid-update.
   if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); // keep the TV's turn order current
+  if (typeof liveRefresh === "function") liveRefresh(); /* the live table: a new turn, a fight started or ended, or an undo can clear unpinned spell areas */
   if (encPending.has(e.id)) return; encPending.add(e.id);
   setTimeout(() => { encPending.delete(e.id); const el = document.getElementById("enc-" + e.id); const cc = curCamp(); const ee = cc && findEnc(cc, e.id); if (el && ee) { el.outerHTML = encCard(cc, ee); refreshEncounterWorkspace(cc); } fightBarSync(); if (FIGHT.eid === e.id) fightRender(); }, 0);
 }
@@ -1813,7 +1824,9 @@ $("#fightBar").addEventListener("click", ev => {
       const i = o.findIndex(x => x.key === e.turn), prevTurn = e.turn, prevRound = e.round || 0;
       if (i === -1) e.turn = o[0].key; else if (i + 1 >= o.length) { e.turn = o[0].key; e.round = (e.round || 1) + 1; } else e.turn = o[i + 1].key;
       fightOnTurn(c, e, prevTurn, prevRound);
-      combatRecord(e, before, `Advanced turn · Round ${e.round}`); Store.save(c); if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); fightBarSync(); return;
+      combatRecord(e, before, `Advanced turn · Round ${e.round}`); Store.save(c); if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); fightBarSync();
+      if (typeof liveRefresh === "function") liveRefresh(); /* the live table: a new turn clears unpinned spell areas */
+      return;
     }
     const b = cardFor(id).querySelector('[data-ea="next"]'); if (b) b.click();
   }
@@ -1932,6 +1945,7 @@ async function encClick(ev) {
     Store.save(c);
     if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) fightClose();
     renderTracker(); toast(`“${e.name}” is complete.`);
+    if (typeof liveRefresh === "function") liveRefresh(); /* the live table: the fight is over, so its unpinned spell areas go */
     return;
   }
   if (a === "delEnc") {

@@ -66,16 +66,25 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await dm.waitForFunction(() => got.length === 2, null, { timeout: 5000 }).catch(() => { });
     const fake = await dm.evaluate(() => ({ ev: ev.slice(), dblobs: dblobs.slice(), echoes: got.length }));
     check("a player can't send the built-in peer, leave or blob events", fake.ev.length === 0 && fake.dblobs.length === 0 && fake.echoes === 2, JSON.stringify(fake));
-    await pl.evaluate(() => liveSendBlob("dm", "big", new Blob([new Uint8Array(9 * 1024 * 1024)], { type: "image/webp" })));
-    await pl.evaluate(() => liveSendBlob("dm", "bad", new Blob([new Uint8Array(40000)], { type: "text/html" })));
-    await pl.evaluate(() => liveSendBlob("dm", "ok", new Blob([new Uint8Array(40000)], { type: "image/png" })));
-    await dm.waitForFunction(() => dblobs.includes("ok"), null, { timeout: 15000 }).catch(() => { });
-    const flood = await dm.evaluate(() => ({ dblobs: dblobs.slice(), left: LIVE.blobs.size }));
-    check("an oversized or wrong-type picture is dropped, a good one after it still arrives", JSON.stringify(flood.dblobs) === '["ok"]' && flood.left === 0, JSON.stringify(flood));
-    await pl.evaluate(() => { const p = LIVE.peers.get("dm"); p.dc.send(JSON.stringify({ t: "pic", id: "half", n: 9, i: 0, last: false, type: "image/png" })); p.dc.send(new ArrayBuffer(100)); });
-    await dm.waitForFunction(() => LIVE.blobs.size === 1, null, { timeout: 5000 }).catch(() => { });
-    await dm.evaluate(id => liveDrop(id, LIVE.peers.get(id)), piaId);
-    check("a dropped player's half-sent picture is cleared", await dm.evaluate(() => LIVE.blobs.size === 0));
+    // pictures only go from the DM to players (stage 2's channel guard): a player's picture starts nothing on the DM's page
+    await pl.evaluate(() => liveSendBlob("dm", "up", new Blob([new Uint8Array(40000)], { type: "image/png" })));
+    await pl.evaluate(() => liveSend("dm", { t: "echo", x: 10 }));
+    await dm.waitForFunction(() => got.length === 3, null, { timeout: 5000 }).catch(() => { });
+    const up = await dm.evaluate(() => ({ dblobs: dblobs.slice(), left: LIVE.blobs.size, dropped: LIVE.dropped.size, echoes: got.length }));
+    check("a player's picture makes no picture on the DM's page", up.echoes === 3 && up.dblobs.length === 0 && up.left === 0 && up.dropped === 0, JSON.stringify(up));
+    // the player's side: an oversized or wrong-type picture from the DM is dropped, a good one after it still arrives
+    await pl.evaluate(() => { window.blobs = []; });
+    await dm.evaluate(id => liveSendBlob(id, "big", new Blob([new Uint8Array(9 * 1024 * 1024)], { type: "image/webp" })), piaId);
+    await dm.evaluate(id => liveSendBlob(id, "bad", new Blob([new Uint8Array(40000)], { type: "text/html" })), piaId);
+    await dm.evaluate(id => liveSendBlob(id, "ok", new Blob([new Uint8Array(40000)], { type: "image/png" })), piaId);
+    await pl.waitForFunction(() => blobs.some(b => b.id === "ok"), null, { timeout: 15000 }).catch(() => { });
+    const flood = await pl.evaluate(() => ({ ids: blobs.map(b => b.id), left: LIVE.blobs.size }));
+    check("an oversized or wrong-type picture is dropped, a good one after it still arrives", JSON.stringify(flood.ids) === '["ok"]' && flood.left === 0, JSON.stringify(flood));
+    await dm.evaluate(id => { const p = LIVE.peers.get(id); p.dc.send(JSON.stringify({ t: "pic", id: "half", n: 9, i: 0, last: false, type: "image/png" })); p.dc.send(new ArrayBuffer(100)); }, piaId);
+    await pl.waitForFunction(() => LIVE.blobs.size === 1, null, { timeout: 5000 }).catch(() => { });
+    const halfIn = await pl.evaluate(() => LIVE.blobs.size);
+    await pl.evaluate(() => liveDrop("dm", LIVE.peers.get("dm")));
+    check("a dropped connection's half-sent picture is cleared", halfIn === 1 && await pl.evaluate(() => LIVE.blobs.size === 0), String(halfIn));
     await pl.evaluate(() => liveLeave());
     await pl.evaluate(() => liveJoin());
     await dm.waitForFunction(id => LIVE.peers.get(id) && LIVE.peers.get(id).state === "open", piaId, { timeout: 15000 }).catch(() => { });
@@ -116,9 +125,9 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       const jr = await Promise.all([pl2.evaluate(() => liveJoin()), rex.evaluate(() => liveJoin())]);
       await pl2.waitForFunction(() => window.nScene > 0 && maps.length > 0 && blobs2.includes("map:" + maps[0].id), null, { timeout: 20000 }).catch(() => { });
       await rex.waitForFunction(() => window.nScene > 0, null, { timeout: 20000 }).catch(() => { });
-      const st0 = await dm.evaluate(() => $("#liveStatus").textContent);
+      const st0 = await dm.evaluate(() => [...document.querySelectorAll("#livePlayers li")].filter(li => /connected/.test(li.textContent)).map(li => li.textContent).join(" | "));
       check("both players connect and are sent the map and its picture", jr[0] === true && jr[1] === true && await pl2.evaluate(() => maps.length >= 1 && blobs2.includes("map:" + maps[0].id) && scene.map.id === maps[0].id), JSON.stringify(jr));
-      check("the status line lists who is connected", /Pia/.test(st0) && /Rex/.test(st0), st0);
+      check("the live box lists who is connected", /Pia/.test(st0) && /Rex/.test(st0), st0);
       // Go live alone (no TV window): the fog tools and party tokens work, and the player sees the result
       {
         const en = await dm.evaluate(() => ({ tv: HOST.on, disabled: $("#fogTools").disabled, fogging: $("#mapCanvas").classList.contains("fogging") }));
@@ -514,7 +523,8 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
         return { far, pia, rex, json: JSON.stringify(pia), keys: pia.tokens.map(t => Object.keys(t).join(",")), key0: R.map(r => r.key || r.desc || r.text || "").filter(x => x && String(x).length > 6) };
       }).catch(e => String(e));
       const tk = (s, n) => s.tokens.find(t => t.name === n);
-      check("the scene holds only the allowed fields", sc && sc.pia && sc.keys.every(k => k === "id,name,kind,x,y,size,facing,pic,state,mine,canMove") && Object.keys(sc.pia).sort().join() === "fog,locked,map,t,tokens" && Object.keys(sc.pia.map).join() === "id,name,W,H,ppg" && !/Lurking Wraith|"hp"|"notes"|secretnote|wraithnote/.test(sc.json) && sc.key0.every(k => !sc.json.includes(k)) && !sc.far, JSON.stringify(sc).slice(0, 400));
+      check("the scene holds only the allowed fields", sc && sc.pia && sc.keys.every((k, i) => { const t = sc.pia.tokens[i], base = "id,name,kind,x,y,size,facing,pic,state,mine,canMove,marks" + (t.mine ? ",cid" : ""); /* marks: condition names; cid only on the player's own heroes */
+        return Array.isArray(t.marks) && t.marks.every(n => typeof n === "string" && n.length <= 24) && (k === base || (k === base + ",move" && t.canMove && t.kind === "pc" && Object.keys(t.move).join() === "speed,used,dash,fight")); }) && Object.keys(sc.pia).sort().join() === "areas,enforce,fog,locked,map,t,tokens" && Object.keys(sc.pia.map).join() === "id,name,W,H,ppg" && !/Lurking Wraith|"hp"|"notes"|secretnote|wraithnote/.test(sc.json) && sc.key0.every(k => !sc.json.includes(k)) && !sc.far, JSON.stringify(sc).slice(0, 400));
       check("party tokens are sent even under fog", sc && sc.pia && !!tk(sc.pia, "Pia") && !!tk(sc.pia, "Rex") && !!tk(sc.pia, "Goblin Boss"), JSON.stringify(sc && sc.pia && sc.pia.tokens.map(t => t.name)));
       check("an alias replaces the name", sc && sc.pia && !!tk(sc.pia, "Hooded figure") && !!tk(sc.pia, "???") && !/Mr Hidden Name|Real Secret Name/.test(sc.json));
       check("only the owner can move their token by default", sc && sc.pia && tk(sc.pia, "Pia").mine === true && tk(sc.pia, "Pia").canMove === true && tk(sc.pia, "Rex").mine === false && tk(sc.pia, "Rex").canMove === false && tk(sc.rex, "Rex").mine === true && tk(sc.rex, "Rex").canMove === true && tk(sc.rex, "Pia").mine === false && tk(sc.rex, "Pia").canMove === false && tk(sc.pia, "Goblin Boss").mine === false && tk(sc.pia, "Goblin Boss").canMove === false);

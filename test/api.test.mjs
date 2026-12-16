@@ -1113,12 +1113,12 @@ const SDP = "v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\ns=-\r\n";
 
 test("live: only the DM opens a session, members see it, outsiders don't", async () => {
   const { callL, LDM, cid } = await liveSetup();
-  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: false, sid: null });
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: false, sid: null, removed: false });
   const open = await callL(LDM, "POST", `campaigns/${cid}/live`);
   assert.equal(open.status, 201);
   assert.ok(open.body.sid);
   assert.equal((await callL(AVA, "POST", `campaigns/${cid}/live`)).status, 403);
-  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid: open.body.sid });
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid: open.body.sid, removed: false });
   const out = await callL({ id: "u-out" }, "GET", `campaigns/${cid}/live`);
   assert.ok(out.status === 403 || out.status === 404);
   assert.equal((await callL(AVA, "DELETE", `campaigns/${cid}/live`)).status, 403);
@@ -1173,7 +1173,7 @@ test("live: ending with an old session id leaves the newer session alone (a take
   const stale = await callL(LDM, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(old)}`);
   assert.equal(stale.status, 200);
   assert.equal(stale.body.ended, false);
-  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid: now }, "the newer session is still on");
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid: now, removed: false }, "the newer session is still on");
   assert.equal((await pulse.read(cid)).t.live, t0, "an ignored end doesn't ring the topic");
   assert.equal((await callL(AVA, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(now)}`)).status, 403, "players can't end it");
   const ok = await callL(LDM, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(now)}`);
@@ -1184,6 +1184,89 @@ test("live: ending with an old session id leaves the newer session alone (a take
   assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.on, false);
 });
 
+test("live: only the DM blocks, with the current sid", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  const p = `campaigns/${cid}/live/block`;
+  assert.equal((await callL(AVA, "PUT", p, { sid, uid: "u-ben", on: true })).status, 403);
+  assert.equal((await callL(LDM, "PUT", p, { sid: "old", uid: "u-ben", on: true })).status, 409);
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: 5, on: true })).status, 400);
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: "u-ben", on: "yes" })).status, 400);
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: "x".repeat(65), on: true })).status, 400);
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: "u-ben", on: true })).status, 200);
+});
+
+test("live: a blocked player's offer is refused and GET says removed", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/block`, { sid, uid: "u-ava", on: true })).status, 200);
+  const o = await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP });
+  assert.equal(o.status, 403);
+  assert.equal(o.body.removed, true);
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid, removed: true });
+  assert.equal((await callL(BEN, "GET", `campaigns/${cid}/live`)).body.removed, false);
+  assert.equal((await callL(BEN, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP })).status, 200);
+});
+
+test("live: blocking clears a waiting offer and answer", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP });
+  await callL(LDM, "PUT", `campaigns/${cid}/live/answer`, { uid: "u-ava", sdp: SDP });
+  await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP });
+  await callL(LDM, "PUT", `campaigns/${cid}/live/block`, { sid, uid: "u-ava", on: true });
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live/answer`)).body, { sdp: null });
+  assert.deepEqual((await callL(LDM, "GET", `campaigns/${cid}/live/offers`)).body.offers, []);
+});
+
+test("live: a block set on a waiting answer hides the answer", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP });
+  await callL(LDM, "PUT", `campaigns/${cid}/live/answer`, { uid: "u-ava", sdp: SDP });
+  await callL(LDM, "PUT", `campaigns/${cid}/live/block`, { sid, uid: "u-ava", on: true });
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live/answer`)).body, { sdp: null });
+});
+
+test("live: on:false lets a player back in", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  const p = `campaigns/${cid}/live/block`;
+  await callL(LDM, "PUT", p, { sid, uid: "u-ava", on: true });
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: "u-ava", on: false })).status, 200);
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP })).status, 200);
+});
+
+test("live: a new Go live clears the block list", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const a = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  await callL(LDM, "PUT", `campaigns/${cid}/live/block`, { sid: a, uid: "u-ava", on: true });
+  const b = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.removed, false);
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid: b, sdp: SDP })).status, 200);
+});
+
+test("live: a stale-sid DELETE leaves the block list alone, and a real DELETE clears it", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const old = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  const now = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  await callL(LDM, "PUT", `campaigns/${cid}/live/block`, { sid: now, uid: "u-ava", on: true });
+  await callL(LDM, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(old)}`);
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.removed, true);
+  await callL(LDM, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(now)}`);
+  const again = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid: again, sdp: SDP })).status, 200);
+});
+
+test("live: the block list is capped at 100", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  const p = `campaigns/${cid}/live/block`;
+  for (let i = 0; i < 100; i++) assert.equal((await callL(LDM, "PUT", p, { sid, uid: "u" + i, on: true })).status, 200);
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: "u100", on: true })).status, 400);
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: "u5", on: true })).status, 200, "already blocked is fine");
+});
+
 test("live: a session with no heartbeat for 3 minutes counts as off", async () => {
   const { callL, LDM, cid, live } = await liveSetup();
   const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
@@ -1191,7 +1274,7 @@ test("live: a session with no heartbeat for 3 minutes counts as off", async () =
   await age(2.5 * 60 * 1000);
   assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.on, true, "two and a half minutes is still on");
   await age(4 * 60 * 1000);
-  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: false, sid: null });
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: false, sid: null, removed: false });
   assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP })).status, 409, "offers to a silent table are refused");
   assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live/answer`)).body.closed, true, "a waiting player hears the table has closed");
   assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/beat`, { sid })).status, 409, "a heartbeat doesn't bring a closed table back");
@@ -1210,7 +1293,7 @@ test("live: the hosting DM's heartbeat keeps the session on", async () => {
   assert.ok(Date.now() - rec.beat < 5000, "the heartbeat is stamped");
   await live.update(cid.toLowerCase(), r => ({ ...r, beat: Date.now() - 2.5 * 60 * 1000 }));
   await callL(LDM, "PUT", `campaigns/${cid}/live/beat`, { sid });
-  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid });
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid, removed: false });
   assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live/answer`)).body.closed, undefined);
 });
 

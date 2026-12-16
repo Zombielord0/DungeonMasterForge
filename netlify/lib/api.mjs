@@ -4,7 +4,7 @@
 import { accountArt } from "./account-art.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { LOAN_FIELD, StoredSpellError, currentLoan, loanSpell, stripClientLoan, preserveLoanOnSheetSave, loanView, changeLoan } from "./stored-spell-loan.mjs";
-import { liveSdpOk, livePrune, liveBlank, liveIce, liveIsOn } from "./live.mjs";
+import { liveSdpOk, livePrune, liveBlank, liveIce, liveIsOn, LIVE_MAX_BLOCKED } from "./live.mjs";
 import optionsCatalog from "../../data/extra-options.json" with { type: "json" };
 import booksCatalog from "../../data/extra-books.json" with { type: "json" };
 const bookEdition = src => booksCatalog.books[src]?.ed || (/-2024$/.test(src) ? "2024" : "2014");
@@ -247,7 +247,7 @@ async function bump(pulse, cid, topic) {
   } catch (e) { console.error("pulse bump failed", e && e.message); }
 }
 /* ---- the live table's introductions (netlify/lib/live.mjs). One record per campaign in the `live` store:
-   { sid, dm, at, beat, offers: { uid: { sdp, name, at } }, answers: { uid: { sdp, at } } }. uid and name are always stamped here
+   { sid, dm, at, beat, blocked: [uid, ...], offers: { uid: { sdp, name, at } }, answers: { uid: { sdp, at } } }. uid and name are always stamped here
    from the sign-in and the members table, never taken from a body. The live routes bump the `live` topic themselves
    (only a new, closed or offered session; answers and reads don't) and return before the generic bump below. */
 async function liveRoute(req, user, db, pulse, live, cid, sub) {
@@ -270,14 +270,18 @@ async function liveRoute(req, user, db, pulse, live, cid, sub) {
       if (!ok) throw new HttpError(503, "Live table is busy, try again");
     };
     const isOn = r => liveIsOn(r, Date.now());
+    const isBlocked = r => Array.isArray(r.blocked) && r.blocked.includes(user.id);
     const ring = async () => { if (pulse) await bump(pulse, cid, "live"); };
 
     if (!sub) {
-      if (m === "GET") { const r = await read(); const on = isOn(r); return json({ on, sid: on ? r.sid : null }); }
+      if (m === "GET") {
+        const r = await read(); const on = isOn(r);
+        return json({ on, sid: on ? r.sid : null, removed: on && isBlocked(r) });
+      }
       if (m === "POST") {
         needDM();
         const sid = stamp() + stamp();
-        await write(() => ({ sid, dm: user.id, at: Date.now(), beat: Date.now(), offers: {}, answers: {} }));
+        await write(() => ({ sid, dm: user.id, at: Date.now(), beat: Date.now(), blocked: [], offers: {}, answers: {} }));
         await ring(); return json({ sid }, 201);
       }
       if (m === "DELETE") {
@@ -300,21 +304,46 @@ async function liveRoute(req, user, db, pulse, live, cid, sub) {
       if (stale) throw new HttpError(409, "The table has closed");
       return json({ ok: true });
     }
+    if (sub === "block" && m === "PUT") {
+      /* the DM removes (or lets back in) one player for this session; Go live and End start a fresh list */
+      needDM();
+      const b = await body(req);
+      if (typeof b.sid !== "string" || typeof b.uid !== "string" || b.uid.length < 1 || b.uid.length > 64 || typeof b.on !== "boolean") throw new HttpError(400, "That isn't valid");
+      const cur = await read();
+      if (!isOn(cur) || cur.sid !== b.sid) throw new HttpError(409, "The table has changed, try again");
+      if (b.on && !(cur.blocked || []).includes(b.uid) && (cur.blocked || []).length >= LIVE_MAX_BLOCKED) throw new HttpError(400, "Too many removed players");
+      let stale = false, full = false;
+      await write(r => {
+        if (!isOn(r) || r.sid !== b.sid) { stale = true; return r; }
+        const list = (r.blocked || []).filter(u => u !== b.uid);
+        if (!b.on) return { ...r, blocked: list };
+        if (list.length >= LIVE_MAX_BLOCKED) { full = true; return r; }
+        const offers = { ...r.offers }, answers = { ...r.answers };
+        delete offers[b.uid]; delete answers[b.uid];
+        return { ...r, blocked: [...list, b.uid], offers, answers };
+      });
+      if (stale) throw new HttpError(409, "The table has changed, try again");
+      if (full) throw new HttpError(400, "Too many removed players");
+      return json({ ok: true });
+    }
     if (sub === "offer" && m === "PUT") {
       needPlayer();
       const b = await body(req);
       if (typeof b.sid !== "string" || !liveSdpOk(b.sdp)) throw new HttpError(400, "That offer isn't valid");
       const cur = await read();
       if (!isOn(cur) || cur.sid !== b.sid) throw new HttpError(409, "The table has changed, try again");
+      if (isBlocked(cur)) throw new HttpError(403, "The DM has removed you from this table", { removed: true });
       const { rows } = await db.query("SELECT display_name FROM members WHERE campaign_id = $1 AND user_id = $2", [cid, user.id]);
       const name = clean(rows[0] && rows[0].display_name, 40) || "Player";
-      let stale = false;
+      let stale = false, removed = false;
       await write(r => {
         if (!isOn(r) || r.sid !== b.sid) { stale = true; return r; }
+        if (isBlocked(r)) { removed = true; return r; }
         const answers = { ...r.answers }; delete answers[user.id];
         return { ...r, offers: { ...r.offers, [user.id]: { sdp: b.sdp, name, at: Date.now() } }, answers };
       });
       if (stale) throw new HttpError(409, "The table has changed, try again");
+      if (removed) throw new HttpError(403, "The DM has removed you from this table", { removed: true });
       await ring(); return json({ ok: true });
     }
     if (sub === "offers" && m === "GET") {
@@ -339,7 +368,7 @@ async function liveRoute(req, user, db, pulse, live, cid, sub) {
     if (sub === "answer" && m === "GET") {
       const r = await read();
       /* `closed` lets a joining player stop waiting at once when the table has gone */
-      return json({ sdp: Object.hasOwn(r.answers, user.id) ? r.answers[user.id].sdp : null, ...(isOn(r) ? {} : { closed: true }) });
+      return json({ sdp: !isBlocked(r) && Object.hasOwn(r.answers, user.id) ? r.answers[user.id].sdp : null, ...(isOn(r) ? {} : { closed: true }) });
     }
     throw new HttpError(404, "Not found");
   } catch (e) {
@@ -356,7 +385,7 @@ export async function handle(req, user, db, pulse, artwork, live) {
     if (!user) return json({ error: "Please sign in" }, 401);
     return json(await liveIce(globalThis.process?.env, (u, o) => fetch(u, o)));
   }
-  if (a === "campaigns" && cid && b === "live" && (!id || ["offer", "offers", "answer", "beat"].includes(id))) return liveRoute(req, user, db, pulse, live, cid, id);
+  if (a === "campaigns" && cid && b === "live" && (!id || ["offer", "offers", "answer", "beat", "block"].includes(id))) return liveRoute(req, user, db, pulse, live, cid, id);
   if (a === "campaigns" && cid && b === "pulse" && !id && m === "GET") {
     if (!user) return json({ error: "Please sign in" }, 401);
     if (!/^[0-9a-f-]{36}$/i.test(cid)) return json({ error: "Campaign not found" }, 404);

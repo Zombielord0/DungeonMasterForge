@@ -178,11 +178,55 @@ ul.plain{margin:4px 0 0;padding-left:20px}
 .live-permissions{margin:8px 0;padding:8px 10px;border:1px solid rgba(246,189,98,.3);border-radius:8px;background:rgba(0,0,0,.16)}
 .live-permissions>summary{cursor:pointer;color:var(--gold,#f6bd62);font-weight:700}
 .live-permissions .hint{margin:6px 0 8px}
+.live-players{display:grid;gap:5px;margin:0 0 10px;padding:0;list-style:none}
+.live-players li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.2)}
+.live-players li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-players .live-state{font-size:.85em;opacity:.8}
+.live-players .live-state[data-state="removed"]{color:#e08a7a;opacity:1}
+.live-tools{align-items:center;margin:0 0 10px}
+.live-share{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--line,rgba(246,189,98,.3));border-radius:8px;cursor:pointer;font-weight:600}
+.live-share[hidden]{display:none}
+.live-share input{width:20px;height:20px;margin:0}
+@media (pointer:coarse){.live-tools .btn{min-width:44px;min-height:44px}}
+@media (pointer:coarse){.live-players .btn{min-width:44px;min-height:44px}}
+@media (pointer:coarse){#liveEnforce{min-width:44px;min-height:44px}}
+/* spell areas (stage 2): the panel on the players' bar and in the live box, and the lists of areas */
+.live-area-panel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.live-area-panel[hidden]{display:none}
+.live-area-panel .btn{min-width:44px;min-height:44px}
+.live-area-panel .btn[aria-pressed=true]{border-color:#c9a24b}
+.live-shapes{display:flex;flex-wrap:wrap;gap:6px}
+.live-num{display:inline-flex;align-items:center;gap:4px}
+.live-num[hidden]{display:none}
+.live-num label{font-weight:600;margin-right:2px}
+.live-num input{width:64px;min-height:44px;text-align:center}
+.live-area-mine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%}
+.live-area-list{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.live-area-list li{display:flex;align-items:center;gap:6px;padding:2px 4px 2px 8px;border-radius:6px;background:rgba(0,0,0,.25)}
+.live-area-list .btn[aria-pressed=true]{border-color:#c9a24b;background:rgba(201,162,75,.25)}
+.live-area-table{margin:0 0 10px}
+.live-area-table>b{display:block;margin:0 0 5px;color:var(--gold,#f6bd62)}
+@media (pointer:coarse){.live-area-list .btn{min-width:44px;min-height:44px}}
 .live-grant-controls{align-items:end}
 .live-grant-controls .field{margin:0;min-width:140px;flex:1}
 .live-grant-list{display:grid;gap:5px;margin:8px 0 0;padding:0;list-style:none}
 .live-grant-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.2)}
 .tok-chip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px}
+.tok-chip [data-tokhide][aria-pressed="true"]{color:var(--gold,#f6bd62)}
+@media (pointer:coarse){.tok-chip [data-tokhide],.tok-chip [data-tokmarks]{min-width:44px;min-height:44px}}
+/* condition markers (stage 2): the DM's chooser (above the map's Run mode) and the players' Status panel */
+#liveCondModal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:70;padding:20px}
+#liveCondModal.open{display:flex}
+#liveCondModal .box{position:relative;background:var(--slab);border:1px solid #7a4415;border-radius:var(--radius);padding:20px;max-width:520px;width:100%;max-height:calc(100dvh - 40px);overflow:auto}
+#liveCondModal h3{margin:0 0 4px}
+.live-cond-grid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.live-cond-grid .btn,#liveCondModal .btn{min-width:44px;min-height:44px}
+.live-cond-grid .btn[aria-pressed=true]{border-color:#c9a24b}
+.live-status-who{display:flex;flex-wrap:wrap;gap:6px}
+.live-status-who[hidden],.live-shapes[hidden]{display:none}
+/* dice on the table (stage 2): the 🎲 panel on the players' bar (bubbles are drawn on the canvas) */
+.live-dice-panel .hint{flex-basis:100%;margin:0}
+@media (pointer:coarse){#liveDice{min-width:44px;min-height:44px}}
 .rand-enc{padding:10px 14px;margin-bottom:12px}
 .key-room.hl{background:rgba(232,163,61,.12);box-shadow:inset 3px 0 0 #e8a33d}
 #mapCanvas.fogging{cursor:crosshair;touch-action:none}
@@ -2022,6 +2066,9 @@ html.fight-open{overflow:hidden}
   .table-vital-row{display:grid;grid-template-columns:minmax(152px,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
   .table-hp{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:end}
   .table-hp label,.table-stats dt{font-size:.72rem;color:var(--muted);text-align:center}
+  /* Narrow phones have two-line stats beside HP; a fractional HP label line
+     puts adjacent framed rows on either side of a pixel rounding boundary. */
+  @media (max-width:360px){.table-hp label{line-height:max(14px,1.2em)}}
   .table-hp input{display:block;margin:2px 0 0;width:100%;height:44px;padding:4px;text-align:center;font-size:16px}
   .table-hp .btn{padding:0;font-size:1.25rem}
   .table-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0;text-align:center}
@@ -2301,12 +2348,34 @@ html.live-open{overflow:hidden}
 .live-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .live-dist{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(20,16,10,.92);color:var(--gold2);border:1px solid #c9a24b;border-radius:6px;padding:4px 12px;font:700 17px Cinzel,serif;pointer-events:none}
 .live-dist[hidden]{display:none}
+.live-dist.over{color:#ef4444;border-color:#ef4444}
 .live-paused{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(7,8,13,.82);color:#f3e3b8;font:600 18px Cinzel,serif;text-align:center;padding:20px}
 .live-paused[hidden]{display:none}
 .live-paused p{margin:0}
+.live-conn{font:600 13px Georgia,serif;color:#f6bd62;white-space:nowrap}
+.live-conn[hidden]{display:none}
+.live-dots{display:inline-block;animation:liveDots 1.4s ease-in-out infinite}
+@keyframes liveDots{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.live-dots{animation:none}}
 .live-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .live-bar .btn{min-height:44px;min-width:84px}
 .live-bar .btn[aria-pressed=true]{border-color:#c9a24b}
 .live-hint{font-size:14px;flex:1;min-width:140px}
 @media (max-width:760px){.live-top .btn,.live-bar .btn{min-height:44px}}
 nav a[data-view=live]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 4.5v9L12 21l-8-4.5v-9z'/%3E%3Cpath d='M12 3l-4 9h8zM4 7.5l4 4.5M20 7.5l-4 4.5M8 12l4 9 4-9'/%3E%3C/svg%3E")}
+/* Customized artificer companions (13l-companion-custom.js) */
+.cc-extra{margin:6px 0;overflow:hidden}
+.cc-art{float:right;width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #4a4640;margin:0 0 6px 10px}
+.cc-desc{white-space:normal;overflow-wrap:anywhere}
+.cc-effects li{margin:4px 0;overflow-wrap:anywhere}
+.cc-spell{margin:10px 0;padding:8px 10px;border:1px solid #4a4640;border-radius:8px}
+.cc-box .cc-row{gap:10px;flex-wrap:wrap;align-items:flex-end}
+.cc-box .cc-row .field{flex:1 1 140px;min-width:0}
+.cc-box textarea{width:100%;box-sizing:border-box}
+.cc-score-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.cc-score-grid input{width:100%;box-sizing:border-box}
+@media (max-width:560px){.cc-score-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cc-effect{margin:8px 0;padding:6px 10px;border:1px solid #4a4640;border-radius:8px}
+.cc-h{margin:14px 0 6px}
+.cc-pic{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cc-pic .cc-art{float:none;margin:0}

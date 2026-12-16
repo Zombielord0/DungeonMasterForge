@@ -348,7 +348,7 @@ spFiltersSync();
       }
       if (e.target.closest("[data-rdtoggle]")) { ROLL.open = !ROLL.open; $("#rollDock").outerHTML = rollDockHTML(c); $("[data-rdtoggle]")?.focus(); return; }
       if (e.target.closest("[data-rdclear]")) { c.rollLog = []; pcPersist(); $("#rollDock").outerHTML = rollDockHTML(c); $("[data-rdtoggle]")?.focus(); return; }
-      if (e.target.matches("[data-rdshare]")) { localStorage.setItem(SHARE_ROLLS_KEY, e.target.checked ? "1" : "0"); toast(e.target.checked ? "Your rolls now show in the DM's activity feed" : "Your rolls stay on your screen"); }
+      if (e.target.matches("[data-rdshare]")) { localStorage.setItem(SHARE_ROLLS_KEY, e.target.checked ? "1" : "0"); toast(e.target.checked ? "Your rolls now show in the DM's activity feed and on the live table" : "Your rolls stay on your screen"); }
       return;
     }
     if (!pcUsesStandardRules(c)) return;
@@ -492,19 +492,17 @@ spFiltersSync();
     if (e.target.closest("[data-rdtoggle]")) { ROLL.open = !ROLL.open; $("#rollDock").outerHTML = rollDockHTML(c); const t = $("[data-rdtoggle]"); if (t) t.focus(); return; }
     if(e.target.matches("[data-lucky-next]")){const r=revisedLuckyResource(c);if(r&&resLeft(c,r)&&e.target.checked)c.luckyNext=true;else delete c.luckyNext;pcPersist();return;}
     if(e.target.matches("[data-halfling-luck]")){c.halflingLuck=e.target.checked;pcPersist();return;}
-    if (e.target.matches("[data-rdshare]")) { localStorage.setItem(SHARE_ROLLS_KEY, e.target.checked ? "1" : "0"); toast(e.target.checked ? "Your rolls now show in the DM's activity feed" : "Your rolls stay on your screen"); return; }
+    if (e.target.matches("[data-rdshare]")) { localStorage.setItem(SHARE_ROLLS_KEY, e.target.checked ? "1" : "0"); toast(e.target.checked ? "Your rolls now show in the DM's activity feed and on the live table" : "Your rolls stay on your screen"); return; }
     if (e.target.closest("[data-rdclear]")) { c.rollLog = []; pcPersist(); $("#rollDock").outerHTML = rollDockHTML(c); return; }
     const cd = e.target.closest("[data-cond]");
     if (cd) {
       const k=cd.dataset.cond,adding=!condOn(c,k);
       const apply=cause=>{
         if(cause===null)return;
-        const protection=adding&&speciesConditionProtection(c,k,cause);
-        if(protection){toast(protection);return;}
-        c.conds={...(c.conds||{})};if(adding)c.conds[k]=true;else delete c.conds[k];
-        if(k==="unconscious")delete c.condAuto;
-        if(c.conds[k]&&COND_INCAP.includes(k)&&c.conc){toast(`${cap1(k)}: concentration on ${c.conc.spell} ends.`);delete c.conc;delete c.concCheck;}
-        pcRecompute(c);pcPersist();renderRosterMain();$(`[data-cond="${k}"]`,main)?.focus();
+        const r=pcCondToggle(c,k,adding,cause,{items:false}); /* the sheet's buttons never checked item immunities */
+        if(r.msg)toast(r.msg);
+        if(!r.ok)return;
+        pcPersist();renderRosterMain();$(`[data-cond="${k}"]`,main)?.focus();
       };
       if(adding&&k==="unconscious"&&speciesMagicalSleepProtection(c))
         choiceBox("Cause of unconsciousness",speciesMagicalSleepProtection(c)+" protects against magical sleep, not all unconsciousness.",WARFORGED_UNCONSCIOUS_CAUSES,"Apply").then(apply);
@@ -542,6 +540,13 @@ spFiltersSync();
       if(result?.kind)actResultDialog(c,result);
       else if(result)toast(result);
       return;
+    }
+    const ccOpenBtn=e.target.closest("[data-cc-open]");
+    if(ccOpenBtn){ccOpen(c,ccOpenBtn.dataset.ccOpen);return;}
+    const ccRollBtn=e.target.closest("[data-cc-roll]");
+    if(ccRollBtn){
+      const msg=ccRoll(c,ccRollBtn.dataset.ccRoll,+ccRollBtn.dataset.ccIndex);
+      if(msg&&typeof msg==="object"){if(msg.amount!==undefined)actResultDialog(c,msg);else toast(msg.msg);}else if(msg)toast(msg);return;
     }
     const comp=e.target.closest("[data-companion-op]");
     if(comp){

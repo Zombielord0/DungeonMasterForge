@@ -49,6 +49,22 @@ function conditionLinksHTML(ed, text) {
 }
 const COND_INCAP = ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"];
 const condOn = (c, k) => !!(c.conds || {})[k];
+/* turn one of the 14 conditions on or off on a character (the sheet's buttons, the live table's chooser and Status panel):
+   species protection, Unconscious's automatic flag, an incapacitating condition ending concentration, then pcRecompute.
+   o.items: false skips item immunities (the sheet's own buttons, which never checked them). Doesn't save: callers do.
+   Returns { ok: true, msg } (msg: a note to show, or "") or { ok: false, msg } when refused */
+function pcCondToggle(c, k, on, cause = "other", o = {}) {
+  if (!c || !CONDS.some(([x]) => x === k)) return { ok: false, msg: "That isn't a condition." };
+  const protection = on && speciesConditionProtection(c, k, cause);
+  if (protection) return { ok: false, msg: protection };
+  if (on && o.items !== false && itemConditionImmunities(c).includes(k)) return { ok: false, msg: `${c.name || "This character"} is immune to ${k}.` };
+  c.conds = { ...(c.conds || {}) }; if (on) c.conds[k] = true; else delete c.conds[k];
+  if (k === "unconscious") delete c.condAuto;
+  let msg = "";
+  if (c.conds[k] && COND_INCAP.includes(k) && c.conc) { msg = `${cap1(k)}: concentration on ${c.conc.spell} ends.`; delete c.conc; delete c.concCheck; }
+  pcRecompute(c);
+  return { ok: true, msg };
+}
 const exhOf = c => clamp(+c.exh || 0, 0, 6);
 const WARFORGED_EXHAUSTION_CAUSES=[["other","Other exhaustion (spell, effect, etc.)"],["dehydration","Dehydration"],["malnutrition","Malnutrition"],["suffocation","Suffocation"]];
 const WARFORGED_UNCONSCIOUS_CAUSES=[["other","Other unconsciousness"],["magicalSleep","Magical sleep"]];
@@ -172,10 +188,11 @@ function rollMark(c, kind, ab, o) {
 const ROLL = { mode: "normal", open: false };
 const d20 = () => 1 + Math.floor(Math.random() * 20);
 const hasHalflingLuck=c=>c.race==="Halfling"&&c.traits?.includes(edOf(c)==="2024"?"Luck":"Lucky");
-function rollLog(c, e) { c.rollLog = [{ t: Date.now(), ...e }, ...(c.rollLog || [])].slice(0, 30); pcPersist(); const d = $("#rollDock"); if (d) d.outerHTML = rollDockHTML(c); if (window.Portal && Portal.rolled) Portal.rolled(c, e); if (typeof fxRoll === "function") fxRoll(e); }
-/* signed in as a player: a tick in the roll dock shares rolls with the DM's activity feed (src/portal.js, Portal.rolled) */
+/* o.share: share this roll whatever the tick says (the live table's dice button) */
+function rollLog(c, e, o) { c.rollLog = [{ t: Date.now(), ...e }, ...(c.rollLog || [])].slice(0, 30); pcPersist(); const d = $("#rollDock"); if (d) d.outerHTML = rollDockHTML(c); if (window.Portal && Portal.rolled) Portal.rolled(c, e, o); if (typeof fxRoll === "function") fxRoll(e); }
+/* signed in as a player: a tick in the roll dock shares rolls with the DM's activity feed and the live table (src/portal.js, Portal.rolled) */
 const SHARE_ROLLS_KEY = "dmforge.shareRolls";
-const rollShareHTML = () => window.Portal && Portal.cloud && !Portal.isDM() ? `<label class="check rd-share"><input type="checkbox" data-rdshare ${localStorage.getItem(SHARE_ROLLS_KEY) === "1" ? "checked" : ""}><span>Share my rolls with the DM</span></label>` : "";
+const rollShareHTML = () => window.Portal && Portal.cloud && !Portal.isDM() ? `<label class="check rd-share"><input type="checkbox" data-rdshare ${localStorage.getItem(SHARE_ROLLS_KEY) === "1" ? "checked" : ""}><span>Share my rolls with the DM and the live table</span></label>` : "";
 // The rolled die remains in the log. Reliable Talent applies to proficient skill checks,
  // not attacks, saves, initiative, or nonproficient ability checks. Tool checks remain manual.
 function skillCheckD20Floor(c,kind,skill,raw,proficient=false) {
@@ -987,7 +1004,7 @@ function castDialog(c, ed, name, o = {}) {
   const limits = sources.filter(source=>source.restriction)
     .map(source=>`${source.name} grant: ${source.restriction}.`);
   const preparation = sources.length ? `<p class="hint">${grantedSpellStatus(sp.l, sources)} · ${esc(sources.map(spellGrantLabel).join(" / "))}</p>${limits.length?`<p class="hint">${esc(limits.join(" "))}</p>`:""}` : "";
-  actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p class="hint">${esc(sp.hb?"Homebrew":sp.src?dmBook(sp.src).name:"SRD "+ed)}</p>${preparation}${rules}${cast}`);
+  actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p class="hint">${esc(sp.hb?"Homebrew":sp.src?dmBook(sp.src).name:"SRD "+ed)}</p>${preparation}${rules}${ccSpellHTML(c,sp,ed)}${cast}`);
   const m = $("#actBox"); if (m) m.classList.add("spell-box");
   castSupportTargetsUpdate();
 }

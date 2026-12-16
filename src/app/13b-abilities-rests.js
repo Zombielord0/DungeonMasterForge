@@ -105,7 +105,9 @@ function legacyBeastOptions(){
   bsLoad();return (BS.data["2014"]||[]).filter(m=>m.type==="beast"&&Number.isFinite(m.cr)&&m.cr<=0.25&&/^(tiny|small|medium)$/i.test(m.size||"")&&!monsterReferenceOnly(m)&&m.ac>0&&m.hp>0&&beastFormRecord(bsPrintingRef(m,"2014"),BS.data)===m).sort((a,b)=>a.n.localeCompare(b.n));
 }
 function companionForms(key){return key==="beast14"?legacyBeastOptions().map(m=>[bsPrintingRef(m,"2014"),beastFormLabel(m)]):SUB_COMPANIONS[key].forms.map(x=>[x,x]);}
-function companionStats(c,key,form){
+// The rules stat block; companionStats adds a table's customization (13l) on top.
+function companionStats(c,key,form){const s=companionRulesStats(c,key,form);return s&&CC_KEYS.includes(key)?ccApply(c,key,s):s;}
+function companionRulesStats(c,key,form){
   if(key==="beast14")form=beastFormRef(form);
   const d=SUB_COMPANIONS[key],l=companionLevel(c,key);if(!d||l<d.lv||!companionForms(key).some(x=>x[0]===form))return null;
   const p=c.prof,w=c.mods.wis,i=c.mods.int,dc=8+p+w;
@@ -298,15 +300,15 @@ function rcCompanionsHTML(c){
       card=`<p><b>${esc(s.name)}</b> · ${esc(s.size)} · AC ${s.ac} · ${esc(s.speed)} · HD ${esc(s.hd)}</p>
         <label>HP <input type="number" min="0" max="${s.hp}" value="${s.current}" data-companion-hp="${key}" ${s.pending||!s.current?"disabled":""}> / ${s.hp}</label>
         <p>${esc(s.scores.join(" / "))} (STR / DEX / CON / INT / WIS / CHA)</p><p>Attack ${sgn(s.hit)} · ${esc(s.damage+" "+s.type)} · ${s.attacks} attack(s)</p>
-        <p>${s.notes.filter(Boolean).map(esc).join("<br>")}</p>${s.current>0?attacks+actions+(!s.pending&&summonTrackChoices(c).length?btn("track","Link to encounter"):""):"<p>At 0 HP</p>"+revival}
+        <p>${s.notes.filter(Boolean).map(esc).join("<br>")}</p>${ccExtrasHTML(key,s)}${s.current>0?attacks+actions+(!s.pending&&summonTrackChoices(c).length?btn("track","Link to encounter"):""):"<p>At 0 HP</p>"+revival}
         ${key==="wildfire"||key==="drake"?btn("dismiss","End summon"):""}`;
     }
     const creation=key==="homunculus"?(s?"":"<p>The servant has vanished. Its heart remains in the inventory.</p>"):
       `<div class="row" style="flex-wrap:wrap"><select aria-label="Companion form" data-companion-form="${key}">${forms}</select><select aria-label="Creation resource" data-companion-pay="${key}">${pay}</select>${btn("summon","Create / summon")}</div>`;
     const migration=key==="beast14"&&isLegacyBeastForm(c.subCompanions?.beast14?.form)?`<p class="hint">Legacy ID: check the original printing, choose it above and confirm without replacing the companion.</p>${btn("confirmPrinting","Confirm saved printing")}`:"";
-    return `<div class="abl"><div class="abl-h"><b>${esc(d.sub)} companion</b></div><div class="ft-desc">${card}${creation}${migration}<p class="hint">Confirm commands, distances, and combat timing at the table.</p></div></div>`;
+    return `<div class="abl"><div class="abl-h"><b>${esc(d.sub)} companion</b>${CC_KEYS.includes(key)?`<span class="sp"></span>${ccOpenButton(key)}`:""}</div><div class="ft-desc">${card}${creation}${migration}<p class="hint">Confirm commands, distances, and combat timing at the table.</p></div></div>`;
   }).join("");
-  return variant+cards;
+  return variant+cards+ccHomunculusCardHTML(c);
 }
 
 // Arcana Unleashed uses the same saved selection keys as the older Archer.
@@ -4105,7 +4107,7 @@ function actDialog(html) {
     m = $("#actModal");
     m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-actclose]")) actClose(); else actDialogClick(e); });
     m.addEventListener("input", e => { if (e.target.matches("[data-recn]")) recoverySum(); });
-    m.addEventListener("change", e => { const t = e.target; if(t.matches("[data-cast-target]")){castSupportTargetsUpdate();return;} if(t.id==="castSource"){const {ed,name}=ACTX.cast;$("#castFx").textContent=castPreview(ACTX.c,spellOf(ed,name),$("#castSlot").value,ed,t.value);castSupportTargetsUpdate();return;} if (t.name === "mcPick") { ACTX.mc.pick = t.value; ACTX.mc.sub = ""; mcRefresh(); return; } if (t.id === "mcSubSel") { ACTX.mc.sub = t.value; mcRefresh(); return; } if (t.id === "mcOverride") { mcRefresh(); return; } if (t.matches("[data-aoeok]") && ACTX.aoe) { const r = ACTX.aoe[+t.dataset.aoeok]; r.saveOk = t.value === "" ? null : t.value === "1"; $(`[data-aoeamt="${t.dataset.aoeok}"]`).textContent = ACTX.aoeAmt(r)??"Pending"; } });
+    m.addEventListener("change", e => { const t = e.target; if(t.matches("[data-cc-pic]")){ccPic(t);return;} if(t.matches("[data-cast-target]")){castSupportTargetsUpdate();return;} if(t.id==="castSource"){const {ed,name}=ACTX.cast;$("#castFx").textContent=castPreview(ACTX.c,spellOf(ed,name),$("#castSlot").value,ed,t.value);castSupportTargetsUpdate();return;} if (t.name === "mcPick") { ACTX.mc.pick = t.value; ACTX.mc.sub = ""; mcRefresh(); return; } if (t.id === "mcSubSel") { ACTX.mc.sub = t.value; mcRefresh(); return; } if (t.id === "mcOverride") { mcRefresh(); return; } if (t.matches("[data-aoeok]") && ACTX.aoe) { const r = ACTX.aoe[+t.dataset.aoeok]; r.saveOk = t.value === "" ? null : t.value === "1"; $(`[data-aoeamt="${t.dataset.aoeok}"]`).textContent = ACTX.aoeAmt(r)??"Pending"; } });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && m.classList.contains("open")) actClose(); });
   }
   ACTX.back = document.activeElement;
@@ -4260,6 +4262,7 @@ function wowDamageDialog(c,mode){
   actDialog(`<h3 id="actTitle">${mode==="fall"?"Bouncy":"Nose for Trouble"}</h3><label>Incoming damage<input id="wowDamageAmount" type="number" min="1" step="1" value="10"></label><p class="hint">${mode==="fall"?"Only bludgeoning damage from falling. Calculate before applying damage.":"Only for external damage. Confirming consumes the first-damage reduction."}</p><button class="btn" type="button" data-actclose>Close</button> <button class="btn primary" type="button" data-wow-damage-calc>Calculate</button><p role="status" data-wow-damage-result></p>`);
 }
 function actDialogClick(e) {
+  if(ccDialogClick(e))return;
   if(e.target.closest("[data-companion-track]")){companionEncounterApply();return;}
   if(e.target.closest("[data-summon-track]")){summonTrackApply();return;}
   if(e.target.closest("[data-summon-creatures]")){summonCreatureApply();return;}

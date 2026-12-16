@@ -457,7 +457,7 @@ function drawImageMap(cv, d, showGrid, o) {
     g.fillStyle = "#fdfaf2"; g.font = "bold 11px Cinzel, Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(r.num), X, Y + .5);
   });
   bossDrawMarkers(g, o.bossMarkers);
-  mapDrawTokens(g, o.tokens);
+  mapDrawTokens(g, o.tokens, { player });
   if (fog) { g.fillStyle = player ? FOG_PLAYER : FOG_DM; g.beginPath(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!fog[y * W + x]) g.rect(x * CS, y * CS, CS, CS); g.fill(); }
   g.restore();
   g.fillStyle = "#2a2018"; g.font = "700 20px Cinzel, Georgia, serif"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(d.params.name || "Map", 14, TOP / 2);
@@ -499,8 +499,15 @@ function tokImage(t) {
   if (!im) { im = new Image(); im.decoding = "async"; im.onload = () => { im._ok = true; tokRedraw(); }; im.src = u; TOK_IMG.set(u, im); if (TOK_IMG.size > 80) TOK_IMG.delete(TOK_IMG.keys().next().value); }
   return im._ok ? im : null;
 }
-/* one token at (cx, cy), radius r: a round picture with a 3 px ring, or a coloured disc with its letters. Bloodied: orange ring; Down: grey with a cross */
-function tokenDraw(g, t, cx, cy, r, img) {
+/* one token at (cx, cy), radius r: a round picture with a 3 px ring, or a coloured disc with its letters. Bloodied: orange ring; Down: grey with a cross.
+   A token hidden from players (t.hidden) is drawn faded with a dashed ring, on the DM's own view only (o.player draws nothing hidden). */
+function tokenDraw(g, t, cx, cy, r, img, o = {}) {
+  if (t.hidden) {
+    if (o.player) return;
+    g.save(); g.globalAlpha = .45; tokenDraw(g, { ...t, hidden: false }, cx, cy, r, img); g.restore();
+    g.save(); g.setLineDash([3, 2]); g.lineWidth = 1.5; g.strokeStyle = "#fdfaf2"; g.beginPath(); g.arc(cx, cy, r + 2.5, 0, 7); g.stroke(); g.restore();
+    return;
+  }
   const down = t.state === "Down", ring = t.state === "Bloodied" ? "#f08a24" : TOKEN_COLORS[t.kind] || TOKEN_COLORS.npc;
   if (img) {
     g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.clip();
@@ -516,9 +523,22 @@ function tokenDraw(g, t, cx, cy, r, img) {
     g.fillStyle = "#fdfaf2"; g.font = `bold ${tag.length > 2 ? 7 : 8.5}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tag, cx, cy + .5);
   }
   if (down) { g.strokeStyle = "#1a1612"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx - 5, cy - 5); g.lineTo(cx + 5, cy + 5); g.moveTo(cx + 5, cy - 5); g.lineTo(cx - 5, cy + 5); g.stroke(); }
+  tokenDrawMarks(g, t.marks, cx, cy, r);
 }
-function mapDrawTokens(g, tokens) {
-  (tokens || []).forEach(t => tokenDraw(g, t, t.x * CS + CS / 2, t.y * CS + CS / 2, CS * .42, tokImage(t)));
+/* condition markers (live table, stage 2): up to 3 round badges with a two-letter code along the token's top, then "+n".
+   t.marks only exists on the DM's own views and the players' table; tokenPublic strips it, so the TV draws none */
+function tokenDrawMarks(g, marks, cx, cy, r) {
+  if (!Array.isArray(marks) || !marks.length) return;
+  const n = Math.min(marks.length, 3), extra = marks.length - n, spots = tokBadgeSpots(n + (extra > 0 ? 1 : 0), cx, cy, r);
+  g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+  spots.forEach((s, i) => {
+    g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fillStyle = "#3b1f5c"; g.fill(); g.lineWidth = 1; g.strokeStyle = "#f6bd62"; g.stroke();
+    g.fillStyle = "#fdfaf2"; g.font = `bold ${Math.max(5, s.r * 1.05)}px Georgia, serif`; g.fillText(i < n ? liveMarkCode(marks[i]) : "+" + extra, s.x, s.y + .5);
+  });
+  g.restore();
+}
+function mapDrawTokens(g, tokens, o = {}) {
+  (tokens || []).forEach(t => tokenDraw(g, t, t.x * CS + CS / 2, t.y * CS + CS / 2, CS * .42, tokImage(t), o));
 }
 function drawDungeon(cv, d, showGrid, o = {}) {
   if (d.kind === "image") return drawImageMap(cv, d, showGrid, o);
@@ -539,7 +559,7 @@ function drawDungeon(cv, d, showGrid, o = {}) {
     g.fillStyle = "#fdfaf2"; g.font = "bold 11px Cinzel, Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(r.num), X, Y + .5);
   });
   bossDrawMarkers(g, o.bossMarkers);
-  mapDrawTokens(g, o.tokens); // under the fog, so tokens in fogged squares stay hidden from players
+  mapDrawTokens(g, o.tokens, { player }); // under the fog, so tokens in fogged squares stay hidden from players
   if (fog) {
     g.fillStyle = player ? FOG_PLAYER : FOG_DM; g.beginPath();
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!fog[y * W + x]) g.rect(x * CS, y * CS, CS, CS);
@@ -896,7 +916,8 @@ function drawMapDM() {
   liveRefresh(); /* the live table: map, fog and token changes all come through here */
 }
 /* ---- reading the map: hover a room <-> its key entry, click to jump, zoom and drag ---- */
-const MAPUI = { zoom: 1, hover: null, pan: null, drag: null };
+/* liveTool: the live table's DM tool ("measure", "area", or null); while set, presses on the hosted map measure or place a spell area instead of painting fog or dragging tokens */
+const MAPUI = { zoom: 1, hover: null, pan: null, drag: null, liveTool: null };
 const MAP_ZOOMS = [1, 1.5, 2, 3];
 function mapRoomAt(c) { const d = currentMap; if (!d || !c || !c.inGrid) return null; if (d.kind === "image") return d.rooms.find(o => o.cx === c.x && o.cy === c.y) || null; const r = d.rid[c.y * d.W + c.x]; return r < 0 ? null : d.rooms.find(o => d.rid[o.cy * d.W + o.cx] === r) || null; }
 function mapSetHover(num) {
@@ -907,8 +928,13 @@ function mapSetHover(num) {
 function mapOverlayDraw() {
   const ov = $("#mapOverlay"), cv = $("#mapCanvas"), d = currentMap; if (!d) return;
   ov.width = cv.width; ov.height = cv.height; const g = ov.getContext("2d"), k = cv.width / (d.W * CS); g.setTransform(k, 0, 0, k, 0, 0);
-  const o = MAPUI.hover && d.rooms.find(r => r.num === MAPUI.hover); if (!o) { if (MED.on) medOverlay(); return; }
-  if (d.kind === "image") { g.strokeStyle = "#e8a33d"; g.lineWidth = 3; g.shadowColor = "rgba(232,163,61,.9)"; g.shadowBlur = 8; g.beginPath(); g.arc(o.cx * CS + CS / 2, TOP + o.cy * CS + CS / 2, 14, 0, 7); g.stroke(); return; }
+  g.save(); const room = mapOverlayRoom(g, d); g.restore();
+  if (room !== "image" && MED.on) medOverlay();
+  if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveAreasDraw(g); liveRulersDraw(g); liveBubblesDraw(g); } /* the live table's spell areas, rulers and dice bubbles: the DM's own and the players' */
+}
+function mapOverlayRoom(g, d) {
+  const o = MAPUI.hover && d.rooms.find(r => r.num === MAPUI.hover); if (!o) return;
+  if (d.kind === "image") { g.strokeStyle = "#e8a33d"; g.lineWidth = 3; g.shadowColor = "rgba(232,163,61,.9)"; g.shadowBlur = 8; g.beginPath(); g.arc(o.cx * CS + CS / 2, TOP + o.cy * CS + CS / 2, 14, 0, 7); g.stroke(); return "image"; }
   const rid = d.rid[o.cy * d.W + o.cx], same = (x, y) => x >= 0 && y >= 0 && x < d.W && y < d.H && d.rid[y * d.W + x] === rid;
   g.translate(0, TOP); g.fillStyle = "rgba(232,163,61,.14)"; g.strokeStyle = "#e8a33d"; g.lineWidth = 2.5; g.shadowColor = "rgba(232,163,61,.8)"; g.shadowBlur = 6; g.beginPath();
   for (let y = 0; y < d.H; y++) for (let x = 0; x < d.W; x++) {
@@ -917,7 +943,6 @@ function mapOverlayDraw() {
     if (!same(x - 1, y)) { g.moveTo(X, Y); g.lineTo(X, Y + CS); } if (!same(x + 1, y)) { g.moveTo(X + CS, Y); g.lineTo(X + CS, Y + CS); }
   }
   g.stroke();
-  if (MED.on) medOverlay();
 }
 function mapZoom(z) {
   const w = $("#mapWrap"), cx = (w.scrollLeft + w.clientWidth / 2) / w.scrollWidth, cy = (w.scrollTop + w.clientHeight / 2) / w.scrollHeight;
@@ -995,7 +1020,7 @@ function hostFrameCanvas() {
     if (cv) { const f = hostEnc(); if (f) tvDrawInitStrip(cv, tvInitRows(f.c, f.e, { conds: true }), f.e.round); return cv; }
   }
   const f = hostEnc();
-  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: HOST.fog, found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenView(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); }
+  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: HOST.fog, found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenPublic(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); livePublicOverlay(cv, currentMap); /* the live table's spell areas players can see */ }
   if (f) { const rows = tvInitRows(f.c, f.e, { conds: true }); if (cv) tvDrawInitStrip(cv, rows, f.e.round); else cv = tvInitBoard(rows, f.e.round); bossDrawClocks(cv,f.e); }
   if (!cv) { cv = document.createElement("canvas"); cv.width = 1920; cv.height = 1080; const g = cv.getContext("2d"); g.fillStyle = "#0b0a09"; g.fillRect(0, 0, 1920, 1080); } // nothing to show yet: a dark screen
   return cv;
@@ -1118,16 +1143,18 @@ function refreshHostedTokens() {
   tokListRender(); liveRefresh();
   if (HOST.on) { drawMapDM(); hostSend(); }
 }
-function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for monsters
-  const f = hostEnc(), enemies = f?.e.enemies || [];
+function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for monsters, and their condition markers' names (marks)
+  const f = hostEnc(), enemies = f?.e.enemies || [], c = curCampForMap(), mf = tokMarkFight(c);
   return mapCampaignTokens().map(t => {
     const foe = t.kind !== "foe" ? null : t.foeId
       ? (t.encounterId === f?.e.id && enemies.find(m => m.id === t.foeId))
       : enemies.find(m => m.name === t.name) || enemies.find(m => m.name === tokBase(t.name));
     const state = !foe ? "" : foe.hp <= 0 ? "Down" : foe.hp <= foe.max / 2 ? "Bloodied" : "";
-    return { ...t, state };
+    return { ...t, state, marks: tokMarkNames(t, c, mf) };
   });
 }
+/* the tokens every player-facing picture may show (the TV, the Player Display): never one the DM has hidden */
+function tokenPublic() { return tokenView().filter(t => !t.hidden).map(({ marks, ...t }) => t); }
 function tokFree(tx, ty) { // the nearest floor square to (tx,ty) without a token
   const d = currentMap, seen = new Set([ty * d.W + tx]), q = [[tx, ty]], tokens = mapCampaignTokens();
   while (q.length) {
@@ -1153,7 +1180,7 @@ function tokName(base) {
 }
 function tokListRender() {
   const el = $("#tokList"); if (!el) return;
-  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}${typeof t.alias === "string" ? ` <span class="muted" title="Players see this name">(${esc(t.alias || "???")})</span>` : ""}<button type="button" data-tokalias="${esc(t.id)}" title="Name players see for ${esc(t.name)}" aria-label="Name players see for ${esc(t.name)}">✎</button>${typeof t.alias === "string" ? `<button type="button" data-tokreal="${esc(t.id)}" title="Show the real name to players" aria-label="Show the real name of ${esc(t.name)} to players">↺ Real name</button>` : ""}<button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
+  el.innerHTML = mapCampaignTokens().map(t => `<span class="tok-chip"><i style="background:${TOKEN_COLORS[t.kind]}"></i>${esc(t.name)}${typeof t.alias === "string" ? ` <span class="muted" title="Players see this name">(${esc(t.alias || "???")})</span>` : ""}<button type="button" data-tokalias="${esc(t.id)}" title="Name players see for ${esc(t.name)}" aria-label="Name players see for ${esc(t.name)}">✎</button>${typeof t.alias === "string" ? `<button type="button" data-tokreal="${esc(t.id)}" title="Show the real name to players" aria-label="Show the real name of ${esc(t.name)} to players">↺ Real name</button>` : ""}<button type="button" data-tokmarks="${esc(t.id)}" title="Conditions on ${esc(t.name)}" aria-label="Conditions on ${esc(t.name)}">◉</button><button type="button" data-tokhide="${esc(t.id)}" aria-pressed="${!!t.hidden}" title="Hidden from players" aria-label="Hidden from players: ${esc(t.name)}">${t.hidden ? "🚫" : "👁"}</button><button type="button" data-tokdel="${esc(t.id)}" title="Remove ${esc(t.name)}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join("");
 }
 function tokChanged() { tokListRender(); if (typeof livePermUi === "function") livePermUi(); fogChanged(); }
 $("#tokParty").addEventListener("click", () => {
@@ -1174,6 +1201,10 @@ $("#tokAdd").addEventListener("click", () => { const n = $("#tokName").value.tri
 $("#tokList").addEventListener("click", e => {
   const del = e.target.closest("[data-tokdel]");
   if (del) { HOST.tokens = HOST.tokens.filter(t => t.id !== del.dataset.tokdel); tokChanged(); return; }
+  const marks = e.target.closest("[data-tokmarks]");
+  if (marks) { liveCondOpen(marks.dataset.tokmarks); return; }
+  const hide = e.target.closest("[data-tokhide]");
+  if (hide) { const t = HOST.tokens.find(x => x.id === hide.dataset.tokhide); if (t) { if (t.hidden) delete t.hidden; else t.hidden = true; tokChanged(); } return; }
   const real = e.target.closest("[data-tokreal]");
   if (real) { const t = HOST.tokens.find(x => x.id === real.dataset.tokreal); if (t) { delete t.alias; tokChanged(); } return; }
   const a = e.target.closest("[data-tokalias]"); if (!a) return;
@@ -1236,6 +1267,7 @@ const fogTool = () => $("input[name=fogTool]:checked").value, fogVal = () => $("
 let fogDrag = null;
 $("#mapCanvas").addEventListener("pointerdown", e => {
   if (!hostOn() || !currentMap || e.button !== 0) return;
+  if (MAPUI.liveTool && liveToolDown(e)) return; /* the live table's Measure and Area: no fog, no token drag */
   const c = canvasCell(e); if (!c) return;
   if (e.shiftKey) {
     if (ruDungeonDisplayLive()) ruDungeonPing(c.fx, c.fy);
