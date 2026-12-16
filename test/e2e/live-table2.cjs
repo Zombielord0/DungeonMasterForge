@@ -1521,6 +1521,23 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       }, F.pia);
       check("the player's Status toggle doesn't flip back", st.on1 === true && st.on2 === false, J(st));
 
+      // fix 4: the DM's own sheet changes refresh the markers, with no map change
+      await dm.evaluate(id => { const c = PCS.roster.find(x => x.id === id); if (c && c.conds && c.conds.prone) { pcCondToggle(c, "prone", false, "other", { items: false }); pcPersist(); liveRefresh(); } }, rexPc);
+      await rex.waitForFunction(id => { const t = window.scene && scene.tokens.find(t => t.id === id); return t && !(t.marks || []).includes("Prone"); }, F.rex, { timeout: 8000 }).catch(() => { });
+      await dm.waitForTimeout(4500); /* past the DM page's own change-counter read, so only the sheet click can refresh */
+      const rx0 = await marksOn(rex, F.rex);
+      await dm.evaluate(id => { location.hash = "roster"; RC.id = id; renderRosterTab(); }, rexPc);
+      await dm.waitForSelector('[data-cond="prone"]', { timeout: 8000 }).catch(() => { });
+      const dmPc = await dm.evaluate(id => !!PCS.roster.find(x => x.id === id), rexPc);
+      /* the account save is held back, so only the sheet itself can refresh the table (not the change counter after the save) */
+      await dm.evaluate(() => { window.__realChanged = Portal.changed; Portal.changed = () => { }; });
+      await dm.click('[data-cond="prone"]').catch(() => { });
+      await rex.waitForFunction(id => { const t = window.scene && scene.tokens.find(t => t.id === id); return t && (t.marks || []).includes("Prone"); }, F.rex, { timeout: 3000 }).catch(() => { });
+      const rx1 = await marksOn(rex, F.rex);
+      await dm.evaluate(() => { Portal.changed = window.__realChanged; Portal.changed(); });
+      check("the DM's own sheet changes refresh the markers", dmPc && Array.isArray(rx0) && !rx0.includes("Prone") && Array.isArray(rx1) && rx1.includes("Prone"), J({ dmPc, rx0, rx1 }));
+      await dm.evaluate(id => { const c = PCS.roster.find(x => x.id === id); if (c) { pcCondToggle(c, "prone", false, "other", { items: false }); pcPersist(); } location.hash = "map"; }, rexPc);
+
     }
 
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
