@@ -61,6 +61,7 @@ function pcNums(c) {
 function pcIncoming(d) {
   if (d && typeof d === "object" && !Array.isArray(d) && d.portrait !== undefined && !picOk(d.portrait)) delete d.portrait; /* only small image data URLs are shown */
   if (!d || typeof d !== "object" || Array.isArray(d) || CharacterProgression.isGestalt(d)) return d;
+  ccIncoming(d); /* customized companions: known keys only, cleaned, small pictures only */
   if (d.ed !== undefined && d.ed !== "2014" && d.ed !== "2024") d.ed = "2014";
   pcNums(d);
   return d;
