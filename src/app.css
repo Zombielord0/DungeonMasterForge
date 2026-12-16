@@ -189,6 +189,7 @@ ul.plain{margin:4px 0 0;padding-left:20px}
 .live-share input{width:20px;height:20px;margin:0}
 @media (pointer:coarse){.live-tools .btn{min-width:44px;min-height:44px}}
 @media (pointer:coarse){.live-players .btn{min-width:44px;min-height:44px}}
+@media (pointer:coarse){#liveEnforce{min-width:44px;min-height:44px}}
 /* spell areas (stage 2): the panel on the players' bar and in the live box, and the lists of areas */
 .live-area-panel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
 .live-area-panel[hidden]{display:none}
@@ -2331,6 +2332,7 @@ html.live-open{overflow:hidden}
 .live-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .live-dist{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(20,16,10,.92);color:var(--gold2);border:1px solid #c9a24b;border-radius:6px;padding:4px 12px;font:700 17px Cinzel,serif;pointer-events:none}
 .live-dist[hidden]{display:none}
+.live-dist.over{color:#ef4444;border-color:#ef4444}
 .live-paused{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(7,8,13,.82);color:#f3e3b8;font:600 18px Cinzel,serif;text-align:center;padding:20px}
 .live-paused[hidden]{display:none}
 .live-paused p{margin:0}

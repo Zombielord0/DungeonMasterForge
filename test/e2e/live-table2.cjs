@@ -890,6 +890,198 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       check("area controls are big enough on a phone", Array.isArray(sizes) && sizes.length >= 9 && sizes.every(([w, h]) => w >= 44 && h >= 44), J(sizes));
     }
 
+    // ======== Task 9: movement limit (the warning, Enforce speed, the turn count, Dash) ========
+    {
+      const J = JSON.stringify;
+      /* real characters: Pia saves Ilsa (a human, 30 ft) and Rex saves Brom (speed typed as 25 ft), and each adds theirs to the party */
+      const saveHero = async (p, name, typed) => {
+        await p.goto(URL + "#roster"); await ready(p);
+        await p.waitForFunction(() => Portal.cloud && /Characters saved/.test(document.getElementById("storeBadge").textContent), null, { timeout: 20000 });
+        await p.evaluate(([name, typed]) => {
+          currentPC = pcEnsure(generateCharacter({ seed: name, name, ed: "2024", race: "Human", cls: "Wizard", level: 1 }));
+          if (typed) { currentPC.speedManual = true; currentPC.speed = typed; }
+          renderPC();
+        }, [name, typed]);
+        await Promise.all([
+          p.waitForResponse(r => r.url().endsWith("/characters") && r.request().method() === "POST" && r.ok()),
+          p.locator('[data-draft="keep"]').click(),
+        ]);
+        await p.waitForTimeout(400);
+        return p.evaluate(async name => { const c = PCS.roster.find(c => c.name === name); await Portal.changeParty(c, true); return c.id; }, name);
+      };
+      const piaPc = await saveHero(pl, "Ilsa", 0), rexPc = await saveHero(rex, "Brom", 25);
+      await dm.waitForFunction(ids => { const c = Store.get(Portal.linkedTrackerId()); return ids.every(id => (c.party || []).some(p => p.pcId === id) && partyPCById(id)); }, [piaPc, rexPc], { timeout: 40000 }).catch(() => { });
+      /* a map with a straight run of 11 floor squares (no secret door on it), and squares off that row to park tokens */
+      const M = await dm.evaluate(([a, b, pa, pr]) => {
+        Portal.ownerOf = id => ({ pcPia: a, pcRex: b, [pa]: a, [pr]: b })[id] || null;
+        const c = Store.get(Portal.linkedTrackerId());
+        location.hash = "map";
+        for (let i = 0; i < 40; i++) {
+          $("#mapSeed").value = "LIV2-SPEED-" + i; renderMap(); selectMapCampaign(c.id); mapMode("run");
+          const d = currentMap, W = d.W, fl = (x, y) => d.grid[y * W + x] > 0, sec = (x, y) => d.doors.some(o => o.secret && o.x === x && o.y === y);
+          let row = null;
+          for (let y = 1; y < d.H - 1 && !row; y++) { let run = 0; for (let x = 0; x < W; x++) { run = fl(x, y) && !sec(x, y) ? run + 1 : 0; if (run >= 11) { row = { x0: x - 10, y }; break; } } }
+          if (!row) continue;
+          const parks = []; for (let y = 0; y < d.H && parks.length < 4; y++) for (let x = 0; x < W && parks.length < 4; x++) if (fl(x, y) && Math.abs(y - row.y) >= 2 && !parks.some(p => Math.abs(p[0] - x) + Math.abs(p[1] - y) < 3)) parks.push([x, y]);
+          for (const t of mapCampaignTokens().slice()) HOST.tokens.splice(HOST.tokens.indexOf(t), 1);
+          $("#tokParty").click();
+          const pp = c.party.find(p => p.pcId === pa), rp = c.party.find(p => p.pcId === pr);
+          for (const t of mapCampaignTokens().slice()) if (!pp || !rp || (t.partyId !== pp.id && t.partyId !== rp.id)) HOST.tokens.splice(HOST.tokens.indexOf(t), 1);
+          const pt = mapCampaignTokens().find(t => pp && t.partyId === pp.id), rt = mapCampaignTokens().find(t => rp && t.partyId === rp.id);
+          if (pt) { pt.x = row.x0; pt.y = row.y; } if (rt) { rt.x = parks[0][0]; rt.y = parks[0][1]; }
+          HOST.fog.fill(1); tokChanged(); fogChanged();
+          return { map: liveMapId(d), row, parks, pia: pt && String(pt.id), rex: rt && String(rt.id), pp: pp && pp.id, rp: rp && rp.id, seed: i };
+        }
+        return null;
+      }, [piaId, rexId, piaPc, rexPc]);
+      /* both players open the table again (their pages were reloaded to save the characters) */
+      for (const p of [pl, rex]) {
+        if (!await p.evaluate(() => Array.isArray(window.nopes))) await hook(p); /* hooked already unless the page was reloaded */
+        await p.evaluate(() => { location.hash = "live"; });
+        await p.waitForFunction(() => document.querySelector("#view-live.active"), null, { timeout: 5000 }).catch(() => { });
+        if (!await p.evaluate(() => LIVE.peers.get("dm")?.state === "open")) await p.evaluate(() => liveJoin());
+        await p.waitForFunction(() => LIVE.peers.get("dm")?.state === "open" && window.scene, null, { timeout: 20000 }).catch(() => { });
+      }
+      await settle();
+      const X = M ? M.row.x0 : 0, Y = M ? M.row.y : 0;
+      const sp = await dm.evaluate(([a, b]) => typeof liveSpeedOf === "function" ? [liveSpeedOf(partyPCById(a)), liveSpeedOf(partyPCById(b))] : null, [piaPc, rexPc]);
+      check("set-up: real heroes on the table with their sheets' speeds", !!M && !!M.pia && !!M.rex && J(sp) === "[30,25]", J({ M, sp }));
+      const pos = id => dm.evaluate(id => { const t = mapCampaignTokens().find(t => String(t.id) === id); return t ? [t.x, t.y] : null; }, id);
+      const put = (id, x, y) => dm.evaluate(([id, x, y]) => { const t = mapCampaignTokens().find(t => String(t.id) === id); if (t) { t.x = x; t.y = y; tokChanged(); } }, [id, x, y]);
+      const tryMove = async (p, id, x, y) => {
+        await dm.evaluate(ids => ids.forEach(i => LIVE_RATE.delete(i)), [piaId, rexId]);
+        const n0 = await p.evaluate(() => nopes.length);
+        await mv(p, id, x, y, M.map); await dm.waitForTimeout(400);
+        return { why: await p.evaluate(n0 => nopes.slice(n0).map(n => n.why), n0), at: await pos(id) };
+      };
+      const moveOf = (p, id) => p.evaluate(id => { const t = window.scene && scene.tokens.find(t => t.id === id); return t ? t.move || null : undefined; }, id);
+      const at = (r, x) => !!r.at && r.at[0] === x && r.at[1] === Y;
+
+      // the drag warns past the hero's speed, in red, but the move goes through while Enforce is off
+      await pl.click("#liveMove").catch(() => { });
+      await pl.waitForFunction(id => window.scene && scene.tokens.some(t => t.id === id && t.canMove), M && M.pia, { timeout: 5000 }).catch(() => { });
+      const a0 = await pl.evaluate(id => liveTokenPx(id), M && M.pia), b0 = await pl.evaluate(([x, y]) => liveCellPx(x, y), [X + 7, Y]);
+      await pl.mouse.move(a0.x, a0.y); await pl.mouse.down(); await pl.mouse.move(b0.x, b0.y, { steps: 6 });
+      const mid = await pl.evaluate(id => {
+        const t = LIVEV.scene.tokens.find(t => t.id === id); if (!LIVEV.drag || !t) return { drag: !!LIVEV.drag };
+        const lab = typeof liveDragLabel === "function" ? liveDragLabel(LIVEV.drag, t) : null;
+        const c = liveTokC(t), r = liveTokR(t), cv = liveCv(), k = cv.width / cv.getBoundingClientRect().width;
+        const px = cv.getContext("2d").getImageData(Math.round((c.x - 90) * k), Math.round((c.y - r - 30) * k), Math.round(180 * k), Math.round(22 * k)).data;
+        let red = 0; for (let i = 0; i < px.length; i += 4) if (px[i] > 180 && px[i + 1] < 90) red++;
+        return { lab, red, dist: document.getElementById("liveDist").textContent };
+      }, M && M.pia);
+      await pl.mouse.up(); await dm.waitForTimeout(500);
+      const warned = await pos(M && M.pia);
+      check("the drag warns past your speed but the move goes through",
+        !!mid.lab && mid.lab.over === true && /over your 30 ft speed/.test(mid.lab.text) && mid.red > 5 && /over your 30 ft speed/.test(mid.dist) && !!warned && warned[0] === X + 7 && warned[1] === Y, J({ mid, warned }));
+      await put(M.pia, X, Y);
+
+      // Enforce speed: a 7-square move is refused with "speed" and a toast; 6 squares go
+      await dm.click("#liveEnforce").catch(() => { });
+      const pressed = await dm.evaluate(() => $("#liveEnforce") && $("#liveEnforce").getAttribute("aria-pressed"));
+      await pl.waitForFunction(() => window.scene && scene.enforce === true, null, { timeout: 3000 }).catch(() => { });
+      const e7 = await tryMove(pl, M.pia, X + 7, Y), toastE = await pl.evaluate(() => $("#toast").textContent);
+      const e6 = await tryMove(pl, M.pia, X + 6, Y);
+      const hint = await pl.evaluate(() => $("#liveHint").textContent);
+      check("Enforce speed refuses a move past it, and says why",
+        pressed === "true" && J(e7.why) === '["speed"]' && at(e7, X) && toastE === "That's farther than your speed." && e6.why.length === 0 && at(e6, X + 6) && /The DM enforces speed/.test(hint), J({ pressed, e7, toastE, e6, hint }));
+      await put(M.pia, X, Y);
+
+      // the speed check comes before the fog check: over speed onto a hidden square says "speed", within speed says "blocked"
+      await dm.evaluate(([x, y]) => { const W = currentMap.W; HOST.fog[y * W + x + 7] = 0; HOST.fog[y * W + x + 3] = 0; fogChanged(); }, [X, Y]);
+      await settle();
+      const f7 = await tryMove(pl, M.pia, X + 7, Y), f3 = await tryMove(pl, M.pia, X + 3, Y);
+      await dm.evaluate(() => { HOST.fog.fill(1); fogChanged(); });
+      check("the speed check never reveals hidden squares", J(f7.why) === '["speed"]' && J(f3.why) === '["blocked"]' && at(f3, X), J({ f7, f3 }));
+
+      // in a fight, moves add up over the hero's turn
+      const enc = (id, turn) => dm.evaluate(([id, turn, pa, pr]) => {
+        const c = Store.get(Portal.linkedTrackerId()); c.encounters = c.encounters || [];
+        c.encounters.push({ id, name: "Speed trial", status: "Active", startedAt: Date.now(), round: 1, turn: turn === "pia" ? pa : pr, pcInit: { [pa]: 15, [pr]: 12 }, level: 1, enemies: [{ id: id + "g", name: "Goblin", stat: "Goblin", cr: 0.25, ac: 15, hp: 7, max: 7, init: 10 }] });
+        Store.save(c); liveRefresh();
+      }, [id, turn, M.pp, M.rp]);
+      const next = id => dm.evaluate(id => {
+        activeId = Portal.linkedTrackerId();
+        const b = document.createElement("button"); b.dataset.ea = "next"; b.dataset.eid = id; campMain.append(b); b.click(); b.remove();
+        return findEnc(Store.get(Portal.linkedTrackerId()), id).turn;
+      }, id);
+      const done = id => dm.evaluate(id => { const c = Store.get(Portal.linkedTrackerId()); const e = findEnc(c, id); if (e) e.status = "Done"; Store.save(c); liveRefresh(); }, id);
+      await enc("encSpd1", "pia"); await settle();
+      const g4 = await tryMove(pl, M.pia, X + 4, Y), g7 = await tryMove(pl, M.pia, X + 7, Y), g6 = await tryMove(pl, M.pia, X + 6, Y);
+      await settle();
+      const used = await moveOf(pl, M.pia);
+      check("in a fight, moves add up over the turn", g4.why.length === 0 && at(g4, X + 4) && J(g7.why) === '["speed"]' && at(g7, X + 4) && g6.why.length === 0 && at(g6, X + 6) && !!used && used.used === 30 && used.fight === true, J({ g4, g7, g6, used }));
+
+      // the count is that hero's turn: Rex's turn doesn't reset it; Pia's next turn does
+      const t1 = await next("encSpd1");
+      const o1 = await tryMove(pl, M.pia, X + 5, Y);
+      const t2 = await next("encSpd1"), t3 = await next("encSpd1"); await settle();
+      const o6 = await tryMove(pl, M.pia, X, Y);
+      check("the turn count resets when the hero's turn begins", t1 === M.rp && J(o1.why) === '["speed"]' && at(o1, X + 6) && t3 === M.pp && o6.why.length === 0 && at(o6, X), J({ t1, o1, t2, t3, o6 }));
+
+      // Dash: after 30 ft, the button shows; one Dash and another 30 ft go; a third Dash message changes nothing
+      await settle();
+      const dashVis = await pl.evaluate(() => { const b = $("#liveDash"); return !!b && !b.hidden && b.offsetParent !== null; });
+      await dm.evaluate(() => { window.__toasts = []; const t = $("#toast"); new MutationObserver(() => __toasts.push(t.textContent)).observe(t, { childList: true, characterData: true, subtree: true }); });
+      await pl.click("#liveDash").catch(() => { });
+      await dm.waitForTimeout(400);
+      const d6 = await tryMove(pl, M.pia, X + 6, Y);
+      await dm.waitForTimeout(1100); await pl.evaluate(id => liveSend("dm", { t: "dash", id }), M.pia);
+      await dm.waitForTimeout(1100); await pl.evaluate(id => liveSend("dm", { t: "dash", id }), M.pia);
+      await dm.waitForTimeout(600);
+      const dashes = await dm.evaluate(id => typeof LIVE_MOVED === "undefined" ? null : LIVE_MOVED.get(id), M.pia), dToasts = await dm.evaluate(() => __toasts.slice());
+      await settle();
+      const dmv = await moveOf(pl, M.pia);
+      check("Dash adds the speed once more, at most twice",
+        dashVis && d6.why.length === 0 && at(d6, X + 6) && dToasts.includes("Pia dashes (Ilsa)") && !!dashes && dashes.dash === 2 && dashes.ft === 60 && !!dmv && dmv.dash === 2 && dToasts.filter(t => /dashes/.test(t)).length === 2,
+        J({ dashVis, d6, dashes, dToasts, dmv }));
+      await done("encSpd1"); await settle();
+
+      // a granted hero uses its own character's speed (Brom, 25 ft), not the mover's
+      await put(M.pia, M.parks[1][0], M.parks[1][1]); await put(M.rex, X, Y);
+      await dm.evaluate(([t, u]) => liveSetMoveGrant(t, u, true), [M.rex, piaId]); await settle();
+      const r6 = await tryMove(pl, M.rex, X + 6, Y), r5 = await tryMove(pl, M.rex, X + 5, Y);
+      check("a granted hero uses its own character's speed", J(r6.why) === '["speed"]' && at(r6, X) && r5.why.length === 0 && at(r5, X + 5), J({ r6, r5 }));
+      await dm.evaluate(([t, u]) => liveSetMoveGrant(t, u, false), [M.rex, piaId]);
+      await put(M.rex, M.parks[0][0], M.parks[0][1]);
+
+      // monsters and NPCs have no limit
+      await dm.evaluate(([x, y]) => { HOST.tokens.push({ id: "tGob9", name: "Goblin", kind: "foe", x, y, campaignId: curCampForMap().id }); tokChanged(); }, [X, Y]);
+      await dm.evaluate(u => liveSetMoveGrant("tGob9", u, true), piaId); await settle();
+      const gob = await tryMove(pl, "tGob9", X + 10, Y), gobMove = await moveOf(pl, "tGob9");
+      check("monsters and NPCs have no limit", gob.why.length === 0 && at(gob, X + 10) && gobMove === null, J({ gob, gobMove }));
+      await dm.evaluate(() => { HOST.tokens = HOST.tokens.filter(t => t.id !== "tGob9"); tokChanged(); });
+
+      // the DM's own drags don't count
+      await put(M.pia, X, Y);
+      await enc("encSpd2", "pia"); await settle();
+      const u0 = await moveOf(pl, M.pia);
+      const cellAt = ([x, y]) => dm.evaluate(([x, y]) => {
+        const box = document.querySelector('input[name=fogTool][value=token]'); if (box) box.checked = true;
+        const cv = $("#mapCanvas"), d = currentMap, at = () => { const r = cv.getBoundingClientRect(); return { x: r.left + (x + .5) * CS * r.width / (d.W * CS), y: r.top + (TOP + (y + .5) * CS) * r.height / (d.H * CS + TOP) }; };
+        const p = at(); window.scrollBy(0, p.y - innerHeight / 2); return at();
+      }, [x, y]);
+      const da = await cellAt([X, Y]);
+      await dm.mouse.move(da.x, da.y); await dm.mouse.down();
+      const db = await cellAt([X + 6, Y]);
+      await dm.mouse.move(db.x, db.y, { steps: 6 }); await dm.mouse.up();
+      await settle();
+      const dmDrag = await pos(M.pia), u1 = await moveOf(pl, M.pia);
+      check("the DM's own moves don't count", !!dmDrag && dmDrag[0] === X + 6 && !!u0 && !!u1 && u0.used === 0 && u1.used === 0 && u1.fight === true, J({ dmDrag, u0, u1 }));
+
+      // scene fields stay minimal: move only on party tokens that player can move, and only { speed, used, dash, fight }
+      const fields = { pia: await pl.evaluate(() => scene.tokens.map(t => [t.id, t.canMove, t.move ? Object.keys(t.move).join() : null])), rex: await rex.evaluate(() => scene.tokens.map(t => [t.id, t.canMove, t.move ? Object.keys(t.move).join() : null])) };
+      const ok = list => list.every(([, can, mk]) => mk === null || (can && mk === "speed,used,dash,fight"));
+      const own = (list, id) => (list.find(x => x[0] === id) || [])[2];
+      check("scene fields stay minimal", ok(fields.pia) && ok(fields.rex) && own(fields.pia, M.pia) === "speed,used,dash,fight" && own(fields.rex, M.pia) === null && own(fields.rex, M.rex) === "speed,used,dash,fight" && own(fields.pia, M.rex) === null, J(fields));
+      await done("encSpd2");
+      await dm.evaluate(() => { if (LIVE.enforce) $("#liveEnforce").click(); });
+
+      // the Enforce and Dash buttons are big enough on touch screens
+      const coarse = await dm.evaluate(() => [...document.styleSheets].some(s => { try { return [...s.cssRules].some(r => r.media && /pointer: *coarse/.test(r.media.mediaText) && /#liveEnforce/.test(r.cssText) && /min-height: *44px/.test(r.cssText)); } catch { return false; } }));
+      check("Enforce speed is big enough on touch screens", coarse);
+    }
+
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
   await browser.close(); srv.kill();

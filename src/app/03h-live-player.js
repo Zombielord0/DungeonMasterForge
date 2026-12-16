@@ -116,10 +116,10 @@ function liveDraw() {
   const d = LIVEV.drag;
   if (d && d.moved) {
     const t = sc.tokens.find(t => t.id === d.id); if (t) {
-      const a = liveTokC({ ...t, x: d.sx, y: d.sy, id: "_" }), b = liveTokC(t);
-      g.setLineDash([6, 5]); g.lineWidth = 2; g.strokeStyle = "#f6bd62"; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]);
-      g.font = "700 15px Cinzel, Georgia, serif"; const ft = liveFeet(d), w = g.measureText(ft).width + 14, ly = b.y - liveTokR(t) - 14;
-      g.fillStyle = "rgba(20,16,10,.9)"; g.fillRect(b.x - w / 2, ly - 16, w, 22); g.fillStyle = "#f6bd62"; g.fillText(ft, b.x, ly);
+      const a = liveTokC({ ...t, x: d.sx, y: d.sy, id: "_" }), b = liveTokC(t), lab = liveDragLabel(d, t), col = lab.over ? "#ef4444" : "#f6bd62";
+      g.setLineDash([6, 5]); g.lineWidth = 2; g.strokeStyle = col; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]);
+      g.font = "700 15px Cinzel, Georgia, serif"; g.textAlign = "center"; const w = g.measureText(lab.text).width + 14, ly = b.y - liveTokR(t) - 14;
+      g.fillStyle = "rgba(20,16,10,.9)"; g.fillRect(b.x - w / 2, ly - 16, w, 22); g.fillStyle = col; g.fillText(lab.text, b.x, ly);
     }
   }
   /* pings */
@@ -174,8 +174,23 @@ function liveRulerEnd() {
 }
 /* everyone else's rulers, and their 5 s expiry timers */
 function liveRulersClear() { for (const r of LIVEV.rulers.values()) clearTimeout(r.timer); LIVEV.rulers.clear(); }
-/* 5 ft a square; a diagonal counts 5 ft too (5e 2024) */
-function liveFeet(d) { return liveFeetSq(d.sx, d.sy, d.x, d.y) + " ft"; }
+/* a drag's label (5 ft a square; a diagonal counts 5 ft too), from the token's move allowance (the DM's page sends it on heroes this player can move): "15 ft"; in a fight
+   "15 ft · 25 / 30 ft this turn"; past the allowance "35 ft · over your 30 ft speed" (" this turn" in a fight), drawn red */
+function liveDragLabel(d, t) {
+  const ft = liveFeetSq(d.sx, d.sy, d.x, d.y), m = t && t.move;
+  if (!m || !Number.isFinite(m.speed)) return { text: ft + " ft", over: false };
+  const used = Number.isFinite(m.used) ? m.used : 0, lim = m.speed * (1 + (Number.isFinite(m.dash) ? m.dash : 0));
+  if (m.fight) {
+    const tot = used + ft;
+    return tot > lim ? { text: `${ft} ft · over your ${lim} ft speed this turn`, over: true } : { text: `${ft} ft · ${tot} / ${lim} ft this turn`, over: false };
+  }
+  return ft > m.speed ? { text: `${ft} ft · over your ${m.speed} ft speed`, over: true } : { text: ft + " ft", over: false };
+}
+/* the hero the Dash button is for: the player's own hero in a fight first, else a granted one */
+function liveDashToken() {
+  const ts = ((LIVEV.scene && LIVEV.scene.tokens) || []).filter(t => t.canMove && t.move && t.move.fight);
+  return ts.find(t => t.mine) || ts[0] || null;
+}
 function liveRedraw() { if (liveVisible()) liveDraw(); }
 
 /* ---- spell areas (stage 2): the panel and the drawing, shared with the DM's page (03g) and the TV ---- */
@@ -287,7 +302,9 @@ function liveHud() {
   if (ar) { ar.setAttribute("aria-pressed", String(LIVEV.mode === "area")); ar.classList.toggle("primary", LIVEV.mode === "area"); }
   if (ap) { ap.hidden = LIVEV.mode !== "area"; if (!ap.hidden) { liveAreaPanelShow(ap, LIVEV.area); liveAreaMineUi(); } }
   if (nn) { nn.setAttribute("aria-pressed", String(LIVEV.showNames)); nn.classList.toggle("primary", LIVEV.showNames); }
-  const h = document.getElementById("liveHint"); if (h) h.textContent = LIVEV.mode === "ping" ? "Tap the map to point something out to everyone." : LIVEV.mode === "measure" ? "Drag from a token or square to measure. With Share on, the table sees it while you hold." : LIVEV.mode === "area" ? "Press where the spell starts, drag to aim, let go to place it." : "Drag a token you’re allowed to move. Drag the map to look around.";
+  const h = document.getElementById("liveHint"); if (h) h.textContent = LIVEV.mode === "ping" ? "Tap the map to point something out to everyone." : LIVEV.mode === "measure" ? "Drag from a token or square to measure. With Share on, the table sees it while you hold." : LIVEV.mode === "area" ? "Press where the spell starts, drag to aim, let go to place it." : "Drag a token you’re allowed to move. Drag the map to look around." + (sc && sc.enforce ? " The DM enforces speed." : "");
+  const ds = document.getElementById("liveDash"), dt = liveDashToken();
+  if (ds) { ds.hidden = !dt; ds.disabled = !!(dt && dt.move.dash >= 2); ds.textContent = dt && dt.move.dash ? `Dash (${dt.move.dash})` : "Dash"; }
 }
 function liveViewRoute(v) {
   document.documentElement.classList.toggle("live-open", v === "live");
@@ -329,7 +346,7 @@ liveOn("nope", m => {
   LIVEV.pending = null; LIVEV.drag = null; liveRedraw();
   /* an area refused (its id is empty) soon after one was sent */
   const area = !!(m && m.id === "" && LIVEV.areaAt && Date.now() - LIVEV.areaAt < 5000); if (area) LIVEV.areaAt = 0;
-  if (typeof toast === "function") toast(area ? "A spell area has to start next to a square you can see." : m && m.why === "locked" ? "The DM has locked movement." : "You can't move there.");
+  if (typeof toast === "function") toast(area ? "A spell area has to start next to a square you can see." : m && m.why === "locked" ? "The DM has locked movement." : m && m.why === "speed" ? "That's farther than your speed." : "You can't move there.");
 });
 liveOn("peer", () => {
   if (LIVE.role !== "player") return;
@@ -416,7 +433,7 @@ liveCvEl.addEventListener("pointermove", e => {
     const t = LIVEV.scene.tokens.find(t => t.id === LIVEV.drag.id); if (!t) return;
     const c = liveCell(p.x, p.y, t), gm = liveGeom();
     LIVEV.drag.x = Math.max(0, Math.min(gm.W - (t.size || 1), c.x)); LIVEV.drag.y = Math.max(0, Math.min(gm.H - (t.size || 1), c.y)); LIVEV.drag.moved = true;
-    const ft = document.getElementById("liveDist"); ft.hidden = false; ft.textContent = liveFeet(LIVEV.drag);
+    const ft = document.getElementById("liveDist"), lab = liveDragLabel(LIVEV.drag, t); ft.hidden = false; ft.textContent = lab.text; ft.classList.toggle("over", lab.over);
     clearTimeout(LIVEV.hold); LIVEV.hover = null; liveRedraw(); return;
   }
   if (me.kind === "area" && LIVEV.areaDraft) {
@@ -470,6 +487,7 @@ liveCvEl.addEventListener("wheel", e => {
 $("#liveMove").addEventListener("click", () => { LIVEV.mode = "move"; LIVEV.areaDraft = null; liveRulerEnd(); liveHud(); liveRedraw(); });
 $("#livePing").addEventListener("click", () => { LIVEV.mode = "ping"; LIVEV.areaDraft = null; liveRulerEnd(); liveHud(); liveRedraw(); });
 $("#liveMeasure").addEventListener("click", () => { LIVEV.mode = "measure"; LIVEV.drag = null; LIVEV.areaDraft = null; liveHud(); liveRedraw(); });
+$("#liveDash").addEventListener("click", () => { const t = liveDashToken(); if (t && LIVE.role === "player") liveSend("dm", { t: "dash", id: t.id }); });
 $("#liveArea").addEventListener("click", () => { LIVEV.mode = "area"; LIVEV.drag = null; liveRulerEnd(); liveHud(); liveRedraw(); });
 liveAreaPanelWire(document.getElementById("liveAreaPanel"), LIVEV.area);
 $("#liveAreaMine").addEventListener("click", e => { const b = e.target.closest("[data-live-area-del]"); if (b && LIVE.role === "player") liveSend("dm", { t: "areaDel", id: b.dataset.liveAreaDel }); });

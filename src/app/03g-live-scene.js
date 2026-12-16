@@ -7,7 +7,9 @@ const LIVE_MOVE_GRANTS = new Map(); /* token id -> Set of player uids; only this
 const LIVE_PLAYER_NAMES = new Map(); /* players who have joined this session, retained across reconnects */
 const LIVE_MOVE_TOKEN_NAMES = new Map(); /* names for grants when the DM changes maps */
 const LIVE_REMOVED = new Map(); /* uid -> name of players the DM removed this session (the server refuses their offers); cleared on Go live and End */
-function liveMoveReset() { LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); liveRulersReset(); liveAreasReset(); }
+/* token id -> { stamp, ft, dash }: feet moved by players and Dashes taken in the turn named by stamp. The DM's own drags never count */
+const LIVE_MOVED = new Map();
+function liveMoveReset() { LIVE.enforce = false; LIVE_MOVED.clear(); LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); liveRulersReset(); liveAreasReset(); }
 /* the one clean-up point for a player who is removed: everything this session holds for them, their rulers and areas included */
 function liveForget(uid) {
   uid = String(uid);
@@ -87,22 +89,26 @@ function liveSceneFor(uid) {
     if (t.hidden) continue; /* hidden by the DM: never sent, not even to the hero's own player */
     const seen = t.kind === "pc" || fog[t.y * d.W + t.x] === 1;
     if (!seen) continue;
-    const p = t.kind === "pc" && c ? (t.partyId ? (c.party || []).find(x => x.id === t.partyId) : (c.party || []).find(x => x.name === t.name || x.name === tokBase(t.name))) : null;
+    const p = livePartyOf(t, c);
     /* an aliased token's real picture would give it away */
     const url = typeof t.alias === "string" ? null : tokPic(t), pic = url ? livePicId(url) : null;
     if (pic) LIVE_PICS.set(pic, url);
     const mine = !!(p && p.pcId && window.Portal && Portal.ownerOf && Portal.ownerOf(p.pcId) === uid);
     /* an aliased token goes as kind "unknown" (drawn grey): its real kind's colour would give a foe away */
     const aliased = typeof t.alias === "string";
-    tokens.push({
+    const canMove = mine || liveHasMoveGrant(t.id, uid), tok = {
       id: String(t.id), name: aliased ? (t.alias || "???") : String(t.name), kind: aliased ? "unknown" : t.kind, x: t.x, y: t.y,
       size: t.size || 1, facing: t.facing || 0, pic, state: t.state === "Bloodied" || t.state === "Down" ? t.state : "",
-      mine, canMove: mine || liveHasMoveGrant(t.id, uid)
-    });
+      mine, canMove
+    };
+    /* the movement allowance, only on a hero this player can move: its speed and this turn's count, nothing else from the sheet */
+    const al = canMove ? liveAllowance(t) : null;
+    if (al) tok.move = { speed: al.speed, used: al.used, dash: al.dash, fight: al.fight };
+    tokens.push(tok);
   }
   /* spell areas: only those starting next to a revealed square; their squares are worked out on the player's page */
   const areas = LIVE_AREAS.filter(liveAreaPublic).map(a => ({ ...liveAreaShown(a), mine: a.owner === uid }));
-  return { t: "scene", map: { id: liveMapId(d), name: String(d.params.name || ""), W: d.W, H: d.H, ppg }, fog: fogEncode(fog), tokens, locked: !!LIVE.locked, areas };
+  return { t: "scene", map: { id: liveMapId(d), name: String(d.params.name || ""), W: d.W, H: d.H, ppg }, fog: fogEncode(fog), tokens, locked: !!LIVE.locked, enforce: !!LIVE.enforce, areas };
 }
 
 /* ---- the DM hosts (2026-12-09): Go live, what each player is sent, and the checks on a player's move ---- */
@@ -189,6 +195,10 @@ function liveOnMove(uid, m) {
   const x = m.x, y = m.y;
   /* one answer for every kind of refusal below, so a player can't probe for hidden squares, walls or foes */
   if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= d.W || y >= d.H) return no("blocked");
+  /* the speed check, before fog, floor, tokens and walls: it uses only the token's square, the target and the allowance,
+     so "speed" never tells a player anything about hidden squares */
+  const al = liveAllowance(t), ft = liveFeetSq(t.x, t.y, x, y);
+  if (al && LIVE.enforce && (al.stamp ? al.used + ft > al.speed * (1 + al.dash) : ft > al.speed)) return no("speed");
   if (liveFog(d)[y * d.W + x] !== 1) return no("blocked");
   if (d.grid && !(d.grid[y * d.W + x] > 0)) return no("blocked");
   /* a hidden token doesn't block: refusing the square would tell the player something is there */
@@ -196,6 +206,7 @@ function liveOnMove(uid, m) {
   const a = { x: t.x + .5, y: t.y + .5 }, b = { x: x + .5, y: y + .5 };
   if (mapVttWalls(d).some(w => liveSegCross(a, b, w[0], w[1]))) return no("blocked");
   if (x === t.x && y === t.y) return true;
+  if (al && al.stamp) LIVE_MOVED.set(String(t.id), { stamp: al.stamp, ft: al.used + ft, dash: al.dash });
   t.facing = Math.atan2(y - t.y, x - t.x); t.x = x; t.y = y;
   tokChanged();
   return true;
@@ -230,6 +241,48 @@ liveOn("move", (m, uid) => {
   liveSend(uid, { t: "nope", id: m && typeof m.id === "string" ? m.id.slice(0, 64) : "", why: "blocked" });
 });
 liveOn("ping", (m, uid) => { if (LIVE.role === "dm") liveOnPing(uid, m); });
+liveOn("dash", (m, uid) => { if (LIVE.role !== "dm" || LIVE.peers.get(uid)?.state !== "open" || !liveRate(uid, "dash")) return; liveOnDash(uid, m); });
+
+/* ---- the movement limit (stage 2): a hero's speed, the count over its turn in a fight, Dash ---- */
+/* the party entry a hero token stands for, or null */
+function livePartyOf(t, c) {
+  if (!t || t.kind !== "pc" || !c) return null;
+  return (t.partyId ? (c.party || []).find(x => x.id === t.partyId) : (c.party || []).find(x => x.name === t.name || x.name === tokBase(t.name))) || null;
+}
+/* the walking speed the sheet shows: a typed one wins; pcSpeed counts speed-0 conditions and exhaustion. null without a character */
+function liveSpeedOf(pc) {
+  if (!pc) return null;
+  let v; try { v = pc.speedManual && Number.isFinite(+pc.speed) ? +pc.speed : pcSpeed(pc).speed; } catch { return null; }
+  return Number.isFinite(+v) ? Math.max(0, +v) : null;
+}
+/* "encounter id:round of this hero's latest turn start", or null when the hero isn't in the turn order. Worked out from the round and
+   whose turn it is, so the count starts again exactly when the hero's turn begins */
+function liveTurnStamp(c, e, pid) {
+  const order = encOrder(c, e).map(o => o.key), i = order.indexOf(pid), ti = order.indexOf(e.turn);
+  if (i < 0) return null;
+  return `${e.id}:${ti >= 0 && i > ti ? (e.round || 1) - 1 : (e.round || 1)}`;
+}
+/* a hero token's allowance: { speed, used, dash, fight, stamp }; null for monsters, NPCs and heroes with no character loaded.
+   Under a grant it is still the token's own character, never the mover's */
+function liveAllowance(t) {
+  const c = curCampForMap(), p = livePartyOf(t, c);
+  const speed = liveSpeedOf(p && p.pcId ? partyPCById(p.pcId) : null); if (speed === null) return null;
+  const f = liveTableFight(), stamp = f && f.c.id === c.id ? liveTurnStamp(f.c, f.e, p.id) : null;
+  const r = stamp ? LIVE_MOVED.get(String(t.id)) : null, now = !!(r && r.stamp === stamp);
+  return { speed, used: now ? r.ft : 0, dash: now ? r.dash : 0, fight: !!stamp, stamp };
+}
+/* Dash: { t: "dash", id }, for a hero the player can move, in a fight, at most twice a turn; each adds the speed once more */
+function liveOnDash(uid, m) {
+  if (!liveHostCurrent() || !m || typeof m.id !== "string") return false;
+  const t = mapCampaignTokens().find(x => String(x.id) === m.id);
+  const sc = t && liveSceneFor(uid), own = sc && sc.tokens.find(x => x.id === m.id);
+  if (!t || !own || !own.canMove) return false;
+  const al = liveAllowance(t); if (!al || !al.stamp || al.dash >= 2) return false;
+  LIVE_MOVED.set(String(t.id), { stamp: al.stamp, ft: al.used, dash: al.dash + 1 });
+  toast(String(LIVE.peers.get(uid)?.name || LIVE_PLAYER_NAMES.get(uid) || "Player") + " dashes (" + String(t.name) + ")");
+  liveRefresh();
+  return true;
+}
 
 /* ---- measuring (stage 2): players' shared rulers are checked here and passed on; the DM's own ruler tool ---- */
 /* uid -> a short random id for this session: what other players see instead of an account id */
@@ -511,7 +564,8 @@ function liveUi() {
   const on = LIVE.role === "dm", can = !!(window.Portal && Portal.linkedTrackerId && Portal.linkedTrackerId());
   box.hidden = !can && !on;
   if (typeof hostTools === "function") { hostTools(); if (currentMap) drawMapDM(); }
-  $("#liveGo").hidden = on; $("#liveEnd").hidden = !on; $("#liveLock").hidden = !on;
+  $("#liveGo").hidden = on; $("#liveEnd").hidden = !on; $("#liveLock").hidden = !on; $("#liveEnforce").hidden = !on;
+  $("#liveEnforce").setAttribute("aria-pressed", String(!!LIVE.enforce)); $("#liveEnforce").classList.toggle("primary", !!LIVE.enforce);
   $("#liveLock").textContent = LIVE.locked ? "Unlock player movement" : "Lock player movement"; $("#liveLock").setAttribute("aria-pressed", String(!!LIVE.locked));
   const n = [...LIVE.peers.values()].filter(p => p.state === "open").length;
   $("#liveStatus").textContent = on ? "You're live. " + (n ? "" : "Nobody has joined yet. ") + "Players only see what you reveal." : "Signed-in players join from their own screens and move their own heroes. You keep the fog.";
@@ -621,6 +675,7 @@ $("#liveGo").addEventListener("click", async () => {
 });
 $("#liveEnd").addEventListener("click", async () => { await liveHostStop(); LIVE_SENT.clear(); liveUi(); toast("The live table has ended."); });
 $("#liveLock").addEventListener("click", () => { LIVE.locked = !LIVE.locked; liveUi(); liveRefresh(); });
+$("#liveEnforce").addEventListener("click", () => { LIVE.enforce = !LIVE.enforce; liveUi(); liveRefresh(); });
 /* players on the table don't ask the change counter: after each of the DM page's own reads, every connected player is handed
    the counter just read (portal.js calls this; a failed read passes null and sends nothing). Hosting also counts as active. */
 function liveOnDmPulse(p) { if (liveHostCurrent() && p && typeof p === "object") liveSendAll(() => ({ t: "pulse", p })); }
