@@ -1498,6 +1498,14 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       const c1 = { pia: (await sceneAreas(pl)).length, status: await dm.evaluate(() => { confirmBox = window.__realConfirm; return findEnc(Store.get(Portal.linkedTrackerId()), "encFix1").status; }) };
       check("Complete combat clears unpinned fight areas from the table", c0.pia === 1 && /^encFix1:1:/.test(c0.stamp[0] || "") && c1.status === "Done" && c1.pia === 0, J({ c0, c1 }));
 
+      // fix 2: a blank hand-typed speed falls back to the sheet's own speed
+      const sp = await pl.evaluate(id => {
+        const c = PCS.roster.find(x => x.id === id); if (!c) return null;
+        const at = v => liveSpeedOf({ ...c, speedManual: true, speed: v });
+        return { blank: at(""), nul: at(null), junk: at("abc"), typed: at(35), sheet: pcSpeed(c).speed };
+      }, piaPc);
+      check("a blank hand-typed speed uses the sheet's speed, not 0 ft", !!sp && sp.sheet > 0 && sp.blank === sp.sheet && sp.nul === sp.sheet && sp.junk === sp.sheet && sp.typed === 35, J(sp));
+
     }
 
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));

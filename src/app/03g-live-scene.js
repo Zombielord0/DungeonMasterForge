@@ -257,7 +257,9 @@ function livePartyOf(t, c) {
 /* the walking speed the sheet shows: a typed one wins; pcSpeed counts speed-0 conditions and exhaustion. null without a character */
 function liveSpeedOf(pc) {
   if (!pc) return null;
-  let v; try { v = pc.speedManual && Number.isFinite(+pc.speed) ? +pc.speed : pcSpeed(pc).speed; } catch { return null; }
+  /* a hand-typed speed only when it's a real number: a blank or missing one (+"" and +null are 0) falls back to the sheet's */
+  const typed = pc.speed !== null && pc.speed !== undefined && String(pc.speed).trim() !== "" && Number.isFinite(+pc.speed);
+  let v; try { v = pc.speedManual && typed ? +pc.speed : pcSpeed(pc).speed; } catch { return null; }
   return Number.isFinite(+v) ? Math.max(0, +v) : null;
 }
 /* "encounter id:round of this hero's latest turn start", or null when the hero isn't in the turn order. Worked out from the round and
