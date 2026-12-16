@@ -39,7 +39,7 @@ const server = http.createServer((req, res) => {
   await p.goto(URL + "#world"); await p.waitForSelector("#worldPick");
   await p.click('#worldSide label.opt:has(input[value="tree"])'); await p.waitForTimeout(100); /* the nested view lists every top-level place */
   let st = await p.evaluate(ids => ({ worlds: wdList(), cur: W.cur, map: !!atlasOf("world") && atlasOf("world").seed, place: wpWorld(wp("p1")), camp: Store.get(ids.a).worldId, campW: campWorld(Store.get(ids.a)),
-    opts: $$("#worldPick option").map(o => o.textContent), tree: !!$('#worldTree [data-id="p1"]') }), ids);
+    opts: $$("#worldPick option").map(o => o.textContent), tree: !!$('#worldTree [data-w="sel"][data-id="p1"]') }), ids);
   check("an existing map and places stay as the first world", st.worlds.length === 1 && st.cur === "world" && st.map === "at-OLD1" && st.place === "world" && st.tree, JSON.stringify(st));
   check("existing campaigns use the first world without anything written to them", st.camp === undefined && st.campW === "world", JSON.stringify(st));
   check("the world picker names it The World", st.opts.length === 1 && st.opts[0] === "The World", JSON.stringify(st));
@@ -62,9 +62,9 @@ const server = http.createServer((req, res) => {
 
   /* each world shows only its own places */
   await p.evaluate(() => { W.mode = "place"; renderWorld(); });
-  check("the tree shows only the chosen world's places", await p.locator('#worldTree [data-id="p1"]').count() === 0 && await p.locator("#worldTree .wname").count() > 0);
+  check("the tree shows only the chosen world's places", await p.locator('#worldTree [data-w="sel"][data-id="p1"]').count() === 0 && await p.locator("#worldTree .wname").count() > 0);
   await p.selectOption("#worldPick", "world"); await p.waitForTimeout(150);
-  check("switching worlds shows the other world's places", await p.locator('#worldTree [data-id="p1"]').count() === 1 && await p.evaluate(() => W.cur) === "world");
+  check("switching worlds shows the other world's places", await p.locator('#worldTree [data-w="sel"][data-id="p1"]').count() === 1 && await p.evaluate(() => W.cur) === "world");
   check("the map button names the chosen world", (await p.locator("#worldMapName").textContent()) === "The World");
 
   /* a place added while a world is shown belongs to it */
@@ -83,7 +83,7 @@ const server = http.createServer((req, res) => {
 
   /* a place opened from elsewhere shows its own world */
   await p.evaluate(() => { wdSetCur(W.worlds[0].id); W.sel = "p1"; W.mode = "place"; renderWorld(); });
-  check("opening a place from search or the Tracker switches to its world", await p.evaluate(() => W.cur) === "world" && await p.locator('#worldTree [data-id="p1"]').count() === 1);
+  check("opening a place from search or the Tracker switches to its world", await p.evaluate(() => W.cur) === "world" && await p.locator('#worldTree [data-w="sel"][data-id="p1"]').count() === 1);
 
   /* the Tracker: each campaign's World box */
   await p.evaluate(id => { activeId = id; location.hash = "tracker"; }, ids.a); await p.waitForSelector("#campWorld");
