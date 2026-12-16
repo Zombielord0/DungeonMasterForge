@@ -539,6 +539,15 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
         last.x1 === pin.x + dx && noId && fin.got.some(m => m.off === true && m.key === last.key) && fin.size === 0 && fin.own === 0,
         JSON.stringify({ shareBox, mid, fin, noId }));
 
+      // a shared ruler held still past the 5 s expiry stays, for the other players and on the DM's map
+      await press();
+      await rex.waitForFunction(() => LIVEV.rulers && LIVEV.rulers.size === 1, null, { timeout: 3000 }).catch(() => { });
+      await pp.waitForTimeout(6500);
+      const still = { rex: await rex.evaluate(() => LIVEV.rulers ? LIVEV.rulers.size : -1), dm: await dm.evaluate(() => typeof LIVE_RULERS !== "undefined" ? LIVE_RULERS.size : -1) };
+      await release();
+      await rex.waitForFunction(() => LIVEV.rulers && LIVEV.rulers.size === 0, null, { timeout: 2000 }).catch(() => { });
+      check("a shared ruler held still stays while held", still.rex === 1 && still.dm === 1, JSON.stringify(still));
+
       // a ruler whose release never arrives goes after 5 s
       await pp.evaluate(map => liveSend("dm", { t: "ruler", map, x0: 1, y0: 1, x1: 2, y1: 2 }), pin.map);
       await rex.waitForFunction(() => LIVEV.rulers && LIVEV.rulers.size === 1, null, { timeout: 3000 }).catch(() => { });

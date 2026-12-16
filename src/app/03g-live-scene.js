@@ -255,7 +255,7 @@ function liveRulerGone(uid) {
 function liveRulersReset() {
   for (const r of LIVE_RULERS.values()) clearTimeout(r.timer);
   LIVE_RULERS.clear(); LIVE_RULER_KEYS.clear();
-  if (LIVE_DM_RULER) clearTimeout(LIVE_DM_RULER.out.timer);
+  if (LIVE_DM_RULER) { clearTimeout(LIVE_DM_RULER.out.timer); clearTimeout(LIVE_DM_RULER.out.keep); }
   LIVE_DM_RULER = null;
 }
 /* { t:"ruler", map, x0, y0, x1, y1 } or { t:"ruler", off:true }: integers on this map, within the rate limit, or nothing */
@@ -293,7 +293,7 @@ function liveToolDown(e) {
   const d = currentMap, c = canvasCell(e); if (!d || !c) return true;
   if (LIVE_DM_RULER) liveDmRulerEnd();
   const x = Math.max(0, Math.min(d.W - 1, c.x)), y = Math.max(0, Math.min(d.H - 1, c.y));
-  LIVE_DM_RULER = { id: e.pointerId, x0: x, y0: y, x1: x, y1: y, out: { last: 0, timer: 0, sent: false } };
+  LIVE_DM_RULER = { id: e.pointerId, x0: x, y0: y, x1: x, y1: y, out: { last: 0, timer: 0, keep: 0, sent: false } };
   try { e.target.setPointerCapture(e.pointerId); } catch { }
   liveDmRulerPush(); mapOverlayDraw();
   return true;
@@ -310,8 +310,9 @@ function liveDmRulerPush() {
 }
 function liveDmRulerEnd() {
   const r = LIVE_DM_RULER; if (!r) return;
-  clearTimeout(r.out.timer); LIVE_DM_RULER = null;
+  clearTimeout(r.out.timer); clearTimeout(r.out.keep); LIVE_DM_RULER = null;
   if (r.out.sent) liveSendAll(() => ({ t: "rulers", key: liveRulerKey("dm"), off: true }));
+  r.out.sent = false;
   mapOverlayDraw();
 }
 /* drawn on the DM's map overlay (g is in map units: CS a square, the grid starting at TOP) */

@@ -4,7 +4,7 @@
    ping (fractions 0-1), hello, ruler (squares, only with Share on and while held).
    Nothing here puts text from the table into HTML. Check: npm run test:live. */
 const LIVEV = { scene: null, mapImg: null, mapImgId: null, pics: new Map(), zoom: 1, panX: 0, panY: 0, fitted: "", drag: null, mode: "move", showNames: false, hover: null, pointers: new Map(), pending: null, pings: [], had: false, raf: 0, hold: 0, pinch: null,
-  ruler: null, rulers: new Map(), share: false, rulerOut: { last: 0, timer: 0, sent: false } };
+  ruler: null, rulers: new Map(), share: false, rulerOut: { last: 0, timer: 0, keep: 0, sent: false } };
 const LIVE_PIC_MAXN = 80;
 const liveVisible = () => !!document.querySelector("#view-live.active");
 const livePhone = () => window.matchMedia("(max-width:760px)").matches;
@@ -145,12 +145,13 @@ function liveRulerDraw(g, a, b, label, color, sc = 1) {
   g.fillStyle = "rgba(20,16,10,.9)"; g.fillRect(b.x - w / 2, ly - 16 * sc, w, 22 * sc); g.fillStyle = color; g.fillText(label, b.x, ly);
   g.restore();
 }
-/* sending a held ruler: at most one message every 100 ms; send() runs with whatever the ruler is when its turn comes */
+/* sending a held ruler: at most one message every 100 ms; send() runs with whatever the ruler is when its turn comes.
+   While it stays shared (st.sent), it is sent again every 2 s, so a ruler held still doesn't hit the others' 5 s expiry */
 function liveRulerOut(st, send) {
   clearTimeout(st.timer); st.timer = 0;
+  const go = () => { st.timer = 0; st.last = Date.now(); clearTimeout(st.keep); st.keep = 0; send(); if (st.sent) st.keep = setTimeout(() => liveRulerOut(st, send), 2000); };
   const wait = st.last + 100 - Date.now();
-  if (wait <= 0) { st.last = Date.now(); send(); }
-  else st.timer = setTimeout(() => { st.timer = 0; st.last = Date.now(); send(); }, wait);
+  if (wait <= 0) go(); else st.timer = setTimeout(go, wait);
 }
 /* the player's own ruler: shared while held when Share is on */
 function liveRulerPush() {
@@ -162,7 +163,7 @@ function liveRulerPush() {
 }
 /* let go of the player's own ruler (release, cancel, a pinch, a new map, leaving): the others are told at once */
 function liveRulerEnd() {
-  const o = LIVEV.rulerOut; clearTimeout(o.timer); o.timer = 0;
+  const o = LIVEV.rulerOut; clearTimeout(o.timer); clearTimeout(o.keep); o.timer = 0; o.keep = 0;
   if (o.sent) { liveSend("dm", { t: "ruler", off: true }); o.sent = false; }
   if (LIVEV.ruler) { LIVEV.ruler = null; const ft = document.getElementById("liveDist"); if (ft) ft.hidden = true; }
 }
