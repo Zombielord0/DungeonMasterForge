@@ -64,6 +64,12 @@ function generateDungeon(p) {
         const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => (y + dy) * W + x + dx).find(j => snap[j] === 1);
         if (nb !== undefined && !nearCorr(x, y) && r.chance(.3)) { grid[k] = 1; rid[k] = rid[nb]; }
       }
+    }    /* erosion can cut a room off: carve it a path back to the first room until every room is reachable */
+    for (let pass = 0; pass < rooms.length; pass++) {
+      const seen = new Uint8Array(W * H), st = [rooms[0].cy * W + rooms[0].cx]; seen[st[0]] = 1;
+      while (st.length) { const k = st.pop(), x = k % W, y = (k - x) / W; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (!seen[j] && grid[j] !== 0) { seen[j] = 1; st.push(j); } } }
+      const lost = rooms.find(o => !seen[o.cy * W + o.cx]); if (!lost) break;
+      for (const o of [lost]) { hline(o.cx, rooms[0].cx, o.cy); vline(o.cy, rooms[0].cy, rooms[0].cx); }
     }
   }
   // doors
