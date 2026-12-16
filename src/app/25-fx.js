@@ -23,7 +23,7 @@ function fxRoll(e) {
   const el = document.createElement("div");
   el.className = "fx-roll" + (e.nat20 || e.crit ? " fx-nat20" : "") + (e.fumble ? " fx-nat1" : "");
   el.innerHTML = `<div class="fx-die"><span></span></div>`;
-  const num = el.querySelector("span"), sides = e.d ? 20 : 20; let n = 0;
+  const num = el.querySelector("span"), sides = 20; let n = 0;
   num.textContent = "?";
   const t = setInterval(() => { num.textContent = 1 + Math.floor(Math.random() * sides); if (++n >= 6) { clearInterval(t); num.textContent = String(final); el.classList.add("fx-done"); } }, 70);
   fxSpawn(el, 1700);
@@ -57,6 +57,8 @@ document.addEventListener("click", ev => {
 document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("[data-fxtoggle]"); if (!b) return;
   let off = false; try { off = localStorage.getItem(FX_KEY) === "off"; localStorage.setItem(FX_KEY, off ? "on" : "off"); } catch (_) { /* ignore */ }
-  b.setAttribute("aria-pressed", String(off)); b.classList.toggle("off", !off);
+  b.setAttribute("aria-pressed", String(off)); b.classList.toggle("off", !off); document.documentElement.classList.toggle("fx-off", !off);
   toast(off ? "Roll and fight effects on" : "Roll and fight effects off");
 });
+
+try { if (localStorage.getItem(FX_KEY) === "off") document.documentElement.classList.add("fx-off"); } catch (_) { /* ignore */ }

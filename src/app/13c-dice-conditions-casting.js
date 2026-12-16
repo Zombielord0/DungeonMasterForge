@@ -337,7 +337,7 @@ function rollDamage(c, label, a, crit, options={}) {
 function rollDockHTML(c) {
   const L = c.rollLog || [];
   return `<div class="roll-dock ${ROLL.open ? "open" : ""}" id="rollDock" ${CharacterProgression.isGestalt(c) ? "data-gestalt-roll-dock" : ""} aria-label="Dice rolls">
-    <div class="rd-head"><button type="button" class="btn sm" data-rdtoggle aria-expanded="${ROLL.open}">🎲 Rolls${L.length ? ` · ${esc(String(L[0].total))}` : ""}</button><button type="button" class="btn sm" data-fxtoggle title="Turn roll and fight effects on or off" aria-label="Roll and fight effects">✨</button>
+    <div class="rd-head"><button type="button" class="btn sm" data-rdtoggle aria-expanded="${ROLL.open}">🎲 Rolls${L.length ? ` · ${esc(String(L[0].total))}` : ""}</button><button type="button" class="btn sm${(() => { try { return localStorage.getItem("dmforge.fx.v1") === "off" ? " off" : ""; } catch (_) { return ""; } })()}" data-fxtoggle title="Turn roll and fight effects on or off" aria-label="Roll and fight effects">✨</button>
       <div class="seg rd-mode" role="radiogroup" aria-label="Next roll">${[["normal", "Normal"], ["adv", "Adv."], ["dis", "Dis."]].map(([v, l]) => `<label class="opt"><input type="radio" name="rollMode" value="${v}" ${ROLL.mode === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
     ${ROLL.open ? rollShareHTML() : ""}
     ${ROLL.open&&pcUsesStandardRules(c)&&revisedLuckyResource(c)?`<label class="check rd-share"><input type="checkbox" data-lucky-next ${c.luckyNext?"checked":""} ${resLeft(c,revisedLuckyResource(c))||c.luckyNext?"":"disabled"}><span>Lucky: spend 1 point on next D20 Test (${resLeft(c,revisedLuckyResource(c))} left)</span></label>`:""}
