@@ -120,6 +120,17 @@ const row=key=>`${W} .fight-row[data-fkey="${key}"]`;
       await page.evaluate(i=>{const e=findEnc(curCamp(),i.eid);e.turn=i.g2;Store.save(curCamp());fightRender();},ids);
       assert.ok(await page.locator(row(g2)).evaluate(el=>el.classList.contains("fx-turn")));
     });
+    await check("a hit on the row whose turn starts keeps both effects, and both clear in time",async()=>{
+      await page.waitForTimeout(650);
+      await page.evaluate(i=>{const c=curCamp(),e=findEnc(c,i.eid);e.turn=i.g1;fightApplyFoeDamage(c,e,e.enemies[1],1);Store.save(c);fightRender();},ids);
+      await page.evaluate(i=>{const e=findEnc(curCamp(),i.eid);e.turn=i.g2;Store.save(curCamp());fightRender();},ids);
+      const r=page.locator(row(g2));
+      assert.ok(await r.evaluate(el=>el.classList.contains("fx-hit")&&el.classList.contains("fx-turn")),"shake and gold glow together");
+      const names=await r.evaluate(el=>el.getAnimations().map(a=>a.animationName));
+      assert.ok(names.includes("fx-hit")&&names.includes("fx-turn"),JSON.stringify(names));
+      await page.waitForTimeout(750);
+      assert.equal(await page.locator(`${W} .fx-hit, ${W} .fx-turn, ${W} .fx-float`).count(),0);
+    });
     await check("nothing about the animations is saved with the encounter",async()=>{
       const saved=await page.evaluate(i=>JSON.stringify(findEnc(curCamp(),i.eid)),ids);
       assert.ok(!/fx/i.test(saved),"no fx fields in the saved encounter");

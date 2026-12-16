@@ -51,9 +51,11 @@ function fx(kind, el, o = {}) {
   const cls = FX_KINDS[kind]; if (!cls) return null;
   const lag = Math.max(0, Math.min(FX_LIFE, +o.ago || 0)), delay = lag ? -lag + "ms" : "";
   el.classList.remove(cls); void el.offsetWidth;
-  if (kind !== "down") el.style.animationDelay = delay;
+  /* each effect keeps its own delay (--fx-hit-d …) and its own cleanup, so a hit and a turn glow on one row don't clash */
+  const dvar = "--" + cls + "-d";
+  if (kind !== "down") el.style.setProperty(dvar, delay || "0s");
   el.classList.add(cls);
-  const token = el.__fx = {};
+  const token = {}; el.__fx = { ...el.__fx, [cls]: token };
   let piece = null;
   if (o.text != null || kind === "down") {
     piece = document.createElement("span");
@@ -66,7 +68,7 @@ function fx(kind, el, o = {}) {
   }
   setTimeout(() => {
     piece?.remove();
-    if (el.__fx === token) { el.classList.remove(cls); if (kind !== "down") el.style.animationDelay = ""; }
+    if (el.__fx?.[cls] === token) { el.classList.remove(cls); el.style.removeProperty(dvar); }
   }, FX_LIFE + 40 - lag);
   return piece || el;
 }

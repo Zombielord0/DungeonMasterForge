@@ -1181,11 +1181,11 @@ nav a[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.roll-fx{display:none}}
 /* Fight and spell effects (13c1-fx.js): all under 600 ms, none for reduced motion */
 .fx-host{position:relative}
-.fx-hit{animation:fx-hit .45s ease-out}
-.fx-heal{animation:fx-heal .45s ease-out}
-.fx-turn{animation:fx-turn .55s ease-out}
-.fx-hit.fx-turn{animation:fx-hit .45s ease-out,fx-turn .55s ease-out}
-.fx-heal.fx-turn{animation:fx-heal .45s ease-out,fx-turn .55s ease-out}
+.fx-hit{animation:fx-hit .45s ease-out var(--fx-hit-d,0s)}
+.fx-heal{animation:fx-heal .45s ease-out var(--fx-heal-d,0s)}
+.fx-turn{animation:fx-turn .55s ease-out var(--fx-turn-d,0s)}
+.fx-hit.fx-turn{animation:fx-hit .45s ease-out var(--fx-hit-d,0s),fx-turn .55s ease-out var(--fx-turn-d,0s)}
+.fx-heal.fx-turn{animation:fx-heal .45s ease-out var(--fx-heal-d,0s),fx-turn .55s ease-out var(--fx-turn-d,0s)}
 @keyframes fx-hit{0%{background:rgba(214,48,49,.45);transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}100%{transform:translateX(0)}}
 @keyframes fx-heal{0%{background:rgba(80,190,100,.4)}}
 @keyframes fx-turn{0%{box-shadow:0 0 0 0 rgba(242,193,78,.9)}100%{box-shadow:0 0 0 10px rgba(242,193,78,0)}}
