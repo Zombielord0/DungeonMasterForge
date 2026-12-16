@@ -159,3 +159,16 @@ Tests: `npm run test:c7-items`, `test/item-rules.test.mjs`.
 ## Origin feats for older backgrounds (C4 QA, 2026-12-09)
 
 Under the 2024 rules, an older book's background that has no Origin feat of its own (Sentry, Court Servant, Con Artist and 21 others; `legacyOriginFeatBackground`) gets an "Origin feat" background choice (`legacyOriginFeatRules` in `13d-choices.js`). It lists the 2024 Origin feats the campaign's books allow, and is flagged on the sheet until it's picked. The pick goes through `backgroundChosenFeat` to `generateCharacter`'s background feat, so it stays through level-ups. Gestalt sheets don't offer this choice yet.
+
+## Customized companions (player request, 2026-12-16)
+
+`src/app/13l-companion-custom.js` lets a player change an artificer's Steel Defender (2014 `steel`, 2024 `steel24`) or Homunculus (2014 infusion `homunculus`, 2024 Homunculus Servant spell `homunculus24`) to the version their DM allows.
+
+- **Where:** a Customize button on the companion's card on the sheet, and in the Homunculus Servant spell window. A 2024 character with the spell prepared gets its own homunculus card (`ccHomunculusCardHTML`), shown at spell level 2.
+- **What can change:** name, size, AC, speed, a set HP maximum and/or extra HP, the six scores, a description, up to 10 effects (each with optional dice to roll as damage or healing) and one small picture.
+- **How it's stored:** `c.companionCustom[key]`. `companionStats` is `companionRulesStats` with `ccApply` on top, so the fight window, rests and HP tracking all see the custom numbers. `ccGet` cleans the saved object on read (cached per object), and `pcIncoming` drops unknown keys and anything that fails the checks (`ccIncoming`).
+- **HP:** when the maximum changes, a companion at full HP stays full; otherwise its HP is kept within the new maximum (`ccFitHP`).
+- **Size:** pictures are shrunk to 192 px and must be under `CC_PIC_MAX`; a save that would take the sheet over `CC_SHEET_MAX` (below the server's 300 KB limit) is refused with a message.
+- **Reset:** needs two presses and puts the rules stat block back.
+
+Check: `npm run test:companion-custom`.

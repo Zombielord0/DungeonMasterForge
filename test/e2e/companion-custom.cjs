@@ -98,6 +98,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR
     assert.equal(saved.custom.effects[0].dice, "3d6");
     assert.equal(saved.custom.desc, "A squat halfling-sized defender <b>full of</b> alchemist's fire.");
     assert.ok(saved.kept, "the customization is saved with the character");
+    assert.equal(await page.evaluate(() => companionState(rosterCur(), "steel24").current), 35, "a defender at full HP stays full at the new maximum");
 
     /* the card shows it, with the text escaped */
     const card = page.locator(".abl", { has: page.locator('[data-cc-open="steel24"]') });
@@ -123,7 +124,19 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR
     await box.locator("[data-cc-reset]").click();
     await page.waitForFunction(() => !document.querySelector("#actModal.open"));
     assert.equal(await page.evaluate(() => [rosterCur().companionCustom, companionState(rosterCur(), "steel24").name]).then(x => JSON.stringify(x)), JSON.stringify([undefined, "Steel Defender (2024)"]));
+    assert.equal(await page.evaluate(() => { const s = companionState(rosterCur(), "steel24"); return s.current === s.hp && rosterCur().subCompanions.steel24.hp === s.hp; }), true, "HP is brought back within the rules maximum");
     console.log("PASS Reset to the rules removes the customization");
+
+    /* the 2014 Steel Defender and the 2014 infusion homunculus take the same customization */
+    const older = await page.evaluate(() => {
+      const c = rosterCur(), keep = c.companionCustom, base = companionRulesStats(c, "steel24", "steel");
+      c.companionCustom = { steel: { name: "Old Iron", ac: 17, hpSet: 40 }, homunculus: { name: "Wee One", speed: "15 ft" } };
+      const a = ccApply(c, "steel", { ...base }), b = ccApply(c, "homunculus", { ...base });
+      if (keep) c.companionCustom = keep; else delete c.companionCustom;
+      return [a.name, a.ac, a.hp, b.name, b.speed];
+    });
+    assert.deepEqual(older, ["Old Iron", 17, 40, "Wee One", "15 ft"]);
+    console.log("PASS the 2014 Steel Defender and Homunculus keys take a customization too");
 
     /* the 2024 Homunculus Servant spell: a card when prepared, and a Customize button in its spell window */
     await page.evaluate(() => { const c = rosterCur(); c.prepared.push({ ed: "2024", n: "Homunculus Servant", l: 2 }); pcPersist(); renderRosterMain(); });

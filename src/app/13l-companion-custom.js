@@ -6,7 +6,7 @@
      homunculus      2014 Homunculus Servant infusion
      homunculus24    2024 Homunculus Servant spell (Forge of the Artificer)
    companionStats (13b) applies the changes, so the sheet card, HP limits and the fight window all use them.
-   Everything here is player text shown to the DM and the party: it is cleaned on every read (ccGet) and always
+   Everything here is player text shown to the DM and the party: it is cleaned when read (ccGet, cached per saved object) and always
    written with esc(); the art must pass picOk and CC_PIC_MAX. */
 const CC_KEYS = ["steel", "steel24", "homunculus", "homunculus24"];
 const CC_SIZES = ["Tiny", "Small", "Medium", "Large", "Huge"];
@@ -65,10 +65,15 @@ function ccClean(raw, errors) {
   }
   return Object.keys(o).length ? o : null;
 }
+/* Cleaned once per saved object: the sheet and the fight window read it often. */
+const CC_CACHE = new WeakMap();
 function ccGet(c, key) {
   const all = c && c.companionCustom;
   if (!all || typeof all !== "object" || !CC_KEYS.includes(key) || !Object.hasOwn(all, key)) return null;
-  return ccClean(all[key]);
+  const raw = all[key];
+  if (!raw || typeof raw !== "object") return ccClean(raw);
+  if (!CC_CACHE.has(raw)) CC_CACHE.set(raw, ccClean(raw));
+  return CC_CACHE.get(raw);
 }
 /* A sheet from the campaign: keep only the known keys, cleaned (pcIncoming). */
 function ccIncoming(d) {
@@ -184,6 +189,7 @@ function ccRead() {
 }
 function ccRender(draft) {
   const { c, key } = ACTX.cc, base = ccRules(c, key); if (!base) return;
+  ACTX.cc.resetArmed = false;
   $("#actBox").innerHTML = ccEditorHTML(c, key, base, draft);
 }
 function ccOpen(c, key) {
@@ -200,18 +206,33 @@ function ccSave() {
   const all = c.companionCustom && typeof c.companionCustom === "object" && !Array.isArray(c.companionCustom) ? { ...c.companionCustom } : {};
   if (clean) all[key] = clean; else delete all[key];
   const next = Object.keys(all).length ? all : undefined;
-  if (new TextEncoder().encode(JSON.stringify({ ...c, companionCustom: next })).length > CC_SHEET_MAX) {
-    $("[data-cc-status]").textContent = "This character sheet is too full to save more art. Remove a picture here or from another companion, then save again.";
+  const size = x => new TextEncoder().encode(JSON.stringify(x)).length, grown = size({ ...c, companionCustom: next });
+  if (grown > CC_SHEET_MAX && grown > size(c)) {
+    $("[data-cc-status]").textContent = clean?.pic
+      ? "This character sheet is too full to save more art. Remove a picture here or from another companion, then save again."
+      : "This character sheet is too large to save. Remove some art or notes, then save again.";
     return;
   }
+  const before = companionState(c, key);
   if (next) c.companionCustom = next; else delete c.companionCustom;
+  ccFitHP(c, key, before);
   pcRecompute(c); pcPersist(); actClose();
   toast(clean ? `Saved ${clean.name || ccRules(c, key)?.name || "your companion"}.` : "Nothing to change: it uses the rules.");
 }
+/* A new maximum: a companion at full HP stays full; otherwise its HP is kept within the new maximum. */
+function ccFitHP(c, key, before) {
+  const x = c.subCompanions?.[key], after = before && companionState(c, key);
+  if (!x || !after || !Number.isFinite(+x.hp)) return;
+  if (before.current > 0 && before.current === before.hp) x.hp = after.hp;
+  else x.hp = Math.min(Math.trunc(+x.hp), after.hp);
+}
 function ccReset() {
-  const { c, key } = ACTX.cc;
-  if (c.companionCustom && Object.hasOwn(c.companionCustom, key)) delete c.companionCustom[key];
-  if (c.companionCustom && !Object.keys(c.companionCustom).length) delete c.companionCustom;
+  const { c, key } = ACTX.cc, before = companionState(c, key);
+  if (c.companionCustom && Object.hasOwn(c.companionCustom, key)) {
+    const rest = { ...c.companionCustom }; delete rest[key];
+    if (Object.keys(rest).length) c.companionCustom = rest; else delete c.companionCustom;
+  }
+  ccFitHP(c, key, before);
   pcRecompute(c); pcPersist(); actClose();
   toast(`${ccRules(c, key)?.name || "The companion"} is back to the rules.`);
 }
