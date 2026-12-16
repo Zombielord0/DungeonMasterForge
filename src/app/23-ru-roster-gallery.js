@@ -323,6 +323,10 @@ function paintedPortrait(record) {
     const gestalt=!!c&&CharacterProgression.isGestalt(c);
     const gestaltHeader=gestalt?main.querySelector('[data-gbhead]'):null;
     summary.toggleAttribute('data-ru-gestalt',gestalt);
+    // A standard sheet draws its own header card; the overview sits at its top and the jumps at its foot.
+    const headTop=!gestalt?main.querySelector('[data-ru-head-top]'):null, headFoot=headTop?main.querySelector('[data-ru-head-foot]'):null;
+    if(headTop){if(summary.parentElement!==headTop)headTop.append(summary);}
+    else if(summary.nextElementSibling!==main)main.before(summary);
     if(!c||!playing()){summary.hidden=true;return;}
     const mobile=main.querySelector('#sheetTablePanels');
     if(mobile||(!quick&&!gestaltHeader)){
@@ -423,17 +427,21 @@ function paintedPortrait(record) {
       jumps.append(b);
     }
     const actions=make('div',null,'ru-sheet-quick');actions.setAttribute('role','group');actions.setAttribute('aria-label','Existing character actions');
-    for(const [label,selector] of [['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
-    const focus=document.activeElement, focusLabel=summary.contains(focus)?focus.textContent:null;
+    for(const [label,selector] of headFoot?[]:[['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
+    const focus=document.activeElement, focusLabel=summary.contains(focus)||focus?.closest?.('.ru-sheet-play-toolbar')?focus.textContent:null;
     const toolbar=make('div',null,'ru-sheet-play-toolbar');
     toolbar.append(jumps,actions);
-    summary.replaceChildren(content,toolbar);summary.hidden=false;
+    summary.replaceChildren(content);summary.hidden=false;
+    if(headFoot){headFoot.querySelector('.ru-sheet-play-toolbar')?.remove();headFoot.prepend(toolbar);}
+    else summary.append(toolbar);
     if(focus?.matches('[data-portrait-action]'))summary.querySelector('[data-portrait-action]')?.focus({preventScroll:true});
     else if(focus?.matches('[data-ru-initiative], .ru-sheet-edit'))summary.querySelector(focus.matches('.ru-sheet-edit')?'.ru-sheet-edit':'[data-ru-initiative]')?.focus({preventScroll:true});
-    else if(focusLabel)[...summary.querySelectorAll('button')].find(b=>b.textContent===focusLabel)?.focus({preventScroll:true});
+    else if(focusLabel)[...summary.querySelectorAll('button'),...toolbar.querySelectorAll('button')].find(b=>b.textContent===focusLabel)?.focus({preventScroll:true});
   }
   function queue(){if(scheduled)return;scheduled=true;requestAnimationFrame(sync);}
-  new MutationObserver(queue).observe(main,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['value','disabled']});
+  // Ignore the overview's own redraws now that it can sit inside the sheet.
+  const ownChange=r=>{const el=r.target.nodeType===1?r.target:r.target.parentElement;if(el?.closest('#ruSheetSummary, .ru-sheet-play-toolbar'))return true;const nodes=[...r.addedNodes,...r.removedNodes];return nodes.length>0&&nodes.every(n=>n===summary||n.classList?.contains('ru-sheet-play-toolbar'));};
+  new MutationObserver(records=>{if(records.some(r=>!ownChange(r)))queue();}).observe(main,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['value','disabled']});
   new MutationObserver(queue).observe(view,{attributes:true,attributeFilter:['class']});
   main.addEventListener('input',queue);main.addEventListener('change',queue);queue();
 })();

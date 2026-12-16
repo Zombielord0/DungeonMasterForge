@@ -232,12 +232,6 @@ function sheetListSave(key, list) {
 function applyDesktopSheetLayout(main, mode) {
   let panels = desktopSheetPanels(main, mode);
   if (!panels.length) return;
-  if (mode === "standard" && $(".sheet-boxes[data-ru-play-default]", main)) {
-    const setup = $('[data-table-more="setup"]', main), boxes = $(".sheet-boxes", main);
-    if (setup && boxes) boxes.after(setup);
-    const conditions = $("#sec-conditions", boxes), scores = $("[data-table-vitals] .abil", boxes);
-    if (conditions && scores) scores.before(conditions);
-  }
   if (mode === "gestalt" && panels.length > 1) {
     const byKey = new Map(panels.map(el => [sheetPanelKey(el, mode), el]));
     const saved = sheetStoredList(GESTALT_LAYOUT_KEY);

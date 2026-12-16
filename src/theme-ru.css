@@ -2323,3 +2323,45 @@ tr.fx-heal,.fight-row.fx-heal{animation:fx-flash-green .5s ease-out 1}
 html.fx-off #fxLayer{display:none}
 html.fx-off .encard tr.cur,html.fx-off .fight-row.cur,html.fx-off tr.fx-hit,html.fx-off tr.fx-heal,html.fx-off .fight-row.fx-hit,html.fx-off .fight-row.fx-heal{animation:none}
 @media(prefers-reduced-motion:reduce){#fxLayer{display:none}.encard tr.cur,.fight-row.cur{animation:none}}
+/* One header card on the standard sheet (2026-12-16): the overview, scores, vitals,
+   conditions, character details and rests together. */
+#view-roster.active #rosterMain .sheet-head{padding:18px 20px;container-type:inline-size}
+#view-roster.active #rosterMain .sheet-head > .sheet-head-top:empty{display:none}
+#view-roster.active #rosterMain .sheet-head #ruSheetSummary{background:none;border:0;box-shadow:none;padding:0;margin:0 0 14px;isolation:auto}
+#view-roster.active #rosterMain .sheet-head #ruSheetSummary::after{display:none}
+#view-roster.active #rosterMain .sheet-head #ruSheetSummary .ru-sheet-head{grid-template-columns:clamp(120px,12vw,168px) minmax(0,1fr);gap:18px}
+#view-roster.active #rosterMain .sheet-head #ruSheetSummary .ru-sheet-portrait{aspect-ratio:4/5}
+#view-roster.active #rosterMain .sheet-head .abil{margin:0 0 10px}
+#view-roster.active #rosterMain .sheet-head :is(.ab,.vit){background:var(--ru-antique-face);border-color:#986f3b}
+#view-roster.active #rosterMain .sheet-head .ab{padding:6px 6px 8px;gap:2px}
+#view-roster.active #rosterMain .sheet-head .ab .n{font-size:14px;color:#f3d9a6;letter-spacing:.05em}
+#view-roster.active #rosterMain .sheet-head .ab .ab-line{order:1;display:flex;align-items:center;justify-content:center;gap:8px}
+#view-roster.active #rosterMain .sheet-head .ab .ab-in{width:2.2em;flex:0 0 auto;font-size:26px;padding:0}
+#view-roster.active #rosterMain .sheet-head .ab .m{min-height:30px;padding:0 10px;font-size:15px;border-radius:999px}
+#view-roster.active #rosterMain .sheet-head .ab .ab-line{padding-bottom:4px;margin:0 14% 2px;border-bottom:1px solid #8a6534}
+#view-roster.active #rosterMain .sheet-head .ab .sv{order:4;min-height:0;margin:0 auto;padding:2px 12px;border:1px solid transparent;background:none;font-size:14px;color:#fbe9c6}
+#view-roster.active #rosterMain .sheet-head .vitals{gap:8px}
+#view-roster.active #rosterMain .sheet-head .vit{display:flex;flex-direction:column-reverse;justify-content:center;gap:4px;padding:8px 6px}
+#view-roster.active #rosterMain .sheet-head .vit span{font-size:13px;color:#f3d9a6;letter-spacing:.04em;text-transform:none}
+#view-roster.active #rosterMain .sheet-head .vit :is(input,b){font-size:22px;background:transparent;border-color:transparent;color:#fff0d3}
+#view-roster.active #rosterMain .sheet-head #sec-conditions{margin:12px 0 0}
+#view-roster.active #rosterMain .sheet-head .rc-setup{margin:16px 0 0;padding:14px 0 0;border-top:1px solid #8a6534}
+#view-roster.active #rosterMain .sheet-head .rc-setup .rc-name{grid-column:span 2}
+#view-roster.active #rosterMain .sheet-head .rc-setup .rc-name .title-input{font-size:18px}
+#view-roster.active #rosterMain .sheet-head .sheet-head-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
+#view-roster.active #rosterMain .sheet-head .sheet-head-foot .ru-sheet-play-toolbar{flex:1 1 auto;margin:0;min-width:0}
+#view-roster.active #rosterMain .sheet-head .sheet-head-foot .rest-btns{margin-left:auto;display:flex;gap:8px}
+@media(max-width:600px){#view-roster.active #rosterMain .sheet-head{padding:11px}#view-roster.active #rosterMain .sheet-head .rc-setup .rc-name{grid-column:auto}}
+#view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-play-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-jumps{margin:0;gap:5px}
+#view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-jumps button{flex:0 0 auto;padding:5px 12px;min-height:40px;background:var(--ru-sheet-recess);border-color:var(--ru-sheet-button-rim)}
+#view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-jumps button::after{content:none}
+#view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-quick:empty{display:none}
+#view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(8,minmax(0,1fr)) minmax(150px,1.5fr)}
+@container (max-width:720px){#view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(4,minmax(0,1fr))}#view-roster.active #rosterMain .sheet-head .rc-setup .rc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#view-roster.active #rosterMain .sheet-head #sec-hp .vit:has([data-left="hd"]){grid-column:auto;flex-direction:column;gap:4px;padding-inline:6px}
+#view-roster.active #rosterMain .sheet-head #sec-hp .vit:has([data-left="hd"]) .ctr input{width:2.6em;font-size:20px}
+#view-roster.active #rosterMain .sheet-head #sec-hp .vit input{width:100%;min-width:0}
+@container (min-width:721px){#view-roster.active #rosterMain .sheet-head .rc-setup .rc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Attacks opens the play boxes under the header card; keep it on its own row as before. */
+@media(min-width:901px){#view-roster.active #rosterMain .sheet-boxes[data-ru-play-default] > #sec-attacks:not([data-section-width]):not([data-custom-width]){grid-column:1/-1}}

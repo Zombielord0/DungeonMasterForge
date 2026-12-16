@@ -161,7 +161,7 @@ const { chromium } = require("playwright");
     await page.locator("dialog[open] [data-item-variant]").selectOption("Agility");
     await page.waitForFunction(() => rosterCur().inv.some(i => i.variant === "Agility"));
     assert.equal(await page.evaluate(() => rosterCur().mods.dex), dexBefore + 1, "Ioun Stone of Agility: DEX 14 to 16");
-    assert.match(await page.locator('#rosterMain [data-rs="dex"]').locator("..").textContent(), /16 with Ioun Stone/);
+    assert.match(await page.locator('#rosterMain .ab').filter({has:page.locator('[data-rs="dex"]')}).textContent(), /16 with Ioun Stone/);
     const kitWant = { Cleric: ["Chain Shirt, Shield, Mace, Holy Symbol?, Priest's Pack", 7], Fighter: ["Chain Mail, Greatsword, Flail, 8 Javelin, Dungeoneer's Pack", 4],
       Wizard: ["2 Dagger, 2 Quarterstaff, 2 Robe, Spellbook, Scholar's Pack", 5], Ranger: ["Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Sprig of Mistletoe, Explorer's Pack", 7] };
     /* the Sage background adds its own gear after the class kit (a Quarterstaff and Robe stack with the Wizard's) and 8 gp */
