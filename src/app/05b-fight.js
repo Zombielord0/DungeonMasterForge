@@ -633,6 +633,9 @@ function fightRender({ keepAmounts = false } = {}) {
         ${rolled ? "" : `<button class="btn sm primary" type="button" data-ea="roll" data-eid="${esc(e.id)}">🎲 Roll enemy initiative</button>`}
         <button class="btn sm" type="button" data-farea="open">💥 Area effect</button>
         <button class="btn sm" type="button" data-ea="tv" data-eid="${esc(e.id)}">${(HOST.enc?.eid === e.id || ruDisplayIs("fight","eid",e.id)) ? "📺 Off TV" : "📺 Show on TV"}</button>
+        <label class="chk-inline" title="One initiative roll for each kind of monster, so all the goblins act together"><input type="checkbox" data-ef="groupInit" data-eid="${esc(e.id)}" ${e.groupInit ? "checked" : ""}> Group by monster</label>
+        ${window.Portal?.linkedTrackerId?.() === c.id ? `<button class="btn sm" type="button" data-ea="players" data-eid="${esc(e.id)}" title="Show the turn order on your players' phones. Monsters show as Bloodied or Down, never their HP.">${playersFight(c.id, e.id) ? "📱 Off players' phones" : "📱 Show players"}</button>` : ""}
+        <button class="btn sm primary" type="button" data-ea="complete" data-eid="${esc(e.id)}" title="Finish the fight: mark it Done and offer to award its XP">✔ Complete combat</button>
         ${combatUndoAvailable(e) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">↶ Undo</button>` : ""}
         <button class="btn sm" type="button" data-ru-fight-display>Separate player turn order</button>
         <button class="btn sm" type="button" data-ru-fight-console>Pop out fight</button>

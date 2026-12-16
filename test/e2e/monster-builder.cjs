@@ -87,7 +87,7 @@ const server = http.createServer((req, res) => {
     check("a private monster with the same name leaves the campaign's catalog and stats alone", await p.evaluate(id => {
       const c = Store.get(id), enc = newEncounter(null, "Test", 3, []);
       const stats = makeEnemies([{ name: "Goblin", stat: "Goblin", cr: .25, count: 1 }], c)[0];
-      return stats.hp !== 88 && !encCard(c, enc).includes("Campaign creatures") && fightMonster({ stat: "Goblin" }, c).mon.hp !== 88;
+      return stats.hp !== 88 && !encMonsterList(c).includes("Campaign creature") && fightMonster({ stat: "Goblin" }, c).mon.hp !== 88;
     }, camps.titan));
     await p.selectOption("#mbCamp", camps.titan);
     await p.click("#mbToCamp");
@@ -97,7 +97,7 @@ const server = http.createServer((req, res) => {
       const m = makeEnemies([group], c)[0];
       return b.name !== "Goblin" && m.hp === 88 && m.ac === 19 &&
         fightMonster(m, c).mon.actions.some(([name]) => name === "Titan Spark") &&
-        !fightMonster(m, outside) && encCard(c, newEncounter(null, "Test", 3, [])).includes(b.name);
+        !fightMonster(m, outside) && encMonsterList(c).includes(b.name);
     }, camps));
     await p.fill("#mbName", "A private revision");
     await p.click("#mbSave");
