@@ -2233,7 +2233,6 @@ body:has(#newsPanel:not([hidden])) #hbAlert{display:none}
 #view-roster.active #rosterMain .sheet-head #ruSheetSummary::after{display:none}
 #view-roster.active #rosterMain .sheet-head #ruSheetSummary .ru-sheet-head{grid-template-columns:clamp(120px,12vw,168px) minmax(0,1fr);gap:18px}
 #view-roster.active #rosterMain .sheet-head #ruSheetSummary .ru-sheet-portrait{aspect-ratio:4/5}
-#view-roster.active #rosterMain .sheet-head:has(#ruSheetSummary:not([hidden])) .vit-init{display:none}
 #view-roster.active #rosterMain .sheet-head .abil{margin:0 0 10px}
 #view-roster.active #rosterMain .sheet-head :is(.ab,.vit){background:var(--ru-antique-face);border-color:#986f3b}
 #view-roster.active #rosterMain .sheet-head .ab{padding:6px 6px 8px;gap:2px}
@@ -2243,9 +2242,9 @@ body:has(#newsPanel:not([hidden])) #hbAlert{display:none}
 #view-roster.active #rosterMain .sheet-head .ab .m{min-height:30px;padding:0 10px;font-size:15px;border-radius:999px}
 #view-roster.active #rosterMain .sheet-head .ab .ab-line{padding-bottom:4px;margin:0 14% 2px;border-bottom:1px solid #8a6534}
 #view-roster.active #rosterMain .sheet-head .ab .sv{order:4;min-height:0;margin:0 auto;padding:2px 12px;border:1px solid transparent;background:none;font-size:14px;color:#fbe9c6}
-#view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+#view-roster.active #rosterMain .sheet-head .vitals{gap:8px}
 #view-roster.active #rosterMain .sheet-head .vit{display:flex;flex-direction:column-reverse;justify-content:center;gap:4px;padding:8px 6px}
-#view-roster.active #rosterMain .sheet-head .vit span{font-size:13px;color:#f3d9a6;letter-spacing:.04em}
+#view-roster.active #rosterMain .sheet-head .vit span{font-size:13px;color:#f3d9a6;letter-spacing:.04em;text-transform:none}
 #view-roster.active #rosterMain .sheet-head .vit :is(input,b){font-size:22px;background:transparent;border-color:transparent;color:#fff0d3}
 #view-roster.active #rosterMain .sheet-head #sec-conditions{margin:12px 0 0}
 #view-roster.active #rosterMain .sheet-head .rc-setup{margin:16px 0 0;padding:14px 0 0;border-top:1px solid #8a6534}
@@ -2260,9 +2259,8 @@ body:has(#newsPanel:not([hidden])) #hbAlert{display:none}
 #view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-jumps button{flex:0 0 auto;padding:5px 12px;min-height:40px;background:var(--ru-sheet-recess);border-color:var(--ru-sheet-button-rim)}
 #view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-jumps button::after{content:none}
 #view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-quick:empty{display:none}
-#view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(7,minmax(0,1fr)) minmax(150px,1.5fr)}
+#view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(8,minmax(0,1fr)) minmax(150px,1.5fr)}
 @container (max-width:720px){#view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(4,minmax(0,1fr))}#view-roster.active #rosterMain .sheet-head .rc-setup .rc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#view-roster.active #rosterMain .sheet-head .vit span{text-transform:none;font-size:13px}
 #view-roster.active #rosterMain .sheet-head #sec-hp .vit:has([data-left="hd"]){grid-column:auto;flex-direction:column;gap:4px;padding-inline:6px}
 #view-roster.active #rosterMain .sheet-head #sec-hp .vit:has([data-left="hd"]) .ctr input{width:2.6em;font-size:20px}
 #view-roster.active #rosterMain .sheet-head #sec-hp .vit input{width:100%;min-width:0}

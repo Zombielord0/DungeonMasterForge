@@ -123,3 +123,13 @@ The owner asked for the tabs on the left, scrollable, searchable and foldable, w
   - The list starts as one line ("▸ Spells: N spells. Pick a level or search to see them. Open all"). It shows spells once a level is picked, a search typed, a filter set or Open all pressed (`spBrowsing`, `SP.all`).
   - `#spShowing` says what's shown, with a Clear link that runs `#spReset`. Picked levels open their groups (`foldify` in `19-fold.js`).
   - Tests that need spell rows press `#spList .sp-fold-open` first.
+
+## The sheet's header card (2026-12-16)
+
+The owner asked for every stat-defining part of the standard character sheet in one header (design agreed from mockups in the thread; `/mnt/project-files/sheet-header/merged-header-mockup-v5.png`).
+
+- `rosterHTML` (`13e-sheet.js`) draws one card, `.card.sheet-head[data-table-vitals]`, at the top of the sheet: `[data-ru-head-top]` (empty slot), the ability scores (`.abil`: score input and modifier roll side by side in `.ab-line`, the save roll on its own line), the vitals (`#sec-hp`: Current HP, Max HP, Temp HP, AC, Speed, Initiative, Proficiency, Passive Perception, Hit dice), speed and senses notes, `#sec-conditions`, the character details (`[data-table-more="setup"]`, now inside the card: name, size, level, gender, alignment, player, XP, level up, progressions, export, spell cards, delete), and `[data-ru-head-foot]` with the native red rest buttons.
+- `23-ru-roster-gallery.js` moves the overview `#ruSheetSummary` (portrait, name, HP/AC/Initiative tiles) into `[data-ru-head-top]` and the section jump toolbar into `[data-ru-head-foot]`. Gestalt sheets and phones keep the overview where it was. The observer on `#rosterMain` ignores the overview's own redraws, or it would redraw forever.
+- The vitals row keeps its own Initiative roll as well as the overview tile (tests and older code click `[data-roll="init"]`; the overview tile clicks the same button).
+- The card is not a movable box (its first child isn't a `.sec-h`), so it always stays first. `readinessHTML` comes after it.
+- Phones: `13j-table-view.js` moves the nested details back into the "Character setup" fold.
