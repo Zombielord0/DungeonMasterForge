@@ -23,7 +23,10 @@ function liveAreaOk(a, W, H) {
 /* the nearest legal origin for a point in squares: a grid corner for spheres and cubes, a corner or an edge middle for cones and lines */
 function liveAreaSnap(shape, wx, wy) {
   const k = shape === "sphere" || shape === "cube" ? 1 : 2;
-  return { x: Math.round(wx * k) / k, y: Math.round(wy * k) / k };
+  const x = Math.round(wx * k) / k, y = Math.round(wy * k) / k;
+  /* a square's centre is neither: move to the nearer of its edges' middles */
+  if (k === 2 && !Number.isInteger(x) && !Number.isInteger(y)) return Math.abs(wx - x) >= Math.abs(wy - y) ? { x: Math.round(wx), y } : { x, y: Math.round(wy) };
+  return { x, y };
 }
 
 /* the squares a spell area covers, as indices y * W + x, sorted. A square is inside when its centre is inside the shape. */

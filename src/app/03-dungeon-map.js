@@ -903,7 +903,7 @@ function drawMapDM() {
   liveRefresh(); /* the live table: map, fog and token changes all come through here */
 }
 /* ---- reading the map: hover a room <-> its key entry, click to jump, zoom and drag ---- */
-/* liveTool: the live table's DM tool ("measure", or null); while set, presses on the hosted map measure instead of painting fog or dragging tokens */
+/* liveTool: the live table's DM tool ("measure", "area", or null); while set, presses on the hosted map measure or place a spell area instead of painting fog or dragging tokens */
 const MAPUI = { zoom: 1, hover: null, pan: null, drag: null, liveTool: null };
 const MAP_ZOOMS = [1, 1.5, 2, 3];
 function mapRoomAt(c) { const d = currentMap; if (!d || !c || !c.inGrid) return null; if (d.kind === "image") return d.rooms.find(o => o.cx === c.x && o.cy === c.y) || null; const r = d.rid[c.y * d.W + c.x]; return r < 0 ? null : d.rooms.find(o => d.rid[o.cy * d.W + o.cx] === r) || null; }
@@ -917,7 +917,7 @@ function mapOverlayDraw() {
   ov.width = cv.width; ov.height = cv.height; const g = ov.getContext("2d"), k = cv.width / (d.W * CS); g.setTransform(k, 0, 0, k, 0, 0);
   g.save(); const room = mapOverlayRoom(g, d); g.restore();
   if (room !== "image" && MED.on) medOverlay();
-  if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveRulersDraw(g); } /* the live table's rulers: the DM's own and the players' shared ones */
+  if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveAreasDraw(g); liveRulersDraw(g); } /* the live table's spell areas and rulers: the DM's own and the players' */
 }
 function mapOverlayRoom(g, d) {
   const o = MAPUI.hover && d.rooms.find(r => r.num === MAPUI.hover); if (!o) return;
@@ -1007,7 +1007,7 @@ function hostFrameCanvas() {
     if (cv) { const f = hostEnc(); if (f) tvDrawInitStrip(cv, tvInitRows(f.c, f.e, { conds: true }), f.e.round); return cv; }
   }
   const f = hostEnc();
-  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: HOST.fog, found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenPublic(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); }
+  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: HOST.fog, found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenPublic(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); livePublicOverlay(cv, currentMap); /* the live table's spell areas players can see */ }
   if (f) { const rows = tvInitRows(f.c, f.e, { conds: true }); if (cv) tvDrawInitStrip(cv, rows, f.e.round); else cv = tvInitBoard(rows, f.e.round); bossDrawClocks(cv,f.e); }
   if (!cv) { cv = document.createElement("canvas"); cv.width = 1920; cv.height = 1080; const g = cv.getContext("2d"); g.fillStyle = "#0b0a09"; g.fillRect(0, 0, 1920, 1080); } // nothing to show yet: a dark screen
   return cv;
@@ -1252,7 +1252,7 @@ const fogTool = () => $("input[name=fogTool]:checked").value, fogVal = () => $("
 let fogDrag = null;
 $("#mapCanvas").addEventListener("pointerdown", e => {
   if (!hostOn() || !currentMap || e.button !== 0) return;
-  if (MAPUI.liveTool && liveToolDown(e)) return; /* the live table's Measure: no fog, no token drag */
+  if (MAPUI.liveTool && liveToolDown(e)) return; /* the live table's Measure and Area: no fog, no token drag */
   const c = canvasCell(e); if (!c) return;
   if (e.shiftKey) {
     if (ruDungeonDisplayLive()) ruDungeonPing(c.fx, c.fy);

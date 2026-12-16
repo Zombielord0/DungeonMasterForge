@@ -7,11 +7,11 @@ const LIVE_MOVE_GRANTS = new Map(); /* token id -> Set of player uids; only this
 const LIVE_PLAYER_NAMES = new Map(); /* players who have joined this session, retained across reconnects */
 const LIVE_MOVE_TOKEN_NAMES = new Map(); /* names for grants when the DM changes maps */
 const LIVE_REMOVED = new Map(); /* uid -> name of players the DM removed this session (the server refuses their offers); cleared on Go live and End */
-function liveMoveReset() { LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); liveRulersReset(); }
-/* the one clean-up point for a player who is removed: everything this session holds for them (Task 8 adds areas) */
+function liveMoveReset() { LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); liveRulersReset(); liveAreasReset(); }
+/* the one clean-up point for a player who is removed: everything this session holds for them, their rulers and areas included */
 function liveForget(uid) {
   uid = String(uid);
-  liveRulerGone(uid); LIVE_RULER_KEYS.delete(uid);
+  liveRulerGone(uid); LIVE_RULER_KEYS.delete(uid); liveAreasGone(uid);
   LIVE_PLAYER_NAMES.delete(uid); LIVE_SENT.delete(uid);
   for (const [tokenId, players] of [...LIVE_MOVE_GRANTS]) {
     players.delete(uid);
@@ -100,7 +100,9 @@ function liveSceneFor(uid) {
       mine, canMove: mine || liveHasMoveGrant(t.id, uid)
     });
   }
-  return { t: "scene", map: { id: liveMapId(d), name: String(d.params.name || ""), W: d.W, H: d.H, ppg }, fog: fogEncode(fog), tokens, locked: !!LIVE.locked };
+  /* spell areas: only those starting next to a revealed square; their squares are worked out on the player's page */
+  const areas = LIVE_AREAS.filter(liveAreaPublic).map(a => ({ ...liveAreaShown(a), mine: a.owner === uid }));
+  return { t: "scene", map: { id: liveMapId(d), name: String(d.params.name || ""), W: d.W, H: d.H, ppg }, fog: fogEncode(fog), tokens, locked: !!LIVE.locked, areas };
 }
 
 /* ---- the DM hosts (2026-12-09): Go live, what each player is sent, and the checks on a player's move ---- */
@@ -130,6 +132,7 @@ async function liveRun() {
       liveAgain = false;
       if (!liveHostCurrent() || !currentMap) break;
       hostLoad(currentMap); /* the scene fails closed without this map's fog */
+      liveSweepAreas(); /* a new turn in the fight, or another map: unpinned areas go */
       for (const uid of [...LIVE.peers.keys()]) await liveSyncPeer(uid);
     } while (liveAgain);
   } catch (e) { console.error("live refresh", e); }
@@ -211,7 +214,7 @@ liveOn("peer", (m, uid) => {
 });
 liveOn("leave", (m, uid) => {
   if (LIVE.role !== "dm") return;
-  LIVE_SENT.delete(uid); liveRulerGone(uid); liveUi();
+  LIVE_SENT.delete(uid); liveRulerGone(uid); liveAreasGone(uid); liveUi();
   /* not during the DM's own End, nor when the same player's new connection replaces the old one, and never for a removed player */
   if (!LIVE.ending && !LIVE.quiet && liveHostCurrent() && !LIVE_REMOVED.has(uid) && LIVE_PLAYER_NAMES.has(uid)) toast(LIVE_PLAYER_NAMES.get(uid) + " left the table");
 });
@@ -276,19 +279,26 @@ liveOn("ruler", (m, uid) => {
 /* the DM's ruler tool: while Measure is on, a press on the map measures instead of painting fog or dragging tokens */
 function liveToolSet(tool) {
   if (LIVE_DM_RULER) liveDmRulerEnd();
+  LIVE_DM_AREA = null;
   MAPUI.liveTool = tool || null;
   liveToolUi(); mapOverlayDraw();
 }
 function liveToolUi() {
   const on = LIVE.role === "dm" && liveHostCurrent(), box = $("#liveDmTools"); if (!box) return;
-  if (!on && MAPUI.liveTool) { if (LIVE_DM_RULER) liveDmRulerEnd(); MAPUI.liveTool = null; }
+  if (!on && MAPUI.liveTool) { if (LIVE_DM_RULER) liveDmRulerEnd(); LIVE_DM_AREA = null; MAPUI.liveTool = null; }
   box.hidden = !on;
   const ms = $("#liveDmMeasure"), measuring = MAPUI.liveTool === "measure";
   ms.setAttribute("aria-pressed", String(measuring)); ms.classList.toggle("primary", measuring);
   $("#liveDmRulerShareBox").hidden = !measuring; $("#liveDmToolHint").hidden = !measuring;
+  const ar = $("#liveDmArea"), placing = MAPUI.liveTool === "area";
+  ar.setAttribute("aria-pressed", String(placing)); ar.classList.toggle("primary", placing);
+  $("#liveDmAreaPanel").hidden = !(on && placing); $("#liveDmAreaHint").hidden = !placing;
+  if (placing) liveDmAreaPanel();
+  liveAreasUi();
 }
 /* the hosting pointerdown in 03-dungeon-map.js calls this first while MAPUI.liveTool is set; true = the press is taken */
 function liveToolDown(e) {
+  if (MAPUI.liveTool === "area") { liveDmAreaDown(e); return true; }
   if (MAPUI.liveTool !== "measure") return false;
   const d = currentMap, c = canvasCell(e); if (!d || !c) return true;
   if (LIVE_DM_RULER) liveDmRulerEnd();
@@ -333,6 +343,156 @@ const liveDmRulerUp = e => { if (LIVE_DM_RULER && e.pointerId === LIVE_DM_RULER.
 $("#mapCanvas").addEventListener("pointerup", liveDmRulerUp); $("#mapCanvas").addEventListener("pointercancel", liveDmRulerUp);
 $("#liveDmMeasure").addEventListener("click", () => liveToolSet(MAPUI.liveTool === "measure" ? null : "measure"));
 $("#liveDmRulerShare").addEventListener("change", () => { if (LIVE_DM_RULER) liveDmRulerPush(); });
+/* ---- spell areas (stage 2): players' areas are checked here, the DM's own area tool, and what the TV shows ---- */
+/* every area on the table this session, oldest first: { id, map, shape, x, y, dir, size, width (lines), by, owner (uid or "dm"), stamp, pin } */
+const LIVE_AREAS = [];
+const LIVE_AREA_EACH = 3, LIVE_AREA_ALL = 30;
+/* the DM's area panel, and the DM's area while it is being aimed: { pid, map, area } */
+const LIVE_DM_AREA_ST = { shape: "sphere", size: 20, width: 5 };
+let LIVE_DM_AREA = null;
+/* the fight on the table (builder's call 2): the TV's encounter if it is Active, otherwise the linked campaign's latest Active one */
+function liveTableFight() {
+  const cid = LIVE.tracker || (window.Portal && Portal.linkedTrackerId ? Portal.linkedTrackerId() : null), c = cid ? Store.get(cid) : null;
+  if (!c) return null;
+  const tv = hostEnc(); if (tv && tv.c.id === c.id && tv.e.status === "Active") return tv;
+  let e = null; for (const x of c.encounters || []) if (x && x.status === "Active" && (!e || (x.startedAt || 0) > (e.startedAt || 0))) e = x;
+  return e ? { c, e } : null;
+}
+/* "encounter id:round:whose turn", or null outside a fight: an area placed in a fight goes when this changes */
+function liveTurnNow() { const f = liveTableFight(); return f ? f.e.id + ":" + (f.e.round || 0) + ":" + f.e.turn : null; }
+/* what anyone else may know of an area: no owner, no stamp */
+function liveAreaShown(a) { const o = { id: a.id, shape: a.shape, x: a.x, y: a.y, dir: a.dir, size: a.size, by: a.by }; if (a.shape === "line") o.width = a.width; return o; }
+/* players see an area only when one of the squares touching its origin is revealed on the open map */
+function liveAreaPublic(a) {
+  const d = currentMap; if (!d || !a || a.map !== liveMapId(d)) return false;
+  const fog = liveFog(d);
+  for (let j = Math.max(0, Math.ceil(a.y) - 1); j <= Math.min(d.H - 1, Math.floor(a.y)); j++)
+    for (let i = Math.max(0, Math.ceil(a.x) - 1); i <= Math.min(d.W - 1, Math.floor(a.x)); i++) if (fog[j * d.W + i] === 1) return true;
+  return false;
+}
+/* the areas the players see, for the TV and the Player Display */
+function liveAreasPublic() { return liveHostCurrent() ? LIVE_AREAS.filter(liveAreaPublic).map(liveAreaShown) : []; }
+/* an area message, rebuilt from its known fields and checked, or null */
+function liveAreaClean(m, d) {
+  if (!m || !d) return null;
+  const a = { shape: m.shape, x: m.x, y: m.y, dir: m.dir, size: m.size };
+  if (m.width !== undefined) a.width = m.width;
+  if (!liveAreaOk(a, d.W, d.H)) return null;
+  if (a.shape === "line" && a.width === undefined) a.width = 5;
+  return a;
+}
+/* the areas changed: players' scenes, the DM's map, the TV and the list follow */
+function liveAreasChanged() { liveRefresh(); liveAreasUi(); if (currentMap) mapOverlayDraw(); hostSend(); }
+/* 3 a player (their oldest goes) and 30 on the table (the oldest goes) */
+function liveAreaAdd(a) {
+  if (a.owner !== "dm") { const own = LIVE_AREAS.filter(x => x.owner === a.owner); if (own.length >= LIVE_AREA_EACH) LIVE_AREAS.splice(LIVE_AREAS.indexOf(own[0]), 1); }
+  while (LIVE_AREAS.length >= LIVE_AREA_ALL) LIVE_AREAS.shift();
+  LIVE_AREAS.push(a); liveAreasChanged();
+  return a;
+}
+/* { t:"area", map, shape, x, y, dir, size, width }: on this map, sound, and starting next to a revealed square, or nothing */
+function liveOnArea(who, m) {
+  const d = currentMap; if (!liveHostCurrent() || !d || !m || m.map !== liveMapId(d)) return false;
+  const a = liveAreaClean(m, d); if (!a) return false;
+  a.map = m.map;
+  if (!liveAreaPublic(a)) { liveSend(who, { t: "nope", id: "", why: "blocked" }); return false; }
+  const p = LIVE.peers.get(who);
+  liveAreaAdd({ id: uid("la"), ...a, by: liveCleanText(p && p.name || LIVE_PLAYER_NAMES.get(who) || "Player", 40) || "Player", owner: who, stamp: liveTurnNow(), pin: false });
+  return true;
+}
+/* { t:"areaDel", id }: only the area's own player */
+function liveOnAreaDel(who, m) {
+  const id = m && typeof m.id === "string" ? m.id : "", a = LIVE_AREAS.find(x => x.id === id);
+  if (!a || who === "dm" || a.owner !== who) return false;
+  return liveAreaRemove(id);
+}
+function liveAreaRemove(id) { const i = LIVE_AREAS.findIndex(x => x.id === id); if (i < 0) return false; LIVE_AREAS.splice(i, 1); liveAreasChanged(); return true; }
+/* 📌: a pinned area stays when the turn changes (Spirit Guardians, Cloudkill) */
+function liveAreaPin(id, on) { const a = LIVE_AREAS.find(x => x.id === id); if (!a) return false; a.pin = !!on; liveAreasUi(); mapOverlayDraw(); return true; }
+/* a player removed or gone: their areas go too */
+function liveAreasGone(who) {
+  const n = LIVE_AREAS.length;
+  for (let i = n - 1; i >= 0; i--) if (LIVE_AREAS[i].owner === who) LIVE_AREAS.splice(i, 1);
+  if (LIVE_AREAS.length !== n) liveAreasChanged();
+}
+/* Go live, End, or losing the table: no areas */
+function liveAreasReset() {
+  const had = LIVE_AREAS.length; LIVE_AREAS.length = 0; LIVE_DM_AREA = null;
+  if (had) { liveAreasUi(); if (currentMap) mapOverlayDraw(); hostSend(); } else liveAreasUi();
+}
+/* before each send: areas from another map go, and so do unpinned areas from an earlier turn of the fight */
+function liveSweepAreas() {
+  const d = currentMap, id = d ? liveMapId(d) : null, now = liveTurnNow(), n = LIVE_AREAS.length;
+  for (let i = n - 1; i >= 0; i--) { const a = LIVE_AREAS[i]; if (a.map !== id || (a.stamp && !a.pin && a.stamp !== now)) LIVE_AREAS.splice(i, 1); }
+  if (LIVE_DM_AREA && LIVE_DM_AREA.map !== id) LIVE_DM_AREA = null;
+  if (LIVE_AREAS.length !== n) { liveAreasUi(); mapOverlayDraw(); hostSend(); }
+}
+liveOn("area", (m, who) => {
+  if (LIVE.role !== "dm" || !liveHostCurrent() || !m || !liveRate(who, "area")) return;
+  const p = LIVE.peers.get(who); if (!p || p.state !== "open") return;
+  liveOnArea(who, m);
+});
+liveOn("areaDel", (m, who) => {
+  if (LIVE.role !== "dm" || !liveHostCurrent() || !m || !liveRate(who, "areaDel")) return;
+  const p = LIVE.peers.get(who); if (!p || p.state !== "open") return;
+  liveOnAreaDel(who, m);
+});
+/* the DM's area tool: press for the origin, drag to aim, let go to place it */
+function liveDmPoint(e) { const cv = $("#mapCanvas"), d = currentMap, r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * d.W / r.width, y: ((e.clientY - r.top) * (d.H * CS + TOP) / r.height - TOP) / CS }; }
+function liveDmAreaPanel() { liveAreaPanelShow($("#liveDmAreaPanel"), LIVE_DM_AREA_ST); }
+function liveDmAreaDown(e) {
+  const d = currentMap; if (!d) return;
+  const st = liveAreaFix(LIVE_DM_AREA_ST), w = liveDmPoint(e), o = liveAreaSnap(st.shape, w.x, w.y);
+  LIVE_DM_AREA = { pid: e.pointerId, map: liveMapId(d), area: liveAreaOf(st, { x: Math.max(0, Math.min(d.W, o.x)), y: Math.max(0, Math.min(d.H, o.y)), dir: 0 }) };
+  try { e.target.setPointerCapture(e.pointerId); } catch { }
+  mapOverlayDraw();
+}
+$("#mapCanvas").addEventListener("pointermove", e => {
+  const g = LIVE_DM_AREA; if (!g || e.pointerId !== g.pid || !currentMap) return;
+  if (g.area.shape !== "sphere") { const w = liveDmPoint(e); liveAreaAim(g.area, w.x, w.y); mapOverlayDraw(); }
+});
+$("#mapCanvas").addEventListener("pointerup", e => {
+  const g = LIVE_DM_AREA, d = currentMap; if (!g || e.pointerId !== g.pid) return;
+  LIVE_DM_AREA = null;
+  const a = d && liveHostCurrent() && g.map === liveMapId(d) ? liveAreaClean(liveAreaOf(g.area, g.area), d) : null;
+  if (a) liveAreaAdd({ id: uid("la"), ...a, map: g.map, by: "DM", owner: "dm", stamp: liveTurnNow(), pin: false });
+  else mapOverlayDraw();
+});
+$("#mapCanvas").addEventListener("pointercancel", e => { if (LIVE_DM_AREA && e.pointerId === LIVE_DM_AREA.pid) { LIVE_DM_AREA = null; mapOverlayDraw(); } });
+/* every area on the DM's map: players' blue, the DM's violet, the ones players can't see yet dashed */
+function liveAreasDraw(g) {
+  if (LIVE.role !== "dm" || !currentMap) return;
+  const d = currentMap, id = liveMapId(d);
+  g.save(); g.translate(0, TOP);
+  for (const a of LIVE_AREAS) if (a.map === id) liveAreaPaint(g, a, d.W, d.H, CS, { color: a.owner === "dm" ? "#c4a1ff" : "#7dd3fc", lw: .85, dashed: !liveAreaPublic(a), label: a.by + (a.pin ? " 📌" : "") });
+  if (LIVE_DM_AREA && LIVE_DM_AREA.map === id) liveAreaPaint(g, LIVE_DM_AREA.area, d.W, d.H, CS, { color: "#f6bd62", lw: .85, dashed: true });
+  g.restore();
+}
+/* the TV picture and the Player Display (drawn at the scale of drawDungeon's canvas): the areas players can see */
+function livePublicOverlay(cv, d) {
+  if (!cv || !d || d !== currentMap) return;
+  const list = liveAreasPublic(); if (!list.length) return;
+  const g = cv.getContext("2d"), k = cv.width / (d.W * CS);
+  g.save(); g.setTransform(k, 0, 0, k, 0, TOP * k);
+  for (const a of list) liveAreaPaint(g, a, d.W, d.H, CS, { color: "#7dd3fc", lw: 1 });
+  g.restore();
+}
+/* "Areas on the table" in the live box: who, what, ✕ and 📌 */
+function liveAreasUi() {
+  const box = $("#liveAreaBox"), list = $("#liveAreaList"); if (!box || !list) return;
+  const d = currentMap, id = d ? liveMapId(d) : null, rows = LIVE.role === "dm" ? LIVE_AREAS.filter(a => a.map === id) : [];
+  box.hidden = !rows.length;
+  list.innerHTML = rows.map(a => `<li><span><b>${esc(a.by)}</b> · ${esc(LIVE_AREA_NAMES[a.shape] || "Area")} ${esc(String(a.size))} ft${a.shape === "line" ? " × " + esc(String(a.width)) + " ft" : ""}${liveAreaPublic(a) ? "" : ' <i class="muted">(only you see it)</i>'}</span>` +
+    `<button class="btn sm" type="button" data-live-area-pin="${esc(a.id)}" aria-pressed="${a.pin ? "true" : "false"}" aria-label="Pin: keep it when the turn changes" title="Keep it when the turn changes">📌</button>` +
+    `<button class="btn sm" type="button" data-live-area-del="${esc(a.id)}" aria-label="Remove this area">✕</button></li>`).join("");
+}
+$("#liveAreaList").addEventListener("click", e => {
+  const pin = e.target.closest("[data-live-area-pin]"), del = e.target.closest("[data-live-area-del]");
+  if (pin) { const a = LIVE_AREAS.find(x => x.id === pin.dataset.liveAreaPin); if (a) liveAreaPin(a.id, !a.pin); }
+  else if (del) liveAreaRemove(del.dataset.liveAreaDel);
+});
+$("#liveDmArea").addEventListener("click", () => liveToolSet(MAPUI.liveTool === "area" ? null : "area"));
+liveAreaPanelWire($("#liveDmAreaPanel"), LIVE_DM_AREA_ST);
 /* another tab (or this one after a reload) started hosting: this tab stops without ending the new table */
 function liveTakenOver() {
   liveDropAll();

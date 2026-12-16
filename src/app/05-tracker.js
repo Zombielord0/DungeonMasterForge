@@ -2023,6 +2023,7 @@ async function encClick(ev) {
     combatRecord(e, before, label,damageBefore,c);
   }
   Store.save(c); rerenderEnc(c, e);
+  if (typeof liveRefresh === "function") liveRefresh(); /* the live table: a new turn clears unpinned spell areas */
 }
 campMain.addEventListener("click", encClick);
 function onEncField(ev, commit) {

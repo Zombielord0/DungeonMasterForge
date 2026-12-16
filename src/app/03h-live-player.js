@@ -1,10 +1,11 @@
 /* The Live table, the player's side (2026-12-09, docs/superpowers/specs/2026-12-08-live-table-design.md).
    #live shows the DM's map full screen: the map picture, the DM's fog as black, tokens (drawn with tokenDraw), names as canvas text only.
-   Messages in: scene, map + its picture, token pictures, ping, nope, rulers (others' shared rulers). Messages out: move (squares),
-   ping (fractions 0-1), hello, ruler (squares, only with Share on and while held).
+   Messages in: scene (with the spell areas), map + its picture, token pictures, ping, nope, rulers (others' shared rulers).
+   Messages out: move (squares), ping (fractions 0-1), hello, ruler (squares, only with Share on and while held), area, areaDel.
    Nothing here puts text from the table into HTML. Check: npm run test:live. */
 const LIVEV = { scene: null, mapImg: null, mapImgId: null, pics: new Map(), zoom: 1, panX: 0, panY: 0, fitted: "", drag: null, mode: "move", showNames: false, hover: null, pointers: new Map(), pending: null, pings: [], had: false, raf: 0, hold: 0, pinch: null,
-  ruler: null, rulers: new Map(), share: false, rulerOut: { last: 0, timer: 0, keep: 0, sent: false } };
+  ruler: null, rulers: new Map(), share: false, rulerOut: { last: 0, timer: 0, keep: 0, sent: false },
+  area: { shape: "sphere", size: 20, width: 5 }, areaDraft: null, areaAt: 0 };
 const LIVE_PIC_MAXN = 80;
 const liveVisible = () => !!document.querySelector("#view-live.active");
 const livePhone = () => window.matchMedia("(max-width:760px)").matches;
@@ -84,6 +85,10 @@ function liveDraw() {
   g.fillStyle = "#000";
   if (!fog) g.fillRect(0, 0, gm.pw, gm.ph);
   else for (let y = 0; y < gm.H; y++) { let x = 0; while (x < gm.W) { if (fog[y * gm.W + x] === 1) { x++; continue; } let e = x; while (e < gm.W && fog[y * gm.W + e] !== 1) e++; g.fillRect(x * gm.ppg - .5, y * gm.ppg - .5, (e - x) * gm.ppg + 1, gm.ppg + 1); x = e; } }
+  /* spell areas: shaded squares and the outline, the owner's name at the origin (canvas text only); the one being aimed on top */
+  const lw = 1 / LIVEV.zoom;
+  for (const a of sc.areas || []) liveAreaPaint(g, a, gm.W, gm.H, gm.ppg, { color: a.mine ? "#f6bd62" : "#7dd3fc", lw, label: a.by });
+  if (LIVEV.areaDraft) liveAreaPaint(g, LIVEV.areaDraft, gm.W, gm.H, gm.ppg, { color: "#f6bd62", lw, dashed: true });
   g.restore();
   /* tokens: the one being dragged last, so it sits on top */
   const list = sc.tokens.slice().sort((a, b) => (LIVEV.drag && LIVEV.drag.id === a.id ? 1 : 0) - (LIVEV.drag && LIVEV.drag.id === b.id ? 1 : 0));
@@ -173,6 +178,81 @@ function liveRulersClear() { for (const r of LIVEV.rulers.values()) clearTimeout
 function liveFeet(d) { return liveFeetSq(d.sx, d.sy, d.x, d.y) + " ft"; }
 function liveRedraw() { if (liveVisible()) liveDraw(); }
 
+/* ---- spell areas (stage 2): the panel and the drawing, shared with the DM's page (03g) and the TV ---- */
+const LIVE_AREA_NAMES = { sphere: "Sphere", cone: "Cone", line: "Line", cube: "Cube" };
+/* a panel's settings, made sound: a known shape, a size of 5 ft steps up to the shape's limit, a width of 5 to 30 ft */
+function liveAreaFix(st) {
+  if (!LIVE_AREA_SHAPES.includes(st.shape)) st.shape = "sphere";
+  const five = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round((Number(v) || lo) / 5) * 5));
+  st.size = five(st.size, 5, LIVE_AREA_MAX[st.shape]); st.width = five(st.width, 5, 30);
+  return st;
+}
+function liveAreaPanelShow(panel, st) {
+  if (!panel) return;
+  liveAreaFix(st);
+  for (const b of panel.querySelectorAll("[data-live-shape]")) { const on = b.dataset.liveShape === st.shape; b.setAttribute("aria-pressed", String(on)); b.classList.toggle("primary", on); }
+  panel.querySelector("[data-live-size]").value = String(st.size); panel.querySelector("[data-live-width]").value = String(st.width);
+  panel.querySelector("[data-live-widthrow]").hidden = st.shape !== "line";
+}
+/* the shape buttons, − and + (5 ft steps) and the number boxes of one panel, kept in st */
+function liveAreaPanelWire(panel, st) {
+  if (!panel) return;
+  panel.addEventListener("click", e => {
+    const sh = e.target.closest("[data-live-shape]"), stp = e.target.closest("[data-live-step]");
+    if (sh) st.shape = sh.dataset.liveShape;
+    else if (stp) st[stp.dataset.liveStep] = (Number(st[stp.dataset.liveStep]) || 0) + (Number(stp.dataset.by) || 0);
+    else return;
+    liveAreaPanelShow(panel, st);
+  });
+  panel.addEventListener("change", e => {
+    if (e.target.matches("[data-live-size]")) st.size = e.target.value;
+    else if (e.target.matches("[data-live-width]")) st.width = e.target.value;
+    else return;
+    liveAreaPanelShow(panel, st);
+  });
+}
+/* the area message for these settings at an origin: width on lines only, and a sphere's dir is 0 */
+function liveAreaOf(st, o) {
+  const a = { shape: st.shape, x: o.x, y: o.y, dir: st.shape === "sphere" ? 0 : Math.round((o.dir || 0) * 1e4) / 1e4, size: st.size };
+  if (st.shape === "line") a.width = st.width;
+  return a;
+}
+/* aiming: the angle from the origin to the pointer (in squares), kept while the pointer is still on the origin */
+function liveAreaAim(a, wx, wy) { const dx = wx - a.x, dy = wy - a.y; if (Math.hypot(dx, dy) > .3) a.dir = Math.atan2(dy, dx); }
+/* the true outline, in a space where one square is sq */
+function liveAreaPath(g, a, sq) {
+  const s = a.size / 5 * sq, ox = a.x * sq, oy = a.y * sq, dir = a.dir || 0, co = Math.cos(dir), si = Math.sin(dir);
+  g.beginPath();
+  if (a.shape === "sphere") g.arc(ox, oy, s, 0, Math.PI * 2);
+  else if (a.shape === "cube") g.rect(ox, oy, (co >= -1e-9 ? 1 : -1) * s, (si >= -1e-9 ? 1 : -1) * s);
+  else if (a.shape === "cone") { const h = Math.atan(.5); g.moveTo(ox, oy); g.arc(ox, oy, s, dir - h, dir + h); g.closePath(); }
+  else { const w = (a.width || 5) / 10 * sq, nx = -si * w, ny = co * w; g.moveTo(ox + nx, oy + ny); g.lineTo(ox + nx + co * s, oy + ny + si * s); g.lineTo(ox - nx + co * s, oy - ny + si * s); g.lineTo(ox - nx, oy - ny); g.closePath(); }
+}
+/* an area on a 2D canvas whose grid starts at 0,0 with squares of sq: its squares (liveAreaCells) shaded, the outline, a dot at the
+   origin and the label above it. o: { color, lw (one screen pixel), dashed, label }. The label is canvas text only. */
+function liveAreaPaint(g, a, W, H, sq, o = {}) {
+  const lw = o.lw || 1, col = o.color || "#7dd3fc";
+  g.save(); g.globalAlpha = .28; g.fillStyle = col;
+  for (const i of liveAreaCells(a, W, H)) g.fillRect((i % W) * sq, Math.floor(i / W) * sq, sq, sq);
+  g.globalAlpha = 1; liveAreaPath(g, a, sq);
+  g.lineWidth = 3.5 * lw; g.strokeStyle = "rgba(0,0,0,.6)"; g.stroke();
+  if (o.dashed) g.setLineDash([6 * lw, 4 * lw]);
+  g.lineWidth = 2 * lw; g.strokeStyle = col; g.stroke(); g.setLineDash([]);
+  g.beginPath(); g.arc(a.x * sq, a.y * sq, 3 * lw, 0, 7); g.fillStyle = col; g.fill();
+  const t = o.label ? String(o.label).replace(/[\u0000-\u001f\u007f-\u009f]/g, "").slice(0, 40) : "";
+  if (t) {
+    g.font = `600 ${13 * lw}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "bottom";
+    g.lineWidth = 4 * lw; g.strokeStyle = "rgba(0,0,0,.85)"; g.strokeText(t, a.x * sq, a.y * sq - 6 * lw); g.fillStyle = "#f3e3b8"; g.fillText(t, a.x * sq, a.y * sq - 6 * lw);
+  }
+  g.restore();
+}
+/* "Your areas" under the panel: each with ✕ (areaDel). Only the shape and size go into the page, never names. */
+function liveAreaMineUi() {
+  const ul = document.getElementById("liveAreaMine"); if (!ul) return;
+  const mine = ((LIVEV.scene && LIVEV.scene.areas) || []).filter(a => a.mine);
+  ul.innerHTML = mine.length ? mine.map(a => `<li><span>${esc(LIVE_AREA_NAMES[a.shape] || "Area")} ${esc(String(a.size))} ft</span><button class="btn" type="button" data-live-area-del="${esc(String(a.id))}" aria-label="Remove this area">✕</button></li>`).join("") : '<li class="muted">None on the table.</li>';
+}
+
 /* ---- what the player's page shows around the map ---- */
 /* the cover over the map: shown whenever the player isn't connected, so a stale map never looks live. Its text comes
    from LIVE.why (design, section 4); while the connection is unsteady only the top bar says "reconnecting…" */
@@ -203,8 +283,11 @@ function liveHud() {
   const ms = document.getElementById("liveMeasure"), sh = document.getElementById("liveRulerShareBox");
   if (ms) { ms.setAttribute("aria-pressed", String(LIVEV.mode === "measure")); ms.classList.toggle("primary", LIVEV.mode === "measure"); }
   if (sh) sh.hidden = LIVEV.mode !== "measure";
+  const ar = document.getElementById("liveArea"), ap = document.getElementById("liveAreaPanel");
+  if (ar) { ar.setAttribute("aria-pressed", String(LIVEV.mode === "area")); ar.classList.toggle("primary", LIVEV.mode === "area"); }
+  if (ap) { ap.hidden = LIVEV.mode !== "area"; if (!ap.hidden) { liveAreaPanelShow(ap, LIVEV.area); liveAreaMineUi(); } }
   if (nn) { nn.setAttribute("aria-pressed", String(LIVEV.showNames)); nn.classList.toggle("primary", LIVEV.showNames); }
-  const h = document.getElementById("liveHint"); if (h) h.textContent = LIVEV.mode === "ping" ? "Tap the map to point something out to everyone." : LIVEV.mode === "measure" ? "Drag from a token or square to measure. With Share on, the table sees it while you hold." : "Drag a token you’re allowed to move. Drag the map to look around.";
+  const h = document.getElementById("liveHint"); if (h) h.textContent = LIVEV.mode === "ping" ? "Tap the map to point something out to everyone." : LIVEV.mode === "measure" ? "Drag from a token or square to measure. With Share on, the table sees it while you hold." : LIVEV.mode === "area" ? "Press where the spell starts, drag to aim, let go to place it." : "Drag a token you’re allowed to move. Drag the map to look around.";
 }
 function liveViewRoute(v) {
   document.documentElement.classList.toggle("live-open", v === "live");
@@ -220,8 +303,11 @@ function liveViewRoute(v) {
 /* every handler here is the player's: on the DM's page (or with no table) it does nothing */
 liveOn("scene", m => {
   if (LIVE.role !== "player" || !m || !m.map || !Array.isArray(m.tokens) || typeof m.fog !== "string") return;
+  /* areas: only sound ones are drawn (the same check as the DM's) */
+  m.areas = Array.isArray(m.areas) ? m.areas.filter(a => a && typeof a.id === "string" && liveAreaOk({ shape: a.shape, x: a.x, y: a.y, dir: a.dir, size: a.size, ...(a.width !== undefined ? { width: a.width } : {}) }, m.map.W, m.map.H)).slice(0, 30) : [];
   const old = LIVEV.scene; LIVEV.scene = m; LIVEV.pending = null; LIVEV.had = true;
-  if (!old || old.map.id !== m.map.id) { LIVEV.fitted = ""; if (LIVEV.mapImgId !== m.map.id) { LIVEV.mapImg = null; } liveRulersClear(); if (old) liveRulerEnd(); }
+  if (!old || old.map.id !== m.map.id) { LIVEV.fitted = ""; if (LIVEV.mapImgId !== m.map.id) { LIVEV.mapImg = null; } liveRulersClear(); if (old) liveRulerEnd(); LIVEV.areaDraft = null; }
+  liveAreaMineUi();
   if (LIVEV.drag && !m.tokens.some(t => t.id === LIVEV.drag.id)) LIVEV.drag = null;
   liveHud(); liveRedraw();
 });
@@ -241,7 +327,9 @@ liveOn("ping", m => {
 liveOn("nope", m => {
   if (LIVE.role !== "player") return;
   LIVEV.pending = null; LIVEV.drag = null; liveRedraw();
-  if (typeof toast === "function") toast(m && m.why === "locked" ? "The DM has locked movement." : "You can't move there.");
+  /* an area refused (its id is empty) soon after one was sent */
+  const area = !!(m && m.id === "" && LIVEV.areaAt && Date.now() - LIVEV.areaAt < 5000); if (area) LIVEV.areaAt = 0;
+  if (typeof toast === "function") toast(area ? "A spell area has to start next to a square you can see." : m && m.why === "locked" ? "The DM has locked movement." : "You can't move there.");
 });
 liveOn("peer", () => {
   if (LIVE.role !== "player") return;
@@ -286,13 +374,18 @@ liveCvEl.addEventListener("pointerdown", e => {
   const p = liveLocal(e); LIVEV.pointers.set(e.pointerId, { ...p, sx: p.x, sy: p.y, id: e.pointerId, at: Date.now(), touch: e.pointerType === "touch" });
   try { liveCvEl.setPointerCapture(e.pointerId); } catch { }
   if (LIVEV.pointers.size === 2) { /* a pinch: whatever one finger started is dropped */
-    LIVEV.drag = null; liveRulerEnd(); clearTimeout(LIVEV.hold); const [a, b] = [...LIVEV.pointers.values()];
+    LIVEV.drag = null; LIVEV.areaDraft = null; liveRulerEnd(); clearTimeout(LIVEV.hold); const [a, b] = [...LIVEV.pointers.values()];
     LIVEV.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: LIVEV.zoom }; liveRedraw(); return;
   }
   if (LIVEV.pointers.size > 2) return;
   const t = liveTokenAt(p.x, p.y), me = LIVEV.pointers.get(e.pointerId);
   if (t && e.pointerType === "touch") { clearTimeout(LIVEV.hold); LIVEV.hold = setTimeout(() => { if (me.still !== false) { LIVEV.hover = t.id; liveRedraw(); } }, 450); }
-  if (LIVEV.mode === "measure") { /* from the token's square, or the square under the finger */
+  if (LIVEV.mode === "area") { /* the origin, snapped to a corner (or an edge's middle for cones and lines) */
+    const gm = liveGeom(), w = liveToWorld(p.x, p.y), st = liveAreaFix(LIVEV.area), o = liveAreaSnap(st.shape, w.x / gm.ppg, w.y / gm.ppg);
+    LIVEV.areaDraft = liveAreaOf(st, { x: Math.max(0, Math.min(gm.W, o.x)), y: Math.max(0, Math.min(gm.H, o.y)), dir: 0 }); me.kind = "area";
+    liveRedraw();
+  }
+  else if (LIVEV.mode === "measure") { /* from the token's square, or the square under the finger */
     const gm = liveGeom(), c = t && (t.size || 1) === 1 ? { x: t.x, y: t.y } : liveCell(p.x, p.y, { size: 1 });
     const x = Math.max(0, Math.min(gm.W - 1, c.x)), y = Math.max(0, Math.min(gm.H - 1, c.y));
     liveRulerEnd(); LIVEV.ruler = { x0: x, y0: y, x1: x, y1: y }; me.kind = "ruler";
@@ -326,6 +419,11 @@ liveCvEl.addEventListener("pointermove", e => {
     const ft = document.getElementById("liveDist"); ft.hidden = false; ft.textContent = liveFeet(LIVEV.drag);
     clearTimeout(LIVEV.hold); LIVEV.hover = null; liveRedraw(); return;
   }
+  if (me.kind === "area" && LIVEV.areaDraft) {
+    const gm = liveGeom(), w = liveToWorld(p.x, p.y);
+    if (LIVEV.areaDraft.shape !== "sphere") { liveAreaAim(LIVEV.areaDraft, w.x / gm.ppg, w.y / gm.ppg); liveRedraw(); }
+    clearTimeout(LIVEV.hold); LIVEV.hover = null; return;
+  }
   if (me.kind === "ruler" && LIVEV.ruler) {
     const gm = liveGeom(), c = liveCell(p.x, p.y, { size: 1 }), r = LIVEV.ruler;
     const x = Math.max(0, Math.min(gm.W - 1, c.x)), y = Math.max(0, Math.min(gm.H - 1, c.y));
@@ -344,6 +442,11 @@ function liveUp(e) {
   if (LIVEV.pointers.size < 2) LIVEV.pinch = null;
   const ft = document.getElementById("liveDist");
   if (me.kind === "ruler") { liveRulerEnd(); liveRedraw(); }
+  else if (me.kind === "area") {
+    const a = LIVEV.areaDraft; LIVEV.areaDraft = null;
+    if (a && e.type === "pointerup" && LIVEV.scene) { LIVEV.areaAt = Date.now(); liveSend("dm", { t: "area", map: LIVEV.scene.map.id, ...liveAreaOf(a, a) }); }
+    liveRedraw();
+  }
   else if (me.kind === "token" && LIVEV.drag) {
     const d = LIVEV.drag; LIVEV.drag = null; ft.hidden = true;
     if (e.type === "pointerup" && d.moved && (d.x !== d.sx || d.y !== d.sy)) {
@@ -364,9 +467,12 @@ liveCvEl.addEventListener("wheel", e => {
   const p = liveLocal(e), before = liveToWorld(p.x, p.y); LIVEV.zoom *= Math.exp(-e.deltaY * .0015); liveClamp();
   LIVEV.panX = p.x - before.x * LIVEV.zoom; LIVEV.panY = p.y - before.y * LIVEV.zoom; liveRedraw();
 }, { passive: false });
-$("#liveMove").addEventListener("click", () => { LIVEV.mode = "move"; liveRulerEnd(); liveHud(); liveRedraw(); });
-$("#livePing").addEventListener("click", () => { LIVEV.mode = "ping"; liveRulerEnd(); liveHud(); liveRedraw(); });
-$("#liveMeasure").addEventListener("click", () => { LIVEV.mode = "measure"; LIVEV.drag = null; liveHud(); });
+$("#liveMove").addEventListener("click", () => { LIVEV.mode = "move"; LIVEV.areaDraft = null; liveRulerEnd(); liveHud(); liveRedraw(); });
+$("#livePing").addEventListener("click", () => { LIVEV.mode = "ping"; LIVEV.areaDraft = null; liveRulerEnd(); liveHud(); liveRedraw(); });
+$("#liveMeasure").addEventListener("click", () => { LIVEV.mode = "measure"; LIVEV.drag = null; LIVEV.areaDraft = null; liveHud(); liveRedraw(); });
+$("#liveArea").addEventListener("click", () => { LIVEV.mode = "area"; LIVEV.drag = null; liveRulerEnd(); liveHud(); liveRedraw(); });
+liveAreaPanelWire(document.getElementById("liveAreaPanel"), LIVEV.area);
+$("#liveAreaMine").addEventListener("click", e => { const b = e.target.closest("[data-live-area-del]"); if (b && LIVE.role === "player") liveSend("dm", { t: "areaDel", id: b.dataset.liveAreaDel }); });
 $("#liveRulerShare").addEventListener("change", e => { LIVEV.share = !!e.target.checked; if (LIVEV.ruler) liveRulerPush(); });
 $("#liveNames").addEventListener("click", () => { LIVEV.showNames = !LIVEV.showNames; liveHud(); liveRedraw(); });
 $("#liveLeave").addEventListener("click", () => { location.hash = Portal.isDM && Portal.isDM() ? "map" : "roster"; });

@@ -623,6 +623,220 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       await settle();
     }
 
+    // ======== Task 8: spell areas ========
+    {
+      const { devices } = require("playwright");
+      const J = JSON.stringify;
+      /* Task 7 left Pia's laptop off the table: she opens the table again; every square is revealed */
+      await dm.evaluate(() => { HOST.fog.fill(1); fogChanged(); });
+      await pl.evaluate(() => { location.hash = "live"; });
+      await pl.waitForFunction(() => document.querySelector("#view-live.active"), null, { timeout: 5000 }).catch(() => { });
+      if (!await pl.evaluate(() => LIVE.peers.get("dm")?.state === "open")) await pl.evaluate(() => liveJoin());
+      await pl.waitForFunction(() => LIVE.peers.get("dm")?.state === "open" && LIVEV.scene, null, { timeout: 20000 }).catch(() => { });
+      await settle();
+      /* a corner far from every token, with room for a 20 ft sphere; another far from it; a room to darken later */
+      const A = await dm.evaluate(() => {
+        const d = currentMap, W = d.W, H = d.H, toks = mapCampaignTokens();
+        const far = (x, y, r) => toks.every(t => Math.hypot(t.x + .5 - x, t.y + .5 - y) > r);
+        const cands = []; for (let y = 5; y <= H - 5; y++) for (let x = 5; x <= W - 5; x++) if (far(x, y, 7)) cands.push([x, y]);
+        const c = cands[Math.floor(cands.length / 2)] || [Math.floor(W / 2), Math.floor(H / 2)];
+        const dark = cands.find(([x, y]) => Math.hypot(x - c[0], y - c[1]) > 9) || [5, 5];
+        const room = d.rooms.find(r => r.cx >= 3 && r.cy >= 3 && r.cx <= W - 3 && r.cy <= H - 3 && Math.hypot(r.cx - c[0], r.cy - c[1]) > 9 && Math.hypot(r.cx - dark[0], r.cy - dark[1]) > 4) || d.rooms[0];
+        return { W, H, map: liveMapId(d), c, dark, room: [room.cx, room.cy], n: cands.length };
+      });
+      const sendArea = (a, map = A.map) => pl.evaluate(([a, map]) => liveSend("dm", { t: "area", map, ...a }), [a, map]);
+      const freshRate = () => dm.evaluate(id => LIVE_RATE.delete(id), piaId);
+      const dmAreas = () => dm.evaluate(() => typeof LIVE_AREAS === "undefined" ? [] : LIVE_AREAS.map(a => ({ ...a })));
+      const sceneAreas = p => p.evaluate(() => (window.scene && window.scene.areas) || []);
+      /* a point in squares (corners are whole numbers) on Pia's screen */
+      const plPx = (x, y) => pl.evaluate(([x, y]) => liveCellPx(x - .5, y - .5), [x, y]);
+      const plDrag = async (a, b) => { const p = await plPx(...a), q = await plPx(...(b || a)); await pl.mouse.move(p.x, p.y); await pl.mouse.down(); await pl.mouse.move(q.x, q.y, { steps: 4 }); await pl.mouse.up(); };
+
+      // Pia places a sphere through the bar: Area, Sphere, 20 ft, press at a corner and let go
+      await pl.evaluate(() => { window.__areaLog = []; });
+      await rex.evaluate(() => { window.__areaLog = []; LIVE.peers.get("dm").dc.addEventListener("message", e => { if (typeof e.data === "string") window.__areaLog.push(e.data); }); });
+      /* a hidden foe stands inside where the sphere will go */
+      await dm.evaluate(c => { HOST.tokens.push({ id: "tSkulk", name: "Skulker", kind: "foe", x: c[0], y: c[1], hidden: true, campaignId: curCampForMap().id }); tokChanged(); }, A.c);
+      await settle();
+      await rex.evaluate(() => { window.__areaLog.length = 0; });
+      const ui = await pl.evaluate(() => !!document.getElementById("liveArea"));
+      if (ui) {
+        await pl.click("#liveArea");
+        await pl.click('#liveAreaPanel [data-live-shape="sphere"]');
+        await pl.fill("#liveAreaSize", "20"); await pl.press("#liveAreaSize", "Tab");
+        await plDrag(A.c, [A.c[0] + 1, A.c[1]]);
+      }
+      await rex.waitForFunction(() => (window.scene?.areas || []).length === 1, null, { timeout: 2000 }).catch(() => { });
+      const sph = { rex: await sceneAreas(rex), pia: await sceneAreas(pl) };
+      const r0 = sph.rex[0] || {}, cells = await rex.evaluate(a => a && a.shape ? liveAreaCells(a, scene.map.W, scene.map.H).length : -1, sph.rex[0]);
+      check("a player places a sphere and everyone sees the same squares",
+        ui && sph.rex.length === 1 && r0.by === "Pia" && r0.mine === false && r0.shape === "sphere" && r0.x === A.c[0] && r0.y === A.c[1] && cells === 52 && sph.pia.length === 1 && sph.pia[0].mine === true && sph.pia[0].id === r0.id,
+        J({ ui, sph, cells, c: A.c }));
+      const sphereId = r0.id;
+
+      // the TV draws the areas players see
+      const tv = await dm.evaluate(c => {
+        if (typeof LIVE_AREAS === "undefined") return null;
+        const px = () => { const cv = hostFrameCanvas(); return [...cv.getContext("2d").getImageData(((c[0] - 1) * CS + CS / 2) * 2, (TOP + (c[1] - 1) * CS + CS / 2) * 2, 1, 1).data].slice(0, 3); };
+        const on = px(), saved = LIVE_AREAS.splice(0), off = px(); LIVE_AREAS.push(...saved);
+        return { on, off };
+      }, A.c);
+      check("the TV shows the areas players see", !!tv && tv.on.join() !== tv.off.join(), J(tv));
+
+      // areas carry no token information
+      await rex.waitForTimeout(500);
+      const leak = await rex.evaluate(() => ({ n: window.__areaLog.length, bad: window.__areaLog.filter(s => /Skulker|tSkulk/.test(s)).length, areas: window.__areaLog.filter(s => /"areas":\[\{/.test(s)).length }));
+      check("areas carry no token information", leak.n > 0 && leak.areas > 0 && leak.bad === 0, J(leak));
+      await dm.evaluate(() => { HOST.tokens = HOST.tokens.filter(t => t.id !== "tSkulk"); tokChanged(); });
+
+      // a cone follows the drag: Cone 15, pressed on a square's left edge middle, dragged east
+      const cone0 = [A.c[0] - 3, A.c[1] + .5];
+      if (ui) {
+        await pl.click('#liveAreaPanel [data-live-shape="cone"]');
+        await pl.fill("#liveAreaSize", "15"); await pl.press("#liveAreaSize", "Tab");
+        await plDrag(cone0, [A.c[0], A.c[1] + .5]);
+      }
+      await dm.waitForFunction(() => typeof LIVE_AREAS !== "undefined" && LIVE_AREAS.some(a => a.shape === "cone"), null, { timeout: 2000 }).catch(() => { });
+      const cone = await dm.evaluate(() => { const a = (typeof LIVE_AREAS === "undefined" ? [] : LIVE_AREAS).find(a => a.shape === "cone"); return a ? { id: a.id, x: a.x, y: a.y, dir: a.dir, size: a.size, n: liveAreaCells(a, currentMap.W, currentMap.H).length } : null; });
+      const snaps = await pl.evaluate(() => [[10.45, 10.6], [10.6, 10.45], [10.5, 10.5], [3.55, 7.4]].map(([x, y]) => liveAreaSnap("cone", x, y)));
+      check("cone and line origins never snap to a square's centre", J(snaps) === J([{ x: 10.5, y: 11 }, { x: 11, y: 10.5 }, { x: 11, y: 10.5 }, { x: 3.5, y: 7 }]), J(snaps));
+      check("a cone follows the drag", !!cone && cone.x === cone0[0] && cone.y === cone0[1] && Math.abs(cone.dir) < .2 && cone.size === 15 && cone.n === 5, J(cone));
+
+      // only the placer or the DM removes an area
+      await rex.evaluate(id => liveSend("dm", { t: "areaDel", id }), sphereId);
+      await dm.waitForTimeout(700);
+      const afterRex = (await dmAreas()).some(a => a.id === sphereId);
+      await pl.waitForFunction(id => !!document.querySelector(`#liveAreaMine [data-live-area-del="${CSS.escape(id)}"]`), sphereId, { timeout: 2000 }).catch(() => { });
+      await pl.evaluate(id => document.querySelector(`#liveAreaMine [data-live-area-del="${CSS.escape(id)}"]`)?.click(), sphereId);
+      await dm.waitForFunction(id => typeof LIVE_AREAS !== "undefined" && !LIVE_AREAS.some(a => a.id === id), sphereId, { timeout: 2000 }).catch(() => { });
+      const afterPia = (await dmAreas()).some(a => a.id === sphereId);
+      const listShown = await dm.evaluate(id => { const l = $("#liveAreaList"); return !!l && !l.hidden && !!l.querySelector(`[data-live-area-del="${CSS.escape(id)}"]`); }, cone && cone.id);
+      await dm.evaluate(id => document.querySelector(`#liveAreaList [data-live-area-del="${CSS.escape(id)}"]`)?.click(), cone && cone.id);
+      await settle();
+      const afterDm = await dmAreas();
+      check("only the placer or the DM removes an area", !!sphereId && afterRex && !afterPia && listShown && afterDm.length === 0, J({ afterRex, afterPia, listShown, afterDm: afterDm.length }));
+
+      // a fourth area replaces the oldest
+      const four = [0, 1, 2, 3].map(i => ({ shape: "sphere", x: A.c[0] + i - 1, y: A.c[1], dir: 0, size: 10 }));
+      for (const a of four) { await freshRate(); await sendArea(a); await dm.waitForTimeout(250); }
+      await rex.waitForFunction(() => (window.scene?.areas || []).length === 3, null, { timeout: 2000 }).catch(() => { });
+      await settle();
+      const f4 = { rex: (await sceneAreas(rex)).map(a => a.x), pia: (await sceneAreas(pl)).filter(a => a.mine).length };
+      check("a fourth area replaces the oldest", f4.rex.length === 3 && !f4.rex.includes(four[0].x) && f4.pia === 3, J(f4));
+
+      // bad areas are dropped
+      const ids0 = (await dmAreas()).map(a => a.id).join();
+      for (const bad of [{ size: 7 }, { shape: "hex" }, { x: A.c[0] + .3 }, { map: "not-this-map" }, { shape: "cone", width: 10 }]) {
+        await freshRate();
+        const { map, ...rest } = bad;
+        await sendArea({ shape: "sphere", x: A.c[0], y: A.c[1], dir: 0, size: 10, ...rest }, map || A.map);
+      }
+      await dm.waitForTimeout(800);
+      const ids1 = (await dmAreas()).map(a => a.id).join();
+      check("bad areas are dropped", ids0 === ids1 && ids0.split(",").length === 3, J({ ids0, ids1 }));
+
+      // an area can't start in the dark
+      await dm.evaluate(([x, y]) => { const d = currentMap; for (const [i, j] of [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]]) HOST.fog[j * d.W + i] = 0; fogChanged(); }, A.dark);
+      await settle();
+      const n0 = await pl.evaluate(() => nopes.length);
+      await freshRate(); await sendArea({ shape: "sphere", x: A.dark[0], y: A.dark[1], dir: 0, size: 10 });
+      await pl.waitForFunction(n => nopes.length > n, n0, { timeout: 2000 }).catch(() => { });
+      const dk = { nope: await pl.evaluate(n => nopes.slice(n), n0), ids: (await dmAreas()).map(a => a.id).join() };
+      check("an area can't start in the dark", dk.nope.length === 1 && dk.nope[0].why === "blocked" && dk.nope[0].id === "" && dk.ids === ids1, J(dk));
+      await dm.evaluate(() => { HOST.fog.fill(1); fogChanged(); });
+      await settle();
+
+      // areas outside a fight stay until removed
+      await dm.evaluate(() => liveRefresh()); await dm.waitForTimeout(300); await dm.evaluate(() => liveRefresh());
+      await dm.waitForTimeout(3000);
+      const stay = { dm: (await dmAreas()).length, rex: (await sceneAreas(rex)).length };
+      check("areas outside a fight stay until removed", stay.dm === 3 && stay.rex === 3, J(stay));
+
+      // areas clear on the next turn in a fight, unless pinned
+      const dmArea = (shape, size, a, b) => dm.evaluate(([shape, size, a, b]) => {
+        if (!$("#liveDmArea")) return false;
+        if (MAPUI.liveTool !== "area") $("#liveDmArea").click();
+        document.querySelector(`#liveDmAreaPanel [data-live-shape="${shape}"]`).click();
+        const s = $("#liveDmAreaSize"); s.value = String(size); s.dispatchEvent(new Event("change", { bubbles: true }));
+        const cv = $("#mapCanvas"), r = cv.getBoundingClientRect(), d = currentMap;
+        const at = ([x, y]) => ({ clientX: r.left + x * CS * r.width / (d.W * CS), clientY: r.top + (TOP + y * CS) * r.height / (d.H * CS + TOP) });
+        cv.dispatchEvent(new PointerEvent("pointerdown", { ...at(a), button: 0, pointerId: 9, pointerType: "mouse", bubbles: true }));
+        cv.dispatchEvent(new PointerEvent("pointermove", { ...at(b || a), pointerId: 9, pointerType: "mouse", bubbles: true }));
+        cv.dispatchEvent(new PointerEvent("pointerup", { ...at(b || a), pointerId: 9, pointerType: "mouse", bubbles: true }));
+        return true;
+      }, [shape, size, a, b]);
+      await dm.evaluate(() => { for (const a of (typeof LIVE_AREAS === "undefined" ? [] : LIVE_AREAS.slice())) liveAreaRemove(a.id); });
+      await dm.evaluate(() => {
+        const c = Store.get(Portal.linkedTrackerId()); c.encounters = c.encounters || [];
+        c.encounters.push({ id: "encLive8", name: "Ambush", status: "Active", startedAt: Date.now(), round: 1, turn: "pa", pcInit: { pa: 15, pr: 12 }, level: 3, enemies: [{ id: "gob8", name: "Goblin", stat: "Goblin", cr: 0.25, ac: 15, hp: 7, max: 7, init: 10 }] });
+        Store.save(c);
+      });
+      await freshRate(); await sendArea({ shape: "sphere", x: A.c[0], y: A.c[1], dir: 0, size: 10 });
+      await dm.waitForTimeout(400);
+      const placedDm = await dmArea("cube", 15, [A.c[0] + 2, A.c[1] + 2], [A.c[0] + 4, A.c[1] + 4]);
+      await dm.waitForTimeout(200);
+      const fight0 = await dmAreas();
+      const dmA = fight0.find(a => a.owner === "dm");
+      await dm.evaluate(id => document.querySelector(`#liveAreaList [data-live-area-pin="${CSS.escape(id)}"]`)?.click(), dmA && dmA.id);
+      await pl.waitForFunction(() => (window.scene?.areas || []).length === 2, null, { timeout: 2000 }).catch(() => { });
+      const before = (await sceneAreas(pl)).length;
+      await dm.evaluate(() => {
+        activeId = Portal.linkedTrackerId();
+        const b = document.createElement("button"); b.dataset.ea = "next"; b.dataset.eid = "encLive8"; campMain.append(b); b.click(); b.remove();
+      });
+      await pl.waitForFunction(() => (window.scene?.areas || []).length === 1, null, { timeout: 2000 }).catch(() => { });
+      const fight1 = { pia: await sceneAreas(pl), turn: await dm.evaluate(() => findEnc(Store.get(Portal.linkedTrackerId()), "encLive8").turn) };
+      check("areas clear on the next turn in a fight, unless pinned",
+        placedDm && fight0.length === 2 && !!dmA && /^encLive8:1:/.test(fight0.find(a => a.owner !== "dm")?.stamp || "") && before === 2 &&
+        fight1.turn !== "pa" && fight1.pia.length === 1 && fight1.pia[0].by === "DM" && fight1.pia[0].shape === "cube",
+        J({ placedDm, fight0, before, fight1 }));
+      await dm.evaluate(() => {
+        const c = Store.get(Portal.linkedTrackerId()); findEnc(c, "encLive8").status = "Done"; Store.save(c);
+        for (const a of (typeof LIVE_AREAS === "undefined" ? [] : LIVE_AREAS.slice())) liveAreaRemove(a.id);
+      });
+      await settle();
+
+      // a DM area in the dark stays on the DM's screen until a square it touches is revealed
+      const dark = await dm.evaluate(([x, y]) => {
+        const d = currentMap, tmp = new Uint8Array(d.W * d.H); fogRevealRoom(d, tmp, x, y);
+        for (const [i, j] of [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]]) tmp[j * d.W + i] = 1;
+        window.__darkSq = [...tmp.keys()].filter(i => tmp[i]); for (const i of __darkSq) HOST.fog[i] = 0; fogChanged();
+        return __darkSq.length;
+      }, A.room);
+      await settle();
+      await dmArea("sphere", 10, A.room);
+      await dm.waitForTimeout(800);
+      const hid = { rex: (await sceneAreas(rex)).length, dm: (await dmAreas()).length, pub: await dm.evaluate(() => typeof LIVE_AREAS !== "undefined" && LIVE_AREAS.length ? liveAreaPublic(LIVE_AREAS[0]) : null) };
+      await dm.evaluate(() => { for (const i of __darkSq) HOST.fog[i] = 1; fogChanged(); });
+      await rex.waitForFunction(() => (window.scene?.areas || []).length === 1, null, { timeout: 2000 }).catch(() => { });
+      const shownNow = (await sceneAreas(rex)).map(a => a.by);
+      check("a DM area in the dark stays on the DM's screen", dark > 4 && hid.rex === 0 && hid.dm === 1 && hid.pub === false && J(shownNow) === J(["DM"]), J({ dark, hid, shownNow }));
+
+      // a new map clears the areas
+      const oldMap = await rex.evaluate(() => scene.map.id), hadArea = (await sceneAreas(rex)).length === 1;
+      await dm.evaluate(() => { $("#mapSeed").value = "LIV2-OTHER"; renderMap(); selectMapCampaign(Portal.linkedTrackerId()); mapMode("run"); });
+      await rex.waitForFunction(id => window.scene && window.scene.map.id !== id, oldMap, { timeout: 5000 }).catch(() => { });
+      const nm = { hadArea, map: await rex.evaluate(id => scene.map.id !== id, oldMap), rex: await rex.evaluate(() => scene.areas), dm: (await dmAreas()).length };
+      check("a new map clears the areas", hadArea && nm.map && Array.isArray(nm.rex) && nm.rex.length === 0 && nm.dm === 0, J(nm));
+      await dm.evaluate(() => { if (MAPUI.liveTool) liveToolSet(null); });
+
+      // area controls are big enough on a phone
+      const phCtx = await browser.newContext({ ...devices["iPhone 13"], hasTouch: true, storageState: await pl.context().storageState(), serviceWorkers: "block" });
+      const pp = await phCtx.newPage(); watch(pp, "pia-phone8");
+      await pp.goto(URL); await ready(pp);
+      await pp.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 }).catch(() => { });
+      await pp.evaluate(() => { location.hash = "live"; });
+      await pp.waitForFunction(() => document.querySelector("#view-live.active"), null, { timeout: 10000 }).catch(() => { });
+      await pp.tap("#liveArea").catch(() => { });
+      await pp.tap('#liveAreaPanel [data-live-shape="line"]').catch(() => { });
+      const sizes = await pp.evaluate(() => {
+        const p = $("#liveAreaPanel"); if (!p || p.hidden) return null;
+        return [...p.querySelectorAll("button"), $("#liveArea")].filter(b => b.offsetParent !== null).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+      }).catch(e => String(e));
+      await phCtx.close();
+      check("area controls are big enough on a phone", Array.isArray(sizes) && sizes.length >= 9 && sizes.every(([w, h]) => w >= 44 && h >= 44), J(sizes));
+    }
+
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
   } catch (e) { console.log("FAIL crashed -> " + (e.stack || e)); fails++; }
   await browser.close(); srv.kill();

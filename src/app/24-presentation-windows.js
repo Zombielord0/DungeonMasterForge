@@ -55,10 +55,11 @@ function ruDisplayOpen(kind, source, launcher = window) {
   if(kind==="dungeon")ruDungeonDisplayState();
   ruDisplaySync(kind, state);
 }
-/* the Player Display's dungeon picture: the player view, with no token the DM has hidden */
+/* the Player Display's dungeon picture: the player view, with no token the DM has hidden, and the live table's public spell areas */
 function ruDungeonCanvas() {
   const canvas=document.createElement("canvas");
   drawDungeon(canvas,currentMap,$("#mapGrid").checked,{player:true,fog:HOST.fog,found:HOST.found,numbers:HOST.numbers,scale:2,tokens:tokenPublic(),bossMarkers:bossMapMarkers(currentMap,hostEnc()?.e,true)});
+  livePublicOverlay(canvas,currentMap);
   return canvas;
 }
 function ruDisplaySync(kind, state) {
@@ -69,7 +70,7 @@ function ruDisplaySync(kind, state) {
   const signature = kind === "world"
     ? JSON.stringify([state.source.id, a, a && atlasPins(state.source.id, true), a?.img && ATLAS_PICS.has(a.img)])
     : kind === "dungeon"
-      ? ruDungeonDisplayLive() && JSON.stringify([HOST.key,HOST.fog&&fogEncode(HOST.fog),[...HOST.found],HOST.numbers,$("#mapGrid").checked,tokenPublic(),hostEnc()?.e.bossKit])
+      ? ruDungeonDisplayLive() && JSON.stringify([HOST.key,HOST.fog&&fogEncode(HOST.fog),[...HOST.found],HOST.numbers,$("#mapGrid").checked,tokenPublic(),hostEnc()?.e.bossKit,JSON.stringify(liveAreasPublic())])
       : JSON.stringify([e && tvInitRows(c, e, { conds: true }), e?.round, e?.bossKit]);
   if (signature === state.signature) return;
   state.signature = signature;
