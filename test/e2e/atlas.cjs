@@ -107,10 +107,10 @@ const server = http.createServer((req, res) => {
   const wm = await p.evaluate(ids => { atlasMake("world", { shape: "island", land: "balanced" }); atlasPinsFill("world"); worldSave(); return { areas: atlasPlaces("world").filter(x => x.area).map(x => x.p.name).sort() }; }, ids);
   check("atlas: the world map shows the top-level regions as areas", JSON.stringify(wm.areas) === '["Far Isles","The Ashen Vale"]', JSON.stringify(wm));
   await p.reload(); await p.waitForFunction(() => typeof renderWorld === "function");
-  const kept = await p.evaluate(ids => { worldLoad(); const bk = JSON.parse(backupData()["dmforge.world.v1"]); return { world: !!(W.atlas && W.atlas.seed), region: !!(wp(ids.r).atlas && wp(ids.r).atlas.pins[ids.velmor]), backup: !!(bk.atlas && bk.atlas.seed) }; }, ids);
+  const kept = await p.evaluate(ids => { worldLoad(); const bk = JSON.parse(backupData()["dmforge.world.v1"]); return { world: !!(W.atlas && W.atlas.seed), region: !!(wp(ids.r).atlas && wp(ids.r).atlas.pins[ids.velmor]), backup: !!(bk.worlds && bk.worlds[0].atlas && bk.worlds[0].atlas.seed) }; }, ids);
   check("atlas: the world map and region maps survive a reload and are in a backup", kept.world && kept.region && kept.backup, JSON.stringify(kept));
-  const synced = await p.evaluate(() => { const D = CLOUD_LISTS.world, a = D.make([{ id: "x", name: "X" }], { places: [], atlas: { seed: "keep" } }); return a.atlas && a.atlas.seed; });
-  check("atlas: merging two devices' World keeps the world map", synced === "keep");
+  const synced = await p.evaluate(() => { const D = CLOUD_LISTS.world, a = D.make([{ id: "x", name: "X" }], { places: [], atlas: { seed: "keep" } }); const b = D.make([], { places: [], worlds: [{ id: "w1", name: "A", atlas: { seed: "one" } }, { id: "w2", name: "B" }] }, { places: [], worlds: [{ id: "w2", name: "B2", atlas: { seed: "two" } }, { id: "w3", name: "C" }] }); return { old: a.worlds[0].atlas.seed, ids: b.worlds.map(w => w.id).join(), name2: b.worlds[1].name }; });
+  check("atlas: merging two devices' World keeps the world map (old and new saves)", synced.old === "keep" && synced.ids === "w1,w2,w3" && synced.name2 === "B", JSON.stringify(synced));
   const cf = await p.evaluate(ids => { const c = blankCampaign("Vale campaign"); c.lore.push({ id: "lx", name: "The Ashen Vale", type: "place", wpId: ids.r, desc: "", sections: [] }); Store.save(c); const ex = campExtras(c); return { worldMap: !!(ex.worldMap && ex.worldMap.seed), region: !!(ex.world.find(x => x.id === ids.r) || {}).atlas }; }, ids);
   check("atlas: a campaign file carries its region's map and the world map", cf.worldMap && cf.region, JSON.stringify(cf));
 

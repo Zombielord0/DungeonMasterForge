@@ -451,7 +451,7 @@ function atlasPlaces(id) {
     if (ATLAS_PIN.has(k.type)) out.push({ p: k, area: false });
     if (!ATLAS_STOP.has(k.type)) walk(k.id);
   });
-  if (id === "world") W.places.filter(x => !x.parent || !wp(x.parent)).forEach(x => { if (x.type === "region") out.push({ p: x, area: true }); else if (ATLAS_PIN.has(x.type)) out.push({ p: x, area: false }); });
+  if (id === "world") W.places.filter(x => wpInWorld(x) && (!x.parent || !wp(x.parent))).forEach(x => { if (x.type === "region") out.push({ p: x, area: true }); else if (ATLAS_PIN.has(x.type)) out.push({ p: x, area: false }); });
   else walk(id);
   return out;
 }
@@ -532,7 +532,7 @@ function atlasPins(id, player) {
    W.mode = "atlas" with W.atlasId (a region id or "world") shows atlasViewHTML() in #worldMain. On the canvas: press a pin
    and drag to move it; click a pin for its menu (#atlasMenu); click a region's name to open its map. */
 const ATLAS_VIEW = { labels: [], drag: null, menu: null, pic: false };
-function atlasName(id) { return id === "world" ? "The World" : (wp(id) || {}).name || "Region"; }
+function atlasName(id) { return id === "world" ? worldPick().name : (wp(id) || {}).name || "Region"; }
 function atlasOpen(id) {
   if (!W.loaded) worldLoad();
   W.mode = "atlas"; W.atlasId = id; ATLAS_VIEW.menu = null;

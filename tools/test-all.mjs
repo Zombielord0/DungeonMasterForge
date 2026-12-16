@@ -48,6 +48,7 @@ if (shardArgs.length) {
     "test:sidebar": 126,
     "test:sync": 51,
     "test:world": 38,
+    "test:worlds": 30,
   };
   const longestFirst = [...names].sort((a, b) => (weights[b] ?? 10) - (weights[a] ?? 10)
     || (a < b ? -1 : a > b ? 1 : 0));

@@ -184,8 +184,11 @@ function setBadge(state) {
    - Two devices: a campaign changed on both asks which to keep; a list keeps the entries from both. */
 const SYNC_KEY = "dmforge.sync.v1", STASH_KEY = "dmforge.stash.v1", STASH_OFFERED = "dmforge.stashOffered.";
 const CLOUD_LISTS = {
-  /* the world doc also carries the world map (W.atlas): a merge keeps the first copy's */
-  world: { key: "dmforge.world.v1", items: v => (v && Array.isArray(v.places) ? v.places : []), make: (l, ...from) => { const a = from.map(v => v && v.atlas).find(Boolean); return a ? { places: l, atlas: a } : { places: l }; }, reload: () => worldLoad() },
+  /* the world doc also carries the worlds and their maps (W.worlds): a merge keeps the first copy's */
+  world: { key: "dmforge.world.v1", items: v => (v && Array.isArray(v.places) ? v.places : []), make: (l, ...from) => { /* worlds (with their maps) from every copy, the first copy's version of a world winning; an older copy's lone map belongs to its first world */
+    const ws = [], seen = new Set(); from.forEach(v => { if (!v) return; (Array.isArray(v.worlds) ? v.worlds : []).forEach(w => { if (w && w.id && !seen.has(w.id)) { seen.add(w.id); ws.push(w); } }); });
+    const a = from.map(v => v && !Array.isArray(v.worlds) && v.atlas).find(Boolean); if (a) { if (ws.length) { if (!ws[0].atlas) ws[0] = { ...ws[0], atlas: a }; } else ws.push({ id: "w-main", name: "My world", atlas: a }); }
+    return ws.length ? { places: l, worlds: ws } : { places: l }; }, reload: () => worldLoad() },
   npclib: { key: "dmforge.npclib.v1", items: v => (Array.isArray(v) ? v : []), make: l => l, reload: () => { } },
   items: { key: "dmforge.items.v1", items: v => (v && Array.isArray(v.list) ? v.list : []), make: l => ({ list: l, updated: Date.now() }), reload: () => { IT.custom = []; IT.updated = 0; itRestore(); } },
   mymonsters: { key: "dmforge.mymonsters.v1", items: v => (Array.isArray(v) ? v : []), make: l => l, reload: () => { mbLoadLib(); bsCustomRefresh(); } },

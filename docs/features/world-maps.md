@@ -91,3 +91,13 @@ Ideas from Azgaar's Fantasy Map Generator, written for the Forge (no code from i
 - the view: make, drag, reveal, the menu near the edge, roll, rename, the world map, phone width;
 - import, including a missing picture and switching back;
 - the TV: no hidden names, reveal re-sends, pings, and imported maps.
+
+## Worlds (2026-12-16)
+
+A DM can keep several worlds, each with its own places and its own world map, and say which campaign plays in which.
+- **Data** (`dmforge.world.v1`): `{ places, worlds: [{ id, name, atlas? }] }`. Each place has `worldId` (missing = the first world). A campaign has `worldId` (missing = the first world). An older save with one `atlas` becomes the world "My world" (`worldLoad`).
+- **`W.atlas`** is now the active world's map (an accessor on `W`), so the atlas code is unchanged. `worldPick()` is the active world, `wpWorld(p)`, `wpInWorld(p)` and `campWorld(c)` are the helpers.
+- **World tab:** the World box (`worldBoxHTML`) switches, adds, renames and deletes (empty worlds only) worlds, and ticks the campaigns in the shown world. The tree, search, type groups and the world map's regions show only the active world. A place's World box moves it and everything inside it. Choosing a campaign in "Show places from" shows its world. Lore places from a campaign are made in, and matched within, that campaign's world (`worldAdopt`).
+- **Cloud merge** (`CLOUD_LISTS.world.make`) unions worlds by id (the first copy wins) and puts an older copy's lone map into its first world. A campaign file exports its own world's map.
+- Not done: a campaign file imports its places into the shown world (name matches stay inside it); other pickers (NPC place pickers) still list places from every world; campaign files don't carry the world's name.
+- Test: `npm run test:worlds`.
