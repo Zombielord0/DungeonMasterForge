@@ -40,6 +40,7 @@ const server = http.createServer((req, res) => {
   check("low-challenge hoards hold no very rare or legendary items", stats[0].maxRk <= 2, JSON.stringify(stats[0]));
   check("the top band holds nothing below rare, and some legendary", stats[3].minRk >= 2 && stats[3].maxRk === 4, JSON.stringify(stats[3]));
   check("a hoard never holds the same magic item twice", stats.every(s => !s.dup));
+  check("a hoard never holds a Reference-only item", await p.evaluate(() => { itLoad(); return [...Array(150)].every((_, i) => hoardRoll(i % 4, "R" + i, "2024").items.every(x => { const it = IT.data["2024"].find(y => y.n === x.n && y.kind === "magic"); return !it || !itemRulesIncomplete(it); })); }));
   check("the same seed gives the same hoard", await p.evaluate(() => JSON.stringify(hoardRoll(2, "SAME", "2024")) === JSON.stringify(hoardRoll(2, "SAME", "2024"))));
   check("2014 hoards use 2014 items", await p.evaluate(() => { itLoad(); const names = new Set(IT.data["2014"].filter(x => x.kind === "magic").map(x => x.n)); return [...Array(40)].every((_, i) => hoardRoll(1, "E" + i, "2014").items.every(x => names.has(x.n))); }));
 
