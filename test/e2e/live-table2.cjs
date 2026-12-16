@@ -796,6 +796,43 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       });
       await settle();
 
+      // the fight bar's Next turn, with no encounter card on screen, clears unpinned areas too
+      await dm.evaluate(() => {
+        const c = Store.get(Portal.linkedTrackerId());
+        c.encounters.push({ id: "encLive9", name: "Second wave", status: "Active", startedAt: Date.now(), round: 1, turn: "pa", pcInit: { pa: 15, pr: 12 }, level: 3, enemies: [{ id: "gob9", name: "Goblin", stat: "Goblin", cr: 0.25, ac: 15, hp: 7, max: 7, init: 10 }] });
+        Store.save(c);
+      });
+      await freshRate(); await sendArea({ shape: "sphere", x: A.c[0], y: A.c[1], dir: 0, size: 10 });
+      await dm.waitForTimeout(400);
+      await dmArea("cube", 15, [A.c[0] + 2, A.c[1] + 2], [A.c[0] + 4, A.c[1] + 4]);
+      await dm.waitForTimeout(200);
+      await dm.evaluate(() => { const a = LIVE_AREAS.find(x => x.owner === "dm"); if (a) document.querySelector(`#liveAreaList [data-live-area-pin="${CSS.escape(a.id)}"]`)?.click(); });
+      await pl.waitForFunction(() => (window.scene?.areas || []).length === 2, null, { timeout: 2000 }).catch(() => { });
+      const bar0 = { n: (await sceneAreas(pl)).length, card: await dm.evaluate(() => !!document.getElementById("enc-encLive9")) };
+      await dm.evaluate(() => {
+        activeId = Portal.linkedTrackerId();
+        const b = document.createElement("button"); b.dataset.fightNext = "encLive9"; $("#fightBar").append(b); b.click(); b.remove();
+      });
+      await pl.waitForFunction(() => (window.scene?.areas || []).length === 1, null, { timeout: 2000 }).catch(() => { });
+      const bar1 = { pia: await sceneAreas(pl), turn: await dm.evaluate(() => findEnc(Store.get(Portal.linkedTrackerId()), "encLive9").turn) };
+      check("the fight bar's Next turn clears unpinned areas too", bar0.n === 2 && !bar0.card && bar1.turn !== "pa" && bar1.pia.length === 1 && bar1.pia[0].by === "DM", J({ bar0, bar1 }));
+      await dm.evaluate(() => {
+        const c = Store.get(Portal.linkedTrackerId()); findEnc(c, "encLive9").status = "Done"; Store.save(c);
+        for (const a of LIVE_AREAS.slice()) liveAreaRemove(a.id);
+      });
+
+      // with 30 areas on the table, a new one pushes out the oldest unpinned one, not a pinned one
+      const cap = await dm.evaluate(c => {
+        const add = i => liveAreaAdd({ id: "cap" + i, map: liveMapId(currentMap), shape: "sphere", x: c[0], y: c[1], dir: 0, size: 5, by: "DM", owner: "dm", stamp: null, pin: false });
+        for (let i = 0; i < 30; i++) add(i);
+        liveAreaPin("cap0", true); add(30);
+        const ids = LIVE_AREAS.map(a => a.id), out = { n: ids.length, pinned: ids.includes("cap0"), second: ids.includes("cap1"), last: ids.includes("cap30") };
+        for (const a of LIVE_AREAS.slice()) liveAreaRemove(a.id);
+        return out;
+      }, A.c);
+      check("a full table drops the oldest unpinned area", cap.n === 30 && cap.pinned && !cap.second && cap.last, J(cap));
+      await settle();
+
       // a DM area in the dark stays on the DM's screen until a square it touches is revealed
       const dark = await dm.evaluate(([x, y]) => {
         const d = currentMap, tmp = new Uint8Array(d.W * d.H); fogRevealRoom(d, tmp, x, y);
@@ -819,6 +856,22 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       const nm = { hadArea, map: await rex.evaluate(id => scene.map.id !== id, oldMap), rex: await rex.evaluate(() => scene.areas), dm: (await dmAreas()).length };
       check("a new map clears the areas", hadArea && nm.map && Array.isArray(nm.rex) && nm.rex.length === 0 && nm.dm === 0, J(nm));
       await dm.evaluate(() => { if (MAPUI.liveTool) liveToolSet(null); });
+
+      // a player's name shows as text in the DM's list; a removed player's areas go
+      const nm2 = await dm.evaluate(() => { HOST.fog.fill(1); fogChanged(); return liveMapId(currentMap); });
+      await settle();
+      await dm.evaluate(id => { const p = LIVE.peers.get(id); window.__piaName = p.name; p.name = "<img src=x onerror=window.__x=1>"; }, piaId);
+      await freshRate(); await sendArea({ shape: "sphere", x: A.c[0], y: A.c[1], dir: 0, size: 10 }, nm2);
+      await dm.waitForFunction(() => LIVE_AREAS.length === 1, null, { timeout: 2000 }).catch(() => { });
+      await rex.waitForFunction(() => (window.scene?.areas || []).length === 1, null, { timeout: 2000 }).catch(() => { });
+      const xss = await dm.evaluate(() => ({ text: $("#liveAreaList").textContent.includes("<img src=x"), img: !!document.querySelector("#liveAreaList img"), x: typeof window.__x }));
+      const rexHad = (await sceneAreas(rex)).length;
+      await dm.evaluate(id => { const p = LIVE.peers.get(id); if (p) p.name = window.__piaName; window.confirmBox = () => Promise.resolve(true); return liveRemove(id); }, piaId);
+      await rex.waitForFunction(() => (window.scene?.areas || []).length === 0, null, { timeout: 3000 }).catch(() => { });
+      const gone = { dm: (await dmAreas()).length, rex: (await sceneAreas(rex)).length, removed: await dm.evaluate(id => LIVE_REMOVED.has(id), piaId) };
+      check("a player's name in the areas list is text only", xss.text && !xss.img && xss.x === "undefined", J(xss));
+      check("a removed player's areas go", rexHad === 1 && gone.removed && gone.dm === 0 && gone.rex === 0, J({ rexHad, gone }));
+      await dm.evaluate(id => liveUnblock(id), piaId);
 
       // area controls are big enough on a phone
       const phCtx = await browser.newContext({ ...devices["iPhone 13"], hasTouch: true, storageState: await pl.context().storageState(), serviceWorkers: "block" });

@@ -383,10 +383,10 @@ function liveAreaClean(m, d) {
 }
 /* the areas changed: players' scenes, the DM's map, the TV and the list follow */
 function liveAreasChanged() { liveRefresh(); liveAreasUi(); if (currentMap) mapOverlayDraw(); hostSend(); }
-/* 3 a player (their oldest goes) and 30 on the table (the oldest goes) */
+/* 3 a player (their oldest goes) and 30 on the table (the oldest unpinned one goes; the oldest of all only when every one is pinned) */
 function liveAreaAdd(a) {
   if (a.owner !== "dm") { const own = LIVE_AREAS.filter(x => x.owner === a.owner); if (own.length >= LIVE_AREA_EACH) LIVE_AREAS.splice(LIVE_AREAS.indexOf(own[0]), 1); }
-  while (LIVE_AREAS.length >= LIVE_AREA_ALL) LIVE_AREAS.shift();
+  while (LIVE_AREAS.length >= LIVE_AREA_ALL) { const i = LIVE_AREAS.findIndex(x => !x.pin); LIVE_AREAS.splice(i >= 0 ? i : 0, 1); }
   LIVE_AREAS.push(a); liveAreasChanged();
   return a;
 }
