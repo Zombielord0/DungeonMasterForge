@@ -1506,6 +1506,21 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       }, piaPc);
       check("a blank hand-typed speed uses the sheet's speed, not 0 ft", !!sp && sp.sheet > 0 && sp.blank === sp.sheet && sp.nul === sp.sheet && sp.junk === sp.sheet && sp.typed === 35, J(sp));
 
+      // fix 3: the player's Status toggle works from the sheet, so a scene arriving before the sync can't flip it back
+      const st = await pl.evaluate(tid => {
+        const t = (LIVEV.scene && LIVEV.scene.tokens || []).find(x => x.id === tid), c = liveStatusPC(t);
+        if (!c) return { noPc: true };
+        liveCondWrite(c, "poisoned", false); pcPersist();
+        LIVEV.statusId = tid;
+        liveStatusToggle("poisoned"); const on1 = condOn(c, "poisoned");
+        /* the DM's next scene still lacks it (the sheet hasn't synced yet) */
+        const stale = JSON.parse(JSON.stringify(LIVEV.scene)); for (const x of stale.tokens) if (x.id === tid) x.marks = (x.marks || []).filter(n => n !== "Poisoned");
+        liveFire("scene", stale, "dm");
+        liveStatusToggle("poisoned"); const on2 = condOn(c, "poisoned");
+        return { on1, on2 };
+      }, F.pia);
+      check("the player's Status toggle doesn't flip back", st.on1 === true && st.on2 === false, J(st));
+
     }
 
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));

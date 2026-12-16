@@ -313,7 +313,8 @@ function liveStatusToggle(k) {
   const t = liveStatusToks().find(x => x.id === LIVEV.statusId), c = liveStatusPC(t);
   if (!t) return;
   if (!c) { toast("Your character isn't loaded on this screen yet."); return; }
-  const name = liveMarkName(k), shown = liveMarksShown(t), on = !shown.includes(name);
+  /* the new state comes from the player's own sheet; the marks shown (which a scene can overwrite before the sync) are display only */
+  const name = liveMarkName(k), shown = liveMarksShown(t), on = !condOn(c, k);
   const r = liveCondWrite(c, k, on); if (r.msg) toast(r.msg); if (!r.ok) return;
   pcPersist();
   /* the marker at once, until the DM's next scene */
