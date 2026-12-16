@@ -159,3 +159,12 @@ Tests: `npm run test:c7-items`, `test/item-rules.test.mjs`.
 ## Origin feats for older backgrounds (C4 QA, 2026-12-09)
 
 Under the 2024 rules, an older book's background that has no Origin feat of its own (Sentry, Court Servant, Con Artist and 21 others; `legacyOriginFeatBackground`) gets an "Origin feat" background choice (`legacyOriginFeatRules` in `13d-choices.js`). It lists the 2024 Origin feats the campaign's books allow, and is flagged on the sheet until it's picked. The pick goes through `backgroundChosenFeat` to `generateCharacter`'s background feat, so it stays through level-ups. Gestalt sheets don't offer this choice yet.
+
+## The roll animation (2026-12-16)
+
+`13c1-roll-fx.js`. `rollLog(c, e, fx)` calls `rollFx(e, fx)` after the roll is logged, the dock redrawn and the roll shared, so the animation can never hold a roll up. `rollFxPlan` turns the log entry into what to show: d20 tests use `e.d` and `e.mode` (both dice for advantage or disadvantage, the unused one dimmed; a natural 20 gets `nat20`, a natural 1 `nat1`; the total pops beside the die when it differs from the face). Damage passes `{ die }` from the weapon's dice as the `fx` hint; other numeric entries animate only when their label or note names a die (`2d10`). Entries that aren't rolls (`"✦"`, `"↶"`, automatic failures) don't animate. The `fx` hint is never saved in `c.rollLog` or sent by `Portal.rolled`.
+
+- Motion: 330 ms tumble, then a 220 ms pop, gold glow or red shake (`ROLL_FX_TIMES`; keep the two under 600 ms). The result then rests about a second and fades. The picture is `aria-hidden` (the toast already says the result) and ignores the pointer.
+- Only the screen that rolled shows it: nothing goes to the TV, the live table or other players.
+- On or off: `rollFxOn()`. Reduced motion always turns it off. Otherwise `dmforge.rollFx.v1` ("on"/"off", set by "Roll animations" in the open roll dock), and with no choice it's on for laptops and off for phones (`ROLL_FX_PHONE`, the same phone test as the sheet's).
+- Check: `npm run test:rollfx`.
