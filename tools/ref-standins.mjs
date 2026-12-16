@@ -1,5 +1,5 @@
-// Free stand-ins for the monster book references (owner, 2026-12-08). The 1,136 legacy monster references are
-// Wizards of the Coast books outside the SRD (the 2014 Monster Manual's 128 added 2026-12-16), so their stat blocks can't be published here. Each one gets the closest
+// Free stand-ins for the monster book references (owner, 2026-12-08). The 1,008 legacy monster references are
+// Wizards of the Coast books outside the SRD, so their stat blocks can't be published here. Each one gets the closest
 // free stat block instead, picked by creature type, challenge rating, size and shared name words (for example a
 // "Duergar Soulblade" gets a duergar). The pick is fixed (the same data always gives the same stand-in) and joined onto
 // the reference as `standIn: { n, src }` (src null for the SRD). Used by tools/build.mjs; tested in test/ref-standins.test.mjs.
@@ -47,9 +47,12 @@ export function standInPool(srd2014, extras) {
   const ok = m => m && typeof m.n === "string" && Number.isFinite(m.cr) && m.hp > 0 && Array.isArray(m.actions) && m.actions.length && !m.ref && !m.hb && SIZES.includes(String(m.size).toLowerCase());
   return [...srd2014.filter(m => !m.src && ok(m)), ...extras.filter(m => ok(m) && typeof m.src === "string" && (!m.ed || m.ed === "2014"))];
 }
+/* books whose monster references get no stand-in: the owner chose plain book references for the 2014 Monster Manual
+   (2026-12-16): book, page, the numbers-only details and a short description; the rules text stays in the book */
+export const NO_STANDIN_BOOKS = new Set(["mm-2014"]);
 export function joinStandIns(rows, pool) {
   return rows.map(row => {
-    if (row.kind !== "Monster" || (row.ed || "2014") !== "2014") return row;
+    if (row.kind !== "Monster" || (row.ed || "2014") !== "2014" || NO_STANDIN_BOOKS.has(row.src)) return row;
     const s = refStandIn(row, pool);
     return s ? { ...row, standIn: s } : row;
   });

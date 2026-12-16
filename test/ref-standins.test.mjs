@@ -37,7 +37,12 @@ test("references with no fixed CR: name matches only, never scaling spirits", ()
 test("census: every legacy monster reference with a challenge rating has a stand-in, and every stand-in exists", () => {
   const rows = joinStandIns(refs, pool).filter(r => r.kind === "Monster");
   assert.equal(rows.length, 1136);
-  const withCR = rows.filter(r => refCR(Object.fromEntries(r.details)["Challenge rating"]) !== null);
+  const withCR = rows.filter(r => r.src !== "mm-2014" && refCR(Object.fromEntries(r.details)["Challenge rating"]) !== null);
+  /* owner, 2026-12-16: the 2014 Monster Manual's 128 are book references with their numbers and no stand-in */
+  const mm = rows.filter(r => r.src === "mm-2014");
+  assert.equal(mm.length, 128);
+  assert.deepEqual(mm.filter(r => r.standIn).map(r => r.name), []);
+  assert.deepEqual(mm.filter(r => !Object.fromEntries(r.details)["Armor class"] || !Object.fromEntries(r.details)["Actions"]).map(r => r.name), []);
   assert.deepEqual(withCR.filter(r => !r.standIn).map(r => r.name), []);
   const known = new Set(pool.map(m => m.n + "|" + (m.src || "")));
   assert.deepEqual(rows.filter(r => r.standIn && !known.has(r.standIn.n + "|" + (r.standIn.src || ""))).map(r => r.name), []);
