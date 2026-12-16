@@ -2,7 +2,7 @@
    The DM's browser hosts; each signed-in player's browser connects over one WebRTC data channel ("table", ordered, reliable).
    Introductions go through the campaign's /live routes: the player sends an offer and checks for the answer once a second for
    at most 30 s; nothing polls during play. Messages are JSON strings; pictures are a { t:"pic" } header then binary chunks. */
-const LIVE = { role: null, sid: null, peers: new Map(), handlers: {}, ice: null, busy: new Set(), blobs: new Map(), dropped: new Set(), joining: false, auto: false, locked: false, beat: 0, sawOn: false, why: null, quiet: false, selfLeave: false, ending: false, rejoin: null };
+const LIVE = { role: null, sid: null, peers: new Map(), handlers: Object.create(null), ice: null, busy: new Set(), blobs: new Map(), dropped: new Set(), joining: false, auto: false, locked: false, beat: 0, sawOn: false, why: null, quiet: false, selfLeave: false, ending: false, rejoin: null };
 const LIVE_RESERVED = ["peer", "leave", "blob", "unsteady", "steady"], LIVE_PIC_TYPES = ["image/webp", "image/png", "image/jpeg"], LIVE_PIC_MAX = 8 * 1024 * 1024;
 const LIVE_CHUNK = 16 * 1024, LIVE_GATHER_MS = 3000, LIVE_ANSWER_MS = 30000, LIVE_BEAT_EVERY = 60000;
 /* stage 2: a connection that goes "disconnected" gets 8 s to come back before it counts as dropped; after an unplanned
@@ -38,8 +38,10 @@ function liveRate(uid, type) {
   b.n--; if (any !== b) any.n--;
   return true;
 }
-function liveOn(type, fn) { (LIVE.handlers[type] = LIVE.handlers[type] || []).push(fn); }
-function liveFire(type, msg, uid) { for (const fn of (LIVE.handlers[type] || []).slice()) { try { fn(msg, uid); } catch (e) { console.error("live handler", e); } } }
+/* handlers are looked up as own keys only: a message type like "constructor" or "__proto__" finds nothing */
+const liveHandlersOf = type => Object.prototype.hasOwnProperty.call(LIVE.handlers, type) ? LIVE.handlers[type] : null;
+function liveOn(type, fn) { (liveHandlersOf(type) || (LIVE.handlers[type] = [])).push(fn); }
+function liveFire(type, msg, uid) { for (const fn of (liveHandlersOf(type) || []).slice()) { try { fn(msg, uid); } catch (e) { console.error("live handler", e); } } }
 async function liveIceServers() {
   if (LIVE.ice) return LIVE.ice;
   const r = await Portal.api("live/ice");

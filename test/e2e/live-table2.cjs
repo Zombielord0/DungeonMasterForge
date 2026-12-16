@@ -1553,6 +1553,16 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       const posted = await rex.evaluate(() => window.__bubbles.length);
       check("a roll the server refused makes no bubble", refused === 0 && posted === 1, J({ refused, posted }));
 
+      // fix 6: message types named like Object's own properties are ignored, and the table still works
+      await fresh();
+      const dmErrs = () => errs.filter(e => /^dm:/.test(e)).length, e0 = dmErrs();
+      await pl.evaluate(() => { for (const t of ["constructor", "toString", "__proto__", "hasOwnProperty"]) liveSend("dm", { t }); });
+      await dm.waitForTimeout(600);
+      await rex.evaluate(() => { window.pings = []; });
+      await pl.evaluate(() => liveSend("dm", { t: "ping", x: 0.25, y: 0.5 }));
+      await rex.waitForFunction(() => pings.length > 0, null, { timeout: 3000 }).catch(() => { });
+      const pg = await rex.evaluate(() => pings[0]);
+      check("a message type named constructor or toString is ignored", dmErrs() === e0 && !!pg && pg.by === "Pia", J({ errs: errs.slice(-3), pg }));
     }
 
     check("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
