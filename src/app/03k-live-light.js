@@ -54,7 +54,7 @@ function liveLightCompute(d) {
 /* the tokens whose eyes a player looks through: their own or granted heroes, else the whole party's */
 function liveViewersFor(uid, toks, c) {
   const mine = toks.filter(t => { const p = livePartyOf(t, c); return (p && p.pcId && window.Portal && Portal.ownerOf && Portal.ownerOf(p.pcId) === uid) || liveHasMoveGrant(t.id, uid); });
-  return mine.length ? mine : toks.filter(t => t.kind === "pc");
+  return mine.length ? mine : toks.filter(t => t.kind === "pc" && !t.hidden);
 }
 function liveSeenOf(d, uid) { if (!HOST.seen) HOST.seen = {}; const n = d.W * d.H; let s = HOST.seen[uid]; if (!s || s.length !== n) HOST.seen[uid] = s = new Uint8Array(n); return s; }
 /* what one player is shown while lighting is on: { fog (the squares they may draw), lit (squares they see now) } or null when it's off.
