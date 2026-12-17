@@ -513,6 +513,8 @@ function pcWornArmor(c) {
   const body = worn.filter(x => x.a.cat !== "Shield").sort((a, b) => val(b) - val(a))[0], shield = worn.filter(x => x.a.cat === "Shield").sort((a, b) => val(b) - val(a))[0];
   return {body,shield,val,equipped,worn};
 }
+/* a worn shield fills the off-hand, so a ranged weapon carried beside a one-handed sword cannot be in the other hand (Dueling) */
+const shieldHeldForStyle = c => pcWornArmor(c).shield != null;
 function pcAC(c) {
   const ed=edOf(c),m=c.mods,{body,shield,val,equipped,worn}=pcWornArmor(c);
   const parts = [], warn = [], fx = c.fx || {}, T = armorTraining(c), F = pcFx(c);
@@ -810,7 +812,7 @@ function pcAttacks(c) {
   if (SB.crit < 20) out.forEach(a => { if (a.iid || a.unarmed) a.crit = SB.crit; });
   // fighting styles
   const melee = out.filter(a => a.iid && a.melee);
-  if (hasStyle(c, "Dueling") && melee.length === 1 && out.filter(a=>a.iid).length===1 && !melee[0].twoH) { melee[0].duel = 2; melee[0].tags.push("Dueling +2"); }
+  if (hasStyle(c, "Dueling") && melee.length === 1 && out.filter(a=>a.iid&&(a.melee||!shieldHeldForStyle(c))).length===1 && !melee[0].twoH) { melee[0].duel = 2; melee[0].tags.push("Dueling +2"); }
   if (hasStyle(c, "Archery")) out.filter(a => a.iid && !a.melee).forEach(a => { a.hit += 2; a.tags.push("Archery +2"); });
   if (hasStyle(c, "Thrown Weapon Fighting")) out.filter(a => a.thrown).forEach(a => { a.thrownB = 2; a.tags.push("Thrown Weapon Fighting +2"); });
   if (hasChoice(c, "Hunter's Prey", "colossus")) out.filter(a => a.iid).forEach(a => a.extra.push("1d8 vs wounded, once per turn"));

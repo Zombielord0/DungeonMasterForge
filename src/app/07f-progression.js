@@ -210,7 +210,7 @@ function progressionRows(ed, kind, name, option = "", printing) {
       const revisedNames = PROGRESSION_2024[name]?.[level] || "";
       const additions = PROGRESSION_2014_ADDITIONS[name]?.[level] || "";
       const features = revised ? revisedNames.split(", ").filter(Boolean)
-        : [...(C.f[level] || []), ...(!C.hb && additions ? additions.split(", ") : [])];
+        : [...new Set([...(C.f[level] || []), ...(!C.hb && additions ? additions.split(", ") : [])])];
       features.filter(f => f !== C.sub[0] && f !== name + " Subclass" && !/^(Primal Path|Bard College|Divine Domain|Druid Circle|Martial Archetype|Monastic Tradition|Sacred Oath|Ranger Archetype|Roguish Archetype|Sorcerous Origin|Otherworldly Patron|Arcane Tradition)$/.test(f))
         .forEach(f => add(level, f, (!C.hb && classProgressionRules(ed, name, f)) || (revised ? PROGRESSION_SUMMARIES[f] || FEAT_DESC_2024[f] || PROGRESSION_FILL_2024[f] || PROGRESSION_FILL[f] || "" : featDesc(f, ctx) || PROGRESSION_SUMMARIES[f] || FEAT_DESC_2024[f] || PROGRESSION_FILL[f] || "")));
       if (level === choice && subclassList(ed, name).length) add(level, "Choose a subclass", PROGRESSION_FILL["Choose a subclass"]);
