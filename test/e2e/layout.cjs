@@ -163,7 +163,7 @@ async function characterSetup(p) {
     if (size === "phone") {
       await p.getByRole("tab", { name: "Play", exact: true }).tap();
       const vitals = p.locator('details[data-table-details="vitals"]');
-      if (await vitals.getAttribute("open") === null) await vitals.locator("summary").tap();
+      if (await vitals.count() && await vitals.getAttribute("open") === null) await vitals.locator("summary").tap();
     }
     if (size === "phone") {
       /* the header's Conditions button lands the box just under the header card, not behind the bottom bar */

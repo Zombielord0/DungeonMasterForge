@@ -72,7 +72,7 @@ const ROOT=path.join(__dirname,"../.."), PORT=8916, URL=`http://localhost:${PORT
     await open(a,"home"); await a.locator('#homeMain .ru-feature[data-home-go="roster"]').click();
     const rosterCard=p=>p.getByRole("button",{name:"Open Painted Hero sheet"});
     await rosterCard(a).click();
-    await a.getByRole("button",{name:"Import character portrait",exact:true}).click();
+    await a.locator("#ruSheetSummary").getByRole("button",{name:"Import character portrait",exact:true}).click();
     await a.getByLabel("Choose portrait image").setInputFiles(file(await img(a,220,120,"#751c20")));
     await a.getByRole("dialog",{name:"Character portrait"}).waitFor({state:"detached"});
     await a.waitForFunction(()=>Portal.flushForReload());
@@ -96,7 +96,7 @@ const ROOT=path.join(__dirname,"../.."), PORT=8916, URL=`http://localhost:${PORT
     const cardPhoto=rosterCard(b).locator("img");
     await cardPhoto.waitFor();await cardPhoto.evaluate(el=>el.decode());
     await rosterCard(b).click();
-    await b.getByRole("button",{name:"View character portrait",exact:true}).waitFor();
+    await b.locator("#ruSheetSummary").getByRole("button",{name:"View character portrait",exact:true}).waitFor();
     await open(b,"npc");
     await npc(b).locator("img[data-photo-ready]").waitFor();
     await npc(b).locator("[data-nl=open]").click();

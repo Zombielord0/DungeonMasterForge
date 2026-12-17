@@ -166,7 +166,7 @@ const row=key=>`${W} .fight-row[data-fkey="${key}"]`;
         c.used={slot3:2};PCS.roster=[c];pcPersist();RC.id=c.id;renderRosterTab();
       });
       const bubble=n=>`#rcPrepared .prep-b[data-spell="2014|${n}"]`;
-      await check("casting an evocation spell bursts orange over the spell window",async()=>{
+      await check("casting an evocation spell takes the middle of the screen in orange, with the spell's name",async()=>{
         await p.click(bubble("Cure Wounds"));
         await p.locator("#actModal.open [data-castgo]").click();
         const layer=p.locator(".fx-spell");
@@ -175,12 +175,14 @@ const row=key=>`${W} .fight-row[data-fkey="${key}"]`;
         assert.ok(await layer.evaluate(el=>el.classList.contains("fx-spell-burst")));
         assert.equal(await layer.getAttribute("aria-hidden"),"true");
         assert.equal(await layer.evaluate(el=>getComputedStyle(el).pointerEvents),"none");
-        const at=await layer.evaluate(el=>({x:parseFloat(el.style.left),y:parseFloat(el.style.top)}));
-        const box=await p.locator("#actModal.open #actBox").boundingBox();
-        assert.ok(at.x>=box.x&&at.x<=box.x+box.width&&at.y>=box.y&&at.y<=box.y+box.height,"drawn over the spell window");
+        const at=await p.locator(".fx-spell .fxs-stage").boundingBox();
+        const cx=at.x+at.width/2,cy=at.y+at.height/2;
+        assert.ok(Math.abs(cx-650)<3&&Math.abs(cy-450)<3,"centred on the screen: "+JSON.stringify(at));
+        assert.ok(at.width>=300,"big enough to notice: "+at.width);
+        assert.equal(await p.locator(".fx-spell .fxs-name b").textContent(),"Cure Wounds");
         const longest=await layer.evaluate(el=>Math.max(...el.getAnimations({subtree:true}).map(a=>{const t=a.effect.getTiming();return (+t.delay||0)+(+t.duration||0);})));
-        assert.ok(longest>0&&longest<600,String(longest));
-        await p.waitForTimeout(750);
+        assert.ok(longest>=900&&longest<=1500,String(longest));
+        await p.waitForTimeout(1550);
         assert.equal(await layer.count(),0);
         await p.evaluate(()=>actClose());
       });
@@ -189,7 +191,7 @@ const row=key=>`${W} .fight-row[data-fkey="${key}"]`;
         await p.locator("#actModal.open [data-castgo]").click();
         assert.equal(await p.locator('.fx-spell[data-school="enchantment"]').count(),1);
         await p.evaluate(()=>actClose());
-        await p.waitForTimeout(700);
+        await p.waitForTimeout(1550);
       });
       await check("a cast that doesn't go through shows nothing",async()=>{
         await p.click(bubble("Spirit Guardians"));

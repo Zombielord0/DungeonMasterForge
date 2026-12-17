@@ -228,7 +228,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     // 3. shared rolls
     await pl.goto(URL + "#roster");
     await pl.getByRole("tab", { name: "Play", exact: true }).tap();
-    const initiative = pl.locator('#sheet-panel-play [data-roll="init"]');
+    const initiative = pl.locator('#sheet-panel-play #ruSheetSummary [data-ru-initiative]'); /* the card's Roll initiative plate on phones since 2026-12-17 */
     await initiative.click(); await pl.waitForTimeout(1200);
     check("rolls stay private until the player ticks the box", !(await activity(dm)).some(s => /🎲/.test(s)));
     await pl.click("[data-rdtoggle]"); await pl.waitForSelector("[data-rdshare]");

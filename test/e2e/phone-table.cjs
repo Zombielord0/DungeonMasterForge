@@ -88,16 +88,18 @@ const server = http.createServer(async (req, res) => {
       assert.equal(size.horizontal, 0, name + " must fit the phone width");
       assert.ok(size.targets, "tabs have 44px touch targets");
       /* Play and Spells allow 2.1 screens since 2026-12-08: the imported Mark of Sentinel Human now has its real Vigilant Guardian reaction and mark spells */
-      if (name !== "Gear") assert.ok(size.page / size.viewport <= (["Play", "Spells"].includes(name) ? 2.2 : 1.7), name + " height is " + size.page + " for viewport " + size.viewport);
+      /* Play allows 3.7 since 2026-12-17: it opens on the laptop's full header card (scores, vitals, rests) */
+      if (name !== "Gear") assert.ok(size.page / size.viewport <= ({ Play: 3.7, Spells: 2.2 }[name] || 1.7), name + " height is " + size.page + " for viewport " + size.viewport);
       console.log("PASS " + name + " fits the width at " + size.page + " / " + size.viewport + " px including navigation");
     }
     await tab("Play").tap();
-    const advanced = page.locator('details[data-table-details="vitals"]');
-    const score = advanced.locator('input[data-rs="str"]');
-    assert.equal(await score.isVisible(),false);
-    await advanced.locator("summary").tap();
-    assert.equal(await score.isVisible(),true);
-    await advanced.locator("summary").tap();
+    /* Phones open Play on the laptop's header card (owner, 2026-12-17): overview, scores, vitals and rests, no fold. */
+    assert.equal(await page.locator('details[data-table-details="vitals"]').count(), 0);
+    assert.equal(await page.locator('#sheet-panel-play .sheet-head #ruSheetSummary').isVisible(), true);
+    assert.equal(await page.locator('#sheet-panel-play .sheet-head input[data-rs="str"]').isVisible(), true);
+    assert.equal(await page.locator('#sheet-panel-play .sheet-head [data-rest="long"]').isVisible(), true);
+    assert.ok(await page.locator("#ruSheetSummary :is([data-ru-edit],[data-ru-initiative])").evaluateAll(ns=>ns.length===3&&ns.every(n=>n.getClientRects().length&&parseFloat(getComputedStyle(n).borderTopLeftRadius)<=6)), "square HP, AC and Roll initiative plates on phones");
+    console.log("PASS Play opens on the header card, as on laptops");
     await tab("Gear").tap();
     assert.equal(await page.locator("#sheet-panel-gear #sec-magic-items").isVisible(), true);
     await page.evaluate(() => scrollTo(0, 700));
@@ -117,7 +119,7 @@ const server = http.createServer(async (req, res) => {
     assert.equal(await page.locator("#sec-conditions").isVisible(), true);
     console.log("PASS the strip stays visible, adjusts HP through 0, and reveals the condition controls");
 
-    await page.locator(".table-play-actions [data-roll=init]").tap();
+    await page.locator("#ruSheetSummary [data-ru-initiative]").tap();
     assert.ok(await page.evaluate(() => /Initiative/.test(rosterCur().rollLog[0].label)));
     const rolls = page.locator("#rollDock [data-rdtoggle]");
     const hpPlus = page.getByRole("button", { name: "Increase current HP" });
@@ -127,7 +129,7 @@ const server = http.createServer(async (req, res) => {
     await page.evaluate(() => { $("#turnBar").hidden = false; });
     const overlap = await hpPlus.evaluate(async button => {
       // Find the physical overlap after the header compacts; keep the real hit-test.
-      for(let offset=80;offset<=460;offset+=20){
+      for(let offset=80;offset<=2400;offset+=20){ /* the Rolls dock sits under the header card since 2026-12-17 */
         scrollTo(0,offset);
         await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
         if(!document.documentElement.classList.contains("hdr-away"))continue;
@@ -150,8 +152,9 @@ const server = http.createServer(async (req, res) => {
     console.log("PASS the sticky HP controls stay tappable over the open Rolls panel");
     await page.locator('#sec-attacks [data-roll^="atk:"]').first().tap();
     assert.ok(await page.evaluate(() => /attack/.test(rosterCur().rollLog[0].label)));
+    /* Passive Perception stays in the header card on Play, as on laptops (2026-12-17) */
+    assert.ok(await page.locator("#sheet-panel-play .sheet-head [data-table-passive]").isVisible());
     await tab("Skills").tap();
-    assert.ok(await page.locator("[data-table-passive]").isVisible());
     await page.locator('#sheet-panel-skills [data-roll^="skill:"]').first().tap();
     assert.equal(await page.evaluate(() => rosterCur().rollLog[0].label), "Acrobatics");
     await tab("Spells").tap();
@@ -247,7 +250,8 @@ const server = http.createServer(async (req, res) => {
 
     await page.setViewportSize({ width: 601, height: 820 });
     await page.waitForFunction(() => !document.body.classList.contains("phone-table"));
-    assert.equal(await page.locator("[data-rf=name]").isVisible(), true);
+    /* the name field sits behind the header card's pencil since 2026-12-16; the card shows the name */
+    assert.equal(await page.locator("#ruSheetSummary h2").isVisible(), true);
     assert.equal(await page.locator(".sheet-boxes").isVisible(), true);
     assert.equal(await page.locator("#rollDock").evaluate(dock => getComputedStyle(dock).position), "fixed");
     const cdp = await context.newCDPSession(page);
