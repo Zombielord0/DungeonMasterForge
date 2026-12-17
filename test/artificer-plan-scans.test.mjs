@@ -22,7 +22,7 @@ function setup(n = 400) {
   const ctx = vm.createContext({
     IT: { data: { "2024": items } }, itLoad() {}, edOf: () => "2024", clsLv: () => 10,
     itemRulesIncomplete: () => { counter.scans++; return false; },
-    ARTIFICER_PLAN_TIERS: {}, artificerPlanLimits: () => ({ known: 6, active: 3 }),
+    ARTIFICER_PLAN_TIERS: {}, artificerPlanLimits: () => ({ known: 6, active: 3 }), artificerPlanLimitsFor: () => ({ known: 6, active: 3 }),
     choiceOf: () => items.slice(0, 6).map(x => x.id)
   });
   vm.runInContext(names.map(fn).join("\n"), ctx);
