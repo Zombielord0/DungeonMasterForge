@@ -43,6 +43,22 @@ const INVOCATIONS = [
   ["lessons", "Lessons of the First Ones", "Gain one Origin feat of your choice. Add it to your sheet on the Feats tab.", 2, "2024"]
 ];
 const METAMAGIC = [["careful", "Careful Spell"], ["distant", "Distant Spell"], ["empowered", "Empowered Spell"], ["extended", "Extended Spell"], ["heightened", "Heightened Spell"], ["quickened", "Quickened Spell"], ["seeking", "Seeking Spell", "2024"], ["subtle", "Subtle Spell"], ["transmuted", "Transmuted Spell", "2024"], ["twinned", "Twinned Spell"]];
+/* one-line reminders for the Metamagic picker (costs differ by edition) */
+function metamagicBlurb(id, ed) {
+  const n = ed === "2024";
+  return ({
+    careful: "1 point: chosen creatures automatically succeed on the saving throw against your spell (up to your Charisma modifier of them)" + (n ? "; they take no damage on a save that would halve it." : ", and take no damage if they would take half on a success."),
+    distant: "1 point: double a spell's range; a touch spell becomes 30 feet.",
+    empowered: "1 point: reroll up to your Charisma modifier (minimum 1) of the damage dice and use the new rolls; usable along with another Metamagic option.",
+    extended: "1 point: double a spell's duration (maximum 24 hours)" + (n ? ", and you have Advantage on saves to maintain Concentration on it." : "."),
+    heightened: (n ? "2" : "3") + " points: one target has Disadvantage on its first saving throw against the spell.",
+    quickened: "2 points: change a spell's casting time from an action to a bonus action" + (n ? " (not if you already cast a level 1+ spell this turn, and no level 1+ spell after it)." : "."),
+    seeking: "1 point: if you miss with a spell attack roll, reroll the d20 and use the new roll (once per spell).",
+    subtle: "1 point: cast without Verbal or Somatic components.",
+    transmuted: "1 point: change the spell's damage type to acid, cold, fire, lightning, poison, or thunder.",
+    twinned: n ? "1 point: for a spell that gains an extra target from a higher-level slot, raise its effective level by 1 to add a target." : "Spell level in points (1 for a cantrip): a single-target spell that can't already target another creature targets a second one."
+  })[id] || "";
+}
 const DRAGONS = ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"];
 const ARTISAN = ["Alchemist's supplies", "Brewer's supplies", "Calligrapher's supplies", "Carpenter's tools", "Cartographer's tools", "Cobbler's tools", "Cook's utensils", "Glassblower's tools", "Jeweler's tools", "Leatherworker's tools", "Mason's tools", "Painter's supplies", "Potter's tools", "Smith's tools", "Tinker's tools", "Weaver's tools", "Woodcarver's tools"];
 const ARTIFICER_SPECIALIST_TOOLS=Object.freeze({
@@ -197,7 +213,7 @@ const CHOICES = {
     opts: c => { const l = characterSubclassLevel(c, "Monk", "Way of the Four Elements"); return FOUR_ELEMENTS_DISCIPLINES.filter(d => l >= d[1]).map(([name, , ki, , text]) => [name, `${name} (${ki} ki)`, text]); } },
   "Combat Superiority": { label: "Maneuvers", n: c => { const l = characterSubclassLevel(c,"Fighter","Battle Master"); return l >= 15 ? 9 : l >= 10 ? 7 : l >= 7 ? 5 : l >= 3 ? 3 : 0; }, opts: c => MANEUVERS.filter(m => !m[3] || m[3] === edOf(c)).map(m => [m[0], m[1], m[2]]) },
   "Eldritch Invocations": { label: "Invocations", n: c => { const l = clsLv(c, "Warlock"); return edOf(c) === "2024" ? [0, 1, 3, 3, 3, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10][l] : [0, 0, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8][l]; }, opts: c => invocationOptions(c) },
-  Metamagic: { label: "Metamagic options", n: c => { const l = classFeatureLevel(c, "Sorcerer"); return edOf(c)==="2024"?(l>=17?6:l>=10?4:l>=2?2:0):(l>=17?4:l>=10?3:l>=3?2:0); }, opts: c => METAMAGIC.filter(m => !m[2] || m[2] === edOf(c)).map(m => [m[0], m[1], ""]) },
+  Metamagic: { label: "Metamagic options", n: c => { const l = classFeatureLevel(c, "Sorcerer"); return edOf(c)==="2024"?(l>=17?6:l>=10?4:l>=2?2:0):(l>=17?4:l>=10?3:l>=3?2:0); }, opts: c => METAMAGIC.filter(m => !m[2] || m[2] === edOf(c)).map(m => [m[0], m[1], metamagicBlurb(m[0], edOf(c))]) },
   "Hunter's Prey": { label: "Hunter's Prey", n: () => 1, opts: c => opt3(edOf(c) === "2024" ? [["colossus", "Colossus Slayer", "+1d8 once per turn against a creature missing hit points."], ["horde", "Horde Breaker", "One extra attack against another creature within 5 ft of the first."]] : [["colossus", "Colossus Slayer", "+1d8 once per turn against a creature below its maximum."], ["giant", "Giant Killer", "Reaction attack against a Large or larger creature that attacks you."], ["horde", "Horde Breaker", "One extra attack against another creature within 5 ft of the first."]]) },
   "Defensive Tactics": { label: "Defensive Tactics", n: () => 1, opts: c => opt3(edOf(c) === "2024" ? [["escape", "Escape the Horde", "Opportunity attacks against you have disadvantage."], ["multi", "Multiattack Defense", "After a creature hits you, its other attacks this turn have disadvantage."]] : [["escape", "Escape the Horde", "Opportunity attacks against you have disadvantage."], ["multi", "Multiattack Defense", "+4 AC against a creature's later attacks this turn after it hits you."], ["steel", "Steel Will", "Advantage on saves against being frightened."]]) },
   Multiattack: { label: "Multiattack", n: c => edOf(c) === "2014" ? 1 : 0, opts: () => opt3([["volley", "Volley", "Ranged attack against every creature within 10 ft of a point."], ["whirl", "Whirlwind Attack", "Melee attack against every creature within 5 ft of you."]]) },
@@ -1361,7 +1377,14 @@ function actRun(c, name, choice) {
   if(Object.hasOwn(SPECIES_FORMS,name))syncSpeciesForm(c);
   const a = pcAbilities(c).find(x => x.name === name), S = a && actSpec(a); if (!S) return "";
   c.active = c.active || {}; c.used = c.used || {};
-  if (S.kind === "toggle" && c.active[name]) { delete c.active[name]; if (name === "Wild Shape") delete c.formHp; if (name === "Aspect of the Wyrm") delete c.dragonFuryPending; if(name==="Symbiotic Entity")endSymbioticEntity(c); if(name==="Starry Form")endStarryForm(c); if(Object.hasOwn(SPECIES_FORMS,name))syncSpeciesForm(c); return `${name} ended.`; }
+  if (S.kind === "toggle" && c.active[name]) { delete c.active[name]; if (name === "Wild Shape") delete c.formHp; if (name === "Aspect of the Wyrm") delete c.dragonFuryPending; if(name==="Symbiotic Entity")endSymbioticEntity(c); if(name==="Starry Form")endStarryForm(c); if(Object.hasOwn(SPECIES_FORMS,name))syncSpeciesForm(c);
+    if (name === "Rage") { /* what only works while raging ends with the Rage; a 2014 Frenzy costs a level of exhaustion */
+      const ended = Object.keys(c.active).filter(k => actSpec({ name: k })?.needs === "Rage"); ended.forEach(k => delete c.active[k]);
+      if (ended.includes("Frenzy") && edOf(c) === "2014" && !speciesConditionProtection(c, "exhaustion", "other")) { c.exh = clamp(exhOf(c) + 1, 0, 6); return "Rage ended. Frenzy: you gain one level of exhaustion (now " + c.exh + ")."; }
+    }
+    return `${name} ended.`; }
+  if (S.kind === "toggle" && S.needs === "Rage" && !c.active["Rage"]) return `${name} only works while you are raging. Start Rage first.`;
+  if (S.block) { const blocked = S.block(c); if (blocked) return blocked; }
   if (S.dialog) { S.dialog(c, a); return null; }
   const options=actChoices(c,S);
   if(name==="Wild Shape"&&choice){choice=beastFormRef(choice);if(!choice)return "That beast printing is unavailable.";}
@@ -1406,6 +1429,7 @@ function pcRest(c, kind) {
   delete c.ravenQueenBlessing;
   if(kind==="long")delete c.runeKnightInscriptions;
   const back = [];
+  if (kind === "short" || kind === "long") delete c.relentlessUses;
   delete c.wizardMemorizeReady;
   if(kind==="short"&&wizardMemorizeEligible(c))c.wizardMemorizeReady=true;
   if(kind==="long"&&c.artilleristCannons){delete c.artilleristCannons;back.push("Eldritch Cannons expired");}
