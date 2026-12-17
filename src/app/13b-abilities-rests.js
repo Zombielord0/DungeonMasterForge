@@ -3767,7 +3767,7 @@ const ACT = {
     if (!isActive(c, "Rage")) return "Relentless Rage only works while you are raging.";
     const dc = 10 + 5 * (+c.relentlessUses || 0), r = rollDice("1d20"), con = pcSaveBonus(c, "con"), total = r.total + con, hp = edOf(c) === "2024" ? 2 * classFeatureLevel(c, "Barbarian") : 1;
     c.relentlessUses = (+c.relentlessUses || 0) + 1;
-    if (total >= dc) { c.hpCur = hp; return `Relentless Rage: Constitution save ${total} vs DC ${dc}. Success: you drop to ${hp} hit points instead of 0. Next DC ${dc + 5}.`; }
+    if (total >= dc) { c.hpCur = hp; c.death = { s:0, f:0 }; if (c.conds) delete c.conds.unconscious; return `Relentless Rage: Constitution save ${total} vs DC ${dc}. Success: you drop to ${hp} hit points instead of 0. Next DC ${dc + 5}.`; }
     return `Relentless Rage: Constitution save ${total} vs DC ${dc}. Failure: you drop to 0 hit points. Next DC ${dc + 5}.`;
   } },
   "Storm Aura": { kind: "persist", choices: [["desert", "Desert"], ["sea", "Sea"], ["tundra", "Tundra"]], fx: (c, ch) => {

@@ -29,7 +29,6 @@ Object.assign(SUB_ABL, {
   "Giant's Havoc": { book: true, when: "While raging", text: () => "Your reach grows 5 ft, thrown Strength weapons add your Rage damage, and you grow to Large if there is room." },
   "Demiurgic Colossus": { book: true, when: "While raging", text: () => "Reach +10 ft, you can grow to Large or Huge, Mighty Impel moves Large creatures, and Elemental Cleaver deals 2d6." },
   "Giant Power": { book: true, when: "Cantrip", text: () => "You know Giant and the Druidcraft or Thaumaturgy cantrip you chose (Wisdom is the casting ability)." },
-  "Spirit Walker": { book: true, when: "Ritual", text: () => "You can cast Commune with Nature as a ritual." },
   /* ---- 2024 books ---- */
   "Animal Speaker": { book: true, when: "Ritual", text: c => `You can cast Beast Sense and Speak with Animals as rituals (Wisdom, spell save DC ${bDC(c, "wis")}).` },
   "Nature Speaker": { book: true, when: "Ritual", text: c => `You can cast Commune with Nature as a ritual (Wisdom, spell save DC ${bDC(c, "wis")}).` },
@@ -102,7 +101,6 @@ Object.assign(ACT, {
   "Wild Surge": { kind: "instant", noCost: true, use: c => {
     const r = rollDice("1d8"), n = r.total, again = bLv(c) >= 14 && characterSubclassLevel(c, "Barbarian", "Path of Wild Magic") >= 14 ? rollDice("1d8").total : 0;
     const pick = again ? ` Controlled Surge: second roll ${again} (${BARB_SURGES[again - 1]}). Use either.` : "";
-    c.wildSurge = n;
     return `Wild Surge ${n}: ${BARB_SURGES[n - 1]} Save DC ${bDC(c, "con")}.${pick}`;
   } },
   "Form of the Beast": { kind: "persist", choices: [["bite", "Bite"], ["claws", "Claws"], ["tail", "Tail"]], fx: (c, ch) => !isActive(c, "Rage") ? {} : ch === "bite"
