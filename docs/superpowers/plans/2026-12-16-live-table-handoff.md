@@ -9,7 +9,7 @@ Read it first, then `docs/features/live-table.md` (how it works today) and
 | | |
 | --- | --- |
 | Pull request | **PR 41** (`ui/production-audit`), open, not a draft. The Live table's long-running PR. |
-| Preview | https://deploy-preview-41--dungeonmasterforge.netlify.app |
+| Preview | https://deploy-preview-41--realmsunbound-rpg.netlify.app |
 | Last code commit | `c0088c2` "Live table stage 2: notes and news" (also on `ccr-7dce7d7f-xkq4on`) |
 | `main` | Untouched. **Never merge or push to `main` without asking the owner in that chat.** |
 | Stages done | 1 (the table itself) and 2 (measuring, spell areas, markers, dice, who's connected, hidden tokens, steadier connections, movement limit) |
@@ -105,4 +105,4 @@ Minis (standees or 3D figures) drawing the same table: positions, sizes and `fac
 
 ## Paste-ready prompt for a new chat
 
-> Pick up the Live table in Dungeon Master's Forge. Check out branch `ui/production-audit` (PR 41) and pull. Read `docs/superpowers/plans/2026-12-16-live-table-handoff.md` first, then `docs/features/live-table.md`. Stages 1 and 2 are done and pushed. Next is stage 3 (dynamic lighting): start with a design session with me (brainstorming), ask me the four stage 3 questions in the handoff, then write the design and plan, and build it task by task with reviews. Push to PR 41 only when the stage is finished, tested and reviewed. Never touch `main` without asking me.
+> Pick up the Live table in Realms Unbound. Check out branch `ui/production-audit` (PR 41) and pull. Read `docs/superpowers/plans/2026-12-16-live-table-handoff.md` first, then `docs/features/live-table.md`. Stages 1 and 2 are done and pushed. Next is stage 3 (dynamic lighting): start with a design session with me (brainstorming), ask me the four stage 3 questions in the handoff, then write the design and plan, and build it task by task with reviews. Push to PR 41 only when the stage is finished, tested and reviewed. Never touch `main` without asking me.

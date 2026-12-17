@@ -1,4 +1,4 @@
-# Dungeon Master's Forge: notes for future chats
+# Realms Unbound (formerly Dungeon Master's Forge): notes for future chats
 
 These are project notes for the next chat (human or Claude). They cover what the app is, how it's built, the rules the owner has set, and where to find the notes on each feature. The user-facing guide is `README.md`.
 
@@ -20,7 +20,7 @@ These are project notes for the next chat (human or Claude). They cover what the
   - **Exception (owner, 2026-12-08): the Live table** (`docs/superpowers/specs/2026-12-08-live-table-design.md`) has its own branch and its own long-running draft pull request with its own preview, so it never mixes with everyday fixes. Everything else still goes to the one other open pull request. Push the live table only when a stage is finished, and merge `main` into it now and then.
 - Pushing to a pull request's branch starts a Netlify **deploy preview**, which also uses build credits. Push when the work is ready or when asked, rather than after every small change. Cloud sessions have a stop hook that asks for unpushed commits to be pushed.
 - **Test on preview pages, not the live site (owner, 2026-11-16).**
-  - Work goes on a branch with a **draft** pull request into `main`, so Netlify builds a deploy preview the owner can try in the browser (`deploy-preview-<PR number>--dungeonmasterforge.netlify.app`).
+  - Work goes on a branch with a **draft** pull request into `main`, so Netlify builds a deploy preview the owner can try in the browser (`deploy-preview-<PR number>--realmsunbound-rpg.netlify.app`).
   - Run the automated checks locally first (`npm run test:all`), and push in batches: one preview build per finished piece of work. Don't push design-only commits on their own.
   - Merge to `main` (a production build) only after asking the owner and getting a yes, usually once they've tried the preview.
   - Previews may use their own copy of the campaign database, so test there with fresh accounts and campaigns.
@@ -61,7 +61,7 @@ Only then push, and tell the owner what the reviewers found and what was fixed. 
 
 The Forge is a D&D 5e toolkit with both the 2014 and 2024 rules. It has a character generator, My Characters sheets, spells, items, a Monster Manual, a Dungeon Map with a TV player screen, a campaign tracker, NPCs, a World tab, homebrew and feats. Players and the DM sign in and share one campaign.
 
-Live site: https://dungeonmasterforge.netlify.app (Netlify; production branch `main`).
+Live site: https://realmsunbound-rpg.netlify.app (Netlify site `realmsunbound-rpg`; production branch `main`). The old `dungeonmasterforge` Netlify site is retired and must not build this repo (owner, 2026-12-17). The GitHub repository is still named `DungeonMasterForge`, so repo links keep that name.
 
 ## Where the code is
 
