@@ -499,7 +499,7 @@ function fightCharacterHP(pc) {
 function fightRowHTML(c, e, w, turnKey) {
   const conds = fightCondList(e, w);
   let hp, max, ac, extra = "", conc = null;
-  if (w.t === "foe") { hp = w.m.hp; max = w.m.max; ac = w.m.ac; conc = w.m.conc && w.m.conc.spell; if(w.m.summoned?.companion)extra='<span class="fight-chip">Class companion</span>';else if(w.m.summoned)extra='<span class="fight-chip">Summoned ally</span>';else if(w.m.fungal)extra='<span class="fight-chip">Fungal Infestation ally</span>'; }
+  if (w.t === "foe") { hp = w.m.hp; max = w.m.max; ac = w.m.ac; conc = w.m.conc && w.m.conc.spell; if(w.m.summoned?.companion)extra='<span class="fight-chip">Class companion</span>';else if(w.m.summoned)extra='<span class="fight-chip">Summoned ally</span>';else if(w.m.fungal)extra='<span class="fight-chip">Fungal Infestation ally</span>';else if(w.m.npc)extra=`<button type="button" class="fight-chip" data-fnpc="${esc(w.m.npc)}" title="Open this NPC">NPC ↗</button>`; }
   else if (w.pc) { max = +w.pc.hp || 0; hp = fightCharacterHP(w.pc); ac = w.pc.ac; conc = w.pc.conc && w.pc.conc.spell; const D = w.pc.death || {}; if (hp === 0) extra = `<span class="fight-chip down">${D.dead ? "Dead" : D.stable ? "Stable" : `Dying ${+D.s || 0}✓ ${+D.f || 0}✗`}</span>`; }
   const pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
   const quick = `<select data-fqk="${esc(w.key)}" aria-label="Add a condition to ${esc(w.name)}"><option value="">+ Condition</option>${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`;
@@ -773,6 +773,7 @@ document.addEventListener("click", e => {
   const minimize = e.target.closest("[data-fmin]");
   if (minimize) { fightMinimize(minimize.dataset.fmin === "minimize"); return; }
   if (e.target.closest("[data-fclose]")) { fightClose(); return; }
+  const npcGo = e.target.closest("[data-fnpc]"); if (npcGo) { fightClose(); worldGoNpc(npcGo.dataset.fnpc); return; }
   const sel = e.target.closest("[data-fsel]"); if (sel) { FIGHT.sel = sel.dataset.fsel; fightRender(); fightFocusDetails(); return; }
   if (e.target.closest("[data-fsheet]")) {
     const w = fightWho(c, en, FIGHT.sel);

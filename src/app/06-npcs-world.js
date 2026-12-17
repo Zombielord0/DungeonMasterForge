@@ -205,7 +205,7 @@ function npcRosterCard(g, camps) {
       <span class="ru-roster-info npc-lib-name">
         <b class="ru-roster-name">${name}</b>
         <span class="ru-roster-class">${esc(n.role || "No role assigned")}</span>
-        <span class="ru-roster-meta">${esc([n.attitude || "Unknown", n.place, n.stat && "⚔ " + n.stat].filter(Boolean).join(" · "))}</span>
+        <span class="ru-roster-meta">${esc([n.attitude || "Unknown", n.place, n.stat && "⚔ " + n.stat].filter(Boolean).join(" · "))}${npcCrBadge(n)}</span>
         <span class="ru-roster-campaign">${esc(campaigns.join(", ") || "Not in a campaign")}</span>
       </span>
     </button>
@@ -253,6 +253,7 @@ function npcStatFind(name) {
   for (const ed of ["2024", "2014"]) { const m = monByName(BS.data[ed], name); if (m) return { m, ed }; }
   return null;
 }
+function npcCrBadge(n) { const h = n.stat && npcStatFind(n.stat); return h ? ` <span class="tag" title="Challenge rating of its stat block">CR ${esc(crLabel(h.m.cr))}</span>` : ""; }
 function npcCombatHTML(g, camps) {
   const n = g.n, hit = npcStatFind(n.stat); mbLoadLib();
   const mine = MB.lib.map(f => f.name).filter(Boolean), people = Object.keys(STAT_CR);

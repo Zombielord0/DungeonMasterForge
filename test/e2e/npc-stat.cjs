@@ -40,6 +40,7 @@ const server = http.createServer((req, res) => {
   await row().locator('select[data-nlenc]').selectOption({ index: 1 }); await p.waitForTimeout(200);
   let en = await p.evaluate(id => Store.get(id).encounters[0].enemies.map(x => [x.name, x.stat, x.hp > 0]), ids.a);
   check("Add to encounter adds the NPC as a foe", en.length === 1 && en[0][0] === "Captain Vael" && en[0][1] === "Veteran" && en[0][2], JSON.stringify(en));
+  check("the foe remembers its NPC", await p.evaluate(id => !!Store.get(id).encounters[0].enemies[0].npc, ids.a));
   // customize: builder opens with a copy, Gestalt card on, saving links back
   await row().locator('[data-nl="statedit"]').click(); await p.waitForTimeout(400);
   check("builder opens on a copy named after the NPC", await p.evaluate(() => location.hash === "#monsters" && MB.f.name === "Captain Vael" && !!MB.f.gestalt && !!MB.npcLink));
@@ -53,6 +54,8 @@ const server = http.createServer((req, res) => {
   await row().locator('select[data-nlenc]').selectOption({ index: 1 }); await p.waitForTimeout(200);
   en = await p.evaluate(id => Store.get(id).encounters[0].enemies.map(x => [x.name, x.stat, x.cr]), ids.a);
   check("custom stat block joins the fight with its own CR", en.length === 2 && en[1][1] === "Captain Vael" && en[1][2] === 4, JSON.stringify(en));
+  await row().locator('[data-nl="done"]').click(); await p.waitForTimeout(200);
+  check("the list shows a CR badge", /CR 4/.test(await row().locator(".ru-roster-meta").innerText()));
   check("no page errors", errs.length === 0, errs.join(" | "));
   await browser.close(); server.close(); process.exit(fails ? 1 : 0);
 })();
