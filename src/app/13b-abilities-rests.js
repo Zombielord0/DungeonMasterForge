@@ -1233,6 +1233,7 @@ function pcResources(c) {
   if(artificerInfusionLevel(c)>=2)add("infusionCreation","Infuse Item (rest creation)",artificerPlanLimitsFor(c,"2014",artificerInfusionLevel(c)).active,"long");
   if(alchemistElixirOwner(c))add("alchemistElixirs","Experimental Elixir batch",1,"long");
   artificerSubResources(c,add,m,ed,prof);
+  druidSubResources(c,add);
   if(artilleristCannonOwner(c))add("artilleristFreeCannon","Free Eldritch Cannon",1,"long");
   if(cartographerLevel(c)>=3)add("cartographerAtlas","Adventurer’s Atlas set",1,"long");
   if(ed==="2014"&&expansionSubclassLevel(c,"Artificer","Armorer")>=3)add("armorerField","Defensive Field",prof,"long");
@@ -1651,7 +1652,7 @@ function pcAbilities(c) {
   const dualChannel=CLV("Cleric")>=2&&CLV("Paladin")>=3;
   if(CLV("Cleric")>=2)add(dualChannel?"Channel Divinity (Cleric)":"Channel Divinity","Magic action",`Turn Undead: undead within 30 ft make a WIS save (DC ${wisDC}).${ed==="2024"?` Divine Spark: heal or deal radiant/necrotic damage, ${CLV("Cleric")>=18?4:CLV("Cleric")>=13?3:CLV("Cleric")>=7?2:1}d8 + ${m.wis}.`:""} Your domain adds more options.`,channelKey(c,"Cleric"));
   if(CLV("Paladin")>=3)add(dualChannel?"Channel Divinity (Paladin)":"Channel Divinity","Action",`Use an oath option${ed==="2024"?", Divine Sense"+(CLV("Paladin")>=9?" or Abjure Foes":""):""}.`,channelKey(c,"Paladin"));
-  if (has("Wild Shape")) add("Wild Shape", ed === "2024" || (druidSub(c) === "Circle of the Moon" && CLV("Druid") >= 2) ? "Bonus action" : "Action", (L => `Turn into a beast up to CR ${crText(L.cr)}${L.noFly && L.noSwim ? " (no flying or swimming)" : L.noFly ? " (no flying)" : ""} for ${Math.max(1, Math.floor(CLV("Druid") / 2))} hour${CLV("Druid") >= 4 ? "s" : ""}. Pick the beast, then Activate.`)(wildShapeLimit(c)), "wild");
+  if (has("Wild Shape")) add("Wild Shape", ed === "2024" || ((druidSub(c) === "Circle of the Moon" || druidSub(c) === "Circle of the Many") && CLV("Druid") >= 2) ? "Bonus action" : "Action", (L => `Turn into a beast up to CR ${crText(L.cr)}${L.noFly && L.noSwim ? " (no flying or swimming)" : L.noFly ? " (no flying)" : ""} for ${Math.max(1, Math.floor(CLV("Druid") / 2))} hour${CLV("Druid") >= 4 ? "s" : ""}. Pick the beast, then Activate.`)(wildShapeLimit(c)), "wild");
   if (has("Second Wind")) add("Second Wind", "Bonus action", `Regain 1d10 + ${CLV("Fighter")} hit points.`, "wind");
   if (has("Action Surge")) add("Action Surge", "Free", ed==="2024"?"Take one additional action on your turn, except the Magic action.":"Take one additional action on your turn.", "surge");
   if (has("Indomitable")) add("Indomitable", "On a failed save", `Reroll a saving throw you failed${ed === "2024" ? `, adding +${CLV("Fighter")}` : ""}.`, "indom");
@@ -1736,6 +1737,7 @@ function pcAbilities(c) {
     if(elixirs.length)add("Remove Experimental Elixir","Disposal or record correction",elixirs.length+" tracked. Remove a vial without rolling or applying effects.");
   }
   artificerSubAbilities(c,add,ed);
+  druidSubAbilities(c,add);
   const cannonOwner=artilleristCannonOwner(c);
   if(cannonOwner){
     const cannons=artilleristTrackedCannons(c);
@@ -3853,11 +3855,11 @@ const ACT = {
   "Channel Divinity: Read Thoughts": { kind: "instant", use: c => `Read Thoughts: a creature within 60 ft makes a WIS save (DC ${8 + c.prof + c.mods.wis}).` },
   "Blessing of the Trickster": { kind: "instant", use: () => "Blessing of the Trickster: advantage on Stealth checks for the target." },
   // ---------- Druid
-  "Wild Shape": { kind: "toggle", choices: c => wildBeasts(c).map(m => [bsPrintingRef(m,edOf(c)),beastFormLabel(m)]),
+  "Wild Shape": { kind: "toggle", cost: (c, ch) => (ch && (b => b && drIsElemental(b.m))(beastForm(ch)) ? 2 : 1), choices: c => wildBeasts(c).map(m => [bsPrintingRef(m,edOf(c)),beastFormLabel(m)]),
     fx: (c, ch) => { const B = beastForm(ch), moon = druidSub(c) === "Circle of the Moon", ed = edOf(c); if (!B) return { notes: ["Wild Shape: exact stat block unavailable; verify manually. Saved form HP retained."] };
       const ac = ed === "2024" && moon ? Math.max(B.m.ac, 13 + c.mods.wis) : B.m.ac;
       return { form: { name: B.m.n, ac, acNote: ed === "2024" && moon && ac > B.m.ac ? "Circle Forms" : B.m.acd || "", sp: B.sp, attacks: B.attacks, scores: B.m.scores.slice(0, 3), hp: B.m.hp, traits: (B.m.traits || []).map(t => t[0]), senses: B.m.senses, size: B.m.size, magic: moon && clsLv(c,"Druid") >= 6 },
-        notes: [...(isLegacyBeastForm(ch)?["Legacy Wild Shape ID: verify baseline printing against the original selection. New activations save exact source identity."]:[]), `You keep your INT, WIS and CHA, features, proficiencies and hit points${ed === "2014" ? " (the beast's hit points come first)" : ""}. ${ed === "2014" ? "You can't cast spells in beast form." : "You can't cast spells, but you can keep concentrating on one."}`] }; },
+        notes: [...(isLegacyBeastForm(ch)?["Legacy Wild Shape ID: verify baseline printing against the original selection. New activations save exact source identity."]:[]), `You keep your INT, WIS and CHA, features, proficiencies and hit points${ed === "2014" ? " (the beast's hit points come first)" : ""}. ${ed === "2014" ? "You can't cast spells in beast form." : "You can't cast spells, but you can keep concentrating on one."}${clsLv(c,"Druid") >= 18 ? " Beast Spells (level 18) lets you cast spells in beast form." : ""}`] }; },
     start: (c, ch) => { const ed = edOf(c), moon = druidSub(c) === "Circle of the Moon", B = beastForm(ch), t = ed === "2024" ? (moon ? 3 * clsLv(c,"Druid") : clsLv(c,"Druid")) : 0, got = t && giveTemp(c, t); if (ed === "2014" && B) c.formHp = B.m.hp; return `${c.name} becomes ${B ? (/^[aeiou]/i.test(B.m.n) ? "an " : "a ") + B.m.n : "a beast"}.${got ? ` ${t} temporary hit points.` : ""}${ed === "2014" && B ? ` Beast hit points: ${B.m.hp}.` : ""}`; } },
   "Combat Wild Shape": { kind: "none" }, "Circle Forms": { kind: "none" },
   "Starry Form":{kind:"toggle",choices:c=>c.death?.dead||COND_INCAP.some(key=>condOn(c,key))?[]:STAR_FORMS,
@@ -4581,14 +4583,16 @@ function wildShapeLimit(c) {
   const lv = clsLv(c, "Druid") || c.level, ed = edOf(c), moon = druidSub(c) === "Circle of the Moon";
   let cr = lv >= 8 ? 1 : lv >= 4 ? 0.5 : 0.25;
   if (moon) cr = ed === "2024" ? Math.max(1, Math.floor(lv / 3)) : lv >= 6 ? Math.floor(lv / 3) : 1;
-  return { cr, noFly: lv < 8, noSwim: ed === "2014" && lv < 4 };
+  if (druidSub(c) === "Circle of the Many" && lv >= 2) cr = lv >= 6 ? Math.floor(lv / 3) : 1;
+  const wind = druidSub(c) === "Circle of Wind" && lv >= 2;
+  return { cr, noFly: lv < 8 && !wind, noSwim: ed === "2014" && lv < 4 };
 }
 /* the extra books' beasts join the list once their file has loaded (it loads on first need, then the sheet redraws once) */
 let wildExtraWait = false;
 function wildBeasts(c) {
   if (!extraMonstersReady && !wildExtraWait) { wildExtraWait = true; dmLoadExtraMonsters().then(ok => { wildExtraWait = false; if (ok && location.hash === "#roster" && rosterCur()) renderRosterMain(); }); }
   bsLoad(); const L = wildShapeLimit(c);
-  return BS.data[edOf(c) === "2014" ? "2014" : "2024"].filter(m => !monsterReferenceOnly(m) && m.type === "beast" && beastFormRecord(bsPrintingRef(m,edOf(c)),BS.data)===m && m.cr <= L.cr && !(L.noFly && /fly/i.test(m.speed)) && !(L.noSwim && /swim/i.test(m.speed))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
+  return BS.data[edOf(c) === "2014" ? "2014" : "2024"].filter(m => !monsterReferenceOnly(m) && (m.type === "beast" || (drElementalForms(c) && drIsElemental(m))) && beastFormRecord(bsPrintingRef(m,edOf(c)),BS.data)===m && m.cr <= (m.type === "beast" ? L.cr : 5) && !(L.noFly && /fly/i.test(m.speed)) && !(L.noSwim && /swim/i.test(m.speed))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
 }
 function isLegacyBeastForm(id){return typeof id==="string"&&/^(?:2014|2024)-\d+$/.test(id);}
 function beastFormRef(id){
@@ -4599,7 +4603,7 @@ function beastFormRef(id){
 function beastFormLabel(m){return m.n+" (CR "+crText(m.cr)+") · "+(m.src?dmBook(m.src).short:"SRD")+(m.page!=null?" · p. "+m.page:"");}
 function beastFormRecord(id,pool){
   const ref=beastFormRef(id);if(!ref)return null;
-  const ed=JSON.parse(ref)[0],matches=(pool[ed]||[]).filter(x=>x.type==="beast"&&bsPrintingRef(x,ed)===ref);
+  const ed=JSON.parse(ref)[0],matches=(pool[ed]||[]).filter(x=>(x.type==="beast"||drIsElemental(x))&&bsPrintingRef(x,ed)===ref);
   return matches.length===1&&!monsterReferenceOnly(matches[0])?matches[0]:null;
 }
 function beastForm(id) {

@@ -1002,7 +1002,7 @@ function castDialog(c, ed, name, o = {}) {
     const first = opts.find(x => !x[3] && x[0]===o.prefer)||opts.find(x => !x[3] && (sp.l === 0 || /^slot\d$|^pact$/.test(x[0])));
     const unavailable = opts.some(x => x[2] === SUNLIGHT_CAST_UNAVAILABLE) ? "Move out of direct sunlight to cast with Duergar Magic."
       : "No cast available. Finish a rest to regain uses.";
-    cast = `<div class="cast-box"><div class="cast-h">${sp.l ? "Cast at level" : "Cast"}</div>
+    cast = `<div class="cast-box"><div class="cast-h">${sp.l ? "Cast at level" : "Cast"}</div>${druidBeastCastWarning(c) ? `<p class="hint" id="beastCastWarning" style="margin:0 0 8px">${esc(druidBeastCastWarning(c))}</p>` : ""}
       ${sp.l || opts.length>1 ? `<div class="cast-lvs" role="group" aria-label="${sp.l?"Cast at level":"Casting method"}">${opts.map(([v, l, sub, dis]) => `<button type="button" class="cast-lv" data-castlv="${esc(v)}" aria-pressed="${!!(first && first[0] === v)}" ${dis ? "disabled" : ""}><b>${esc(l)}</b><span>${esc(sub)}</span></button>`).join("")}</div>` : ""}
       ${subclassCast?`<label class="hint"><input type="checkbox" id="${subclassCast.control}"> ${subclassCast.feature}: cast without concentration (duration 1 minute)</label>`:""}
       ${arcaneWardLevel(c)&&!arcaneWardExists(c)&&String(sp.s).toLowerCase()==="abjuration"&&sp.l>0?`<label class="hint"><input type="checkbox" id="createArcaneWard" checked> Create Arcane Ward if this casting qualifies</label>`:""}
@@ -1059,6 +1059,7 @@ function castGoRun() {
   const c = ACTX.c;
   if (c.armorUntrained) { toast(ARMOR_CASTING_WARNING); return; }
   if (!ACTX.cast) return;
+  const beastWarn = druidBeastCastWarning(c); if (beastWarn) toast(beastWarn);
   const { ed, name, catalogKey } = ACTX.cast, sp = spellByCatalogKey(ed,catalogKey);
   if (spellCastBlocked(c, sp, ed)) { toast("Complete spell rules or DM approval are required before casting."); return; }
   const how = $("#castSlot").value, P = spellTweak(c, sp, spellPlan(sp)), R = pcResources(c), selected=$("#castSource")?.value;
