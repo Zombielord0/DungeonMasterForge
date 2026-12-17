@@ -195,6 +195,44 @@ const { chromium } = require("playwright");
     assert(/Sculpt Spells: choose up to 4/.test(fire.text) && /Empowered Evocation: add \+\d/.test(fire.text), "Evoker casts remind about Sculpt Spells and Empowered Evocation");
     console.log("PASS Batch 2: Mage Armor on cast, Benign Transposition recharge, Evoker cast reminders");
 
+    const oc = async ed => {
+      await page.evaluate(ed => {
+        const c = pcEnsure(generateCharacter({ seed:"OC"+ed, ed, cls:"Wizard", level:14, race:"Human", bg:"Sage", subclass: ed === "2024" ? "Evoker" : "School of Evocation", name:"I" }));
+        const s = spellOf(ed, "Fireball"); c.prepared.push({ n:s.n, l:s.l, ed, catalogKey:spellCatalogKey(s) });
+        PCS.roster = [c]; RC.id = c.id; pcPersist(); renderRosterTab();
+      }, ed);
+      const out = [];
+      for (let i = 0; i < 2; i++) {
+        await page.evaluate(ed => castDialog(rosterCur(), ed, "Fireball"), ed);
+        const label = await page.locator("#actModal label:has(#castOverchannel)").innerText();
+        await page.locator("#castOverchannel").check();
+        await page.locator("#actModal [data-castgo]").click();
+        out.push({ label, text: await page.evaluate(() => document.body.innerText), n: await page.evaluate(() => rosterCur().overchannelUses) });
+        await page.evaluate(() => document.querySelector("#actModal")?.classList.remove("open"));
+      }
+      return out;
+    };
+    for (const ed of ["2014", "2024"]) {
+      const r = await oc(ed);
+      assert(/first use/.test(r[0].label), ed + " Overchannel's first use shows no ill effect");
+      assert(/Overchannel: this spell deals maximum damage\. First use/.test(r[0].text), ed + " first Overchannel cast note");
+      assert(/Take 2d12 necrotic damage per spell level \(6d12 in all\)/.test(r[1].text) && r[1].n === 2, ed + " second Overchannel use: 2d12 per spell level (6d12 for a 3rd-level spell)");
+    }
+    const grim = await cast("2014", "School of Necromancy", 6, "Vampiric Touch");
+    assert(/Grim Harvest: .*regain 9 hit points/.test(grim.text), "Necromancy casts remind about Grim Harvest (3 x level)");
+    console.log("PASS Batch 3: Overchannel counting, Grim Harvest reminder");
+
+    await page.evaluate(() => document.querySelector("#actModal")?.classList.remove("open"));
+    await page.setViewportSize({ width:390, height:800 });
+    await page.evaluate(() => { const c = pcEnsure(generateCharacter({ seed:"PH", ed:"2014", cls:"Wizard", level:5, race:"Human", bg:"Sage", name:"I" })); PCS.roster = [c]; RC.id = c.id; pcPersist(); renderRosterTab(); });
+    await page.waitForSelector("#sheet-tab-spells");
+    const phone = async tab => { await page.locator("#sheet-tab-" + tab).click(); return page.evaluate(() => { const q = document.querySelector(".mobile-sheet-quick"); const s = q.querySelector(".table-strip-status"); return { pos: getComputedStyle(q).position, status: getComputedStyle(s).display, h: Math.round(q.getBoundingClientRect().height) }; }); };
+    const pPlay = await phone("play"), pSpells = await phone("spells");
+    assert.equal(pPlay.pos, "sticky", "Play keeps the pinned vitals card");
+    assert.equal(pSpells.pos, "static", "the Spells tab doesn't pin the vitals card over the spellbook");
+    assert.equal(pSpells.status, "none", "the Spells tab's card drops its status and pin rows");
+    console.log("PASS Phone: the vitals card no longer covers the Spells tab");
+
     assert.deepEqual(errors, []);
   } finally {
     if (browser) await browser.close();

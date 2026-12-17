@@ -1471,6 +1471,7 @@ function pcRest(c, kind) {
   const back = [];
   if (kind === "short" || kind === "long") delete c.relentlessUses;
   delete c.wizardMemorizeReady;
+  if(kind==="long")delete c.overchannelUses;
   if(kind==="short"&&wizardMemorizeEligible(c))c.wizardMemorizeReady=true;
   if(kind==="long"&&c.artilleristCannons){delete c.artilleristCannons;back.push("Eldritch Cannons expired");}
   if(kind==="long"&&c.alchemistVials){delete c.alchemistVials;back.push("Experimental Elixirs expired");}
