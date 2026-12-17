@@ -1009,6 +1009,7 @@ function castDialog(c, ed, name, o = {}) {
       ${sp.l || opts.length>1 ? `<div class="cast-lvs" role="group" aria-label="${sp.l?"Cast at level":"Casting method"}">${opts.map(([v, l, sub, dis]) => `<button type="button" class="cast-lv" data-castlv="${esc(v)}" aria-pressed="${!!(first && first[0] === v)}" ${dis ? "disabled" : ""}><b>${esc(l)}</b><span>${esc(sub)}</span></button>`).join("")}</div>` : ""}
       ${subclassCast?`<label class="hint"><input type="checkbox" id="${subclassCast.control}"> ${subclassCast.feature}: cast without concentration (duration 1 minute)</label>`:""}
       ${typeof sorcMetaHTML==="function"?sorcMetaHTML(c,sp,ed):""}
+      ${wizardOverchannelOK(c,sp,ed)?`<label class="hint"><input type="checkbox" id="castOverchannel"> Overchannel: deal maximum damage (${overchannelWarn(c,sp)})</label>`:""}
       ${arcaneWardLevel(c)&&!arcaneWardExists(c)&&String(sp.s).toLowerCase()==="abjuration"&&sp.l>0?`<label class="hint"><input type="checkbox" id="createArcaneWard" checked> Create Arcane Ward if this casting qualifies</label>`:""}
       <div id="castSourceGroup">${first?castSourceHTML(c,sp,first[0],ed):""}</div>
       <div id="expertDivinationChoice">${first?expertDivinationHTML(c,sp,first[0],ed):""}</div>
@@ -1058,6 +1059,41 @@ function castGo() {
   const before = JSON.stringify(c);
   try { castGoRun(); }
   finally { if (JSON.stringify(c) !== before) { castUndoTake(c, before, spell); castUndoOffer(c); if (!$("#actModal.open") && location.hash === "#roster") renderRosterMain(); fxSpell(cast.school, cast.ed, cast.name); } }
+}
+/* Wizard school features that change one casting (Wizard QA, 2026-12-17). The sheet can't roll your damage, so they're reminders, and Overchannel's uses are counted. */
+const wizSub=(c,ed,n14,n24)=>characterSubclassLevel(c,"Wizard",ed==="2024"?n24:n14);
+const castBySlot=how=>/^slot\d$|^pact$/.test(how||"");
+function wizardOverchannelOK(c,sp,ed){
+  return !sp.hb&&+sp.l>=1&&+sp.l<=5&&wizSub(c,ed,"School of Evocation","Evoker")>=14&&/damage/i.test(String(sp.d||""));
+}
+function overchannelWarn(c,sp){
+  const n=+c.overchannelUses||0;
+  return n?"use number "+(n+1)+" since a long rest: you take "+(n+1)+"d12 necrotic damage per spell level, "+((n+1)*(+sp.l))+"d12 in all":"first use since a long rest: no ill effect";
+}
+function wizardCastNotes(c,sp,how,slot,ed){
+  const out=[];if(sp.hb)return out;
+  const school=String(sp.s||"").toLowerCase(),lv=+sp.l||0,viaSlot=castBySlot(how)||how==="free";
+  const sub=n=>wizSub(c,ed,n[0],n[1]);
+  const evo=sub(["School of Evocation","Evoker"]);
+  if(lv===0&&evo>=(ed==="2024"?3:6)&&/saving throw/i.test(String(sp.d||"")))out.push("Potent Cantrip: if the target succeeds on its save against this cantrip, it still takes half the damage (no other effect).");
+  const oc=$("#castOverchannel");
+  if(oc&&oc.checked&&wizardOverchannelOK(c,sp,ed)){
+    const n=+c.overchannelUses||0;c.overchannelUses=n+1;
+    out.push("Overchannel: this spell deals maximum damage. "+(n?"Take "+(n+1)+"d12 necrotic damage per spell level ("+((n+1)*lv)+"d12 in all) right after the cast; it ignores resistance and immunity.":"First use since a long rest, so no ill effect."));
+  }
+  if(viaSlot&&school==="abjuration"&&sub(["School of Abjuration","Abjurer"])>=10&&ed==="2014"&&/counterspell|dispel magic/i.test(sp.n))out.push("Improved Abjuration: add "+sgn(c.prof)+" (proficiency bonus) to the ability check for this spell.");
+  if(viaSlot&&school==="conjuration"&&lv>=1){
+    if(ed==="2014"&&sub(["School of Conjuration"])>=14)out.push("Durable Summons: creatures you summon or create with this spell gain 30 temporary hit points.");
+    if(ed==="2014"&&sub(["School of Conjuration"])>=10)out.push("Focused Conjuration: damage can't break your concentration on this spell.");
+  }
+  if(viaSlot&&school==="enchantment"&&lv>=1&&ed==="2014"){
+    if(sub(["School of Enchantment"])>=10)out.push("Split Enchantment: if this spell targets only one creature, you can target a second creature too.");
+    if(sub(["School of Enchantment"])>=14)out.push("Alter Memories: if this spell charmed a creature, one creature can be kept unaware it was charmed, and once before the spell ends you can use your action to make it forget 1 + CHA hours (INT save against your spell save DC).");
+  }
+  if(/^animate dead$/i.test(sp.n)&&ed==="2014"&&sub(["School of Necromancy"])>=6)out.push("Undead Thralls: target one extra corpse or pile of bones, your undead have extra hit points equal to your Wizard level, and add your proficiency bonus to their damage.");
+  if(school==="necromancy"&&lv>=1&&sub(["School of Necromancy"])>=2&&ed==="2014")out.push("Grim Harvest: once per turn, if this spell kills a creature that isn't a construct or undead, regain "+(3*lv)+" hit points (three times the spell's level, as it is a necromancy spell).");
+  if(/^(counterspell|dispel magic)$/i.test(sp.n)&&characterSubclassLevel(c,"Wizard","War Magic")>=6)out.push("Power Surge: if this succeeds in stopping or ending a spell, gain a stored surge (up to your INT modifier, minimum 1). Spend one when you hit a creature with a Wizard spell or cantrip to deal extra force damage equal to half your Wizard level.");
+  return out;
 }
 function castGoRun() {
   const c = ACTX.c;
@@ -1130,6 +1166,7 @@ function castGoRun() {
       if(ev>=10)notes.push("Empowered Evocation: add "+sgn(c.mods.int)+" to one damage roll of this spell.");
     }
   }
+  wizardCastNotes(c,sp,how,slot,ed).forEach(x=>notes.push(x));
   if(how==="invocation:armor"){c.fx={...(c.fx||{}),mageArmor:true};pcACApply(c);notes.push("Mage Armor effect active if unarmored; end manually when the spell expires.");}
   if(how==="freeContactPatron"&&sp.n==="Contact Other Plane")notes.push("Contact your patron; the spell’s saving throw automatically succeeds.");
   const subclassCast=summonSubclassCast(c,sp,ed);
