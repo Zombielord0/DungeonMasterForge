@@ -148,7 +148,7 @@ function clericDomainFx(c, F) {
   }
   if (lv("Forge Domain") >= 17) {
     F.res.add("fire");
-    F.notes.push("Saint of Forge and Fire: immune to fire damage; resistance to nonmagical bludgeoning, piercing and slashing damage while in heavy armor.");
+    F.notes.push("Saint of Forge and Fire: immune to fire damage (shown as resistance below; treat fire damage as 0); resistance to nonmagical bludgeoning, piercing and slashing damage while in heavy armor (the sheet applies it to all such damage; ignore it for magical weapons).");
     if (clericHeavyArmor(c)) for (const t of ["bludgeoning", "piercing", "slashing"]) F.res.add(t);
   }
   if (lv("Death Domain") >= 6) F.notes.push("Inescapable Destruction: necrotic damage from your Cleric spells and Channel Divinity ignores resistance to necrotic damage.");
