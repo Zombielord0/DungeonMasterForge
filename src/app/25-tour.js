@@ -8,7 +8,7 @@ const TOUR_KEY = "dmforge.tour.v1";
 const TOUR_STEPS = [
   { title: "Welcome to Realms Unbound", text: "This short tour opens each place you will use and shows how it works. Skip it any time and replay it later with “? How to use” at the top of the page." },
   { view: "roster", sels: ["#fside nav"], phoneSels: ["#ruMobileMenu"], title: "The menu", text: "Every tab is in this menu. On a phone, open it with the ☰ button at the top left. We'll visit the main ones now." },
-  { view: "roster", sels: ["#ruRosterCreate", "#pcForgeBtn", "#view-roster h2"], title: "Characters", text: "Your adventurers live here. Use the highlighted button to build a new character; Import brings one in from another app. Open a character to track hit points, roll attacks and cast spells; your DM sees your changes." },
+  { view: "roster", sels: ["#ruRosterCreate", "#pcForgeBtn", "#view-roster h2"], title: "Characters", text: "Your adventurers live here. Build a new character with the Forge button; Import brings one in from another app. Open a character to track hit points, roll attacks and cast spells; your DM sees your changes." },
   { view: "spells", sels: ["#spQ"], title: "Spells", text: "Type a spell name in the search box, or tap a level below it to narrow the list. Tap any spell to read its full rules, and use “More filters” to pick by class or school." },
   { view: "compendium", sels: ["#compendiumQuery"], title: "Compendium", text: "The rulebook. Search for a class, species, monster or rule, then use Edition and Type to narrow it down. Pick a result in the list to read it." },
   { view: "items", sels: ["#itQ"], title: "Items", text: "Search weapons, armour, gear and magic items. Open an item to see what it does and what it costs, and use Filters to narrow the list." },
@@ -21,7 +21,8 @@ const TOUR_STEPS = [
 const TOUR = { i: 0, steps: [], opener: null, home: "", run: 0 };
 const tourSeen = () => { try { return localStorage.getItem(TOUR_KEY) === "1"; } catch (e) { return true; } };
 const tourMark = () => { try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) { /* private browsing */ } };
-const tourShowing = el => !!el && !el.hidden && el.getClientRects().length > 0;
+/* on the page and reachable: not hidden, and not parked below the end of the page (a collapsed phone panel) */
+const tourShowing = el => { if (!el || el.hidden || !el.getClientRects().length) return false; const r = el.getBoundingClientRect(); return r.top + scrollY < document.documentElement.scrollHeight - 4 && r.right > 0 && r.left < innerWidth; };
 const tourDrawer = () => typeof sideDrawer === "function" && sideDrawer();
 /* can this person open the tab? the side menu shows its link (Portal.views and the players' tabs decide that) */
 function tourCan(view) {
@@ -69,7 +70,9 @@ function tourPlace() {
   layer.classList.toggle("nospot", !ok);
   if (!ok) { spot.hidden = true; card.style.left = card.style.top = ""; card.classList.add("tour-center"); return; }
   card.classList.remove("tour-center");
-  const r = el.getBoundingClientRect(), pad = 5;
+  let r = el.getBoundingClientRect(), pad = 5;
+  /* a target below or above the screen (a phone's long page) is scrolled into view first, so the spotlight can be seen */
+  if (r.top < 0 || r.bottom > innerHeight) { el.scrollIntoView({ block: "center", behavior: "instant" }); r = el.getBoundingClientRect(); }
   spot.hidden = false;
   Object.assign(spot.style, { top: r.top - pad + "px", left: r.left - pad + "px", width: r.width + pad * 2 + "px", height: Math.min(r.height, innerHeight * .6) + pad * 2 + "px" });
   const cw = Math.min(card.offsetWidth || 340, innerWidth - 16), ch = card.offsetHeight || 200;
@@ -78,7 +81,7 @@ function tourPlace() {
   if (rightRoom >= cw && r.width < innerWidth * .5) { left = r.right + 16; top = r.top + r.height / 2 - ch / 2; }       /* beside a menu item */
   else if (below >= ch + 8) { left = r.left; top = r.bottom + 14; }                                                  /* under a search box */
   else if (above >= ch + 8) { left = r.left; top = r.top - ch - 14; }
-  else { card.classList.add("tour-center"); card.style.left = card.style.top = ""; return; }
+  else { left = 8; top = r.top > innerHeight / 2 ? 8 : innerHeight - ch - 8; }                                           /* no room beside it: the far end of the screen, not on top of it */
   left = Math.min(Math.max(8, left), innerWidth - cw - 8); top = Math.min(Math.max(8, top), innerHeight - ch - 8);
   Object.assign(card.style, { left: left + "px", top: top + "px" });
 }

@@ -1490,7 +1490,7 @@ body:has(#view-roster.active) #lvModal :is([data-lvno],[data-lvyes]){
   #view-roster.active>.layout{grid-template-columns:minmax(0,1fr)}
   #view-roster.active #rosterMain .mobile-sheet-quick{grid-template-columns:minmax(0,1fr)}
   #view-roster.active #rosterMain .table-strip-heading h3{
-    white-space:normal;overflow-wrap:anywhere;text-overflow:clip;
+    white-space:normal;overflow-wrap:break-word;hyphens:auto;text-overflow:clip;
   }
   #view-roster.active :is(.pc-main,#rosterMain,#sheetTablePanels,[data-sheet-panel],#sheetTablePanels details[data-table-details]){min-inline-size:0}
   #view-roster.active #sheetTablePanels>[data-sheet-panel]:not([hidden]){grid-template-columns:minmax(0,1fr)}
