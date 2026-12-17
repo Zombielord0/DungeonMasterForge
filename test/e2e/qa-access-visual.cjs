@@ -86,7 +86,6 @@ async function shot(page, file) {
       return changed/(a.width*a.height);
     }, [fs.readFileSync(baseline).toString("base64"),data.toString("base64")]);
     if (delta > 0.012) {
-      if (process.env.CI && file === "phone-320-sheet") console.log("ACTUAL64 "+file+" "+data.toString("base64"));
       fs.mkdirSync(actualDir, {recursive:true});
       fs.writeFileSync(path.join(actualDir,file+".jpg"),data);
     }
