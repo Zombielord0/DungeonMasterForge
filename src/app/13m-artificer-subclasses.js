@@ -48,7 +48,7 @@ function artificerSubAbilities(c,add,ed){
  }
 }
 Object.assign(ACT,{
- "Alchemical Savant":{kind:"instant",noCost:true,choices:[["heal","One healing roll"],["damage","One acid, fire, necrotic or poison damage roll"]],use:c=>"Alchemical Savant: add +"+Math.max(1,c.mods.int)+" to the roll."},
+ "Alchemical Savant":{kind:"instant",noCost:true,choices:c=>[["heal","One healing roll"],["damage",edOf(c)==="2024"?"One acid, fire or poison damage roll":"One acid, fire, necrotic or poison damage roll"]],use:c=>"Alchemical Savant: add +"+Math.max(1,c.mods.int)+" to the roll."},
  "Restorative Reagents: Lesser Restoration":{kind:"instant",use:()=>"Lesser Restoration cast with no slot. Choose its target and effect at the table."},
  "Chemical Mastery: Greater Restoration":{kind:"instant",use:()=>"Greater Restoration cast with no slot. Choose its target and effect at the table."},
  "Chemical Mastery: Heal":{kind:"instant",use:()=>"Heal cast with no slot. Apply the healing at the table."},
