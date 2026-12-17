@@ -1226,13 +1226,13 @@ function pcResources(c) {
   if(ed==="2024"&&clsLv(c,"Warlock")>=9)add("freeContactPatron","Contact Patron",1,"long");
   if (has("Font of Magic")) add("sorc", "Sorcery points", CLV("Sorcerer"), "long");
   if (has("Favored Enemy") && ed === "2024") add("hmark", "Free Hunter's Mark", CLV("Ranger") >= 17 ? 6 : CLV("Ranger") >= 13 ? 5 : CLV("Ranger") >= 9 ? 4 : CLV("Ranger") >= 5 ? 3 : 2, "long");
-  if(ed==="2024"&&classFeatureLevel(c,"Cleric")>=10)add("divineIntervention","Divine Intervention",1,"long");
   if(clsLv(c,"Artificer")>=7)add("flashGenius","Flash of Genius",Math.max(1,m.int),ed==="2024"?(clsLv(c,"Artificer")>=20&&artificerAttunedCount(c)>0?"short":clsLv(c,"Artificer")>=14?"short1":"long"):"long");
   if(ed==="2024"&&clsLv(c,"Artificer")>=1)add("tinkersMagic","Tinker's Magic",Math.max(1,m.int),"long");
   if(ed==="2024"&&clsLv(c,"Artificer")>=2)add("replicateCreation","Replicate Magic Item (rest creation)",artificerPlanLimitsFor(c,"2024",clsLv(c,"Artificer")).active,"long");
   if(artificerInfusionLevel(c)>=2)add("infusionCreation","Infuse Item (rest creation)",artificerPlanLimitsFor(c,"2014",artificerInfusionLevel(c)).active,"long");
   if(alchemistElixirOwner(c))add("alchemistElixirs","Experimental Elixir batch",1,"long");
   artificerSubResources(c,add,m,ed,prof);
+  clericDomainResources(c,add,m,ed);
   rogueSubResources(c,add,m,ed,prof);
   druidSubResources(c,add);
   if(artilleristCannonOwner(c))add("artilleristFreeCannon","Free Eldritch Cannon",1,"long");
@@ -1708,7 +1708,7 @@ function pcAbilities(c) {
   if(ed==="2024"&&clsLv(c,"Warlock")>=2)add("Magical Cunning","1 minute","Recover expended Pact Magic slots: "+(clsLv(c,"Warlock")>=20?"all":"up to half the maximum, rounded up")+".","magicalCunning");
   if (has("Font of Magic")) add("Font of Magic", "Bonus action", "Turn a spell slot into sorcery points, or spend 2/3/5/6/7 points for a level 1–5 slot.", "sorc");
   if (has("Metamagic")) add("Metamagic", "When casting", (ed==="2024"?"Spend Sorcery Points for selected Metamagic. Revised Twinned Spell costs 1 point for a spell whose higher-slot rules add a target; adjudicate spell eligibility and timing.":"Spend Sorcery Points for selected Metamagic, with legacy Twinned Spell costing the spell level (minimum 1).")+(choiceOf(c,"Metamagic").length?"":" You haven't picked your Metamagic options yet: choose them under Features."), "sorc");
-  if(ed==="2024"&&classFeatureLevel(c,"Cleric")>=10)add("Divine Intervention","Magic action","Cast an eligible Cleric spell without a slot or Material components. Select the spell and resolve its rules manually.","divineIntervention");
+  if(classFeatureLevel(c,"Cleric")>=10)add("Divine Intervention","Magic action",ed==="2024"?"Cast an eligible Cleric spell without a slot or Material components. Select the spell and resolve its rules manually.":"Ask your deity for aid: roll d100. If the roll is your Cleric level or lower, the deity intervenes (automatic at level 20). After a success you cannot use it for 7 days; after a failure you can try again after a Long Rest.","divineIntervention");
   if(clsLv(c,"Artificer")>=7)add("Flash of Genius","Reaction",`Add ${sgn(ed==="2024"?Math.max(1,m.int):m.int)} to your or a creature’s eligible ability check or saving throw within 30 feet. ${ed==="2024"?"Use after a failed roll.":"Use before success or failure is determined."} Apply the bonus manually.`,"flashGenius");
   if(ed==="2024"&&clsLv(c,"Artificer")>=1)add("Tinker's Magic","Magic action","Create eligible mundane gear using Tinker's Tools; the item vanishes at your next Long Rest.","tinkersMagic");
   if(ed==="2024"&&clsLv(c,"Artificer")>=2)add("Replicate Magic Item","After Long Rest","Create an item from a known eligible plan. At the active limit the oldest replica vanishes. Confirm tool and rest timing.","replicateCreation");
@@ -1738,12 +1738,10 @@ function pcAbilities(c) {
     if(elixirs.length)add("Remove Experimental Elixir","Disposal or record correction",elixirs.length+" tracked. Remove a vial without rolling or applying effects.");
   }
   artificerSubAbilities(c,add,ed);
-<<<<<<< HEAD
+  clericDomainAbilities(c,add,ed);
   sorcererAbilities(c,add,ed);
-=======
   rogueSubAbilities(c,add,ed);
   druidSubAbilities(c,add);
->>>>>>> origin/ui/production-audit
   const cannonOwner=artilleristCannonOwner(c);
   if(cannonOwner){
     const cannons=artilleristTrackedCannons(c);
@@ -2004,7 +2002,7 @@ function pcAbilities(c) {
   for(const spec of psionicActions(c))add(spec.name,spec.when,spec.text,spec.res,spec.owner);
   for(const spec of monkActions)add(spec.name,spec.when,spec.text,spec.res,spec.owner);
   for(const spec of subclassRecoverySpecs(c))add(spec.name,"No action",spec.text,null,spec.owner);
-  return A;
+  return clericDedupeAbilities(A);
 }
 /* ---- activated abilities: Activate / End for lasting effects, Use for one-off ones; active effects change the sheet ---- */
 function rollDice(expr) {

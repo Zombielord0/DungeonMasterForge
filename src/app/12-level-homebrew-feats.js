@@ -934,6 +934,7 @@ function profInfo(c,skipArtificerSpecialist=false) {
       else picks.push("one language of your choice (Genasi)");
     }
   }
+  for(const language of clericKnowledgeLanguages(c))if(!langs.includes(language))langs.push(language);
   if(isLegacyGith(c,"Githyanki")){
     const proficiency=choiceOf(c,"Decadent Mastery proficiency")[0];
     if(proficiency?.startsWith("tool:")&&LEGACY_GITH_TOOLS.includes(proficiency.slice(5)))

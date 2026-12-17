@@ -1504,6 +1504,10 @@ function syncGrantedSpells(c) {
         addChoice(selected,0,{...classSource,feature},()=>({known:true}),sp=>(sp.c||[]).includes(baseClassOf(cls)));
       }
     }
+    if(ed==="2014"&&baseClassOf(cls)==="Cleric"&&characterSubclassLevel(c,"Cleric","Nature Domain")>=1){
+      const key="Acolyte of Nature Cantrip",selected=choiceOf(c,key).filter(name=>CHOICES[key].opts(c).some(([id])=>id===name)).slice(0,1);
+      addChoice(selected,0,{kind:"subclass",name:"Nature Domain",cls:"Cleric",feature:"Acolyte of Nature"},()=>({}),sp=>(sp.c||[]).includes("Druid"));
+    }
     /* 2024 Blessed Warrior and Druidic Warrior: two cantrips that count as this class's spells */
     if(ed==="2024"&&styleAltChosen(c,baseClassOf(cls))){
       const [style,list]=STYLE_ALTS_2024[baseClassOf(cls)],key=style+" Cantrips";

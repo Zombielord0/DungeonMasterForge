@@ -49,6 +49,8 @@ function applyCoreSkillChoices(c){
     if(s.efotaVersatilityGranted){s.p=false;s.x=false;delete s.efotaVersatilityGranted;}
     if(s.gearAcumenExpert){s.x=false;delete s.gearAcumenExpert;}
     if(s.gearAcumenGranted){s.p=false;s.x=false;delete s.gearAcumenGranted;}
+    if(s.domainExpert){s.x=false;delete s.domainExpert;}
+    if(s.domainGranted){s.p=false;s.x=false;delete s.domainGranted;}
   }
   if(typeof bardSubSkills==="function")bardSubSkills(c);
   if(characterSubclassLevel(c,"Bard","College of Lore")>=3){const options=new Set(CHOICES["Lore Bonus Proficiencies"].opts(c).map(x=>x[0]));for(const name of [...new Set(choiceOf(c,"Lore Bonus Proficiencies"))].filter(n=>options.has(n)).slice(0,3)){const s=c.skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s.loreGranted=true;}}}
@@ -57,6 +59,7 @@ function applyCoreSkillChoices(c){
     const selection=choiceOf(c,"Order Bonus Proficiency")[0]||choiceOf(c,"Bonus Proficiencies")[0];
     if(["Intimidation","Persuasion"].includes(selection))choose(selection,"orderGranted");
   }
+  clericDomainSkills(c);
   if(characterSubclassLevel(c,"Fighter","Purple Dragon Knight (Banneret)")>=7){
     const p=skills.find(s=>s.s==="Persuasion");
     if(p){
