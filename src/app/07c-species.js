@@ -587,6 +587,10 @@ function subLabel(ed, race, sub) {
 }
 const raceLabel = c => subLabel(edOf(c), c.race, c.sub || (c.race === "Dragonborn" ? c.ancestry : null));
 const FEAT_DESC_2024 = {
+  "Feral Instinct":"You have Advantage on Initiative rolls.",
+  "Rage":"Enter Rage as a Bonus Action if you are not wearing Heavy armor. While raging, you resist Bludgeoning, Piercing, and Slashing damage, have Advantage on Strength checks and saves, and add Rage Damage when a weapon attack or Unarmed Strike using Strength deals damage. The bonus starts at +2, rises to +3 at level 9, and reaches +4 at level 16. During Rage you cannot cast spells or maintain Concentration. Rage runs through the end of your next turn. It ends early if you put on Heavy armor or become Incapacitated. On later turns, extend it through the end of the following turn by making an attack roll against an enemy, making an enemy attempt a save, or spending a Bonus Action specifically to extend Rage. Rage lasts up to 10 minutes. Uses start at 2 and increase to 3 at level 3, 4 at 6, 5 at 12, and 6 at 17. Recover one use on a Short Rest and all on a Long Rest. Persistent Rage changes duration and recovery at level 15.",
+  "Danger Sense":"You have Advantage on Dexterity saving throws while you are not Incapacitated.",
+  "Relentless Rage":"While raging, if you drop to 0 Hit Points without dying outright, you can make a Constitution save to have Hit Points equal to twice your Barbarian level instead. The DC starts at 10 and rises by 5 after each use. A Short or Long Rest resets it to 10.",
   "Primal Knowledge":"Gain one skill proficiency from the Barbarian class list. While raging, you may use Strength for Acrobatics, Intimidation, Perception, Stealth, and Survival checks (resolve substituted ability checks manually).",
   "Instinctive Pounce":"As part of the Bonus Action to enter Rage, move up to half your Speed.",
   "Brutal Strike":"When using Reckless Attack, you can give up its Advantage on one Strength-based attack on your turn, provided the roll does not have Disadvantage. On a hit, deal 1d10 extra damage of the attack’s type and choose Forceful Blow (push 15 feet and optionally move up to half Speed toward the target without provoking Opportunity Attacks) or Hamstring Blow (reduce its Speed by 15 feet until your next turn starts).",
@@ -859,6 +863,11 @@ function featDesc(f, c, feature) {
   const A = c && c.ancestry && DRAGON_ANCESTRY[c.ancestry];
   if (f === "Draconic Ancestry") return A ? `${c.ancestry} dragon: your breath weapon and resistance are ${A.type}.` : "Your dragon color sets your breath weapon and resistance.";
   if (f === "Breath Weapon") return edOf(c) === "2024" ? (A ? `Replace one attack: exhale ${A.type} in a 15 ft cone or 30 ft line (DEX save) — damage and DC under Attacks.` : "Replace one attack with a cone or line of energy; damage and DC under Attacks.") : A ? `Exhale ${A.type} in a ${A.shape} (${A.save} save) — damage and DC under Attacks.` : "Exhale destructive energy; damage and DC under Attacks.";
+  if (ed === "2024" && cls === "Barbarian" && !feature?.mc) {
+    if (f === "Weapon Mastery") return "Choose 2 kinds of Simple or Martial melee weapons you're proficient with to master (3 at level 4, 4 at level 10). You can use the mastery property of those weapons. After a Long Rest you can change one choice. The attack shows the chosen mastery; adjudicate its target effects manually.";
+    if (f === "Improved Brutal Strike" && +feature?.l >= 17) return "Brutal Strike's extra damage rises to 2d10, and you can apply two different Brutal Strike effects to the same hit.";
+    if (f === "Improved Brutal Strike") return "Brutal Strike gains two more effects: Staggering Blow (the target has Disadvantage on its next saving throw and can't make Opportunity Attacks until your next turn starts) and Sundering Blow (the next attack roll another creature makes against the target before your next turn gains a +5 bonus; bonuses from several Sundering Blows don't stack).";
+  }
   const sd = subFeatDesc(f, c, feature); if (sd) return sd;
   const td = hbTraitDesc(f, c); if (td) return td;
   const lineage = c && PC_RACES[edOf(c)]?.[c.race]?.subs?.[c.sub || c.ancestry];

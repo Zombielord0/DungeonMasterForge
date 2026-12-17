@@ -119,7 +119,7 @@ function rollState(c, kind, ab, o = {}) {
     if (ed === "2014" && n >= 1) S.dis.push("exhaustion");
     if (o.skill === "Stealth" && c.acStealthDis) S.dis.push("armor (Stealth)");
     if(kind==="check"&&ab==="dex"&&o.skill==="Stealth"&&c.armorerArcaneArmor&&armorerArcaneArmorActive(c,pcAC(c).bodyId,"Infiltrator"))S.adv.push("Infiltrator Arcane Armor");
-    if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
+    if (ab === "str" && isActive(c, "Rage") && !wearingHeavyArmor(c)) S.adv.push("Rage");
     if (kind === "check") for (const item of inventorySkillAdvantageSources(c, o.skill, ab, ed)) S.adv.push(`${item} (equipped)`);
   }
   if (kind === "save" && o.spellSave === true) for (const item of inventorySpellSaveAdvantageSources(c, ed)) S.adv.push(`${item} (equipped)`);
@@ -148,14 +148,14 @@ function rollState(c, kind, ab, o = {}) {
     if (sd) { const k = ["paralyzed", "petrified", "stunned", "unconscious"].find(on); if (k) S.fail = k; }
     if (ab === "dex" && on("restrained")) S.dis.push("restrained");
     if (ed === "2014" && n >= 3) S.dis.push("exhaustion");
-    if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
+    if (ab === "str" && isActive(c, "Rage") && !wearingHeavyArmor(c)) S.adv.push("Rage");
     if (o.conc && ab==="con" && featTaken(c, "War Caster")) S.adv.push("War Caster");
     if(o.conc&&ab==="con"&&hasChoice(c,"Eldritch Invocations","mind"))S.adv.push("Eldritch Mind");
     if(o.speciesSaveContext)S.adv.push(...speciesSaveSources(c,ab,o.speciesSaveContext));
     if(revisedEberronSpecies(c,"kalashtar")&&["wis","cha"].includes(ab))S.adv.push("Dual Mind");
   }
   if(kind==="check"&&o.escapeGrapple&&giantBuild(c))S.adv.push("Powerful Build");
-  if(ed==="2024"&&kind==="save"&&ab==="dex"&&classFeatureLevel(c,"Barbarian")>=2&&!COND_INCAP.some(on))S.adv.push("Danger Sense");
+  if(kind==="save"&&ab==="dex"&&classFeatureLevel(c,"Barbarian")>=2&&!COND_INCAP.some(on)&&(ed==="2024"||!on("blinded")&&!on("deafened")))S.adv.push("Danger Sense");
   if(kind==="save"&&ed==="2014"&&clsLv(c,"Artificer")>=20)S.pen+=artificerAttunedCount(c);
   if (ed === "2024" && n) S.pen = -2 * n;
   if(kind==="save"&&ed==="2024"&&["int","wis","cha"].includes(ab)&&c.traits?.includes("Gnomish Cunning"))
@@ -345,6 +345,13 @@ function rollDamage(c, label, a, crit, options={}) {
     const extra=rollDice("1d"+savage[1]);
     total+=extra.total;
     txt.push("Savage Attacks: "+extra.text);
+  }
+  /* 2014 Barbarian: Brutal Critical adds 1 weapon die at level 9, 2 at 13 and 3 at 17 on a melee weapon critical hit */
+  const bcl=crit&&edOf(c)==="2014"&&a.iid&&a.melee?classFeatureLevel(c,"Barbarian"):0,bcDice=bcl>=17?3:bcl>=13?2:bcl>=9?1:0,bcSides=String(a.dmg).match(/^\d*d(\d+)/)?.[1];
+  if(bcDice&&bcSides){
+    const extra=rollDice(bcDice+"d"+bcSides);
+    total+=extra.total;
+    txt.push("Brutal Critical: "+extra.text);
   }
   total = Math.max(0, total);
   rollLog(c, { label, total, note: `${crit ? "critical: dice doubled · " : ""}${txt.join(" · ")}`, dmg: true }, { die: +(String(a.dmg).match(/d(\d+)/) || [])[1] || 0 });
