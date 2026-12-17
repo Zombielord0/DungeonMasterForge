@@ -175,8 +175,8 @@ function ccEditorHTML(c, key, base, d) {
     ${(d.effects || []).length < CC_MAX_EFFECTS ? `<button type="button" class="btn sm" data-cc-add>Add an effect</button>` : ""}
     <h4 class="cc-h">Art</h4><div class="cc-pic">${picOk(pic) ? `<img class="cc-art" src="${esc(pic)}" alt="Art for ${esc(d.name || base.name)}" width="96" height="96"><button type="button" class="btn sm" data-cc-picdel>Remove art</button>` : `<span class="muted">No art</span>`}
       <label class="btn sm">${picOk(pic) ? "Change art" : "Add art"}<input type="file" accept="image/*" data-cc-pic hidden></label></div>
-    <p class="hint" role="status" data-cc-status></p>
-    <div class="row" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap">${ccGet(ACTX.c, key) ? `<button class="btn" type="button" data-cc-reset style="flex:0 0 auto">Reset to the rules</button>` : ""}<button class="btn" type="button" data-actclose style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" data-cc-save style="flex:0 0 auto">Save</button></div>`;
+    <div class="cc-foot"><p class="hint cc-status" role="status" data-cc-status></p>
+    <div class="row" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap">${ccGet(ACTX.c, key) ? `<button class="btn" type="button" data-cc-reset style="flex:0 0 auto">Reset to the rules</button>` : ""}<button class="btn" type="button" data-actclose style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" data-cc-save style="flex:0 0 auto">Save</button></div></div>`;
 }
 function ccRead() {
   const box = $("#actBox"), val = sel => box.querySelector(sel)?.value ?? "";
@@ -190,7 +190,9 @@ function ccRead() {
 function ccRender(draft) {
   const { c, key } = ACTX.cc, base = ccRules(c, key); if (!base) return;
   ACTX.cc.resetArmed = false;
-  $("#actBox").innerHTML = ccEditorHTML(c, key, base, draft);
+  const box = $("#actBox"), top = box.scrollTop; /* keep the place when adding or removing an effect */
+  box.innerHTML = ccEditorHTML(c, key, base, draft);
+  box.scrollTop = top;
 }
 function ccOpen(c, key) {
   const base = ccRules(c, key);
