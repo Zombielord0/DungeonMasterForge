@@ -454,7 +454,7 @@ textarea[data-list=party]{min-height:150px}
 .vit{text-align:center;background:var(--well);border:1px solid #0d0c0b;border-radius:6px;padding:6px;box-shadow:inset 0 2px 6px rgba(0,0,0,.65)}
 .vit b{display:block;font-family:Cinzel,serif;font-size:22px;color:var(--text)}
 .vit span{font-family:Cinzel,serif;font-size:10.5px;letter-spacing:.1em;color:#b8ad9a;text-transform:uppercase}
-.skills{columns:2;column-gap:20px;font-size:15px}
+.skills{columns:2 190px;column-gap:20px;font-size:15px} /* one column when the box is narrow, so names never break mid-word */
 @media (max-width:600px){.skills{columns:1}}
 .skills div{break-inside:avoid;display:flex;justify-content:space-between;border-bottom:1px dotted rgba(255,255,255,.08);padding:1px 0}
 .skills .p{color:var(--gold2)}
@@ -1181,6 +1181,8 @@ nav a[hidden]{display:none}
 .vit-roll{display:block;margin:0 auto;font-family:Cinzel,serif;font-size:22px;font-weight:700}
 .rc-sk{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .rc-sk .sk-name{background:none;border:none;color:inherit;font:inherit;cursor:pointer;text-align:left;padding:1px 0;flex:1}
+.rc-sk .sk-name{min-width:0;overflow-wrap:normal;word-break:normal;hyphens:none}
+.rc-sk .sk-name .muted{white-space:nowrap}
 .rc-sk .sk-roll{font-weight:700}
 .atk-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .atk-row>div:first-child{flex:1 1 240px}

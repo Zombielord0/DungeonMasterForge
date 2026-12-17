@@ -343,7 +343,8 @@ const DEDICATED_SUBCLASS_ACTIONS=new Set([
   "Symbiotic Entity","Halo of Spores","Spreading Spores","Fungal Infestation",
   "Fighting Spirit","Tireless Spirit","Warding Maneuver","Unwavering Mark","Ferocious Charger","Strength before Death",
   "Star Map","Starry Form","Cosmic Omen","Soul Cleave","Regain Soul Fragment","Spiritual Protectors",
-  "Giant's Might","Runic Shield","Great Stature"
+  "Giant's Might","Runic Shield","Great Stature",
+  "Alchemical Savant","Alchemical Eruption","Conjured Cauldron","Arcane Firearm","Guided Precision","Unerring Path","Jolt to Life","Facilitated Revival","Life Transfer"
 ]);
 const KNIGHT_RUNES={
   Cloud:{skills:["Sleight of Hand","Deception"],passive:"Advantage on Sleight of Hand and Deception.",when:"Reaction",trigger:"Confirm a hit on you or a visible creature within 30 feet.",effect:"Redirect the original attack roll to a different creature within 30 feet of you, excluding the attacker. The original attack range does not restrict this transfer."},
@@ -1219,9 +1220,10 @@ function pcResources(c) {
   if(ed==="2024"&&classFeatureLevel(c,"Cleric")>=10)add("divineIntervention","Divine Intervention",1,"long");
   if(clsLv(c,"Artificer")>=7)add("flashGenius","Flash of Genius",Math.max(1,m.int),ed==="2024"?(clsLv(c,"Artificer")>=20&&artificerAttunedCount(c)>0?"short":clsLv(c,"Artificer")>=14?"short1":"long"):"long");
   if(ed==="2024"&&clsLv(c,"Artificer")>=1)add("tinkersMagic","Tinker's Magic",Math.max(1,m.int),"long");
-  if(ed==="2024"&&clsLv(c,"Artificer")>=2)add("replicateCreation","Replicate Magic Item (rest creation)",artificerPlanLimits("2024",clsLv(c,"Artificer")).active,"long");
-  if(artificerInfusionLevel(c)>=2)add("infusionCreation","Infuse Item (rest creation)",artificerPlanLimits("2014",artificerInfusionLevel(c)).active,"long");
+  if(ed==="2024"&&clsLv(c,"Artificer")>=2)add("replicateCreation","Replicate Magic Item (rest creation)",artificerPlanLimitsFor(c,"2024",clsLv(c,"Artificer")).active,"long");
+  if(artificerInfusionLevel(c)>=2)add("infusionCreation","Infuse Item (rest creation)",artificerPlanLimitsFor(c,"2014",artificerInfusionLevel(c)).active,"long");
   if(alchemistElixirOwner(c))add("alchemistElixirs","Experimental Elixir batch",1,"long");
+  artificerSubResources(c,add,m,ed,prof);
   if(artilleristCannonOwner(c))add("artilleristFreeCannon","Free Eldritch Cannon",1,"long");
   if(cartographerLevel(c)>=3)add("cartographerAtlas","Adventurer’s Atlas set",1,"long");
   if(ed==="2014"&&expansionSubclassLevel(c,"Artificer","Armorer")>=3)add("armorerField","Defensive Field",prof,"long");
@@ -1707,6 +1709,7 @@ function pcAbilities(c) {
       " Rolls any healing or temporary HP and consumes only that vial. Apply the results to the confirmed drinker yourself.");
     if(elixirs.length)add("Remove Experimental Elixir","Disposal or record correction",elixirs.length+" tracked. Remove a vial without rolling or applying effects.");
   }
+  artificerSubAbilities(c,add,ed);
   const cannonOwner=artilleristCannonOwner(c);
   if(cannonOwner){
     const cannons=artilleristTrackedCannons(c);
@@ -2345,6 +2348,14 @@ function artificerPlanLimits(ed,lv){
  const steps=[6,10,14,18].filter(n=>lv>=n).length;
  return {known:4+(ed==="2024"?steps:2*steps),active:2+steps};
 }
+/* Armorer level 9: 2014 Armor Modifications (+2 active infusions, on the Arcane Armor); 2024 Improved Armorer (+1 plan known, +1 active, an Armor plan) */
+function artificerPlanLimitsFor(c,ed,lv){
+ const b=artificerPlanLimits(ed,lv);
+ if(lv>=2&&c&&typeof expansionSubclassLevel==="function"&&expansionSubclassLevel(c,"Artificer","Armorer")>=9){
+  if(ed==="2024"){b.known+=1;b.active+=1;}else b.active+=2;
+ }
+ return b;
+}
 // Source: Forge of the Artificer (2024), magic item plans and Soul of Artifice.
 function artificerGenericPlanEligible(lv,x){
  if(!x||x.cursed===true||x.curse||/\bcurs(?:e|ed|es|ing)\b/i.test(x.d||""))return false;
@@ -2610,6 +2621,7 @@ function artilleristCannonSheetHTML(c){
  if(!owner)return "";
  const max=5*owner.level;
  return artilleristTrackedCannons(c).map((cannon,i)=>`<div class="abl"><div class="abl-h"><b>Eldritch Cannon ${i+1}: ${esc(cannon.type)}</b></div><div class="ft-desc">
+   <button type="button" class="btn sm" data-cannon-fight="${esc(cannon.id)}">Add to a fight</button>
    <p>AC 18 · Immune to Poison and Psychic damage</p>
    <label>Current HP <input aria-label="Cannon ${i+1} current HP" type="number" min="0" max="${max}" step="1" value="${artilleristCannonHP(c,cannon)}" data-artillerist-cannon-hp="${esc(cannon.id)}" ${c.death?.dead?"disabled":""}> / ${max}</label>
    <p class="hint">Enter HP after adjudicating damage or repairs. Recording 0 HP removes this cannon.${owner.revised&&owner.level>=9?" Resolve any qualifying detonation reaction before recording 0 HP.":""}</p></div></div>`).join("");
@@ -2734,7 +2746,7 @@ function artificerLegacyInfusionOptions(c){
 }
 function artificerInfusionKnown(c,name){
  const lv=artificerInfusionLevel(c);
- if(lv<2||!choiceOf(c,"Infuse Item").slice(0,artificerPlanLimits("2014",lv).known).includes(name))return false;
+ if(lv<2||!choiceOf(c,"Infuse Item").slice(0,artificerPlanLimitsFor(c,"2014",lv).known).includes(name))return false;
  return Object.entries(ARTIFICER_INFUSIONS).some(([l,names])=>lv>=+l&&names.includes(name))||legacyReplicaEligible(lv,legacyReplicaRef(name));
 }
 function artificerInfusionObject(c,i,name){
@@ -2795,7 +2807,7 @@ function artificerEndInfusion(c,i){
 }
 function artificerInfusionDisplacements(c){
  const active=artificerInfusions(c).sort((a,b)=>(+a.artificerInfusion.created||0)-(+b.artificerInfusion.created||0));
- const cap=artificerPlanLimits("2014",artificerInfusionLevel(c)).active;
+ const cap=artificerPlanLimitsFor(c,"2014",artificerInfusionLevel(c)).active;
  return cap>0?active.slice(0,Math.max(0,active.length-cap+1)):[];
 }
 function artificerApplyInfusion(c,key){
@@ -2840,7 +2852,7 @@ function artificerLegacyDeath(c,id){
 function artificerInfusionCleanup(c){
  for(const i of c.inv||[])if(i.artificerInfusion?.owner===c.id&&(!artificerInfusionKnown(c,i.artificerInfusion.name)||+i.qty!==1))artificerEndInfusion(c,i);
  const active=artificerInfusions(c).sort((a,b)=>a.artificerInfusion.created-b.artificerInfusion.created);
- const cap=artificerPlanLimits("2014",artificerInfusionLevel(c)).active;
+ const cap=artificerPlanLimitsFor(c,"2014",artificerInfusionLevel(c)).active;
  for(const i of active.slice(0,Math.max(0,active.length-cap)))artificerEndInfusion(c,i);
 }
 function artificerFocusAttackBonus(c){return Math.max(0,...(c.inv||[]).filter(i=>i.eq&&+i.qty===1).map(i=>artificerInfusionBonus(c,i,"focus")));}
@@ -2887,7 +2899,7 @@ function artificerPlanOptions(c){
 }
 function artificerKnownPlans(c,options=artificerPlanOptions(c)){ /* options: pass them when already built (one catalogue scan) */
  const allowed=new Set(options.map(x=>x[0]));
- return [...new Set(choiceOf(c,"Replicate Magic Item"))].filter(id=>allowed.has(id)).slice(0,artificerPlanLimits("2024",clsLv(c,"Artificer")).known);
+ return [...new Set(choiceOf(c,"Replicate Magic Item"))].filter(id=>allowed.has(id)).slice(0,artificerPlanLimitsFor(c,"2024",clsLv(c,"Artificer")).known);
 }
 function artificerReplicas(c){return (c.inv||[]).filter(i=>i.artificerOrigin?.kind==="replica"&&i.artificerOrigin.owner===c.id&&+i.qty===1&&i.ref===i.artificerOrigin.plan);}
 // Inventory arrows change presentation, not the age of a creation.
@@ -2949,7 +2961,7 @@ function artificerCreateOptions(c){
  return options.filter(x=>known.has(x[0])&&!active.has(x[0]));
 }
 function artificerReplicaDisplacements(c,ordered=artificerReplicaOrder(c,false)){
- const cap=artificerPlanLimits("2024",clsLv(c,"Artificer")).active;
+ const cap=artificerPlanLimitsFor(c,"2024",clsLv(c,"Artificer")).active;
  return cap>0?ordered.slice(0,Math.max(0,ordered.length-cap+1)):[];
 }
 function artificerReplacementTargets(c,action,choice){
@@ -4294,6 +4306,7 @@ function actDialogClick(e) {
   if(ccDialogClick(e))return;
   if(e.target.closest("[data-companion-track]")){companionEncounterApply();return;}
   if(e.target.closest("[data-summon-track]")){summonTrackApply();return;}
+  if(e.target.closest("[data-cannon-fight-go]")){cannonFightApply();return;}
   if(e.target.closest("[data-summon-creatures]")){summonCreatureApply();return;}
   if(e.target.closest("[data-comp-fight-go]")){compFightGo();return;}
   if(e.target.closest("[data-ham-calc]")){

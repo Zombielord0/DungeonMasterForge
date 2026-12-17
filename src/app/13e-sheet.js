@@ -219,7 +219,7 @@ function sheetSizeVitHTML(c) {
 function sheetSubclassFieldHTML(c) {
   const id = esc(c.id);
   if (needsSubclass(c)) return `<label class="rc-sub">Subclass<button class="rc-sub-btn need" type="button" data-subpick="${id}" title="${esc(c.cls)} subclass not chosen"><span>Choose…</span><span class="rc-sub-act" aria-hidden="true">⚠</span></button></label>`;
-  if (c.subclass) return `<label class="rc-sub">Subclass<button class="rc-sub-btn" type="button" data-subchange="${id}" title="Pick a different ${esc(c.cls)} subclass, for example the book version instead of a homebrew copy"><span>${esc(c.subclass)}</span><span class="rc-sub-act">Change</span></button></label>`;
+  if (c.subclass && clsLv(c, c.cls) >= (+subclassLevel(edOf(c), c.cls) || 0)) return `<label class="rc-sub">Subclass<button class="rc-sub-btn" type="button" data-subchange="${id}" title="Pick a different ${esc(c.cls)} subclass, for example the book version instead of a homebrew copy"><span>${esc(c.subclass)}</span><span class="rc-sub-act">Change</span></button></label>`;
   return `<label class="rc-sub">Subclass<span class="rc-sub-btn muted">At level ${esc(subclassLevel(edOf(c), c.cls))}</span></label>`;
 }
 function rosterHTML(c) {
@@ -570,6 +570,8 @@ spFiltersSync();
       const msg=ccRoll(c,ccRollBtn.dataset.ccRoll,+ccRollBtn.dataset.ccIndex);
       if(msg&&typeof msg==="object"){if(msg.amount!==undefined)actResultDialog(c,msg);else toast(msg.msg);}else if(msg)toast(msg);return;
     }
+    const cfBtn=e.target.closest("[data-cannon-fight]");
+    if(cfBtn){cannonFightDialog(c,cfBtn.dataset.cannonFight);return;}
     const comp=e.target.closest("[data-companion-op]");
     if(comp){
       const key=comp.dataset.companionKey,op=comp.dataset.companionOp;if(!Object.hasOwn(SUB_COMPANIONS,key))return;
