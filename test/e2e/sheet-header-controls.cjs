@@ -108,6 +108,10 @@ const assert=require("node:assert/strict");
       assert.ok(await page.locator('#rosterMain [data-rf="name"]').isVisible()&&await page.locator('#rosterMain [data-rf="ac"]').isVisible());
       await page.locator("#ruSheetSummary .ru-sheet-edit").click();
       assert.equal(await page.locator('#rosterMain [data-rf="name"]').isVisible(),false);
+      const fonts=await page.evaluate(()=>{const f=s=>[...document.querySelectorAll("#rosterMain .sheet-head "+s)].filter(e=>e.getClientRects().length).map(e=>getComputedStyle(e).fontFamily);
+        return {nums:[".ab-in",".ab .roll-b",".vit input",".vit:not(.vit-size) b",'.rc-grid input[type=number]'].flatMap(f),labels:[".ab .n",".vit > span"].flatMap(f)};});
+      assert.ok(fonts.nums.length>10&&fonts.nums.every(x=>x.startsWith('"Literata Numerals"')),JSON.stringify(fonts.nums));
+      assert.ok(fonts.labels.length>10&&fonts.labels.every(x=>x.includes("Georgia")),JSON.stringify(fonts.labels));
       console.log("PASS",ed,width,"header matches the mockup; the pencil and HP plate open name, HP and AC");
       for(const [label,sel] of Object.entries(jumps)){
         const button=page.locator("#rosterMain [data-ru-head-foot] .ru-sheet-jumps").getByRole("button",{name:label,exact:true});
