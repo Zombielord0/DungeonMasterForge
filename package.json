@@ -11,6 +11,7 @@
     "test:c1-warlock-lessons": "node tools/build.mjs --quiet && node test/e2e/c1-warlock-lessons.cjs",
     "test:c1-warcaster": "node tools/build.mjs --quiet && node test/e2e/c1-warcaster.cjs",
     "test:c1-progression": "node tools/build.mjs --quiet && node test/e2e/c1-generated-progression.cjs",
+    "test:barbarian-subs": "node tools/build.mjs --quiet && node test/e2e/barbarian-subs.cjs",
     "test:monk-qa": "node tools/build.mjs --quiet && node test/e2e/monk-qa.cjs",
     "test:paladin-qa": "node tools/build.mjs --quiet && node test/e2e/paladin-qa.cjs",
     "test:barbarian-qa": "node tools/build.mjs --quiet && node test/e2e/barbarian-qa.cjs",
