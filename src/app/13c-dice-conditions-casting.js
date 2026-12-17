@@ -594,6 +594,7 @@ function spellPlan(sp) {
 function spellTweak(c, sp, P) {
   if (P.manual) return P;
   if (sp.n === "Eldritch Blast") { const L = totalLv(c); P.count = 1 + (L >= 5) + (L >= 11) + (L >= 17); P.cantripTiers = false; }
+  if(sp.l===0&&P.dice&&!P.heal&&Array.isArray(sp.c)&&sp.c.includes("Cleric")&&clericPotentSpellcasting(c))P.flat+=c.mods.wis;
   if(sp.l===0&&P.dice&&!P.heal&&invocationAffects(c,"agonizing",sp.n))P.flat+=c.mods.cha;
   return P;
 }

@@ -242,6 +242,20 @@ function eqWeaponOf(i, ed) {
   return null;
 }
 /* subclasses that give martial weapon proficiency (2014 Tempest and War Domains, the College of Valor) (owner's Tempest cleric, 2026-11-26) */
+/* 2014 domains with Divine Strike at Cleric level 8 (2d8 from 14) and the damage they add */
+const DIVINE_STRIKE_2014 = { "Life Domain": "radiant", "Nature Domain": "cold, fire or lightning (your choice)", "Tempest Domain": "thunder", "Trickery Domain": "poison", "War Domain": "of the weapon's type", "Forge Domain": "fire", "Grave Domain": "necrotic" };
+function clericDivineStrike(c) {
+  const lv = clsLv(c, "Cleric"); if (!lv) return null;
+  if (edOf(c) === "2024") return lv >= 7 && hasChoice(c, "Blessed Strikes", "Divine Strike") ? { dice: lv >= 14 ? "2d8" : "1d8", type: "radiant or necrotic" } : null;
+  const sub = Object.keys(DIVINE_STRIKE_2014).find(n => characterSubclassLevel(c, "Cleric", n) >= 8);
+  return sub ? { dice: lv >= 14 ? "2d8" : "1d8", type: DIVINE_STRIKE_2014[sub] } : null;
+}
+/* Potent Spellcasting: the 2014 Knowledge and Light domains at Cleric level 8, or the 2024 Blessed Strikes choice at 7 */
+function clericPotentSpellcasting(c) {
+  const lv = clsLv(c, "Cleric"); if (!lv) return false;
+  if (edOf(c) === "2024") return lv >= 7 && hasChoice(c, "Blessed Strikes", "Potent Spellcasting");
+  return ["Knowledge Domain", "Light Domain"].some(n => characterSubclassLevel(c, "Cleric", n) >= 8);
+}
 const SUB_MARTIAL = [["Tempest Domain", 1], ["War Domain", 1], ["College of Valor", 3]];
 /* the 2024 War Domain has no martial-weapon proficiency (only the 2014 one does) */
 const subMartialOk = (c, s) => !(s === "War Domain" && edOf(c) === "2024");
@@ -825,6 +839,9 @@ function pcAttacks(c) {
   // Radiant Strikes is an attack rider, never a separate spell-slot cost.
   if(ed==="2024"&&clsLv(c,"Paladin")>=11)out.filter(a=>a.unarmed||(a.iid&&a.melee)).forEach(a=>a.extra.push("1d8 radiant (Radiant Strikes)"));
   if(ed==="2024"&&clsLv(c,"Death Knight")>=11)out.filter(a=>a.unarmed||(a.iid&&a.melee)).forEach(a=>a.extra.push("1d8 necrotic (Runic Strikes)"));
+  /* Cleric Divine Strike (2014 domain feature, or the 2024 Blessed Strikes choice) is a once-per-turn rider on weapon attacks */
+  const strike=clericDivineStrike(c);
+  if(strike)out.filter(a=>a.iid).forEach(a=>a.extra.push(`${strike.dice} ${strike.type} (Divine Strike, once per turn)`));
   // active abilities
   F.atk.forEach(x => out.filter(ATK_F[x.f] || ATK_F.all).forEach(a => { if (x.hit) a.hit += x.hit; if (x.dmg) a.dmgB += x.dmg; if (x.extra) a.extra.push(x.extra); if (x.adv) a.tags.push(x.adv); else if (x.label) a.tags.push(x.label); }));
   const A = pcAC(c);
