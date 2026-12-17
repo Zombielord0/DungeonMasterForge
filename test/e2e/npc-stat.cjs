@@ -64,6 +64,7 @@ const server = http.createServer((req, res) => {
   const card = await p.evaluate(() => ({ on: !!MB.f.cast, cls: MB.f.cast && MB.f.cast.cls, lv: MB.f.cast && MB.f.cast.lv, fb: MB.f.cast && (MB.f.cast.picks[3] || []).includes("Fireball") }));
   check("a Mage copy starts as a 9th-level Wizard with Fireball", card.on && card.cls === "Wizard" && card.lv === 9 && card.fb, JSON.stringify(card));
   check("the card is on the page", await p.locator("#mbCaster [data-scpicks] .chip", { hasText: "Fireball" }).count() === 1);
+  check("the Mage copy has one Spellcasting trait", await p.evaluate(() => MB.f.traits.filter(x => /spellcasting/i.test(x.n)).length) === 1);
   await p.locator('#mbCaster select[data-scadd="3"]').selectOption("Haste"); await p.waitForTimeout(100);
   let tr = await p.evaluate(() => MB.f.traits.find(x => x.cx)?.t || "");
   check("adding a spell rewrites the Spellcasting trait", /3rd level \(3 slots\):.*haste/.test(tr), tr);
@@ -73,6 +74,9 @@ const server = http.createServer((req, res) => {
   await p.locator('#mbCaster select[data-sc="cls"]').selectOption("Cleric"); await p.waitForTimeout(100);
   tr = await p.evaluate(() => MB.f.traits.find(x => x.cx)?.t || "");
   check("a class change fills that class's spells", /cleric spells/.test(tr) && /Wisdom/.test(tr) && /spiritual weapon|guiding bolt|bless/i.test(tr), tr);
+  await p.evaluate(() => { mbOpen(mbFromMonster(monByName(BS.data["2014"], "Mage"))); });
+  await p.locator('#mbCaster [data-sc="on"]').check(); await p.waitForTimeout(100);
+  check("ticking the card on a 2014 caster replaces its trait instead of doubling it", await p.evaluate(() => MB.f.traits.filter(x => /spellcasting/i.test(x.n)).length) === 1);
   await p.goto(URL + "#npc"); await p.waitForTimeout(300);
   await row().locator('[data-nl="open"]').click();
   await row().locator('[data-nl="done"]').click(); await p.waitForTimeout(200);

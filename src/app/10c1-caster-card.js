@@ -39,7 +39,7 @@ function scDefaults(cls, lv) {
 }
 const scOrd = n => n === 0 ? "Cantrips" : n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th") + " level";
 function scWrite(f) {
-  const C = f.cast; f.traits = (f.traits || []).filter(x => !x.cx);
+  const C = f.cast; f.traits = (f.traits || []).filter(x => !x.cx && !(C && /^spellcasting$/i.test(String(x.n).trim()) && /spellcaster/i.test(x.t))); /* the card replaces a stat block's own Spellcasting trait, never doubles it */
   if (!C || !C.cls || !SC_CLASSES[C.cls]) return;
   const [ab, kind] = SC_CLASSES[C.cls], abi = ["str", "dex", "con", "int", "wis", "cha"].indexOf(ab), pb = bsPB(Math.max(0, +f.cr || 0));
   const m = mod(clamp(+f.scores[abi] || 10, 1, 30)), slots = scSlots(C.cls, C.lv), lines = [];
@@ -105,7 +105,7 @@ function scAfter() { scWrite(MB.f); mbRenderList("traits"); scRender(); mbPrevie
   box.addEventListener("click", e => {
     const f = MB.f; if (!f?.cast) return;
     const rm = e.target.closest("[data-scrm]");
-    if (rm) { const [l, n] = rm.dataset.scrm.split("|"); f.cast.picks[+l] = (f.cast.picks[+l] || []).filter(x => x !== n); scAfter(); return; }
+    if (rm) { const v = rm.dataset.scrm, i = v.indexOf("|"), l = v.slice(0, i), n = v.slice(i + 1); f.cast.picks[+l] = (f.cast.picks[+l] || []).filter(x => x !== n); scAfter(); return; }
     if (e.target.closest("[data-scdefault]")) { f.cast.picks = scDefaults(f.cast.cls, f.cast.lv); scAfter(); }
   });
 })();
