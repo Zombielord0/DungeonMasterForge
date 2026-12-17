@@ -630,7 +630,7 @@ for(const level of [6,7,8,9])CHOICES["Mystic Arcanum "+level]={
 };
 function wizardSpellChoicesHTML(c) {
   const choices = WIZARD_SPELL_CHOICES.map(({ choice }) => choiceHTML(c, choice)).join("");
-  return wizardBookHTML(c)+(choices ? `<p class="hint">Choose these spells from your spellbook.</p>${choices}`:"");
+  return wizardBookHTML(c)+(choices ? `<p class="hint">${wizardBookActive(c)?"Choose these spells from your spellbook.":"Until you track your spellbook, these lists show every Wizard spell of the right level. Track the spellbook above to choose only from the spells in it."}</p>${choices}`:"");
 }
 
 for(const cls of MASTERY_CLASSES)CHOICES[masteryKey(cls)]={label:cls+" weapon mastery",n:c=>CharacterProgression.isGestalt(c)?0:masteryLimit(edOf(c),cls,clsLv(c,cls)),opts:c=>masteryOptions(c,cls)};
@@ -1369,6 +1369,9 @@ function characterReadiness(c) {
     }
     else for (const key of featSpellChoiceKeys(c, feat)) addChoice(feat, key);
   }
+  /* Wizard picks that otherwise sit unnoticed in Features (QA, Wizard batch 1) */
+  if (clsLv(c, "Wizard") >= 2 && edOf(c) === "2024" && CHOICES.Scholar) addChoice("Scholar", "Scholar");
+  for (const { choice, feature } of WIZARD_SPELL_CHOICES) if (CHOICES[choice].n(c) > 0) addChoice(feature, choice);
   return checks;
 }
 function readinessFollowUp(c) {

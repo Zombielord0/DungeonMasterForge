@@ -962,7 +962,8 @@ const SUB_ABL = {
   // Wizard
   "Arcane Ward": { when: "Passive" }, "Projected Ward": { when: "Reaction" }, Portent: { when: "Before a visible creature’s roll" },
   "Sculpt Spells": { when: "When casting" }, "Potent Cantrip": { when: "On a cantrip" }, "Empowered Evocation": { when: "On spell damage" }, Overchannel: { when: "When casting" },
-  "Illusory Self": { when: "Reaction", res: ["Illusory Self", () => 1, "short"] }, "Illusory Reality": { when: "Bonus action" }, "Hypnotic Gaze": { when: "Action" }, "Instinctive Charm": { when: "Reaction" },
+  "Illusory Self": { when: "Reaction", res: ["Illusory Self", () => 1, "short"] }, "Illusory Reality": { when: "Bonus action" }, "Hypnotic Gaze": { when: "Action" }, "Instinctive Charm": { when: "Reaction", res: ["Instinctive Charm", () => 1, "long"] },
+  "Arcane Deflection": { book: true, when: "Reaction" }, "Power Surge": { book: true, when: "On a Counterspell or Dispel Magic" }, "Song of Defense": { book: true, when: "Reaction" }, "Command Undead": { book: true, when: "Action" }, "Manifest Mind": { book: true, when: "Bonus action" }, "Tactical Wit": { book: true, when: "Passive" },
   "Benign Transposition": { when: "Action", res: ["Benign Transposition", () => 1, "long"] }, "Grim Harvest": { when: "On a kill" }, "Shapechanger": { when: "Action", res: ["Shapechanger", () => 1, "short"] }, "Spell Breaker": { when: "Bonus action" }
 };
 /* Numbers a subclass changes on the sheet: extra hit points, speed, initiative, crit range, saves, unarmored AC. */
