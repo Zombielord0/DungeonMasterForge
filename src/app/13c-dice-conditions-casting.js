@@ -589,6 +589,9 @@ function spellPlan(sp) {
     || (sp.ref && String(sp.h || "").match(/\+(\d+d\d+)\b[^.]*?\bper (?:spell )?slot level above/i)); if (up) P.per = up[1];
   const many = d.match(/\b(three|two|four)\s+(?:glowing\s+|fiery\s+)?(darts|rays|beams|bolts)\b/i);
   if (many) { P.count = { two: 2, three: 3, four: 4 }[many[1].toLowerCase()]; if (/(one more|one additional|additional)\s+(dart|ray|beam|bolt)/i.test(h)) P.countPer = 1; }
+  /* "a melee spell attack against each of up to five creatures" (Steel Wind Strike): one attack roll and damage roll per target */
+  const eachTarget = d.match(/spell attack against each of up to (two|three|four|five|six)\b/i) || d.match(/choose up to (two|three|four|five|six) creatures[^.]*?make an? (?:melee|ranged) spell attack against each/i);
+  if (eachTarget && !many) P.count = { two: 2, three: 3, four: 4, five: 5, six: 6 }[eachTarget[1].toLowerCase()];
   const sv = (sp.sv || (d.match(/(strength|dexterity|constitution|intelligence|wisdom|charisma)\s+saving throw/i) || [])[1] || "").toLowerCase();
   P.save = AB_WORD[sv] || sv.slice(0, 3);
   P.half = /half as much damage|half damage|half (?:as much )?on (?:a )?success|halved on success/i.test(d);
@@ -1152,11 +1155,11 @@ function castGoRun() {
       const a = rollD20(c, `${sp.n}${count > 1 ? ` ${i + 1}` : ""} attack`, K.atk, "attack", K.ab, K.innateSorcery?{tags:["advantage (Innate Sorcery)"]}:{});
       if (a.fail) { lines.push(`attack ${i + 1}: fails`); shots.push({amount:0,text:"attack fails"}); continue; }
       const expr=a.crit?dice.replace(/^(\d+)d/,(m,n)=>`${2*n}d`):dice,hit=elemental?elementalSpellRoll(c,expr,P.type):rollDice(expr);
-      lines.push(`${count > 1 ? `${sp.n === "Eldritch Blast" ? "beam" : /dart/i.test(sp.d) ? "dart" : "ray"} ${i + 1}: ` : ""}attack ${a.total}${a.crit ? " (critical)" : a.fumble ? " (natural 1, misses)" : ""}, damage ${hit.total}`);
+      lines.push(`${count > 1 ? `${sp.n === "Eldritch Blast" ? "beam" : sp.n === "Steel Wind Strike" ? "target" : /dart/i.test(sp.d) ? "dart" : "ray"} ${i + 1}: ` : ""}attack ${a.total}${a.crit ? " (critical)" : a.fumble ? " (natural 1, misses)" : ""}, damage ${hit.total}`);
       if (!a.fumble) tot += hit.total;
       shots.push({amount:a.fumble?0:hit.total,text:`attack ${a.total}${a.crit?" (critical)":a.fumble?" (natural 1)":""}`});
     }
-    if(count>1&&actShotsDialog(c,{title:sp.n,msg:`${notes.join(" ")} ${lines.join("; ")}.${sp.manualEffects?" "+sp.d:""}`,shots:shots,dtype:P.type||"",elemental,verb:/^Eldritch Blast$/i.test(sp.n)||lines.some(l=>/beam/.test(l))?"beam":"ray"}))return;
+    if(count>1&&actShotsDialog(c,{title:sp.n,msg:`${notes.join(" ")} ${lines.join("; ")}.${sp.manualEffects?" "+sp.d:""}`,shots:shots,dtype:P.type||"",elemental,verb:/^Eldritch Blast$/i.test(sp.n)||lines.some(l=>/beam/.test(l))?"beam":/^Steel Wind Strike$/i.test(sp.n)?"target":"ray"}))return;
     actResultDialog(c, { title: sp.n, msg: `${notes.join(" ")} ${lines.join("; ")}. Apply the damage of the attacks that hit (total if all hit: ${tot}).${sp.manualEffects ? " " + sp.d : ""}`, amount: tot, kind: "damage" });
     return;
   }
