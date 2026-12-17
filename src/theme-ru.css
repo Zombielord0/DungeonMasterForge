@@ -2382,7 +2382,7 @@ html.landing-only #storeBadge{display:none!important}
 
 /* The character sheet's font (owner's pick from ten rulebook-style options, 2026-12-16): Libre Baskerville,
    SIL Open Font License, self-hosted. One family for headings, text and numbers across the sheet. */
-@font-face{font-family:"Libre Baskerville";src:url("/assets/ru-libre-baskerville-400.woff2") format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
+@font-face{font-family:"Libre Baskerville";src:url("/assets/ru-libre-baskerville-400.woff2") format("woff2");font-style:normal;font-weight:400 700;font-display:swap} /* one variable file covers 400 to 700, so bold is real */
 @font-face{font-family:"Libre Baskerville";src:url("/assets/ru-libre-baskerville-400-italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
 #view-roster.active :is(#rosterMain,#ruSheetSummary,#pcSide,#sheetTableTabs,#ruRosterGallery),
 #view-roster.active :is(#rosterMain,#ruSheetSummary,#pcSide,#sheetTableTabs,#ruRosterGallery) :is(*,input,select,button,textarea){

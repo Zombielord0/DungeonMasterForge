@@ -261,7 +261,8 @@ h1,h2{font-family:Cinzel,Georgia,serif}li{margin:6px 0}pre{white-space:pre-wrap;
 <a class="credits-brand" href="/" aria-label="Realms Unbound home"><img src="/assets/realms-unbound-wordmark-v1.webp" width="477" height="205" alt="Realms Unbound"></a>
 <main>
 <h1>Credits and licences</h1>
-<p>The character sheet uses Libre Baskerville. <a href="/licenses/libre-baskerville-ofl.txt">Copyright and SIL Open Font License</a>.</p>\n<p>Character-sheet numerals use Literata. <a href="/licenses/literata-ofl.txt">Copyright and SIL Open Font License</a>.</p>
+<p>The character sheet uses Libre Baskerville. <a href="/licenses/libre-baskerville-ofl.txt">Copyright and SIL Open Font License</a>.</p>
+<p>Character-sheet numerals use Literata. <a href="/licenses/literata-ofl.txt">Copyright and SIL Open Font License</a>.</p>
 <h2>Official rules</h2>
 <p>This work includes material from the System Reference Document 5.1 (“SRD 5.1”) and System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>, licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.</p>
 <h2>Extra books</h2>
