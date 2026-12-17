@@ -107,6 +107,18 @@ const { chromium } = require("playwright");
     });
     assert.match(ed2.sd24, /teleport/i); assert.doesNotMatch(ed2.sd14, /teleport|move up/i); assert.match(ed2.us24, /60/);
     console.log("PASS Ranger subclass abilities (batch 2)");
+    /* Tasha's optional Ranger features and Drakewarden rows */
+    const opt = await page.evaluate(() => {
+      const c = pcEnsure(generateCharacter({ seed:"RANGER-OPT", ed:"2014", cls:"Ranger", level:14, race:"Human", bg:"Sage", subclass:"Hunter" }));
+      const before = pcAbilities(c).some(a => /Favored Foe/.test(a.name));
+      c.optRanger = true;
+      const names = pcAbilities(c).map(a => a.name);
+      return { before, names, res:pcResources(c).some(r => r.key === "favoredFoe") };
+    });
+    assert.equal(opt.before, false);
+    for (const n of ["Favored Foe (Tasha's)", "Deft Explorer (Tasha's)", "Primal Awareness (Tasha's)", "Martial Versatility (Tasha's)"]) assert.ok(opt.names.includes(n), n);
+    assert.ok(opt.res, "Favored Foe counter");
+    console.log("PASS Tasha's optional Ranger features");
     assert.deepEqual(errors, []);
   } finally {
     if (browser) await browser.close();

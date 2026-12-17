@@ -1204,7 +1204,7 @@ function pcResources(c) {
   if(fragments)add("soulFragments","Soul fragments",fragments,"long");
   if(ed==="2024"&&clsLv(c,"Shaman")>=3)add("totemPrimal","Primal Knowledge Totem",1,"long");
   if (has("Rage")) add("rage", "Rages", ed === "2014" && CLV("Barbarian") >= 20 ? Infinity : CLV("Barbarian") >= 17 ? 6 : CLV("Barbarian") >= 12 ? 5 : CLV("Barbarian") >= 6 ? 4 : CLV("Barbarian") >= 3 ? 3 : 2, ed === "2024" ? "short1" : "long");
-  if (has("Bardic Inspiration")) add("bardic", "Bardic Inspiration", Math.max(1, m.cha), CLV("Bard") >= 5 ? "short" : "long");
+  if (has("Bardic Inspiration")) add("bardic", "Bardic Inspiration", (typeof bardTacticsPool==="function"&&bardTacticsPool(c)) ? Math.max(1, m.cha) + c.prof : Math.max(1, m.cha), CLV("Bard") >= 5 ? "short" : "long");
   for(const r of channelPoolsForCharacter(c))R.push(r);
   if (has("Wild Shape")) add("wild", "Wild Shape", ed === "2014" && CLV("Druid") >= 20 ? Infinity : ed === "2024" ? (CLV("Druid") >= 17 ? 4 : CLV("Druid") >= 6 ? 3 : 2) : 2, ed === "2024" ? "short1" : "short");
   if (has("Second Wind")) add("wind", "Second Wind", ed === "2024" ? (CLV("Fighter") >= 10 ? 4 : CLV("Fighter") >= 4 ? 3 : 2) : 1, ed === "2024" ? "short1" : "short");
@@ -1225,6 +1225,7 @@ function pcResources(c) {
   if(ed==="2014"&&clsLv(c,"Warlock")>=20)add("eldritchMaster","Eldritch Master",1,"long");
   if(ed==="2024"&&clsLv(c,"Warlock")>=9)add("freeContactPatron","Contact Patron",1,"long");
   if (has("Font of Magic")) add("sorc", "Sorcery points", CLV("Sorcerer"), "long");
+  if (ed === "2014" && CLV("Ranger") >= 1 && c.optRanger) add("favoredFoe", "Favored Foe (Tasha's)", Math.max(1, c.prof), "long");
   if (has("Favored Enemy") && ed === "2024") add("hmark", "Free Hunter's Mark", CLV("Ranger") >= 17 ? 6 : CLV("Ranger") >= 13 ? 5 : CLV("Ranger") >= 9 ? 4 : CLV("Ranger") >= 5 ? 3 : 2, "long");
   if(ed==="2024"&&classFeatureLevel(c,"Cleric")>=10)add("divineIntervention","Divine Intervention",1,"long");
   if(clsLv(c,"Artificer")>=7)add("flashGenius","Flash of Genius",Math.max(1,m.int),ed==="2024"?(clsLv(c,"Artificer")>=20&&artificerAttunedCount(c)>0?"short":clsLv(c,"Artificer")>=14?"short1":"long"):"long");
@@ -1233,6 +1234,7 @@ function pcResources(c) {
   if(artificerInfusionLevel(c)>=2)add("infusionCreation","Infuse Item (rest creation)",artificerPlanLimitsFor(c,"2014",artificerInfusionLevel(c)).active,"long");
   if(alchemistElixirOwner(c))add("alchemistElixirs","Experimental Elixir batch",1,"long");
   artificerSubResources(c,add,m,ed,prof);
+  rogueSubResources(c,add,m,ed,prof);
   druidSubResources(c,add);
   if(artilleristCannonOwner(c))add("artilleristFreeCannon","Free Eldritch Cannon",1,"long");
   if(cartographerLevel(c)>=3)add("cartographerAtlas","Adventurer’s Atlas set",1,"long");
@@ -1648,6 +1650,7 @@ function pcAbilities(c) {
   const ea = has("Extra Attack (3)")||has("Three Extra Attacks") ? 4 : has("Extra Attack (2)")||has("Two Extra Attacks") ? 3 : has("Extra Attack") ? 2 : 0;
   if (ea) add("Extra Attack", "Action", `Make ${ea} attacks when you take the Attack action.`);
   if (has("Bardic Inspiration")) add("Bardic Inspiration", "Bonus action", `Give a creature within 60 ft a d${CLV("Bard") >= 15 ? 12 : CLV("Bard") >= 10 ? 10 : CLV("Bard") >= 5 ? 8 : 6} to add to one attack, check or save.`, "bardic");
+  if(typeof bardClassAbilities==="function")bardClassAbilities(c,add,ed);
   const dualChannel=CLV("Cleric")>=2&&CLV("Paladin")>=3;
   if(CLV("Cleric")>=2)add(dualChannel?"Channel Divinity (Cleric)":"Channel Divinity","Magic action",`Turn Undead: undead within 30 ft make a WIS save (DC ${wisDC}).${ed==="2024"?` Divine Spark: heal or deal radiant/necrotic damage, ${CLV("Cleric")>=18?4:CLV("Cleric")>=13?3:CLV("Cleric")>=7?2:1}d8 + ${m.wis}.`:""} Your domain adds more options.`,channelKey(c,"Cleric"));
   if(CLV("Paladin")>=3)add(dualChannel?"Channel Divinity (Paladin)":"Channel Divinity","Action",`Use an oath option${ed==="2024"?", Divine Sense"+(CLV("Paladin")>=9?" or Abjure Foes":""):""}.`,channelKey(c,"Paladin"));
@@ -1695,6 +1698,13 @@ function pcAbilities(c) {
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=10)add("Tireless","Magic action","Gain temporary HP (1d8 + Wisdom modifier, minimum 1). Short rests also reduce exhaustion by one.","rangerTireless");
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=14)add("Nature’s Veil","Bonus action","Gain the Invisible condition through the end of your next turn. Track the condition duration manually.","rangerVeil");
   /* Ranger class features that act at the table (QA, 2026-12-17) */
+  if(ed==="2014"&&c.optRanger&&classFeatureLevel(c,"Ranger")>=1){
+    const rl=classFeatureLevel(c,"Ranger");
+    add("Favored Foe (Tasha's)","When you hit",`Optional replacement for Favored Enemy. Mark a creature you hit with an attack; it lasts 1 minute (concentration). The first hit on it each turn deals +${rl>=14?"1d8":rl>=6?"1d6":"1d4"} damage. Uses: ${Math.max(1,c.prof)} per Long Rest.`,"favoredFoe","Ranger (optional)");
+    add("Deft Explorer (Tasha's)","Passive","Optional replacement for Natural Explorer. Canny: Expertise in one skill you know, plus two languages. Level 6: +5 ft Speed. Level 10: temporary hit points after a rest. Level 14: Natural Veil.",null,"Ranger (optional)");
+    if(rl>=3)add("Primal Awareness (Tasha's)","Ritual","Optional replacement for Primeval Awareness. You always have Speak with Animals prepared (3), then Beast Sense (5), Speak with Plants (9), Locate Creature (13) and Commune with Nature (17). Cast each once per Long Rest without a slot.",null,"Ranger (optional)");
+    if(rl>=4)add("Martial Versatility (Tasha's)","When you gain an ASI","When you gain an Ability Score Improvement, you can replace a Fighting Style you know with another one the Ranger can learn.",null,"Ranger (optional)");
+  }
   if(ed==="2014"&&has("Primeval Awareness"))add("Primeval Awareness","Action","Spend a Ranger spell slot: for 1 minute per slot level, sense whether aberrations, celestials, dragons, elementals, fey, fiends or undead are within 1 mile (6 miles in your favored terrain). It shows neither where they are nor how many.");
   if(ed==="2014"&&has("Hide in Plain Sight"))add("Hide in Plain Sight","1 minute","Spend 1 minute camouflaging yourself against a solid surface at least as tall and wide as you: +10 to Stealth checks while you stay still and do not move or take actions. Moving or acting ends it.");
   if(ed==="2014"&&has("Vanish"))add("Vanish","Bonus action","Take the Hide action as a Bonus Action. You also can't be tracked by nonmagical means unless you choose to leave a trail.");
@@ -1736,6 +1746,8 @@ function pcAbilities(c) {
     if(elixirs.length)add("Remove Experimental Elixir","Disposal or record correction",elixirs.length+" tracked. Remove a vial without rolling or applying effects.");
   }
   artificerSubAbilities(c,add,ed);
+  sorcererAbilities(c,add,ed);
+  rogueSubAbilities(c,add,ed);
   druidSubAbilities(c,add);
   const cannonOwner=artilleristCannonOwner(c);
   if(cannonOwner){
@@ -2260,7 +2272,7 @@ function artificerAttunementLimit(c){
   return Math.max(art,edOf(c)==="2024"&&characterSubclassLevel(c,"Rogue","Thief")>=13?4:3);
 }
 // These workflows assume the player has confirmed the qualifying attack and timing.
-function cunningStrikePlan(level,ids,poisonKit,critical=false){
+function cunningStrikePlan(level,ids,poisonKit,critical=false,stealthOk=false){
   if(level<5||!Array.isArray(ids)||!ids.length||ids.length>(level>=11?2:1)||new Set(ids).size!==ids.length)return null;
   const effects={
     poison:[1,"CON save; Poisoned for 1 minute; repeat at end of target’s turns."],
@@ -2268,9 +2280,10 @@ function cunningStrikePlan(level,ids,poisonKit,critical=false){
     withdraw:[1,"Move up to half your Speed without Opportunity Attacks."],
     daze:[2,"CON save; on its next turn target may only move, take an action, or take a Bonus Action."],
     knockout:[6,"CON save; Unconscious for 1 minute or until damaged; repeat at end of target’s turns."],
-    obscure:[3,"DEX save; Blinded until end of target’s next turn."]
+    obscure:[3,"DEX save; Blinded until end of target’s next turn."],
+    stealth:[1,"Thief’s Stealth Attack: if you are Invisible from the Hide action, this attack doesn’t end that condition when you end the turn behind Three-Quarters or Total Cover."]
   };
-  if(ids.some(id=>!Object.hasOwn(effects,id)||(id==="poison"&&!poisonKit)||(["daze","knockout","obscure"].includes(id)&&level<14)))return null;
+  if(ids.some(id=>!Object.hasOwn(effects,id)||(id==="poison"&&!poisonKit)||(id==="stealth"&&!stealthOk)||(["daze","knockout","obscure"].includes(id)&&level<14)))return null;
   const dice=Math.ceil(level/2)-ids.reduce((sum,id)=>sum+effects[id][0],0);
   if(dice<0)return null;
   return {dice:dice*(critical?2:1),cost:Math.ceil(level/2)-dice,effects:ids.map(id=>effects[id][1])};
@@ -2278,11 +2291,11 @@ function cunningStrikePlan(level,ids,poisonKit,critical=false){
 function hasPoisonersKit(c){return (c.inv||[]).some(i=>+i.qty>0&&/^poisoner['’]s kit$/i.test(i.n||""))||edOf(c)==="2024"&&characterSubclassLevel(c,"Rogue","Assassin")>=3;/* the 2024 Assassin's Tools feature grants the kit */}
 function cunningStrikeOptions(c){
   if(edOf(c)!=="2024")return [];
-  const l=clsLv(c,"Rogue"),ids=["poison","trip","withdraw","daze","knockout","obscure"],out=[];
+  const l=clsLv(c,"Rogue"),stealthOk=characterSubclassLevel(c,"Rogue","Thief")>=9,ids=["poison","trip","withdraw","daze","knockout","obscure",...(stealthOk?["stealth"]:[])],out=[];
   const sets=ids.map(x=>[x]);if(l>=11)ids.forEach((x,i)=>ids.slice(i+1).forEach(y=>sets.push([x,y])));
   for(const set of sets)for(const crit of [false,true]){
-    const p=cunningStrikePlan(l,set,hasPoisonersKit(c),crit);
-    if(p)out.push([set.join("+")+(crit?":crit":""),set.map(x=>x==="knockout"?"Knock Out":cap1(x)).join(" + ")+" ("+p.dice+"d6 remaining"+(crit?", critical":"")+")"]);
+    const p=cunningStrikePlan(l,set,hasPoisonersKit(c),crit,stealthOk);
+    if(p)out.push([set.join("+")+(crit?":crit":""),set.map(x=>x==="knockout"?"Knock Out":x==="stealth"?"Stealth Attack":cap1(x)).join(" + ")+" ("+p.dice+"d6 remaining"+(crit?", critical":"")+")"]);
   }
   return out;
 }
@@ -2390,7 +2403,7 @@ function channelDivinityAction(owner){
     use:(c,ch)=>{
       const lv=classFeatureLevel(c,"Cleric"),wis=8+c.prof+c.mods.wis,cha=8+c.prof+c.mods.cha;
       if(ch==="spark")return roll("Divine Spark",`${lv>=18?4:lv>=13?3:lv>=7?2:1}d8${sgn(c.mods.wis)}`,"either",`Heal a creature or deal Radiant or Necrotic damage (CON save DC ${wis} for half).`,true);
-      if(ch==="turn")return edOf(c)==="2024"?`Turn Undead: visible Undead within 30 feet make a WIS save DC ${wis}. On failure Frightened and Incapacitated for 1 minute; try to move away. Effect ends on damage, your Incapacitation or death.${lv>=5?" Sear Undead: roll "+Math.max(1,c.mods.wis)+"d8 Radiant damage for each failed save; this damage does not end the turning.":""}`:`Turn Undead: undead within 30 ft that can see or hear you make a WIS save DC ${wis} or are turned for 1 minute or until damaged.`;
+      if(ch==="turn")return edOf(c)==="2024"?`Turn Undead: visible Undead within 30 feet make a WIS save DC ${wis}. On failure Frightened and Incapacitated for 1 minute; try to move away. Effect ends on damage, your Incapacitation or death.${lv>=5?" Sear Undead: roll "+Math.max(1,c.mods.wis)+"d8 Radiant damage for each failed save; this damage does not end the turning.":""}`:`Turn Undead: undead within 30 ft that can see or hear you make a WIS save DC ${wis} or are turned for 1 minute or until damaged.${lv>=5?` Destroy Undead: a failed undead of CR ${lv>=17?4:lv>=14?3:lv>=11?2:lv>=8?1:"1/2"} or lower is destroyed instead.`:""}`;
       if(ch==="sense")return "Divine Sense: sense Celestials, Fiends and Undead within 60 ft for 10 minutes or until Incapacitated.";
       if(ch==="abjure")return `Abjure Foes: choose up to ${Math.max(1,c.mods.cha)} visible creatures within 60 ft. WIS save DC ${cha}; on failure Frightened for 1 minute or until damaged, limited to one of move, action or Bonus Action each turn.`;
       return "Channel Divinity: use your oath's option.";
@@ -3773,7 +3786,7 @@ const ACT = {
   "Reset Spell-Storing Item turn":{kind:"instant",choices:[["next","Confirm the previous user’s next turn"]],use:c=>{delete c.artificerStored.usedThisTurn;return "Spell-Storing Item can be used again if charges remain.";}},
   "Record Artificer death":{kind:"instant",choices:[["dead","Confirm the Artificer died"]],use:c=>"Started expiry for "+artificerRecordDeath(c)+" Artificer item(s)."},
   "Advance Artificer item expiry":{kind:"instant",choices:[["day","Confirm one campaign day elapsed"]],use:artificerAdvanceDeathExpiry},
-  "Cunning Strike":{kind:"instant",choices:cunningStrikeOptions,use:(c,ch)=>{if(!ch)return "Choose an eligible effect.";const critical=ch.endsWith(":crit"),ids=ch.replace(/:crit$/,"").split("+"),p=cunningStrikePlan(clsLv(c,"Rogue"),ids,hasPoisonersKit(c),critical);if(!p)return "Invalid Cunning Strike.";const n=p.dice?rollDice(p.dice+"d6").total:0;return "Cunning Strike: "+n+" extra damage (weapon damage type), "+p.cost+" dice forgone; save DC "+(8+c.mods.dex+c.prof)+". "+p.effects.join(" ");}},
+  "Cunning Strike":{kind:"instant",choices:cunningStrikeOptions,use:(c,ch)=>{if(!ch)return "Choose an eligible effect.";const critical=ch.endsWith(":crit"),ids=ch.replace(/:crit$/,"").split("+"),p=cunningStrikePlan(clsLv(c,"Rogue"),ids,hasPoisonersKit(c),critical,characterSubclassLevel(c,"Rogue","Thief")>=9);if(!p)return "Invalid Cunning Strike.";const n=p.dice?rollDice(p.dice+"d6").total:0;return "Cunning Strike: "+n+" extra damage (weapon damage type), "+p.cost+" dice forgone; save DC "+(8+c.mods.dex+c.prof)+". "+p.effects.join(" ");}},
   "Brutal Strike":{kind:"instant",choices:brutalStrikeOptions,use:(c,ch)=>{if(!isActive(c,"Reckless Attack")||!brutalStrikeOptions(c).some(([id])=>id===ch))return "Requires an eligible Reckless Attack; forgo Advantage before rolling.";const critical=ch.endsWith(":crit"),n=(classFeatureLevel(c,"Barbarian")>=17?2:1)*(critical?2:1);return rollMsg("Brutal Strike",n+"d10",ch.replace(/:crit$/,"").replaceAll("+"," and ")+"; resolve target and movement effects manually.");}},
   "Arcane Apotheosis":{kind:"none"},
   "Flash of Genius":{kind:"instant",use:c=>"Flash of Genius: "+sgn(edOf(c)==="2024"?Math.max(1,c.mods.int):c.mods.int)+" to the eligible check or save. Apply manually."+(cartographerLevel(c)>=9?" Ingenious Movement: as part of this Reaction, you or a willing creature you see within 30 feet may teleport up to 30 feet to a visible unoccupied space.":"")},
@@ -3839,7 +3852,9 @@ const ACT = {
   "Cutting Words": { kind: "instant", use: c => rollMsg("Cutting Words", `1d${clsLv(c,"Bard") >= 15 ? 12 : clsLv(c,"Bard") >= 10 ? 10 : clsLv(c,"Bard") >= 5 ? 8 : 6}`, "Subtract it from the creature's roll") },
   "Peerless Skill": { kind: "instant", use: c => rollMsg("Peerless Skill", `1d${clsLv(c,"Bard") >= 15 ? 12 : clsLv(c,"Bard") >= 10 ? 10 : clsLv(c,"Bard") >= 5 ? 8 : 6}`, "Add it to your roll") },
   "Beguiling Magic": {kind:"instant",choices:[["charm","Charmed"],["fear","Frightened"]],use:(c,ch)=>`Confirm you just cast an Enchantment or Illusion spell with a slot. One visible creature within 60 ft makes a WIS save (DC ${8+c.prof+c.mods.cha}); on failure it is ${ch==="fear"?"Frightened":"Charmed"} for 1 minute. Repeat the save at the end of each of its turns. Apply manually.`},
-  "Mantle of Inspiration": { kind: "instant", use: c => { const r = rollDice(`1d${clsLv(c,"Bard") >= 15 ? 12 : clsLv(c,"Bard") >= 10 ? 10 : clsLv(c,"Bard") >= 5 ? 8 : 6}`); return { title: "Mantle of Inspiration", msg: `Mantle of Inspiration: ${r.text}. Allies within 60 ft gain ${2 * r.total} temporary hit points and can move without provoking opportunity attacks.`, amount: 2 * r.total, kind: "temp" }; } },
+  "Mantle of Inspiration": { kind: "instant", use: c => { const bl = clsLv(c,"Bard"), die = `1d${bl >= 15 ? 12 : bl >= 10 ? 10 : bl >= 5 ? 8 : 6}`, n = Math.max(1, c.mods.cha);
+    if (edOf(c) === "2014") { const t = bl >= 15 ? 14 : bl >= 10 ? 11 : bl >= 5 ? 8 : 5; /* Xanathar's: a fixed 5, 8, 11 or 14, not a roll */ return { title: "Mantle of Inspiration", msg: `Mantle of Inspiration: up to ${n} creature${n === 1 ? "" : "s"} you can see within 60 ft (that can see you) each gain ${t} temporary hit points and can use their reaction to move up to their speed without provoking opportunity attacks.`, amount: t, kind: "temp" }; }
+    const r = rollDice(die); return { title: "Mantle of Inspiration", msg: `Mantle of Inspiration: ${r.text}. Up to ${n} creature${n === 1 ? "" : "s"} within 60 ft gain ${2 * r.total} temporary hit points each and can use their Reaction to move up to their Speed without provoking opportunity attacks.`, amount: 2 * r.total, kind: "temp" }; } },
   "Mantle of Majesty": {kind:"instant",noCost:true,dialog:c=>castDialog(c,edOf(c),"Command",{prefer:majestyActive(c)?"majestyRepeat":"majestyStart",featureOnly:"majesty"})},
   "Unbreakable Majesty": { kind: "toggle", fx: () => ({ notes: ["Unbreakable Majesty: a creature that attacks you must make a CHA save or pick a new target"] }) },
   // ---------- Cleric
@@ -4192,8 +4207,13 @@ function pcFx(c) {
   const armorResistance=artificerInfusionEquipped(c,"Resistant Armor")?.artificerInfusion.damageType;
   if(INFUSION_RESISTANCES.includes(armorResistance))F.res.add(armorResistance);
   if(artificerInfusionEquipped(c,"Arcane Propulsion Armor"))F.speed.push([5,"Arcane Propulsion Armor"]);
+  if(characterSubclassLevel(c,"Cleric","War Domain")>=17){
+    for(const type of ["bludgeoning","piercing","slashing"])F.res.add(type);
+    F.notes.push(edOf(c)==="2024"?"Avatar of Battle: resistance to Bludgeoning, Piercing and Slashing damage, including from magical sources.":"Avatar of Battle: the resistance is to nonmagical Bludgeoning, Piercing and Slashing damage.");
+  }
   if(characterSubclassLevel(c,"Artificer","Alchemist")>=15){F.res.add("acid");F.res.add("poison");F.notes.push("Chemical Mastery: immune to Poisoned.");}
   warlockPatronPassives(c,F);
+  sorcererPassives(c,F);
   if(edOf(c)==="2024"){
     const land=choiceOf(c,"Circle of the Land Spells")[0],ward={Arid:"fire",Polar:"cold",Temperate:"lightning",Tropical:"poison"}[land];
     if(characterSubclassLevel(c,"Druid","Circle of the Land")>=10&&ward){F.res.add(ward);F.notes.push("Nature's Ward: immune to Poisoned.");}
