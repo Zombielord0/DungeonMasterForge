@@ -82,7 +82,8 @@ const SUB_COMPANIONS={
   steel24:{cls:"Artificer",sub:"Battle Smith",ed:"2024",src:"efota",lv:3,forms:["steel"]},
   homunculus:{cls:"Artificer",sub:"Homunculus Servant",ed:"2014",lv:2,forms:["heart"]},
   beast14:{cls:"Ranger",sub:"Beast Master",ed:"2014",lv:3,forms:[]},
-  wildfire:{cls:"Druid",sub:"Circle of Wildfire",ed:"2014",src:"tce",lv:2,forms:["fire"]}
+  wildfire:{cls:"Druid",sub:"Circle of Wildfire",ed:"2014",src:"tce",lv:2,forms:["fire"]},
+  reanimated:{cls:"Artificer",sub:"Reanimator",ed:"2024",src:"rthw",lv:3,forms:["reanimated"]}
 };
 const REST_COMPANIONS=["primal","primal14","steel","steel24"];
 const FADING_COMPANIONS=["drake","wildfire","homunculus"];
@@ -104,13 +105,14 @@ function companionLevel(c,key){
 function legacyBeastOptions(){
   bsLoad();return (BS.data["2014"]||[]).filter(m=>m.type==="beast"&&Number.isFinite(m.cr)&&m.cr<=0.25&&/^(tiny|small|medium)$/i.test(m.size||"")&&!monsterReferenceOnly(m)&&m.ac>0&&m.hp>0&&beastFormRecord(bsPrintingRef(m,"2014"),BS.data)===m).sort((a,b)=>a.n.localeCompare(b.n));
 }
-function companionForms(key){return key==="beast14"?legacyBeastOptions().map(m=>[bsPrintingRef(m,"2014"),beastFormLabel(m)]):SUB_COMPANIONS[key].forms.map(x=>[x,x==="steel"?"Steel Defender":x==="heart"?"Homunculus Servant":x]);}
+function companionForms(key){return key==="beast14"?legacyBeastOptions().map(m=>[bsPrintingRef(m,"2014"),beastFormLabel(m)]):SUB_COMPANIONS[key].forms.map(x=>[x,x==="steel"?"Steel Defender":x==="heart"?"Homunculus Servant":x==="reanimated"?"Reanimated Companion":x]);}
 // The rules stat block; companionStats adds a table's customization (13l) on top.
 function companionStats(c,key,form){const s=companionRulesStats(c,key,form);return s&&CC_KEYS.includes(key)?ccApply(c,key,s):s;}
 function companionRulesStats(c,key,form){
   if(key==="beast14")form=beastFormRef(form);
   const d=SUB_COMPANIONS[key],l=companionLevel(c,key);if(!d||l<d.lv||!companionForms(key).some(x=>x[0]===form))return null;
   const p=c.prof,w=c.mods.wis,i=c.mods.int,dc=8+p+w;
+  if(key==="reanimated")return reanimatedStats(c);
   if(key==="homunculus")return {name:"Homunculus Servant",hp:Math.max(1,1+i+l),ac:13,hd:l+"d4",speed:"20 ft; fly 30 ft",size:"Tiny",scores:[4,15,12,10,10,7],hit:p+i,damage:"1d4"+sgn(p),type:"force",attacks:1,notes:[
     "Force Strike has range 30 feet and targets one visible creature. DEX saves "+sgn(2+p)+", Perception "+sgn(2*p)+", Stealth "+sgn(2+p)+". Darkvision 60 feet, passive Perception "+(10+2*p)+". Understands your languages.",
     "Immune to Poison damage and Exhaustion and Poisoned. Evasion gives no damage on successful Dexterity saves for half damage and half on failures, while not Incapacitated.",
@@ -161,6 +163,9 @@ function companionSummon(c,key,form,pay){
     if(existing&& !c.companionRest[key])return "Replacement requires a completed Long Rest (or the applicable revival procedure).";
     if(pay!=="free")return "Choose the free creation option.";
     c.companionRest[key]=false;
+  }else if(key==="reanimated"){
+    if(existing&&existing.current>0)return "A Reanimated Companion already exists; it lasts until your next Long Rest.";
+    const bad=reanimatedPay(c,pay);if(bad)return bad;
   }else if(key==="wildfire"){
     const r=pcResources(c).find(x=>x.key==="wild");if(pay!=="wild"||!r||resLeft(c,r)<1)return "Wild Shape use required.";
     if(r.max!==Infinity)c.used.wild=(+c.used.wild||0)+1;
@@ -204,7 +209,7 @@ function companionFinishRevive(c,key){
 function companionOnOwnerDeath(c){
   delete c.cartographerAtlas;
   if(!c.subCompanions)return;
-  for(const key of [...FADING_COMPANIONS,"primal","primal14","steel24"])delete c.subCompanions[key];
+  for(const key of [...FADING_COMPANIONS,"primal","primal14","steel24","reanimated"])delete c.subCompanions[key];
   if(c.subCompanions.steel)Object.assign(c.subCompanions.steel,{hp:0,pending:false});
 }
 function companionCleanup(c){
@@ -214,6 +219,7 @@ function companionCleanup(c){
   }
 }
 function companionRoll(c,key,kind){
+  if(key==="reanimated"&&["burst","transfer"].includes(kind))return reanimatedRoll(c,kind);
   const s=companionState(c,key);if(!s||s.current<1||s.pending)return "Companion not active.";
   if(key==="beast14"){
     const match=String(kind).match(/^(attack|damage):(\d+)$/),a=match&&s.attackOptions[+match[2]];
@@ -267,6 +273,7 @@ function wildfireRevivalReady(c){
 }
 function companionRestUpdate(c,kind){
   if(c.subCompanions)delete c.subCompanions.wildfire;
+  if(kind==="long"&&c.subCompanions)delete c.subCompanions.reanimated;
   c.companionRest=c.companionRest||{};
   for(const key of REST_COMPANIONS){
     if(companionLevel(c,key)<SUB_COMPANIONS[key].lv)continue;
@@ -286,12 +293,12 @@ function rcCompanionsHTML(c){
     const s=companionState(c,key),steel=key==="steel"||key==="steel24";
     const btn=(op,label)=>`<button type="button" class="btn sm" data-companion-op="${op}" data-companion-key="${key}">${label}</button>`;
     const forms=companionForms(key).map(([f,label])=>`<option value="${esc(f)}" ${s?.form===f?"selected":""}>${esc(label)}</option>`).join("");
-    const pay=key==="beast14"?'<option value="bond">Confirm initial bond or 8 hours for replacement</option>':key==="wildfire"?'<option value="wild">Wild Shape</option>':key==="drake"?
+    const pay=key==="reanimated"?reanimatedPayOptions(c,slotOptions):key==="beast14"?'<option value="bond">Confirm initial bond or 8 hours for replacement</option>':key==="wildfire"?'<option value="wild">Wild Shape</option>':key==="drake"?
       ((c.used?.drakeSummon?"":'<option value="free">Free summon</option>')+slotOptions):'<option value="free">Create / replace</option>';
     let card=c.subCompanions?.[key]?"<p>Saved companion stat block unavailable. HP and saved data retained.</p>":"<p>No companion recorded.</p>";
     if(s){
       const attacks=key==="beast14"?s.attackOptions.map((a,i)=>btn("attack:"+i,esc(a.name)+" attack")+btn("damage:"+i,esc(a.name)+" damage")).join(""):btn("attack",steel?"Roll Rend":"Roll attack")+btn("damage",steel?"Roll Rend damage":"Roll damage");
-      const actions=steel?btn("repair","Repair self ("+Math.max(0,3-(+c.used?.steelRepair||0))+")")+btn("repairOther","Repair adjacent Construct or object")+btn("deflect","Deflect Attack")+(key==="steel"?btn("mending","Mending"):""):
+      const actions=key==="reanimated"?reanimatedActionsHTML(c,btn):steel?btn("repair","Repair self ("+Math.max(0,3-(+c.used?.steelRepair||0))+")")+btn("repairOther","Repair adjacent Construct or object")+btn("deflect","Deflect Attack")+(key==="steel"?btn("mending","Mending"):""):
         key==="homunculus"?btn("mending","Mending")+btn("channel","Channel Magic"):key==="wildfire"?btn("teleport","Fiery Teleportation"):
         key==="drake"?btn("infused","Infused Strikes")+(companionLevel(c,key)>=7?btn("elemental","Roll Bite elemental damage"):""):"";
       const revival=s.pending?btn("finish","Confirm 1 minute elapsed"):REST_COMPANIONS.includes(key)&&!s.revivalClosed&&slots.length?
@@ -300,8 +307,8 @@ function rcCompanionsHTML(c){
       card=`<p><b>${esc(s.name)}</b> · ${esc(s.size)} · AC ${s.ac} · ${esc(s.speed)} · HD ${esc(s.hd)}</p>
         <label>HP <input type="number" min="0" max="${s.hp}" value="${s.current}" data-companion-hp="${key}" ${s.pending||!s.current?"disabled":""}> / ${s.hp}</label>
         <p>${esc(s.scores.join(" / "))} (STR / DEX / CON / INT / WIS / CHA)</p><p>Attack ${sgn(s.hit)} · ${esc(s.damage+" "+s.type)} · ${s.attacks} attack(s)</p>
-        <p>${s.notes.filter(Boolean).map(esc).join("<br>")}</p>${ccExtrasHTML(key,s)}${s.current>0?attacks+actions+(!s.pending&&summonTrackChoices(c).length?btn("track","Link to encounter"):""):"<p>At 0 HP</p>"+revival}
-        ${key==="wildfire"||key==="drake"?btn("dismiss","End summon"):""}`;
+        <p>${s.notes.filter(Boolean).map(esc).join("<br>")}</p>${ccExtrasHTML(key,s)}${s.current>0?attacks+actions+(!s.pending&&summonTrackChoices(c).length?btn("track","Link to encounter"):""):"<p>At 0 HP</p>"+(key==="reanimated"?btn("burst","Death Burst"):revival)}
+        ${key==="wildfire"||key==="drake"||key==="reanimated"?btn("dismiss","End summon"):""}`;
     }
     const creation=key==="homunculus"?(s?"":"<p>The servant has vanished. Its heart remains in the inventory.</p>"):
       `<div class="row" style="flex-wrap:wrap"><select aria-label="Companion form" data-companion-form="${key}">${forms}</select><select aria-label="Creation resource" data-companion-pay="${key}">${pay}</select>${btn("summon","Create / summon")}</div>`;

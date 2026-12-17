@@ -581,7 +581,7 @@ spFiltersSync();
       else if(op==="confirmPrinting"&&key==="beast14")msg=companionConfirmLegacyForm(c,$('[data-companion-form="beast14"]',main)?.value);
       else if(op==="revive")msg=companionRevive(c,key,$('[data-companion-revive="'+key+'"]',main)?.value,$('[data-companion-recent="'+key+'"]',main)?.checked);
       else if(op==="finish")msg=companionFinishRevive(c,key);
-      else if(op==="dismiss"&&["drake","wildfire"].includes(key)&&c.subCompanions){delete c.subCompanions[key];msg="Summon ended.";}
+      else if(op==="dismiss"&&["drake","wildfire","reanimated"].includes(key)&&c.subCompanions){delete c.subCompanions[key];msg="Summon ended.";}
       else msg=companionRoll(c,key,op);
       pcRecompute(c);pcPersist();renderRosterMain();
       if(msg&&typeof msg==="object"){if(msg.aoe)actAoeDialog(c,msg);else if(msg.amount)actResultDialog(c,msg);else toast(msg.msg);}else if(msg)toast(msg);return;

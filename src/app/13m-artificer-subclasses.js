@@ -17,6 +17,7 @@ function artificerSubResources(c,add,m,ed,prof){
  if(al&&al.level>=15&&al.revised)add("alchemistCauldron","Conjured Cauldron",1,"long");
  if(armorerPerfectedLevel(c)&&choiceOf(c,"Armor Model")[0]==="Guardian")add("armorerPull","Guardian Perfected pull",ed==="2024"?Math.max(1,m.int):prof,"long");
  if(cartographerLevel(c)>=15)add("cartographerPath","Unerring Path",1,"long");
+ if(reanimatorLevel(c)>=3)add("reanimatedFree","Reanimated Companion (free creation)",1,"long");
  if(reanimatorLevel(c)>=3)add("reanimatorJolt","Jolt to Life",Math.max(1,m.int),"long");
  if(reanimatorLevel(c)>=15)add("reanimatorRevival","Facilitated Revival",1,"long");
 }
@@ -64,7 +65,7 @@ Object.assign(ACT,{
    return area("Jolt to Life",dice,"dex",8+c.prof+c.mods.int,"lightning","Spare the Dying modified. The target regains "+clsLv(c,"Artificer")+" HP. Each creature of your choice in a 10-foot emanation from it saves; half damage on a success.",{chooseTargets:true,includeSelf:false});
  }},
  "Facilitated Revival":{kind:"instant",use:()=>"Raise Dead cast with no slot or Material components. Resolve the target at the table."},
- "Life Transfer":{kind:"instant",noCost:true,use:()=>"Life Transfer: gain HP equal to your companion’s current HP, then the companion drops to 0 HP and its Death Burst triggers."}
+ "Life Transfer":{kind:"instant",noCost:true,use:c=>reanimatedRoll(c,"transfer")}
 });
 /* The Eldritch Cannon as an ally in an active encounter. The encounter holds the copy's HP (as for other summoned allies). */
 function cannonFightDialog(c,id){
@@ -83,4 +84,53 @@ function cannonFightApply(){
  choice.e.enemies.push({id:uid("summoned"),name:"Eldritch Cannon ("+cannon.type+")",stat:"",statEdition:edOf(pc),cr:0,xp:0,ac:18,hp,max,init:"",cond:"",boss:false,
   summoned:{castId:uid("cannon"),cannonId:id,ownerId:choice.owner.id,pcId:pc.id,spell:"Eldritch Cannon",edition:edOf(pc),slot:0,concentration:null,endRound:(+choice.e.round||1)+600,ended:false}});
  Store.save(choice.c);actClose();rerenderEnc(choice.c,choice.e);toast("Eldritch Cannon added to "+choice.e.name+".");
+}
+
+/* Reanimator's Reanimated Companion (Rise of the Hollow Wizard, p. 15). Hooks in 13b: SUB_COMPANIONS.reanimated, companionRulesStats, companionSummon,
+   companionRoll, the companion card, long rest and owner death. The chosen Strange Modifications are c.choices["Strange Modifications"]. */
+const REANIMATOR_MODS={
+ "Arcane Conduit":{lv:5,text:"Arcane Conduit: you can cast spells as though in the companion’s space (using your own senses). Once per turn, when you cast an Artificer Evocation or Necromancy spell that deals damage while the companion is within 120 feet, add your Intelligence modifier to one damage roll."},
+ Ferocity:{lv:5,text:"Ferocity: Dreadful Swipe uses a d6."},
+ Bloated:{lv:9,text:"Bloated: Large. A Large or smaller creature hit by Dreadful Swipe is pushed up to 10 feet away. Add your Intelligence modifier to Death Burst damage."},
+ Gaunt:{lv:9,text:"Gaunt: Speed 45 ft. and a Climb Speed equal to it, even along ceilings without a check. A creature of your choice that starts its turn within a 10-foot emanation of the companion makes a Wisdom save against your spell save DC or is Frightened until the start of its next turn."},
+ Moist:{lv:9,text:"Moist: Swim Speed equal to its Speed; moves through a space as narrow as 1 inch at no extra cost. When an attack roll from a creature within 10 feet hits it, the attacker takes Acid damage equal to your Intelligence modifier."}
+};
+function reanimatorModCount(c){const l=reanimatorLevel(c);return l>=15?3:l>=9?2:l>=5?1:0;}
+function reanimatorModOptions(c){const l=reanimatorLevel(c);return Object.entries(REANIMATOR_MODS).filter(([,m])=>l>=m.lv).map(([n])=>n);}
+function reanimatorMods(c){const ok=reanimatorModOptions(c);return [...new Set(choiceOf(c,"Strange Modifications"))].filter(n=>ok.includes(n)).slice(0,reanimatorModCount(c));}
+function reanimatorBurstDice(c){return reanimatorLevel(c)>=9?"4d4":"2d4";}
+function reanimatedStats(c){
+ const l=reanimatorLevel(c),i=c.mods.int,p=c.prof,mods=reanimatorMods(c),has=n=>mods.includes(n);
+ const base=has("Gaunt")?45:30,speed=base+" ft"+(has("Gaunt")?"; climb 45 ft":"")+(has("Moist")?"; swim "+base+" ft":"");
+ const notes=["Medium Undead (Large if Bloated), Neutral. Resistant to Necrotic and Poison; immune to Lightning, Charmed, Exhaustion and Poisoned. Blindsight 60 ft., passive Perception 10. Understands the languages you know. Saves: STR +0, DEX +0, CON +3, INT −3, WIS +0, CHA −2.",
+  "Acts on your turn; it takes only the Dodge action unless you command it with a Bonus Action.",
+  "Death Burst: when it dies, creatures in a 10-foot emanation make a Dexterity save against your spell save DC (DC "+(8+p+i)+"), taking "+reanimatorBurstDice(c)+(has("Bloated")?sgn(i):"")+" Necrotic damage on a failure, half on a success."+(l>=9?" Its Necrotic damage ignores resistance.":""),
+  "Lightning Absorption: when it takes Lightning damage, it regains HP equal to the damage dealt.",
+  "Dreadful Swipe: a hit also stops the target from taking Opportunity Attacks until the start of its next turn."].concat(mods.map(n=>REANIMATOR_MODS[n].text));
+ return {name:"Reanimated Companion",hp:5+5*l,ac:10+i,hd:l+"d8",speed,size:has("Bloated")?"Large":"Medium",scores:[11,10,16,4,10,6],hit:p+i,damage:(has("Ferocity")?"1d6":"1d4")+sgn(i),type:"necrotic",attacks:1,notes};
+}
+function reanimatedPayOptions(c,slotOptions){
+ const r=pcResources(c).find(x=>x.key==="reanimatedFree");
+ return (r&&resLeft(c,r)>0?'<option value="free">Free (once per Long Rest)</option>':"")+slotOptions;
+}
+function reanimatedPay(c,pay){
+ c.used=c.used||{};
+ if(pay==="free"){
+  const r=pcResources(c).find(x=>x.key==="reanimatedFree");
+  if(!r||resLeft(c,r)<1)return "The free creation is spent; choose a spell slot.";
+  c.used.reanimatedFree=(+c.used.reanimatedFree||0)+1;return "";
+ }
+ const slot=companionSlots(c).find(r=>r.key===pay);if(!slot)return "Choose the free creation or an available spell slot.";
+ c.used[slot.key]=(+c.used[slot.key]||0)+1;return "";
+}
+function reanimatedActionsHTML(c,btn){return (reanimatorLevel(c)>=15?btn("transfer","Life Transfer"):"")+btn("burst","Death Burst");}
+function reanimatedRoll(c,kind){
+ const s=companionState(c,"reanimated");if(!s)return "No Reanimated Companion.";
+ const i=c.mods.int,bloated=reanimatorMods(c).includes("Bloated"),dc=8+c.prof+i;
+ if(kind==="transfer"){
+  if(reanimatorLevel(c)<15||s.current<1)return "Life Transfer needs a living companion.";
+  const gain=healSelf(c,s.current);companionSetHP(c,"reanimated",0);
+  return "Life Transfer: you regain "+gain+" HP. The companion drops to 0 HP and dies; roll its Death Burst.";
+ }
+ return area("Death Burst",reanimatorBurstDice(c)+(bloated?sgn(i):""),"dex",dc,"necrotic","The companion has died. Creatures of any side in the 10-foot emanation save; half damage on a success."+(reanimatorLevel(c)>=9?" This damage ignores resistance.":""),{chooseTargets:true,includeSelf:true});
 }

@@ -128,7 +128,7 @@ function encounterCompanionRecord(c,e,owner,pc,key){
   if(!saved.encounterInstance)saved.encounterInstance=uid("companionInstance");
   if(e.enemies.some(m=>!m.summoned?.ended&&m.summoned?.pcId===pc.id&&m.summoned?.instance===saved.encounterInstance))return null;
   return {id:uid("companionAlly"),name:stats.name,stat:"",statEdition:edOf(pc),cr:0,xp:0,ac:stats.ac,hp:stats.current,max:stats.hp,init:"",cond:"",boss:false,
-    summoned:{companion:key,instance:saved.encounterInstance,ownerId:owner.id,pcId:pc.id,spell:stats.name,edition:edOf(pc),duringOwner:["primal","primal14","steel24","beast14"].includes(key),ended:false}};
+    summoned:{companion:key,instance:saved.encounterInstance,ownerId:owner.id,pcId:pc.id,spell:stats.name,edition:edOf(pc),duringOwner:["primal","primal14","steel24","beast14","reanimated"].includes(key),ended:false}};
 }
 function companionEncounterDialog(pc,key){
   const choices=summonTrackChoices(pc),stats=companionState(pc,key);
