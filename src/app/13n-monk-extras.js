@@ -94,9 +94,9 @@ Object.assign(ACT,{
  "Shadow Arts":{kind:"instant",choices:c=>edOf(c)==="2024"?[["darkness","Darkness (1 Focus Point)"]]:[["darkness","Darkness (2 ki)"],["darkvision","Darkvision (2 ki)"],["pass","Pass without Trace (2 ki)"],["silence","Silence (2 ki)"]],
   cost:c=>edOf(c)==="2024"?1:2,
   use:(c,ch)=>edOf(c)==="2024"?"Shadow Arts: Darkness cast without components; you see inside it, and you can move it 60 ft at the start of each of your turns.":"Shadow Arts: "+cap1(ch==="pass"?"pass without trace":ch)+" cast without material components."},
- "Shadow Step":{kind:"instant",use:c=>"Shadow Step: teleport up to 60 ft to a visible empty space in dim light or darkness. Your next melee attack this turn has advantage."+(edOf(c)==="2024"?"":"")},
+ "Shadow Step":{kind:"instant",use:c=>"Shadow Step: teleport up to 60 ft to a visible empty space in dim light or darkness. Your next melee attack this turn has advantage."},
  "Opportunist":{kind:"instant",use:()=>"Opportunist (reaction): make a melee attack against the creature that was just hit by someone else within 5 feet of you."},
- "Cloak of Shadows":{kind:"toggle",cost:c=>edOf(c)==="2024"?3:0,fx:c=>({notes:["Cloak of Shadows: invisible while in dim light or darkness"+(edOf(c)==="2024"?" (up to 1 minute; your Flurry of Blows costs no Focus Points)":"")+"."]})},
+ "Cloak of Shadows":{kind:"toggle",block:c=>edOf(c)==="2024"&&!monkCanPay(c,"ki",3)?"Cloak of Shadows needs 3 Focus Points.":"",start:c=>{if(edOf(c)==="2024")monkPay(c,"ki",3);return "Cloak of Shadows active"+(edOf(c)==="2024"?" (3 Focus Points spent).":".");},fx:c=>({notes:["Cloak of Shadows: invisible while in dim light or darkness"+(edOf(c)==="2024"?" (up to 1 minute; your Flurry of Blows costs no Focus Points)":"")+"."]})},
  /* Long Death */
  "Touch of Death":{kind:"instant",use:c=>{const n=Math.max(1,clsLv(c,"Monk")+c.mods.wis);return giveTemp(c,n)?"Touch of Death: you gain "+n+" temporary hit points.":"Touch of Death: you keep your existing temporary hit points ("+c.hpTemp+")."}},
  "Hour of Reaping":{kind:"instant",use:c=>"Hour of Reaping: creatures within 30 feet that can see you make a Wisdom save, DC "+monkDC(c)+", or are frightened until the end of your next turn."},
@@ -107,10 +107,9 @@ Object.assign(ACT,{
   block:c=>monkCanPay(c,"ki",5)?"":"Hand of Ultimate Mercy needs 5 "+(edOf(c)==="2024"?"Focus":"ki")+" points.",
   use:c=>{monkPay(c,"ki",5);return roll("Hand of Ultimate Mercy","4d10"+sgn(c.mods.wis),"heal","The creature returns to life with that many hit points (5 points spent). It returns without Blinded, Deafened, Paralyzed, Poisoned or Stunned.");}},
  "Hand of Harm":{kind:"instant",use:c=>roll("Hand of Harm",monkDie(c)+sgn(c.mods.wis),"damage","Necrotic damage"+(monkSubLv(c,edOf(c)==="2024"?"Warrior of Mercy":"Way of Mercy")>=6?"; Physician's Touch: the target is also Poisoned until the end of your next turn":""))},
- "Hand of Healing":{kind:"instant",use:c=>roll("Hand of Healing",monkDie(c)+sgn(c.mods.wis),"heal","Hit points restored"+(monkSubLv(c,edOf(c)==="2024"?"Warrior of Mercy":"Way of Mercy")>=6?"; Physician's Touch: also ends one disease"+(edOf(c)==="2024"?"":"")+" or Blinded, Deafened, Paralyzed, Poisoned or Stunned":""))}
+ "Hand of Healing":{kind:"instant",use:c=>roll("Hand of Healing",monkDie(c)+sgn(c.mods.wis),"heal","Hit points restored"+(monkSubLv(c,edOf(c)==="2024"?"Warrior of Mercy":"Way of Mercy")>=6?"; Physician's Touch: also ends one disease"+" or Blinded, Deafened, Paralyzed, Poisoned or Stunned":""))}
 });
 Object.assign(SUB_ABL,{
- "Cloak of Shadows":{when:"Action",uses:"ki"},
  "Drunken Technique":{when:"With Flurry of Blows"},"Redirect Attack":{when:"Reaction",uses:"ki"},"Drunkard's Luck":{when:"On disadvantage",uses:"ki"},"Intoxicated Frenzy":{when:"With Flurry of Blows"},
  "Agile Parry":{when:"After an unarmed strike"},"Kensei's Shot":{when:"Bonus action"},"One with the Blade":{when:"On hit",uses:"ki"},"Sharpen the Blade":{when:"Bonus action",uses:"ki"},"Unerring Accuracy":{when:"On a miss"},
  "Arms of the Astral Self":{when:"Bonus action",uses:"ki"},"Visage of the Astral Self":{when:"Bonus action",uses:"ki"},"Body of the Astral Self":{when:"Reaction"},"Awakened Astral Self":{when:"Bonus action",uses:"ki"},

@@ -61,6 +61,7 @@ const { chromium } = require("playwright");
       c = mk2("2014", "Way of the Kensei", 17); actRun(c, "Sharpen the Blade", "3"); out.sharp = ki(c);
       c = mk2("2014", "Way of Shadow", 17); actRun(c, "Shadow Arts", "silence"); out.shadow14 = ki(c);
       c = mk2("2024", "Warrior of Shadow", 17); actRun(c, "Cloak of Shadows"); out.cloak24 = ki(c);
+      c = mk2("2014", "Way of Shadow", 17); c.used.ki = 99; actRun(c, "Cloak of Shadows"); out.cloak14 = !!c.active["Cloak of Shadows"];
       c = mk2("2014", "Way of the Four Elements", 17); c.choices = c.choices || {}; c.choices["Disciple of the Elements"] = ["Fangs of the Fire Snake", "Fist of Four Thunders", "Water Whip"]; pcRecompute(c);
       actRun(c, "Disciple of the Elements", "Fist of Four Thunders|2"); out.fet = ki(c); c.used = {};
       out.waterWhipHigh = String(actRun(c, "Disciple of the Elements", "Water Whip|3").msg || "").includes("6d10");
@@ -73,7 +74,7 @@ const { chromium } = require("playwright");
     assert.equal(r.mc, "1d6");
     assert.ok(r.def24 && r.def14); assert.ok(r.maArmored); assert.equal(r.gc2014, "1d8"); assert.equal(r.gc2024, "1d10");
     assert.equal(r.eb, 4); assert.equal(r.astro, 8); assert.equal(r.perfect, 16); assert.equal(r.mercyKi, 5); assert.equal(r.sharp, 3);
-    assert.equal(r.shadow14, 2); assert.equal(r.cloak24, 3); assert.equal(r.fet, 4); assert.ok(r.waterWhipHigh);
+    assert.equal(r.shadow14, 2); assert.equal(r.cloak24, 3); assert.ok(r.cloak14); assert.equal(r.fet, 4); assert.ok(r.waterWhipHigh);
     assert.deepEqual(errors, []);
     console.log("PASS monk-qa");
   } finally { if (browser) await browser.close(); server.close(); }
