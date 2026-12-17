@@ -2463,3 +2463,16 @@ html.landing-only #storeBadge{display:none!important}
   .phone-table #view-roster.active #rosterMain .sheet-head .sheet-head-foot{margin:12px 0 0}
   .phone-table #view-roster.active #rosterMain .sheet-head .sheet-head-foot .rest-btns{margin:0;flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr}
 }
+/* Phones, Play tab: the sticky strip and the header card read as ONE piece, like the laptop's header (owner,
+   2026-12-17: "all of the stats etc should all be in one piece"). The strip already shows the portrait and name, so
+   the card drops its second portrait and name and keeps the class line and the pencil; the card butts onto the strip
+   at the same width, with no top frame of its own. */
+@media(max-width:600px){
+  .phone-table #view-roster.active #rosterMain:has(#sheetTablePanels[data-active=play] .sheet-head #ruSheetSummary:not([hidden])) .mobile-sheet-quick{margin-bottom:0}
+  .phone-table #view-roster.active #rosterMain #sheetTablePanels[data-active=play]:has(.sheet-head #ruSheetSummary:not([hidden])){margin-top:0}
+  .phone-table #view-roster.active #rosterMain #sheetTablePanels[data-active=play] #sheet-panel-play>.sheet-head:has(#ruSheetSummary:not([hidden])){margin-inline:-6px}
+  .phone-table #view-roster.active #rosterMain #sheetTablePanels[data-active=play] #sheet-panel-play>.sheet-head:has(#ruSheetSummary:not([hidden]))::after{border-top-width:0}
+  .phone-table #view-roster.active #rosterMain #sheet-panel-play .sheet-head #ruSheetSummary :is(.ru-sheet-portrait,.ru-sheet-title){display:none}
+  .phone-table #view-roster.active #rosterMain #sheet-panel-play .sheet-head #ruSheetSummary .ru-sheet-head{display:block}
+  .phone-table #view-roster.active #rosterMain #sheet-panel-play .sheet-head #ruSheetSummary .ru-sheet-identity-meta{margin:0}
+}

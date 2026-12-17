@@ -35,8 +35,9 @@ async function homeFits(p, width, height) {
 }
 
 async function checkPortrait(p, phone) {
-  /* Phones show the header card's portrait too (2026-12-17), below the sticky strip's small copy. */
-  const scope=p.locator("#ruSheetSummary");
+  /* Phones show one portrait: the sticky strip's, which joins the header card as one piece (owner, 2026-12-17). */
+  const scope=p.locator(phone?"#rosterMain .mobile-sheet-quick":"#ruSheetSummary");
+  const frame=phone?".ru-phone-portrait":".ru-sheet-portrait";
   const button=scope.getByRole("button",{name:"Import character portrait",exact:true});
   await button.click();
   const dialog=p.getByRole("dialog",{name:"Character portrait"});
@@ -50,16 +51,18 @@ async function checkPortrait(p, phone) {
   });
   await file.setInputFiles({name:"portrait.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
   await dialog.waitFor({state:"detached"});
-  const avatar=p.locator("#ruSheetSummary .ru-sheet-portrait img");
+  const avatar=scope.locator(frame+" img");
   await p.waitForFunction(selector=>document.querySelector(selector)?.naturalWidth===512,await avatar.evaluate(e=>"."+e.parentElement.classList[0]+" img"));
   check("Portrait preserves aspect ratio and travels in its Forge sheet file",await avatar.evaluate(e=>e.naturalHeight===256&&getComputedStyle(e).objectFit==="contain")
     &&await p.evaluate(()=>{const c=rosterCur(), copy=pcFileRead(pcFileMake(c));return pcFileMake(c).character.portrait===c.portrait&&copy.c?.portrait===c.portrait;}));
   await p.reload();
   const view=scope.getByRole("button",{name:"View character portrait",exact:true});
   if(phone){
-    const bounds=await scope.locator(".ru-sheet-portrait").boundingBox();
+    const bounds=await scope.locator(frame).boundingBox();
     check("Phone portrait is wider than the old thumbnail",bounds.width>=72&&bounds.height>=88,JSON.stringify(bounds));
-    check("Phone strip shows the same portrait once scrolled",await p.locator(".ru-phone-portrait img").evaluate(e=>e.naturalWidth===512));
+    check("Phone Play tab shows the portrait once, in the strip joined to the header card",
+      await p.locator("#ruSheetSummary .ru-sheet-portrait").evaluate(e=>!e.getClientRects().length)
+      &&await p.evaluate(()=>{const s=document.querySelector("#rosterMain .mobile-sheet-quick").getBoundingClientRect(),h=document.querySelector("#sheet-panel-play>.sheet-head").getBoundingClientRect();return Math.abs(h.top-s.bottom)<2&&Math.abs(h.left-s.left)<1&&Math.abs(h.right-s.right)<1;}));
   }
   await view.click();
   const displayed=dialog.locator(".ru-portrait-view-image");
@@ -69,7 +72,7 @@ async function checkPortrait(p, phone) {
   const remove=dialog.getByRole("button",{name:"Remove portrait",exact:true});
   await remove.click();
   await scope.getByRole("button",{name:"Import character portrait",exact:true}).waitFor();
-  const placeholder = p.locator("#ruSheetSummary .ru-sheet-portrait .ru-painted-portrait");
+  const placeholder = scope.locator(frame+" .ru-painted-portrait");
   check("Removing the portrait restores the painted placeholder without altering the character",
     !await avatar.count() && await placeholder.isVisible() &&
     await placeholder.evaluate(e => getComputedStyle(e).backgroundImage.includes("ru-portrait-")) &&
