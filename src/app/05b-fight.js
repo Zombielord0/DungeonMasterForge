@@ -605,7 +605,8 @@ function fightRender({ keepAmounts = false } = {}) {
   box.hidden = false;
   document.documentElement.classList.toggle("fight-open", !FIGHT.minimized);
   box.classList.toggle("fight-minimized", FIGHT.minimized);
-  box.setAttribute("role", FIGHT.minimized ? "region" : "dialog");
+  fightDockUpdate();
+  box.setAttribute("role", FIGHT.minimized || fightDocked() ? "region" : "dialog");
   keepAmounts ||= FIGHT.minimized;
   const all = fightAll(c, e), turnKey = fightTurnKey(c, e);
   if (!all.some(w => w.key === FIGHT.sel)) FIGHT.sel = (all.find(w => w.key === turnKey) || all[0])?.key || null;
@@ -702,6 +703,12 @@ function fightEditionNote(c, m) {
   return alt ? `These are the 2014 rules' stats. The 2024 version is called ${alt}: add it from the Monster Manual to use it.`
     : `These are the 2014 rules' stats: the free 2024 rules have no ${m.stat}.`;
 }
+/* beside the map (2026-12-17): while the Dungeon Map's Run screen is open on a wide screen, the fight window takes the right side and the map stays usable on the left */
+function fightDocked() { return !!(FIGHT.eid && !FIGHT.minimized && !FIGHT.sheet && document.getElementById("view-map")?.classList.contains("map-run") && location.hash === "#map" && innerWidth >= 1100); }
+function fightDockUpdate() { document.documentElement.classList.toggle("fight-docked", fightDocked()); }
+function fightDockSync() { if (!FIGHT.eid) return; const was = document.documentElement.classList.contains("fight-docked"); fightDockUpdate(); if (was !== document.documentElement.classList.contains("fight-docked")) fightRender({ keepAmounts: true }); }
+window.addEventListener("hashchange", fightDockSync);
+window.addEventListener("resize", fightDockSync);
 function fightMinimize(minimized) {
   FIGHT.minimized = minimized;
   fightRender({ keepAmounts: true });
@@ -712,7 +719,7 @@ function fightClose() {
   FIGHT.eid = null; FIGHT.sheet = null; FIGHT.minimized = false;
   $("#fightSheetReturn").hidden = true;
   $("#fightWin")?.remove();
-  document.documentElement.classList.remove("fight-open");
+  document.documentElement.classList.remove("fight-open", "fight-docked");
 }
 function fightFocusDetails() {
   const details = $("#fightDetails");
@@ -724,7 +731,7 @@ function fightOpenSheet(c, pc) {
   FIGHT.sheet = { cid: c.id, hash, scroll: scrollY, mapFrom: hash === "#map" && MAPMODE.m === "run" ? MAPMODE.from : null };
   $("#fightWin").hidden = true;
   delete $("#fightWin").dataset.fxSeen; /* 13c1-fx.js: coming back from the sheet doesn't replay its changes */
-  document.documentElement.classList.remove("fight-open");
+  document.documentElement.classList.remove("fight-open", "fight-docked");
   RC.id = pc.id; CB.on = false; forgeOpen(false);
   const back = $("#fightSheetReturn");
   back.hidden = false;
@@ -934,4 +941,4 @@ document.addEventListener("change", e => {
   }
   if (e.target.id === "fcEnds") fightFormUpdate(c, en);
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && FIGHT.eid && !FIGHT.sheet && !FIGHT.minimized && !document.querySelector('dialog[open], #modal.open, [id$="Modal"].open, #newsPanel:not([hidden])') && !(e.target.closest && e.target.closest("input, select, textarea"))) fightClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && FIGHT.eid && !FIGHT.sheet && !FIGHT.minimized && !(fightDocked() && !(e.target.closest && e.target.closest("#fightWin"))) && !document.querySelector('dialog[open], #modal.open, [id$="Modal"].open, #newsPanel:not([hidden])') && !(e.target.closest && e.target.closest("input, select, textarea"))) fightClose(); });
