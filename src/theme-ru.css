@@ -2364,11 +2364,11 @@ html.landing-only #storeBadge{display:none!important}
 #view-roster.active #rosterMain .sheet-head .head-actions .btn{font-size:14px;padding:6px 14px;min-height:38px;margin:0}
 #view-roster.active #rosterMain .sheet-head .head-actions .btn.danger:not(.primary){background:var(--ru-sheet-recess,#1a110b);color:#f2a3a3}
 #view-roster.active #rosterMain .sheet-head .rc-setup > .lv-bar{margin-top:10px}
-/* The HP and AC plates open the quick edit but keep their square antique frame (owner, 2026-12-16). */
-#view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]{border-radius:4px;border:1px solid #986f3b;width:100%;min-width:0;font:inherit;color:#fff0d3;text-align:center;align-items:center;cursor:pointer}
-#view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]::after{content:''}
-#view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]:hover{border-color:#eabb79}
-#view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]:focus-visible{outline:2px solid #f1cf94;outline-offset:-3px}
+/* The HP and AC plates (quick edit) and the Roll initiative plate keep the square antique frame (owner, 2026-12-16). */
+#view-roster.active #ruSheetSummary button.ru-sheet-vital:is([data-ru-edit],[data-ru-initiative]){border-radius:4px;border:1px solid #986f3b;width:100%;min-width:0;font:inherit;color:#fff0d3;text-align:center;align-items:center;cursor:pointer}
+#view-roster.active #ruSheetSummary button.ru-sheet-vital:is([data-ru-edit],[data-ru-initiative])::after{content:''}
+#view-roster.active #ruSheetSummary button.ru-sheet-vital:is([data-ru-edit],[data-ru-initiative]):hover{border-color:#eabb79}
+#view-roster.active #ruSheetSummary button.ru-sheet-vital:is([data-ru-edit],[data-ru-initiative]):focus-visible{outline:2px solid #f1cf94;outline-offset:-3px}
 #view-roster.active #rosterMain .sheet-head button.rc-sub-btn{border-radius:4px}
 /* Every number in the header card uses the HP and AC plates' numerals, and labels stay in Georgia (owner, 2026-12-16). */
 /* :not(#ru-x) outweighs the sheet-wide sans-serif rule for roll numbers, whose :is() list holds an id. */
@@ -2376,3 +2376,6 @@ html.landing-only #storeBadge{display:none!important}
   font-family:"Literata Numerals",Georgia,serif;font-weight:400;font-variant-numeric:lining-nums tabular-nums;
 }
 #view-roster.active #rosterMain .sheet-head :is(.ab .n,.vit span,.vit-size :is(b,select)){font-family:Georgia,serif}
+/* Inside the header card the overview draws no box of its own: no inset line, panel face or rounded edge (owner, 2026-12-16). !important beats the sheet-wide panel rule. */
+#view-roster.active #rosterMain .sheet-head:not(#ru-x) #ruSheetSummary{box-shadow:none!important;border:0;border-radius:0;background:none!important}
+#view-roster.active #rosterMain .sheet-head:not(#ru-x) #ruSheetSummary::after{content:none;display:none}

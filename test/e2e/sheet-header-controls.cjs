@@ -59,7 +59,7 @@ const assert=require("node:assert/strict");
       });
       assert.ok(narrowFeature,"long feature label should wrap inside a narrow section");
       const buttonStyles=await page.locator("#ruSheetSummary").evaluate(el=>{
-        const controls=[...el.querySelectorAll("button:not(.ru-portrait-trigger):not([data-ru-edit])"),
+        const controls=[...el.querySelectorAll("button:not(.ru-portrait-trigger):not([data-ru-edit]):not([data-ru-initiative])"),
           ...document.querySelectorAll("#rosterMain :is(button.btn,a.btn,button.roll-b),#ruRosterBack,#forgeBox>summary")].filter(n=>n.getClientRects().length);
         return controls.map(n=>{
           const css=getComputedStyle(n);
@@ -69,8 +69,9 @@ const assert=require("node:assert/strict");
       });
       assert.ok(buttonStyles.length>5);
       assert.deepEqual(buttonStyles.filter(([,ok])=>!ok),[]);
-      /* The HP and AC plates are buttons now but keep the square antique frame (owner, 2026-12-16). */
-      assert.ok(await page.locator("#ruSheetSummary [data-ru-edit]").evaluateAll(ns=>ns.length===2&&ns.every(n=>parseFloat(getComputedStyle(n).borderTopLeftRadius)<=6&&getComputedStyle(n,"::after").content!=="none")));
+      assert.ok(await page.locator("#rosterMain .sheet-head #ruSheetSummary").evaluate(el=>{const cs=getComputedStyle(el);return cs.boxShadow==="none"&&cs.borderTopWidth==="0px"&&getComputedStyle(el,"::after").content==="none";}),"the overview draws no box inside the header card");
+      /* The HP, AC and Roll initiative plates are buttons but keep the square antique frame (owner, 2026-12-16). */
+      assert.ok(await page.locator("#ruSheetSummary :is([data-ru-edit],[data-ru-initiative])").evaluateAll(ns=>ns.length===3&&ns.every(n=>parseFloat(getComputedStyle(n).borderTopLeftRadius)<=6&&getComputedStyle(n,"::after").content!=="none")));
       assert.ok(await page.locator("#ruSheetSummary").evaluate(el=>getComputedStyle(el,"::after").borderImageSource.includes("ru-home-antique-frame")));
       console.log("PASS",ed,"fresh reload has thin rounded buttons inside the framed header");
       const outer=await page.evaluate(()=>{
