@@ -284,7 +284,7 @@ function eqAttack(c, i, w) {
   const ref = inventoryCatalogItem(i, edOf(c)), IR = itemRuleForAttack(i, ref), finesse = /\bFinesse\b/i.test(props) || !!IR.finesse;
   const pact=isPactWeapon(c,i,w),normalAb=finesse||monk?(m.dex>m.str?"dex":"str"):ranged?"dex":"str";
   const battleReady=battleSmithLevel(c)>=3&&choiceOf(c,"Battle Ready Ability")[0]==="Intelligence"&&!itemRulesIncomplete(ref)&&(ref?.kind==="magic"||artificerInfusions(c).includes(i));
-  const ab=pact&&edOf(c)==="2024"&&choiceOf(c,"Pact Weapon Ability")[0]==="Charisma"?"cha":battleReady?"int":normalAb;
+  const ab=pact&&edOf(c)==="2024"&&choiceOf(c,"Pact Weapon Ability")[0]==="Charisma"||isHexWarriorWeapon(c,i,w)?"cha":battleReady?"int":normalAb;
   const infusion=artificerInfusionBonus(c,i,"weapon"), magic = inventoryEnhancement(i, ref, "weapon")+infusion, needsAtt = inventoryNeedsAttunement(i, ref) && !i.attuned, bonus = needsAtt ? 0 : magic;
   const prof = pact||eqProficient(c, w), mod = m[ab] + bonus, hit = m[ab] + (prof ? c.prof : 0) + bonus;
   const two = (dmgTxt.match(/two-handed (\d+d\d+)/) || [])[1];
@@ -327,6 +327,7 @@ function fightStyleOptions(c, slot) {
   /* a multiclass character chooses from each of its classes' lists */
   const mine = [c.cls, ...(c.multi || []).map(x => x && baseClassOf(x.cls))].filter(k => lists[k]);
   if (mine.length > 1) return [...new Set(mine.flatMap(k => lists[k]))];
+  if (c.cls === "Fighter" && mine.length <= 1) return [...lists.Fighter, ...FIGHTER_TASHA_STYLES.filter(k => FIGHT_STYLES[k] !== undefined)];
   return lists[c.cls] || ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"];
 }
 /* one slot per Fighting Style feature: a Fighter/Paladin multiclass gets one from each class (PHB multiclassing) */

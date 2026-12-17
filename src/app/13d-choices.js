@@ -424,6 +424,21 @@ function pactWeaponEligible(c,i,w){
 function pactWeaponOptions(c){
   return (c.inv||[]).filter(i=>pactWeaponEligible(c,i)).map(i=>[i.id,i.n,"Record the bonded weapon; resolve conjuration, distance, attunement by other creatures and bond ending manually."]);
 }
+/* Hexblade's Hex Warrior: CHA for attack and damage with one touched weapon you are proficient with (2014: not Two-Handed) and with the Pact of the Blade weapon. */
+function hexWarriorActive(c){return characterSubclassLevel(c,"Warlock","The Hexblade")>=(edOf(c)==="2024"?3:1);}
+function hexWarriorOptions(c){
+  if(!hexWarriorActive(c))return [];
+  const ed=edOf(c);
+  return (c.inv||[]).filter(i=>{
+    if(!(+i.qty>0))return false;const w=eqWeaponOf(i,ed);if(!w)return false;
+    const props=(w.st.find(([x])=>x==="Properties")||[])[1]||"";
+    return eqProficient(c,w)&&(ed==="2024"||!/Two-Handed/i.test(props));
+  }).map(i=>[i.id,i.n,"The weapon you touched at the end of your last Long Rest; it uses Charisma for attacks and damage."]);
+}
+function isHexWarriorWeapon(c,i,w){
+  if(!hexWarriorActive(c)||!i)return false;
+  return choiceOf(c,"Hex Warrior Weapon")[0]===i.id&&hexWarriorOptions(c).some(o=>o[0]===i.id)||isPactWeapon(c,i,w);
+}
 function isPactWeapon(c,i,w){
   return choiceOf(c,"Pact Weapon")[0]===i?.id&&pactWeaponEligible(c,i,w);
 }
@@ -548,6 +563,7 @@ Object.assign(CHOICES, {
  "Infuse Item":{label:"Known infusions and individual magic item variants",n:c=>artificerPlanLimitsFor(c,"2014",artificerInfusionLevel(c)).known,opts:artificerLegacyInfusionOptions},
   "Spell-Storing Item Object":{label:"Qualifying weapon or spellcasting focus (confirm eligibility)",n:c=>clsLv(c,"Artificer")>=11?1:0,opts:artificerStoreItemOptions},
   "Pact Weapon":{label:"Bonded inventory weapon",n:c=>warlockPact(c,"blade")?1:0,opts:pactWeaponOptions},
+  "Hex Warrior Weapon":{label:"Hex Warrior weapon (CHA attacks and damage)",n:c=>hexWarriorActive(c)?1:0,opts:hexWarriorOptions},
   "Pact Weapon Ability":{label:"Pact weapon attack ability",n:c=>edOf(c)==="2024"&&warlockPact(c,"blade")?1:0,opts:()=>opt3(["Charisma","Normal weapon ability"])},
   "Pact Weapon Damage":{label:"Pact weapon damage type",n:c=>edOf(c)==="2024"&&warlockPact(c,"blade")?1:0,opts:()=>opt3(["Normal","Necrotic","Psychic","Radiant"])},
   "Pact Tome Cantrips":{label:"Book of Shadows cantrips",n:c=>warlockPact(c,"tome")?3:0,opts:c=>pactTomeOptions(c,0)},
@@ -629,9 +645,11 @@ const additionalFeatureChoices = {
   "Expanded Spell List (Animal Lords)": ["Animal Lord Affinity"],
   "Bonus Proficiencies":["Lore Bonus Proficiencies","Order Bonus Proficiency"],
   "Bonus Proficiency":["Cavalier or Samurai Training"],
+  "Student of War":["Student of War tools","Student of War skill"],
   "Spell-Storing Item":["Spell-Storing Item Object"],
  "Battle Ready":["Battle Ready Ability"],
   "Pact Boon":["Pact Weapon","Pact Tome Cantrips"],
+  "Hex Warrior":["Hex Warrior Weapon"],
   "Eldritch Invocations":["Pact Weapon","Pact Weapon Ability","Pact Weapon Damage","Pact Tome Cantrips","Pact Tome Rituals","Chain Master Movement","Ancient Secrets Initial","Ancient Secrets Copies"],
   "Weapon Mastery":[...MASTERY_CLASSES.map(masteryKey),"Weapon Mastery: Gestalt"],
   "Mystic Arcanum":[6,7,8,9].map(l=>"Mystic Arcanum "+l),
