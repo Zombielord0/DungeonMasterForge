@@ -463,7 +463,9 @@ function togglePrep(c, s, ed) {
     toast("Choose this subclass’s known spells under Features & Traits.");return false;
   }
   if(wizardBookActive(c)&&s.l>0&&isWizardBookSpell(c,s)&&!wizardBookOtherClass(c,s,ed)&&!wizardBookContains(c,s)){toast("Record this spell in your Wizard spellbook first.");return false;}
+  const atWarn=rogueATOffSchoolWarning(c,s,ed);
   c.prepared.push({ n: s.n, l: s.l, ed, ...(!s.hb?{catalogKey:spellCatalogKey(s)}:{}) });
+  if(atWarn){toast(atWarn+" Added anyway.");return true;}
   const L = spellLimits(c);
   if (L) {
     const selections = manualPreparedSpells(c);

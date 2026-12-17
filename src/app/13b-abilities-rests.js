@@ -2254,7 +2254,7 @@ function artificerAttunementLimit(c){
   return Math.max(art,edOf(c)==="2024"&&characterSubclassLevel(c,"Rogue","Thief")>=13?4:3);
 }
 // These workflows assume the player has confirmed the qualifying attack and timing.
-function cunningStrikePlan(level,ids,poisonKit,critical=false){
+function cunningStrikePlan(level,ids,poisonKit,critical=false,stealthOk=false){
   if(level<5||!Array.isArray(ids)||!ids.length||ids.length>(level>=11?2:1)||new Set(ids).size!==ids.length)return null;
   const effects={
     poison:[1,"CON save; Poisoned for 1 minute; repeat at end of target’s turns."],
@@ -2262,9 +2262,10 @@ function cunningStrikePlan(level,ids,poisonKit,critical=false){
     withdraw:[1,"Move up to half your Speed without Opportunity Attacks."],
     daze:[2,"CON save; on its next turn target may only move, take an action, or take a Bonus Action."],
     knockout:[6,"CON save; Unconscious for 1 minute or until damaged; repeat at end of target’s turns."],
-    obscure:[3,"DEX save; Blinded until end of target’s next turn."]
+    obscure:[3,"DEX save; Blinded until end of target’s next turn."],
+    stealth:[1,"Thief’s Stealth Attack: if you are Invisible from the Hide action, this attack doesn’t end that condition when you end the turn behind Three-Quarters or Total Cover."]
   };
-  if(ids.some(id=>!Object.hasOwn(effects,id)||(id==="poison"&&!poisonKit)||(["daze","knockout","obscure"].includes(id)&&level<14)))return null;
+  if(ids.some(id=>!Object.hasOwn(effects,id)||(id==="poison"&&!poisonKit)||(id==="stealth"&&!stealthOk)||(["daze","knockout","obscure"].includes(id)&&level<14)))return null;
   const dice=Math.ceil(level/2)-ids.reduce((sum,id)=>sum+effects[id][0],0);
   if(dice<0)return null;
   return {dice:dice*(critical?2:1),cost:Math.ceil(level/2)-dice,effects:ids.map(id=>effects[id][1])};
@@ -2272,11 +2273,11 @@ function cunningStrikePlan(level,ids,poisonKit,critical=false){
 function hasPoisonersKit(c){return (c.inv||[]).some(i=>+i.qty>0&&/^poisoner['’]s kit$/i.test(i.n||""))||edOf(c)==="2024"&&characterSubclassLevel(c,"Rogue","Assassin")>=3;/* the 2024 Assassin's Tools feature grants the kit */}
 function cunningStrikeOptions(c){
   if(edOf(c)!=="2024")return [];
-  const l=clsLv(c,"Rogue"),ids=["poison","trip","withdraw","daze","knockout","obscure"],out=[];
+  const l=clsLv(c,"Rogue"),stealthOk=characterSubclassLevel(c,"Rogue","Thief")>=9,ids=["poison","trip","withdraw","daze","knockout","obscure",...(stealthOk?["stealth"]:[])],out=[];
   const sets=ids.map(x=>[x]);if(l>=11)ids.forEach((x,i)=>ids.slice(i+1).forEach(y=>sets.push([x,y])));
   for(const set of sets)for(const crit of [false,true]){
-    const p=cunningStrikePlan(l,set,hasPoisonersKit(c),crit);
-    if(p)out.push([set.join("+")+(crit?":crit":""),set.map(x=>x==="knockout"?"Knock Out":cap1(x)).join(" + ")+" ("+p.dice+"d6 remaining"+(crit?", critical":"")+")"]);
+    const p=cunningStrikePlan(l,set,hasPoisonersKit(c),crit,stealthOk);
+    if(p)out.push([set.join("+")+(crit?":crit":""),set.map(x=>x==="knockout"?"Knock Out":x==="stealth"?"Stealth Attack":cap1(x)).join(" + ")+" ("+p.dice+"d6 remaining"+(crit?", critical":"")+")"]);
   }
   return out;
 }
@@ -3767,7 +3768,7 @@ const ACT = {
   "Reset Spell-Storing Item turn":{kind:"instant",choices:[["next","Confirm the previous user’s next turn"]],use:c=>{delete c.artificerStored.usedThisTurn;return "Spell-Storing Item can be used again if charges remain.";}},
   "Record Artificer death":{kind:"instant",choices:[["dead","Confirm the Artificer died"]],use:c=>"Started expiry for "+artificerRecordDeath(c)+" Artificer item(s)."},
   "Advance Artificer item expiry":{kind:"instant",choices:[["day","Confirm one campaign day elapsed"]],use:artificerAdvanceDeathExpiry},
-  "Cunning Strike":{kind:"instant",choices:cunningStrikeOptions,use:(c,ch)=>{if(!ch)return "Choose an eligible effect.";const critical=ch.endsWith(":crit"),ids=ch.replace(/:crit$/,"").split("+"),p=cunningStrikePlan(clsLv(c,"Rogue"),ids,hasPoisonersKit(c),critical);if(!p)return "Invalid Cunning Strike.";const n=p.dice?rollDice(p.dice+"d6").total:0;return "Cunning Strike: "+n+" extra damage (weapon damage type), "+p.cost+" dice forgone; save DC "+(8+c.mods.dex+c.prof)+". "+p.effects.join(" ");}},
+  "Cunning Strike":{kind:"instant",choices:cunningStrikeOptions,use:(c,ch)=>{if(!ch)return "Choose an eligible effect.";const critical=ch.endsWith(":crit"),ids=ch.replace(/:crit$/,"").split("+"),p=cunningStrikePlan(clsLv(c,"Rogue"),ids,hasPoisonersKit(c),critical,characterSubclassLevel(c,"Rogue","Thief")>=9);if(!p)return "Invalid Cunning Strike.";const n=p.dice?rollDice(p.dice+"d6").total:0;return "Cunning Strike: "+n+" extra damage (weapon damage type), "+p.cost+" dice forgone; save DC "+(8+c.mods.dex+c.prof)+". "+p.effects.join(" ");}},
   "Brutal Strike":{kind:"instant",choices:brutalStrikeOptions,use:(c,ch)=>{if(!isActive(c,"Reckless Attack")||!brutalStrikeOptions(c).some(([id])=>id===ch))return "Requires an eligible Reckless Attack; forgo Advantage before rolling.";const critical=ch.endsWith(":crit"),n=(classFeatureLevel(c,"Barbarian")>=17?2:1)*(critical?2:1);return rollMsg("Brutal Strike",n+"d10",ch.replace(/:crit$/,"").replaceAll("+"," and ")+"; resolve target and movement effects manually.");}},
   "Arcane Apotheosis":{kind:"none"},
   "Flash of Genius":{kind:"instant",use:c=>"Flash of Genius: "+sgn(edOf(c)==="2024"?Math.max(1,c.mods.int):c.mods.int)+" to the eligible check or save. Apply manually."+(cartographerLevel(c)>=9?" Ingenious Movement: as part of this Reaction, you or a willing creature you see within 30 feet may teleport up to 30 feet to a visible unoccupied space.":"")},

@@ -116,6 +116,7 @@ function rogueSkillReset(c){
 }
 function rogueToolGrants(c,tools){
  const add=t=>{if(!tools.some(x=>x.toLowerCase().startsWith(t.toLowerCase())))tools.push(t);};
+ if(CHOICES["Thieves' Tools Expertise"].n(c)&&choiceOf(c,"Thieves' Tools Expertise")[0]==="Thieves' tools")add("Thieves' tools — Expertise (double proficiency)");
  if(rogueSubLv(c,"Assassin")>=3){add("Disguise kit (Assassin)");add("Poisoner's kit (Assassin)");}
  if(rogueSubLv(c,"Mastermind")>=3){add("Disguise kit (Mastermind)");add("Forgery kit (Mastermind)");}
  if(rogueSubLv(c,"Sapper")>=3)["Alchemist's supplies","Carpenter's tools","Mason's tools","Tinker's tools"].forEach(t=>add(t+" (Sapper)"));
@@ -152,3 +153,16 @@ Object.assign(ACT,{
  "Elegant Maneuver":{kind:"instant",noCost:true,use:()=>"Elegant Maneuver: advantage on your next Dexterity (Acrobatics) or Strength (Athletics) check this turn."},
  "Mage Hand Legerdemain":{kind:"instant",noCost:true,use:()=>"Mage Hand Legerdemain: make the hand invisible. It can stow or retrieve an object, pick a pocket, or use thieves' tools."}
 });
+/* Arcane Trickster: all but a few known spells must be Enchantment or Illusion (one free pick at 3, then one more at 8, 14 and 20).
+   Returns a warning for the spell picker, never blocks (the picker's "added anyway" convention). */
+function rogueATOffSchoolWarning(c,s,ed){
+ if(!s||s.l<1||rogueSubLv(c,"Arcane Trickster")<3)return "";
+ if(["Enchantment","Illusion"].includes(s.s))return "";
+ const lv=clsLv(c,"Rogue"),allowed=1+[8,14,20].filter(x=>lv>=x).length;
+ const list=(typeof dmData==="function"?dmData("spellData")?.[ed]:null)||[];
+ const school=n=>list.find(x=>x.n===n)?.s;
+ const used=(c.prepared||[]).filter(p=>p.l>=1&&!p.src&&p.n!==s.n&&!["Enchantment","Illusion"].includes(school(p.n))).length;
+ return used+1>allowed?s.n+" is "+(s.s||"another school")+": an Arcane Trickster may learn only "+allowed+" leveled spell"+(allowed>1?"s":"")+" outside Enchantment and Illusion at level "+lv+".":"";
+}
+/* 2014 Rogue Expertise: one of the two picks can be Thieves' Tools instead of a skill (the 2024 Expertise has no tool option). */
+CHOICES["Thieves' Tools Expertise"]={label:"Expertise in Thieves' tools (instead of one skill)",n:c=>edOf(c)==="2014"&&clsLv(c,"Rogue")>=1?1:0,opts:()=>opt3(["Thieves' tools"])};
