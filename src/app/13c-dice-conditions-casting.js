@@ -119,7 +119,7 @@ function rollState(c, kind, ab, o = {}) {
     if (ed === "2014" && n >= 1) S.dis.push("exhaustion");
     if (o.skill === "Stealth" && c.acStealthDis) S.dis.push("armor (Stealth)");
     if(kind==="check"&&ab==="dex"&&o.skill==="Stealth"&&c.armorerArcaneArmor&&armorerArcaneArmorActive(c,pcAC(c).bodyId,"Infiltrator"))S.adv.push("Infiltrator Arcane Armor");
-    if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
+    if (ab === "str" && isActive(c, "Rage") && !wearingHeavyArmor(c)) S.adv.push("Rage");
     if (kind === "check") for (const item of inventorySkillAdvantageSources(c, o.skill, ab, ed)) S.adv.push(`${item} (equipped)`);
   }
   if (kind === "save" && o.spellSave === true) for (const item of inventorySpellSaveAdvantageSources(c, ed)) S.adv.push(`${item} (equipped)`);
@@ -148,7 +148,7 @@ function rollState(c, kind, ab, o = {}) {
     if (sd) { const k = ["paralyzed", "petrified", "stunned", "unconscious"].find(on); if (k) S.fail = k; }
     if (ab === "dex" && on("restrained")) S.dis.push("restrained");
     if (ed === "2014" && n >= 3) S.dis.push("exhaustion");
-    if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
+    if (ab === "str" && isActive(c, "Rage") && !wearingHeavyArmor(c)) S.adv.push("Rage");
     if (o.conc && ab==="con" && featTaken(c, "War Caster")) S.adv.push("War Caster");
     if(o.conc&&ab==="con"&&hasChoice(c,"Eldritch Invocations","mind"))S.adv.push("Eldritch Mind");
     if(o.speciesSaveContext)S.adv.push(...speciesSaveSources(c,ab,o.speciesSaveContext));

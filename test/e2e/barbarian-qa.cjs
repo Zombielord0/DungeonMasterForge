@@ -44,6 +44,8 @@ const { chromium } = require("playwright");
       out.brutal5 = l2[0];
       out.feat13 = mk("2014", 13).feats.map(f => f.f).filter(f => /Brutal Critical/.test(f));
       const t24 = mk("2024", 11); out.rel24 = featDesc("Relentless Rage", t24); out.feral24 = featDesc("Feral Instinct", t24);
+      const names = (sub, lv, ed = "2014") => pcAbilities(pcEnsure(generateCharacter({ ed, cls:"Barbarian", level:lv, seed:"bqa", race:"Human", bg:"Soldier", subclass:sub }))).map(a => a.name);
+      out.zealot = names("Path of the Zealot", 14); out.ancestral = names("Path of the Ancestral Guardian", 14); out.totem = names("Path of the Totem Warrior", 10);
       return out;
     });
     for (const ed of ["2014", "2024"]) {
@@ -55,6 +57,9 @@ const { chromium } = require("playwright");
     assert.match(r.brutal17, /Brutal Critical/); assert.doesNotMatch(r.brutal5, /Brutal Critical/);
     assert.deepEqual(r.feat13, ["Brutal Critical", "Brutal Critical (2 dice)"]);
     assert.match(r.rel24, /twice your Barbarian level/); assert.match(r.feral24, /Advantage on Initiative/);
+    for (const n of ["Divine Fury", "Fanatical Focus", "Rage beyond Death"]) assert.ok(r.zealot.includes(n), n);
+    for (const n of ["Ancestral Protectors", "Spirit Shield", "Vengeful Ancestors"]) assert.ok(r.ancestral.includes(n), n);
+    for (const n of ["Spirit Seeker", "Spirit Walker"]) assert.ok(r.totem.includes(n), n);
     assert.deepEqual(errors, []);
     console.log("PASS Barbarian QA fixes");
   } finally { if (browser) await browser.close(); server.close(); }
