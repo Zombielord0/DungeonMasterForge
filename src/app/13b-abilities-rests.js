@@ -1665,7 +1665,8 @@ function pcAbilities(c) {
   if(has("Stunning Strike"))add("Stunning Strike","On hit",ed==="2024"?`Once per turn: CON save DC ${wisDC}; stunned until your next turn starts on failure, halved Speed and Advantage on next incoming attack until then on success.`:`Spend 1 point: CON save DC ${wisDC} or stunned until the end of your next turn.`,"ki");
   if (has("Deflect Missiles")||has("Deflect Attacks")) add(ed === "2024" ? "Deflect Attacks" : "Deflect Missiles", "Reaction", ed === "2024"
     ? `Reaction when an attack hits you${CLV("Monk") >= 13 ? " (any damage type)" : " and deals Bludgeoning, Piercing or Slashing damage"}: reduce the damage by 1d10 + ${m.dex + CLV("Monk")}. If that reduces it to 0, spend 1 Focus Point to redirect it at a creature (within 5 feet for melee, 60 feet for ranged): Dexterity save DC ${wisDC} or 2d${maDie(c)}${sgn(m.dex)} damage.`
-    : `Reaction when a ranged weapon attack hits you: reduce the damage by 1d10 + ${m.dex + CLV("Monk")}. If that reduces it to 0, you can catch it and spend 1 ki to throw it back (ranged, 20/60 ft).`);
+    : `Reaction when a ranged weapon attack hits you: reduce the damage by 1d10 + ${m.dex + CLV("Monk")}. If that reduces it to 0, you can catch it and spend 1 ki to throw it back (ranged, 20/60 ft).`, "ki");
+  monkCoreAbilities(c,add,ed);
   if (has("Slow Fall")) add("Slow Fall", "Reaction", `Reduce falling damage by ${5 * CLV("Monk")}.`);
   if (has("Sneak Attack")) add("Sneak Attack", "On hit, once per turn", `+${Math.ceil(CLV("Rogue") / 2)}d6 damage with a finesse or ranged weapon, with Advantage or an eligible non-Incapacitated ally within 5 feet of the target and no Disadvantage.`);
   if(ed==="2024"&&clsLv(c,"Rogue")>=5)add("Cunning Strike","On a confirmed Sneak Attack hit","Choose effects and pay their Sneak Attack dice costs before rolling the remaining damage. Target saves, positioning, timing and damage type are adjudicated manually.");
