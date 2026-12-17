@@ -83,11 +83,11 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
     check("fight: the player is sent the round and a row for every creature", f.fight && f.fight.round === 2 && f.fight.rows.length === 4, JSON.stringify(f.fight));
     check("fight: whose turn it is is marked in the order and on the token", f.fight.rows.filter(r => r.cur).length === 1 && f.fight.rows.find(r => r.cur).n === "Pia" && f.turnTok.join() === "Pia", JSON.stringify([f.fight, f.turnTok]));
     check("fight: a foe in sight shows its token's name; the aliased one shows only the alias", f.fight.rows.some(r => r.n === "Goblin") && f.fight.rows.some(r => r.n === "Big shape") && !f.json.includes("Ogre") && !f.json.includes("secret weakness"), JSON.stringify(f.fight));
-    // the Ogre leaves the table (hidden token): its row becomes "Unseen creature"
+    // the Ogre leaves the table (hidden token): its row leaves the player's turn order (owner, 2026-12-17)
     await dm.evaluate(() => { const o = HOST.tokens.find(t => t.name === "Ogre"); o.hidden = true; tokChanged(); });
     await dm.waitForTimeout(1200);
     const f2 = await pl.evaluate(() => ({ rows: window.scene.fight.rows, json: JSON.stringify(window.scene) }));
-    check("fight: a foe the player can't see is 'Unseen creature', never its name", f2.rows.some(r => r.u && r.n === "Unseen creature") && !f2.json.includes("Ogre") && !f2.json.includes("Big shape"), JSON.stringify(f2.rows));
+    check("fight: a foe the player can't see is left out of the turn order, and never named", f2.rows.length === 3 && !f2.rows.some(r => r.u || r.n === "Unseen creature") && !f2.json.includes("Ogre") && !f2.json.includes("Big shape"), JSON.stringify(f2.rows));
     // a hidden hero's row goes only to its own player
     await dm.evaluate(() => { const r = HOST.tokens.find(t => t.name === "Rex"); r.hidden = true; tokChanged(); });
     await dm.waitForTimeout(1200);

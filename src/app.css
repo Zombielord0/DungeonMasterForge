@@ -2503,3 +2503,7 @@ html.fight-docked #fightWin{inset:0 0 0 auto;width:clamp(480px,48vw,780px);borde
 html.fight-docked #view-map.map-run>.layout{right:clamp(480px,48vw,780px)}
 html.fight-docked .fight-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,3fr) minmax(0,2fr)}
 html.fight-docked .fight-cols>:nth-child(3){grid-column:1/-1}
+
+/* Customize companion: the message and Save stay together in the sticky footer, so an error is never out of sight (2026-12-17) */
+.cc-box .cc-foot .cc-status{margin:0;max-height:5.5em;overflow:auto}
+.cc-box .cc-foot .cc-status:empty{display:none}

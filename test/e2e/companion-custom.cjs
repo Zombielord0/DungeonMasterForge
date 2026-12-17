@@ -51,6 +51,21 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR
     await box.locator("#ccName").waitFor();
     assert.match(await box.locator("#actTitle").textContent(), /Customize Steel Defender \(2024\)/);
     assert.equal(await box.locator("#ccHpSet").getAttribute("placeholder"), `${rules.hp} (rules)`);
+    /* Many effects and an error: the message and Save stay in view, even scrolled to the top (2026-12-17) */
+    for (const vp of [{ width: 1280, height: 700 }, { width: 390, height: 700 }]) {
+      await page.setViewportSize(vp);
+      for (let i = 0; i < 10; i++) if (await box.locator("[data-cc-add]").count()) await box.locator("[data-cc-add]").click();
+      await box.locator('[data-cc-ef="dice"]').first().fill("bad");
+      await box.evaluate(el => { el.scrollTop = 0; });
+      await box.locator("[data-cc-save]").click();
+      const seen = await page.evaluate(() => { const vh = innerHeight, r = e => document.querySelector(e).getBoundingClientRect(); const s = r("[data-cc-save]"), m = r("[data-cc-status]"); return s.top >= 0 && s.bottom <= vh && m.top >= 0 && m.bottom <= vh && !!document.querySelector("[data-cc-status]").textContent; });
+      assert.equal(seen, true, "Save and its error stay in view at " + vp.width);
+      await box.locator("[data-cc-del]").first().click(); /* a re-render keeps the scroll place */
+    }
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await page.locator("[data-actclose]").first().click();
+    await page.locator('[data-cc-open="steel24"]').click();
+    await box.locator("#ccName").waitFor();
     await box.locator("#ccName").fill("Halflenburg");
     await box.locator("#ccSize").selectOption("Small");
     await box.locator("#ccSpeed").fill("30 ft");
