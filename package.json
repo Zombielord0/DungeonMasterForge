@@ -113,6 +113,7 @@
     "test:enc-rows": "node tools/build.mjs --quiet && node test/e2e/encounter-rows.cjs",
     "test:hoard": "node tools/build.mjs --quiet && node test/e2e/hoard.cjs",
     "test:third": "node tools/build.mjs --quiet && node test/e2e/third-casters.cjs",
+    "test:admin": "node tools/build.mjs --quiet && node test/e2e/admin.cjs",
     "test:requests": "node tools/build.mjs --quiet && node test/e2e/requests.cjs",
     "test:tour": "node tools/build.mjs --quiet && node test/e2e/tour.cjs",
     "test:home": "node tools/build.mjs --quiet && node test/e2e/home.cjs && node test/e2e/home-account.cjs && node test/e2e/sheet-header-controls.cjs",

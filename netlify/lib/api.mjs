@@ -54,6 +54,17 @@ const MAX_REQ_IMAGE = 700_000;   // one screenshot, shrunk in the browser first 
 const MAX_REQ_PER_DAY = 20;
 // The app's owner: emails in the FORGE_OWNER_EMAILS setting (comma-separated), set in Netlify's environment variables.
 const isOwner = user => !!(user && user.email) && String(process.env.FORGE_OWNER_EMAILS || "").split(",").map(e => e.trim().toLowerCase()).filter(Boolean).includes(String(user.email).toLowerCase());
+/* Admins: the root admins above, plus anyone in the admins table. Always checked on the server. Being an admin adds the
+   Administrative tab and nothing else: the account still plays, hosts and joins campaigns like any other. */
+const isAdmin = async (user, db) => {
+  if (!user || !user.email) return false;
+  if (isOwner(user)) return true;
+  const { rows } = await db.query("SELECT 1 FROM admins WHERE email = $1", [String(user.email).toLowerCase()]);
+  return rows.length > 0;
+};
+const rootAdmins = () => String(process.env.FORGE_OWNER_EMAILS || "").split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
+const auditLog = (db, user, action, target) => db.query("INSERT INTO admin_audit (actor_id, actor_email, action, target) VALUES ($1, $2, $3, $4)",
+  [user.id, String(user.email || ""), action, clean(target, 200)]);
 const text = (s, max) => String(s ?? "").replace(/\r/g, "").trim().slice(0, max); // keeps line breaks, unlike clean()
 function requestData(p) {
   if (!p || typeof p !== "object") throw new HttpError(400, "Expected a request");
@@ -431,7 +442,7 @@ async function route(req, user, db) {
       const { rows: [campaignDefaults] } = await db.query(
         "SELECT data, version FROM user_docs WHERE user_id = $1 AND id = $2 AND deleted_at IS NULL", [user.id, CAMPAIGN_DEFAULTS_DOC]);
       return json({
-        user: { id: user.id, email: user.email, name: user.name }, owner: isOwner(user), campaignDefaults: campaignDefaults || null,
+        user: { id: user.id, email: user.email, name: user.name }, owner: isOwner(user), admin: await isAdmin(user, db), campaignDefaults: campaignDefaults || null,
         campaigns: rows.map(r => ({ id: r.id, name: r.name, role: r.role, displayName: r.display_name, code: r.role === "dm" ? r.code : undefined, trackerSetup: r.tracker_setup || undefined })),
       });
     }
@@ -465,9 +476,89 @@ async function route(req, user, db) {
       return json({ emailMode:p.emailMode, emailDelivery:false });
     }
 
+    // ---- the Administrative tab (admins only; checked here on the server). Read-only for other people's data. ----
+    if (a === "admin") {
+      if (!(await isAdmin(user, db))) throw new HttpError(403, "Admins only");
+      const UUID = /^[0-9a-f-]{36}$/i;
+      if (cid === "overview" && m === "GET") {
+        const q = async sql => (await db.query(sql)).rows[0].n;
+        const { rows: st } = await db.query("SELECT status, count(*)::int AS n FROM feature_requests GROUP BY status");
+        const { rows: kinds } = await db.query("SELECT data->>'kind' AS kind, count(*)::int AS n FROM feature_requests WHERE status IN ('new','planned','in-progress') GROUP BY 1");
+        return json({
+          campaigns: await q("SELECT count(*)::int AS n FROM campaigns"),
+          people: await q("SELECT count(DISTINCT user_id)::int AS n FROM members"),
+          characters: await q("SELECT count(*)::int AS n FROM characters WHERE deleted_at IS NULL"),
+          pendingHomebrew: await q("SELECT count(*)::int AS n FROM homebrew_requests"),
+          requestsByStatus: Object.fromEntries(st.map(r => [r.status, r.n])),
+          openByKind: Object.fromEntries(kinds.map(r => [r.kind || "feature", r.n])),
+          admins: rootAdmins().length + await q("SELECT count(*)::int AS n FROM admins"),
+        });
+      }
+      if (cid === "campaigns" && !b && m === "GET") {
+        const { rows } = await db.query(
+          `SELECT k.id, k.name, k.created_at,
+                  dm.display_name AS dm_name, dm.email AS dm_email,
+                  (SELECT count(*)::int FROM members x WHERE x.campaign_id = k.id) AS members,
+                  (SELECT count(*)::int FROM characters c WHERE c.campaign_id = k.id AND c.deleted_at IS NULL) AS characters,
+                  (SELECT max(c.updated_at) FROM characters c WHERE c.campaign_id = k.id) AS last_active,
+                  (SELECT count(*)::int FROM homebrew_requests h WHERE h.campaign_id = k.id) AS pending_homebrew
+             FROM campaigns k LEFT JOIN members dm ON dm.campaign_id = k.id AND dm.role = 'dm'
+            ORDER BY last_active DESC NULLS LAST, k.created_at DESC LIMIT 500`);
+        return json({ campaigns: rows.map(r => ({ id: r.id, name: r.name, createdAt: r.created_at, dmName: r.dm_name || "", dmEmail: r.dm_email || "",
+          members: r.members, characters: r.characters, lastActive: r.last_active, pendingHomebrew: r.pending_homebrew })) });
+      }
+      if (cid === "campaigns" && b && UUID.test(b) && !id && m === "GET") {
+        const { rows: [k] } = await db.query("SELECT id, name, created_at FROM campaigns WHERE id = $1", [b]);
+        if (!k) throw new HttpError(404, "That campaign no longer exists");
+        const { rows: members } = await db.query("SELECT user_id, email, display_name, role, joined_at FROM members WHERE campaign_id = $1 ORDER BY role, joined_at", [b]);
+        const { rows: chars } = await db.query(
+          "SELECT id, owner_id, data, version, updated_at FROM characters WHERE campaign_id = $1 AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 200", [b]);
+        const names = new Map(members.map(x => [x.user_id, x.display_name]));
+        await auditLog(db, user, "viewed campaign", `${k.name} (${k.id})`);
+        return json({ campaign: { id: k.id, name: k.name, createdAt: k.created_at },
+          members: members.map(x => ({ userId: x.user_id, email: x.email || "", name: x.display_name, role: x.role, joinedAt: x.joined_at })),
+          characters: chars.map(x => { const d = x.data || {}; return { id: x.id, owner: names.get(x.owner_id) || "", name: clean(d.name, 80), race: clean(d.race, 60), cls: clean(d.cls, 60),
+            level: num(d.level), updatedAt: x.updated_at, version: x.version }; }) });
+      }
+      if (cid === "campaigns" && b && UUID.test(b) && id === "characters" && c && m === "GET") {
+        const { rows: [x] } = await db.query("SELECT id, owner_id, data, version, updated_at FROM characters WHERE campaign_id = $1 AND id = $2 AND deleted_at IS NULL", [b, c]);
+        if (!x) throw new HttpError(404, "That character no longer exists");
+        const { rows: [o] } = await db.query("SELECT display_name FROM members WHERE campaign_id = $1 AND user_id = $2", [b, x.owner_id]);
+        const d = x.data || {};
+        await auditLog(db, user, "viewed character", `${clean(d.name, 80)} (${b}/${x.id})`);
+        /* read-only: the sheet's plain facts, never sent back anywhere */
+        return json({ character: { id: x.id, owner: o ? o.display_name : "", updatedAt: x.updated_at, version: x.version, data: d } });
+      }
+      if (cid === "admins" && !b && m === "GET") {
+        const { rows } = await db.query("SELECT email, added_by, added_at FROM admins ORDER BY added_at");
+        return json({ root: rootAdmins(), admins: rows.map(r => ({ email: r.email, addedBy: r.added_by, addedAt: r.added_at })) });
+      }
+      if (cid === "admins" && !b && m === "POST") {
+        const email = clean((await body(req)).email, 200).toLowerCase();
+        if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) throw new HttpError(400, "Enter the person's email address");
+        await db.query("INSERT INTO admins (email, added_by) VALUES ($1, $2) ON CONFLICT (email) DO NOTHING", [email, String(user.email).toLowerCase()]);
+        await auditLog(db, user, "made admin", email);
+        return json({ ok: true }, 201);
+      }
+      if (cid === "admins" && b && m === "DELETE") {
+        const email = clean(decodeURIComponent(b), 200).toLowerCase();
+        if (rootAdmins().includes(email)) throw new HttpError(400, "That's a permanent admin (set in Netlify), so it can't be removed here");
+        if (email === String(user.email).toLowerCase()) throw new HttpError(400, "You can't remove your own admin access");
+        const { rowCount } = await db.query("DELETE FROM admins WHERE email = $1", [email]);
+        if (!rowCount) throw new HttpError(404, "That person isn't an admin");
+        await auditLog(db, user, "removed admin", email);
+        return json({ ok: true });
+      }
+      if (cid === "audit" && m === "GET") {
+        const { rows } = await db.query("SELECT actor_email, action, target, created_at FROM admin_audit ORDER BY created_at DESC, id DESC LIMIT 200");
+        return json({ entries: rows.map(r => ({ who: r.actor_email, action: r.action, target: r.target, at: r.created_at })) });
+      }
+      throw new HttpError(404, "Not found");
+    }
+
     // ---- feature requests: anyone signed in sends them and sees their own; the owner sees all and sets the status ----
     if (a === "requests") {
-      const owner = isOwner(user), rid = cid;
+      const owner = await isAdmin(user, db), rid = cid;
       if (rid && !/^[0-9a-f-]{36}$/i.test(rid)) throw new HttpError(404, "Not found");
       if (!rid && m === "GET") {
         const { rows } = owner
@@ -493,6 +584,7 @@ async function route(req, user, db) {
           `UPDATE feature_requests SET status = COALESCE($2, status), reply = COALESCE($3, reply), updated_at = now() WHERE id = $1 RETURNING *`,
           [rid, p.status ?? null, p.reply === undefined ? null : text(p.reply, 2000)]);
         if (!rows.length) throw new HttpError(404, "That request no longer exists");
+        await auditLog(db, user, "updated request", `${clean(rows[0].data && rows[0].data.title, 80)} → ${rows[0].status}`);
         return json({ request: { ...reqRow(rows[0], owner), mine: rows[0].user_id === user.id } });
       }
       if (rid && m === "DELETE") {

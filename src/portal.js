@@ -80,6 +80,7 @@ const Portal = window.Portal = {
   /* null while a player's page hasn't heard the rules yet: the server, which checks every save, decides meanwhile */
   gestaltRules: () => isDM() ? Store.get(trackerId())?.gestaltRules : S.sharedLoaded ? S.shared.journal?.data?.gestaltRules : null,
   rolled: (c, e, o) => shareRoll(c, e, o),
+  admin: () => !!S.admin,                      // the Administrative tab (23-admin.js); the server checks every call again
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
   artworkOwner: () => S.user?.id ?? null,
@@ -401,7 +402,7 @@ async function dropSession() {
   for (const n of ["nf_jwt", "nf_refresh"]) document.cookie = `${n}=; path=/; secure; samesite=lax; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
   try { localStorage.removeItem("gotrue.user"); } catch { }
   clearTimeout(S.privateTimer); if (S.privateMode) currentPC = null; S.privateMode = false; S.privateSaved.clear(); S.privateConflicts.clear(); S.privateConfirmedAt = 0;
-  S.user = null; S.camp = null; S.campaigns = []; S.campaignDefaults = null;
+  S.user = null; S.camp = null; S.campaigns = []; S.campaignDefaults = null; S.admin = false;
   refreshCampaignCreationFields();
   Portal.cloud = false;
   if (typeof Cloud !== "undefined") Cloud.release(false); // the browser's own Tracker comes back (unless changes are still waiting to upload)
@@ -537,13 +538,13 @@ function applyMode(camp, { openRoster = false } = {}) {
   if (FIGHT.sheet) fightClose();
   const player = camp && camp.role === "player";
   if (typeof liveBanner === "function") liveBanner(false); /* the entry check shows it again for the campaign now open */
-  Portal.views = !camp ? null : player ? PLAYER_VIEWS : [...ALL_VIEWS, "party", "dm-settings"];
+  Portal.views = !camp ? null : (player ? PLAYER_VIEWS : [...ALL_VIEWS, "party", "dm-settings"]).concat(S.admin ? ["admin"] : []);
   Portal.home = "home";
   document.body.classList.toggle("portal-player", !!player);
   document.body.classList.toggle("portal-dm", !!camp && !player);
   $$("nav a[data-view]").forEach(a => {
     const v = a.dataset.view;
-    a.hidden = Portal.views ? !Portal.views.includes(v) || (v === "live" && !player) : (v === "party" || v === "whispers" || v === "journal" || v === "live" || (v === "dm-settings" && S.privateMode));
+    a.hidden = Portal.views ? !Portal.views.includes(v) || (v === "live" && !player) : (v === "party" || v === "whispers" || v === "journal" || v === "live" || (v === "admin" && !S.admin) || (v === "dm-settings" && S.privateMode));
   });
   route();
   if (openRoster) window.ruOpenCharacterRoster?.();
@@ -580,6 +581,7 @@ async function enter() {
   localStorage.removeItem(OFFLINE_KEY);
   S.campaigns = me.data.campaigns;
   S.campaignDefaults = me.data.campaignDefaults;
+  S.admin = !!me.data.admin;
   refreshCampaignCreationFields();
   if (!S.user.name && me.data.user.name) S.user.name = me.data.user.name;
   const want = localStorage.getItem(CAMP_KEY);
