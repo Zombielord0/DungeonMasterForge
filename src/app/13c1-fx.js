@@ -4,7 +4,7 @@
    they're on for laptops and off for phones. Every effect is under 600 ms of motion (except the rolling die, about a second), ignores the pointer, is hidden
    from screen readers, and runs after the change it shows has happened, so it never holds anything up. They only play
    on the screen where the thing happened: nothing is sent to the TV, the live table or other players.
-   - Rolls: rollLog (13c) calls rollFx. A real-looking die is thrown in from the left edge of the screen, bounces and spins across it for about a second and settles on its spot, then the result pops: a
+   - Rolls: rollLog (13c) calls rollFx (a d20 is a 3D icosahedron of 20 CSS triangles that rolls to the middle of the screen). A real-looking die is thrown in from the left edge of the screen, bounces and spins across it for about a second and settles on its spot, then the result pops: a
      natural 20 (or another critical hit) glows gold and a natural 1 shakes red. The result rests a moment and fades.
    - Fights: fightRender (05b) calls fxFightRows, which compares each row's HP with the last drawing: a hit flashes red
      and shakes with a floating "−N", healing floats a green "+N", the HP bar drains smoothly, a foe dropping to 0
@@ -13,7 +13,7 @@
      window), tinted by its school. */
 const FX_KEY = "dmforge.fx.v1";
 const FX_PHONE = "(max-width:600px), (pointer:coarse) and (max-width:950px)";
-const ROLL_FX_TIMES = Object.freeze({ tumble: 1050, land: 220, rest: 2300, fade: 200 });
+const ROLL_FX_TIMES = Object.freeze({ tumble: 900, land: 220, rest: 2100, fade: 200 });
 const ROLL_FX_SHAPES = {
   4: `<polygon points="50,6 94,88 6,88"/><path class="rfx-facet f1" d="M50,6V62L6,88Z"/><path class="rfx-facet f2" d="M50,62L94,88L50,6Z"/><path class="rfx-edge" d="M50,6V62L6,88M50,62L94,88"/>`,
   6: `<rect x="10" y="10" width="80" height="80" rx="12"/><path class="rfx-facet f1" d="M10 22Q10 10 22 10H78Q90 10 90 22V45Q50 58 10 45Z"/>`,
@@ -23,6 +23,60 @@ const ROLL_FX_SHAPES = {
   20: `<polygon points="50,3 91,26 91,74 50,97 9,74 9,26"/><polygon class="rfx-facet f1" points="50,3 91,26 76,68 50,24"/><polygon class="rfx-facet f2" points="9,26 50,24 24,68"/><polygon class="rfx-facet f3" points="24,68 76,68 50,97 9,74"/><polygon class="rfx-edge" points="50,24 76,68 24,68"/><path class="rfx-edge" d="M50,3V24M91,26L76,68M9,26L24,68M91,74L76,68M9,74L24,68M50,97V68"/>`
 };
 let rollFxNow = null;
+
+/* ---- the 3D d20: a real icosahedron built from 20 CSS triangles ---- */
+const D20_R = 78;
+let d20Geo = null;
+function d20Build() {
+  if (d20Geo) return d20Geo;
+  const f = (1 + Math.sqrt(5)) / 2, raw = [];
+  for (const a of [-1, 1]) for (const b of [-f, f]) { raw.push([0, a, b], [a, b, 0], [b, 0, a]); }
+  const len = v => Math.hypot(...v), V = raw.map(v => v.map(c => c / len(v) * D20_R));
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const edge = Math.min(...V.slice(1).map(v => dist(V[0], v)));
+  const faces = [];
+  for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++)
+    if ([dist(V[i], V[j]), dist(V[j], V[k]), dist(V[i], V[k])].every(d => Math.abs(d - edge) < 0.01)) faces.push([i, j, k]);
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = v => { const l = len(v); return v.map(c => c / l); };
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const out = faces.map(([i, j, k]) => {
+    const c = [0, 1, 2].map(n => (V[i][n] + V[j][n] + V[k][n]) / 3), nrm = norm(c), apex = V[i];
+    // y axis runs from the apex down to the opposite edge, so the number reads upright; x = y × z keeps it unmirrored
+    const y = norm(sub(c, apex)), z = nrm, x = cross(y, z);
+    return { c, n: nrm, x, y, z, d: dot(c, nrm) };
+  });
+  // opposite faces add up to 21
+  const num = new Array(out.length).fill(0), order = [];
+  out.forEach((a, i) => { if (!num[i]) { const o = out.findIndex((b, j) => j !== i && !num[j] && dot(a.n, b.n) < -0.99); order.push([i, o]); } });
+  order.forEach(([i, o], n) => { num[i] = n + 1; num[o] = 21 - (n + 1); });
+  out.forEach((f, i) => { f.num = num[i]; });
+  return d20Geo = { edge, faces: out };
+}
+const m3 = {
+  mul: (a, b) => a.map((r, i) => [0, 1, 2].map(j => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j])),
+  rot(axis, ang) {
+    const [x, y, z] = axis, c = Math.cos(ang), s = Math.sin(ang), t = 1 - c;
+    return [[t * x * x + c, t * x * y - s * z, t * x * z + s * y], [t * x * y + s * z, t * y * y + c, t * y * z - s * x], [t * x * z - s * y, t * y * z + s * x, t * z * z + c]];
+  },
+  css: r => `matrix3d(${r[0][0].toFixed(4)},${r[1][0].toFixed(4)},${r[2][0].toFixed(4)},0,${r[0][1].toFixed(4)},${r[1][1].toFixed(4)},${r[2][1].toFixed(4)},0,${r[0][2].toFixed(4)},${r[1][2].toFixed(4)},${r[2][2].toFixed(4)},0,0,0,0,1)`
+};
+/* the cube's orientation when face `value` points at the player: the face's own axes line up with the screen's, then a slight tilt so it still looks solid */
+function d20Final(value) {
+  const g = d20Build(), f = g.faces.find(q => q.num === value) || g.faces[0];
+  const Mt = [[f.x[0], f.x[1], f.x[2]], [f.y[0], f.y[1], f.y[2]], [f.z[0], f.z[1], f.z[2]]];
+  return m3.mul(m3.mul(m3.rot([1, 0, 0], -0.28), m3.rot([0, 1, 0], 0.2)), Mt);
+}
+function d20HTML() {
+  const g = d20Build(), w = g.edge, h = w * Math.sqrt(3) / 2;
+  return `<span class="rfx-cube">` + g.faces.map((f, i) => {
+    const tr = `matrix3d(${f.x[0].toFixed(4)},${f.x[1].toFixed(4)},${f.x[2].toFixed(4)},0,${f.y[0].toFixed(4)},${f.y[1].toFixed(4)},${f.y[2].toFixed(4)},0,${f.z[0].toFixed(4)},${f.z[1].toFixed(4)},${f.z[2].toFixed(4)},0,${(f.c[0]).toFixed(2)},${(f.c[1]).toFixed(2)},${(f.c[2]).toFixed(2)},1)`;
+    const shade = 0.82 + ((i * 7) % 5) * 0.06;
+    return `<span class="rfx-face" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;margin:${(-h / 2).toFixed(1)}px 0 0 ${(-w / 2).toFixed(1)}px;transform:${tr};--sh:${shade.toFixed(2)}"><span><i>${f.num}</i></span></span>`;
+  }).join("") + `</span>`;
+}
+
 
 const fxReduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function fxChoice() {
@@ -80,7 +134,7 @@ function rollFxPlan(e, hint = {}) {
     const faces = e.d.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 20);
     if (faces.length !== e.d.length) return null;
     const raw = e.mode === "adv" ? Math.max(...faces) : e.mode === "dis" ? Math.min(...faces) : faces[0];
-    const total = typeof e.total === "number" && e.total !== raw ? e.total : null;
+    const total = typeof e.total === "number" ? e.total : raw;
     // a wider critical range (Champion's 19) glows gold too, as the toast calls it a critical hit
     return { sides: 20, faces, keep: faces.indexOf(raw), total, nat20: raw === 20 || !!e.crit, nat1: raw === 1 };
   }
@@ -98,15 +152,6 @@ function rollFxClear() {
   rollFxNow.el.remove();
   rollFxNow = null;
 }
-/* sits just above the roll dock's button, or above the toast when the dock isn't on screen */
-function rollFxPlace(el) {
-  const t = document.querySelector("#rollDock [data-rdtoggle]");
-  const r = t && t.getClientRects().length ? t.getBoundingClientRect() : null;
-  if (r && r.top > 90 && r.bottom <= innerHeight) {
-    el.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
-    el.style.bottom = Math.round(innerHeight - r.top + 10) + "px";
-  } else el.classList.add("rfx-center");
-}
 function rollFxShow(p) {
   rollFxClear();
   const shape = ROLL_FX_SHAPES[p.sides] || ROLL_FX_SHAPES[p.sides === 100 ? 10 : 6];
@@ -114,12 +159,14 @@ function rollFxShow(p) {
   el.className = "roll-fx" + (p.nat20 ? " nat20" : "") + (p.nat1 ? " nat1" : "");
   el.setAttribute("aria-hidden", "true");
   el.dataset.sides = String(p.sides);
-  el.innerHTML = p.faces.map((_, i) => `<span class="rfx-die${i === p.keep ? "" : " rfx-dim"}"><svg viewBox="0 0 100 100">${shape}</svg><b></b></span>`).join("")
+  const d3 = p.sides === 20;
+  el.innerHTML = p.faces.map((v, i) => d3
+      ? `<span class="rfx-die rfx-3d${i === p.keep ? "" : " rfx-dim"}" data-face="${v}">${d20HTML()}</span>`
+      : `<span class="rfx-die${i === p.keep ? "" : " rfx-dim"}"><svg viewBox="0 0 100 100">${shape}</svg><b></b></span>`).join("")
     + (p.total == null ? "" : `<b class="rfx-total">${esc(String(p.total))}</b>`);
-  rollFxPlace(el);
   document.body.append(el);
   const now = rollFxNow = { el, timers: [] }, later = (ms, fn) => now.timers.push(setTimeout(fn, ms));
-  const nums = [...el.querySelectorAll(".rfx-die b")], top = p.sides === 100 ? 100 : p.sides;
+  const nums = [...el.querySelectorAll(".rfx-die:not(.rfx-3d) b")], top = p.sides === 100 ? 100 : p.sides;
   rollFxThrow(el);
   // the faces flicker while the die tumbles; the real number shows as it lands
   const flicker = () => nums.forEach(n => { n.textContent = String(1 + Math.floor(Math.random() * top)); });
@@ -129,7 +176,7 @@ function rollFxShow(p) {
   later(ROLL_FX_TIMES.rest, () => el.classList.add("rfx-out"));
   later(ROLL_FX_TIMES.rest + ROLL_FX_TIMES.fade, () => { if (rollFxNow === now) rollFxClear(); });
 }
-/* throws each die in from the left edge of the screen: it bounces and spins on three axes along the way, slows and
+/* throws each die in from the left edge of the screen to the middle of it (a d20 is a real 3D solid that tumbles and comes to rest on its rolled face): it bounces and spins on three axes along the way, slows and
    settles flat on its spot. Positions are worked out as a run of short keyframes (a decaying bounce, a spin that
    eases to nothing), so it needs no animation library. */
 function rollFxThrow(el) {
@@ -137,12 +184,17 @@ function rollFxThrow(el) {
   const dice = [...el.querySelectorAll(".rfx-die")], N = 36, bounces = 3;
   dice.forEach((die, k) => {
     const r = die.getBoundingClientRect(), dx = -(r.left + r.width + 40 + k * 60), h = Math.min(130, Math.max(60, innerHeight * 0.16));
-    const spin = (k % 2 ? -1 : 1), frames = [];
+    const spin = (k % 2 ? -1 : 1), frames = [], cube = die.querySelector(".rfx-cube");
+    if (cube) {
+      const fin = d20Final(+die.dataset.face || 1), ax = [0.62 * spin, 0.74, 0.27], an = Math.hypot(...ax), axis = ax.map(c => c / an), cf = [];
+      for (let i = 0; i <= N; i++) { const t = i / N, left = Math.pow(1 - t, 2.1); cf.push({ transform: m3.css(m3.mul(m3.rot(axis, left * Math.PI * 7), fin)), offset: t }); }
+      cube.animate(cf, { duration: ROLL_FX_TIMES.tumble, delay: k * 70, easing: "linear", fill: "both" });
+    }
     for (let i = 0; i <= N; i++) {
       const t = i / N, ease = 1 - Math.pow(1 - t, 2.1), left = 1 - ease;
       const hop = Math.abs(Math.sin(t * bounces * Math.PI)) * Math.pow(1 - t, 1.4);
       const y = -h * hop, sc = 1 + 0.35 * hop;
-      frames.push({ transform: `translate3d(${(dx * left).toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotateX(${(spin * 720 * left).toFixed(0)}deg) rotateY(${(540 * left).toFixed(0)}deg) rotateZ(${(spin * 900 * left).toFixed(0)}deg)`, offset: t });
+      frames.push({ transform: cube ? `translate3d(${(dx * left).toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)})` : `translate3d(${(dx * left).toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotateX(${(spin * 720 * left).toFixed(0)}deg) rotateY(${(540 * left).toFixed(0)}deg) rotateZ(${(spin * 900 * left).toFixed(0)}deg)`, offset: t });
     }
     die.animate(frames, { duration: ROLL_FX_TIMES.tumble, delay: k * 70, easing: "linear", fill: "both" });
   });

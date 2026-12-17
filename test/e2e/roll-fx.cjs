@@ -45,7 +45,7 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
       assert.equal(await fx.evaluate(el=>getComputedStyle(el).pointerEvents),"none");
       await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:2500});
       assert.ok(await fx.evaluate(el=>el.classList.contains("nat20")&&!el.classList.contains("nat1")));
-      assert.equal(await fx.locator(".rfx-die:not(.rfx-dim) b").textContent(),"20");
+      assert.equal(await fx.locator(".rfx-die:not(.rfx-dim)").getAttribute("data-face"),"20");
       assert.equal(await fx.locator(".rfx-total").textContent(),String(r.total));
       await page.waitForTimeout(260);
       assert.ok(await fx.locator(".rfx-die:not(.rfx-dim)").evaluate(el=>getComputedStyle(el).filter.includes("drop-shadow")),"the natural 20 keeps a gold glow");
@@ -56,7 +56,7 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
       assert.equal(await fx.count(),1,"a new roll replaces the last animation");
       await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:2500});
       assert.ok(await fx.evaluate(el=>el.classList.contains("nat1")&&!el.classList.contains("nat20")));
-      assert.equal(await fx.locator(".rfx-die b").textContent(),"1");
+      assert.equal(await fx.locator(".rfx-die:not(.rfx-dim)").getAttribute("data-face"),"1");
     });
     for(const face of [12,20,1])await check("the die rolls across the screen in about a second, lands, and the picture goes away by itself (natural "+face+")",async()=>{
       await forcedD20(page,face);

@@ -1200,11 +1200,16 @@ nav a[hidden]{display:none}
 .ds.s.on{background:#6fb150;border-color:#6fb150}
 .ds.f.on{background:#c0392b;border-color:#c0392b}
 /* the roll animation (13c1-fx.js): a die is thrown across the screen (about 1 s), then the result pops; never in the way */
-.roll-fx{position:fixed;z-index:59;perspective:600px;display:flex;align-items:center;gap:8px;pointer-events:none;transition:opacity .15s}
-.roll-fx.rfx-center{left:0;right:0;justify-content:center;bottom:calc(150px + env(safe-area-inset-bottom))}
+.roll-fx{position:fixed;z-index:59;inset:0;display:flex;align-items:center;justify-content:center;gap:18px;pointer-events:none;transition:opacity .15s}
 .roll-fx.rfx-out{opacity:0}
 .rfx-die{position:relative;width:72px;height:72px;display:grid;place-items:center;filter:drop-shadow(0 8px 6px rgba(0,0,0,.55))}
 .rfx-die.rfx-dim{width:50px;height:50px;opacity:.55}
+.rfx-die.rfx-3d{width:180px;height:180px;perspective:520px;transform-style:flat}
+.rfx-die.rfx-3d.rfx-dim{width:180px;height:180px;opacity:.6;zoom:.55}
+.rfx-cube{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.rfx-face{position:absolute;left:0;top:0;backface-visibility:hidden;background:#d8a24a;clip-path:polygon(50% 0,0 100%,100% 100%);display:block}
+.rfx-face>span{position:absolute;inset:0;background:linear-gradient(180deg,#4a3526,#2a1d14);filter:brightness(var(--sh,1));clip-path:polygon(50% 7%,5.5% 95%,94.5% 95%);display:grid;place-items:end center}
+.rfx-face i{font:700 20px/1 "Crimson Pro",Georgia,serif;font-style:normal;color:#f4dfb2;text-shadow:0 1px 2px #000;margin-bottom:22%}
 .rfx-die svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .rfx-die svg :is(polygon,rect):not(.rfx-edge):not(.rfx-facet){fill:#35261c;stroke:var(--gold);stroke-width:4;stroke-linejoin:round}
 .rfx-die svg .rfx-facet{fill:rgba(255,226,170,.16);stroke:none}.rfx-die svg .rfx-facet.f2{fill:rgba(255,226,170,.07)}.rfx-die svg .rfx-facet.f3{fill:rgba(0,0,0,.28)}
@@ -1219,6 +1224,10 @@ nav a[hidden]{display:none}
 .roll-fx.nat1.rfx-land{animation:rfx-shake .22s linear both}
 .roll-fx.nat1.rfx-land .rfx-die:not(.rfx-dim) svg :is(polygon,rect):not(.rfx-edge):not(.rfx-facet){stroke:#e0574b;fill:#3a1714}
 .roll-fx.nat1.rfx-land .rfx-die:not(.rfx-dim) b{color:#ff8a7c}
+.roll-fx.nat20.rfx-land .rfx-3d:not(.rfx-dim) .rfx-face{background:#f6bd62}
+.roll-fx.nat1.rfx-land .rfx-3d:not(.rfx-dim) .rfx-face{background:#e0574b}
+.roll-fx.nat1.rfx-land .rfx-3d:not(.rfx-dim) .rfx-face>span{background:linear-gradient(180deg,#5a211c,#341210)}
+.rfx-total{font-size:2.2rem;margin-left:30px}
 @keyframes rfx-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.25);opacity:1}to{transform:none;opacity:1}}
 @keyframes rfx-glow{0%{filter:drop-shadow(0 0 0 rgba(246,189,98,0))}50%{filter:drop-shadow(0 0 16px rgba(246,189,98,1))}to{filter:drop-shadow(0 0 9px rgba(246,189,98,.85))}}
 @keyframes rfx-shake{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-6deg)}40%{transform:translateX(5px) rotate(5deg)}60%{transform:translateX(-4px) rotate(-3deg)}80%{transform:translateX(3px)}}
