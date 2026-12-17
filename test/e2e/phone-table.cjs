@@ -115,6 +115,9 @@ const server = http.createServer(async (req, res) => {
     assert.ok(await page.evaluate(() => rosterCur().hpCur === 0 && rosterCur().conds.unconscious));
     await page.getByRole("button", { name: "Increase current HP" }).tap();
     assert.ok(await page.evaluate(() => rosterCur().hpCur === 1 && !rosterCur().conds.unconscious));
+    /* The strip's status (Conditions button) shows only on Play; other tabs hide it on purpose. */
+    assert.equal(await page.locator('.mobile-sheet-quick [data-jump="conditions"]').isVisible(), false);
+    await tab("Play").tap();
     await page.locator('.mobile-sheet-quick [data-jump="conditions"]').tap();
     assert.equal(await activeTab(), "Play");
     assert.equal(await page.locator("#sec-conditions").isVisible(), true);
@@ -302,6 +305,7 @@ const server = http.createServer(async (req, res) => {
     assert.equal(await page.locator("[data-quick-hp]").inputValue(), "1");
     await page.getByRole("button", { name: "Decrease current HP" }).tap();
     assert.ok(await page.evaluate(() => rosterCur().hpCur === 0 && !rosterCur().conc && rosterCur().death.s === 0));
+    await tab("Play").tap(); /* the strip's status buttons show only on Play */
     await page.locator('.mobile-sheet-quick [data-jump="gbturn"]').tap();
     assert.equal(await activeTab(), "Play");
     assert.equal(await page.locator("[data-gbdeathstate]").isVisible(), true);
@@ -375,6 +379,7 @@ const server = http.createServer(async (req, res) => {
         c.conc={spell:"Protection from Evil and Good",cls:"Cleric"};
         renderRosterMain();
       });
+      await tab("Play").tap(); /* the strip's status bubbles show only on Play */
       const fit=await page.locator(".table-strip-status button").evaluateAll(buttons=>buttons.map(el=>{
         const range=document.createRange();range.selectNodeContents(el);
         const box=el.getBoundingClientRect(), fragments=[...range.getClientRects()];

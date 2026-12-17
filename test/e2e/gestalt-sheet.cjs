@@ -154,9 +154,8 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   }
 
   async function checkPortrait(page, label) {
-    /* Phones show the header card (30f82a1) as well as the compact strip, each with its own portrait button: test the header card's. */
-    const card=page.locator("#ruSheetSummary");
-    const button=card.getByRole("button",{name:"Import character portrait",exact:true});
+    /* Phones now join the strip and the header card into one piece with a single portrait (the strip's); laptops use the header card's. */
+    const button=page.getByRole("button",{name:"Import character portrait",exact:true}).locator("visible=true").first();
     await button.click();
     const dialog=page.getByRole("dialog",{name:"Character portrait"});
     const png=await page.evaluate(()=>{
@@ -166,10 +165,10 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     });
     await dialog.getByLabel("Choose portrait image").setInputFiles({name:"gestalt.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
     await dialog.waitFor({state:"detached"});
-    const img=card.locator(".ru-character-portrait-img");
-    await page.waitForFunction(()=>document.querySelector("#ruSheetSummary .ru-character-portrait-img")?.naturalHeight===512);
+    const img=page.locator(".ru-character-portrait-img").locator("visible=true").first();
+    await page.waitForFunction(()=>[...document.querySelectorAll(".ru-character-portrait-img")].some(i=>i.getClientRects().length&&i.naturalHeight===512));
     check("Gestalt "+label+" portrait renders proportionately",await img.evaluate(e=>e.naturalWidth===307&&getComputedStyle(e).objectFit==="contain"));
-    await card.getByRole("button",{name:"View character portrait",exact:true}).click();
+    await page.getByRole("button",{name:"View character portrait",exact:true}).locator("visible=true").first().click();
     await page.getByRole("button",{name:"Remove portrait",exact:true}).click();
     await button.waitFor();
   }
