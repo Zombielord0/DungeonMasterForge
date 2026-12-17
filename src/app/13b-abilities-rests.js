@@ -1222,6 +1222,7 @@ function pcResources(c) {
   if(ed==="2024"&&classFeatureLevel(c,"Sorcerer")>=1)add("innateSorcery","Innate Sorcery",2,"long");
   if(ed==="2024"&&classFeatureLevel(c,"Sorcerer")>=5)add("sorcerousRestore","Sorcerous Restoration",1,"long");
   if(ed==="2024"&&clsLv(c,"Warlock")>=2)add("magicalCunning","Magical Cunning",1,"long");
+  if(ed==="2014"&&clsLv(c,"Warlock")>=20)add("eldritchMaster","Eldritch Master",1,"long");
   if(ed==="2024"&&clsLv(c,"Warlock")>=9)add("freeContactPatron","Contact Patron",1,"long");
   if (has("Font of Magic")) add("sorc", "Sorcery points", CLV("Sorcerer"), "long");
   if (has("Favored Enemy") && ed === "2024") add("hmark", "Free Hunter's Mark", CLV("Ranger") >= 17 ? 6 : CLV("Ranger") >= 13 ? 5 : CLV("Ranger") >= 9 ? 4 : CLV("Ranger") >= 5 ? 3 : 2, "long");
@@ -1647,7 +1648,7 @@ function pcAbilities(c) {
   const dualChannel=CLV("Cleric")>=2&&CLV("Paladin")>=3;
   if(CLV("Cleric")>=2)add(dualChannel?"Channel Divinity (Cleric)":"Channel Divinity","Magic action",`Turn Undead: undead within 30 ft make a WIS save (DC ${wisDC}).${ed==="2024"?` Divine Spark: heal or deal radiant/necrotic damage, ${CLV("Cleric")>=18?4:CLV("Cleric")>=13?3:CLV("Cleric")>=7?2:1}d8 + ${m.wis}.`:""} Your domain adds more options.`,channelKey(c,"Cleric"));
   if(CLV("Paladin")>=3)add(dualChannel?"Channel Divinity (Paladin)":"Channel Divinity","Action",`Use an oath option${ed==="2024"?", Divine Sense"+(CLV("Paladin")>=9?" or Abjure Foes":""):""}.`,channelKey(c,"Paladin"));
-  if (has("Wild Shape")) add("Wild Shape", ed === "2024" ? "Bonus action" : "Action", (L => `Turn into a beast up to CR ${crText(L.cr)}${L.noFly && L.noSwim ? " (no flying or swimming)" : L.noFly ? " (no flying)" : ""} for ${Math.max(1, Math.floor(CLV("Druid") / 2))} hour${CLV("Druid") >= 4 ? "s" : ""}. Pick the beast, then Activate.`)(wildShapeLimit(c)), "wild");
+  if (has("Wild Shape")) add("Wild Shape", ed === "2024" || (druidSub(c) === "Circle of the Moon" && CLV("Druid") >= 2) ? "Bonus action" : "Action", (L => `Turn into a beast up to CR ${crText(L.cr)}${L.noFly && L.noSwim ? " (no flying or swimming)" : L.noFly ? " (no flying)" : ""} for ${Math.max(1, Math.floor(CLV("Druid") / 2))} hour${CLV("Druid") >= 4 ? "s" : ""}. Pick the beast, then Activate.`)(wildShapeLimit(c)), "wild");
   if (has("Second Wind")) add("Second Wind", "Bonus action", `Regain 1d10 + ${CLV("Fighter")} hit points.`, "wind");
   if (has("Action Surge")) add("Action Surge", "Free", ed==="2024"?"Take one additional action on your turn, except the Magic action.":"Take one additional action on your turn.", "surge");
   if (has("Indomitable")) add("Indomitable", "On a failed save", `Reroll a saving throw you failed${ed === "2024" ? `, adding +${CLV("Fighter")}` : ""}.`, "indom");
@@ -1660,7 +1661,9 @@ function pcAbilities(c) {
   if(ed==="2024"&&clsLv(c,"Monk")>=15)add("Perfect Focus","On initiative","If below 4 Focus Points, regain points up to four.");
   if(ed==="2024"&&clsLv(c,"Monk")>=18)add("Superior Defense","Start of turn","Spend 3 Focus Points: Resistance to all damage except Force for 1 minute or until Incapacitated.","ki");
   if(has("Stunning Strike"))add("Stunning Strike","On hit",ed==="2024"?`Once per turn: CON save DC ${wisDC}; stunned until your next turn starts on failure, halved Speed and Advantage on next incoming attack until then on success.`:`Spend 1 point: CON save DC ${wisDC} or stunned until the end of your next turn.`,"ki");
-  if (has("Deflect Missiles")||has("Deflect Attacks")) add(ed === "2024" ? "Deflect Attacks" : "Deflect Missiles", "Reaction", `Reduce the damage of an attack that hits you by 1d10 + ${m.dex + CLV("Monk")}.`);
+  if (has("Deflect Missiles")||has("Deflect Attacks")) add(ed === "2024" ? "Deflect Attacks" : "Deflect Missiles", "Reaction", ed === "2024"
+    ? `Reaction when an attack hits you${CLV("Monk") >= 13 ? " (any damage type)" : " and deals Bludgeoning, Piercing or Slashing damage"}: reduce the damage by 1d10 + ${m.dex + CLV("Monk")}. If that reduces it to 0, spend 1 Focus Point to redirect it at a creature (within 5 feet for melee, 60 feet for ranged): Dexterity save DC ${wisDC} or 2d${maDie(c)}${sgn(m.dex)} damage.`
+    : `Reaction when a ranged weapon attack hits you: reduce the damage by 1d10 + ${m.dex + CLV("Monk")}. If that reduces it to 0, you can catch it and spend 1 ki to throw it back (ranged, 20/60 ft).`);
   if (has("Slow Fall")) add("Slow Fall", "Reaction", `Reduce falling damage by ${5 * CLV("Monk")}.`);
   if (has("Sneak Attack")) add("Sneak Attack", "On hit, once per turn", `+${Math.ceil(CLV("Rogue") / 2)}d6 damage with a finesse or ranged weapon, with Advantage or an eligible non-Incapacitated ally within 5 feet of the target and no Disadvantage.`);
   if(ed==="2024"&&clsLv(c,"Rogue")>=5)add("Cunning Strike","On a confirmed Sneak Attack hit","Choose effects and pay their Sneak Attack dice costs before rolling the remaining damage. Target saves, positioning, timing and damage type are adjudicated manually.");
@@ -1668,6 +1671,7 @@ function pcAbilities(c) {
   if(ed==="2014"&&classFeatureLevel(c,"Sorcerer")>=20)add("Sorcerous Restoration","On a short rest","Regain 4 expended Sorcery Points whenever you finish a short rest (done for you when you finish a short rest here).");
   if(ed==="2024"&&classFeatureLevel(c,"Sorcerer")>=20)add("Arcane Apotheosis","On your turn","While Innate Sorcery is active, one selected Metamagic option each turn can be used without Sorcery Points. Use Begin your turn to reset this allowance.");
   if (has("Cunning Action")) add("Cunning Action", "Bonus action", "Dash, Disengage or Hide.");
+  if (ed==="2024"&&has("Steady Aim")) add("Steady Aim", "Bonus action", "If you have not moved this turn, gain Advantage on your next attack roll this turn. Your Speed becomes 0 until the end of the turn.");
   if (has("Uncanny Dodge")) add("Uncanny Dodge", "Reaction", "Halve the damage of an attack that hits you from an attacker you can see.");
   if (has("Evasion")) add("Evasion", "Defense", "On a DEX save for half damage, take none on a success and half on a failure.");
   if (has("Lay on Hands")) add("Lay on Hands", ed === "2024" ? "Bonus action" : "Action", `Touch a creature and restore hit points from your pool of ${5 * CLV("Paladin")}, or spend 5 to ${ed==="2024"?"remove the Poisoned condition"+(CLV("Paladin")>=14?", or 5 for each of Blinded, Charmed, Deafened, Frightened, Paralyzed or Stunned (Restoring Touch)":""):"cure a disease or neutralize a poison"}.`, "loh");
@@ -1686,6 +1690,7 @@ function pcAbilities(c) {
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=10)add("Tireless","Magic action","Gain temporary HP (1d8 + Wisdom modifier, minimum 1). Short rests also reduce exhaustion by one.","rangerTireless");
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=14)add("Nature’s Veil","Bonus action","Gain the Invisible condition through the end of your next turn. Track the condition duration manually.","rangerVeil");
   if(ed==="2024"&&classFeatureLevel(c,"Sorcerer")>=1)add("Innate Sorcery","Bonus action","For 1 minute: +1 Sorcerer spell save DC and Advantage on Sorcerer spell attacks. End the toggle when it expires.","innateSorcery");
+  if(ed==="2014"&&clsLv(c,"Warlock")>=20)add("Eldritch Master","1 minute","Entreat your patron for a minute to regain all your expended Pact Magic slots. You must finish a long rest before you can do it again.","eldritchMaster");
   if(ed==="2024"&&clsLv(c,"Warlock")>=2)add("Magical Cunning","1 minute","Recover expended Pact Magic slots: "+(clsLv(c,"Warlock")>=20?"all":"up to half the maximum, rounded up")+".","magicalCunning");
   if (has("Font of Magic")) add("Font of Magic", "Bonus action", "Turn a spell slot into sorcery points, or spend 2/3/5/6/7 points for a level 1–5 slot.", "sorc");
   if (has("Metamagic")) add("Metamagic", "When casting", (ed==="2024"?"Spend Sorcery Points for selected Metamagic. Revised Twinned Spell costs 1 point for a spell whose higher-slot rules add a target; adjudicate spell eligibility and timing.":"Spend Sorcery Points for selected Metamagic, with legacy Twinned Spell costing the spell level (minimum 1).")+(choiceOf(c,"Metamagic").length?"":" You haven't picked your Metamagic options yet: choose them under Features."), "sorc");
@@ -1877,7 +1882,7 @@ function pcAbilities(c) {
     const text = featDesc("Feat: " + feat, c);
     if (text) add(feat === "Lucky" ? "Lucky (feat)" : feat, feat === "Lucky" ? "On a roll" : "Feat", text, feat === "Lucky" ? "luckfeat" : null);
   }
-  if (has("Stroke of Luck")) add("Stroke of Luck", "Free", "Turn a missed attack into a hit, or treat a failed ability check's d20 as a 20.", "luck");
+  if (has("Stroke of Luck")) add("Stroke of Luck", "Free", ed==="2024"?"When you fail a D20 Test (attack roll, ability check or saving throw), turn the roll into a 20.":"Turn a missed attack into a hit, or treat a failed ability check's d20 as a 20.", "luck");
   const breath=characterDragonBreath(c);
   if(breath&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key)))add("Breath Weapon",breath.when,breath.text,"breath","Dragonborn");
   if(tr("Healing Hands (2014)"))add("Healing Hands (2014)","Action",`Touch a creature to restore ${TLV} hit points.`,"hhands","Aasimar");
@@ -1910,8 +1915,8 @@ function pcAbilities(c) {
     // Legacy Elemental Attunement is a free trick, not the 2024 ki-costing switch (rules comparison, 2026-12-08).
     if(f.f==="Elemental Attunement"&&!revised)return;
     const special=revised&&f.f==="Intimidating Presence"?"berserkerPresence":revised&&f.f==="Dragon Wings"?"draconicWings":null;
-    const when=revised&&["Intimidating Presence","Wholeness of Body","Holy Nimbus"].includes(f.f)?"Bonus action":S.when;
-    add(f.f,when,S.text?S.text({...c,level:o.level}):desc,special||(S.res?subAblKey(f.f):S.uses==="channel"?channelKey(c,o.cls):S.uses),o.name);
+    const when=revised&&["Intimidating Presence","Wholeness of Body","Holy Nimbus"].includes(f.f)?"Bonus action":f.f==="Dread Ambusher"&&!revised?"First turn of combat":S.when;
+    add(f.f,when,S.text?S.text({...c,level:o.level}):desc,special||(S.res&&!(S.resRules&&S.resRules!==(revised?"2024":"2014"))?subAblKey(f.f):S.uses==="channel"?channelKey(c,o.cls):S.uses),o.name);
   });
   if(speciesSaveOptions(c).length)
     add("Roll a conditional species save","Saving throw","Choose the ability and confirm the effect before rolling.",null,"Species");
@@ -2102,12 +2107,14 @@ const DMG_LIST = ["acid", "cold", "fire", "lightning", "necrotic", "poison", "ps
    start(c, choice) / use(c, choice): what happens when activated or used; returns the message to show. */
 // Resource recovery is bounded by actual expended uses.
 function magicalCunningRecovery(c){
-  if(edOf(c)!=="2024"||clsLv(c,"Warlock")<2)return 0;
-  const pact=pcResources(c).find(x=>x.key==="pact"),use=pcResources(c).find(x=>x.key==="magicalCunning");
+  /* 2024 Magical Cunning (half, or all at 20) and 2014 Eldritch Master (all, level 20): one long-rest use each */
+  const ed=edOf(c),lv=clsLv(c,"Warlock"),key=ed==="2024"?"magicalCunning":"eldritchMaster";
+  if(lv<(ed==="2024"?2:20))return 0;
+  const pact=pcResources(c).find(x=>x.key==="pact"),use=pcResources(c).find(x=>x.key===key);
   if(!pact||!use||resLeft(c,use)<1)return 0;
-  const n=Math.min(pact.max-resLeft(c,pact),clsLv(c,"Warlock")>=20?pact.max:Math.ceil(pact.max/2));
+  const n=Math.min(pact.max-resLeft(c,pact),ed==="2014"||lv>=20?pact.max:Math.ceil(pact.max/2));
   if(n<=0)return 0;
-  c.used=c.used||{};c.used.pact=Math.max(0,Math.min(pact.max,+c.used.pact||0)-n);c.used.magicalCunning=1;return n;
+  c.used=c.used||{};c.used.pact=Math.max(0,Math.min(pact.max,+c.used.pact||0)-n);c.used[key]=1;return n;
 }
 function sorcerousRestoration(c){
   if(edOf(c)==="2014"){
@@ -2223,7 +2230,7 @@ function cunningStrikePlan(level,ids,poisonKit,critical=false){
   if(dice<0)return null;
   return {dice:dice*(critical?2:1),cost:Math.ceil(level/2)-dice,effects:ids.map(id=>effects[id][1])};
 }
-function hasPoisonersKit(c){return (c.inv||[]).some(i=>+i.qty>0&&/^poisoner['’]s kit$/i.test(i.n||""));}
+function hasPoisonersKit(c){return (c.inv||[]).some(i=>+i.qty>0&&/^poisoner['’]s kit$/i.test(i.n||""))||edOf(c)==="2024"&&characterSubclassLevel(c,"Rogue","Assassin")>=3;/* the 2024 Assassin's Tools feature grants the kit */}
 function cunningStrikeOptions(c){
   if(edOf(c)!=="2024")return [];
   const l=clsLv(c,"Rogue"),ids=["poison","trip","withdraw","daze","knockout","obscure"],out=[];
@@ -3734,6 +3741,7 @@ const ACT = {
   "Wild Resurgence":{kind:"instant",choices:c=>[...pcResources(c).filter(r=>/^slot[1-9]$/.test(r.key)&&resLeft(c,r)>0).map(r=>[r.key,"Spend "+r.name+" to regain Wild Shape"]),["create","Spend Wild Shape to recover a level 1 slot"]],use:wildResurgence},
   "Sorcery Incarnate":{kind:"instant",noCost:true,use:c=>{const R=pcResources(c),i=R.find(x=>x.key==="innateSorcery"),s=R.find(x=>x.key==="sorc");if(!i||!s||resLeft(c,i)>0||resLeft(c,s)<2||isActive(c,"Innate Sorcery"))return "Requires no remaining Innate Sorcery uses, an inactive effect and 2 Sorcery Points.";c.used.sorc=(+c.used.sorc||0)+2;c.active={...(c.active||{}),"Innate Sorcery":true};return "Innate Sorcery activated for 1 minute."}},
   "Innate Sorcery":{kind:"toggle",fx:()=>({notes:["Sorcerer spells: +1 save DC and Advantage on spell attacks. End after 1 minute."]})},
+  "Eldritch Master":{kind:"instant",noCost:true,use:c=>{const n=magicalCunningRecovery(c);return n?`Eldritch Master: recovered ${n} Pact Magic slot(s). Finish a long rest before using it again.`:"No expended Pact Magic slots or no use remains."}},
   "Magical Cunning":{kind:"instant",noCost:true,use:c=>{const n=magicalCunningRecovery(c);return n?`Magical Cunning: recovered ${n} Pact Magic slot(s).`:"No eligible expended Pact Magic slots or no use remains."}},
   "Tireless":{kind:"instant",use:c=>{const n=Math.max(1,rollDice("1d8").total+c.mods.wis);const applied=giveTemp(c,n);return `Tireless: rolled ${n} temporary HP${applied?"; applied.":"; existing temporary HP is at least as high."}`;}},
   "Nature’s Veil":{kind:"instant",use:c=>{c.conds={...(c.conds||{}),invisible:true};return "Invisible until the end of your next turn; remove the condition then."; }},
@@ -3803,7 +3811,8 @@ const ACT = {
       if(form==="archer")fx.attacks=[{name:"Luminous Arrow",hit:c.prof+wis,die,mod:wis,type:"radiant",ab:"wis",altNote:"Ranged spell attack, 60 ft. Use on activation or as a bonus action on a subsequent turn."}];
       if(form==="dragon"){
         if(level>=10)fx.fly=20;
-        fx.notes=[level>=10?"Dragon: fly 20 ft and hover.":"Dragon: low Intelligence and Wisdom checks and concentration saves use 10 on the d20."];
+        fx.notes=["Dragon: low Intelligence and Wisdom checks and concentration saves use 10 on the d20."];
+        if(level>=10)fx.notes.push("Dragon: fly 20 ft and hover.");
       }
       return fx;
     }},
@@ -3920,8 +3929,13 @@ const ACT = {
   "Living Legend": { kind: "toggle", fx: () => ({ notes: ["Living Legend: advantage on Charisma checks; once per turn turn a miss into a hit; reroll failed saves"] }) },
   "Undying Sentinel": { kind: "instant", use: c => { c.hpCur = edOf(c) === "2024" ? Math.min(+c.hp || 0, 1 + 3 * clsLv(c,"Paladin")) : 1; return `Undying Sentinel: you drop to ${c.hpCur} hit point${c.hpCur === 1 ? "" : "s"} instead of 0.`; } },
   // ---------- Ranger
-  "Hunter's Mark": { kind: "toggle", fx: c => ({ atk: [{ f: "weapon", extra: `${(c.feats || []).some(f => f.f === "Foe Slayer") ? "1d10" : "1d6"} force vs marked`, label: "Hunter's Mark" }] }), start: () => "Hunter's Mark cast without a spell slot." },
-  "Dread Ambusher": { kind: "instant", use: c => roll("Dread Ambusher", (c.feats || []).some(f => f.f === "Stalker's Flurry") ? "2d8" : "2d6", "damage", "Psychic damage on this hit") },
+  "Hunter's Mark": { kind: "toggle", fx: c => ({ atk: [{ f: "weapon", extra: `${(c.feats || []).some(f => f.f === "Foe Slayer") ? "1d10" : "1d6"} force vs marked`, label: "Hunter's Mark" }] }), start: c => { const ended = concStart(c, "Hunter's Mark"); return `Hunter's Mark cast without a spell slot. Concentrating on Hunter's Mark.${ended ? " " + ended : ""}`; } },
+  "Dread Ambusher": { kind: "instant", use: c => {
+    /* 2014 (XGE): the extra attack on your first turn of a fight, +1d8 weapon damage; no use counter. 2024: Psychic damage, Wisdom-modifier uses. */
+    const f = (c.feats || []).find(x => x.f === "Dread Ambusher");
+    if (edOf(c) === "2014" || f?.subEdition === "2014") return roll("Dread Ambusher", "1d8", "damage", "Extra damage of the weapon's type when the one extra attack you make on the first turn of the fight hits");
+    return roll("Dread Ambusher", (c.feats || []).some(f => f.f === "Stalker's Flurry") ? "2d8" : "2d6", "damage", "Psychic damage on this hit");
+  } },
   "Fey Reinforcements": { kind: "instant", dialog: c => castDialog(c,edOf(c),"Summon Fey") },
   "Misty Wanderer": { kind: "instant", dialog: c => castDialog(c,edOf(c),"Misty Step") },
   "Steps of the Fey": { kind: "instant", dialog: c => castDialog(c,edOf(c),"Misty Step") },
@@ -3929,7 +3943,7 @@ const ACT = {
   "Psychic Veil": { kind: "toggle", fx: () => ({ notes: ["Psychic Veil: invisible for 1 hour, until you damage a creature or force a save"] }) },
   "Rend Mind": { kind: "instant", use: c => `Rend Mind: the target makes a WIS save (DC ${8 + c.prof + c.mods.dex}) or is stunned for 1 minute; repeat the save at the end of each target turn.` },
   "Spell Thief": { kind: "instant", use: c => `Spell Thief: the caster makes an INT save against DC ${8 + c.prof + c.mods.int}.` },
-  "Stroke of Luck": { kind: "instant", use: () => "Stroke of Luck: the miss becomes a hit, or the check's d20 counts as a 20." },
+  "Stroke of Luck": { kind: "instant", use: c => edOf(c)==="2024"?"Stroke of Luck: the failed D20 Test (attack, check or save) counts as a 20.":"Stroke of Luck: the miss becomes a hit, or the check's d20 counts as a 20." },
   // ---------- Sorcerer
   "Font of Magic":{kind:"instant",noCost:true,choices:c=>[...[1,2,3,4,5].filter(L=>canCreateSorcererSlot(c,L)).map(L=>["make"+L,"Make level "+L+" slot (−"+SLOT_CREATION_COST[L]+" SP)"]),...pcResources(c).filter(r=>(/^slot[1-9]$/.test(r.key)||r.key==="pact")&&resLeft(c,r)>0).map(r=>["burn"+(r.key==="pact"?"pact":r.key.slice(4)),"Burn "+r.name.replace(/ slots?$/i," slot")+" (+SP)"])],use:convertFontOfMagic},
   Metamagic:{kind:"instant",choices:metamagicOptions,cost:metamagicCost,use:(c,ch,spent)=>{if(!ch)return "Select a learned Metamagic option.";if(ch.startsWith("free:"))c.apotheosisUsedThisTurn=true;const id=ch.replace(/^free:/,""),base=id.split(":")[0],m=METAMAGIC.find(x=>x[0]===base),lab=(m?m[1]:id)+(id.startsWith("twinned:")?(+id.split(":")[1]?" (level "+id.split(":")[1]+" spell)":" (cantrip)"):"");return "Metamagic: "+lab+"; "+spent+" Sorcery Point"+(spent===1?"":"s")+" spent. Resolve casting modifications manually.";}},
@@ -4051,6 +4065,31 @@ const DRACONIC_PRESENCE_REROLL = {kind:"instant",noCost:true,choices:dragonPrese
 /* "Shape-Shifter" is the Changeling's appearance change and also the 2024 Transmuter's Polymorph feature: only the Changeling's uses the appearance handler (QA, Wizard pass 1). */
 const actSpec = a => a.res === "dragonPresence" ? DRACONIC_PRESENCE_REROLL : (a.name === "Shape-Shifter" && a.src !== "Changeling" ? null : ACT[a.name]) || (a.res ? { kind: "instant" } : null);
 const actChoices = (c, S) => typeof S.choices === "function" ? S.choices(c) : S.choices || [];
+/* Warlock patron features that are always on: resistances, a swim speed and condition immunities (Warlock QA, 2026-12-17) */
+const WARLOCK_PASSIVES=[
+  [["The Celestial","Celestial Patron"],6,{res:["radiant"],note:"Radiant Soul: resistance to radiant damage."}],
+  [["The Fathomless"],1,{swim:40,note:"Gift of the Sea: breathe underwater and swim 40 ft."}],
+  [["The Fathomless"],6,{res:["cold"],note:"Oceanic Soul: resistance to cold damage."}],
+  [["The Great Old One","Great Old One Patron","The Great Elder Thing"],10,{res:["psychic"],note:"Thought Shield / Mental Barrier: resistance to psychic damage."}],
+  [["The Undead","Undead Patron"],10,{res:["necrotic"],note:"Necrotic Husk: resistance to necrotic damage (immunity during Form of Dread)."}]
+];
+const WARLOCK_CONDITION_IMMUNITIES=[
+  [["The Archfey","Archfey Patron","The Ancient Fey Court"],10,"Charmed"],
+  [["Hunter in Darkness"],10,"Frightened"]
+];
+const warlockPatronHas=(c,names,lv)=>names.some(n=>characterSubclassLevel(c,"Warlock",n)>=lv);
+function warlockPatronPassives(c,F){
+  for(const [names,lv,fx] of WARLOCK_PASSIVES){
+    if(!warlockPatronHas(c,names,lv))continue;
+    (fx.res||[]).forEach(r=>F.res.add(r));
+    if(fx.swim&&(F.swim==null||F.swim<fx.swim))F.swim=fx.swim;
+    if(fx.note)F.notes.push(fx.note);
+  }
+}
+/* the damage types a Warlock's patron always resists (shown with Resistant) */
+const warlockPassiveResistances=c=>WARLOCK_PASSIVES.filter(([names,lv])=>warlockPatronHas(c,names,lv)).flatMap(x=>x[2].res||[]);
+/* the condition names a Warlock's patron makes them immune to (shown with Condition immunities) */
+const warlockConditionImmunities=c=>WARLOCK_CONDITION_IMMUNITIES.filter(([names,lv])=>warlockPatronHas(c,names,lv)).map(x=>x[2]);
 // everything active right now, merged into one set of effects
 function pcFx(c) {
   const F = { ac: [], acMin: null, acUnarm: [], speed: [], mult: 1, fly: null, climb: null, swim: null, res: new Set(), atk: [], attacks: [], notes: [], on: [], form: null };
@@ -4077,6 +4116,7 @@ function pcFx(c) {
   if(INFUSION_RESISTANCES.includes(armorResistance))F.res.add(armorResistance);
   if(artificerInfusionEquipped(c,"Arcane Propulsion Armor"))F.speed.push([5,"Arcane Propulsion Armor"]);
   if(characterSubclassLevel(c,"Artificer","Alchemist")>=15){F.res.add("acid");F.res.add("poison");F.notes.push("Chemical Mastery: immune to Poisoned.");}
+  warlockPatronPassives(c,F);
   if(edOf(c)==="2024"){
     const land=choiceOf(c,"Circle of the Land Spells")[0],ward={Arid:"fire",Polar:"cold",Temperate:"lightning",Tropical:"poison"}[land];
     if(characterSubclassLevel(c,"Druid","Circle of the Land")>=10&&ward){F.res.add(ward);F.notes.push("Nature's Ward: immune to Poisoned.");}
@@ -4088,6 +4128,8 @@ function pcFx(c) {
     for(const type of ["cold","necrotic","psychic"])F.res.add(type);
   }
   const act = c.active || {}; if (!Object.keys(act).length) return F;
+  /* the free Hunter's Mark lasts only while you concentrate on it (damage, a rest or another concentration spell ends it) */
+  if (act["Hunter's Mark"] && c.conc?.spell !== "Hunter's Mark") delete act["Hunter's Mark"];
   const have = new Set(pcAbilities(c).map(a => a.name));
   for (const [name, val] of Object.entries(act)) {
     const S = ACT[name]; if (!val || !S || !S.fx || !have.has(name)) continue;

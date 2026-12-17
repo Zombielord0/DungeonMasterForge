@@ -238,6 +238,7 @@ function generateCharacter(o) {
   feats.sort((a, b) => a.l - b.l);
   const extras = [];
   if (cls === "Rogue") extras.push(`Sneak Attack ${Math.ceil(lv / 2)}d6`);
+  MC.forEach(x => { if (x.cls === "Rogue" && cls !== "Rogue" && x.lv > 0) extras.push(`Sneak Attack ${Math.ceil(x.lv / 2)}d6`); }); /* Rogue as an added class */
   if (cls === "Barbarian") extras.push(`Rages per day: ${ed === "2014" && lv >= 20 ? "unlimited" : lv >= 17 ? 6 : lv >= 12 ? 5 : lv >= 6 ? 4 : lv >= 3 ? 3 : 2}, rage damage +${lv >= 16 ? 4 : lv >= 9 ? 3 : 2}`);
   if (cls === "Bard") extras.push(`Bardic Inspiration d${lv >= 15 ? 12 : lv >= 10 ? 10 : lv >= 5 ? 8 : 6}, ${Math.max(1, m.cha)}× per ${lv >= 5 ? "short" : "long"} rest`);
   if (cls === "Monk" && lv >= 2) extras.push(`${ed === "2024" ? "Focus" : "Ki"} points: ${lv}`);
@@ -331,7 +332,7 @@ function paladinDefences(c) {
   if (sub("Oathbreaker") >= 15) out.res.push("bludgeoning, piercing and slashing from nonmagical attacks");
   return out;
 }
-const defList = c => [["Senses", speciesSenses(c)], ["Resistant", ravenQueenBlessingActive(c) ? ["all damage until your next turn"] : [...new Set([...(c.res || []), ...itemResistanceTypes(c), ...paladinDefences(c).res])].sort()], ["Immune", [...new Set([...(c.imm || []), ...itemDamageImmunities(c)])].sort()], ["Vulnerable", [...new Set([...(c.vul || []), ...itemDamageVulnerabilities(c)])].sort()], ["Condition immunities", [...new Set([...(c.cimm || []), ...itemConditionImmunities(c), ...paladinDefences(c).cimm])].sort()], ["Advantage on", (c.sadv || []).map(x => / saves/.test(x) ? x.replace(" against ", " vs ") : `saves vs ${x}`)]].filter(([, l]) => l && l.length);
+const defList = c => [["Senses", speciesSenses(c)], ["Resistant", ravenQueenBlessingActive(c) ? ["all damage until your next turn"] : [...new Set([...(c.res || []), ...itemResistanceTypes(c), ...paladinDefences(c).res, ...(typeof warlockPassiveResistances === "function" ? warlockPassiveResistances(c) : [])])].sort()], ["Immune", [...new Set([...(c.imm || []), ...itemDamageImmunities(c)])].sort()], ["Vulnerable", [...new Set([...(c.vul || []), ...itemDamageVulnerabilities(c)])].sort()], ["Condition immunities", [...new Set([...(c.cimm || []), ...itemConditionImmunities(c), ...paladinDefences(c).cimm, ...(typeof warlockConditionImmunities === "function" ? warlockConditionImmunities(c) : [])])].sort()], ["Advantage on", (c.sadv || []).map(x => / saves/.test(x) ? x.replace(" against ", " vs ") : `saves vs ${x}`)]].filter(([, l]) => l && l.length);
 const defHTML = c => { const L = defList(c); return L.length ? `<div class="chips" style="margin:8px 0 0">${L.map(([k, l]) => `<span class="tag ${k === "Vulnerable" ? "" : "gold"}">${k}: ${l.map(esc).join(", ")}</span>`).join("")}</div>` : ""; };
 const defText = c => defList(c).map(([k, l]) => `${k}: ${l.join(", ")}`).join(" | ");
 function sheetText(c) {

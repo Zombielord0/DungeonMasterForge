@@ -902,7 +902,7 @@ const SUB_ABL = {
   "Hunter's Prey": { when: "On hit" }, "Superior Hunter's Prey": { when: "On hit" }, "Superior Hunter's Defense": { when: "Reaction" }, Multiattack: { when: "Action" },
   "Ranger's Companion": { when: "Your turn" }, "Primal Companion": { when: "Bonus action" }, "Bestial Fury": { when: "Companion attack" },
   "Dreadful Strikes": { when: "On hit, once per turn" }, "Beguiling Twist": { when: "Reaction" }, "Fey Reinforcements": { when: "Action", res: ["Free summon fey", () => 1, "long"] }, "Misty Wanderer": { when: "Bonus action", res: ["Free misty step", c => Math.max(1, c.mods.wis), "long"] },
-  "Dread Ambusher": { when: "On hit, once per turn", res: ["Dread Ambusher", c => Math.max(1, c.mods.wis), "long"] }, "Stalker's Flurry": { when: "With Dread Ambusher" }, "Shadowy Dodge": { when: "Reaction" },
+  "Dread Ambusher": { when: "On hit, once per turn", res: ["Dread Ambusher", c => Math.max(1, c.mods.wis), "long"], resRules: "2024" }, "Stalker's Flurry": { when: "With Dread Ambusher" }, "Shadowy Dodge": { when: "Reaction" },
   // Rogue
   "Fast Hands": { when: "Bonus action" }, Assassinate: { when: "First round" }, "Death Strike": { when: "On hit, first round" }, "Envenom Weapons": { when: "With Cunning Strike" },
   "Magical Ambush": { when: "When hidden" }, "Versatile Trickster": { when: "Bonus action" }, "Spell Thief": { when: "Reaction", res: ["Spell Thief", () => 1, "long"] },
@@ -934,7 +934,8 @@ function subBonuses(ed, sub, lv, m, prof) {
   }
   if (sub === "Champion") { B.crit = lv >= 15 ? 18 : lv >= 3 ? 19 : 20; if (ed === "2014" && lv >= 7) B.athlete = true; }
   if (sub === "Oath of Glory" && ed === "2024" && lv >= 7) B.speed = 10;
-  if (sub === "Gloom Stalker" && ed === "2024") { if (lv >= 3) B.init = m.wis; if (lv >= 7) B.saves.push("wis"); }
+  /* Dread Ambusher (initiative) and Iron Mind (Wisdom saves) read the same in the 2014 (XGE) and 2024 printings */
+  if (sub === "Gloom Stalker") { if (lv >= 3) B.init = m.wis; if (lv >= 7) B.saves.push("wis"); }
   return B;
 }
 function subBonusOf(c){
