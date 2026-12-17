@@ -61,6 +61,16 @@ const { chromium } = require("playwright");
       c = mk("2024", 20, "Draconic Sorcery", {}); c.active = { "Innate Sorcery": true }; out.presence = ACT["Draconic Presence"] && typeof ACT["Draconic Presence"].cost;
       c = mk("2014", 18, "Draconic Bloodline", { "Dragon Ancestor": ["Red"] }); out.presenceCost = ACT["Draconic Presence"].cost(c);
       c = mk("2024", 18, "Spellfire Sorcery"); out.spellfire = { names: names(c).filter(n => /Spellfire Burst|Crown of Spellfire|Absorb Spells/.test(n)), burst: actRun(c, "Spellfire Burst", "bolstering") };
+      out.extra = {};
+      for (const [ed, sub] of [["2024", "Runechild"], ["2014", "Wyrd Magic"], ["2014", "Cold-Blooded"], ["2014", "Hungering"], ["2014", "Resonant Body"], ["2014", "Rifthopper"], ["2014", "Spore Sorcery"], ["2014", "Wastelander"]]) {
+        c = mk(ed, 18, sub); out.extra[sub] = names(c).length;
+      }
+      c = mk("2014", 18, "Wyrd Magic"); out.weaver = left(c, "sub:wyrd-weaver");
+      c = mk("2014", 18, "Hungering"); c.used.sorc = 5; out.feast = actRun(c, "Feast of Arcana"); out.feastLeft = left(c, "sorc");
+      c = mk("2024", 18, "Shadow Sorcery"); const spU = left(c, "sorc"); c.active = { "Innate Sorcery": true };
+      actRun(c, "Umbral Form"); out.umbral1 = spU - left(c, "sorc"); c.active = { "Innate Sorcery": true }; delete c.active["Umbral Form"];
+      actRun(c, "Umbral Form"); out.umbral2 = spU - left(c, "sorc");
+      c = mk("2014", 8, "Wild Magic"); pcFx(c); await new Promise(r => setTimeout(r, 2500)); out.surge14 = actRun(c, "Wild Magic Surge", "table");
       return out;
     });
     assert.ok(r.storm.res && r.storm.fly >= 60, "Storm 18: resistance and flying speed");
@@ -78,6 +88,11 @@ const { chromium } = require("playwright");
     assert.equal(r.presenceCost, 5, "Draconic Presence costs 5 Sorcery Points");
     assert.equal(r.spellfire.names.length, 3, "Spellfire Sorcery abilities, no duplicates");
     assert.match(r.spellfire.burst, /Temporary Hit Points/);
+    assert.ok(Object.values(r.extra).every(n => n >= 5), "every extra-book origin lists its abilities");
+    assert.equal(r.weaver, 1);
+    assert.equal(r.umbral1, 0, "2024 Umbral Form: first use is free");
+    assert.equal(r.umbral2, 6, "2024 Umbral Form: next use costs 6 Sorcery Points");
+    assert.ok(!/still loading/.test(r.surge14), "2014 surge table is ready after the sheet has been drawn");
     console.log("PASS Sorcerer origins: abilities, surge, Metamagic cast, Elemental Affinity, Psionic Sorcery");
     assert.deepEqual(errors, []);
   } finally {
