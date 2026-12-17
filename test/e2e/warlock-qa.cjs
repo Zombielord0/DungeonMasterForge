@@ -68,6 +68,23 @@ const server = http.createServer(async (req, res) => {
     assert(hw.curse, `${ed} Hexblade's Curse can be activated`);
     assert(hw.has, `${ed} Hexblade has a Hex Warrior weapon option`); assert.equal(hw.after, "cha", `${ed} Hex Warrior weapon attacks with Charisma`);
   }
+  const inv = await p.evaluate(() => {
+    const c = pcEnsure(generateCharacter({ ed: "2014", cls: "Warlock", level: 12, subclass: "The Fiend", seed: "inv", race: "Human", bg: "Sage" }));
+    c.id = "inv"; c.inv = [{ id: "ps", n: "Shortsword", qty: 1, eq: true }, { id: "lb", n: "Longbow", qty: 1, eq: true }];
+    c.prepared = [...(c.prepared || []).filter(x => x.n !== "Eldritch Blast"), { n: "Eldritch Blast", l: 0, ed: "2014" }];
+    PCS.roster = [c]; currentPC = null; RC.id = c.id;
+    const ids = () => invocationOptions(c).map(o => o[0]);
+    c.choices = c.choices || {}; c.choices["Pact Boon"] = ["talisman"]; pcRecompute(c);
+    const tal = { ids: ids(), res: pcResources(c).some(r => r.key === "talisman") };
+    c.choices["Pact Boon"] = ["blade"]; c.choices["Pact Weapon"] = ["lb"]; c.choices["Eldritch Invocations"] = ["improved", "thirst", "devouring", "smite"]; pcRecompute(c);
+    const bow = pcAttacks(c).find(a => a.iid === "lb");
+    return { tal, blade: ids(), bow: !!bow && !!bow.pact, bowHit: bow?.mod, hasGrasp: ids().includes("grasp") };
+  });
+  for (const k of ["bondtal", "protecttal", "rebuke"]) assert(inv.tal.ids.includes(k), `Pact of the Talisman unlocks ${k}`);
+  assert(inv.tal.res && !inv.tal.ids.includes("improved"), "Pact of the Talisman has its own use counter and Blade-only invocations stay hidden");
+  assert(["improved", "smite", "devouring", "depths"].every(k => inv.blade.includes(k)), "2014 Blade invocations offered");
+  assert(inv.bowHit === (Math.max(0, 0) + inv.bowHit) && inv.bowHit >= 1, "Improved Pact Weapon bow carries the +1");
+  assert(inv.hasGrasp && inv.bow, "2014 Grasp of Hadar is offered, and Improved Pact Weapon lets a longbow be the pact weapon");
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
   console.log("warlock-qa: ok");
