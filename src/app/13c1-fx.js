@@ -9,8 +9,8 @@
    - Fights: fightRender (05b) calls fxFightRows, which compares each row's HP with the last drawing: a hit flashes red
      and shakes with a floating "−N", healing floats a green "+N", the HP bar drains smoothly, a foe dropping to 0
      shows a fading skull, and a new turn glows gold.
-   - Spells: castGo (13c) calls fxSpell after a cast goes through: a short burst over the spell's bubble (or the spell
-     window), tinted by its school. */
+   - Spells: castGo (13c) calls fxSpell after a cast goes through: for about a second the middle of the screen shows a
+     glowing magic circle in the school's colour that flashes and throws sparks, with the spell's name under it. */
 const FX_KEY = "dmforge.fx.v1";
 const FX_PHONE = "(max-width:600px), (pointer:coarse) and (max-width:950px)";
 const ROLL_FX_TIMES = Object.freeze({ tumble: 900, land: 220, rest: 2100, fade: 200 });
@@ -101,7 +101,7 @@ const FX_KINDS = Object.freeze({ hit: "fx-hit", heal: "fx-heal", down: "fx-down"
 const FX_LIFE = 600;
 function fx(kind, el, o = {}) {
   if (!el || !el.isConnected || !fxOn()) return null;
-  if (kind === "spell") return fxBurst(el, o.tint);
+  if (kind === "spell") return fxBurst(el, o.tint, o.name);
   const cls = FX_KINDS[kind]; if (!cls) return null;
   const lag = Math.max(0, Math.min(FX_LIFE, +o.ago || 0)), delay = lag ? -lag + "ms" : "";
   el.classList.remove(cls); void el.offsetWidth;
@@ -274,21 +274,33 @@ const FX_SCHOOLS = Object.freeze({
   enchantment: ["burst", "#ff7ad1"], evocation: ["burst", "#ff8a2b"], illusion: ["swirl", "#b28cff"],
   necromancy: ["burst", "#6fd36a"], transmutation: ["swirl", "#3fd0c0"]
 });
-function fxBurst(el, school) {
-  const [shape, colour] = FX_SCHOOLS[String(school || "").toLowerCase()] || ["burst", "#e39a3b"];
-  const r = el.getBoundingClientRect();
-  if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) return null;
+/* the school's sign in the middle of the magic circle (viewBox -100..100) */
+const FX_GLYPHS = Object.freeze({
+  burst: `<polygon points="0,-62 14,-20 59,-19 23,8 36,50 0,25 -36,50 -23,8 -59,-19 -14,-20"/>`,
+  ripple: `<polygon points="0,-60 52,30 -52,30"/><polygon points="0,60 52,-30 -52,-30"/>`,
+  swirl: `<path d="M0,0 m0,-8 a8,8 0 1 1 -8,8 a16,16 0 1 1 16,16 a28,28 0 1 1 -28,-28 a42,42 0 1 1 42,42"/>`
+});
+const FX_SPELL_LIFE = 1400;
+/* a cast takes the middle of the screen for about a second: the veil dims the page in the school's colour, a magic
+   circle spins up, flashes, throws sparks and shows the spell's name, then everything fades. el is only checked for
+   being on the page; the effect is always centred on the screen. */
+function fxBurst(el, school, name) {
+  const key = String(school || "").toLowerCase(), [shape, colour] = FX_SCHOOLS[key] || ["burst", "#e39a3b"];
+  document.querySelectorAll(".fx-spell").forEach(old => old.remove());
   const layer = document.createElement("div");
   layer.className = "fx-spell fx-spell-" + shape;
   layer.setAttribute("aria-hidden", "true");
-  layer.dataset.school = String(school || "").toLowerCase();
-  layer.style.left = Math.round(r.left + r.width / 2) + "px";
-  layer.style.top = Math.round(r.top + Math.min(r.height, 220) / 2) + "px";
+  layer.dataset.school = key;
   layer.style.setProperty("--fx-c", colour);
-  layer.style.setProperty("--fx-s", Math.round(Math.max(90, Math.min(240, r.width, r.height * 1.5))) + "px");
-  layer.innerHTML = "<i></i><i></i>";
+  const ticks = Array.from({ length: 24 }, (_, i) => `<line x1="0" y1="-${i % 2 ? 84 : 80}" x2="0" y2="-90" transform="rotate(${i * 15})"/>`).join("");
+  const sparks = Array.from({ length: 18 }, (_, i) => `<b style="--a:${Math.round(i * 20 + Math.random() * 12)}deg;--d:${Math.round(120 + Math.random() * 90)}%"></b>`).join("");
+  layer.innerHTML = `<span class="fxs-veil"></span><span class="fxs-stage"><span class="fxs-flash"></span>`
+    + `<svg class="fxs-sigil" viewBox="-100 -100 200 200"><g class="fxs-outer"><circle r="92"/><circle r="78"/>${ticks}</g>`
+    + `<g class="fxs-inner"><circle r="66" stroke-dasharray="6 8"/>${FX_GLYPHS[shape] || FX_GLYPHS.burst}</g></svg>`
+    + `<span class="fxs-sparks">${sparks}</span></span>`
+    + (name ? `<span class="fxs-name"><b>${esc(String(name))}</b>${key ? `<small>${esc(key)}</small>` : ""}</span>` : "");
   document.body.append(layer);
-  setTimeout(() => layer.remove(), FX_LIFE + 40);
+  setTimeout(() => layer.remove(), FX_SPELL_LIFE);
   return layer;
 }
 /* called by castGo after a cast went through: over the open spell window, or else the spell's bubble on the sheet */
@@ -298,6 +310,6 @@ function fxSpell(school, ed, name) {
     const open = document.querySelector("#actModal.open #actBox");
     const bubble = [...document.querySelectorAll("#rcPrepared [data-spell]")].find(b => b.dataset.spell === ed + "|" + name && b.getClientRects().length);
     const target = open || bubble;
-    if (target) fx("spell", target, { tint: school });
+    fx("spell", target || document.body, { tint: school, name });
   } catch (err) { console.warn("spell animation skipped", err); }
 }

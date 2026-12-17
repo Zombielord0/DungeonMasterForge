@@ -184,9 +184,9 @@ Check: `npm run test:companion-custom`.
 
 ## Fight and spell animations (2026-12-16)
 
-Also `13c1-fx.js`. One helper, `fx(kind, el, o)`, restarts a short class on an element and, for some kinds, floats an `aria-hidden` piece over it: `hit` (red flash and shake, `o.text` "−N"), `heal` (green, "+N"), `down` (a fading ☠), `turn` (a gold glow) and `spell` (a burst drawn by `fxBurst`). Everything is gone after 600 ms.
+Also `13c1-fx.js`. One helper, `fx(kind, el, o)`, restarts a short class on an element and, for some kinds, floats an `aria-hidden` piece over it: `hit` (red flash and shake, `o.text` "−N"), `heal` (green, "+N"), `down` (a fading ☠), `turn` (a gold glow) and `spell` (the cast moment drawn by `fxBurst`). Everything but the spell and the roll is gone after 600 ms.
 
 - Fights: `fightRender` ends with `fxFightRows(e, box, all, turnKey)`. It keeps each row's HP and the turn from the last drawing (`FX_FIGHT`) and animates only what changed, so every path (damage buttons, area spells, healing, undo, a hero's sheet) gets the same effect without hooking each one. The first drawing of a window (just opened, or reopened) and a minimized window only remember. Rows are found by `data-fkey`. The HP bar slides from its old width (`fxDrain`).
-- Spells: `castGo` calls `fxSpell(school, ed, name)` once the cast went through (the character changed). It bursts over the open spell window, or else over the spell's bubble, in the school's shape and colour (`FX_SCHOOLS`: evocation orange burst, abjuration blue ripples, necromancy green, enchantment pink, conjuration gold swirl, divination pale ripples, illusion violet swirl, transmutation teal swirl).
+- Spells: `castGo` calls `fxSpell(school, ed, name)` once the cast went through (the character changed). For about 1.4 s it takes the middle of the screen (2026-12-17, owner: "more upfront"): a veil dims the page, a magic circle with the school's sign spins up, flashes and throws sparks, and the spell's name shows under it, all in the school's colour (`FX_SCHOOLS`: evocation orange burst, abjuration blue ripples, necromancy green, enchantment pink, conjuration gold swirl, divination pale ripples, illusion violet swirl, transmutation teal swirl).
 - Nothing is saved with the encounter or the character, and nothing is sent to the TV, the live table or players' phones.
 - Check: `npm run test:fightfx`.
