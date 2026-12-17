@@ -7,7 +7,7 @@ function rogueSubLv(c,sub){
  if(c.death?.dead)return 0;
  return characterSubclassLevel(c,"Rogue",sub)||0;
 }
-function rogueSneakDice(c){return Math.max(1,Math.ceil(clsLv(c,"Rogue")/2));}
+function rogueSneakDice(c){return Math.max(clsLv(c,"Rogue")?1:0,Math.ceil(clsLv(c,"Rogue")/2));}
 function rogueFeatText(c,name){
  const f=(c.feats||[]).find(x=>x.f===name);
  try{return f?featDesc(f.f,c,f):"";}catch(e){return "";}
@@ -19,7 +19,7 @@ const ROGUE_CARDS=[
  ["Phantom",3,"Whispers of the Dead","After a short or long rest"],
  ["Phantom",9,"Tokens of the Departed","Soul trinkets"],
  ["Thief",9,"Supreme Sneak","With Cunning Strike","2024"],
- ["Thief",17,"Thief’s Reflexes","First round of combat"],
+ ["Thief",17,"Thief's Reflexes","First round of combat"],
  ["Cat Burglar",13,"Breaking and Entering","Attack on an obstructing object"],
  ["Dawn Blade",3,"Dawn Strike","On a Sneak Attack"],
  ["Dawn Blade",9,"Bolstering Light","When Radiant damage drops a creature"],
@@ -88,11 +88,6 @@ function soulspyDice(c){const l=clsLv(c,"Rogue");return (l>=17?4:l>=11?3:l>=5?2:
 /* Cards that carry a counter or a computed DC are made here; keep the automatic subclass-feature card from doubling them. */
 ["Wails from the Grave","Ghost Walk","Unerring Eye","Voice of Death","Master Burglar","All Clear","Sacred Stealth","Bloodthirst","Eldritch Grift","Undermine","Divine Symbol"].forEach(n=>DEDICATED_SUBCLASS_ACTIONS.add(n));
 /* ---- numbers ---- */
-function rogueSpeedBonus(c){
- let n=0;
- if(rogueSubLv(c,"Scout")>=9)n+=10;
- return n;
-}
 function rogueInitBonus(c){
  return rogueSubLv(c,"Swashbuckler")>=3?c.mods?.cha||0:0;
 }
