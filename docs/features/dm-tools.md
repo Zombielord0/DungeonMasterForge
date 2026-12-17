@@ -151,8 +151,8 @@ From a player's feature request ("Campaign Outline"): each chapter on the Tracke
 
 - Saved on the chapter: `ch.outline = [{ id, kind, title, done, note, fold, kids: [...] }]`. Older chapters have none; `outlineList` treats a missing or odd list as empty, so no migration is needed. It travels with the campaign (account saves, backups, campaign files).
 - Kinds are `OUTLINE_KINDS` (Story beat, Objective, Side quest, Sub-plot, Active thread, Clue, Event, NPC moment, Note), each with an icon. Unknown kinds show as Story beat.
-- Row: fold arrow, done box, the kind's icon (opens the details: type, Move out / Move in, notes), title, then ▲ ▼ + Child ✕ (shown on hover or focus on laptops, always on touch screens). Clicking a row's empty space also opens its details.
+- Row: fold arrow, done box, the kind's icon (opens the details: type, Move out / Move in, notes), title, then ▲ ▼ + Child ✕ (shown on hover or focus on laptops, always on touch screens; on screens 600 px wide or less they show under the selected or focused row). Clicking a row's empty space also opens its details.
 - Keyboard, in a title: Enter adds the next entry, Shift+Enter one underneath, Alt+↑/↓ moves it, Alt+←/→ moves it out or in.
 - At most `OUTLINE_MAX_DEPTH` (6) levels under a chapter. Removing an entry with a title, notes or entries under it asks first.
 - Done entries with a title join the next **session recap** under Story ("Side quest done: …"), flagged `recapped`; unticking clears the flag.
-- DM only: the outline never goes to the players' Journal, phones or the TV.
+- DM only: the outline never goes to the players' Journal, phones or the TV. The one way out is the recap: titles of done entries go into the recap text, which players see once it's saved unless the session is hidden from them (notes never do).

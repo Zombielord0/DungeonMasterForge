@@ -1,7 +1,7 @@
 /* The campaign outline (2026-12-17, feature request "Campaign Outline"): entries under each chapter on the
    Tracker's Overview, as a tree. Each chapter keeps ch.outline = [{ id, kind, title, done, note, fold, kids: [] }].
    Entries can be added, ticked off, nested (+ Child, Move in / Move out), moved up and down and folded.
-   The outline is the DM's own: it never goes to the players' Journal or the TV. Done entries join the next recap. */
+   The outline is the DM's own: it never goes to the players' Journal or the TV, except that done entries' titles join the next recap. */
 const OUTLINE_KINDS = [
   ["beat", "📖", "Story beat"], ["objective", "🎯", "Objective"], ["side", "👑", "Side quest"], ["subplot", "🧵", "Sub-plot"],
   ["thread", "🪢", "Active thread"], ["clue", "🔍", "Clue"], ["event", "⚡", "Event"], ["npc", "🎭", "NPC moment"], ["note", "📝", "Note"]
