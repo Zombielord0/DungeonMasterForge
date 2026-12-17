@@ -1909,8 +1909,8 @@ function pcAbilities(c) {
     // Legacy Elemental Attunement is a free trick, not the 2024 ki-costing switch (rules comparison, 2026-12-08).
     if(f.f==="Elemental Attunement"&&!revised)return;
     const special=revised&&f.f==="Intimidating Presence"?"berserkerPresence":revised&&f.f==="Dragon Wings"?"draconicWings":null;
-    const when=revised&&["Intimidating Presence","Wholeness of Body","Holy Nimbus"].includes(f.f)?"Bonus action":S.when;
-    add(f.f,when,S.text?S.text({...c,level:o.level}):desc,special||(S.res?subAblKey(f.f):S.uses==="channel"?channelKey(c,o.cls):S.uses),o.name);
+    const when=revised&&["Intimidating Presence","Wholeness of Body","Holy Nimbus"].includes(f.f)?"Bonus action":f.f==="Dread Ambusher"&&!revised?"First turn of combat":S.when;
+    add(f.f,when,S.text?S.text({...c,level:o.level}):desc,special||(S.res&&!(S.resRules&&S.resRules!==(revised?"2024":"2014"))?subAblKey(f.f):S.uses==="channel"?channelKey(c,o.cls):S.uses),o.name);
   });
   if(speciesSaveOptions(c).length)
     add("Roll a conditional species save","Saving throw","Choose the ability and confirm the effect before rolling.",null,"Species");
@@ -3911,8 +3911,13 @@ const ACT = {
   "Living Legend": { kind: "toggle", fx: () => ({ notes: ["Living Legend: advantage on Charisma checks; once per turn turn a miss into a hit; reroll failed saves"] }) },
   "Undying Sentinel": { kind: "instant", use: c => { c.hpCur = edOf(c) === "2024" ? Math.min(+c.hp || 0, 1 + 3 * clsLv(c,"Paladin")) : 1; return `Undying Sentinel: you drop to ${c.hpCur} hit point${c.hpCur === 1 ? "" : "s"} instead of 0.`; } },
   // ---------- Ranger
-  "Hunter's Mark": { kind: "toggle", fx: c => ({ atk: [{ f: "weapon", extra: `${(c.feats || []).some(f => f.f === "Foe Slayer") ? "1d10" : "1d6"} force vs marked`, label: "Hunter's Mark" }] }), start: () => "Hunter's Mark cast without a spell slot." },
-  "Dread Ambusher": { kind: "instant", use: c => roll("Dread Ambusher", (c.feats || []).some(f => f.f === "Stalker's Flurry") ? "2d8" : "2d6", "damage", "Psychic damage on this hit") },
+  "Hunter's Mark": { kind: "toggle", fx: c => ({ atk: [{ f: "weapon", extra: `${(c.feats || []).some(f => f.f === "Foe Slayer") ? "1d10" : "1d6"} force vs marked`, label: "Hunter's Mark" }] }), start: c => { const ended = concStart(c, "Hunter's Mark"); return `Hunter's Mark cast without a spell slot. Concentrating on Hunter's Mark.${ended ? " " + ended : ""}`; } },
+  "Dread Ambusher": { kind: "instant", use: c => {
+    /* 2014 (XGE): the extra attack on your first turn of a fight, +1d8 weapon damage; no use counter. 2024: Psychic damage, Wisdom-modifier uses. */
+    const f = (c.feats || []).find(x => x.f === "Dread Ambusher");
+    if (edOf(c) === "2014" || f?.subEdition === "2014") return roll("Dread Ambusher", "1d8", "damage", "Extra damage of the weapon's type when the one extra attack you make on the first turn of the fight hits");
+    return roll("Dread Ambusher", (c.feats || []).some(f => f.f === "Stalker's Flurry") ? "2d8" : "2d6", "damage", "Psychic damage on this hit");
+  } },
   "Fey Reinforcements": { kind: "instant", dialog: c => castDialog(c,edOf(c),"Summon Fey") },
   "Misty Wanderer": { kind: "instant", dialog: c => castDialog(c,edOf(c),"Misty Step") },
   "Steps of the Fey": { kind: "instant", dialog: c => castDialog(c,edOf(c),"Misty Step") },
@@ -4078,6 +4083,8 @@ function pcFx(c) {
     for(const type of ["cold","necrotic","psychic"])F.res.add(type);
   }
   const act = c.active || {}; if (!Object.keys(act).length) return F;
+  /* the free Hunter's Mark lasts only while you concentrate on it (damage, a rest or another concentration spell ends it) */
+  if (act["Hunter's Mark"] && c.conc?.spell !== "Hunter's Mark") delete act["Hunter's Mark"];
   const have = new Set(pcAbilities(c).map(a => a.name));
   for (const [name, val] of Object.entries(act)) {
     const S = ACT[name]; if (!val || !S || !S.fx || !have.has(name)) continue;
