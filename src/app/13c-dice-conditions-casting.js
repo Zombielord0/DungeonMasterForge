@@ -119,7 +119,7 @@ function rollState(c, kind, ab, o = {}) {
     if (ed === "2014" && n >= 1) S.dis.push("exhaustion");
     if (o.skill === "Stealth" && c.acStealthDis) S.dis.push("armor (Stealth)");
     if(kind==="check"&&ab==="dex"&&o.skill==="Stealth"&&c.armorerArcaneArmor&&armorerArcaneArmorActive(c,pcAC(c).bodyId,"Infiltrator"))S.adv.push("Infiltrator Arcane Armor");
-    if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
+    if (ab === "str" && isActive(c, "Rage") && !wearingHeavyArmor(c)) S.adv.push("Rage");
     if (kind === "check") for (const item of inventorySkillAdvantageSources(c, o.skill, ab, ed)) S.adv.push(`${item} (equipped)`);
   }
   if (kind === "save" && o.spellSave === true) for (const item of inventorySpellSaveAdvantageSources(c, ed)) S.adv.push(`${item} (equipped)`);
@@ -148,14 +148,14 @@ function rollState(c, kind, ab, o = {}) {
     if (sd) { const k = ["paralyzed", "petrified", "stunned", "unconscious"].find(on); if (k) S.fail = k; }
     if (ab === "dex" && on("restrained")) S.dis.push("restrained");
     if (ed === "2014" && n >= 3) S.dis.push("exhaustion");
-    if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
+    if (ab === "str" && isActive(c, "Rage") && !wearingHeavyArmor(c)) S.adv.push("Rage");
     if (o.conc && ab==="con" && featTaken(c, "War Caster")) S.adv.push("War Caster");
     if(o.conc&&ab==="con"&&hasChoice(c,"Eldritch Invocations","mind"))S.adv.push("Eldritch Mind");
     if(o.speciesSaveContext)S.adv.push(...speciesSaveSources(c,ab,o.speciesSaveContext));
     if(revisedEberronSpecies(c,"kalashtar")&&["wis","cha"].includes(ab))S.adv.push("Dual Mind");
   }
   if(kind==="check"&&o.escapeGrapple&&giantBuild(c))S.adv.push("Powerful Build");
-  if(ed==="2024"&&kind==="save"&&ab==="dex"&&classFeatureLevel(c,"Barbarian")>=2&&!COND_INCAP.some(on))S.adv.push("Danger Sense");
+  if(kind==="save"&&ab==="dex"&&classFeatureLevel(c,"Barbarian")>=2&&!COND_INCAP.some(on)&&(ed==="2024"||!on("blinded")&&!on("deafened")))S.adv.push("Danger Sense");
   if(kind==="save"&&ed==="2014"&&clsLv(c,"Artificer")>=20)S.pen+=artificerAttunedCount(c);
   if (ed === "2024" && n) S.pen = -2 * n;
   if(kind==="save"&&ed==="2024"&&["int","wis","cha"].includes(ab)&&c.traits?.includes("Gnomish Cunning"))
@@ -345,6 +345,13 @@ function rollDamage(c, label, a, crit, options={}) {
     const extra=rollDice("1d"+savage[1]);
     total+=extra.total;
     txt.push("Savage Attacks: "+extra.text);
+  }
+  /* 2014 Barbarian: Brutal Critical adds 1 weapon die at level 9, 2 at 13 and 3 at 17 on a melee weapon critical hit */
+  const bcl=crit&&edOf(c)==="2014"&&a.iid&&a.melee?classFeatureLevel(c,"Barbarian"):0,bcDice=bcl>=17?3:bcl>=13?2:bcl>=9?1:0,bcSides=String(a.dmg).match(/^\d*d(\d+)/)?.[1];
+  if(bcDice&&bcSides){
+    const extra=rollDice(bcDice+"d"+bcSides);
+    total+=extra.total;
+    txt.push("Brutal Critical: "+extra.text);
   }
   total = Math.max(0, total);
   rollLog(c, { label, total, note: `${crit ? "critical: dice doubled · " : ""}${txt.join(" · ")}`, dmg: true }, { die: +(String(a.dmg).match(/d(\d+)/) || [])[1] || 0 });
@@ -582,6 +589,9 @@ function spellPlan(sp) {
     || (sp.ref && String(sp.h || "").match(/\+(\d+d\d+)\b[^.]*?\bper (?:spell )?slot level above/i)); if (up) P.per = up[1];
   const many = d.match(/\b(three|two|four)\s+(?:glowing\s+|fiery\s+)?(darts|rays|beams|bolts)\b/i);
   if (many) { P.count = { two: 2, three: 3, four: 4 }[many[1].toLowerCase()]; if (/(one more|one additional|additional)\s+(dart|ray|beam|bolt)/i.test(h)) P.countPer = 1; }
+  /* "a melee spell attack against each of up to five creatures" (Steel Wind Strike): one attack roll and damage roll per target */
+  const eachTarget = d.match(/spell attack against each of up to (two|three|four|five|six)\b/i) || d.match(/choose up to (two|three|four|five|six) creatures[^.]*?make an? (?:melee|ranged) spell attack against each/i);
+  if (eachTarget && !many) P.count = { two: 2, three: 3, four: 4, five: 5, six: 6 }[eachTarget[1].toLowerCase()];
   const sv = (sp.sv || (d.match(/(strength|dexterity|constitution|intelligence|wisdom|charisma)\s+saving throw/i) || [])[1] || "").toLowerCase();
   P.save = AB_WORD[sv] || sv.slice(0, 3);
   P.half = /half as much damage|half damage|half (?:as much )?on (?:a )?success|halved on success/i.test(d);
@@ -1145,11 +1155,11 @@ function castGoRun() {
       const a = rollD20(c, `${sp.n}${count > 1 ? ` ${i + 1}` : ""} attack`, K.atk, "attack", K.ab, K.innateSorcery?{tags:["advantage (Innate Sorcery)"]}:{});
       if (a.fail) { lines.push(`attack ${i + 1}: fails`); shots.push({amount:0,text:"attack fails"}); continue; }
       const expr=a.crit?dice.replace(/^(\d+)d/,(m,n)=>`${2*n}d`):dice,hit=elemental?elementalSpellRoll(c,expr,P.type):rollDice(expr);
-      lines.push(`${count > 1 ? `${sp.n === "Eldritch Blast" ? "beam" : /dart/i.test(sp.d) ? "dart" : "ray"} ${i + 1}: ` : ""}attack ${a.total}${a.crit ? " (critical)" : a.fumble ? " (natural 1, misses)" : ""}, damage ${hit.total}`);
+      lines.push(`${count > 1 ? `${sp.n === "Eldritch Blast" ? "beam" : sp.n === "Steel Wind Strike" ? "target" : /dart/i.test(sp.d) ? "dart" : "ray"} ${i + 1}: ` : ""}attack ${a.total}${a.crit ? " (critical)" : a.fumble ? " (natural 1, misses)" : ""}, damage ${hit.total}`);
       if (!a.fumble) tot += hit.total;
       shots.push({amount:a.fumble?0:hit.total,text:`attack ${a.total}${a.crit?" (critical)":a.fumble?" (natural 1)":""}`});
     }
-    if(count>1&&actShotsDialog(c,{title:sp.n,msg:`${notes.join(" ")} ${lines.join("; ")}.${sp.manualEffects?" "+sp.d:""}`,shots:shots,dtype:P.type||"",elemental,verb:/^Eldritch Blast$/i.test(sp.n)||lines.some(l=>/beam/.test(l))?"beam":"ray"}))return;
+    if(count>1&&actShotsDialog(c,{title:sp.n,msg:`${notes.join(" ")} ${lines.join("; ")}.${sp.manualEffects?" "+sp.d:""}`,shots:shots,dtype:P.type||"",elemental,verb:/^Eldritch Blast$/i.test(sp.n)||lines.some(l=>/beam/.test(l))?"beam":/^Steel Wind Strike$/i.test(sp.n)?"target":"ray"}))return;
     actResultDialog(c, { title: sp.n, msg: `${notes.join(" ")} ${lines.join("; ")}. Apply the damage of the attacks that hit (total if all hit: ${tot}).${sp.manualEffects ? " " + sp.d : ""}`, amount: tot, kind: "damage" });
     return;
   }
