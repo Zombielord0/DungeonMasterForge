@@ -12,18 +12,16 @@ Object.assign(SUB_ABL, {
   "Defensive Tactics": { when: "Passive", text: c => rg24(c)
     ? "Choose one, and change it after a Short or Long Rest. Escape the Horde: Opportunity Attacks against you have Disadvantage. Multiattack Defense: after a creature hits you with an attack roll, it has Disadvantage on all further attack rolls against you this turn."
     : "Choose one: Escape the Horde (Opportunity Attacks against you have Disadvantage), Multiattack Defense (after a creature hits you, you get +4 AC against all of its later attacks this turn) or Steel Will (Advantage on saves against being Frightened)." },
-  "Exceptional Training": { when: "Bonus action", text: c => rg24(c)
-    ? "When you command your beast with a Bonus Action, it can also take the Dash, Disengage, Dodge or Help action as part of that command, and its attacks count as magical."
-    : "On your turn, a Bonus Action commands your beast to take the Dash, Disengage, Dodge or Help action. Its attacks count as magical." },
+  "Exceptional Training": { when: "Bonus action" },
   "Share Spells": { when: "When you cast a spell on yourself", text: () => "When you cast a spell targeting only yourself, it also affects your beast companion if it is within 30 feet of you." },
   /* ---- Gloom Stalker ---- */
-  "Umbral Sight": { book: true, when: "Passive", text: c => `You gain Darkvision 60 ft (or +30 ft if you already have it). In darkness you are invisible to any creature that relies on Darkvision to see you there.` },
-  "Stalker's Flurry": { book: true, when: "Once per turn", text: () => "Once on each of your turns, when you miss with a weapon attack, you can make another weapon attack as part of the same action." },
-  "Shadowy Dodge": { book: true, when: "Reaction", text: () => "When a creature makes an attack roll against you and doesn't have Advantage, use your Reaction to impose Disadvantage on it. You then move up to your speed away from it." },
+  "Umbral Sight": { book: true, when: "Passive" },
+  "Stalker's Flurry": { book: true, when: "Once per turn" },
+  "Shadowy Dodge": { book: true, when: "Reaction" },
   "Iron Mind": { book: true, when: "Passive", text: () => "You are proficient in Wisdom saving throws (or Intelligence or Charisma, if you are already proficient in Wisdom)." },
   /* ---- Horizon Walker ---- */
   "Detect Portal": { book: true, when: "Action", res: ["Detect Portal", () => 1, "short"], text: () => "Sense the distance and direction to the nearest planar portal within 1 mile. Once per Short or Long Rest." },
-  "Planar Warrior": { book: true, when: "Bonus action", text: c => `Choose a creature you can see within 30 ft. Until the end of your turn, all damage you deal to it becomes force damage, and the first hit on it this turn deals +${rgLv(c) >= 11 ? 2 : 1}d8 force.` },
+  "Planar Warrior": { book: true, when: "Bonus action" },
   "Distant Strike": { book: true, when: "Attack action", text: () => "When you take the Attack action, teleport up to 10 ft to an unoccupied space you can see before each attack. If you attack two different creatures this way, you can make a third attack against a third creature." },
   "Spectral Defense": { book: true, when: "Reaction", text: () => "When you take damage from an attack, use your Reaction to gain Resistance to all of that attack's damage." },
   /* ---- Monster Slayer ---- */
@@ -40,7 +38,7 @@ Object.assign(SUB_ABL, {
   "Writhing Tide": { book: true, when: "Bonus action", res: ["Writhing Tide", rgPB(), "long"], text: () => "For 1 minute you gain a Fly speed of 10 ft and can hover, as the swarm lifts you." },
   "Mighty Swarm": { book: true, when: "Passive", text: () => "Gathered Swarm's damage becomes 1d8. A creature that fails the Strength save is also knocked Prone, and when the swarm moves you, you gain half cover until the start of your next turn." },
   /* ---- Drakewarden (the drake itself is on the companion card) ---- */
-  "Draconic Gift": { book: true, when: "Passive", text: () => "You learn the Thaumaturgy cantrip and the Draconic language." },
+  "Draconic Gift": { book: true, when: "Passive" },
   "Drake Companion": { book: true, when: "See the companion card", text: () => "Summon your drake with the Drake companion card (once per Long Rest, or with a spell slot). It acts on your initiative and you command it with a Bonus Action." },
   "Bond of Fang and Scale": { book: true, when: "Passive", text: () => "Your bond with your drake grows: see the Drake companion card for its new size, speed and your resistance." },
   "Drake's Breath": { book: true, when: "See the companion card", text: () => "Your drake can exhale its breath weapon, as shown on the Drake companion card." },
