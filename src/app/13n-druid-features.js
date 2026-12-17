@@ -3,7 +3,6 @@
    and 13c warns when a spell is cast in beast form. Texts are our own short summaries; the books' full text is on the Progression tab. */
 function drSub(c, name) { return c.death?.dead ? 0 : characterSubclassLevel(c, "Druid", name); }
 function drMoon(c) { return drSub(c, "Circle of the Moon"); }
-function drProf(c) { return c.prof; }
 function drWis(c) { return Math.max(1, c.mods.wis); }
 function drDC(c) { return 8 + c.prof + c.mods.wis; }
 function drLv(c) { return clsLv(c, "Druid"); }
@@ -24,7 +23,6 @@ function druidDefences(c) {
     if (ed === "2014") out.imm.push("poison"), out.cimm.push("disease", "charmed by fey and elementals", "frightened by fey and elementals");
   }
   if (sporesLevel(c) >= 14) out.cimm.push("blinded", "deafened", "frightened", "poisoned");
-  if (drSub(c, "Circle of Crystals") >= 14) out.res.push("cold", "radiant", "bludgeoning, piercing and slashing from nonmagical attacks");
   return out;
 }
 /* Each entry: sub (circle name), lv (circle level), ed (optional), name, when, text(c), res: [key, max(c), rest] (optional),
@@ -96,7 +94,7 @@ const DR_FEATS = [
   /* Crystals */
   { sub: "Circle of Crystals", lv: 6, name: "Crystalline Skin", when: "Reaction", text: c => `Gain resistance to the triggering damage (${c.prof} uses per long rest).`, res: ["drCrystalSkin", c => c.prof, "long"] },
   { sub: "Circle of Crystals", lv: 10, name: "Magical Resonance", when: "Action", text: () => "Recover a spell slot of 3rd level or lower.", res: ["drMagRes", () => 1, "long"] },
-  { sub: "Circle of Crystals", lv: 14, name: "Crystalline Form", when: "Action, spends a Wild Shape use", text: () => "Resist cold, radiant and nonmagical bludgeoning, piercing and slashing; advantage on saves against magic.", res: ["wild", null, null], spendWild: true },
+  { sub: "Circle of Crystals", lv: 14, name: "Crystalline Form", when: "Action, spends a Wild Shape use", text: () => "Resist cold, radiant and nonmagical bludgeoning, piercing and slashing; advantage on saves against magic.", res: ["wild", null, null], spendWild: true, act: { kind: "toggle", fx: () => ({ res: ["cold", "radiant", "bludgeoning, piercing and slashing from nonmagical attacks"], notes: ["Crystalline Form: advantage on saving throws against magic."] }) } },
   /* Sand */
   { sub: "Circle of Sand", lv: 2, name: "Sand Form", when: "Bonus action, spends a Wild Shape use", text: () => "Become sand for 10 minutes; Abrasive Blast and more.", res: ["wild", null, null], spendWild: true },
   { sub: "Circle of Sand", lv: 2, name: "Diffuse Form", when: "Reaction", text: c => `Resistance to the triggering damage (${c.prof} uses per long rest).`, res: ["drDiffuse", c => c.prof, "long"] },
@@ -127,3 +125,5 @@ function druidSubAbilities(c, add) {
 const DR_ACT = {};
 for (const f of DR_FEATS) if (f.act || (f.res && f.res[1]) || f.spendWild) DR_ACT[f.name] = f.act || { kind: "instant", use: () => f.name + " used." };
 Object.assign(ACT, DR_ACT);
+/* these rows come from DR_FEATS, so the generic subclass-feature path must not list a second card */
+for (const f of DR_FEATS) if (!f.actOnly) DEDICATED_SUBCLASS_ACTIONS.add(f.name);

@@ -91,6 +91,12 @@ const { chromium } = require("playwright");
         for(const a of pcAbilities(c)){ if(!actSpec(a)||actSpec(a).dialog)continue; if(a.name==="Wild Shape")continue;
           try{const r=actRun(c,a.name);out.ran++;if(r===undefined||/NaN|undefined/.test(JSON.stringify(r)))out.errs.push(ed+sub+":"+a.name+":"+JSON.stringify(r));c.active={};}catch(e){out.errs.push(ed+sub+":"+a.name+":"+e.message);}}
       }
+      out.dups=[];
+      for(const ed of ["2014","2024"])for(const sub of subs)for(const lv of [6,14,20]){const c=pcEnsure(generateCharacter({seed:"DRUIDD"+ed+sub+lv,ed,cls:"Druid",level:lv,race:"Human",bg:"Sage",subclass:sub}));
+        const n=pcAbilities(c).map(a=>a.name);const d=n.filter((x,i)=>n.indexOf(x)!==i);if(d.length)out.dups.push(ed+sub+lv+":"+d.join(","));
+        const k=pcResources(c).map(r=>r.key);const kd=k.filter((x,i)=>k.indexOf(x)!==i);if(kd.length)out.dups.push("res "+ed+sub+lv+":"+kd.join(","));}
+      const cr=pcEnsure(generateCharacter({seed:"DRUIDC",ed:"2014",cls:"Druid",level:14,race:"Human",bg:"Sage",subclass:"Circle of Crystals"}));cr.used={};cr.active={};
+      out.crBefore=defList(cr).map(x=>x[0]).join();actRun(cr,"Crystalline Form");out.crAfter=JSON.stringify(pcFx(cr).res&&[...pcFx(cr).res]);
       const m=pcEnsure(generateCharacter({seed:"DRUIDH",ed:"2014",cls:"Druid",level:10,race:"Human",bg:"Sage",subclass:"Circle of the Moon"}));m.used={};m.active={};
       const el=wildBeasts(m).find(x=>x.n==="Fire Elemental");
       out.el=actRun(m,"Wild Shape",bsPrintingRef(el,"2014"));out.wildUsed=m.used.wild;out.formHp=m.formHp;
@@ -100,6 +106,9 @@ const { chromium } = require("playwright");
     });
     assert.deepEqual(g.errs, [], g.errs.join("\n"));
     assert.ok(g.ran>20);
+    assert.deepEqual(g.dups, [], "no duplicated ability or resource rows");
+    assert.ok(!/Resistant/.test(g.crBefore), "Crystalline Form resistances only while active");
+    assert.match(g.crAfter, /radiant/);
     assert.equal(g.wildUsed, 2, "an elemental costs two Wild Shape uses");
     assert.match(g.heal, /regains/);
     console.log("PASS Druid: every new button runs; elemental form spends 2 uses");
