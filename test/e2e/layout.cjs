@@ -93,6 +93,8 @@ async function characterSetup(p) {
       await quickNav.getByRole("link", { name: "Sheet" }).tap();
       await p.waitForURL("**/#roster");
 
+      /* On Play the strip is tucked under the header card (2026-12-17); its quick HP is used from the other tabs. */
+      await p.getByRole("tab", { name: "Skills", exact: true }).tap();
       const hp = p.locator("[data-quick-hp]");
       const oldHP = Number(await hp.inputValue());
       await hp.fill("0");
@@ -163,7 +165,7 @@ async function characterSetup(p) {
     if (size === "phone") {
       await p.getByRole("tab", { name: "Play", exact: true }).tap();
       const vitals = p.locator('details[data-table-details="vitals"]');
-      if (await vitals.getAttribute("open") === null) await vitals.locator("summary").tap();
+      if (await vitals.count() && await vitals.getAttribute("open") === null) await vitals.locator("summary").tap();
     }
     if (size === "phone") {
       /* the header's Conditions button lands the box just under the header card, not behind the bottom bar */

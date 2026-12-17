@@ -99,30 +99,23 @@ function applySheetTable(c, main, state) {
   $(".sheet-boxes", main)?.remove();
 
   const play = panels.get("play"), vitals = $("[data-table-vitals]", play);
-  const hp = $("#sec-hp", vitals), initiative = $("[data-roll=init]", hp).parentElement;
-  const passive = $("[data-table-passive]", hp);
-  $("span", passive).textContent = "Passive Perception";
   const skills = panels.get("skills"), proficiency = $("[data-table-proficiency]", skills);
-  skills.prepend(passive);
   const training = sheetTableDetails("proficiency", "Proficiencies & languages", state.open);
   training.append(proficiency);
   skills.append(training);
+  /* Phones show the same header card as laptops (owner, 2026-12-17): overview, scores with saves, vitals,
+     conditions and rests stay together at the top of Play. Only the character details move to More. */
   const actions = document.createElement("div");
   actions.className = "table-play-actions";
-  actions.append(initiative, $("#rollDock", play));
-  play.prepend(actions, $("#sec-attacks", play), $("[data-table-abilities]", play));
-  const conditions = sheetTableDetails("conditions", "Conditions & concentration", state.open);
+  actions.append($("#rollDock", play));
+  play.prepend(vitals, actions, $("#sec-attacks", play), $("[data-table-abilities]", play));
+  // The full conditions list keeps its own fold on phones, opened when it matters.
+  // Its title names what is on, as the strip does, because the strip is tucked under the card.
+  const active = [...CONDS.filter(([key]) => condOn(c, key)).map(([, label]) => label), ...(exhOf(c) ? ["Exhaustion " + exhOf(c)] : []), ...(c.conc?.spell ? ["Concentrating: " + c.conc.spell] : [])];
+  const conditions = sheetTableDetails("conditions", ["Conditions & concentration", ...active].join(" · "), state.open);
   conditions.append($("#sec-conditions", vitals));
-  $("#sec-attacks", play).after(conditions);
+  $(".sheet-head-foot", vitals).before(conditions);
   if (c.hpCur === 0 || c.concCheck) conditions.open = true;
-  const advanced = sheetTableDetails("vitals", "Vitals, scores & rests", state.open);
-  if (c.hpCur === 0 || c.concCheck) advanced.open = true;
-  const advancedNodes = [...vitals.children].slice([...vitals.children].indexOf(hp));
-  const abilityScores = $(".abil", vitals);
-  advanced.append($(".rest-btns", vitals), ...advancedNodes, abilityScores);
-  // Keep familiar inputs and delegated handlers; only their phone presentation moves.
-  vitals.classList.add("ru-compact-vitals");
-  vitals.append(advanced);
   const style = $("[data-fstyle]", play)?.closest(".field");
   if (style) setup.append(style);
 
@@ -270,3 +263,28 @@ document.addEventListener("keydown", e => {
 $("#rosterMain").addEventListener("toggle", e => {
   if (e.target.matches("details[data-table-details][open]")) growSheetTextareas(e.target);
 }, true);
+
+/* On the Play tab the header card carries the portrait, HP, AC and initiative (owner, 2026-12-17), so the sticky
+   strip takes no room there and stays tucked away while the card's overview is on screen. Scrolled past it, the
+   strip slides back in over the page, so the HP buttons stay in reach. Other tabs keep the strip as before. */
+let sheetStripFrame = 0;
+function syncSheetStrip() {
+  sheetStripFrame = 0;
+  const strip = $("#rosterMain .mobile-sheet-quick"), wrap = $("#sheetTablePanels");
+  if (!strip) return;
+  const overview = wrap?.dataset.active === "play" ? $("#sheet-panel-play #ruSheetSummary:not([hidden])") : null;
+  const float = !!overview && document.body.classList.contains("phone-table");
+  strip.classList.toggle("strip-float", float);
+  if (!float) { strip.classList.remove("strip-tucked"); strip.inert = false; return; }
+  strip.style.setProperty("--ru-strip-h", strip.offsetHeight + "px");
+  // Tucked while the HP/AC plates are still below the strip's own sticky top.
+  const plates = $(".ru-sheet-vitals", overview) || overview, top = parseFloat(getComputedStyle(strip).top) || 0;
+  const tucked = plates.getBoundingClientRect().bottom > top + strip.offsetHeight / 2;
+  strip.classList.toggle("strip-tucked", tucked);
+  strip.inert = tucked;
+}
+function queueSheetStrip() { if (!sheetStripFrame) sheetStripFrame = requestAnimationFrame(syncSheetStrip); }
+addEventListener("scroll", queueSheetStrip, { passive: true });
+addEventListener("resize", queueSheetStrip);
+new MutationObserver(queueSheetStrip).observe($("#rosterMain"), { childList: true, subtree: true, attributes: true, attributeFilter: ["data-active", "hidden"] });
+new MutationObserver(queueSheetStrip).observe(document.body, { attributes: true, attributeFilter: ["class"] });

@@ -330,10 +330,11 @@ function paintedPortrait(record) {
     else if(summary.nextElementSibling!==main)main.before(summary);
     if(!c||!playing()){summary.hidden=true;return;}
     const mobile=main.querySelector('#sheetTablePanels');
+    // Phones show the header card's overview too (owner, 2026-12-17); the sticky strip keeps its own small portrait.
     if(mobile||(!quick&&!gestaltHeader)){
-      summary.hidden=true;
+      if(!(mobile&&headTop))summary.hidden=true;
       const compactHeader=mobile?quick?.querySelector('.table-strip-heading'):null;
-      if(!compactHeader)return;
+      if(compactHeader)(()=>{
       const old=compactHeader.querySelector('[data-ru-portrait]');
       const state={c,name:String(c.name||'Unnamed character'),url:portraitUrl(c),edit:canEditPortrait(c),defaultArt:defaultPortraitKey(c)};
       const last=old&&phonePortraitState.get(old);
@@ -344,7 +345,8 @@ function paintedPortrait(record) {
         if(old)old.replaceWith(next);else compactHeader.prepend(next);
         if(restoreFocus)next.querySelector('button')?.focus({preventScroll:true});
       }
-      return;
+      })();
+      if(!(mobile&&headTop))return;
     }
     // Read the native Gestalt view's already rendered values; never
     // derive a second HP, AC, or initiative calculation in the overview.
@@ -374,9 +376,12 @@ function paintedPortrait(record) {
       const open=!sheetHeadEditing(c)||!!focusSel;sheetHeadEdit(c,open);
       edit.setAttribute('aria-expanded',String(open));
       const target=open?main.querySelector(focusSel||'[data-rf="name"]'):null;
+      // On phones the name lives in More, under Character setup: open that tab and fold first.
+      if(target&&!target.getClientRects().length&&main.querySelector('#sheetTablePanels')){revealSheetTableTarget(target);target.scrollIntoView({block:'center'});}
       if(target?.getClientRects().length&&!target.disabled){target.focus({preventScroll:true});target.select?.();}
     };
-    const inHead=!gestalt&&!!headTop&&!!main.querySelector('.sheet-head [data-rf="name"]');
+    // The card's HP and AC fields decide it: on phones the name field sits under More, outside the card.
+    const inHead=!gestalt&&!!headTop&&!!main.querySelector('.sheet-head [data-rf="hpCur"]');
     if(inHead)edit.setAttribute('aria-expanded',String(sheetHeadEditing(c)));
     // On a Gestalt header the HP plate goes to Current HP in the vitals, and the AC plate to the base AC choice under Combat.
     const gbEdit=gestalt&&!!headTop?{hp:'[data-gbhpcur]',ac:'[data-gbac]'}:null;

@@ -35,7 +35,9 @@ async function homeFits(p, width, height) {
 }
 
 async function checkPortrait(p, phone) {
-  const button=p.getByRole("button",{name:"Import character portrait",exact:true});
+  /* Phones show the header card's portrait too (2026-12-17); the sticky strip's copy is tucked away on Play. */
+  const scope=p.locator("#ruSheetSummary");
+  const button=scope.getByRole("button",{name:"Import character portrait",exact:true});
   await button.click();
   const dialog=p.getByRole("dialog",{name:"Character portrait"});
   const file=dialog.getByLabel("Choose portrait image");
@@ -48,15 +50,16 @@ async function checkPortrait(p, phone) {
   });
   await file.setInputFiles({name:"portrait.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
   await dialog.waitFor({state:"detached"});
-  const avatar=p.locator((phone?".ru-phone-portrait":".ru-sheet-portrait")+" img");
+  const avatar=p.locator("#ruSheetSummary .ru-sheet-portrait img");
   await p.waitForFunction(selector=>document.querySelector(selector)?.naturalWidth===512,await avatar.evaluate(e=>"."+e.parentElement.classList[0]+" img"));
   check("Portrait preserves aspect ratio and travels in its Forge sheet file",await avatar.evaluate(e=>e.naturalHeight===256&&getComputedStyle(e).objectFit==="contain")
     &&await p.evaluate(()=>{const c=rosterCur(), copy=pcFileRead(pcFileMake(c));return pcFileMake(c).character.portrait===c.portrait&&copy.c?.portrait===c.portrait;}));
   await p.reload();
-  const view=p.getByRole("button",{name:"View character portrait",exact:true});
+  const view=scope.getByRole("button",{name:"View character portrait",exact:true});
   if(phone){
-    const bounds=await view.boundingBox();
-    check("Phone portrait is wider than the old thumbnail",bounds.width>=72&&bounds.height>=88);
+    const bounds=await scope.locator(".ru-sheet-portrait").boundingBox();
+    check("Phone portrait is wider than the old thumbnail",bounds.width>=72&&bounds.height>=88,JSON.stringify(bounds));
+    check("Phone strip shows the same portrait once scrolled",await p.locator(".ru-phone-portrait img").evaluate(e=>e.naturalWidth===512));
   }
   await view.click();
   const displayed=dialog.locator(".ru-portrait-view-image");
@@ -65,8 +68,8 @@ async function checkPortrait(p, phone) {
     &&await displayed.evaluate(e=>getComputedStyle(e).objectFit==="contain"));
   const remove=dialog.getByRole("button",{name:"Remove portrait",exact:true});
   await remove.click();
-  await p.getByRole("button",{name:"Import character portrait",exact:true}).waitFor();
-  const placeholder = p.locator((phone ? ".ru-phone-portrait" : ".ru-sheet-portrait") + " .ru-painted-portrait");
+  await scope.getByRole("button",{name:"Import character portrait",exact:true}).waitFor();
+  const placeholder = p.locator("#ruSheetSummary .ru-sheet-portrait .ru-painted-portrait");
   check("Removing the portrait restores the painted placeholder without altering the character",
     !await avatar.count() && await placeholder.isVisible() &&
     await placeholder.evaluate(e => getComputedStyle(e).backgroundImage.includes("ru-portrait-")) &&
@@ -81,7 +84,7 @@ async function checkInitiative(p, edition, phone) {
     forgeOpen(false); renderRosterTab();
     ROLL.mode="adv"; // Check the native mode is honored, not a second independent roller.
   }, edition);
-  const tile = p.locator(phone?'#rosterMain .table-play-actions button[data-roll="init"]':"#ruSheetSummary button[data-ru-initiative]");
+  const tile = p.locator("#ruSheetSummary button[data-ru-initiative]");
   await tile.waitFor({state:"visible"});
   const typography=await p.evaluate(async phone=>{
     const vital=document.querySelector(phone?'[data-quick-hp]':'#ruSheetSummary [data-kind=hp] strong');
@@ -94,7 +97,7 @@ async function checkInitiative(p, edition, phone) {
   check(edition+" vitals and attack buttons use Libre Baskerville",typography);
   await tile.waitFor({state:"visible"});
   const size=await tile.boundingBox();
-  check(edition+" initiative tile is a full-size accessible button",size.width>=44&&size.height>=44&&/^Roll initiative(?: \([+-]\d+\))?$/.test(await tile.getAttribute(phone?"title":"aria-label")));
+  check(edition+" initiative tile is a full-size accessible button",size.width>=44&&size.height>=44&&/^Roll initiative(?: \([+-]\d+\))?$/.test(await tile.getAttribute("aria-label")));
   if (phone) await tile.tap();
   else { await tile.focus(); await p.keyboard.press("Enter"); }
   await p.waitForFunction(() => rosterCur()?.rollLog?.length===1);
@@ -126,7 +129,7 @@ async function checkInitiative(p, edition, phone) {
     await p.evaluate(() => {const native=document.querySelector('#rosterMain [data-roll=init]');native.disabled=true;});
     await tile.waitFor({state:"detached"});
     check(edition+" disabled native roll leaves a noninteractive vital",await p.locator('#ruSheetSummary div[data-kind=init]').count()===1);
-  }else check(edition+" phone only shows one set of vitals",await p.locator("#ruSheetSummary").isHidden());
+  }else check(edition+" phone only shows one set of vitals: the header card, with the sticky strip tucked away",await p.locator("#ruSheetSummary").isVisible()&&await p.locator("#rosterMain .mobile-sheet-quick").evaluate(el=>getComputedStyle(el).visibility==="hidden"));
 }
 
 
