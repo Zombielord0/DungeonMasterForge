@@ -102,6 +102,13 @@ const server = http.createServer(async (req, res) => {
   assert(/Genie's Wrath/.test(pt.wrath) && /fire/.test(pt.wrath), "Efreeti Genie's Wrath adds proficiency fire damage to weapon attacks");
   assert(pt.gift && pt.temp, "Elemental Gift gives the kind's resistance; Form of Dread grants temporary hit points");
   assert(pt.rider.some(x => /Radiant Soul/.test(x)), "Celestial Radiant Soul rider shows for a radiant spell");
+  const xb = await p.evaluate(() => {
+    const c = pcEnsure(generateCharacter({ ed: "2014", cls: "Warlock", level: 10, subclass: "Ancient Dragons", seed: "dr", race: "Human", bg: "Sage" }));
+    c.id = "dr"; PCS.roster = [c]; currentPC = null; RC.id = c.id; pcRecompute(c);
+    return { mien: ACT["Draconic Mien"].fx(c, "fire").res, shroud: ACT["Adaptive Shroud"].fx(c, "cold").res, abil: pcAbilities(c).map(a => a.name) };
+  });
+  assert.deepEqual(xb.mien, ["fire"]); assert.deepEqual(xb.shroud, ["cold"]);
+  assert(xb.abil.includes("Draconic Mien"), "Ancient Dragons shows Draconic Mien in Abilities");
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
   console.log("warlock-qa: ok");

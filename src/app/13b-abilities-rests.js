@@ -4094,6 +4094,8 @@ const ACT = {
   "Bond of the Talisman": { kind: "instant", use: c => "Bond of the Talisman: teleport to within 30 ft of the talisman's wearer (or the wearer to you)." },
   "Elemental Gift": { kind: "toggle", fx: c => { const k = genieKind(c), t = GENIE_KINDS[k]; return { res: t ? [t] : [], notes: [t ? `Elemental Gift (${k}): resistance to ${t} damage and a 30 ft flying speed for 10 minutes` : "Elemental Gift: choose your Genie kind under Genie's Vessel"] }; }, start: c => { const k = genieKind(c); return k ? `Elemental Gift: resistance to ${GENIE_KINDS[k]} damage and a flying speed of 30 ft for 10 minutes.` : "Elemental Gift: pick your Genie kind in Genie's Vessel first."; } },
   "Form of Dread": { kind: "toggle", fx: c => ({ notes: ["Form of Dread: immune to frightened; once per turn a creature you hit makes a WIS save or is frightened until the end of your next turn"] }), start: c => { const r = rollDice("1d10"), n = r.total + clsLv(c,"Warlock"); giveTemp(c, n); return `Form of Dread: ${n} temporary hit points (${r.text} + Warlock level) for 1 minute.`; } },
+  "Draconic Mien": { kind: "persist", choices: c => ["acid","cold","fire","lightning","poison"].map(d => [d, d.charAt(0).toUpperCase() + d.slice(1)]), fx: (c, ch) => ({ res: ["acid","cold","fire","lightning","poison"].includes(ch) ? [ch] : [] }) },
+  "Adaptive Shroud": { kind: "toggle", choices: () => DMG_LIST.map(d => [d, d.charAt(0).toUpperCase() + d.slice(1)]), fx: (c, ch) => ({ res: DMG_LIST.includes(ch) ? [ch] : [], notes: ["Adaptive Shroud: resistance until the start of your next turn (a number of rounds equal to your proficiency bonus if you also expended a spell slot)"] }), start: (c, ch) => `Adaptive Shroud: resistance to ${ch} damage.` },
   "Hexblade's Curse": { kind: "toggle", fx: c => ({ atk: [{ f: "all", extra: `+${c.prof} damage vs the cursed target`, label: "Hexblade's Curse" }], notes: ["Hexblade's Curse: attack rolls against the cursed target score a critical hit on a 19 or 20", `If the cursed target dies you regain ${clsLv(c,"Warlock") + c.mods.cha} hit points`] }), start: c => "Hexblade's Curse: choose a creature you can see within 30 ft. For 1 minute you add +" + c.prof + " to damage against it, crit on 19–20, and regain " + (clsLv(c,"Warlock") + c.mods.cha) + " HP if it dies." },
   "Celestial Resilience": { kind: "instant", use: c => { const n = clsLv(c,"Warlock") + c.mods.cha; giveTemp(c, n); return `Celestial Resilience: ${n} temporary hit points.`; } },
   "Warping Implosion": { kind: "instant", use: c => area("Warping Implosion", "3d10", "str", 8 + c.prof + c.mods.cha, "Force", "You teleport up to 120 ft. Each creature within 30 ft of the space you left makes a STR save: force damage and pulled next to that space, half and not pulled on a success.") },
@@ -4200,7 +4202,9 @@ const WARLOCK_PASSIVES=[
   [["The Fathomless"],1,{swim:40,note:"Gift of the Sea: breathe underwater and swim 40 ft."}],
   [["The Fathomless"],6,{res:["cold"],note:"Oceanic Soul: resistance to cold damage."}],
   [["The Great Old One","Great Old One Patron","The Great Elder Thing"],10,{res:["psychic"],note:"Thought Shield / Mental Barrier: resistance to psychic damage."}],
-  [["The Undead","Undead Patron"],10,{res:["necrotic"],note:"Necrotic Husk: resistance to necrotic damage (immunity during Form of Dread)."}]
+  [["The Undead","Undead Patron"],10,{res:["necrotic"],note:"Necrotic Husk: resistance to necrotic damage (immunity during Form of Dread)."}],
+  [["Old Wood","The Old Wood"],10,{note:"Nature's Endurance: resistance to damage from spells of a level you can cast or lower."}],
+  [["Vestige Patron"],6,{note:"Vestige Power: within 30 ft of your Vestige Companion you share its damage resistances."}]
 ];
 const WARLOCK_CONDITION_IMMUNITIES=[
   [["The Archfey","Archfey Patron","The Ancient Fey Court"],10,"Charmed"],
