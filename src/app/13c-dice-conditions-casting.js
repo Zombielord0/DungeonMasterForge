@@ -564,6 +564,11 @@ function applySelfSpellTempHP(c, grant) {
 }
 // what a spell does, read from its text: damage or healing dice, upcasting, cantrip growth, attack or save, area, number of rays or darts
 function spellManualResolution(sp) { return !!(sp.rulesSummary || sp.manualRoll || sp.manualEffects); }
+/* true when the spell's damage dice are a rider on later attacks, an effect on yourself, or a number tied to something else, not damage dealt by the cast */
+function spellRiderDamage(sp) {
+  const d = String(sp.d || "") + " " + String(sp.h || "");
+  return /\bextra\b|\bnext (?:melee |ranged )?(?:weapon )?(?:hit|attack)|until the spell ends|for the duration|while the spell lasts|\byou (?:suffer|take|inflict|deal)\b|\btaking\b|\byour (?:weapon|unarmed|attacks)\b|\bwhen you (?:hit|cast)\b|\beach time\b|\bwhenever\b|temporary hit points/i.test(d) && !/\bdarts?\b|\bdarts? hits?\b/i.test(d);
+}
 function spellPlan(sp) {
   const d = String(sp.d || ""), h = String(sp.h || "") + " " + d, P = { heal: false, dice: "", flat: 0, type: sp.dt || "", per: "", count: 1, countPer: 0, save: "", half: false, attack: sp.at || "", area: false, mod: false };
   if (spellManualResolution(sp)) return {...P,attack:"",manual:true};
@@ -1149,6 +1154,11 @@ function castGoRun() {
   if (P.save) {
     const expr = count > 1 ? dice.replace(/^(\d+)d/, (m, n) => `${n * count}d`) : dice;
     actAoeDialog(c, { aoe: true, spell: true, title: sp.n, expr, elementalSpell:elemental, save: P.save, dc: K.dc, dtype: P.type || "", noneOnSave: !P.half, singleTarget: !P.area, note: sp.manualEffects ? sp.d : "", desc: `${notes.join(" ")} ${P.area ? "" : "Tick only the target. "}${P.half ? "Half damage on a successful save." : "No damage on a successful save."}${sp.manualEffects ? " " + sp.d : ""}` });
+    return;
+  }
+  /* Buffs and riders (Hunter's Mark, Hex, Divine Favor, smites, Zephyr Strike...) name damage but deal none when cast: it is rolled on later attacks. Never offer to apply it (2026-12-17). */
+  if (count === 1 && (spellRiderDamage(sp) || !/\btakes?\s+\d+d\d+[^.]*?\bdamage|\bdeals?\s+\d+d\d+/i.test(String(sp.d || "")))) {
+    actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p><p class="hint">Casting this deals no damage by itself. The extra damage (${esc(dice)}${esc(type)}) is added when you hit; roll it with your attack.</p>${spDetail(sp, { edition: ed, actions: false })}<button class="btn" type="button" data-actclose>Close</button>`);
     return;
   }
   // automatic hits such as Magic Missile: every dart rolls

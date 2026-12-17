@@ -55,6 +55,17 @@ async function check(name,fn){try{await fn();console.log("PASS",name);}catch(err
     const vals=await page.locator("[data-shot]").evaluateAll(a=>a.map(x=>x.value));
     assert.deepEqual(vals,[opt,opt]);
   });
+  await check("buffs and riders deal no damage on cast and show no target picker",async()=>{
+    for(const [ed,names] of [["2024",["Hunter's Mark","Hex","Divine Favor"]],["2014",["Searing Smite","Zephyr Strike","Hunter's Mark","Hex"]]]){
+      for(const n of names){
+        const r=await page.evaluate(({ed,n})=>{const sp=spellOf(ed,n);if(!sp)return null;const pc=PCS.roster[0];pc.prepared=[{n,l:sp.l,ed}];pc.used={};castDialog(pc,ed,n);castPick("slot"+Math.max(1,sp.l));castGo();
+          const t=document.querySelector("#actBox")?.textContent||"";return {apply:!!document.querySelector("[data-actapply],[data-shotsapply]"),split:/Split the darts/.test(t),shots:document.querySelectorAll("[data-shot]").length};},{ed,n});
+        if(!r)continue;
+        assert.deepEqual(r,{apply:false,split:false,shots:0},ed+" "+n);
+        await page.evaluate(()=>actClose());
+      }
+    }
+  });
   assert.deepEqual(errors,[]);
   await browser.close();server.close();
   if(fails){console.error(fails+" failed");process.exit(1);}
