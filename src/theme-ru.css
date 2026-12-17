@@ -515,7 +515,8 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
 
 /* The shared Gestalt overview replaces the duplicate title and wide jump
    row, not the original track tags, build controls or progression buttons. */
-#ruSheetSummary[data-ru-gestalt]:not([hidden]) ~ #rosterMain :is([data-gbidentity],[data-ru-native-gestalt-nav]){
+#ruSheetSummary[data-ru-gestalt]:not([hidden]) ~ #rosterMain :is([data-gbidentity],[data-ru-native-gestalt-nav]),
+#rosterMain:has(#ruSheetSummary[data-ru-gestalt]:not([hidden])) :is([data-gbidentity],[data-ru-native-gestalt-nav]){
   display:none;
 }
 #ruSheetSummary[data-ru-gestalt] .ru-sheet-identity-meta p{
@@ -2396,3 +2397,44 @@ html.landing-only #storeBadge{display:none!important}
 #view-roster.active #rosterMain .sheet-head .rc-grid :is(input,select,.rc-sub-btn){font-size:15px;padding-inline:8px}
 /* Baskerville is wider than Georgia: scale the name to its column so a surname never breaks. */
 #view-roster.active #ruSheetSummary .ru-sheet-title h2{font-size:clamp(1.1rem,7.2cqi,2rem)}
+
+/* The Gestalt header card (2026-12-17, owner: "This should also be done for gestalt builds"). The Character setup panel
+   is the header: the overview on top, then score tiles with their saves, vitals, level and build, and the jumps and rests. */
+#view-roster.active #rosterMain .gb-head:has(#ruSheetSummary:not([hidden])) :is(.gb-head-h,#gbScoresHeading){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#view-roster.active #rosterMain .gb-head:has(#ruSheetSummary:not([hidden])) [data-gbidentity]{display:none}
+#view-roster.active #rosterMain .gb-head .gb-setup-group:first-child{border-top:0;padding-top:0}
+#view-roster.active #rosterMain .gb-head .gb-setup-body{gap:10px}
+#view-roster.active #rosterMain .gb-head .gb-vitals-group{border-top:0;padding-top:0}
+/* a Gestalt Initiative is shown, not rolled, so its plate is a plain box: square like the HP and AC plates */
+#view-roster.active #rosterMain .sheet-head #ruSheetSummary div.ru-sheet-vital{border-radius:4px;border:1px solid #986f3b}
+#view-roster.active #rosterMain .sheet-head #ruSheetSummary div.ru-sheet-vital::after{content:''}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-meta{justify-content:flex-end;margin:0 0 6px;font-size:13px}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid>div{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:6px 6px 8px;background:var(--ru-antique-face);border:1px solid #986f3b;border-radius:4px}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid dt{font-size:14px;color:#f3d9a6;letter-spacing:.05em}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid dd:not(.gb-save){display:flex;align-items:center;justify-content:center;gap:8px;padding-bottom:4px;margin:0 14% 2px;border-bottom:1px solid #8a6534}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid strong{font-size:26px;font-weight:400;color:#fff0d3}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid dd span{display:inline-flex;align-items:center;min-height:30px;padding:0 10px;font-size:15px;color:#fbe9c6;border:1px solid #8a6534;border-radius:999px;background:var(--ru-sheet-recess,#1a110b)}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid dd.gb-save{margin:0}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid :is(dd,strong,span,button){overflow-wrap:normal;white-space:nowrap}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-meta span[title]{display:none}
+#view-roster.active #rosterMain .gb-head:not(#ru-x) .gb-save-roll{display:block;margin:0 auto;min-height:0;padding:2px 12px;border:1px solid transparent;border-radius:999px;background:none;box-shadow:none;font-size:14px;color:#fbe9c6;cursor:pointer}
+#view-roster.active #rosterMain .gb-head:not(#ru-x) .gb-save-roll:is(:hover,:focus-visible){border-color:#d0a05c}
+#view-roster.active #rosterMain .gb-head .vitals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0}
+#view-roster.active #rosterMain .gb-head .vit{display:flex;flex-direction:column-reverse;justify-content:center;gap:4px;padding:8px 6px;min-width:0;text-align:center;background:var(--ru-antique-face);border:1px solid #986f3b;border-radius:4px}
+#view-roster.active #rosterMain .gb-head .vit input{width:100%;min-width:0;text-align:center}
+#view-roster.active #rosterMain .gb-head .vit b small,#view-roster.active #rosterMain .gb-head .vit span small{font-size:12px;color:#e6c58d}
+#view-roster.active #rosterMain .gb-head .gb-hp{margin:8px 0 0;flex-wrap:wrap;gap:8px}
+#view-roster.active #rosterMain .gb-head .gb-acts{display:flex;flex-wrap:wrap;gap:8px}
+#view-roster.active #rosterMain .gb-head :is(.gb-acts,[data-gbprogressions],[data-gblevel] .row) .btn{font-size:14px;padding:6px 14px;min-height:38px;margin:0}
+#view-roster.active #rosterMain .gb-head .gb-acts .btn.danger:not(.primary){background:var(--ru-sheet-recess,#1a110b);color:#f2a3a3}
+#view-roster.active #rosterMain .gb-head .sheet-head-foot .ru-sheet-quick{display:flex;gap:8px;margin-left:auto}
+#view-roster.active #rosterMain .gb-head .sheet-head-foot .ru-sheet-quick button{flex:0 0 auto;white-space:nowrap}
+@container (max-width:720px){
+  #view-roster.active #rosterMain .gb-head :is(.ru-gb-ability-grid,.vitals){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* the level row reads in words, not one letter per line, on a phone */
+#view-roster.active #rosterMain .gb-head [data-gblevel]>.row{overflow-wrap:normal}
+#view-roster.active #rosterMain .gb-head [data-gblevel]>.row>:is(.tag,.btn,.hint){white-space:nowrap;flex:0 0 auto}
+#view-roster.active #rosterMain .gb-head [data-gblevel]>.row>.lbl{flex:1 1 140px!important;min-width:0}
+@media(max-width:600px){#view-roster.active #rosterMain .gb-head [data-gblevel]>.row>.hint{white-space:normal;flex:1 1 100%}}
