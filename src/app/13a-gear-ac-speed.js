@@ -303,7 +303,7 @@ function eqAttack(c, i, w) {
   const pact=isPactWeapon(c,i,w),normalAb=finesse||monk?(m.dex>m.str?"dex":"str"):ranged?"dex":"str";
   const battleReady=battleSmithLevel(c)>=3&&choiceOf(c,"Battle Ready Ability")[0]==="Intelligence"&&!itemRulesIncomplete(ref)&&(ref?.kind==="magic"||artificerInfusions(c).includes(i));
   const ab=pact&&edOf(c)==="2024"&&choiceOf(c,"Pact Weapon Ability")[0]==="Charisma"||isHexWarriorWeapon(c,i,w)?"cha":battleReady?"int":normalAb;
-  const infusion=artificerInfusionBonus(c,i,"weapon"), magic = inventoryEnhancement(i, ref, "weapon")+infusion, needsAtt = inventoryNeedsAttunement(i, ref) && !i.attuned, bonus = needsAtt ? 0 : magic;
+  const infusion=artificerInfusionBonus(c,i,"weapon"), improvedPact=pact&&edOf(c)==="2014"&&hasChoice(c,"Eldritch Invocations","improved")&&!inventoryEnhancement(i,ref,"weapon")&&!infusion?1:0, magic = inventoryEnhancement(i, ref, "weapon")+infusion+improvedPact, needsAtt = inventoryNeedsAttunement(i, ref) && !i.attuned, bonus = needsAtt ? 0 : magic;
   const prof = pact||eqProficient(c, w), mod = m[ab] + bonus, hit = m[ab] + (prof ? c.prof : 0) + bonus;
   const two = (dmgTxt.match(/two-handed (\d+d\d+)/) || [])[1];
   const chosenType=choiceOf(c,"Pact Weapon Damage")[0],type=pact&&edOf(c)==="2024"&&["Necrotic","Psychic","Radiant"].includes(chosenType)?chosenType.toLowerCase():IR.dmgType||dm[2];

@@ -1223,6 +1223,17 @@ function pcResources(c) {
   if(ed==="2024"&&classFeatureLevel(c,"Sorcerer")>=5)add("sorcerousRestore","Sorcerous Restoration",1,"long");
   if(ed==="2024"&&clsLv(c,"Warlock")>=2)add("magicalCunning","Magical Cunning",1,"long");
   if(ed==="2014"&&clsLv(c,"Warlock")>=20)add("eldritchMaster","Eldritch Master",1,"long");
+  if(ed==="2014"&&clsLv(c,"Warlock")>=3){
+    const inv=id=>hasChoice(c,"Eldritch Invocations",id);
+    if(warlockPact(c,"talisman"))add("talisman","Pact of the Talisman",c.prof,"long");
+    if(inv("flies"))add("inv:flies","Cloak of Flies",1,"short");
+    if(inv("ghostly"))add("inv:ghostly","Ghostly Gaze",1,"short");
+    if(inv("tomb"))add("inv:tomb","Tomb of Levistus",1,"short");
+    if(inv("trickster"))add("inv:trickster","Trickster's Escape",1,"long");
+    if(inv("undying"))add("inv:undying","Undying Servitude",1,"long");
+    if(inv("bondtal"))add("inv:bondtal","Bond of the Talisman",c.prof,"long");
+    if(inv("protecttal"))add("inv:protecttal","Protection of the Talisman",c.prof,"long");
+  }
   if(ed==="2024"&&clsLv(c,"Warlock")>=9)add("freeContactPatron","Contact Patron",1,"long");
   if (has("Font of Magic")) add("sorc", "Sorcery points", CLV("Sorcerer"), "long");
   if (has("Favored Enemy") && ed === "2024") add("hmark", "Free Hunter's Mark", CLV("Ranger") >= 17 ? 6 : CLV("Ranger") >= 13 ? 5 : CLV("Ranger") >= 9 ? 4 : CLV("Ranger") >= 5 ? 3 : 2, "long");
@@ -1704,6 +1715,21 @@ function pcAbilities(c) {
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=13)add("Relentless Hunter","Passive","Taking damage can't break your Concentration on Hunter's Mark.");
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=17)add("Precise Hunter","Passive","You have Advantage on attack rolls against the creature currently marked by your Hunter's Mark.");
   if(ed==="2024"&&classFeatureLevel(c,"Sorcerer")>=1)add("Innate Sorcery","Bonus action","For 1 minute: +1 Sorcerer spell save DC and Advantage on Sorcerer spell attacks. End the toggle when it expires.","innateSorcery");
+  if(ed==="2014"&&clsLv(c,"Warlock")>=3){
+    const inv=id=>hasChoice(c,"Eldritch Invocations",id),cha=Math.max(0,c.mods.cha);
+    if(warlockPact(c,"talisman"))add("Pact of the Talisman","Reaction","When the wearer of your talisman fails an ability check, they add 1d4 to the roll. Proficiency bonus uses per long rest; you can take it back as an action if the wearer is incapacitated.","talisman");
+    if(inv("flies"))add("Cloak of Flies","Bonus action",`For 1 minute, flies buzz in 5 ft around you: creatures that start there or enter take ${cha} necrotic damage; advantage on Intimidation, disadvantage on Persuasion.`,"inv:flies");
+    if(inv("ghostly"))add("Ghostly Gaze","Action","See through solid objects to 30 ft for 1 minute (concentration).","inv:ghostly");
+    if(inv("tomb"))add("Tomb of Levistus","Reaction when damaged",`Gain ${10*clsLv(c,"Warlock")} temporary hit points (absorbing the damage), vulnerability to fire, speed 0 and incapacitated until the end of your next turn.`,"inv:tomb");
+    if(inv("trickster"))add("Trickster's Escape","Action","Cast Freedom of Movement on yourself without a spell slot.","inv:trickster");
+    if(inv("undying"))add("Undying Servitude","1 minute","Cast Animate Dead without a spell slot.","inv:undying");
+    if(inv("bondtal"))add("Bond of the Talisman","Bonus action","Teleport to a space within 30 ft of the wearer of your talisman, or the wearer to you.","inv:bondtal");
+    if(inv("protecttal"))add("Protection of the Talisman","Reaction","When the wearer fails a saving throw, they add 1d4 to the roll.","inv:protecttal");
+    if(inv("maddening"))add("Maddening Hex","Bonus action",`While Hex is active: the target and each hostile within 5 ft take ${Math.max(1,c.mods.cha)} psychic damage.`);
+    if(inv("relentless"))add("Relentless Hex","Bonus action","While Hex is active: teleport up to 30 ft to a free space within 5 ft of the cursed creature.");
+    if(inv("rebuke"))add("Rebuke of the Talisman","Reaction",`A creature within 30 ft damaging the wearer takes ${Math.max(0,c.mods.cha)} psychic damage and may be pushed 10 ft.`);
+    if(inv("smite"))add("Eldritch Smite","On pact weapon hit","Once per turn, expend a Pact Magic slot: extra force damage of 1d8 plus 1d8 per slot level; a Huge or smaller target is knocked prone.");
+  }
   if(ed==="2014"&&clsLv(c,"Warlock")>=20)add("Eldritch Master","1 minute","Entreat your patron for a minute to regain all your expended Pact Magic slots. You must finish a long rest before you can do it again.","eldritchMaster");
   if(ed==="2024"&&clsLv(c,"Warlock")>=2)add("Magical Cunning","1 minute","Recover expended Pact Magic slots: "+(clsLv(c,"Warlock")>=20?"all":"up to half the maximum, rounded up")+".","magicalCunning");
   if (has("Font of Magic")) add("Font of Magic", "Bonus action", "Turn a spell slot into sorcery points, or spend 2/3/5/6/7 points for a level 1–5 slot.", "sorc");
@@ -4035,6 +4061,14 @@ const ACT = {
   }, cost: (c,ch)=>+ch, use: (c,ch,spent)=>roll("Healing Light",spent+"d6","heal","Restore HP to yourself or one visible creature within 60 ft; confirm Bonus Action and recipient.") },
   "Searing Vengeance": { kind: "instant", use: c => area("Searing Vengeance", `2d8${sgn(c.mods.cha)}`, null, 0, "Radiant", "The creature stands up with half its hit points. Each creature of your choice within 30 ft takes radiant damage and is blinded until the end of the turn.") },
   "Hurl Through Hell": { kind: "instant", use: c => edOf(c) === "2024" ? roll("Hurl Through Hell", "8d10", "damage", `Psychic damage if the target fails a CHA save (DC ${8 + c.prof + c.mods.cha}); it is incapacitated until the end of your next turn`) : roll("Hurl Through Hell", "10d10", "damage", "Psychic damage when the creature returns (none if it is a fiend)") },
+  "Pact of the Talisman": { kind: "instant", use: c => rollMsg("Pact of the Talisman", "1d4", "Added to the wearer's failed ability check.") },
+  "Protection of the Talisman": { kind: "instant", use: c => rollMsg("Protection of the Talisman", "1d4", "Added to the wearer's failed saving throw.") },
+  "Cloak of Flies": { kind: "instant", use: c => `Cloak of Flies: for 1 minute creatures starting or entering within 5 ft take ${Math.max(0,c.mods.cha)} necrotic damage.` },
+  "Ghostly Gaze": { kind: "instant", use: c => "Ghostly Gaze: you see through solid objects within 30 ft for 1 minute (concentration)." },
+  "Tomb of Levistus": { kind: "instant", use: c => { const n = 10 * clsLv(c,"Warlock"); giveTemp(c, n); return `Tomb of Levistus: ${n} temporary hit points. You are vulnerable to fire, your speed is 0 and you are incapacitated until the end of your next turn.`; } },
+  "Trickster's Escape": { kind: "instant", use: c => "Trickster's Escape: you cast Freedom of Movement on yourself, no slot." },
+  "Undying Servitude": { kind: "instant", use: c => "Undying Servitude: you cast Animate Dead without a spell slot." },
+  "Bond of the Talisman": { kind: "instant", use: c => "Bond of the Talisman: teleport to within 30 ft of the talisman's wearer (or the wearer to you)." },
   "Hexblade's Curse": { kind: "toggle", fx: c => ({ atk: [{ f: "all", extra: `+${c.prof} damage vs the cursed target`, label: "Hexblade's Curse" }], notes: ["Hexblade's Curse: attack rolls against the cursed target score a critical hit on a 19 or 20", `If the cursed target dies you regain ${clsLv(c,"Warlock") + c.mods.cha} hit points`] }), start: c => "Hexblade's Curse: choose a creature you can see within 30 ft. For 1 minute you add +" + c.prof + " to damage against it, crit on 19–20, and regain " + (clsLv(c,"Warlock") + c.mods.cha) + " HP if it dies." },
   "Celestial Resilience": { kind: "instant", use: c => { const n = clsLv(c,"Warlock") + c.mods.cha; giveTemp(c, n); return `Celestial Resilience: ${n} temporary hit points.`; } },
   "Warping Implosion": { kind: "instant", use: c => area("Warping Implosion", "3d10", "str", 8 + c.prof + c.mods.cha, "Force", "You teleport up to 120 ft. Each creature within 30 ft of the space you left makes a STR save: force damage and pulled next to that space, half and not pulled on a success.") },
