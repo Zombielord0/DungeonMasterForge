@@ -50,6 +50,21 @@ const { chromium } = require("playwright");
         c = mk(ed, 11); pcInvUpgrade(c); const gc = eqGear(ed, "Greatclub");
         if (gc) { c.inv.push({ id: "gc", n: gc.n, ref: gc.id, qty: 1, eq: true }); out["gc" + ed] = atk(c)[gc.n].dmg.split("+")[0]; }
       }
+
+      // Monk features built after QA (13n-monk-extras.js)
+      const mk2 = (ed, sub, lv) => { const x = pcEnsure(generateCharacter({ seed: "mqx" + sub, ed, cls: "Monk", level: lv, race: "Human", bg: "Sage", subclass: sub })); pcInvUpgrade(x); pcRecompute(x); x.used = {}; x.active = {}; return x; };
+      const ki = x => +(x.used.ki || 0);
+      c = mk2("2014", "Way of the Open Hand", 20);
+      actRun(c, "Empty Body"); out.eb = ki(c); c.used = {}; actRun(c, "Empty Body: Astral Projection"); out.astro = ki(c);
+      c.used.ki = 20; actRun(c, "Perfect Self"); out.perfect = ki(c);
+      c = mk2("2014", "Way of Mercy", 17); actRun(c, "Hand of Ultimate Mercy"); out.mercyKi = ki(c);
+      c = mk2("2014", "Way of the Kensei", 17); actRun(c, "Sharpen the Blade", "3"); out.sharp = ki(c);
+      c = mk2("2014", "Way of Shadow", 17); actRun(c, "Shadow Arts", "silence"); out.shadow14 = ki(c);
+      c = mk2("2024", "Warrior of Shadow", 17); actRun(c, "Cloak of Shadows"); out.cloak24 = ki(c);
+      c = mk2("2014", "Way of Shadow", 17); c.used.ki = 99; actRun(c, "Cloak of Shadows"); out.cloak14 = !!c.active["Cloak of Shadows"];
+      c = mk2("2014", "Way of the Four Elements", 17); c.choices = c.choices || {}; c.choices["Disciple of the Elements"] = ["Fangs of the Fire Snake", "Fist of Four Thunders", "Water Whip"]; pcRecompute(c);
+      actRun(c, "Disciple of the Elements", "Fist of Four Thunders|2"); out.fet = ki(c); c.used = {};
+      out.waterWhipHigh = String(actRun(c, "Disciple of the Elements", "Water Whip|3").msg || "").includes("6d10");
       return out;
     });
     assert.equal(r.sw14, "1d8"); assert.equal(r.dart14, "1d4");
@@ -58,6 +73,8 @@ const { chromium } = require("playwright");
     assert.equal(r.shUn, "2");
     assert.equal(r.mc, "1d6");
     assert.ok(r.def24 && r.def14); assert.ok(r.maArmored); assert.equal(r.gc2014, "1d8"); assert.equal(r.gc2024, "1d10");
+    assert.equal(r.eb, 4); assert.equal(r.astro, 8); assert.equal(r.perfect, 16); assert.equal(r.mercyKi, 5); assert.equal(r.sharp, 3);
+    assert.equal(r.shadow14, 2); assert.equal(r.cloak24, 3); assert.ok(r.cloak14); assert.equal(r.fet, 4); assert.ok(r.waterWhipHigh);
     assert.deepEqual(errors, []);
     console.log("PASS monk-qa");
   } finally { if (browser) await browser.close(); server.close(); }
