@@ -1071,7 +1071,7 @@ function castGoRun() {
   const meta=typeof sorcMetaRead==="function"?sorcMetaRead(c,sp,ed,P):null;
   if(meta&&meta.err){toast(meta.err);return;}
   let slot = castSlotLevel(c, sp, how, ed);
-  if(how==="psionic"){const sr=R.find(x=>x.key==="sorc"),need=sp.l+(meta?meta.cost:0);if(!sr||resLeft(c,sr)<need){toast("Not enough Sorcery Points ("+need+" needed)");return;}c.used.sorc=(+c.used.sorc||0)+sp.l;}
+  if(how==="psionic"){const sr=R.find(x=>x.key==="sorc"),need=sp.l+(meta?meta.cost:0);if(!sr||resLeft(c,sr)<need){toast("Not enough Sorcery Points ("+need+" needed)");return;}}
   const supportLimit=spellSupportTargetLimit(sp,slot,ed),targetBoxes=supportLimit?$$("#castSupportTargets [data-cast-target]:checked"):[],supportTargets=targetBoxes.map(box=>box.dataset.castTarget);
   if(supportTargets.length){ /* optional: no ticks casts as before */
     const available=new Set((typeof actTargets==="function"?actTargets(c).pcs:[]).map(t=>t.id));
@@ -1087,6 +1087,7 @@ function castGoRun() {
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
   if(supportTargets.length){const names=supportTargets.map(id=>PCS.roster.find(pc=>"pc:"+pc.id===id)?.name).filter(Boolean);if(names.length)notes.push(`Targets: ${names.join(", ")}. Apply the spell’s effects to these party members.`);}
+  if(how==="psionic")c.used.sorc=(+c.used.sorc||0)+sp.l;
   if(how==="psionic")notes.push("Psionic Sorcery: cast with "+sp.l+" Sorcery Points instead of a slot, with no verbal or somatic components.");
   if(meta)notes.push(...sorcMetaCommit(c,meta));
   notes.push(...sourceCastNotes(K,sp),...spellSniperNotes(c,sp,ed));
