@@ -46,6 +46,14 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
     check("the campaign list shows Velmor with its DM", /Velmor/.test(await dm.textContent("#adminMain")) && /Kit/.test(await dm.textContent("#adminMain")));
     await dm.click("[data-ad-camp]"); await dm.waitForSelector("text=Pia");
     check("opening a campaign lists its people", /Pia/.test(await dm.textContent("#adminMain")));
+    await pl.evaluate(() => fetch("/api/requests", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ title: "Sheet <b>crash</b>", kind: "bug", area: "characters", problem: "The sheet closes when I tap Gear.", idea: "It should stay open." }) }));
+    await dm.click('[data-ad-tab="requests"]'); await dm.waitForSelector("#adReqBox .rq-card");
+    check("the Bugs & features section lists the bug report, escaped", /Sheet <b>crash<\/b>/.test(await dm.textContent("#adReqBox")) && (await dm.locator("#adReqBox .rq-head b b").count()) === 0);
+    await dm.click("#adReqBox .rq-head"); await dm.waitForSelector("#adReqBox select[data-rqstatus]");
+    check("it shows the report's details", /closes when I tap Gear/.test(await dm.textContent("#adReqBox")));
+    await dm.selectOption("#adReqBox select[data-rqstatus]", "planned");
+    await dm.waitForFunction(() => /Planned/.test(document.querySelector("#adReqBox .rq-st").textContent));
+    check("the admin sets a status from the Admin tab", true);
     await dm.click('[data-ad-tab="admins"]'); await dm.waitForSelector("#adEmail");
     await dm.fill("#adEmail", "pia@example.com"); await dm.click('#adAddForm button[type=submit]');
     await dm.waitForSelector("[data-ad-remove]");
