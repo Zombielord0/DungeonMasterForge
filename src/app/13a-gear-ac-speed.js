@@ -241,7 +241,6 @@ function eqWeaponOf(i, ed) {
   if ((!ref || ref.kind === "custom") && /(?:^staff of\b|\bstaff$)/i.test(String(ref?.n || i.n || "").trim()) && inventoryStaffIsWeapon(ref)) return eqGear(ed, "Quarterstaff");
   return null;
 }
-/* subclasses that give martial weapon proficiency (2014 Tempest and War Domains, the College of Valor) (owner's Tempest cleric, 2026-11-26) */
 /* 2014 domains with Divine Strike at Cleric level 8 (2d8 from 14) and the damage they add */
 const DIVINE_STRIKE_2014 = { "Life Domain": "radiant", "Nature Domain": "cold, fire or lightning (your choice)", "Tempest Domain": "thunder", "Trickery Domain": "poison", "War Domain": "of the weapon's type", "Forge Domain": "fire", "Grave Domain": "necrotic" };
 function clericDivineStrike(c) {
@@ -256,6 +255,7 @@ function clericPotentSpellcasting(c) {
   if (edOf(c) === "2024") return lv >= 7 && hasChoice(c, "Blessed Strikes", "Potent Spellcasting");
   return ["Knowledge Domain", "Light Domain"].some(n => characterSubclassLevel(c, "Cleric", n) >= 8);
 }
+/* subclasses that give martial weapon proficiency (2014 Tempest and War Domains, the College of Valor) (owner's Tempest cleric, 2026-11-26) */
 const SUB_MARTIAL = [["Tempest Domain", 1], ["War Domain", 1], ["College of Valor", 3]];
 /* the 2024 War Domain has no martial-weapon proficiency (only the 2014 one does) */
 const subMartialOk = (c, s) => !(s === "War Domain" && edOf(c) === "2024");
