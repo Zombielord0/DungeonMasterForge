@@ -22,6 +22,7 @@
     "test:c1-wizard": "node tools/build.mjs --quiet && node test/e2e/c1-wizard.cjs",
     "test:c1-artificer": "node tools/build.mjs --quiet && node test/e2e/c1-artificer.cjs",
     "test:rogue-qa": "node tools/build.mjs --quiet && node test/e2e/rogue-qa.cjs",
+    "test:rogue-features": "node tools/build.mjs --quiet && node test/e2e/rogue-features.cjs",
     "test:c1-druid": "node tools/build.mjs --quiet && node test/e2e/c1-druid.cjs",
     "test:sorcerer-qa": "node tools/build.mjs --quiet && node test/e2e/sorcerer-qa.cjs",
     "test:companion-custom": "node tools/build.mjs --quiet && node test/e2e/companion-custom.cjs",

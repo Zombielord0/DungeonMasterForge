@@ -975,6 +975,7 @@ function profInfo(c,skipArtificerSpecialist=false) {
     const specialist=artificerSpecialistTools(c,tools);
     if(specialist)tools.push(...[...specialist.grants,...specialist.selected].map(t=>t+" ("+specialist.name+")"));
   }
+  rogueToolGrants(c,tools);rogueLangGrants(c,langs);
   return { armor, weapons, tools, langs, picks };
 }
 function profSecHTML(c) {

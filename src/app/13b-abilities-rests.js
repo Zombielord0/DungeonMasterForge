@@ -1233,6 +1233,7 @@ function pcResources(c) {
   if(artificerInfusionLevel(c)>=2)add("infusionCreation","Infuse Item (rest creation)",artificerPlanLimitsFor(c,"2014",artificerInfusionLevel(c)).active,"long");
   if(alchemistElixirOwner(c))add("alchemistElixirs","Experimental Elixir batch",1,"long");
   artificerSubResources(c,add,m,ed,prof);
+  rogueSubResources(c,add,m,ed,prof);
   druidSubResources(c,add);
   if(artilleristCannonOwner(c))add("artilleristFreeCannon","Free Eldritch Cannon",1,"long");
   if(cartographerLevel(c)>=3)add("cartographerAtlas","Adventurer’s Atlas set",1,"long");
@@ -1737,6 +1738,7 @@ function pcAbilities(c) {
     if(elixirs.length)add("Remove Experimental Elixir","Disposal or record correction",elixirs.length+" tracked. Remove a vial without rolling or applying effects.");
   }
   artificerSubAbilities(c,add,ed);
+  rogueSubAbilities(c,add,ed);
   druidSubAbilities(c,add);
   const cannonOwner=artilleristCannonOwner(c);
   if(cannonOwner){
