@@ -59,7 +59,7 @@ const assert=require("node:assert/strict");
       });
       assert.ok(narrowFeature,"long feature label should wrap inside a narrow section");
       const buttonStyles=await page.locator("#ruSheetSummary").evaluate(el=>{
-        const controls=[...el.querySelectorAll("button:not(.ru-portrait-trigger)"),
+        const controls=[...el.querySelectorAll("button:not(.ru-portrait-trigger):not([data-ru-edit])"),
           ...document.querySelectorAll("#rosterMain :is(button.btn,a.btn,button.roll-b),#ruRosterBack,#forgeBox>summary")].filter(n=>n.getClientRects().length);
         return controls.map(n=>{
           const css=getComputedStyle(n);
@@ -69,6 +69,8 @@ const assert=require("node:assert/strict");
       });
       assert.ok(buttonStyles.length>5);
       assert.deepEqual(buttonStyles.filter(([,ok])=>!ok),[]);
+      /* The HP and AC plates are buttons now but keep the square antique frame (owner, 2026-12-16). */
+      assert.ok(await page.locator("#ruSheetSummary [data-ru-edit]").evaluateAll(ns=>ns.length===2&&ns.every(n=>parseFloat(getComputedStyle(n).borderTopLeftRadius)<=6&&getComputedStyle(n,"::after").content!=="none")));
       assert.ok(await page.locator("#ruSheetSummary").evaluate(el=>getComputedStyle(el,"::after").borderImageSource.includes("ru-home-antique-frame")));
       console.log("PASS",ed,"fresh reload has thin rounded buttons inside the framed header");
       const outer=await page.evaluate(()=>{

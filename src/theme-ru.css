@@ -2370,3 +2370,9 @@ html.landing-only #storeBadge{display:none!important}
 #view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]:hover{border-color:#eabb79}
 #view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]:focus-visible{outline:2px solid #f1cf94;outline-offset:-3px}
 #view-roster.active #rosterMain .sheet-head button.rc-sub-btn{border-radius:4px}
+/* Every number in the header card uses the HP and AC plates' numerals, and labels stay in Georgia (owner, 2026-12-16). */
+/* :not(#ru-x) outweighs the sheet-wide sans-serif rule for roll numbers, whose :is() list holds an id. */
+#view-roster.active #rosterMain .sheet-head:not(#ru-x) :is(.ab-in,.ab .roll-b,.vit input,.vit b,.vit .roll-b,.ctr,.ctr input,.rc-grid input[type=number]){
+  font-family:"Literata Numerals",Georgia,serif;font-weight:400;font-variant-numeric:lining-nums tabular-nums;
+}
+#view-roster.active #rosterMain .sheet-head :is(.ab .n,.vit span,.vit-size :is(b,select)){font-family:Georgia,serif}
