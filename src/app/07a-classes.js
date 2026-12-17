@@ -858,7 +858,7 @@ const SUB_ABL = {
   "Channel Divinity: Control Undead": { when: "Action", uses: "channel", text: c => `One undead within 30 ft makes a WIS save (DC ${8 + c.prof + c.mods.cha}) or obeys your commands for 24 hours. Undead with a challenge rating of your paladin level or higher aren't affected.` },
   "Channel Divinity: Dreadful Aspect": { when: "Action", uses: "channel", text: c => `Creatures you choose within 30 ft make a WIS save (DC ${8 + c.prof + c.mods.cha}) or are frightened of you for 1 minute. One that ends its turn more than 30 ft from you can try the save again.` },
   // Barbarian
-  Frenzy: { when: "While raging" }, Retaliation: { when: "Reaction" }, "Intimidating Presence": { when: "Action" },
+  Frenzy: { when: "While raging" }, Retaliation: { when: "Reaction", text: () => "When you take damage from a creature within 5 feet of you, use your reaction to make a melee weapon attack against that creature." }, "Intimidating Presence": { when: "Action" },
   "Rage of the Wilds": { when: "When you rage" }, "Power of the Wilds": { when: "When you rage" }, "Totem Spirit": { when: "While raging" }, "Totemic Attunement": { when: "While raging" },
   "Vitality of the Tree": { when: "While raging" }, "Branches of the Tree": { when: "Reaction" }, "Travel Along the Tree": { when: "While raging" },
   "Divine Fury": { book: true, when: "On hit, while raging", text: c => `The first creature you hit with a weapon attack on each of your turns while raging takes an extra 1d6 + ${Math.floor(classFeatureLevel(c, "Barbarian") / 2)} necrotic or radiant damage (your choice each time).` },
