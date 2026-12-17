@@ -1120,6 +1120,16 @@ function castGoRun() {
   const temp = !K.restriction && selfSpellTempHP(sp, ed, slot, how);
   const tempNote = applySelfSpellTempHP(c, temp); if (tempNote) notes.push(tempNote);
   if (sp.n === "Heroism" && !sp.hb) notes.push("At the start of each chosen target’s turn, enter the spell's temporary HP on that target’s sheet. None is applied on cast.");
+  /* Wizard (QA batch 2): Mage Armor turns on its AC; Benign Transposition comes back after a conjuration; Evoker reminders */
+  if(sp.n==="Mage Armor"&&!sp.hb&&(/^slot\d$|^pact$/.test(how)||how==="free")){c.fx={...(c.fx||{}),mageArmor:true};pcACApply(c);notes.push("Mage Armor: AC 13 + DEX while you wear no armor (switched on under Spell effects; turn it off when it ends).");}
+  if(String(sp.s).toLowerCase()==="conjuration"&&+sp.l>=1&&characterSubclassLevel(c,"Wizard",ed==="2024"?"Conjurer":"School of Conjuration")>=6&&ed==="2014"&&(+(c.used||{})[subAblKey("Benign Transposition")]||0)>0){c.used[subAblKey("Benign Transposition")]=0;notes.push("Benign Transposition recharged by casting a conjuration spell.");}
+  if(String(sp.s).toLowerCase()==="evocation"){
+    const ev=characterSubclassLevel(c,"Wizard",ed==="2024"?"Evoker":"School of Evocation");
+    if(ev>=3&&ed==="2024"&&ev>=6||ev>=2&&ed==="2014"){
+      if(+sp.l>=1)notes.push("Sculpt Spells: choose up to "+(1+(+sp.l))+" creatures you can see; they automatically succeed on the save and take no damage on a success.");
+      if(ev>=10)notes.push("Empowered Evocation: add "+sgn(c.mods.int)+" to one damage roll of this spell.");
+    }
+  }
   if(how==="invocation:armor"){c.fx={...(c.fx||{}),mageArmor:true};pcACApply(c);notes.push("Mage Armor effect active if unarmored; end manually when the spell expires.");}
   if(how==="freeContactPatron"&&sp.n==="Contact Other Plane")notes.push("Contact your patron; the spell’s saving throw automatically succeeds.");
   const subclassCast=summonSubclassCast(c,sp,ed);

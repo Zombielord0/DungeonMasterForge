@@ -172,6 +172,25 @@ const { chromium } = require("playwright");
     assert.equal(batch1.untracked, 0, "before the spellbook is tracked, the Spell Mastery and Signature pickers say to track it");
     console.log("PASS Batch 1: Bladesong effects, Tactical Wit, War Magic abilities, untracked-book pickers");
 
+    await page.addStyleTag({ content: "#forgeWorkspaceStatus{display:none!important}" });
+    const cast = async (ed, sub, lv, spell, usedBenign) => {
+      await page.evaluate(([ed, sub, lv, spell]) => {
+        const c = pcEnsure(generateCharacter({ seed:"CG"+spell, ed, cls:"Wizard", level:lv, race:"Human", bg:"Sage", subclass:sub, name:"I" }));
+        const s = spellOf(ed, spell); c.prepared.push({ n:s.n, l:s.l, ed, catalogKey:spellCatalogKey(s) });
+        PCS.roster = [c]; RC.id = c.id; pcPersist(); renderRosterTab();
+      }, [ed, sub, lv, spell]);
+      await page.evaluate(([ed, spell, used]) => { const c = rosterCur(); if (used) c.used = { [subAblKey("Benign Transposition")]: 1 }; castDialog(c, ed, spell); }, [ed, spell, usedBenign]);
+      await page.locator("#actModal [data-castgo]").click();
+      return page.evaluate(() => { const c = rosterCur(); return { fx: c.fx, used: c.used, text: document.body.innerText }; });
+    };
+    const mage = await cast("2024", "Evoker", 10, "Mage Armor");
+    assert.equal(mage.fx && mage.fx.mageArmor, true, "casting Mage Armor switches its AC on");
+    const benign = await cast("2014", "School of Conjuration", 8, "Misty Step", true);
+    assert.equal(benign.used["sub:benign-transposition"], 0, "casting a conjuration spell recharges Benign Transposition");
+    const fire = await cast("2014", "School of Evocation", 10, "Fireball");
+    assert(/Sculpt Spells: choose up to 4/.test(fire.text) && /Empowered Evocation: add \+\d/.test(fire.text), "Evoker casts remind about Sculpt Spells and Empowered Evocation");
+    console.log("PASS Batch 2: Mage Armor on cast, Benign Transposition recharge, Evoker cast reminders");
+
     assert.deepEqual(errors, []);
   } finally {
     if (browser) await browser.close();
