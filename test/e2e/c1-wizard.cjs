@@ -195,6 +195,17 @@ const { chromium } = require("playwright");
     assert(/Sculpt Spells: choose up to 4/.test(fire.text) && /Empowered Evocation: add \+\d/.test(fire.text), "Evoker casts remind about Sculpt Spells and Empowered Evocation");
     console.log("PASS Batch 2: Mage Armor on cast, Benign Transposition recharge, Evoker cast reminders");
 
+    await page.evaluate(() => document.querySelector("#actModal")?.classList.remove("open"));
+    await page.setViewportSize({ width:390, height:800 });
+    await page.evaluate(() => { const c = pcEnsure(generateCharacter({ seed:"PH", ed:"2014", cls:"Wizard", level:5, race:"Human", bg:"Sage", name:"I" })); PCS.roster = [c]; RC.id = c.id; pcPersist(); renderRosterTab(); });
+    await page.waitForSelector("#sheet-tab-spells");
+    const phone = async tab => { await page.locator("#sheet-tab-" + tab).click(); return page.evaluate(() => { const q = document.querySelector(".mobile-sheet-quick"); const s = q.querySelector(".table-strip-status"); return { pos: getComputedStyle(q).position, status: getComputedStyle(s).display, h: Math.round(q.getBoundingClientRect().height) }; }); };
+    const pPlay = await phone("play"), pSpells = await phone("spells");
+    assert.equal(pPlay.pos, "sticky", "Play keeps the pinned vitals card");
+    assert.equal(pSpells.pos, "static", "the Spells tab doesn't pin the vitals card over the spellbook");
+    assert.equal(pSpells.status, "none", "the Spells tab's card drops its status and pin rows");
+    console.log("PASS Phone: the vitals card no longer covers the Spells tab");
+
     assert.deepEqual(errors, []);
   } finally {
     if (browser) await browser.close();

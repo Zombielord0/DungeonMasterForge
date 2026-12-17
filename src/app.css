@@ -2166,6 +2166,9 @@ html.fight-open{overflow:hidden}
     font:600 .875rem/1.2 system-ui,sans-serif;
   }
   .hdr-away .phone-table .mobile-sheet-quick{top:env(safe-area-inset-top)}
+  /* Off the Play tab the pinned card shrinks to the name and HP row, so lists such as the spellbook keep most of the screen (Wizard QA, 2026-12-17). */
+  .phone-table:has(#sheetTablePanels>[data-sheet-panel]:not([data-sheet-panel=play]):not([hidden])) .mobile-sheet-quick{position:static;margin-bottom:6px}
+  .phone-table:has(#sheetTablePanels>[data-sheet-panel]:not([data-sheet-panel=play]):not([hidden])) .mobile-sheet-quick :is(.table-strip-status,[data-ru-phone-pins]){display:none}
   .table-strip-heading,.table-strip-actions{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .table-strip-heading h3{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gold2);font-size:1rem}
   .table-strip-actions{flex:0 0 auto}
