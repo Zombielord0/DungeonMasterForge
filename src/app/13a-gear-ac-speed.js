@@ -248,7 +248,9 @@ const SUB_TRAINING_2014 = [["Forge Domain", 1, "heavy"], ["Order Domain", 1, "he
   ["The Hexblade", 1, "medium shield", true], ["College of Swords", 3, "medium", false, "scimitar"]];
 /* the class level of the class that has this subclass (the main class or a multiclass), or 0 */
 const subclassOwnerLevel = (c, sub) => Math.max(0, ...[{ lv: c.level, subclass: c.subclass }, ...(c.multi || [])].filter(x => x && x.subclass === sub).map(x => +x.lv || 0));
-const subTraining2014 = c => edOf(c) === "2014" ? SUB_TRAINING_2014.filter(([sub, lv]) => subclassOwnerLevel(c, sub) >= lv) : [];
+/* the Hexblade is a 2014 book subclass a 2024 Warlock can take too: its Hex Warrior (from level 3 there) still gives these proficiencies (Warlock QA, 2026-12-17) */
+const SUB_TRAINING_2024_LEGACY = [["The Hexblade", 3, "medium shield", true]];
+const subTraining2014 = c => (edOf(c) === "2014" ? SUB_TRAINING_2014 : SUB_TRAINING_2024_LEGACY).filter(([sub, lv]) => subclassOwnerLevel(c, sub) >= lv);
 function eqProficient(c, w) {
   if(!w||typeof w.cat!=="string"||typeof w.n!=="string")return false;
   if (CharacterProgression.isGestalt(c)) return gbWeaponProficient(c, w); /* both classes combined (07d4) */
