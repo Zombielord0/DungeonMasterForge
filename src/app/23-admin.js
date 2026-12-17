@@ -5,7 +5,7 @@
    normally: this tab is on top of everything else. Notes: docs/features/admin.md */
 
 const AD = { tab: "overview", ov: null, camps: null, camp: null, sheet: null, admins: null, audit: null, err: "", busy: false, q: "" };
-const AD_TABS = [["overview", "Overview"], ["campaigns", "Campaigns"], ["admins", "Admins"], ["audit", "Activity"]];
+const AD_TABS = [["overview", "Overview"], ["requests", "Bugs & features"], ["campaigns", "Campaigns"], ["admins", "Admins"], ["audit", "Activity"]];
 async function adApi(path, opts) {
   try { return await Portal.api("admin/" + path, opts); } catch { return { ok: false, status: 0, data: { error: "You seem to be offline. Check your connection and try again" } }; }
 }
@@ -13,6 +13,7 @@ const adWhen = t => t ? new Date(t).toLocaleString([], { dateStyle: "medium", ti
 
 async function adLoad(what, keepErr) {
   if (!keepErr) AD.err = "";
+  if (what === "requests") { RQ.list = null; adRender(); await rqLoad(); return; }
   const map = { overview: ["overview", d => AD.ov = d], campaigns: ["campaigns", d => AD.camps = d.campaigns], admins: ["admins", d => AD.admins = d], audit: ["audit", d => AD.audit = d.entries] };
   const [path, set] = map[what];
   const r = await adApi(path);
@@ -62,8 +63,9 @@ function adTabHTML() {
     const box = (n, l) => `<div class="card" style="text-align:center"><div style="font-size:28px">${n}</div><div class="muted">${esc(l)}</div></div>`;
     return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
       ${box(o.campaigns, "Campaigns")}${box(o.people, "People in campaigns")}${box(o.characters, "Characters")}${box(o.pendingHomebrew, "Homebrew waiting for a DM")}${box(openBugs, "Open bug reports")}${box(openOther, "Open feature requests")}${box(st.new || 0, "New, not yet looked at")}${box(o.admins, "Admins")}</div>
-      <div class="card" style="margin-top:12px"><p style="margin:0">Bugs, feature requests and your replies to them live on the <a href="#requests">Feedback tab</a>: as an admin you see everyone's there and can set a status and reply.</p></div>`;
+      <div class="card" style="margin-top:12px"><p style="margin:0">Bugs and feature requests are under <button type="button" class="linkish" data-ad-tab="requests">Bugs &amp; features</button>: read each one, set a status and reply.</p></div>`;
   }
+  if (AD.tab === "requests") return `<div id="adReqBox"></div>`;
   if (AD.tab === "campaigns") {
     if (AD.camp) return adCampaignHTML();
     if (!AD.camps) return `<p class="muted">Loading…</p>`;
@@ -90,6 +92,7 @@ function adRender() {
   const keep = document.activeElement && document.activeElement.id === "adSearch" ? document.activeElement.selectionStart : null;
   box.innerHTML = `<div class="ru-view-picker" role="group" aria-label="Administrative sections" style="margin-bottom:10px">${AD_TABS.map(([k, l]) => `<button type="button" class="btn sm" data-ad-tab="${k}" aria-pressed="${AD.tab === k}">${esc(l)}</button>`).join("")}</div>
     ${AD.err ? `<p class="gate-err" role="alert">${esc(AD.err)}</p>` : ""}${adTabHTML()}`;
+  if (AD.tab === "requests" && typeof rqRenderMain === "function") rqRenderMain();
   if (keep !== null) { const i = $("#adSearch"); if (i) { i.focus(); i.setSelectionRange(keep, keep); } }
 }
 
@@ -111,6 +114,7 @@ document.addEventListener("click", async e => {
     if (!r.ok) AD.err = r.data.error || "Couldn't remove that admin"; adLoad("admins", !r.ok);
   }
 });
+if (typeof rqBindMain === "function") rqBindMain($("#adminMain")); /* the Bugs & features list works here like on the Feedback tab */
 document.addEventListener("input", e => { if (e.target.id === "adSearch") { AD.q = e.target.value; adRender(); } });
 document.addEventListener("submit", async e => {
   if (e.target.id !== "adAddForm") return;

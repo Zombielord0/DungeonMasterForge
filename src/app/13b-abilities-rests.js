@@ -1225,6 +1225,7 @@ function pcResources(c) {
   if(ed==="2014"&&clsLv(c,"Warlock")>=20)add("eldritchMaster","Eldritch Master",1,"long");
   if(ed==="2024"&&clsLv(c,"Warlock")>=9)add("freeContactPatron","Contact Patron",1,"long");
   if (has("Font of Magic")) add("sorc", "Sorcery points", CLV("Sorcerer"), "long");
+  if (ed === "2014" && CLV("Ranger") >= 1 && c.optRanger) add("favoredFoe", "Favored Foe (Tasha's)", Math.max(1, c.prof), "long");
   if (has("Favored Enemy") && ed === "2024") add("hmark", "Free Hunter's Mark", CLV("Ranger") >= 17 ? 6 : CLV("Ranger") >= 13 ? 5 : CLV("Ranger") >= 9 ? 4 : CLV("Ranger") >= 5 ? 3 : 2, "long");
   if(ed==="2024"&&classFeatureLevel(c,"Cleric")>=10)add("divineIntervention","Divine Intervention",1,"long");
   if(clsLv(c,"Artificer")>=7)add("flashGenius","Flash of Genius",Math.max(1,m.int),ed==="2024"?(clsLv(c,"Artificer")>=20&&artificerAttunedCount(c)>0?"short":clsLv(c,"Artificer")>=14?"short1":"long"):"long");
@@ -1697,6 +1698,13 @@ function pcAbilities(c) {
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=10)add("Tireless","Magic action","Gain temporary HP (1d8 + Wisdom modifier, minimum 1). Short rests also reduce exhaustion by one.","rangerTireless");
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=14)add("Nature’s Veil","Bonus action","Gain the Invisible condition through the end of your next turn. Track the condition duration manually.","rangerVeil");
   /* Ranger class features that act at the table (QA, 2026-12-17) */
+  if(ed==="2014"&&c.optRanger&&classFeatureLevel(c,"Ranger")>=1){
+    const rl=classFeatureLevel(c,"Ranger");
+    add("Favored Foe (Tasha's)","When you hit",`Optional replacement for Favored Enemy. Mark a creature you hit with an attack; it lasts 1 minute (concentration). The first hit on it each turn deals +${rl>=14?"1d8":rl>=6?"1d6":"1d4"} damage. Uses: ${Math.max(1,c.prof)} per Long Rest.`,"favoredFoe","Ranger (optional)");
+    add("Deft Explorer (Tasha's)","Passive","Optional replacement for Natural Explorer. Canny: Expertise in one skill you know, plus two languages. Level 6: +5 ft Speed. Level 10: temporary hit points after a rest. Level 14: Natural Veil.",null,"Ranger (optional)");
+    if(rl>=3)add("Primal Awareness (Tasha's)","Ritual","Optional replacement for Primeval Awareness. You always have Speak with Animals prepared (3), then Beast Sense (5), Speak with Plants (9), Locate Creature (13) and Commune with Nature (17). Cast each once per Long Rest without a slot.",null,"Ranger (optional)");
+    if(rl>=4)add("Martial Versatility (Tasha's)","When you gain an ASI","When you gain an Ability Score Improvement, you can replace a Fighting Style you know with another one the Ranger can learn.",null,"Ranger (optional)");
+  }
   if(ed==="2014"&&has("Primeval Awareness"))add("Primeval Awareness","Action","Spend a Ranger spell slot: for 1 minute per slot level, sense whether aberrations, celestials, dragons, elementals, fey, fiends or undead are within 1 mile (6 miles in your favored terrain). It shows neither where they are nor how many.");
   if(ed==="2014"&&has("Hide in Plain Sight"))add("Hide in Plain Sight","1 minute","Spend 1 minute camouflaging yourself against a solid surface at least as tall and wide as you: +10 to Stealth checks while you stay still and do not move or take actions. Moving or acting ends it.");
   if(ed==="2014"&&has("Vanish"))add("Vanish","Bonus action","Take the Hide action as a Bonus Action. You also can't be tracked by nonmagical means unless you choose to leave a trail.");
