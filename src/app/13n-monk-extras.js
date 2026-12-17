@@ -15,6 +15,10 @@ function monkCoreAbilities(c,add,ed){
   if(L>=20)add("Perfect Self","On initiative","If you roll initiative with no ki points left, you regain 4 ki points.",null,"Monk");
  }else{
   if(L>=10)add("Self-Restoration","End of each of your turns","Remove one of these conditions from yourself: Charmed, Frightened or Poisoned. Going without food or drink no longer gives you exhaustion.",null,"Monk");
+  if(characterSubclassLevel(c,"Monk","Warrior of Mystic Brews")>=6){
+   add("Mystic Brew: Cinnamon Dragon","Magic action","After drinking the Cinnamon Dragon brew: exhale flames in a 30 ft cone.",null,"Monk");
+   add("Mystic Brew: Refreshing Dip","When you regain hit points","After drinking the Refreshing Dip brew: spend a die from your pool for extra healing.",null,"Monk");
+  }
   if(L>=14)add("Disciplined Survivor: reroll","On a failed save","Spend 1 Focus Point to reroll a saving throw you failed and use the new roll.","ki","Monk");
  }
 }
@@ -210,3 +214,28 @@ Object.assign(ACT,{
  "Manipulate Elements":{kind:"instant",use:()=>"Manipulate Elements: you know the Elementalism cantrip, using Wisdom as your spellcasting ability."}
 });
 Object.assign(SUB_ABL,{"Elemental Epitome":{when:"While Elemental Attunement is active"},"Manipulate Elements":{when:"Cantrip"}});
+
+/* ---------- Warrior of Mystic Brews (2024, Warcraft book) ---------- */
+const BREW_PAIRS=[["cold","necrotic"],["cold","psychic"],["cold","radiant"],["necrotic","psychic"],["necrotic","radiant"],["psychic","radiant"]];
+const brewDips=c=>Math.max(1,c.mods.wis+Math.floor(clsLv(c,"Monk")/2));
+Object.assign(ACT,{
+ "Mystic Brew":{kind:"toggle",noCost:true,
+  choices:c=>[["cinnamon","Cinnamon Dragon"],["dip","Refreshing Dip"],...BREW_PAIRS.map(p=>["heavenly:"+p.join("+"),"Heavenly Spirit: "+p.join(" and ")+" resistance"]),
+   ...(clsLv(c,"Monk")>=11?[["blue","Blue Lightning"],["luck","Drunkard's Luck"],["stumble","Stumbling Monk"]]:[])],
+  start:(c,ch)=>{if(ch==="dip")c.used.dip=0;return "You drank a Mystic Brew ("+ch.replace("heavenly:","Heavenly Spirit, ")+"); its benefit lasts 1 hour (8 hours with Enhancing a Magical Beverage) or until you drink another."+(clsLv(c,"Monk")>=17?" Master Brewer: a beverage can hold two different effects (note the second one yourself).":"");},
+  fx:(c,ch)=>String(ch).startsWith("heavenly:")?{res:ch.slice(9).split("+"),notes:["Mystic Brew (Heavenly Spirit): resistance to "+ch.slice(9).replace("+"," and ")+" damage."]}:{notes:["Mystic Brew: "+({cinnamon:"Cinnamon Dragon (use its button for the breath)",dip:"Refreshing Dip (pool of Martial Arts dice for extra healing)",blue:"Blue Lightning: an extra Unarmed Strike with any Reaction except an Opportunity Attack or casting a spell",luck:"Drunkard's Luck: Heroic Inspiration",stumble:"Stumbling Monk: follow a Bonus Action with Patient Defense"}[ch]||ch)+"."]}},
+ "Mystic Brew: Cinnamon Dragon":{kind:"instant",use:c=>c.active["Mystic Brew"]!=="cinnamon"?"Drink the Cinnamon Dragon brew first (Mystic Brew button).":roll("Cinnamon Dragon","4d"+maDie(c),"damage","Fire, 30 ft cone (Magic action). Dexterity save DC "+monkDC(c)+": failure takes this and is Poisoned until the end of its next turn; success takes half.")},
+ "Mystic Brew: Refreshing Dip":{kind:"instant",use:c=>{
+   if(c.active["Mystic Brew"]!=="dip")return "Drink the Refreshing Dip brew first (Mystic Brew button).";
+   const left=brewDips(c)-(+c.used.dip||0);if(left<1)return "Refreshing Dip: the pool of "+brewDips(c)+" dice is spent.";
+   c.used.dip=(+c.used.dip||0)+1;const r=rollDice("1d"+maDie(c));return "Refreshing Dip: spend a die when you regain hit points: "+r.text+" extra hit points ("+(left-1)+" of "+brewDips(c)+" dice left).";}},
+ "Enhancing a Magical Beverage":{kind:"instant",cost:1,use:()=>"Enhancing a Magical Beverage: the beverage's benefits last 8 hours instead of 1 hour."},
+ "Wizened Brewer":kiNote("Wizened Brewer","Blue Lightning, Drunkard's Luck and Stumbling Monk are now choices on the Mystic Brew button."),
+ "Master Brewer":kiNote("Master Brewer","a beverage you create can carry two different Mystic Brew effects; drinking it gives both for the duration."),
+ "Drunken Technique":{kind:"toggle",noCost:true,fx:c=>edOf(c)==="2024"?({speed:[10,"Drunken Technique"],notes:["Drunken Technique: you can make one Unarmed Strike immediately after the Bonus Action."]}):({speed:[10,"Drunken Technique"],notes:["Drunken Technique: this turn's Flurry of Blows also gives you Disengage."]})},
+ "Intoxicated Frenzy":{kind:"instant",use:c=>edOf(c)==="2024"?"Intoxicated Frenzy: right after Patient Defense, move up to your Speed. Each time you enter a space within 5 ft of a creature you can make one Unarmed Strike against it (once per creature per turn); a creature hit makes a Dexterity save, DC "+monkDC(c)+", or falls Prone.":"Intoxicated Frenzy: your Flurry of Blows can make up to five attacks, each at a different creature."}
+});
+Object.assign(SUB_ABL,{
+ "Mystic Brew":{when:"After a rest / 1 minute to drink"},"Enhancing a Magical Beverage":{when:"When making a beverage",uses:"ki"},"Wizened Brewer":{when:"Passive"},"Master Brewer":{when:"Passive"},
+ "Mystic Brew: Cinnamon Dragon":{when:"Magic action"},"Mystic Brew: Refreshing Dip":{when:"When you regain hit points"}
+});
