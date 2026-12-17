@@ -287,3 +287,11 @@ Design: `docs/superpowers/specs/2026-12-16-live-table-stage3-design.md`. Check: 
 - **View as** (DM): pick a hero; the DM's map covers what that hero doesn't see. **TV** (`liveTvFog`): with lighting on, the TV's fog is the party's combined sight.
 - **Saved:** in the fog store entry: `l` = settings, `v` = seen masks. No new key.
 - **Limits:** lighting is worked out for one wall layout at a time, so a map edited while live may take a second to catch up (1.5 s cache); light colour and bright-versus-dim shading aren't drawn; very thin diagonal gaps count as closed; a foe's own light lights the room but its token stays hidden unless seen.
+
+## Fights on the table (stage 4, 2026-12-17)
+
+- **Turn order** (`03l-live-fight.js`, `liveFightFor`): while a Tracker fight is Active (the TV's fight, else the newest Active one), each player's scene carries `fight: { round, rows }` built from the same rows as the TV (`tvInitRows`, now with `key` and `ally`). Heroes show name and condition names. A foe or ally shows its token's name (its alias when it has one) and Bloodied or Down only while a token of it is in *that player's* scene (so lighting, fog and hidden tokens apply); otherwise the row is "Unseen creature". Never sent: foe HP, AC, notes, real names behind an alias, conditions of foes. A hidden hero's row goes only to its own player.
+- **Whose turn:** the current creature's token carries `turn: true` and gets a gold dashed ring on the player's table; the current row is highlighted in the strip (`#liveTurns`, text only).
+- **Handouts:** when the DM shows a handout (`HOST.show === "handout"`), the scene carries `handout: { id, w, h }` and the picture follows as a blob `handout:<id>` (scaled to at most 2000 px, encoded once, `liveHandoutBlob`). Players get a pop-up over the table (`#liveHandout`) with Close; it stays closed until a new handout. Back to map removes it.
+- **Player side checks:** `liveFightClean` and `liveHandoutClean` (names at most 60 characters, at most 40 rows, 6 conditions of 24 characters, handout id at most 24 characters and sizes 1 to 4000).
+- Check: `npm run test:live4`.

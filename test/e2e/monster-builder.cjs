@@ -265,6 +265,17 @@ const server = http.createServer((req, res) => {
       ];
     });
     check("supported ally damage and saves fail closed for unverified mechanics",allyDefenseChecks.every(Boolean),JSON.stringify(allyDefenseChecks));
+    const roundTrip=await p.evaluate(async()=>{
+      bsLoad(); const bad=[];
+      for(const m of Object.values(BS.data).flat().filter(x=>x&&x.scores&&x.cr!==undefined&&(x.skills||[]).length||/passive/.test(x.senses||""))){
+        let c; try{ c=mbCompile(mbFromMonster(m),"rt"); }catch(e){ bad.push(m.n+": "+e.message); continue; }
+        const same=(a,b)=>JSON.stringify((a||[]).map(x=>x.toLowerCase()).sort())===JSON.stringify((b||[]).map(x=>x.toLowerCase()).sort());
+        const pp=x=>/passive Perception (\d+)/.exec(x||"")?.[1];
+        if(!same(m.skills,c.skills)||(pp(m.senses)&&pp(m.senses)!==pp(c.senses)))bad.push(m.n);
+      }
+      return bad;
+    });
+    check("Edit a copy keeps every SRD monster's printed skills and passive Perception",roundTrip.length===0,roundTrip.slice(0,8).join(", "));
     check("no page errors", !errs.length, errs.join(" | "));
     await ctx.close();
   } catch (e) { console.error(e); fails++; }

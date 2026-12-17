@@ -103,6 +103,7 @@ function liveDraw() {
     const c = liveTokC(t), r = liveTokR(t), img = t.pic ? LIVEV.pics.get(t.pic) || null : null;
     if (c.x < -r || c.y < -r || c.x > cv.width / dpr + r || c.y > cv.height / dpr + r) continue;
     if (t.mine || t.canMove) { g.beginPath(); g.arc(c.x, c.y, r + 4, 0, 7); g.lineWidth = 2.5; g.strokeStyle = t.mine ? "#f6bd62" : "#7dd3fc"; g.stroke(); }
+    if (t.turn === true) { g.beginPath(); g.arc(c.x, c.y, r + 8, 0, 7); g.lineWidth = 3; g.strokeStyle = "#fbbf24"; g.setLineDash([6, 4]); g.stroke(); g.setLineDash([]); }
     tokenDraw(g, { ...t, marks: liveMarksShown(t) }, c.x, c.y, r, img, { player: true });
     if (t.facing) { const a = (t.facing - 90) * Math.PI / 180; g.beginPath(); g.arc(c.x + Math.cos(a) * (r + 3), c.y + Math.sin(a) * (r + 3), 3, 0, 7); g.fillStyle = "#f6bd62"; g.fill(); }
   }
@@ -464,23 +465,26 @@ liveOn("scene", m => {
   /* lighting (stage 3): the squares seen now, as the same run-length text as the fog, and whether seen-before squares stay drawn */
   if (m.lit !== undefined && (typeof m.lit !== "string" || m.lit.length > 400000)) delete m.lit;
   m.seen = m.seen !== false;
+  m.fight = liveFightClean(m.fight); m.handout = liveHandoutClean(m.handout);
   /* markers: names only, at most 8 of at most 24 characters; cid only as a short string */
   for (const t of m.tokens) {
     if (!t || typeof t !== "object") continue;
     t.marks = Array.isArray(t.marks) ? t.marks.filter(x => typeof x === "string").slice(0, 8).map(x => x.replace(/[\u0000-\u001f\u007f-\u009f]/g, "").slice(0, 24)) : [];
     if (t.cid !== undefined && (typeof t.cid !== "string" || t.cid.length > 64)) delete t.cid;
+    t.turn = t.turn === true;
   }
   const old = LIVEV.scene; LIVEV.scene = m; LIVEV.pending = null; LIVEV.had = true;
   LIVEV.markHint = null; clearTimeout(LIVEV.markHintT);
   if (!old || old.map.id !== m.map.id) { LIVEV.fitted = ""; if (LIVEV.mapImgId !== m.map.id) { LIVEV.mapImg = null; } liveRulersClear(); if (old) liveRulerEnd(); LIVEV.areaDraft = null; LIVEV.bubbles = []; }
   liveAreaMineUi();
   if (LIVEV.drag && !m.tokens.some(t => t.id === LIVEV.drag.id)) LIVEV.drag = null;
-  liveHud(); liveRedraw();
+  liveHud(); liveTurnsUi(); liveHandoutUi(); liveRedraw();
 });
 liveOn("map", m => { if (LIVE.role === "player" && m && typeof m.id === "string" && LIVEV.mapImgId !== m.id) { LIVEV.mapImg = null; } });
 liveOn("blob", async m => {
   if (LIVE.role !== "player" || !m || !m.blob) return;
   let bmp; try { bmp = await createImageBitmap(m.blob); } catch { return; }
+  if (String(m.id).startsWith("handout:")) { LIVEV.handoutImg = bmp; LIVEV.handoutId = String(m.id).slice(8); liveHandoutUi(); return; }
   if (String(m.id).startsWith("map:")) { LIVEV.mapImg = bmp; LIVEV.mapImgId = String(m.id).slice(4); }
   else { LIVEV.pics.set(String(m.id), bmp); while (LIVEV.pics.size > LIVE_PIC_MAXN) LIVEV.pics.delete(LIVEV.pics.keys().next().value); }
   liveRedraw();
@@ -679,3 +683,43 @@ $("#liveNames").addEventListener("click", () => { LIVEV.showNames = !LIVEV.showN
 $("#liveLeave").addEventListener("click", () => { location.hash = Portal.isDM && Portal.isDM() ? "map" : "roster"; });
 $("#liveRetry").addEventListener("click", () => { liveViewRoute("live"); });
 window.addEventListener("resize", () => { if (liveVisible()) { LIVEV.fitted = ""; liveRedraw(); } });
+
+/* ---- stage 4: the fight and handouts (the DM's browser decides what each player may see; here it is only shown, text only) ---- */
+function liveFightClean(f) {
+  if (!f || typeof f !== "object" || !Array.isArray(f.rows)) return null;
+  const rows = [];
+  for (const r of f.rows.slice(0, 40)) {
+    if (!r || typeof r !== "object") continue;
+    const clean = x => String(x).replace(/[\u0000-\u001f\u007f-\u009f]/g, "").slice(0, 60);
+    rows.push({ n: typeof r.n === "string" ? clean(r.n) : "?", cur: r.cur === true, s: r.s === "Bloodied" || r.s === "Down" ? r.s : "", u: r.u === true,
+      c: Array.isArray(r.c) ? r.c.filter(x => typeof x === "string").slice(0, 6).map(x => clean(x).slice(0, 24)) : [] });
+  }
+  return { round: Number.isInteger(f.round) && f.round >= 0 && f.round < 10000 ? f.round : 0, rows };
+}
+function liveHandoutClean(h) {
+  if (!h || typeof h !== "object" || typeof h.id !== "string" || h.id.length > 24) return null;
+  if (!Number.isInteger(h.w) || !Number.isInteger(h.h) || h.w < 1 || h.h < 1 || h.w > 4000 || h.h > 4000) return null;
+  return { id: h.id, w: h.w, h: h.h };
+}
+function liveTurnsUi() {
+  const box = document.getElementById("liveTurns"); if (!box) return;
+  const f = LIVEV.scene && LIVEV.scene.fight;
+  if (!f || !f.rows.length) { box.hidden = true; box.replaceChildren(); return; }
+  box.hidden = false; box.replaceChildren();
+  const h = document.createElement("b"); h.textContent = "Round " + f.round; box.appendChild(h);
+  for (const r of f.rows) {
+    const li = document.createElement("span"); li.className = "live-turn" + (r.cur ? " cur" : "") + (r.u ? " unseen" : "") + (r.s === "Down" ? " down" : "");
+    li.textContent = r.n + (r.s ? " · " + r.s : "") + (r.c.length ? " · " + r.c.join(", ") : ""); box.appendChild(li);
+  }
+}
+function liveHandoutUi() {
+  const ov = document.getElementById("liveHandout"), cv = document.getElementById("liveHandoutCv"); if (!ov || !cv) return;
+  const h = LIVEV.scene && LIVEV.scene.handout;
+  if (!h) { ov.hidden = true; LIVEV.handoutDismissed = ""; return; }
+  if (LIVEV.handoutDismissed === h.id || LIVEV.handoutId !== h.id || !LIVEV.handoutImg) { ov.hidden = true; return; }
+  cv.width = h.w; cv.height = h.h; const g = cv.getContext("2d"); g.clearRect(0, 0, h.w, h.h); g.drawImage(LIVEV.handoutImg, 0, 0, h.w, h.h);
+  ov.hidden = false;
+}
+document.addEventListener("click", e => {
+  if (e.target && e.target.id === "liveHandoutClose") { const h = LIVEV.scene && LIVEV.scene.handout; LIVEV.handoutDismissed = h ? h.id : ""; liveHandoutUi(); }
+});

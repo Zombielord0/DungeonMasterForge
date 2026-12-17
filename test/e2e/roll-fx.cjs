@@ -43,9 +43,9 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
       assert.equal(await fx.getAttribute("aria-hidden"),"true");
       assert.equal(await fx.getAttribute("data-sides"),"20");
       assert.equal(await fx.evaluate(el=>getComputedStyle(el).pointerEvents),"none");
-      await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:1000});
+      await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:2500});
       assert.ok(await fx.evaluate(el=>el.classList.contains("nat20")&&!el.classList.contains("nat1")));
-      assert.equal(await fx.locator(".rfx-die:not(.rfx-dim) b").textContent(),"20");
+      assert.equal(await fx.locator(".rfx-die:not(.rfx-dim)").getAttribute("data-face"),"20");
       assert.equal(await fx.locator(".rfx-total").textContent(),String(r.total));
       await page.waitForTimeout(260);
       assert.ok(await fx.locator(".rfx-die:not(.rfx-dim)").evaluate(el=>getComputedStyle(el).filter.includes("drop-shadow")),"the natural 20 keeps a gold glow");
@@ -54,27 +54,41 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
       await forcedD20(page,1);
       const fx=page.locator(".roll-fx");
       assert.equal(await fx.count(),1,"a new roll replaces the last animation");
-      await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:1000});
+      await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:2500});
       assert.ok(await fx.evaluate(el=>el.classList.contains("nat1")&&!el.classList.contains("nat20")));
-      assert.equal(await fx.locator(".rfx-die b").textContent(),"1");
+      assert.equal(await fx.locator(".rfx-die:not(.rfx-dim)").getAttribute("data-face"),"1");
     });
-    for(const face of [12,20,1])await check("all the motion stays under 600 ms and the picture goes away by itself (natural "+face+")",async()=>{
+    for(const face of [12,20,1])await check("the die rolls across the screen in about a second, lands, and the picture goes away by itself (natural "+face+")",async()=>{
       await forcedD20(page,face);
       const times=await page.evaluate(()=>new Promise(done=>{
-        const el=document.querySelector(".roll-fx"),start=performance.now(),seen=new Set();
+        const el=document.querySelector(".roll-fx"),start=performance.now();
+        const die=el.querySelector(".rfx-die:not(.rfx-dim)");
+        const startX=die.getBoundingClientRect().left;
         const look=()=>{
-          for(const a of el.getAnimations({subtree:true}))seen.add(a.effect.getTiming().duration);
           if(el.classList.contains("rfx-land")){
-            requestAnimationFrame(()=>{for(const a of el.getAnimations({subtree:true}))seen.add(a.effect.getTiming().duration);
-              done({land:performance.now()-start,durations:[...seen]});});
+            done({land:performance.now()-start,startX,endX:die.getBoundingClientRect().left,anims:die.getAnimations().length});
           }else requestAnimationFrame(look);
         };look();
       }));
-      assert.ok(times.land<520,JSON.stringify(times));
-      assert.ok(times.durations.some(d=>d>=300)&&times.durations.some(d=>d<300),JSON.stringify(times));
-      const tumble=Math.max(...times.durations.filter(d=>d>=300)),land=Math.max(...times.durations.filter(d=>d<300));
-      assert.ok(tumble+land<600,JSON.stringify(times));
-      await page.locator(".roll-fx").waitFor({state:"detached",timeout:2500});
+      assert.ok(times.land>800&&times.land<1500,JSON.stringify(times));
+      assert.ok(times.startX<0,"the die starts off the left edge of the screen: "+JSON.stringify(times));
+      assert.ok(times.endX>0,"and ends on screen: "+JSON.stringify(times));
+      await page.locator(".roll-fx").waitFor({state:"detached",timeout:4000});
+    });
+    await check("the d20 is a closed solid: every face pivots on its own centre and its corners are the icosahedron's corners",async()=>{
+      await forcedD20(page,7);
+      const r=await page.evaluate(()=>{
+        const g=d20Build(),w=g.edge,h=w*Math.sqrt(3)/2,faces=[...document.querySelectorAll(".roll-fx .rfx-die:not(.rfx-dim) .rfx-face")];
+        const verts=new Set();let bad=0;
+        g.faces.forEach(f=>{for(const [a,b] of [[0,-2*h/3],[-w/2,h/3],[w/2,h/3]]){
+          // a corner of the triangle in the face's own frame: x across, y down the face
+          const p=[0,1,2].map(n=>f.c[n]+f.x[n]*a+f.y[n]*(b+2*h/3-2*h/3));verts.add(p.map(v=>Math.round(v)).join(","));}});
+        const styles=faces.map(f=>{const c=getComputedStyle(f);return {mt:parseFloat(c.marginTop),oy:parseFloat(c.transformOrigin.split(" ")[1])};});
+        return {n:faces.length,verts:verts.size,h,styles};
+      });
+      assert.equal(r.n,20);
+      assert.equal(r.verts,12,"20 triangles share just 12 corners: "+JSON.stringify(r.verts));
+      for(const s of r.styles){assert.ok(Math.abs(s.mt+2*r.h/3)<0.2&&Math.abs(s.oy-2*r.h/3)<0.2,JSON.stringify(s));}
     });
     await check("advantage shows both d20s with the unused one dimmed",async()=>{
       await page.evaluate(()=>{ROLL.mode="adv";const v=[.25,.75];let i=0;const real=Math.random;Math.random=()=>v[i++%2];
@@ -91,7 +105,7 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
         fx:document.querySelector(".roll-fx")?.dataset.sides}));
       assert.ok(now.log.dmg&&now.toast.includes(now.log.total+" damage"),JSON.stringify(now));
       if(die){assert.equal(now.fx,String(die),JSON.stringify(now));
-        await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:1000});
+        await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:2500});
         assert.equal(await page.locator(".roll-fx .rfx-total").textContent(),String(now.log.total),"the damage total pops beside the die");}
       assert.deepEqual(Object.keys(now.log).sort(),["dmg","label","note","t","total"],"the saved and shared roll has no animation fields");
     });

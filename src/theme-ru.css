@@ -562,8 +562,8 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
 @media(max-width:600px){
   .ru-phone-portrait:not(.ru-gestalt-desktop-portrait){--ru-portrait-width:clamp(72px,23vw,104px);flex-basis:var(--ru-portrait-width);width:var(--ru-portrait-width);height:auto;aspect-ratio:4/5}
   .ru-phone-portrait-cue{right:3px;bottom:3px;padding:2px 4px;text-align:center}
-  .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],[data-readiness],.rc-grid){scroll-margin-top:calc(var(--hdr-live,52px) + 120px + 1.25 * clamp(72px,23vw,104px))}
-  .hdr-away .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],.rc-grid){scroll-margin-top:calc(env(safe-area-inset-top) + 120px + 1.25 * clamp(72px,23vw,104px))}
+  .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],[data-readiness],.rc-grid){scroll-margin-top:8px}
+  .hdr-away .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],.rc-grid){scroll-margin-top:8px}
 }
 .ru-portrait-dialog:has(.ru-portrait-view-image){width:min(94vw,660px);overflow:auto}
 .ru-portrait-view-image{display:block;width:100%;height:min(54dvh,520px);object-fit:contain;margin:8px 0 12px;background:#15100b}
@@ -798,7 +798,7 @@ header > .ru-brand:focus-visible{outline-offset:2px}
   html.hdr-away .sheet-jump,html.hdr-away .phone-table .mobile-sheet-quick{top:var(--ru-brand-strip)}
   html.hdr-away .phone-table.table-switcher-open #pcSide{top:calc(var(--ru-brand-strip) + 8px)}
   html.hdr-away .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],.rc-grid){
-    scroll-margin-top:calc(var(--ru-brand-strip) + 120px + 1.25 * clamp(72px,23vw,104px))
+    scroll-margin-top:8px
   }
   html.hdr-away:has(.phone-table .ru-phone-portrait){
     scroll-padding-block-start:calc(var(--ru-brand-strip) + 118px + 1.25 * clamp(72px,23vw,104px))
@@ -1025,6 +1025,7 @@ body:has(#view-roster.active) #sheetTableTabs [role="tab"]:focus-visible{
 #view-roster.active #rollDock .rd-mode{
   background:var(--ru-sheet-recess);
   border-color:var(--ru-sheet-border);
+  flex-wrap:wrap;max-inline-size:100%;
 }
 #view-roster.active #rollDock .rd-mode label:has(input:checked)>span{
   color:var(--ru-ivory);
@@ -1490,7 +1491,7 @@ body:has(#view-roster.active) #lvModal :is([data-lvno],[data-lvyes]){
   #view-roster.active>.layout{grid-template-columns:minmax(0,1fr)}
   #view-roster.active #rosterMain .mobile-sheet-quick{grid-template-columns:minmax(0,1fr)}
   #view-roster.active #rosterMain .table-strip-heading h3{
-    white-space:normal;overflow-wrap:anywhere;text-overflow:clip;
+    white-space:normal;overflow-wrap:break-word;hyphens:auto;text-overflow:clip;
   }
   #view-roster.active :is(.pc-main,#rosterMain,#sheetTablePanels,[data-sheet-panel],#sheetTablePanels details[data-table-details]){min-inline-size:0}
   #view-roster.active #sheetTablePanels>[data-sheet-panel]:not([hidden]){grid-template-columns:minmax(0,1fr)}

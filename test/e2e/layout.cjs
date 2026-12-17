@@ -165,6 +165,16 @@ async function characterSetup(p) {
       const vitals = p.locator('details[data-table-details="vitals"]');
       if (await vitals.getAttribute("open") === null) await vitals.locator("summary").tap();
     }
+    if (size === "phone") {
+      /* the header's Conditions button lands the box just under the header card, not behind the bottom bar */
+      await p.evaluate(() => scrollTo(0, 0));
+      await p.locator('.mobile-sheet-quick [data-jump="conditions"]').click().catch(() => { }); await p.waitForTimeout(1500);
+      const top = await p.evaluate(() => { const e = document.getElementById("sec-conditions"); return e ? e.getBoundingClientRect().top : -1; });
+      check("phone: the Conditions jump lands in the upper half of the screen", top >= 0 && top < 400, "top " + top);
+      await p.setViewportSize({ width: 320, height: 568 }); await p.locator("[data-rdtoggle]").first().click().catch(() => { }); await p.waitForTimeout(300);
+      check("phone: the open Rolls dock fits a 320px screen", await p.evaluate(() => document.documentElement.scrollWidth <= 320));
+      await p.setViewportSize({ width: 390, height: 640 });
+    }
     const sz = await sizes(); await go(p, URL, "spells"); await p.evaluate(() => { const f = document.getElementById("spForm"); if (f) f.classList.add("filters-open"); }); Object.assign(sz, { "#spLevels .chip": (await sizes())["#spLevels .chip"] }); await p.evaluate(() => document.getElementById("spForm").classList.remove("filters-open"));
     for (const s of TOUCH_SEL) {
       const L = sz[s] || []; if (!L.length) { check(`${size}: ${s} found`, false, "none visible"); continue; }
