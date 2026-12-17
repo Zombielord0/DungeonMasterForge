@@ -1057,7 +1057,7 @@ function tvInitRows(c, e, o = {}) {
   return rows.map(row => {
     const m = row.foe ? e.enemies.find(x => x.id === row.key) : null;
     const state = !m ? "" : m.hp <= 0 ? "Down" : m.hp <= m.max / 2 ? "Bloodied" : "";
-    const r = { name: row.name, foe: !!row.foe && !row.ally, cur: e.turn === row.key || !!row.ownerTurn && e.turn === row.ownerTurn, state };
+    const r = { key: row.key, name: row.name, foe: !!row.foe && !row.ally, ally: !!row.ally, cur: e.turn === row.key || !!row.ownerTurn && e.turn === row.ownerTurn, state };
     if (o.conds) {
       const pt = !row.foe ? (c.party || []).find(p => p.id === row.key) : null, pc = pt && pt.pcId ? partyPCById(pt.pcId) : null;
       const ks = m ? (m.conds || []).map(cd => cd.k) : [...((e.pcConds || {})[row.key] || []).map(cd => cd.k), ...(pc ? CONDS.filter(([k]) => condOn(pc, k)).map(([k]) => k) : [])];
@@ -1124,8 +1124,8 @@ function handoutWriting(title, text) {
   lines.forEach((l, i) => g.fillText(l, M, top + i * fs * 1.4));
   handoutShow(cv);
 }
-function handoutShow(cv) { HOST.handout = cv; HOST.show = "handout"; handoutUI(); hostSend(); }
-function handoutUI() { $("#handoutBack").hidden = HOST.show !== "handout" && HOST.show !== "atlas"; hostStatus(); }
+function handoutShow(cv) { HOST.handout = cv; HOST.handoutRev = (HOST.handoutRev || 0) + 1; HOST.show = "handout"; handoutUI(); hostSend(); }
+function handoutUI() { $("#handoutBack").hidden = HOST.show !== "handout" && HOST.show !== "atlas"; hostStatus(); if (typeof liveRefresh === "function") liveRefresh(); /* the live table follows what is shown */ }
 /* ---- tokens ---- */
 function mapCampaignTokens(tokens = HOST.tokens, c = curCampForMap()) {
   const campaignId = c?.id || null, party = c?.party || [];

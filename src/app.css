@@ -2458,3 +2458,14 @@ body:not(.portal-player) #tourBtn{display:none!important}
 .live-light-row{display:flex;gap:8px;justify-content:space-between;align-items:center}
 .live-light-tokens{display:grid;gap:4px;max-height:180px;overflow:auto}
 .live-light-panel input[type=number]{width:64px}
+
+.live-turns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 10px;font-size:13px}
+.live-turns[hidden]{display:none}
+.live-turn{padding:2px 8px;border:1px solid #6b5a3a;border-radius:10px}
+.live-turn.cur{border-color:#fbbf24;background:rgba(251,191,36,.18);font-weight:700}
+.live-turn.unseen{opacity:.7;font-style:italic}
+.live-turn.down{text-decoration:line-through;opacity:.6}
+.live-handout{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center}
+.live-handout[hidden]{display:none}
+.live-handout-box{display:flex;flex-direction:column;gap:8px;align-items:center;max-width:94vw;max-height:94vh}
+.live-handout-box canvas{max-width:94vw;max-height:80vh;object-fit:contain}

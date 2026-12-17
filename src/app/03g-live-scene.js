@@ -87,7 +87,7 @@ function liveSceneFor(uid) {
   /* stage 3: with lighting on, this player's own squares: fog = what they may draw, lit = what they see now */
   const lt = liveLightFor(uid, d, dmFog), fog = lt ? lt.fog : dmFog;
   LIVE_FOGS.set(uid, fog);
-  const tokens = [];
+  const tokens = [], ft = liveTableFight(), turnKey = liveFightTurnKey(ft);
   for (const t of tokenView()) {
     const p = livePartyOf(t, c);
     const mine = !!(p && p.pcId && window.Portal && Portal.ownerOf && Portal.ownerOf(p.pcId) === uid);
@@ -111,6 +111,8 @@ function liveSceneFor(uid) {
     };
     /* the player's own hero: its character id, so their Status panel can change their own sheet */
     if (mine) tok.cid = String(p.pcId).slice(0, 64);
+    /* stage 4: whose turn it is in the fight on the table */
+    if (turnKey && (t.kind === "pc" ? !!p && String(p.id) === turnKey : t.foeId !== undefined && String(t.foeId) === turnKey)) tok.turn = true;
     /* the movement allowance, only on a hero this player can move: its speed and this turn's count, nothing else from the sheet */
     const al = canMove ? liveAllowance(t) : null;
     if (al) tok.move = { speed: al.speed, used: al.used, dash: al.dash, fight: al.fight };
@@ -120,6 +122,10 @@ function liveSceneFor(uid) {
   const areas = LIVE_AREAS.filter(liveAreaPublic).map(a => ({ ...liveAreaShown(a), mine: a.owner === uid }));
   const sc = { t: "scene", map: { id: liveMapId(d), name: String(d.params.name || ""), W: d.W, H: d.H, ppg }, fog: fogEncode(fog), tokens, locked: !!LIVE.locked, enforce: !!LIVE.enforce, areas };
   if (lt) { sc.lit = fogEncode(lt.lit); sc.seen = liveLightOf().seen; } /* squares seen now; whether the rest stay drawn greyed */
+  /* stage 4: the fight's turn order as this player may know it, and the handout the DM is showing */
+  const sentById = new Map(sc.tokens.map(x => [x.id, x]));
+  const fight = ft ? liveFightFor(uid, ft, mapCampaignTokens(), sentById) : null; if (fight) sc.fight = fight;
+  const ho = liveHandoutScene(); if (ho) sc.handout = ho;
   return sc;
 }
 
@@ -181,6 +187,10 @@ async function liveSyncPeer(uid) {
   }
   if (json !== st.scene) { st.scene = json; liveSend(uid, sc); }
   if (mapPic) { if (!liveHostCurrent() || LIVE.peers.get(uid) !== p || p.state !== "open") return; await liveSendBlob(uid, "map:" + sc.map.id, mapPic.blob); }
+  if (sc.handout && st.handout !== sc.handout.id) {
+    const hb = liveHandoutBlob(sc.handout.id), r = hb ? await hb : null;
+    if (r && r.size <= LIVE_PIC_MAX && LIVE.peers.get(uid) === p && p.state === "open") { st.handout = sc.handout.id; await liveSendBlob(uid, "handout:" + sc.handout.id, r); }
+  }
   for (const t of sc.tokens) {
     if (!t.pic || st.pics.has(t.pic)) continue;
     if (LIVE.peers.get(uid) !== p || p.state !== "open") return;
