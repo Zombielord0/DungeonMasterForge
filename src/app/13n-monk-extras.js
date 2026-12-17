@@ -1,0 +1,117 @@
+/* Monk features added after the 2026-12-17 Monk QA: core Monk buttons (2014 and 2024) and subclass features.
+   13b calls monkCoreAbilities from pcAbilities; subclass features join the Abilities list through SUB_ABL (07a) and ACT.
+   Costs follow the ACT rules: an ability whose `res` is "ki" spends S.cost (default 1) when used. */
+const MONK_ALL_DMG=["acid","bludgeoning","cold","fire","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"];
+const monkSubLv=(c,name)=>characterSubclassLevel(c,"Monk",name);
+function monkCoreAbilities(c,add,ed){
+ const L=clsLv(c,"Monk"); if(L<1)return;
+ if(ed==="2014"){
+  if(L>=7)add("Stillness of Mind","Action","End one effect on yourself that is causing you to be charmed or frightened.",null,"Monk");
+  if(L>=14)add("Diamond Soul: reroll","On a failed save","Spend 1 ki to reroll a saving throw you failed and use the new roll.","ki","Monk");
+  if(L>=18){
+   add("Empty Body","Action","Spend 4 ki: for 1 minute you are invisible and have resistance to all damage except force.","ki","Monk");
+   add("Empty Body: Astral Projection","Action","Spend 8 ki to cast Astral Projection without material components. It targets only you.","ki","Monk");
+  }
+  if(L>=20)add("Perfect Self","On initiative","If you roll initiative with no ki points left, you regain 4 ki points.",null,"Monk");
+ }else{
+  if(L>=10)add("Self-Restoration","End of each of your turns","Remove one of these conditions from yourself: Charmed, Frightened or Poisoned. Going without food or drink no longer gives you exhaustion.",null,"Monk");
+  if(L>=14)add("Disciplined Survivor: reroll","On a failed save","Spend 1 Focus Point to reroll a saving throw you failed and use the new roll.","ki","Monk");
+ }
+}
+function monkKiLeft(c){const r=pcResources(c).find(x=>x.key==="ki");return r?resLeft(c,r):0;}
+Object.assign(ACT,{
+ "Deflect Missiles":{kind:"instant",choices:[["reduce","Reduce the damage"],["throw","Catch it and throw it back · 1 ki"]],cost:(c,ch)=>ch==="throw"?1:0,
+  use:(c,ch)=>{const r=rollDice("1d10"+sgn(c.mods.dex+clsLv(c,"Monk")));
+   if(ch!=="throw")return "Deflect Missiles: "+r.text+". Reduce the ranged weapon attack's damage by "+r.total+" (to a minimum of 0); confirm your reaction.";
+   const a=rollDice("1d20"+sgn(Math.max(c.mods.dex,c.mods.str)+c.prof)),d=rollDice("1d"+maDie(c)+sgn(c.mods.dex));
+   return "Deflect Missiles: "+r.text+". If that reduced the damage to 0 you caught it. Throw it back (range 20/60 ft, you are proficient): attack "+a.text+"; "+d.text+" damage on a hit.";}},
+ "Deflect Attacks":{kind:"instant",choices:[["reduce","Reduce the damage"],["redirect","Redirect it · 1 Focus Point"]],cost:(c,ch)=>ch==="redirect"?1:0,
+  use:(c,ch)=>{const r=rollDice("1d10"+sgn(c.mods.dex+clsLv(c,"Monk")));
+   if(ch!=="redirect")return "Deflect Attacks: "+r.text+". Reduce the attack's damage by "+r.total+" (to a minimum of 0); confirm your reaction"+(clsLv(c,"Monk")>=13?" (Deflect Energy: any damage type).":" (Bludgeoning, Piercing or Slashing only).");
+   const d=rollDice("2d"+maDie(c)+sgn(c.mods.dex));
+   return "Deflect Attacks: "+r.text+". If that reduced the damage to 0, redirect it at a creature you can see: within 5 feet for a melee attack, or within 60 feet and not behind Total Cover for a ranged one. Dexterity save DC "+(8+c.prof+c.mods.wis)+" or it takes "+d.text+" damage of the attack's type.";}},
+ "Stillness of Mind":{kind:"instant",use:()=>"Stillness of Mind: one effect on you that is charming or frightening you ends."},
+ "Diamond Soul: reroll":{kind:"instant",use:()=>"Diamond Soul: reroll the failed saving throw and use the new roll."},
+ "Empty Body":{kind:"toggle",cost:4,fx:()=>({res:MONK_ALL_DMG.filter(t=>t!=="force"),notes:["Empty Body: invisible, 1 minute; resistance to all damage except force."]})},
+ "Empty Body: Astral Projection":{kind:"instant",cost:8,use:()=>"Astral Projection cast on yourself alone, with no material components."},
+ "Perfect Self":{kind:"instant",use:c=>monkKiLeft(c)>0?"Perfect Self: you still have ki points, so nothing is regained.":"Perfect Self: regained "+restoreResource(c,"ki",4)+" ki points."},
+ "Self-Restoration":{kind:"instant",choices:[["charmed","Remove Charmed"],["frightened","Remove Frightened"],["poisoned","Remove Poisoned"]],use:(c,ch)=>{const had=condOn(c,ch);if(had)pcCondToggle(c,ch,false);return "Self-Restoration: "+cap1(ch)+(had?" removed from you.":" was not on you.");}},
+ "Disciplined Survivor: reroll":{kind:"instant",use:()=>"Disciplined Survivor: reroll the failed saving throw and use the new roll."},
+ "Fleet Step":{kind:"instant",use:()=>"Fleet Step: after you take a Bonus Action other than Step of the Wind, you can also use Step of the Wind as part of it."},
+ "Tranquility":{kind:"toggle",fx:c=>({notes:["Tranquility: the Sanctuary spell is on you until your next long rest (save DC "+(8+c.prof+c.mods.wis)+"); it ends early as the spell normally does."]})}
+});
+Object.assign(SUB_ABL,{
+ "Fleet Step":{when:"After a Bonus Action"},
+ "Tranquility":{when:"After a long rest"}
+});
+
+/* ---------- Subclass features (2014 and 2024) ---------- */
+const monkDC=c=>8+c.prof+c.mods.wis;
+const monkDie=c=>"1d"+maDie(c);
+const FOUR_EL_MAX=lv=>lv>=17?6:lv>=13?5:lv>=9?4:lv>=5?3:0;
+function monkFourElChoices(c){
+ const lv=monkSubLv(c,"Way of the Four Elements"),most=FOUR_EL_MAX(lv),out=[];
+ for(const d of fourElementsKnown(c)){
+  const base=d[2];
+  out.push([d[0]+"|0",d[0]+" ("+base+" ki)"]);
+  const scales=!!d[3]||d[0]==="Water Whip"||d[0]==="Fist of Unbroken Air"||d[0]==="Fangs of the Fire Snake";
+  if(scales)for(let n=1;base+n<=most&&(d[0]!=="Fangs of the Fire Snake"||n<=1);n++)out.push([d[0]+"|"+n,d[0]+" +"+n+" ki ("+(base+n)+" ki)"]);
+ }
+ return out;
+}
+function monkFourElUse(c,ch){
+ const [name,ns]=String(ch).split("|"),n=+ns||0,d=fourElementsKnown(c).find(x=>x[0]===name);
+ if(!d)return "Choose a discipline you know.";
+ const dc=monkDC(c);
+ if(name==="Water Whip"||name==="Fist of Unbroken Air")
+  return roll(name,(3+n)+"d10","damage","Bludgeoning; "+(name==="Water Whip"?"DEX":"STR")+" save DC "+dc+" for half. "+d[4]);
+ if(name==="Fangs of the Fire Snake")return n?roll(name,"1d10","damage","Extra fire damage on a hit (1 extra ki spent). Unarmed reach +10 ft this turn, fire damage."):name+": "+d[4];
+ if(d[3]){const base=d[3],lvl=n?" at +"+n+" spell level"+(n>1?"s":""):"";return name+": cast "+base+lvl+" without material components; spell save DC "+dc+".";}
+ return name+": "+d[4];
+}
+Object.assign(ACT,{
+ "Disciple of the Elements":{kind:"instant",choices:monkFourElChoices,
+  cost:(c,ch)=>{const [name,ns]=String(ch).split("|"),d=fourElementsKnown(c).find(x=>x[0]===name);return d?d[2]+(+ns||0):0;},
+  use:(c,ch)=>monkFourElUse(c,ch)},
+ /* Drunken Master */
+ "Drunken Technique":{kind:"toggle",noCost:true,fx:c=>({speed:[10,"Drunken Technique"],notes:["Drunken Technique: this turn's Flurry of Blows also gives you Disengage."]})},
+ "Redirect Attack":{kind:"instant",cost:1,use:()=>"Redirect Attack: the missed melee attack hits another creature you can see within 5 feet of you instead."},
+ "Drunkard's Luck":{kind:"instant",cost:2,use:()=>"Drunkard's Luck: cancel the disadvantage on this ability check, attack roll or saving throw."},
+ "Intoxicated Frenzy":{kind:"instant",use:()=>"Intoxicated Frenzy: your Flurry of Blows can make up to five attacks, each at a different creature."},
+ /* Kensei */
+ "Agile Parry":{kind:"toggle",fx:()=>({ac:[2,"Agile Parry"],notes:["Agile Parry: +2 AC until your next turn starts while you hold a kensei weapon."]})},
+ "Kensei's Shot":{kind:"toggle",fx:()=>({atk:[{f:"ranged",extra:"1d4",label:"Kensei's Shot +1d4"}]})},
+ "One with the Blade":{kind:"instant",cost:1,use:c=>roll("One with the Blade",monkDie(c),"damage","Extra damage of the weapon's type, once per turn on a kensei weapon hit")},
+ "Sharpen the Blade":{kind:"toggle",choices:[["1","1 ki (+1)"],["2","2 ki (+2)"],["3","3 ki (+3)"]],cost:(c,ch)=>+ch||1,
+  fx:(c,ch)=>({atk:[{f:"weapon",hit:+ch||1,dmg:+ch||1,label:"Sharpen the Blade +"+(+ch||1)}]})},
+ "Unerring Accuracy":{kind:"instant",use:()=>"Unerring Accuracy: reroll the missed attack roll with a monk weapon (once per turn)."},
+ /* Astral Self */
+ "Arms of the Astral Self":{kind:"instant",cost:1,use:c=>"Arms of the Astral Self: "+rollMsg("Force damage",'2d'+maDie(c),"to each chosen creature within 10 feet that fails a DC "+monkDC(c)+" Dexterity save")},
+ "Visage of the Astral Self":{kind:"instant",cost:1,use:()=>"Visage of the Astral Self: darkvision 120 ft, advantage on Insight and Intimidation, and you can speak at 600 ft."},
+ "Body of the Astral Self":{kind:"instant",use:c=>{const r=rollDice("1d10"+sgn(c.mods.wis));return "Body of the Astral Self (reaction): reduce the Acid, Cold, Fire, Force, Lightning or Thunder damage by "+Math.max(1,r.total)+" ("+r.text+").";}},
+ "Awakened Astral Self":{kind:"toggle",cost:5,fx:()=>({ac:[2,"Awakened Astral Self"],notes:["Awakened Astral Self: arms, visage and body for 10 minutes; Extra Attack gives three attacks if each uses the arms."]})},
+ /* Shadow */
+ "Shadow Arts":{kind:"instant",choices:c=>edOf(c)==="2024"?[["darkness","Darkness (1 Focus Point)"]]:[["darkness","Darkness (2 ki)"],["darkvision","Darkvision (2 ki)"],["pass","Pass without Trace (2 ki)"],["silence","Silence (2 ki)"]],
+  cost:c=>edOf(c)==="2024"?1:2,
+  use:(c,ch)=>edOf(c)==="2024"?"Shadow Arts: Darkness cast without components; you see inside it, and you can move it 60 ft at the start of each of your turns.":"Shadow Arts: "+cap1(ch==="pass"?"pass without trace":ch)+" cast without material components."},
+ "Shadow Step":{kind:"instant",use:c=>"Shadow Step: teleport up to 60 ft to a visible empty space in dim light or darkness. Your next melee attack this turn has advantage."},
+ "Opportunist":{kind:"instant",use:()=>"Opportunist (reaction): make a melee attack against the creature that was just hit by someone else within 5 feet of you."},
+ "Cloak of Shadows":{kind:"toggle",block:c=>edOf(c)==="2024"&&!monkCanPay(c,"ki",3)?"Cloak of Shadows needs 3 Focus Points.":"",start:c=>{if(edOf(c)==="2024")monkPay(c,"ki",3);return "Cloak of Shadows active"+(edOf(c)==="2024"?" (3 Focus Points spent).":".");},fx:c=>({notes:["Cloak of Shadows: invisible while in dim light or darkness"+(edOf(c)==="2024"?" (up to 1 minute; your Flurry of Blows costs no Focus Points)":"")+"."]})},
+ /* Long Death */
+ "Touch of Death":{kind:"instant",use:c=>{const n=Math.max(1,clsLv(c,"Monk")+c.mods.wis);return giveTemp(c,n)?"Touch of Death: you gain "+n+" temporary hit points.":"Touch of Death: you keep your existing temporary hit points ("+c.hpTemp+")."}},
+ "Hour of Reaping":{kind:"instant",use:c=>"Hour of Reaping: creatures within 30 feet that can see you make a Wisdom save, DC "+monkDC(c)+", or are frightened until the end of your next turn."},
+ "Touch of the Long Death":{kind:"instant",choices:[...Array(10)].map((_,i)=>[String(i+1),(i+1)+" ki ("+(i+1)*2+"d10)"]),cost:(c,ch)=>+ch||1,
+  use:(c,ch)=>roll("Touch of the Long Death",(2*(+ch||1))+"d10","damage","Necrotic; Constitution save DC "+monkDC(c)+" for half")},
+ /* Mercy */
+ "Hand of Ultimate Mercy":{kind:"instant",
+  block:c=>monkCanPay(c,"ki",5)?"":"Hand of Ultimate Mercy needs 5 "+(edOf(c)==="2024"?"Focus":"ki")+" points.",
+  use:c=>{monkPay(c,"ki",5);return roll("Hand of Ultimate Mercy","4d10"+sgn(c.mods.wis),"heal","The creature returns to life with that many hit points (5 points spent). It returns without Blinded, Deafened, Paralyzed, Poisoned or Stunned.");}},
+ "Hand of Harm":{kind:"instant",use:c=>roll("Hand of Harm",monkDie(c)+sgn(c.mods.wis),"damage","Necrotic damage"+(monkSubLv(c,edOf(c)==="2024"?"Warrior of Mercy":"Way of Mercy")>=6?"; Physician's Touch: the target is also Poisoned until the end of your next turn":""))},
+ "Hand of Healing":{kind:"instant",use:c=>roll("Hand of Healing",monkDie(c)+sgn(c.mods.wis),"heal","Hit points restored"+(monkSubLv(c,edOf(c)==="2024"?"Warrior of Mercy":"Way of Mercy")>=6?"; Physician's Touch: also ends one disease"+" or Blinded, Deafened, Paralyzed, Poisoned or Stunned":""))}
+});
+Object.assign(SUB_ABL,{
+ "Drunken Technique":{when:"With Flurry of Blows"},"Redirect Attack":{when:"Reaction",uses:"ki"},"Drunkard's Luck":{when:"On disadvantage",uses:"ki"},"Intoxicated Frenzy":{when:"With Flurry of Blows"},
+ "Agile Parry":{when:"After an unarmed strike"},"Kensei's Shot":{when:"Bonus action"},"One with the Blade":{when:"On hit",uses:"ki"},"Sharpen the Blade":{when:"Bonus action",uses:"ki"},"Unerring Accuracy":{when:"On a miss"},
+ "Arms of the Astral Self":{when:"Bonus action",uses:"ki"},"Visage of the Astral Self":{when:"Bonus action",uses:"ki"},"Body of the Astral Self":{when:"Reaction"},"Awakened Astral Self":{when:"Bonus action",uses:"ki"},
+ "Touch of Death":{when:"When you drop a creature to 0 HP"},"Hour of Reaping":{when:"Action"},"Touch of the Long Death":{when:"Action",uses:"ki"}
+});

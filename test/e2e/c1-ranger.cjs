@@ -78,6 +78,16 @@ const { chromium } = require("playwright");
       assert.equal((swS.match(/target \d: attack/g) || []).length, 5, `${ed} Steel Wind Strike targets`);
     }
     console.log("PASS Cordon of Arrows save and Steel Wind Strike five attacks");
+    /* Batch 1: base Ranger features show on the sheet */
+    const b1 = await page.evaluate(() => {
+      const names = (ed) => pcAbilities(pcEnsure(generateCharacter({ seed:"RANGER-B1", ed, cls:"Ranger", level:20, race:"Human", bg:"Sage", subclass:"Hunter" }))).map(a => a.name);
+      const c = pcEnsure(generateCharacter({ seed:"RANGER-B1", ed:"2014", cls:"Ranger", level:20, race:"Human", bg:"Sage", subclass:"Hunter" }));
+      return { n14:names("2014"), n24:names("2024"), run:actRun(c, "Primeval Awareness", "slot1") };
+    });
+    for (const n of ["Primeval Awareness", "Hide in Plain Sight", "Vanish", "Foe Slayer"]) assert.ok(b1.n14.includes(n), "2014 " + n);
+    for (const n of ["Relentless Hunter", "Precise Hunter"]) assert.ok(b1.n24.includes(n), "2024 " + n);
+    assert.match(b1.run, /Primeval Awareness for 1 minute/);
+    console.log("PASS base Ranger features (batch 1)");
     assert.deepEqual(errors, []);
   } finally {
     if (browser) await browser.close();

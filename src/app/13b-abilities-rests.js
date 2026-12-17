@@ -1633,6 +1633,8 @@ function pcAbilities(c) {
   }
   if(portentCount(c))add("Portent record","Long Rest",portentDice(c).length?portentDice(c).map(d=>d.value+(d.spent?" (spent)":"")).join(" · "):"No foretelling dice recorded; use Portent to initialize at the table.",null,"Wizard");
   if (has("Rage")) add("Rage", "Bonus action", `+${CLV("Barbarian") >= 16 ? 4 : CLV("Barbarian") >= 9 ? 3 : 2} damage on Strength melee attacks, resistance to bludgeoning, piercing and slashing, advantage on Strength checks and saves. No spellcasting while raging.`, "rage");
+  if (has("Relentless Rage")) add("Relentless Rage", "When you drop to 0 HP while raging", `Make a DC ${10 + 5 * (+c.relentlessUses || 0)} Constitution save. On a success you drop to ${ed === "2024" ? "twice your Barbarian level (" + 2 * CLV("Barbarian") + ")" : "1"} hit points instead. The DC rises by 5 after each use and resets on a short or long rest.`);
+  if (has("Instinctive Pounce") && ed === "2024") add("Instinctive Pounce", "When you enter Rage", `Move up to half your Speed (${Math.floor((+c.speed || 30) / 2)} ft) as part of the same Bonus Action.`);
   if(ed==="2024"&&classFeatureLevel(c,"Barbarian")>=15)add("Persistent Rage recovery","On initiative","Regain all expended Rage uses, once per Long Rest.","persistentRage");
   if(ed==="2024"&&clsLv(c,"Druid")>=2)add("Wild Companion","Magic action","Expend a Wild Shape use or spell slot to cast Find Familiar without Material components. The Fey familiar disappears at your next Long Rest.");
   if(ed==="2024"&&clsLv(c,"Druid")>=5)add("Wild Resurgence","No action","Spend a spell slot to regain Wild Shape when none remain, or spend one Wild Shape use to regain an expended level 1 slot once per Long Rest.");
@@ -1653,6 +1655,7 @@ function pcAbilities(c) {
   if (has("Second Wind")) add("Second Wind", "Bonus action", `Regain 1d10 + ${CLV("Fighter")} hit points.`, "wind");
   if (has("Action Surge")) add("Action Surge", "Free", ed==="2024"?"Take one additional action on your turn, except the Magic action.":"Take one additional action on your turn.", "surge");
   if (has("Indomitable")) add("Indomitable", "On a failed save", `Reroll a saving throw you failed${ed === "2024" ? `, adding +${CLV("Fighter")}` : ""}.`, "indom");
+  fighterFeatureRows(c, add);
   if (has("Martial Arts")) { const wm = Math.max(m.str, m.dex), d = ed === "2024" ? (CLV("Monk") >= 17 ? 12 : CLV("Monk") >= 11 ? 10 : CLV("Monk") >= 5 ? 8 : 6) : (CLV("Monk") >= 17 ? 10 : CLV("Monk") >= 11 ? 8 : CLV("Monk") >= 5 ? 6 : 4); add("Martial Arts", "Bonus action", monkMartialArts(c) ? `After the Attack action, make an unarmed strike: ${sgn(wm + prof)} to hit, 1d${d}${wm ? sgn(wm) : ""} bludgeoning.` : "Not active while you wear armor or hold a shield: the Martial Arts die and the bonus unarmed strike need both hands and body free of them. Take it off to use Martial Arts."); }
   if(ed==="2014"&&has("Ki"))add("Ki","Bonus action","1 point each: Flurry of Blows, Patient Defense, Step of the Wind.","ki");
   if(ed==="2024"&&clsLv(c,"Monk")>=2){
@@ -1664,7 +1667,8 @@ function pcAbilities(c) {
   if(has("Stunning Strike"))add("Stunning Strike","On hit",ed==="2024"?`Once per turn: CON save DC ${wisDC}; stunned until your next turn starts on failure, halved Speed and Advantage on next incoming attack until then on success.`:`Spend 1 point: CON save DC ${wisDC} or stunned until the end of your next turn.`,"ki");
   if (has("Deflect Missiles")||has("Deflect Attacks")) add(ed === "2024" ? "Deflect Attacks" : "Deflect Missiles", "Reaction", ed === "2024"
     ? `Reaction when an attack hits you${CLV("Monk") >= 13 ? " (any damage type)" : " and deals Bludgeoning, Piercing or Slashing damage"}: reduce the damage by 1d10 + ${m.dex + CLV("Monk")}. If that reduces it to 0, spend 1 Focus Point to redirect it at a creature (within 5 feet for melee, 60 feet for ranged): Dexterity save DC ${wisDC} or 2d${maDie(c)}${sgn(m.dex)} damage.`
-    : `Reaction when a ranged weapon attack hits you: reduce the damage by 1d10 + ${m.dex + CLV("Monk")}. If that reduces it to 0, you can catch it and spend 1 ki to throw it back (ranged, 20/60 ft).`);
+    : `Reaction when a ranged weapon attack hits you: reduce the damage by 1d10 + ${m.dex + CLV("Monk")}. If that reduces it to 0, you can catch it and spend 1 ki to throw it back (ranged, 20/60 ft).`, "ki");
+  monkCoreAbilities(c,add,ed);
   if (has("Slow Fall")) add("Slow Fall", "Reaction", `Reduce falling damage by ${5 * CLV("Monk")}.`);
   if (has("Sneak Attack")) add("Sneak Attack", "On hit, once per turn", `+${Math.ceil(CLV("Rogue") / 2)}d6 damage with a finesse or ranged weapon, with Advantage or an eligible non-Incapacitated ally within 5 feet of the target and no Disadvantage.`);
   if(ed==="2024"&&clsLv(c,"Rogue")>=5)add("Cunning Strike","On a confirmed Sneak Attack hit","Choose effects and pay their Sneak Attack dice costs before rolling the remaining damage. Target saves, positioning, timing and damage type are adjudicated manually.");
@@ -1690,6 +1694,13 @@ function pcAbilities(c) {
   if (has("Favored Enemy") && ed === "2024") add("Hunter's Mark", "Bonus action", `Cast without a spell slot: +1d${has("Foe Slayer") ? 10 : 6} damage to the marked creature, advantage to track it.`, "hmark");
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=10)add("Tireless","Magic action","Gain temporary HP (1d8 + Wisdom modifier, minimum 1). Short rests also reduce exhaustion by one.","rangerTireless");
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=14)add("Nature’s Veil","Bonus action","Gain the Invisible condition through the end of your next turn. Track the condition duration manually.","rangerVeil");
+  /* Ranger class features that act at the table (QA, 2026-12-17) */
+  if(ed==="2014"&&has("Primeval Awareness"))add("Primeval Awareness","Action","Spend a Ranger spell slot: for 1 minute per slot level, sense whether aberrations, celestials, dragons, elementals, fey, fiends or undead are within 1 mile (6 miles in your favored terrain). It shows neither where they are nor how many.");
+  if(ed==="2014"&&has("Hide in Plain Sight"))add("Hide in Plain Sight","1 minute","Spend 1 minute camouflaging yourself against a solid surface at least as tall and wide as you: +10 to Stealth checks while you stay still and do not move or take actions. Moving or acting ends it.");
+  if(ed==="2014"&&has("Vanish"))add("Vanish","Bonus action","Take the Hide action as a Bonus Action. You also can't be tracked by nonmagical means unless you choose to leave a trail.");
+  if(ed==="2014"&&has("Foe Slayer"))add("Foe Slayer","Once per turn",`Add your Wisdom modifier (+${Math.max(0,c.mods.wis)}) to the attack roll or the damage roll of an attack against one of your favored enemies. Choose after the roll, before the result is declared.`);
+  if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=13)add("Relentless Hunter","Passive","Taking damage can't break your Concentration on Hunter's Mark.");
+  if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=17)add("Precise Hunter","Passive","You have Advantage on attack rolls against the creature currently marked by your Hunter's Mark.");
   if(ed==="2024"&&classFeatureLevel(c,"Sorcerer")>=1)add("Innate Sorcery","Bonus action","For 1 minute: +1 Sorcerer spell save DC and Advantage on Sorcerer spell attacks. End the toggle when it expires.","innateSorcery");
   if(ed==="2014"&&clsLv(c,"Warlock")>=20)add("Eldritch Master","1 minute","Entreat your patron for a minute to regain all your expended Pact Magic slots. You must finish a long rest before you can do it again.","eldritchMaster");
   if(ed==="2024"&&clsLv(c,"Warlock")>=2)add("Magical Cunning","1 minute","Recover expended Pact Magic slots: "+(clsLv(c,"Warlock")>=20?"all":"up to half the maximum, rounded up")+".","magicalCunning");
@@ -2001,6 +2012,28 @@ const wearingArmor = c => (c.inv || []).some(i => i.eq && (+i.qty || 0) > 0 && (
 const wearingHeavyArmor = c => (c.inv || []).some(i => i.eq && (+i.qty || 0) > 0 && (a => a && a.cat !== "Shield" && /^Heavy/i.test(a.cat))(eqArmorOf(i, edOf(c))));
 const isActive = (c, n) => !!(c.active || {})[n];
 const maDie = c => { const lv = clsLv(c, "Monk") || c.level; return edOf(c) === "2024" ? (lv >= 17 ? 12 : lv >= 11 ? 10 : lv >= 5 ? 8 : 6) : (lv >= 17 ? 10 : lv >= 11 ? 8 : lv >= 5 ? 6 : 4); };
+const barbarianRageNotes = c => {
+  const bLv = () => classFeatureLevel(c, "Barbarian"), sl = n => characterSubclassLevel(c, "Barbarian", n), out = [], bl = classFeatureLevel(c, "Barbarian");
+  if (sl("Path of the Berserker") >= 6) out.push("Mindless Rage: you can't be charmed or frightened while raging, and such effects on you are suspended");
+  if (sl("Path of the Zealot") >= 3) out.push(`Divine Fury: the first creature you hit each turn takes an extra 1d6 + ${Math.floor(bl / 2)} necrotic or radiant damage`);
+  if (sl("Path of the Zealot") >= 14 && edOf(c) === "2014") out.push("Rage beyond Death: 0 hit points doesn't knock you out while raging; you still make death saves and die if still at 0 when the rage ends");
+  if (sl("Path of Hellfire") >= 3) out.push(`Hellish Aspect: your first weapon hit each turn deals an extra ${bLv(c) >= 10 ? 2 : 1}d6 fire damage`);
+  if (sl("Path of Hellfire") >= 14) out.push("Devilish Essence: advantage on saves against spells and magical effects");
+  if (sl("Path of the Ancestral Guardian") >= 3) out.push("Ancestral Protectors: the first creature you hit each turn has disadvantage attacking anyone but you until your next turn");
+  return out;
+};
+const barbarianRageAtk = c => {
+  const sl = n => characterSubclassLevel(c, "Barbarian", n), bl = classFeatureLevel(c, "Barbarian"), out = [];
+  if (sl("Path of the Zealot") >= 3) out.push({ f: "weapon", extra: `+1d6+${Math.floor(bl / 2)} radiant or necrotic`, label: "Divine Fury (first hit each turn)" });
+  if (sl("Path of Hellfire") >= 3) out.push({ f: "weapon", extra: `+${bl >= 10 ? 2 : 1}d6 fire`, label: "Hellish Aspect (first hit each turn)" });
+  return out;
+};
+const barbarianRageRes = c => {
+  const sl = n => characterSubclassLevel(c, "Barbarian", n), out = [];
+  if (sl("Path of Hellfire") >= 3) out.push("fire");
+  if (sl("Path of the Elements") >= 10) out.push("cold", "fire", "lightning");
+  return out;
+};
 const rageDmg = c => { const l = classFeatureLevel(c, "Barbarian"); return l >= 16 ? 4 : l >= 9 ? 3 : 2; };
 const PSIONIC_FEATURES=new Set(["Psionic Power","Protective Field","Psionic Strike","Telekinetic Movement","Psi-Powered Leap","Telekinetic Thrust","Telekinetic Adept","Guarded Mind","Bulwark of Force","Telekinetic Master","Psi-Bolstered Knack","Psychic Whispers","Soul Blades","Homing Strikes","Psychic Teleportation","Psychic Veil","Rend Mind"]);
 const isPsionicOwner=o=>o&&(o.cls==="Fighter"&&o.name==="Psi Warrior"||o.cls==="Rogue"&&o.name==="Soulknife");
@@ -3749,9 +3782,34 @@ const ACT = {
   "Nature’s Veil":{kind:"instant",use:c=>{c.conds={...(c.conds||{}),invisible:true};return "Invisible until the end of your next turn; remove the condition then."; }},
   "Telekinetic Shove": { kind: "instant", choices:[["toward","Confirm visible creature within 30 ft; pull"],["away","Confirm visible creature within 30 ft; push"]],use: (c,ch) => `Telekinetic Shove: Strength save DC ${8 + c.prof + c.mods[featCastingAbility(c, "Telekinetic")]}. On failure move 5 ft ${ch==="toward"?"toward":"away from"} you. Apply to the confirmed target at the table.` },
   // ---------- Barbarian
-  Rage: { kind: "toggle", block: c => edOf(c) === "2024" && wearingHeavyArmor(c) ? "You can't enter a Rage while wearing Heavy armor." : "", fx: c => wearingHeavyArmor(c) ? { notes: ["Heavy armor: Rage gives no damage bonus, resistance or Strength advantage while you wear it (you still can't cast spells or concentrate)"] } : ({ atk: [{ f: edOf(c)==="2024"?"strWeapon":"strMelee", dmg: rageDmg(c), label: `Rage +${rageDmg(c)}` }], res: ["bludgeoning", "piercing", "slashing"], notes: ["Advantage on Strength checks and Strength saving throws", "You can't cast spells or concentrate while raging"] }),
+  Rage: { kind: "toggle", block: c => edOf(c) === "2024" && wearingHeavyArmor(c) ? "You can't enter a Rage while wearing Heavy armor." : "", fx: c => wearingHeavyArmor(c) ? { notes: ["Heavy armor: Rage gives no damage bonus, resistance or Strength advantage while you wear it (you still can't cast spells or concentrate)"] } : ({ atk: [{ f: edOf(c)==="2024"?"strWeapon":"strMelee", dmg: rageDmg(c), label: `Rage +${rageDmg(c)}` }, ...barbarianRageAtk(c)], res: ["bludgeoning", "piercing", "slashing", ...barbarianRageRes(c)], notes: ["Advantage on Strength checks and Strength saving throws", "You can't cast spells or concentrate while raging", ...barbarianRageNotes(c)] }),
     start: c => { const bl=characterSubclassLevel(c,"Barbarian","Path of the World Tree"),tree=bl>=3&&giveTemp(c,bl); if (c.conc) { toast(`Rage ends your concentration on ${c.conc.spell}.`); delete c.conc; } if (wearingHeavyArmor(c)) return `${c.name} rages, but heavy armor blocks every benefit of Rage until it comes off.`; return `${c.name} rages: +${rageDmg(c)} damage on Strength ${edOf(c) === "2024" ? "weapon and Unarmed Strike attacks" : "melee attacks"}, resistance to bludgeoning, piercing and slashing.${tree ? ` Vitality of the Tree: ${bl} temporary hit points.` : ""}`; } },
   "Reckless Attack": { kind: "toggle", fx: c => ({ atk: [{ f: edOf(c) === "2024" ? "strWeapon" : "strMelee", adv: "advantage (Reckless)" }], notes: ["Attacks against you have advantage until your next turn"] }), start: () => "Reckless Attack: advantage on your Strength attacks this turn; attacks against you have advantage until your next turn." },
+  "Relentless Rage": { kind: "instant", noCost: true, use: c => {
+    if (!isActive(c, "Rage")) return "Relentless Rage only works while you are raging.";
+    const dc = 10 + 5 * (+c.relentlessUses || 0), r = rollDice("1d20"), con = pcSaveBonus(c, "con"), total = r.total + con, hp = edOf(c) === "2024" ? 2 * classFeatureLevel(c, "Barbarian") : 1;
+    c.relentlessUses = (+c.relentlessUses || 0) + 1;
+    if (total >= dc) { c.hpCur = hp; c.death = { s:0, f:0 }; if (c.conds) delete c.conds.unconscious; return `Relentless Rage: Constitution save ${total} vs DC ${dc}. Success: you drop to ${hp} hit points instead of 0. Next DC ${dc + 5}.`; }
+    return `Relentless Rage: Constitution save ${total} vs DC ${dc}. Failure: you drop to 0 hit points. Next DC ${dc + 5}.`;
+  } },
+  "Storm Aura": { kind: "persist", choices: [["desert", "Desert"], ["sea", "Sea"], ["tundra", "Tundra"]], fx: (c, ch) => {
+    const l = classFeatureLevel(c, "Barbarian"), n = 2 + (l >= 5) + (l >= 10) + (l >= 15) + (l >= 20), dice = 1 + (l >= 10) + (l >= 15) + (l >= 20), dc = 8 + c.prof + (c.mods?.con || 0), out = { notes: [], res: [] };
+    if (isActive(c, "Rage")) out.notes.push(ch === "desert" ? `Storm Aura (Desert): at the end of each of your turns every other creature in your 10 ft aura takes ${n} fire damage, no save` : ch === "sea" ? `Storm Aura (Sea): as a bonus action choose one creature you can see in the aura; DEX save DC ${dc}, ${dice}d6 lightning on a failure, half on a success` : `Storm Aura (Tundra): when it activates, each creature you choose in the aura gains ${n} temporary hit points`);
+    if (l >= 6) { /* Storm Soul */
+      if (ch === "desert") { out.res.push("fire"); out.notes.push("Storm Soul (Desert): fire resistance, you ignore extreme heat, and you can ignite a flammable object by touch"); }
+      if (ch === "sea") { out.res.push("lightning"); out.swim = 30; out.notes.push("Storm Soul (Sea): lightning resistance, breathe underwater, swim speed 30 ft"); }
+      if (ch === "tundra") { out.res.push("cold"); out.notes.push("Storm Soul (Tundra): cold resistance, you ignore extreme cold, and you can freeze a 5 ft cube of water by touch"); }
+    }
+    if (l >= 10 && isActive(c, "Rage")) out.notes.push("Shielding Storm: allies you choose inside your aura share your Storm Soul resistance");
+    if (l >= 14 && isActive(c, "Rage")) out.notes.push(ch === "desert" ? `Raging Storm (Desert): when a creature in your aura hits you, DEX save DC ${dc} or it takes ${Math.floor(l / 2)} fire damage` : ch === "sea" ? `Raging Storm (Sea): when you hit a creature in your aura, STR save DC ${dc} or it falls prone` : `Raging Storm (Tundra): when your aura activates, a creature you choose in it makes a STR save DC ${dc} or its speed becomes 0 until your next turn`);
+    return out;
+  } },
+  Retaliation: { kind: "instant", noCost: true, use: c => {
+    const a = (c.attacks || []).find(x => x.melee !== false && !/unarmed/i.test(x.name)) || (c.attacks || [])[0];
+    if (!a) return "Retaliation: no melee attack on the sheet.";
+    const hit = rollDice("1d20"), tot = hit.total + (+a.hit || 0);
+    return `Retaliation (reaction): you took damage from a creature within 5 ft. Melee attack with ${a.name}: d20 ${hit.total} ${sgn(+a.hit || 0)} = ${tot}. Roll its damage from the attack list on a hit.`;
+  } },
   Frenzy: { kind: "toggle", needs: "Rage", fx: c => edOf(c) === "2024" ? { notes: [`Frenzy: the first Reckless Strength hit each turn deals +${rageDmg(c)}d6`] } : { notes: ["Frenzy: one melee weapon attack as a bonus action each turn; one level of exhaustion when the rage ends"] } },
   "Totem Spirit": { kind: "persist", choices: [["bear", "Bear"], ["eagle", "Eagle"], ["wolf", "Wolf"]], fx: (c, ch) => !isActive(c, "Rage") ? {} : ch === "bear" ? { res: DMG_LIST.filter(d => d !== "psychic"), notes: ["Bear totem: resistance to all damage except psychic while raging"] } : ch === "eagle" ? { notes: ["Eagle totem: enemies have disadvantage on opportunity attacks against you; Dash as a bonus action"] } : { notes: ["Wolf totem: friends have advantage on melee attacks against enemies within 5 ft of you"] } },
   "Aspect of the Beast": { kind: "persist", choices: [["bear", "Bear"], ["eagle", "Eagle"], ["wolf", "Wolf"]], fx: (c, ch) => ({ notes: [ch === "bear" ? "Aspect of the Bear: double carrying capacity, advantage on Strength checks to push, pull, lift or break" : ch === "eagle" ? "Aspect of the Eagle: see clearly up to 1 mile; dim light doesn't hinder Perception" : "Aspect of the Wolf: track at a fast pace, move stealthily at a normal pace"] }) },
@@ -3938,6 +3996,8 @@ const ACT = {
     if (edOf(c) === "2014" || f?.subEdition === "2014") return roll("Dread Ambusher", "1d8", "damage", "Extra damage of the weapon's type when the one extra attack you make on the first turn of the fight hits");
     return roll("Dread Ambusher", (c.feats || []).some(f => f.f === "Stalker's Flurry") ? "2d8" : "2d6", "damage", "Psychic damage on this hit");
   } },
+  "Primeval Awareness": { kind: "instant", noCost: true, choices: c => pcResources(c).filter(r => /^slot[1-5]$/.test(r.key) && resLeft(c, r) > 0).map(r => [r.key, `Level ${r.key.slice(4)} slot (${r.key.slice(4)} minute${r.key === "slot1" ? "" : "s"})`]),
+    use: (c, ch) => { if (!/^slot[1-5]$/.test(ch || "")) return "No Ranger spell slot left."; c.used[ch] = (+c.used[ch] || 0) + 1; const n = +ch.slice(4); return `Primeval Awareness for ${n} minute${n === 1 ? "" : "s"}: sense aberrations, celestials, dragons, elementals, fey, fiends and undead within 1 mile (6 miles in favored terrain). No location or count.`; } },
   "Fey Reinforcements": { kind: "instant", dialog: c => castDialog(c,edOf(c),"Summon Fey") },
   "Misty Wanderer": { kind: "instant", dialog: c => castDialog(c,edOf(c),"Misty Step") },
   "Steps of the Fey": { kind: "instant", dialog: c => castDialog(c,edOf(c),"Misty Step") },
@@ -3968,6 +4028,7 @@ const ACT = {
   }, cost: (c,ch)=>+ch, use: (c,ch,spent)=>roll("Healing Light",spent+"d6","heal","Restore HP to yourself or one visible creature within 60 ft; confirm Bonus Action and recipient.") },
   "Searing Vengeance": { kind: "instant", use: c => area("Searing Vengeance", `2d8${sgn(c.mods.cha)}`, null, 0, "Radiant", "The creature stands up with half its hit points. Each creature of your choice within 30 ft takes radiant damage and is blinded until the end of the turn.") },
   "Hurl Through Hell": { kind: "instant", use: c => edOf(c) === "2024" ? roll("Hurl Through Hell", "8d10", "damage", `Psychic damage if the target fails a CHA save (DC ${8 + c.prof + c.mods.cha}); it is incapacitated until the end of your next turn`) : roll("Hurl Through Hell", "10d10", "damage", "Psychic damage when the creature returns (none if it is a fiend)") },
+  "Hexblade's Curse": { kind: "toggle", fx: c => ({ atk: [{ f: "all", extra: `+${c.prof} damage vs the cursed target`, label: "Hexblade's Curse" }], notes: ["Hexblade's Curse: attack rolls against the cursed target score a critical hit on a 19 or 20", `If the cursed target dies you regain ${clsLv(c,"Warlock") + c.mods.cha} hit points`] }), start: c => "Hexblade's Curse: choose a creature you can see within 30 ft. For 1 minute you add +" + c.prof + " to damage against it, crit on 19–20, and regain " + (clsLv(c,"Warlock") + c.mods.cha) + " HP if it dies." },
   "Celestial Resilience": { kind: "instant", use: c => { const n = clsLv(c,"Warlock") + c.mods.cha; giveTemp(c, n); return `Celestial Resilience: ${n} temporary hit points.`; } },
   "Warping Implosion": { kind: "instant", use: c => area("Warping Implosion", "3d10", "str", 8 + c.prof + c.mods.cha, "Force", "You teleport up to 120 ft. Each creature within 30 ft of the space you left makes a STR save: force damage and pulled next to that space, half and not pulled on a success.") },
   // ---------- Wizard
@@ -4129,6 +4190,7 @@ function pcFx(c) {
   if((ebonBladeOwner(c)?.level||0)>=7&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
     for(const type of ["cold","necrotic","psychic"])F.res.add(type);
   }
+  paladinPassiveFx(c,F);
   const act = c.active || {}; if (!Object.keys(act).length) return F;
   /* the free Hunter's Mark lasts only while you concentrate on it (damage, a rest or another concentration spell ends it) */
   if (act["Hunter's Mark"] && c.conc?.spell !== "Hunter's Mark") delete act["Hunter's Mark"];
