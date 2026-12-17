@@ -1,0 +1,9 @@
+# Supplemental catalog import preview: spell pilot
+
+- Parent: `130009c18f4dbd0f5b36d89f5c44616a7ff65608` (PR #41 tip at intake). A separate preview branch is intended; this batch does not change #41 or production.
+- Input: owner-supplied `forge-missing-content.zip`, SHA-256 `50d4b656b72dddc16d0381bf5e76b8cc97b1c2b40c3c3aed30a588a31b49dae3`, member `missing-spells.json`. No archive, raw export, images, or other categories are included.
+- Intake: **69 candidate records; 10 imported, 59 deferred**. Ten new 2014 printings are appended into the native spell catalog. Existing rows keep their indices and data; the SRD remains unchanged. New entries retain book and page, the printed 2014 edition designation, spell details, and conventional D&D class names from input. Cross-setting class aliases in the export are not promoted to D&D class permissions.
+- Included: Air Bubble (Astral Adventurer's Guide); Distort Value, Fast Friends, Gift of Gab, Incite Greed, Jim's Glowing Coin, Jim's Magic Missile, and Motivational Speech (Acquisitions Incorporated); Antagonize and Spray of Cards (The Book of Many Things).
+- Effects: manual adjudication. The standard spell tools can record preparation, casting resources, and concentration where applicable, but do not automatically apply this batch's attacks, saves, damage, or conditional outcomes.
+- Deferred: 34 PHB named/unnamed alias and printing reconciliations; Create Spelljamming Helm and Spirit of Death (linked item or creature stat-block dependencies); and 23 other-source records (source/access and rules review, including setting-gated spells). Other file categories remain outside this first batch.
+- Reproducible checks: `npm run build`, `node --test test/supplemental-spell-batch.test.mjs`, and after building, `node test/e2e/supplemental-spell-batch.cjs` with Playwright Chromium. Signed-in campaign permissions and live hosted preview acceptance are separate checks.

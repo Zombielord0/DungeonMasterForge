@@ -54,6 +54,7 @@ import { spellContentAudit } from "./spell-content-audit.mjs";
 import { itemContentAudit } from "./item-content-audit.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import { joinOptionPages, joinSpellPages } from "./extra-pages.mjs";
+import { appendSupplementalSpellBatch } from "./supplemental-spell-batch.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,addLegacySrdShields,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
 import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts,addSrdTrackedPoolContracts} from "./ref-srd-item-charges.mjs";
 import {buildRevisedGlossary} from "./ref-srd-2024-glossary.mjs";
@@ -186,6 +187,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   if (name === "extra-spells") data = appendExactSpellReferences(data, emittedCatalogs.spells, [], bookReferences, srdSpellLinks, sourceBooks, JSON.parse(read("data/reference-spell-text.json")).spells).data;
   /* pages for extra-book entries their source records none of (data/extra-pages.json, 2026-12-07) */
   if (name === "extra-spells") data = joinSpellPages(data, JSON.parse(read("data/extra-pages.json")));
+  if (name === "extra-spells") data = appendSupplementalSpellBatch(data, emittedCatalogs.spells, JSON.parse(read("data/supplemental-spell-batch.json")), sourceBooks);
   if (name === "extra-options") {
     data=recoverOpenSubclasses(data);
     validateRecoveredBackgroundDependencies(approvedRecovery, {...emittedCatalogs,"extra-options":data});
