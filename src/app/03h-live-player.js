@@ -87,6 +87,11 @@ function liveDraw() {
   g.fillStyle = "#000";
   if (!fog) g.fillRect(0, 0, gm.pw, gm.ph);
   else for (let y = 0; y < gm.H; y++) { let x = 0; while (x < gm.W) { if (fog[y * gm.W + x] === 1) { x++; continue; } let e = x; while (e < gm.W && fog[y * gm.W + e] !== 1) e++; g.fillRect(x * gm.ppg - .5, y * gm.ppg - .5, (e - x) * gm.ppg + 1, gm.ppg + 1); x = e; } }
+  /* lighting: squares in the picture that nobody sees right now are greyed (or black when the DM turned seen-before off) */
+  if (fog && typeof sc.lit === "string") {
+    let lit = null; try { lit = fogDecode(sc.lit, gm.W * gm.H); } catch { lit = null; }
+    if (lit) { g.fillStyle = sc.seen === false ? "#000" : "rgba(5,6,12,.62)"; for (let y = 0; y < gm.H; y++) { let x = 0; while (x < gm.W) { if (fog[y * gm.W + x] !== 1 || lit[y * gm.W + x] === 1) { x++; continue; } let e = x; while (e < gm.W && fog[y * gm.W + e] === 1 && lit[y * gm.W + e] !== 1) e++; g.fillRect(x * gm.ppg - .5, y * gm.ppg - .5, (e - x) * gm.ppg + 1, gm.ppg + 1); x = e; } } }
+  }
   /* spell areas: shaded squares and the outline, the owner's name at the origin (canvas text only); the one being aimed on top */
   const lw = 1 / LIVEV.zoom;
   for (const a of sc.areas || []) liveAreaPaint(g, a, gm.W, gm.H, gm.ppg, { color: a.mine ? "#f6bd62" : "#7dd3fc", lw, label: a.by });
@@ -456,6 +461,9 @@ liveOn("scene", m => {
   if (LIVE.role !== "player" || !m || !m.map || !Array.isArray(m.tokens) || typeof m.fog !== "string") return;
   /* areas: only sound ones are drawn (the same check as the DM's) */
   m.areas = Array.isArray(m.areas) ? m.areas.filter(a => a && typeof a.id === "string" && liveAreaOk({ shape: a.shape, x: a.x, y: a.y, dir: a.dir, size: a.size, ...(a.width !== undefined ? { width: a.width } : {}) }, m.map.W, m.map.H)).slice(0, 30) : [];
+  /* lighting (stage 3): the squares seen now, as the same run-length text as the fog, and whether seen-before squares stay drawn */
+  if (m.lit !== undefined && (typeof m.lit !== "string" || m.lit.length > 400000)) delete m.lit;
+  m.seen = m.seen !== false;
   /* markers: names only, at most 8 of at most 24 characters; cid only as a short string */
   for (const t of m.tokens) {
     if (!t || typeof t !== "object") continue;

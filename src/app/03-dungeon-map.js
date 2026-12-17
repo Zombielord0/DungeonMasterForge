@@ -936,7 +936,7 @@ function mapOverlayDraw() {
   ov.width = cv.width; ov.height = cv.height; const g = ov.getContext("2d"), k = cv.width / (d.W * CS); g.setTransform(k, 0, 0, k, 0, 0);
   g.save(); const room = mapOverlayRoom(g, d); g.restore();
   if (room !== "image" && MED.on) medOverlay();
-  if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveAreasDraw(g); liveRulersDraw(g); liveBubblesDraw(g); } /* the live table's spell areas, rulers and dice bubbles: the DM's own and the players' */
+  if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveLightDraw(g); g.setTransform(k, 0, 0, k, 0, 0); liveAreasDraw(g); liveRulersDraw(g); liveBubblesDraw(g); } /* the live table's spell areas, rulers and dice bubbles: the DM's own and the players' */
 }
 function mapOverlayRoom(g, d) {
   const o = MAPUI.hover && d.rooms.find(r => r.num === MAPUI.hover); if (!o) return;
@@ -993,7 +993,7 @@ function fogKeyButtons() {
 function hostLoad(d) {
   const key = fogKey(d.params); if (HOST.key === key && HOST.fog) return;
   const saved = fogLoadLocal(key);
-  HOST.key = key; HOST.fog = saved ? saved.fog : fogNew(d); HOST.found = saved ? saved.found : new Set(); HOST.undo = []; HOST.tokens = saved && saved.tokens ? saved.tokens : []; tokListRender();
+  HOST.key = key; HOST.fog = saved ? saved.fog : fogNew(d); HOST.found = saved ? saved.found : new Set(); HOST.undo = []; HOST.tokens = saved && saved.tokens ? saved.tokens : []; HOST.light = saved ? saved.light : liveLightSettings(null); HOST.seen = saved ? saved.seen : {}; LIVE_LC = null; LIVE_VIEW_AS = ""; tokListRender();
   if (HOST.on) hostSend();
 }
 function hostStatus() {
@@ -1026,7 +1026,7 @@ function hostFrameCanvas() {
     if (cv) { const f = hostEnc(); if (f) tvDrawInitStrip(cv, tvInitRows(f.c, f.e, { conds: true }), f.e.round); return cv; }
   }
   const f = hostEnc();
-  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: HOST.fog, found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenPublic(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); livePublicOverlay(cv, currentMap); /* the live table's spell areas players can see */ }
+  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: liveTvFog(currentMap), found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenPublic(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); livePublicOverlay(cv, currentMap); /* the live table's spell areas players can see */ }
   if (f) { const rows = tvInitRows(f.c, f.e, { conds: true }); if (cv) tvDrawInitStrip(cv, rows, f.e.round); else cv = tvInitBoard(rows, f.e.round); bossDrawClocks(cv,f.e); }
   if (!cv) { cv = document.createElement("canvas"); cv.width = 1920; cv.height = 1080; const g = cv.getContext("2d"); g.fillStyle = "#0b0a09"; g.fillRect(0, 0, 1920, 1080); } // nothing to show yet: a dark screen
   return cv;
@@ -1250,15 +1250,16 @@ $("#hostStart").addEventListener("click", () => hostLive() ? hostStop() : hostSt
 /* ---- fog: kept on this computer while playing; goes into a campaign only on Save ---- */
 const FOG_LS = "dmforge.fog.v1", FOG_KEEP = 40;
 function fogStoreRead() { try { return JSON.parse(localStorage.getItem(FOG_LS) || "{}"); } catch { return {}; } }
-function fogStorePut(key, fogStr, found, tokens) {
+function fogStorePut(key, fogStr, found, tokens, light, seen) {
   const all = fogStoreRead(); all[key] = { f: fogStr, s: found, k: tokens || [], t: Date.now() };
+  if (light) all[key].l = light; if (seen && Object.keys(seen).length) all[key].v = seen; /* stage 3: lighting settings and what each player has seen */
   const keys = Object.keys(all).sort((a, b) => all[b].t - all[a].t); keys.slice(FOG_KEEP).forEach(k => delete all[k]);
   try { localStorage.setItem(FOG_LS, JSON.stringify(all)); } catch { /* storage full: fog just won't persist */ }
 }
-function fogSaveLocal() { if (currentMap && HOST.fog) fogStorePut(HOST.key, fogEncode(HOST.fog), [...HOST.found], HOST.tokens); }
+function fogSaveLocal() { if (currentMap && HOST.fog) fogStorePut(HOST.key, fogEncode(HOST.fog), [...HOST.found], HOST.tokens, HOST.light, liveSeenEncode()); }
 function fogLoadLocal(key) {
   const e = fogStoreRead()[key]; if (!e || !currentMap) return null;
-  return { fog: fogDecode(e.f, currentMap.W * currentMap.H), found: new Set(e.s || []), tokens: (e.k || []).filter(t => t.x < currentMap.W && t.y < currentMap.H) };
+  return { fog: fogDecode(e.f, currentMap.W * currentMap.H), found: new Set(e.s || []), tokens: (e.k || []).filter(t => t.x < currentMap.W && t.y < currentMap.H), light: liveLightSettings(e.l), seen: liveSeenDecode(e.v, currentMap.W * currentMap.H) };
 }
 function fogChanged() { fogSaveLocal(); drawMapDM(); hostSend(); }
 function fogSnap() { HOST.undo.push({ f: HOST.fog.slice(), s: new Set(HOST.found) }); if (HOST.undo.length > 50) HOST.undo.shift(); }

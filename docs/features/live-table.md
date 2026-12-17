@@ -89,7 +89,7 @@ Each player is sent their own scene, again only when it changed (`liveRefresh` w
 
 The player-safe picture is drawn from the map and covered squares are blacked out before encoding. `liveMapPicture` copies `mapVttPicture`'s canvas onto a fresh one first and blacks out the copy, because for a generated or drawn map that canvas is the shared cached base (`mapBase`), still scaled, which the DM's map, the TV and the Roll20 export reuse (QA-1 to QA-3, 2026-12-14). When fog or revealed doors change, the picture key changes. If the fog is missing or belongs to a different map, every square counts as hidden. Live scenes and player movement stay tied to the campaign linked when the DM went live.
 
-**Never sent to players:** room key text, HP, AC, notes, **hidden tokens (`t.hidden`)**, foes or NPCs on hidden squares, unfound secret doors, traps, the boss marker, a foe's real name behind an alias, any marker on an aliased token other than the plainly visible ones, any marker detail beyond a condition's name, or a player's account id inside relayed rulers. Names are drawn as canvas text only, never put into HTML.
+**Never sent to players:** room key text, HP, AC, notes, **hidden tokens (`t.hidden`) except a hero's own, which goes only to its own player (owner, 2026-12-16)**, foes or NPCs on hidden squares, unfound secret doors, traps, the boss marker, a foe's real name behind an alias, any marker on an aliased token other than the plainly visible ones, any marker detail beyond a condition's name, or a player's account id inside relayed rulers. Names are drawn as canvas text only, never put into HTML.
 
 ## Picture tokens and aliases
 
@@ -118,7 +118,7 @@ The player-safe picture is drawn from the map and covered squares are blacked ou
 ## Hidden tokens (stage 2)
 
 - Each Run-mode token chip has a 👁 / 🚫 button (`data-tokhide`, "Hidden from players") that sets or deletes `t.hidden`, then `tokChanged()`.
-- A hidden token is **never sent to any player**, whatever the fog, its owner included (a hidden hero disappears from its own player's screen too). It gets no markers, bubbles or ruler start there.
+- A hidden token is **never sent to any other player**, whatever the fog. **A hidden hero is still sent to its own player** (owner, 2026-12-16; stage 2 first hid it from them too), so they keep seeing and moving it. The TV and the Player Display never show it. It gets no markers, bubbles or ruler start for anyone else.
 - The TV and the Player Display use `tokenPublic()`, so they don't draw it either. The DM's own views draw it faded with a dashed ring.
 - A hidden token **doesn't block players' moves**, so it can't be found by trying squares. Two tokens can then share a square until the DM sorts it out.
 - A grant on a hidden token stays, and works again once it's revealed.
@@ -230,7 +230,7 @@ The player-safe picture is drawn from the map and covered squares are blacked ou
 ## Known limits (stage 2)
 
 Small things a DM or player might notice, left as they are for now:
-- **A hidden hero is hidden from its own player too**, and a hidden foe still appears in the TV's and phones' turn order, which comes from the encounter, not the tokens.
+- A hidden foe still appears in the TV's and phones' turn order, which comes from the encounter, not the tokens.
 - **"← Back" on the player's view only goes back**; it doesn't leave the table, and a later change-counter tick can rejoin.
 - After End, a player may see "The DM left, waiting…" for up to 2 s before "The DM's table has closed".
 - A Leave pressed while a join is just starting can still connect that one time.
@@ -271,3 +271,19 @@ Most players connect through the free public STUN server and need nothing. Some 
 5. Redeploy the site so the new variables are picked up.
 
 Without these, players on most home networks still connect through public STUN, but some won't. If Cloudflare can't be reached, the route quietly falls back to STUN.
+
+
+## Dynamic lighting (stage 3, 2026-12-16)
+
+Design: `docs/superpowers/specs/2026-12-16-live-table-stage3-design.md`. Check: `npm run test:live3` (port 8884). Code: `03j-live-sight.js` (pure rules), `03k-live-light.js` (the DM's side), plus `liveSceneFor` (03g) and `liveDraw` (03h).
+
+- **Off by default.** The DM turns it on in the Live table's Lighting box (💡). It needs walls: generated and drawn maps have them; picture maps only when walls were traced in the map editor. Without walls the box says plainly that **lighting only works if the DM maps out the walls themself**, and stays off (the DM's fog still works).
+- **Both apply.** A player may see a square only if the DM's fog is open there and their heroes see it, or saw it before.
+- **Sight** (`liveSightMask`): a straight line from the hero's middle to a square's middle that crosses no wall. Wall squares show beside a seen floor square. Dark squares need light or darkvision (read from the character's traits by `liveDarkvisionFt`; the DM can override per token with `t.dv`). Your own square is always seen.
+- **Light:** map light Bright/Dim/Dark (`HOST.light.ambient`); lights placed on the map (`HOST.light.lights`, 💡 Place light tool, click one again to remove) and carried by tokens (`t.light = {b,d}`, set per token in the Lighting box). List: Candle 5/5, Torch 20/20, Light spell 20/20, Lantern 30/30, Daylight 60/60, or a custom radius (`LIVE_LIGHTS`).
+- **Doors** start closed and block sight (`liveLightWalls`); the DM opens them with the 🚪 Doors tool or Open all / Close all (`HOST.light.open`). Doors don't block movement.
+- **What a player is sent** (`liveLightFor`): `fog` becomes the squares the DM has revealed that this player has ever seen (so the baked picture only grows), `lit` the squares seen now, `seen` whether the rest stay drawn grey. Foes, NPCs and objects are sent only when a square they stand on is lit; party tokens always. Each player's picture is their own (`LIVE_FOGS`, `livePicKey(d, fog)`, up to 12 cached).
+- **Seen-before** is kept per player (`HOST.seen[uid]`), saved with the map's fog (`v`), with "Forget seen areas".
+- **View as** (DM): pick a hero; the DM's map covers what that hero doesn't see. **TV** (`liveTvFog`): with lighting on, the TV's fog is the party's combined sight.
+- **Saved:** in the fog store entry: `l` = settings, `v` = seen masks. No new key.
+- **Limits:** lighting is worked out for one wall layout at a time, so a map edited while live may take a second to catch up (1.5 s cache); light colour and bright-versus-dim shading aren't drawn; very thin diagonal gaps count as closed; a foe's own light lights the room but its token stays hidden unless seen.
