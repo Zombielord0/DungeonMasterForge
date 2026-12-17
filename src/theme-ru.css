@@ -2364,3 +2364,9 @@ html.landing-only #storeBadge{display:none!important}
 #view-roster.active #rosterMain .sheet-head .head-actions .btn{font-size:14px;padding:6px 14px;min-height:38px;margin:0}
 #view-roster.active #rosterMain .sheet-head .head-actions .btn.danger:not(.primary){background:var(--ru-sheet-recess,#1a110b);color:#f2a3a3}
 #view-roster.active #rosterMain .sheet-head .rc-setup > .lv-bar{margin-top:10px}
+/* The HP and AC plates open the quick edit but keep their square antique frame (owner, 2026-12-16). */
+#view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]{border-radius:4px;border:1px solid #986f3b;width:100%;min-width:0;font:inherit;color:#fff0d3;text-align:center;align-items:center;cursor:pointer}
+#view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]::after{content:''}
+#view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]:hover{border-color:#eabb79}
+#view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]:focus-visible{outline:2px solid #f1cf94;outline-offset:-3px}
+#view-roster.active #rosterMain .sheet-head button.rc-sub-btn{border-radius:4px}
