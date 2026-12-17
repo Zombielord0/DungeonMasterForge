@@ -88,6 +88,25 @@ const { chromium } = require("playwright");
     for (const n of ["Relentless Hunter", "Precise Hunter"]) assert.ok(b1.n24.includes(n), "2024 " + n);
     assert.match(b1.run, /Primeval Awareness for 1 minute/);
     console.log("PASS base Ranger features (batch 1)");
+    /* Batch 2: every Ranger subclass feature shows in the Abilities box with clean text */
+    const b2 = await page.evaluate(() => {
+      const out = {};
+      for (const ed of ["2014", "2024"]) for (const [sub] of subclassList(ed, "Ranger")) {
+        const c = pcEnsure(generateCharacter({ seed:"RANGER-B2", ed, cls:"Ranger", level:20, race:"Human", bg:"Sage", subclass:sub }));
+        const ab = pcAbilities(c);
+        const names = new Set(ab.map(a => a.name));
+        out[ed + "|" + sub] = { missing:(c.feats || []).filter(f => (f.sub || f.bookSub) && !/ (Magic|Spells)$/.test(f.f) && !names.has(f.f)).map(f => f.f), bad:ab.filter(a => /undefined|NaN|\[object/.test(JSON.stringify(a))).map(a => a.name) };
+      }
+      return out;
+    });
+    const gaps = Object.entries(b2).filter(([, v]) => v.bad.length || v.missing.some(n => !/^(Beast Whisperer|Bred for Battle|Touch of the Fey Land|Restriction: Alseid|Drake's Breath|Soul Fragments|Regain Soul Fragment)$/.test(n)));
+    assert.deepEqual(gaps, [], "subclass features missing or broken");
+    const ed2 = await page.evaluate(() => {
+      const t = (ed, sub, f) => pcAbilities(pcEnsure(generateCharacter({ seed:"RANGER-B2", ed, cls:"Ranger", level:20, race:"Human", bg:"Sage", subclass:sub }))).find(a => a.name === f)?.text || "";
+      return { sd24:t("2024", "Gloom Stalker", "Shadowy Dodge"), sd14:t("2014", "Gloom Stalker", "Shadowy Dodge"), us24:t("2024", "Gloom Stalker", "Umbral Sight") };
+    });
+    assert.match(ed2.sd24, /teleport/i); assert.doesNotMatch(ed2.sd14, /teleport|move up/i); assert.match(ed2.us24, /60/);
+    console.log("PASS Ranger subclass abilities (batch 2)");
     assert.deepEqual(errors, []);
   } finally {
     if (browser) await browser.close();
