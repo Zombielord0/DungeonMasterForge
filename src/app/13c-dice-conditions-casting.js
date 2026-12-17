@@ -565,6 +565,7 @@ function applySelfSpellTempHP(c, grant) {
 // what a spell does, read from its text: damage or healing dice, upcasting, cantrip growth, attack or save, area, number of rays or darts
 function spellManualResolution(sp) { return !!(sp.rulesSummary || sp.manualRoll || sp.manualEffects); }
 /* true when the spell's damage dice are a rider on later attacks, an effect on yourself, or a number tied to something else, not damage dealt by the cast */
+const SPELL_WEAPON_BUFFS = new Set(["Holy Weapon", "Shadow Blade", "Flame Blade", "Spirit Shroud", "Elemental Weapon"]);
 function spellRiderDamage(sp) {
   const d = String(sp.d || "") + " " + String(sp.h || "");
   return /\bextra\b|\bnext (?:melee |ranged )?(?:weapon )?(?:hit|attack)|until the spell ends|for the duration|while the spell lasts|\byou (?:suffer|take|inflict|deal)\b|\btaking\b|\byour (?:weapon|unarmed|attacks)\b|\bwhen you (?:hit|cast)\b|\beach time\b|\bwhenever\b|temporary hit points/i.test(d) && !/\bdarts?\b|\bdarts? hits?\b/i.test(d);
@@ -1136,6 +1137,11 @@ function castGoRun() {
     return;
   }
   if (!dice) { if(feyTeleportOptions(c,sp,ed).length||how.startsWith("majesty")||wardNote||recovered||c.spellBreakerPending){actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p><button class="btn" type="button" data-actclose>Close</button>`);return;} actClose(); toast(notes.join(" ")); return; }
+  /* Spells that conjure or empower a weapon or aura: the cast makes no attack and deals no damage. The dice are for later attacks (or a burst when you dismiss it). */
+  if (SPELL_WEAPON_BUFFS.has(sp.n)) {
+    actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p><p class="hint">Casting this makes no attack and deals no damage. Its damage (${esc(dice)}${esc(type)}) comes later: when you attack with it${sp.n === "Holy Weapon" ? ", or when you end the spell for the radiant burst (each creature makes its own save)" : ""}.</p>${spDetail(sp, { edition: ed, actions: false })}<button class="btn" type="button" data-actclose>Close</button>`);
+    return;
+  }
   if (P.heal) { const life=revisedLifeHealing(c,P,slot,how),r=rollLifeHealing(dice,life,c,undefined,greaterMarkHealingFloor(c,sp,ed)); actResultDialog(c,{title:sp.n,msg:`${notes.join(" ")} Healing ${r.text}. Total ${r.total} HP.${life.blessed?" If you restore HP to another creature, regain "+life.blessed+" HP yourself (apply manually).":""}`,amount:r.total,kind:"heal"});return; }
   if (P.attack) {
     const lines = [], shots = []; let tot = 0;
