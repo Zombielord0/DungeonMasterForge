@@ -243,6 +243,8 @@ function eqWeaponOf(i, ed) {
 }
 /* subclasses that give martial weapon proficiency (2014 Tempest and War Domains, the College of Valor) (owner's Tempest cleric, 2026-11-26) */
 const SUB_MARTIAL = [["Tempest Domain", 1], ["War Domain", 1], ["College of Valor", 3]];
+/* the 2024 War Domain has no martial-weapon proficiency (only the 2014 one does) */
+const subMartialOk = (c, s) => !(s === "War Domain" && edOf(c) === "2024");
 /* 2014 subclasses' Bonus Proficiencies (Xanathar's, Tasha's, the Dungeon Master's Guide): [subclass, class level, armor, martial weapons, one weapon] */
 const SUB_TRAINING_2014 = [["Forge Domain", 1, "heavy"], ["Order Domain", 1, "heavy"], ["Twilight Domain", 1, "heavy", true], ["Death Domain", 1, "", true],
   ["The Hexblade", 1, "medium shield", true], ["College of Swords", 3, "medium", false, "scimitar"]];
@@ -259,7 +261,7 @@ function eqProficient(c, w) {
   if(edOf(c)==="2014"&&legacyWeaponMasterValues(c).some(n=>eqKey(n)===eqKey(w.n)))return true;
   if(/Martial/.test(w.cat)&&(revisedOrder(c,"Cleric")==="Protector"||revisedOrder(c,"Druid")==="Warden"))return true;
   if(/Martial/.test(w.cat)&&battleSmithLevel(c)>=3)return true;
-  if (/Martial/.test(w.cat) && [{ cls: c.cls, lv: c.level, subclass: c.subclass }, ...(c.multi || [])].some(x => x && SUB_MARTIAL.some(([s, lv]) => s === x.subclass && (+x.lv || 0) >= lv))) return true;
+  if (/Martial/.test(w.cat) && [{ cls: c.cls, lv: c.level, subclass: c.subclass }, ...(c.multi || [])].some(x => x && SUB_MARTIAL.some(([s, lv]) => s === x.subclass && (+x.lv || 0) >= lv && subMartialOk(c, s)))) return true;
   if (/Martial/.test(w.cat) && subTraining2014(c).some(t => t[3] || t[4] === name)) return true;
   const props = ((w.st.find(([k]) => k === "Properties") || [])[1] || "");
   if (["Barbarian", "Fighter", "Paladin", "Ranger"].includes(baseClassOf(c.cls)) || (c.multi || []).some(x => MC_MARTIAL.includes(baseClassOf(x.cls)))) return true;

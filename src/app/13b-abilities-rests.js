@@ -4066,6 +4066,10 @@ function pcFx(c) {
   const armorResistance=artificerInfusionEquipped(c,"Resistant Armor")?.artificerInfusion.damageType;
   if(INFUSION_RESISTANCES.includes(armorResistance))F.res.add(armorResistance);
   if(artificerInfusionEquipped(c,"Arcane Propulsion Armor"))F.speed.push([5,"Arcane Propulsion Armor"]);
+  if(characterSubclassLevel(c,"Cleric","War Domain")>=17){
+    for(const type of ["bludgeoning","piercing","slashing"])F.res.add(type);
+    F.notes.push(edOf(c)==="2024"?"Avatar of Battle: resistance to Bludgeoning, Piercing and Slashing damage, including from magical sources.":"Avatar of Battle: the resistance is to nonmagical Bludgeoning, Piercing and Slashing damage.");
+  }
   if(characterSubclassLevel(c,"Artificer","Alchemist")>=15){F.res.add("acid");F.res.add("poison");F.notes.push("Chemical Mastery: immune to Poisoned.");}
   if(edOf(c)==="2024"){
     const land=choiceOf(c,"Circle of the Land Spells")[0],ward={Arid:"fire",Polar:"cold",Temperate:"lightning",Tropical:"poison"}[land];

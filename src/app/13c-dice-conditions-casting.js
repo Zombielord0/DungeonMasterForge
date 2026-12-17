@@ -764,9 +764,9 @@ function castSlotLevel(c, sp, how, ed = edOf(c)) {
   if (how === "potentDragonmark") return potentSlotLevel(c);
   return spellPreparationSources(c,sp.n,ed,sp).find(g => g.free === how)?.castLevel || sp.l;
 }
-// Only apply the revised Life Domain modifier to parsed immediate healing.
+// Life Domain healing (Disciple of Life, Blessed Healer, Supreme Healing) applies to parsed immediate healing in both printings.
 function revisedLifeHealing(c,P,slot,how){
- const level=edOf(c)==="2024"?characterSubclassLevel(c,"Cleric","Life Domain"):0;
+ const level=characterSubclassLevel(c,"Cleric","Life Domain");
  if(!level||!P.heal||P.manual||!P.dice)return {bonus:0,maximum:false,blessed:0};
  const paid=(/^slot[1-9]$/.test(how)||how==="pact"||how==="potentDragonmark")&&slot>=1&&slot<=9;
  return {bonus:paid?2+slot:0,maximum:level>=17,blessed:paid&&level>=6?2+slot:0};
@@ -895,7 +895,7 @@ function castPreview(c, sp, how, ed = edOf(c), selected) {
   if(how==="freeContactPatron"&&sp.n==="Contact Other Plane")parts.push("Contact your patron; automatically succeed on the spell’s saving throw.");
   if (P.dice) parts.push(`${P.heal ? "heals" : "deals"} ${spellDice(c, sp, P, slot, K)}${P.type && !P.heal ? " " + P.type.toLowerCase() : ""}${count > 1 ? ` × ${count}` : ""}`);
   const life=revisedLifeHealing(c,P,slot,how);
-  if(life.bonus)parts.push("Disciple of Life +"+life.bonus+" HP on casting turn");
+  if(life.bonus)parts.push("Disciple of Life +"+life.bonus+(ed==="2024"?" HP on casting turn":" HP"));
   if(life.maximum)parts.push("Supreme Healing: maximum healing dice");
   else if(P.heal&&!P.manual&&P.dice&&revisedHealer(c))parts.push("Healer: reroll healing dice showing 1 once");
   if(P.heal&&!P.manual&&P.dice&&greaterMarkHealingFloor(c,sp,ed))parts.push("Improved Healing: minimum 3 per healing die");
