@@ -1024,7 +1024,7 @@ function mbFillForm() {
   $("#mbSaves").innerHTML = MB_ABS.map((a, i) => `<span class="chip ${f.saves.includes(i) ? "on" : ""}" data-mbsave="${i}" role="button" tabindex="0" aria-pressed="${f.saves.includes(i)}">${a}</span>`).join("");
   $("#mbSkills").innerHTML = Object.keys(MB_SKILLS).map(k => `<span class="chip ${f.skills[k] ? "on" : ""}" data-mbskill="${esc(k)}" role="button" tabindex="0" aria-pressed="${!!f.skills[k]}">${esc(k)}${f.skills[k] === 2 ? " ★" : ""}</span>`).join("");
   Object.keys(MB_LISTS).forEach(mbRenderList);
-  gnRender();
+  gnRender(); scRender();
   if($("#mbBossKit"))$("#mbBossKit").value=f.bossKit?JSON.stringify(f.bossKit,null,2):"";
   mbPreview();
 }
