@@ -1,0 +1,74 @@
+// Warlock QA (2026-12-17): patron passives, Hex Warrior in 2024, 2014 Eldritch Master. Build first; then run node test/e2e/warlock-qa.cjs.
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const http = require("node:http");
+const path = require("node:path");
+const { chromium } = require("playwright");
+const root = path.resolve(__dirname, "../../public");
+const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const server = http.createServer(async (req, res) => {
+  const u = new URL(req.url, "http://local/");
+  const file = path.join(root, u.pathname === "/" ? "index.html" : u.pathname);
+  if (!file.startsWith(root + path.sep)) return res.writeHead(404).end();
+  try { const b = await fs.readFile(file); res.writeHead(200, { "content-type": mime[path.extname(file)] || "application/octet-stream" }).end(b); }
+  catch { res.writeHead(404).end(); }
+});
+(async () => {
+  await new Promise(r => server.listen(0, "127.0.0.1", r));
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 }, serviceWorkers: "block" });
+  await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
+  const p = await ctx.newPage(), errors = [];
+  p.on("pageerror", e => errors.push(e.message));
+  await p.goto(`http://127.0.0.1:${server.address().port}/#roster`);
+  await p.waitForFunction(() => typeof renderRosterTab === "function");
+  const mk = (ed, lv, sub) => p.evaluate(({ ed, lv, sub }) => {
+    const c = pcEnsure(generateCharacter({ ed, cls: "Warlock", level: lv, subclass: sub, seed: "wqa", race: "Human", bg: "Sage" }));
+    c.id = "wqa"; PCS.roster = [c]; currentPC = null; RC.id = c.id; pcRecompute(c);
+    const T = t => pcTypedDamageDefenses(c, t).resistant;
+    return { def: defText(c), armor: profInfo(c, true).armor, other: pcSpeed(c).other, radiant: T("radiant"), cold: T("cold"), psychic: T("psychic"), necrotic: T("necrotic") };
+  }, { ed, lv, sub });
+  for (const [ed, sub] of [["2014", "The Celestial"], ["2024", "Celestial Patron"]]) {
+    assert((await mk(ed, 6, sub)).radiant, `${ed} Celestial resists radiant from level 6`);
+    assert(!(await mk(ed, 5, sub)).radiant, `${ed} Celestial does not resist radiant before level 6`);
+    assert(/Resistant: radiant/.test((await mk(ed, 6, sub)).def), "…and the sheet lists it");
+  }
+  for (const ed of ["2014", "2024"]) {
+    const f = await mk(ed, 6, "The Fathomless");
+    assert(f.cold && f.other.some(x => /Swim 40/.test(x)), `${ed} Fathomless: cold resistance and a 40 ft swim speed`);
+  }
+  assert((await mk("2014", 10, "The Great Old One")).psychic && (await mk("2024", 10, "Great Old One Patron")).psychic, "Great Old One resists psychic from level 10");
+  assert((await mk("2014", 10, "The Undead")).necrotic && (await mk("2024", 10, "Undead Patron")).necrotic, "Undead patron resists necrotic from level 10");
+  assert(/Condition immunities: Charmed/.test((await mk("2014", 10, "The Archfey")).def), "Archfey is immune to charmed from level 10");
+  assert(/Frightened/.test((await mk("2024", 10, "Hunter in Darkness")).def), "Hunter in Darkness is immune to frightened from level 10");
+  const hx = await mk("2024", 3, "The Hexblade");
+  assert(hx.armor.includes("Medium armor") && hx.armor.includes("Shields"), "2024 Hexblade keeps Hex Warrior's medium armor and shields");
+  assert(!(await mk("2024", 3, "Fiend Patron")).armor.includes("Medium armor"), "other 2024 patrons do not");
+  const em = await p.evaluate(() => {
+    const c = pcEnsure(generateCharacter({ ed: "2014", cls: "Warlock", level: 20, subclass: "The Fiend", seed: "em", race: "Human", bg: "Sage" }));
+    c.id = "em"; PCS.roster = [c]; currentPC = null; RC.id = c.id; c.used = { pact: 4 };
+    const has = pcAbilities(c).some(a => a.name === "Eldritch Master"), first = ACT["Eldritch Master"].use(c), usedAfter = { ...c.used }, second = ACT["Eldritch Master"].use(c);
+    const low = pcEnsure(generateCharacter({ ed: "2014", cls: "Warlock", level: 19, subclass: "The Fiend", seed: "em", race: "Human", bg: "Sage" }));
+    return { has, first, usedAfter, second, low: pcResources(low).some(r => r.key === "eldritchMaster") };
+  });
+  assert(em.has && /recovered 4/.test(em.first) && em.usedAfter.pact === 0 && em.usedAfter.eldritchMaster === 1, "2014 Eldritch Master restores every Pact Magic slot once");
+  assert(/no/i.test(em.second) && !em.low, "…only once per long rest, and not before level 20");
+  for (const [ed, sub] of [["2014", "The Hexblade"], ["2024", "The Hexblade"]]) {
+    const hw = await p.evaluate(({ ed, sub }) => {
+      const c = pcEnsure(generateCharacter({ ed, cls: "Warlock", level: 5, subclass: sub, seed: "hw", race: "Human", bg: "Sage" }));
+      c.id = "hw"; c.inv = [{ id: "hw-sword", n: "Longsword", qty: 1, eq: true }]; PCS.roster = [c]; currentPC = null; RC.id = c.id;
+      const opts = hexWarriorOptions(c);
+      const weapon = (c.inv || []).find(i => opts.some(o => o[0] === i.id));
+      const before = pcAttacks(c).find(a => a.iid === weapon?.id);
+      if (weapon) { c.choices = c.choices || {}; c.choices["Hex Warrior Weapon"] = [weapon.id]; }
+      pcRecompute(c);
+      const after = pcAttacks(c).find(a => a.iid === weapon?.id);
+      return { has: !!weapon, before: before?.ab, after: after?.ab, curse: !!ACT["Hexblade's Curse"] };
+    }, { ed, sub });
+    assert(hw.curse, `${ed} Hexblade's Curse can be activated`);
+    assert(hw.has, `${ed} Hexblade has a Hex Warrior weapon option`); assert.equal(hw.after, "cha", `${ed} Hex Warrior weapon attacks with Charisma`);
+  }
+  assert.deepEqual(errors, []);
+  await browser.close(); server.close();
+  console.log("warlock-qa: ok");
+})().catch(e => { console.error(e); process.exit(1); });

@@ -104,7 +104,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("the Gestalt sheet lists Prone under Conditions", /Prone/.test(await p.textContent("#rosterMain [data-gbconds]")));
 
   // the fight window's saving throws (from main, 2026-12-01) read a Gestalt character's own numbers
-  const sv = await p.evaluate(() => { const r = PCS.roster.find(c => c.id === "Brann"), P = gbFightPC(r), v = gestaltView(r); return { wis: pcSaveBonus(P, "wis"), want: v.mods.wis + (v.saves.includes("wis") ? v.prof : 0), str: pcSaveBonus(P, "str"), wantStr: v.mods.str + (v.saves.includes("str") ? v.prof : 0), state: Number.isFinite(rollState(P, "save", "wis", {}).pen) }; });
+  const sv = await p.evaluate(() => { const r = PCS.roster.find(c => c.id === "Brann"), P = gbFightPC(r), v = gestaltView(r), aura = Math.max(1, v.mods.cha); /* Brann is a level 6 Paladin: Aura of Protection adds Charisma to his own saves */ return { wis: pcSaveBonus(P, "wis"), want: aura + v.mods.wis + (v.saves.includes("wis") ? v.prof : 0), str: pcSaveBonus(P, "str"), wantStr: aura + v.mods.str + (v.saves.includes("str") ? v.prof : 0), state: Number.isFinite(rollState(P, "save", "wis", {}).pen) }; });
   check("the fight window's WIS and STR saves for a Gestalt character use its own scores and saves", sv.wis === sv.want && sv.str === sv.wantStr && sv.state, JSON.stringify(sv));
   check("no page errors", !errs.length, errs.join(" | "));
   await browser.close(); server.close();

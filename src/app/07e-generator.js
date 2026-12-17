@@ -238,6 +238,7 @@ function generateCharacter(o) {
   feats.sort((a, b) => a.l - b.l);
   const extras = [];
   if (cls === "Rogue") extras.push(`Sneak Attack ${Math.ceil(lv / 2)}d6`);
+  MC.forEach(x => { if (x.cls === "Rogue" && cls !== "Rogue" && x.lv > 0) extras.push(`Sneak Attack ${Math.ceil(x.lv / 2)}d6`); }); /* Rogue as an added class */
   if (cls === "Barbarian") extras.push(`Rages per day: ${ed === "2014" && lv >= 20 ? "unlimited" : lv >= 17 ? 6 : lv >= 12 ? 5 : lv >= 6 ? 4 : lv >= 3 ? 3 : 2}, rage damage +${lv >= 16 ? 4 : lv >= 9 ? 3 : 2}`);
   if (cls === "Bard") extras.push(`Bardic Inspiration d${lv >= 15 ? 12 : lv >= 10 ? 10 : lv >= 5 ? 8 : 6}, ${Math.max(1, m.cha)}× per ${lv >= 5 ? "short" : "long"} rest`);
   if (cls === "Monk" && lv >= 2) extras.push(`${ed === "2024" ? "Focus" : "Ki"} points: ${lv}`);
@@ -318,7 +319,23 @@ const withTraitRes = c => {
   return c;
 };
 // Damage resistances, immunities and vulnerabilities from species traits and homebrew effects
-const defList = c => [["Senses", speciesSenses(c)], ["Resistant", ravenQueenBlessingActive(c) ? ["all damage until your next turn"] : [...new Set([...(c.res || []), ...itemResistanceTypes(c)])].sort()], ["Immune", [...new Set([...(c.imm || []), ...itemDamageImmunities(c)])].sort()], ["Vulnerable", [...new Set([...(c.vul || []), ...itemDamageVulnerabilities(c)])].sort()], ["Condition immunities", [...new Set([...(c.cimm || []), ...itemConditionImmunities(c)])].sort()], ["Advantage on", (c.sadv || []).map(x => / saves/.test(x) ? x.replace(" against ", " vs ") : `saves vs ${x}`)]].filter(([, l]) => l && l.length);
+/* Paladin defences that come from the class and oath (2026-12-17 QA): Divine Health (2014), Aura of Courage, Aura of Devotion, Aura of Warding, Supernatural Resistance. The auras only count while the Paladin is conscious. */
+function paladinDefences(c) {
+  const out = { res: [], cimm: [], sadv: [] };
+  const lv = classFeatureLevel(c, "Paladin");
+  if (lv < 3 || c.death?.dead) return out;
+  const ed = edOf(c), awake = !(c.hpCur <= 0), sub = n => characterSubclassLevel(c, "Paladin", n);
+  if (ed === "2014") out.cimm.push("disease");
+  if (lv >= 10 && awake) out.cimm.push("frightened");
+  if (sub("Oath of Devotion") >= 7 && awake) out.cimm.push("charmed");
+  if (sub("Oath of the Ancients") >= 7 && awake) out.res.push(...(ed === "2024" ? ["necrotic", "psychic", "radiant"] : ["damage from spells"]));
+  if (Math.max(sub("Oathbreaker"), sub("Oathless Betrayer")) >= 15) out.res.push("bludgeoning, piercing and slashing from nonmagical attacks");
+  if (sub("Oath of the Hearth") >= 15) out.res.push("cold");
+  if (sub("Oath of the Plaguetouched") >= 7 && awake) out.res.push("necrotic");
+  if (sub("Oath of the Crown") >= 15) out.sadv.push("paralysis", "stunning");
+  return out;
+}
+const defList = c => [["Senses", speciesSenses(c)], ["Resistant", ravenQueenBlessingActive(c) ? ["all damage until your next turn"] : [...new Set([...(c.res || []), ...itemResistanceTypes(c), ...paladinDefences(c).res, ...(typeof druidDefences === "function" ? druidDefences(c).res : []), ...(typeof warlockPassiveResistances === "function" ? warlockPassiveResistances(c) : [])])].sort()], ["Immune", [...new Set([...(c.imm || []), ...itemDamageImmunities(c), ...(typeof druidDefences === "function" ? druidDefences(c).imm : [])])].sort()], ["Vulnerable", [...new Set([...(c.vul || []), ...itemDamageVulnerabilities(c)])].sort()], ["Condition immunities", [...new Set([...(c.cimm || []), ...itemConditionImmunities(c), ...paladinDefences(c).cimm, ...(typeof druidDefences === "function" ? druidDefences(c).cimm : []), ...(typeof warlockConditionImmunities === "function" ? warlockConditionImmunities(c) : [])])].sort()], ["Advantage on", [...(c.sadv || []), ...paladinDefences(c).sadv].map(x => / saves/.test(x) ? x.replace(" against ", " vs ") : `saves vs ${x}`)]].filter(([, l]) => l && l.length);
 const defHTML = c => { const L = defList(c); return L.length ? `<div class="chips" style="margin:8px 0 0">${L.map(([k, l]) => `<span class="tag ${k === "Vulnerable" ? "" : "gold"}">${k}: ${l.map(esc).join(", ")}</span>`).join("")}</div>` : ""; };
 const defText = c => defList(c).map(([k, l]) => `${k}: ${l.join(", ")}`).join(" | ");
 function sheetText(c) {

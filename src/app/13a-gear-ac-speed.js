@@ -44,11 +44,13 @@ function applyCoreSkillChoices(c){
     if(s.repeatSkilledGranted){s.p=false;s.x=false;delete s.repeatSkilledGranted;}
     if(s.generalFeatExpert){s.x=false;delete s.generalFeatExpert;}
     if(s.generalFeatProf){s.p=false;s.x=false;delete s.generalFeatProf;}
+    for(const f of ["invGranted","shadGranted","catGranted","moonGranted"])if(s[f]){s.p=false;s.x=false;delete s[f];}
     if(s.tomeChoiceGranted){s.p=false;s.x=false;delete s.tomeChoiceGranted;}
     if(s.efotaVersatilityGranted){s.p=false;s.x=false;delete s.efotaVersatilityGranted;}
     if(s.gearAcumenExpert){s.x=false;delete s.gearAcumenExpert;}
     if(s.gearAcumenGranted){s.p=false;s.x=false;delete s.gearAcumenGranted;}
   }
+  if(typeof bardSubSkills==="function")bardSubSkills(c);
   if(characterSubclassLevel(c,"Bard","College of Lore")>=3){const options=new Set(CHOICES["Lore Bonus Proficiencies"].opts(c).map(x=>x[0]));for(const name of [...new Set(choiceOf(c,"Lore Bonus Proficiencies"))].filter(n=>options.has(n)).slice(0,3)){const s=c.skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s.loreGranted=true;}}}
   const skills=c.skills||[],choose=(name,flag)=>{const s=skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s[flag]=true;}};
   if(characterSubclassLevel(c,"Cleric","Order Domain")){
@@ -140,7 +142,7 @@ function pcRecompute(c) {
   const IS = itemScores(c); if (Object.keys(IS.from).length) { c.itemScores = Object.fromEntries(Object.keys(IS.from).map(a => [a, IS.scores[a]])); c.itemScoreFrom = IS.from; } else { delete c.itemScores; delete c.itemScoreFrom; }
   itemHpApply(c);
   const m = {}; AB.forEach(a => m[a] = mod(effScore(c, a))); c.mods = m; const SB = subBonusOf(c);
-  c.init = m.dex + (c.initBonus ?? ((c.feats || []).some(f => !f.warlockLesson && f.f === "Feat: Alert") ? (edOf(c) === "2024" ? c.prof : 5) : 0)) + warlockLessonAlertBonus(c) + SB.init + (SB.athlete ? Math.ceil(c.prof / 2) : 0) + (clsLv(c,"Bard") >= 2 && edOf(c) === "2014" ? Math.floor(c.prof / 2) : 0);
+  c.init = m.dex + (c.initBonus ?? ((c.feats || []).some(f => !f.warlockLesson && f.f === "Feat: Alert") ? (edOf(c) === "2024" ? c.prof : 5) : 0)) + warlockLessonAlertBonus(c) + paladinInitBonus(c) + SB.init + (SB.athlete ? Math.ceil(c.prof / 2) : 0) + (clsLv(c,"Bard") >= 2 && edOf(c) === "2014" ? Math.floor(c.prof / 2) : 0);
   const jack = clsLv(c,"Bard")>=2;
   applyCoreSkillChoices(c);
   const courtierBonus=xgeFighterLevel(c,"Samurai")>=7?m.wis:0;
@@ -177,7 +179,7 @@ function pcLevelTo(c, lv, previousChannelPools = revisedChannelPools(c)) {
   c.hpCur = n.hp; delete c.hpItemAdj; delete c.itemScores; delete c.itemScoreFrom; /* the rebuilt HP has no item part yet; pcRecompute adds it again */
   if (Array.isArray(c.prepared)) syncGrantedSpells(c);
   c.hpCur = c.hp; // preserve the existing advancement behavior of starting from new max HP
-  c.init = n.init + warlockLessonAlertBonus(c);
+  c.init = n.init + warlockLessonAlertBonus(c) + paladinInitBonus(c);
   if (c.kitMoved) { c.attacks = pcAttacks(c); pcACApply(c); }
 }
 /* ---- equipment: the starting kit lives in the inventory; equipped weapons make the attack list ---- */
@@ -264,7 +266,9 @@ const SUB_TRAINING_2014 = [["Forge Domain", 1, "heavy"], ["Order Domain", 1, "he
   ["The Hexblade", 1, "medium shield", true], ["College of Swords", 3, "medium", false, "scimitar"]];
 /* the class level of the class that has this subclass (the main class or a multiclass), or 0 */
 const subclassOwnerLevel = (c, sub) => Math.max(0, ...[{ lv: c.level, subclass: c.subclass }, ...(c.multi || [])].filter(x => x && x.subclass === sub).map(x => +x.lv || 0));
-const subTraining2014 = c => edOf(c) === "2014" ? SUB_TRAINING_2014.filter(([sub, lv]) => subclassOwnerLevel(c, sub) >= lv) : [];
+/* the Hexblade is a 2014 book subclass a 2024 Warlock can take too: its Hex Warrior (from level 3 there) still gives these proficiencies (Warlock QA, 2026-12-17) */
+const SUB_TRAINING_2024_LEGACY = [["The Hexblade", 3, "medium shield", true]];
+const subTraining2014 = c => (edOf(c) === "2014" ? SUB_TRAINING_2014 : SUB_TRAINING_2024_LEGACY).filter(([sub, lv]) => subclassOwnerLevel(c, sub) >= lv);
 function eqProficient(c, w) {
   if(!w||typeof w.cat!=="string"||typeof w.n!=="string")return false;
   if (CharacterProgression.isGestalt(c)) return gbWeaponProficient(c, w); /* both classes combined (07d4) */
@@ -287,14 +291,18 @@ function eqProficient(c, w) {
   if (c.cls === "Monk") return w.n === "Shortsword" || (/Melee/.test(w.cat) && /Light/.test(props));
   return false;
 }
+/* Martial Arts (die, DEX for unarmed strikes and Monk weapons) works only without armor or a shield, for any character with Monk levels (QA Monk 2026-12-17). */
+function monkMartialArts(c) {
+  return clsLv(c, "Monk") >= 1 && !(c.inv || []).some(i => i.eq && (+i.qty || 0) > 0 && eqArmorOf(i, edOf(c)));
+}
 function eqAttack(c, i, w) {
   const st = k => ((w.st.find(([x]) => x === k) || [])[1] || ""), dmgTxt = st("Damage"), props = st("Properties");
   const dm = dmgTxt.match(/^(\d+(?:d\d+)?)\s+([a-z]+)/); if (!dm) return null;
-  const m = c.mods, ranged = /Ranged/.test(w.cat), monk = c.cls === "Monk" && (/Simple Melee/.test(w.cat) || w.n === "Shortsword" || (/Melee/.test(w.cat) && /Light/.test(props) && edOf(c) === "2024"));
+  const m = c.mods, ranged = /Ranged/.test(w.cat), monk = monkMartialArts(c) && (edOf(c) === "2024" || !/Two-Handed|Heavy/i.test(props)) && (/Simple Melee/.test(w.cat) || w.n === "Shortsword" || (/Melee/.test(w.cat) && /Light/.test(props) && edOf(c) === "2024"));
   const ref = inventoryCatalogItem(i, edOf(c)), IR = itemRuleForAttack(i, ref), finesse = /\bFinesse\b/i.test(props) || !!IR.finesse;
   const pact=isPactWeapon(c,i,w),normalAb=finesse||monk?(m.dex>m.str?"dex":"str"):ranged?"dex":"str";
   const battleReady=battleSmithLevel(c)>=3&&choiceOf(c,"Battle Ready Ability")[0]==="Intelligence"&&!itemRulesIncomplete(ref)&&(ref?.kind==="magic"||artificerInfusions(c).includes(i));
-  const ab=pact&&edOf(c)==="2024"&&choiceOf(c,"Pact Weapon Ability")[0]==="Charisma"?"cha":battleReady?"int":normalAb;
+  const ab=pact&&edOf(c)==="2024"&&choiceOf(c,"Pact Weapon Ability")[0]==="Charisma"||isHexWarriorWeapon(c,i,w)?"cha":battleReady?"int":normalAb;
   const infusion=artificerInfusionBonus(c,i,"weapon"), magic = inventoryEnhancement(i, ref, "weapon")+infusion, needsAtt = inventoryNeedsAttunement(i, ref) && !i.attuned, bonus = needsAtt ? 0 : magic;
   const prof = pact||eqProficient(c, w), mod = m[ab] + bonus, hit = m[ab] + (prof ? c.prof : 0) + bonus;
   const two = (dmgTxt.match(/two-handed (\d+d\d+)/) || [])[1];
@@ -304,7 +312,7 @@ function eqAttack(c, i, w) {
   const penalty=heavy&&(edOf(c)==="2014"?["Tiny","Small"].includes(characterSpeciesSize(c)) : effScore(c,ranged?"dex":"str")<13);
   const itemDamage = (inventoryEffectActive(i, ref) ? customItemCombat(ref).extraDamage : "") || IR.extra || "";
   return { name: i.n, iid: i.id, hit, type, pact, two, ab, prof, magic, needsAtt, itemDamage, weaponName:w.n, abilityMod:m[ab], light:/\bLight\b/i.test(props), crossbow:/^(Hand|Light|Heavy) Crossbow$/i.test(w.n), heavy, reach:/\bReach\b/i.test(props), finesse, ammoUser: ranged && /\bAmmunition\b/i.test(props), ...(IR.tag ? { itemTag: IR.tag } : {}),
-    ...(penalty?{weaponDisadvantage:edOf(c)==="2014"?"Heavy weapon on a Small or Tiny creature":`Heavy weapon requires ${ranged?"DEX":"STR"} 13`}:{}), mastery:activeMastery(c,w), melee: !ranged, twoH: /Two-Handed/.test(props), thrown: /Thrown/.test(props), mod, die: dm[1],
+    ...(penalty?{weaponDisadvantage:edOf(c)==="2014"?"Heavy weapon on a Small or Tiny creature":`Heavy weapon requires ${ranged?"DEX":"STR"} 13`}:{}), mastery:activeMastery(c,w), melee: !ranged, twoH: /Two-Handed/.test(props), thrown: /Thrown/.test(props), mod, die: monk && +((dm[1].match(/d(\d+)/) || [])[1] || 0) < maDie(c) ? "1d" + maDie(c) : dm[1],
     ...(magicArrow?{altNote:"Magic Arrow can overcome resistance and immunity to nonmagical attacks and damage"}:gearLabel(i, w) !== i.n ? {altNote: w.n} : {}) };
 }
 /* ---- fighting styles, armor training, protective items and spell effects ---- */
@@ -337,6 +345,7 @@ function fightStyleOptions(c, slot) {
   /* a multiclass character chooses from each of its classes' lists */
   const mine = [c.cls, ...(c.multi || []).map(x => x && baseClassOf(x.cls))].filter(k => lists[k]);
   if (mine.length > 1) return [...new Set(mine.flatMap(k => lists[k]))];
+  if (c.cls === "Fighter" && mine.length <= 1) return [...lists.Fighter, ...FIGHTER_TASHA_STYLES.filter(k => FIGHT_STYLES[k] !== undefined)];
   return lists[c.cls] || ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"];
 }
 /* one slot per Fighting Style feature: a Fighter/Paladin multiclass gets one from each class (PHB multiclassing) */
@@ -390,7 +399,9 @@ function protItems(c, armored) {
 }
 /* 2014 Artificer 20, Soul of Artifice: +1 to every saving throw per magic item you are attuned to (the 2024 Soul of Artifice has no such bonus) */
 const soulOfArtificeSaves = c => edOf(c) === "2014" && !c.death?.dead && clsLv(c, "Artificer") >= 20 ? artificerAttunedCount(c) : 0;
-const itemSaveBonus = c => protItems(c, false).reduce((s, p) => s + p.save, 0) + soulOfArtificeSaves(c);
+/* Paladin Aura of Protection (level 6, both editions): the Paladin adds their Charisma modifier (minimum +1) to their own saves while conscious. */
+const auraOfProtectionSaves = c => classFeatureLevel(c, "Paladin") >= 6 && !c.death?.dead && !(c.hpCur <= 0) ? Math.max(1, (c.mods || {}).cha || 0) : 0;
+const itemSaveBonus = c => protItems(c, false).reduce((s, p) => s + p.save, 0) + soulOfArtificeSaves(c) + auraOfProtectionSaves(c);
 /* Clear, single-type passive resistances from complete catalog items follow the same equip/attunement lifecycle. */
 function itemResistanceTypes(c) {
   const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
@@ -786,8 +797,8 @@ function pcAttacks(c) {
     const ab=battleSmithLevel(c)>=3&&choiceOf(c,"Battle Ready Ability")[0]==="Intelligence"?"int":"str";
     out.push({name:"Arcane Propulsion gauntlet",iid:propulsion.id,hit:m[ab]+c.prof,die:"1d8",mod:m[ab],type:"force",prof:true,melee:true,thrown:true,ab,altNote:"Requires an empty hand. Thrown 20/60 ft, returns after the attack."});
   }
-  if (c.cls === "Monk") { const wm = Math.max(m.str, m.dex); out.push({ name: "Unarmed strike", hit: wm + c.prof, die: "1d" + maDie(c), mod: wm, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: m.dex > m.str ? "dex" : "str" }); }
-  else if (!out.length||revisedRavenloftSpecies(c,"lupin")||featTaken(c,"Tavern Brawler")||hasStyle(c,"Unarmed Fighting")) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
+  if (monkMartialArts(c)) { const wm = Math.max(m.str, m.dex); out.push({ name: "Unarmed strike", hit: wm + c.prof, die: "1d" + maDie(c), mod: wm, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: m.dex > m.str ? "dex" : "str", ...(clsLv(c, "Monk") >= 6 ? { altNote: ed === "2024" ? "Empowered Strikes: may deal Force damage instead" : "Ki-Empowered Strikes: counts as magical" } : {}) }); }
+  else if (!out.length||clsLv(c,"Monk")>=1||revisedRavenloftSpecies(c,"lupin")||featTaken(c,"Tavern Brawler")||hasStyle(c,"Unarmed Fighting")) out.push({ name: "Unarmed strike", hit: m.str + c.prof, die: "", mod: 1 + m.str, type: "bludgeoning", prof: true, melee: true, unarmed: true, ab: "str" });
   if(featTaken(c,"Tavern Brawler")){
     const strike=out.find(a=>a.unarmed&&a.name==="Unarmed strike");
     if(strike){
@@ -840,6 +851,8 @@ function pcAttacks(c) {
   }
   // Radiant Strikes is an attack rider, never a separate spell-slot cost.
   if(ed==="2024"&&clsLv(c,"Paladin")>=11)out.filter(a=>a.unarmed||(a.iid&&a.melee)).forEach(a=>a.extra.push("1d8 radiant (Radiant Strikes)"));
+  /* 2014 Improved Divine Smite (level 11): every melee weapon hit deals an extra 1d8 radiant; it does not apply to Unarmed Strikes. */
+  if(ed==="2014"&&clsLv(c,"Paladin")>=11)out.filter(a=>a.iid&&a.melee).forEach(a=>a.extra.push("1d8 radiant (Improved Divine Smite)"));
   if(ed==="2024"&&clsLv(c,"Death Knight")>=11)out.filter(a=>a.unarmed||(a.iid&&a.melee)).forEach(a=>a.extra.push("1d8 necrotic (Runic Strikes)"));
   /* Cleric Divine Strike (2014 domain feature, or the 2024 Blessed Strikes choice) is a once-per-turn rider on weapon attacks */
   const strike=clericDivineStrike(c);
