@@ -154,7 +154,9 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   }
 
   async function checkPortrait(page, label) {
-    const button=page.getByRole("button",{name:"Import character portrait",exact:true});
+    /* Phones show the header card (30f82a1) as well as the compact strip, each with its own portrait button: test the header card's. */
+    const card=page.locator("#ruSheetSummary");
+    const button=card.getByRole("button",{name:"Import character portrait",exact:true});
     await button.click();
     const dialog=page.getByRole("dialog",{name:"Character portrait"});
     const png=await page.evaluate(()=>{
@@ -164,10 +166,10 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
     });
     await dialog.getByLabel("Choose portrait image").setInputFiles({name:"gestalt.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
     await dialog.waitFor({state:"detached"});
-    const img=page.locator(".ru-character-portrait-img");
-    await page.waitForFunction(()=>document.querySelector(".ru-character-portrait-img")?.naturalHeight===512);
+    const img=card.locator(".ru-character-portrait-img");
+    await page.waitForFunction(()=>document.querySelector("#ruSheetSummary .ru-character-portrait-img")?.naturalHeight===512);
     check("Gestalt "+label+" portrait renders proportionately",await img.evaluate(e=>e.naturalWidth===307&&getComputedStyle(e).objectFit==="contain"));
-    await page.getByRole("button",{name:"View character portrait",exact:true}).click();
+    await card.getByRole("button",{name:"View character portrait",exact:true}).click();
     await page.getByRole("button",{name:"Remove portrait",exact:true}).click();
     await button.waitFor();
   }
