@@ -207,6 +207,7 @@ function companionFinishRevive(c,key){
   c.subCompanions[key].hp=s.hp;delete c.subCompanions[key].pending;delete c.subCompanions[key].revivalClosed;return s.name+" restored to full HP.";
 }
 function companionOnOwnerDeath(c){
+  if(c.subCompanions?.reanimated&&typeof toast==="function")toast("Your Reanimated Companion dies with you: resolve its Death Burst at the table.");
   delete c.cartographerAtlas;
   if(!c.subCompanions)return;
   for(const key of [...FADING_COMPANIONS,"primal","primal14","steel24","reanimated"])delete c.subCompanions[key];

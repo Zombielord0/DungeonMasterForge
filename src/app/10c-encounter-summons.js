@@ -165,8 +165,11 @@ function encounterAllyRules(m,c){
   if(["primal","primal14","steel24"].includes(key))profile.saveBonuses=base.map(v=>v+p);
   if(key==="steel")profile.saveBonuses=base.map((v,i)=>v+([1,2].includes(i)?p:0));
   if(key==="homunculus")profile.saveBonuses=base.map((v,i)=>v+(i===1?p:0));
+  if(key==="reanimated")profile.saveBonuses=base;
   if(["steel","steel24","homunculus"].includes(key)){
     Object.assign(profile,{imm:["poison"],res:[],vul:[],conditionImm:key==="homunculus"?["exhaustion","poisoned"]:["charmed","exhaustion","poisoned"]});
+  }else if(key==="reanimated"){
+    Object.assign(profile,{imm:["lightning"],res:["necrotic","poison"],vul:[],conditionImm:["charmed","exhaustion","poisoned"]});
   }else if(key==="wildfire"){
     Object.assign(profile,{imm:["fire"],res:[],vul:[],conditionImm:["charmed","frightened","grappled","prone","restrained"]});
   }else if(key==="drake"&&["acid","cold","fire","lightning","poison"].includes(String(stats.form).toLowerCase())){
