@@ -46,6 +46,10 @@ const { chromium } = require("playwright");
       c = mk("2014", 13); out.def14 = /ranged weapon attack/.test(pcAbilities(c).find(x => x.name === "Deflect Missiles").text);
       c = mk("2014", 11); pcInvUpgrade(c); const ch2 = eqGear("2014", "Chain Mail"); c.inv.push({ id: "cm2", n: ch2.n, ref: ch2.id, qty: 1, eq: true }); pcRecompute(c);
       out.maArmored = /Not active/.test(pcAbilities(c).find(x => x.name === "Martial Arts").text);
+      for (const ed of ["2014", "2024"]) {
+        c = mk(ed, 11); pcInvUpgrade(c); const gc = eqGear(ed, "Greatclub");
+        if (gc) { c.inv.push({ id: "gc", n: gc.n, ref: gc.id, qty: 1, eq: true }); out["gc" + ed] = atk(c)[gc.n].dmg.split("+")[0]; }
+      }
       return out;
     });
     assert.equal(r.sw14, "1d8"); assert.equal(r.dart14, "1d4");
@@ -53,7 +57,7 @@ const { chromium } = require("playwright");
     assert.match(r.armUn, /^2$|^\d+$/); assert.equal(r.armUnAb, "str"); assert.equal(r.armSw, "1d6");
     assert.equal(r.shUn, "2");
     assert.equal(r.mc, "1d6");
-    assert.ok(r.def24 && r.def14); assert.ok(r.maArmored);
+    assert.ok(r.def24 && r.def14); assert.ok(r.maArmored); assert.equal(r.gc2014, "1d8"); assert.equal(r.gc2024, "1d10");
     assert.deepEqual(errors, []);
     console.log("PASS monk-qa");
   } finally { if (browser) await browser.close(); server.close(); }
