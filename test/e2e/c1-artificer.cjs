@@ -511,6 +511,20 @@ const { chromium } = require("playwright");
     const extraSpells = await page.evaluate(async () => { await dmData("spellData"); spLoad();
       return (SP.data["2014"]||[]).filter(s => (s.c||[]).includes("Artificer") && s.src === "deepm").map(s => s.n + " L" + s.l)
         .concat((SP.data["2014"]||[]).filter(s => (s.c||[]).includes("Artificer") && s.l > 5).map(s => s.n + " L" + s.l)); });
+    const qa2 = await page.evaluate(async () => { await dmData("spellData"); await dmData("itemData"); itLoad();
+      const out = {};
+      for (const ed of ["2014","2024"]) {
+        const alch = n => pcEnsure(generateCharacter({seed:"QA-CM-"+ed+n,ed,cls:"Artificer",level:n,race:"Human",bg:"Sage",subclass:"Alchemist"}));
+        const a14 = alch(14), a15 = alch(15); [a14,a15].forEach(c => { c.inv = c.inv||[]; pcInvUpgrade(c); pcRecompute(c); });
+        out["cm"+ed] = [[...pcFx(a14).res].join(), [...pcFx(a15).res].sort().join()];
+        const c = alch(20); c.inv = c.inv||[]; pcInvUpgrade(c); pcRecompute(c); const before = itemSaveBonus(c);
+        ["Amulet of Health","Cloak of Elvenkind"].forEach((n,i) => { const r = (IT.data[ed]||[]).find(x => x.n === n); c.inv.push({id:"qa"+i,n,ref:r.id,qty:1,attuned:true,eq:true}); });
+        pcInvUpgrade(c); pcRecompute(c); out["soul"+ed] = [before, artificerAttunedCount(c), itemSaveBonus(c)];
+      }
+      return out; });
+    assert.deepEqual(qa2.cm2014, ["", "acid,poison"]); assert.deepEqual(qa2.cm2024, ["", "acid,poison"]);
+    assert.deepEqual(qa2.soul2014, [0, 2, 2], "2014 Soul of Artifice: +1 to saves per attuned item");
+    assert.deepEqual(qa2.soul2024, [0, 2, 0], "the 2024 Soul of Artifice gives no save bonus");
     assert.deepEqual(extraSpells, [], "Deep Magic's same-named spells (Frostbite 5th, Catapult 6th, Thunderclap 3rd) must not join the Artificer list");
     console.log("PASS Battle Smith martial weapons on Proficiencies; companion form names are plain");
     assert.deepEqual(errors,[]);

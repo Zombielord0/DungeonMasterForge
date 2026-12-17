@@ -372,7 +372,9 @@ function protItems(c, armored) {
   });
   return out;
 }
-const itemSaveBonus = c => protItems(c, false).reduce((s, p) => s + p.save, 0);
+/* 2014 Artificer 20, Soul of Artifice: +1 to every saving throw per magic item you are attuned to (the 2024 Soul of Artifice has no such bonus) */
+const soulOfArtificeSaves = c => edOf(c) === "2014" && !c.death?.dead && clsLv(c, "Artificer") >= 20 ? artificerAttunedCount(c) : 0;
+const itemSaveBonus = c => protItems(c, false).reduce((s, p) => s + p.save, 0) + soulOfArtificeSaves(c);
 /* Clear, single-type passive resistances from complete catalog items follow the same equip/attunement lifecycle. */
 function itemResistanceTypes(c) {
   const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
