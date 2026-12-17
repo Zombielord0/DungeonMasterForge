@@ -38,6 +38,8 @@ const { chromium } = require("playwright");
       }
       const dl = (ed, lv, sub) => { const c = mk(ed, lv, sub); return Object.fromEntries(defList(c)); };
       out.def = { dev14: dl("2014", 10, "Oath of Devotion"), dev24: dl("2024", 10, "Oath of Devotion"), anc14: dl("2014", 7, "Oath of the Ancients"), anc24: dl("2024", 7, "Oath of the Ancients"), low: dl("2014", 5, "Oath of Devotion"), ob: dl("2014", 15, "Oathbreaker") };
+      const imp = ed => { const c = mk(ed, 11); pcInvUpgrade(c); pcRecompute(c); return pcAttacks(c).map(a => (a.extra || []).join("|")).join("~"); };
+      out.imp = { y14: imp("2014"), y24: imp("2024") };
       return out;
     });
     for (const ed of ["2014", "2024"]) {
@@ -48,6 +50,8 @@ const { chromium } = require("playwright");
     }
     assert.ok(!/restore/.test(r.loh2024[0]) && /restore/.test(r.loh2024[1]), "2024 Restoring Touch option from level 14");
     assert.ok(!/restore/.test(r.loh2014[1]), "2014 has no Restoring Touch");
+    assert.ok(/Improved Divine Smite/.test(r.imp.y14) || console.log('imp14', r.imp.y14), '2014 Improved Divine Smite on melee attack');
+    assert.ok(!/Improved Divine Smite/.test(r.imp.y24));
     const D = r.def;
     assert.deepEqual(D.dev14["Condition immunities"], ["charmed", "disease", "frightened"]);
     assert.deepEqual(D.dev24["Condition immunities"], ["charmed", "frightened"]);

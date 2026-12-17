@@ -1222,6 +1222,7 @@ function pcResources(c) {
   if(ed==="2024"&&classFeatureLevel(c,"Sorcerer")>=1)add("innateSorcery","Innate Sorcery",2,"long");
   if(ed==="2024"&&classFeatureLevel(c,"Sorcerer")>=5)add("sorcerousRestore","Sorcerous Restoration",1,"long");
   if(ed==="2024"&&clsLv(c,"Warlock")>=2)add("magicalCunning","Magical Cunning",1,"long");
+  if(ed==="2014"&&clsLv(c,"Warlock")>=20)add("eldritchMaster","Eldritch Master",1,"long");
   if(ed==="2024"&&clsLv(c,"Warlock")>=9)add("freeContactPatron","Contact Patron",1,"long");
   if (has("Font of Magic")) add("sorc", "Sorcery points", CLV("Sorcerer"), "long");
   if (has("Favored Enemy") && ed === "2024") add("hmark", "Free Hunter's Mark", CLV("Ranger") >= 17 ? 6 : CLV("Ranger") >= 13 ? 5 : CLV("Ranger") >= 9 ? 4 : CLV("Ranger") >= 5 ? 3 : 2, "long");
@@ -1689,6 +1690,7 @@ function pcAbilities(c) {
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=10)add("Tireless","Magic action","Gain temporary HP (1d8 + Wisdom modifier, minimum 1). Short rests also reduce exhaustion by one.","rangerTireless");
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=14)add("Nature’s Veil","Bonus action","Gain the Invisible condition through the end of your next turn. Track the condition duration manually.","rangerVeil");
   if(ed==="2024"&&classFeatureLevel(c,"Sorcerer")>=1)add("Innate Sorcery","Bonus action","For 1 minute: +1 Sorcerer spell save DC and Advantage on Sorcerer spell attacks. End the toggle when it expires.","innateSorcery");
+  if(ed==="2014"&&clsLv(c,"Warlock")>=20)add("Eldritch Master","1 minute","Entreat your patron for a minute to regain all your expended Pact Magic slots. You must finish a long rest before you can do it again.","eldritchMaster");
   if(ed==="2024"&&clsLv(c,"Warlock")>=2)add("Magical Cunning","1 minute","Recover expended Pact Magic slots: "+(clsLv(c,"Warlock")>=20?"all":"up to half the maximum, rounded up")+".","magicalCunning");
   if (has("Font of Magic")) add("Font of Magic", "Bonus action", "Turn a spell slot into sorcery points, or spend 2/3/5/6/7 points for a level 1–5 slot.", "sorc");
   if (has("Metamagic")) add("Metamagic", "When casting", (ed==="2024"?"Spend Sorcery Points for selected Metamagic. Revised Twinned Spell costs 1 point for a spell whose higher-slot rules add a target; adjudicate spell eligibility and timing.":"Spend Sorcery Points for selected Metamagic, with legacy Twinned Spell costing the spell level (minimum 1).")+(choiceOf(c,"Metamagic").length?"":" You haven't picked your Metamagic options yet: choose them under Features."), "sorc");
@@ -2105,12 +2107,14 @@ const DMG_LIST = ["acid", "cold", "fire", "lightning", "necrotic", "poison", "ps
    start(c, choice) / use(c, choice): what happens when activated or used; returns the message to show. */
 // Resource recovery is bounded by actual expended uses.
 function magicalCunningRecovery(c){
-  if(edOf(c)!=="2024"||clsLv(c,"Warlock")<2)return 0;
-  const pact=pcResources(c).find(x=>x.key==="pact"),use=pcResources(c).find(x=>x.key==="magicalCunning");
+  /* 2024 Magical Cunning (half, or all at 20) and 2014 Eldritch Master (all, level 20): one long-rest use each */
+  const ed=edOf(c),lv=clsLv(c,"Warlock"),key=ed==="2024"?"magicalCunning":"eldritchMaster";
+  if(lv<(ed==="2024"?2:20))return 0;
+  const pact=pcResources(c).find(x=>x.key==="pact"),use=pcResources(c).find(x=>x.key===key);
   if(!pact||!use||resLeft(c,use)<1)return 0;
-  const n=Math.min(pact.max-resLeft(c,pact),clsLv(c,"Warlock")>=20?pact.max:Math.ceil(pact.max/2));
+  const n=Math.min(pact.max-resLeft(c,pact),ed==="2014"||lv>=20?pact.max:Math.ceil(pact.max/2));
   if(n<=0)return 0;
-  c.used=c.used||{};c.used.pact=Math.max(0,Math.min(pact.max,+c.used.pact||0)-n);c.used.magicalCunning=1;return n;
+  c.used=c.used||{};c.used.pact=Math.max(0,Math.min(pact.max,+c.used.pact||0)-n);c.used[key]=1;return n;
 }
 function sorcerousRestoration(c){
   if(edOf(c)==="2014"){
@@ -3737,6 +3741,7 @@ const ACT = {
   "Wild Resurgence":{kind:"instant",choices:c=>[...pcResources(c).filter(r=>/^slot[1-9]$/.test(r.key)&&resLeft(c,r)>0).map(r=>[r.key,"Spend "+r.name+" to regain Wild Shape"]),["create","Spend Wild Shape to recover a level 1 slot"]],use:wildResurgence},
   "Sorcery Incarnate":{kind:"instant",noCost:true,use:c=>{const R=pcResources(c),i=R.find(x=>x.key==="innateSorcery"),s=R.find(x=>x.key==="sorc");if(!i||!s||resLeft(c,i)>0||resLeft(c,s)<2||isActive(c,"Innate Sorcery"))return "Requires no remaining Innate Sorcery uses, an inactive effect and 2 Sorcery Points.";c.used.sorc=(+c.used.sorc||0)+2;c.active={...(c.active||{}),"Innate Sorcery":true};return "Innate Sorcery activated for 1 minute."}},
   "Innate Sorcery":{kind:"toggle",fx:()=>({notes:["Sorcerer spells: +1 save DC and Advantage on spell attacks. End after 1 minute."]})},
+  "Eldritch Master":{kind:"instant",noCost:true,use:c=>{const n=magicalCunningRecovery(c);return n?`Eldritch Master: recovered ${n} Pact Magic slot(s). Finish a long rest before using it again.`:"No expended Pact Magic slots or no use remains."}},
   "Magical Cunning":{kind:"instant",noCost:true,use:c=>{const n=magicalCunningRecovery(c);return n?`Magical Cunning: recovered ${n} Pact Magic slot(s).`:"No eligible expended Pact Magic slots or no use remains."}},
   "Tireless":{kind:"instant",use:c=>{const n=Math.max(1,rollDice("1d8").total+c.mods.wis);const applied=giveTemp(c,n);return `Tireless: rolled ${n} temporary HP${applied?"; applied.":"; existing temporary HP is at least as high."}`;}},
   "Nature’s Veil":{kind:"instant",use:c=>{c.conds={...(c.conds||{}),invisible:true};return "Invisible until the end of your next turn; remove the condition then."; }},
@@ -4060,6 +4065,31 @@ const DRACONIC_PRESENCE_REROLL = {kind:"instant",noCost:true,choices:dragonPrese
 /* "Shape-Shifter" is the Changeling's appearance change and also the 2024 Transmuter's Polymorph feature: only the Changeling's uses the appearance handler (QA, Wizard pass 1). */
 const actSpec = a => a.res === "dragonPresence" ? DRACONIC_PRESENCE_REROLL : (a.name === "Shape-Shifter" && a.src !== "Changeling" ? null : ACT[a.name]) || (a.res ? { kind: "instant" } : null);
 const actChoices = (c, S) => typeof S.choices === "function" ? S.choices(c) : S.choices || [];
+/* Warlock patron features that are always on: resistances, a swim speed and condition immunities (Warlock QA, 2026-12-17) */
+const WARLOCK_PASSIVES=[
+  [["The Celestial","Celestial Patron"],6,{res:["radiant"],note:"Radiant Soul: resistance to radiant damage."}],
+  [["The Fathomless"],1,{swim:40,note:"Gift of the Sea: breathe underwater and swim 40 ft."}],
+  [["The Fathomless"],6,{res:["cold"],note:"Oceanic Soul: resistance to cold damage."}],
+  [["The Great Old One","Great Old One Patron","The Great Elder Thing"],10,{res:["psychic"],note:"Thought Shield / Mental Barrier: resistance to psychic damage."}],
+  [["The Undead","Undead Patron"],10,{res:["necrotic"],note:"Necrotic Husk: resistance to necrotic damage (immunity during Form of Dread)."}]
+];
+const WARLOCK_CONDITION_IMMUNITIES=[
+  [["The Archfey","Archfey Patron","The Ancient Fey Court"],10,"Charmed"],
+  [["Hunter in Darkness"],10,"Frightened"]
+];
+const warlockPatronHas=(c,names,lv)=>names.some(n=>characterSubclassLevel(c,"Warlock",n)>=lv);
+function warlockPatronPassives(c,F){
+  for(const [names,lv,fx] of WARLOCK_PASSIVES){
+    if(!warlockPatronHas(c,names,lv))continue;
+    (fx.res||[]).forEach(r=>F.res.add(r));
+    if(fx.swim&&(F.swim==null||F.swim<fx.swim))F.swim=fx.swim;
+    if(fx.note)F.notes.push(fx.note);
+  }
+}
+/* the damage types a Warlock's patron always resists (shown with Resistant) */
+const warlockPassiveResistances=c=>WARLOCK_PASSIVES.filter(([names,lv])=>warlockPatronHas(c,names,lv)).flatMap(x=>x[2].res||[]);
+/* the condition names a Warlock's patron makes them immune to (shown with Condition immunities) */
+const warlockConditionImmunities=c=>WARLOCK_CONDITION_IMMUNITIES.filter(([names,lv])=>warlockPatronHas(c,names,lv)).map(x=>x[2]);
 // everything active right now, merged into one set of effects
 function pcFx(c) {
   const F = { ac: [], acMin: null, acUnarm: [], speed: [], mult: 1, fly: null, climb: null, swim: null, res: new Set(), atk: [], attacks: [], notes: [], on: [], form: null };
@@ -4086,6 +4116,7 @@ function pcFx(c) {
   if(INFUSION_RESISTANCES.includes(armorResistance))F.res.add(armorResistance);
   if(artificerInfusionEquipped(c,"Arcane Propulsion Armor"))F.speed.push([5,"Arcane Propulsion Armor"]);
   if(characterSubclassLevel(c,"Artificer","Alchemist")>=15){F.res.add("acid");F.res.add("poison");F.notes.push("Chemical Mastery: immune to Poisoned.");}
+  warlockPatronPassives(c,F);
   if(edOf(c)==="2024"){
     const land=choiceOf(c,"Circle of the Land Spells")[0],ward={Arid:"fire",Polar:"cold",Temperate:"lightning",Tropical:"poison"}[land];
     if(characterSubclassLevel(c,"Druid","Circle of the Land")>=10&&ward){F.res.add(ward);F.notes.push("Nature's Ward: immune to Poisoned.");}
