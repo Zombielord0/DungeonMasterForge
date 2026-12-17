@@ -60,6 +60,7 @@ const { chromium } = require("playwright");
       await cast(c, "2024", "Hunger of Hadar", "psionic", []); out.psionic = { sp: s1 - left(c, "sorc"), slot: slot1 - left(c, "slot3") };
       c = mk("2024", 20, "Draconic Sorcery", {}); c.active = { "Innate Sorcery": true }; out.presence = ACT["Draconic Presence"] && typeof ACT["Draconic Presence"].cost;
       c = mk("2014", 18, "Draconic Bloodline", { "Dragon Ancestor": ["Red"] }); out.presenceCost = ACT["Draconic Presence"].cost(c);
+      c = mk("2024", 18, "Spellfire Sorcery"); out.spellfire = { names: names(c).filter(n => /Spellfire Burst|Crown of Spellfire|Absorb Spells/.test(n)), burst: actRun(c, "Spellfire Burst", "bolstering") };
       return out;
     });
     assert.ok(r.storm.res && r.storm.fly >= 60, "Storm 18: resistance and flying speed");
@@ -75,6 +76,8 @@ const { chromium } = require("playwright");
     assert.equal(r.tooMany.spent, 8, "nothing spent when the limit is broken");
     assert.deepEqual(r.psionic, { sp: 3, slot: 0 }, "Psionic Sorcery spends Sorcery Points, not a slot");
     assert.equal(r.presenceCost, 5, "Draconic Presence costs 5 Sorcery Points");
+    assert.equal(r.spellfire.names.length, 3, "Spellfire Sorcery abilities, no duplicates");
+    assert.match(r.spellfire.burst, /Temporary Hit Points/);
     console.log("PASS Sorcerer origins: abilities, surge, Metamagic cast, Elemental Affinity, Psionic Sorcery");
     assert.deepEqual(errors, []);
   } finally {

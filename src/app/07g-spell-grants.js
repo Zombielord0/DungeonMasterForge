@@ -1673,6 +1673,11 @@ function syncGrantedSpells(c) {
       const chosen=[...new Set(choiceOf(c,"Magical Discoveries"))].filter(n=>eligible.has(n)).slice(0,2);
       add({6:chosen},lv,{...source,feature:"Magical Discoveries"});
     }
+    if(ed==="2024"&&cls==="Bard"&&subclass==="College of the Moon"&&lv>=3){
+      const eligible=new Set(CHOICES["Primal Lore cantrip"].opts(c).map(x=>x[0]));
+      const chosen=[...new Set(choiceOf(c,"Primal Lore cantrip"))].filter(n=>eligible.has(n)).slice(0,1);
+      add({3:chosen},lv,{...source,feature:"Primal Lore"});
+    }
     if(ed==="2014"&&cls==="Bard"&&subclass==="College of Lore"&&lv>=6){
       const eligible=new Set(CHOICES["Additional Magical Secrets"].opts(c).map(x=>x[0]));
       const chosen=[...new Set(choiceOf(c,"Additional Magical Secrets"))].filter(n=>eligible.has(n)).slice(0,2);

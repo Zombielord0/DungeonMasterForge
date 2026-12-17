@@ -270,3 +270,25 @@ ACT["Elemental Affinity: resistance"] = {
   kind: "toggle", cost: 1,
   fx: c => ({ res: [sorcAffinityType(c)].filter(Boolean), notes: ["Elemental Affinity: resistance to " + sorcAffinityType(c) + " for 1 hour."] })
 };
+
+/* ---------- Spellfire Sorcery (Forgotten Realms: Heroes of Faerûn, 2024) ---------- */
+Object.assign(SUB_ABL, {
+  "Absorb Spells": { book: true, when: "When your Counterspell works", text: () => "Counterspell is always prepared. When a target fails its save against your Counterspell, regain 1d4 Sorcery Points." },
+  "Honed Spellfire": { book: true, when: "Passive", text: () => "Spellfire Burst improves: Bolstering Flames adds your Sorcerer level to the Temporary Hit Points, and Radiant Fire's damage becomes 1d8." },
+  "Crown of Spellfire": { book: true, when: "With Innate Sorcery", res: sorcRes("Crown of Spellfire", () => 1, "long"), text: () => "When you use Innate Sorcery you can infuse it with spellfire: Burning Life Force (spend up to Cha-modifier Hit Dice to reduce damage from a hit), Fly Speed 60 feet with hover, and Spell Avoidance (no damage on a successful half-damage save, half on a failure). Once per Long Rest, or spend 5 Sorcery Points to restore it." }
+});
+Object.assign(ACT, {
+  "Spellfire Burst": {
+    kind: "instant", noCost: true,
+    choices: () => [["bolstering", "Bolstering Flames (Temporary Hit Points)"], ["radiant", "Radiant Fire (damage to a creature within 30 ft)"]],
+    use: (c, ch) => {
+      const lv = sorcOrigin(c, "Spellfire Sorcery"), honed = lv >= 14;
+      if (ch === "radiant") return "Radiant Fire: one creature you can see within 30 feet takes " + rollDice(honed ? "1d8" : "1d4").total + " Fire or Radiant damage (your choice).";
+      return "Bolstering Flames: you or a creature within 30 feet gains " + (rollDice("1d4").total + c.mods.cha + (honed ? lv : 0)) + " Temporary Hit Points. Once per turn, after spending 1+ Sorcery Points on a Magic action or Bonus Action.";
+    }
+  },
+  "Crown of Spellfire": {
+    kind: "toggle", noCost: false, cost: 1,
+    fx: () => ({ fly: 60, notes: ["Crown of Spellfire: Fly Speed 60 ft (hover); Burning Life Force and Spell Avoidance while Innate Sorcery lasts."] })
+  }
+});

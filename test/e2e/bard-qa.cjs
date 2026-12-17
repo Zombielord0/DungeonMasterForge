@@ -109,6 +109,31 @@ const { chromium } = require("playwright");
     assert.ok(b.moonBtn);
     console.log("PASS Bard build: buttons, skills, Magical Secrets pool");
 
+    /* batch 2: Valor, Skalds, Sincerity, Moon cantrip, Magical Secrets cap */
+    const d = await page.evaluate(() => {
+      const mk = (ed, sub, lv) => { let c = pcEnsure(generateCharacter({ seed: "BQC", ed, cls: "Bard", level: lv, race: "Human", bg: "Sage", subclass: sub })); PCS.roster = [c]; RC.id = c.id; renderRosterMain(); c = PCS.roster[0]; c.used = {}; return c; };
+      const names = c => pcAbilities(c).map(a => a.name);
+      const v14 = mk("2014", "College of Valor", 14), v24 = mk("2024", "College of Valor", 14), sk = mk("2014", "College of Skalds", 14), sin = mk("2014", "College of Sincerity", 14);
+      const moon = mk("2024", "College of the Moon", 6);
+      const opts = CHOICES["Primal Lore cantrip"].opts(moon);
+      moon.choices = moon.choices || {}; 
+      const lore = mk("2014", "College of Lore", 14);
+      const off = () => pcSpellPool(lore, "2014").filter(s => !(s.c || []).includes("Bard"));
+      const before = off().length;
+      lore.prepared = (lore.prepared || []).concat(off().filter(s => s.l <= 3).slice(0, 4).map(s => ({ n: s.n, l: s.l, ed: "2014" })));
+      const after = off().length;
+      return { v14: names(v14), v24: names(v24), sk: names(sk), sin: names(sin), cantripOpts: opts.length, cantripDruid: opts.every(o => /./.test(o[1])), before, after,
+        ci: actRun(v14, "Combat Inspiration", "damage"), saga: actRun(sk, "Saga of Deeds", "defense") };
+    });
+    for (const n of ["Combat Inspiration", "Battle Magic"]) assert.ok(d.v14.includes(n) && d.v24.includes(n), n);
+    assert.ok(d.v24.includes("Extra Attack: swap for a cantrip") && !d.v14.includes("Extra Attack: swap for a cantrip"));
+    assert.ok(d.sk.includes("Saga of Deeds") && d.sk.includes("Song and Strike"));
+    assert.ok(d.sin.includes("Lingering Presence") && d.sin.includes("Entourage"));
+    assert.ok(d.cantripOpts > 5, "Druid cantrips offered for Primal Lore");
+    assert.ok(d.before > 50 && d.after === 4, "2014 Magical Secrets: other-list spells are offered until the 4 picks (level 14) are used; only those 4 stay listed (" + d.before + " -> " + d.after + ")");
+    assert.match(d.ci, /Combat Inspiration: 1d10/);
+    console.log("PASS Bard batch 2: Valor, Skalds, Sincerity, Moon cantrip, Magical Secrets cap");
+
     assert.deepEqual(errors, []);
   } finally {
     if (browser) await browser.close();
