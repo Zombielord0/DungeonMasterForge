@@ -1738,6 +1738,7 @@ function pcAbilities(c) {
     if(elixirs.length)add("Remove Experimental Elixir","Disposal or record correction",elixirs.length+" tracked. Remove a vial without rolling or applying effects.");
   }
   artificerSubAbilities(c,add,ed);
+  sorcererAbilities(c,add,ed);
   rogueSubAbilities(c,add,ed);
   druidSubAbilities(c,add);
   const cannonOwner=artilleristCannonOwner(c);
@@ -2384,7 +2385,7 @@ function channelDivinityAction(owner){
     use:(c,ch)=>{
       const lv=classFeatureLevel(c,"Cleric"),wis=8+c.prof+c.mods.wis,cha=8+c.prof+c.mods.cha;
       if(ch==="spark")return roll("Divine Spark",`${lv>=18?4:lv>=13?3:lv>=7?2:1}d8${sgn(c.mods.wis)}`,"either",`Heal a creature or deal Radiant or Necrotic damage (CON save DC ${wis} for half).`,true);
-      if(ch==="turn")return edOf(c)==="2024"?`Turn Undead: visible Undead within 30 feet make a WIS save DC ${wis}. On failure Frightened and Incapacitated for 1 minute; try to move away. Effect ends on damage, your Incapacitation or death.${lv>=5?" Sear Undead: roll "+Math.max(1,c.mods.wis)+"d8 Radiant damage for each failed save; this damage does not end the turning.":""}`:`Turn Undead: undead within 30 ft that can see or hear you make a WIS save DC ${wis} or are turned for 1 minute or until damaged.`;
+      if(ch==="turn")return edOf(c)==="2024"?`Turn Undead: visible Undead within 30 feet make a WIS save DC ${wis}. On failure Frightened and Incapacitated for 1 minute; try to move away. Effect ends on damage, your Incapacitation or death.${lv>=5?" Sear Undead: roll "+Math.max(1,c.mods.wis)+"d8 Radiant damage for each failed save; this damage does not end the turning.":""}`:`Turn Undead: undead within 30 ft that can see or hear you make a WIS save DC ${wis} or are turned for 1 minute or until damaged.${lv>=5?` Destroy Undead: a failed undead of CR ${lv>=17?4:lv>=14?3:lv>=11?2:lv>=8?1:"1/2"} or lower is destroyed instead.`:""}`;
       if(ch==="sense")return "Divine Sense: sense Celestials, Fiends and Undead within 60 ft for 10 minutes or until Incapacitated.";
       if(ch==="abjure")return `Abjure Foes: choose up to ${Math.max(1,c.mods.cha)} visible creatures within 60 ft. WIS save DC ${cha}; on failure Frightened for 1 minute or until damaged, limited to one of move, action or Bonus Action each turn.`;
       return "Channel Divinity: use your oath's option.";
@@ -4184,8 +4185,13 @@ function pcFx(c) {
   const armorResistance=artificerInfusionEquipped(c,"Resistant Armor")?.artificerInfusion.damageType;
   if(INFUSION_RESISTANCES.includes(armorResistance))F.res.add(armorResistance);
   if(artificerInfusionEquipped(c,"Arcane Propulsion Armor"))F.speed.push([5,"Arcane Propulsion Armor"]);
+  if(characterSubclassLevel(c,"Cleric","War Domain")>=17){
+    for(const type of ["bludgeoning","piercing","slashing"])F.res.add(type);
+    F.notes.push(edOf(c)==="2024"?"Avatar of Battle: resistance to Bludgeoning, Piercing and Slashing damage, including from magical sources.":"Avatar of Battle: the resistance is to nonmagical Bludgeoning, Piercing and Slashing damage.");
+  }
   if(characterSubclassLevel(c,"Artificer","Alchemist")>=15){F.res.add("acid");F.res.add("poison");F.notes.push("Chemical Mastery: immune to Poisoned.");}
   warlockPatronPassives(c,F);
+  sorcererPassives(c,F);
   if(edOf(c)==="2024"){
     const land=choiceOf(c,"Circle of the Land Spells")[0],ward={Arid:"fire",Polar:"cold",Temperate:"lightning",Tropical:"poison"}[land];
     if(characterSubclassLevel(c,"Druid","Circle of the Land")>=10&&ward){F.res.add(ward);F.notes.push("Nature's Ward: immune to Poisoned.");}

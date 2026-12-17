@@ -896,7 +896,7 @@ function profInfo(c,skipArtificerSpecialist=false) {
   if(speciesWeapons.length)weapons.push(speciesWeapons.join(", ")+" (species)");
   const activeFeats=new Set(activeCharacterFeats(c));
   /* martial weapons a subclass grants (the sheet's attack rolls already count them: eqProficient) */
-  if(!/martial/i.test(weapons.join(" "))&&(battleSmithLevel(c)>=3||[{cls:c.cls,lv:c.level,subclass:c.subclass},...(c.multi||[])].some(x=>x&&SUB_MARTIAL.some(([s,lv])=>s===x.subclass&&(+x.lv||0)>=lv))||subTraining2014(c).some(t=>t[3])))weapons.push("Martial weapons (subclass)");
+  if(!/martial/i.test(weapons.join(" "))&&(battleSmithLevel(c)>=3||[{cls:c.cls,lv:c.level,subclass:c.subclass},...(c.multi||[])].some(x=>x&&SUB_MARTIAL.some(([s,lv])=>s===x.subclass&&(+x.lv||0)>=lv&&subMartialOk(c,s)))||subTraining2014(c).some(t=>t[3])))weapons.push("Martial weapons (subclass)");
   subTraining2014(c).filter(t=>t[4]).forEach(t=>weapons.push(t[4][0].toUpperCase()+t[4].slice(1)+"s (subclass)"));
   if(ed==="2024"&&activeFeats.has("Martial Weapon Training"))weapons.push("Martial weapons (feat)");
   if(ed==="2014"&&legacyWeaponMasterValues(c).length)weapons.push(legacyWeaponMasterValues(c).join(", ")+" (Weapon Master)");

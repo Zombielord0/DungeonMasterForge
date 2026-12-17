@@ -22,6 +22,7 @@ function bardClassAbilities(c, add, ed) {
     : "Start a performance until the end of your next turn: you and friendly creatures within 30 ft that can hear you have advantage on saves against being frightened or charmed. It ends if you are incapacitated or silenced, or if you end it (no action).");
   if (ed === "2024" && l >= 5) add("Font of Inspiration: spend a spell slot", "No action", "Expend one spell slot to regain one expended use of Bardic Inspiration.");
   if (l >= (ed === "2024" ? 18 : 20)) add("Superior Inspiration", "When you roll initiative", ed === "2024" ? "Regain expended Bardic Inspiration uses until you have two." : "If you have no Bardic Inspiration uses left, regain one.");
+  bardExtraBard(c, add, ed);
   if (ed === "2024" && l >= 20) add("Words of Creation", "Casting", "Power Word Heal and Power Word Kill are always prepared. When you cast either, you can also target a second creature within 10 ft of the first.");
 }
 Object.assign(ACT, {
@@ -139,9 +140,46 @@ function bardSubSkills(c) {
   if (characterSubclassLevel(c, "Bard", "College of the Moon") >= 3) fromChoice("Primal Lore", "moonGranted", BARD_MOON_SKILLS);
 }
 
-/* Magical Secrets (level 10): a Bard's pool also holds other classes' spells. 2014: any list; 2024: Cleric, Druid, Wizard. */
+/* Magical Secrets (level 10). 2024: prepare from the Bard, Cleric, Druid and Wizard lists, no cap. 2014: two spells from any list at 10, two more at 14 and at 18 (they count as Bard spells), so an off-list spell is offered only while the picks aren't used up. */
+const bardSecretsAllowed = lv => (lv >= 10 ? 2 : 0) + (lv >= 14 ? 2 : 0) + (lv >= 18 ? 2 : 0);
+function bardSecretsUsed(c, ed) {
+  const data = SP.data?.[ed] || [];
+  return (c.prepared || []).filter(p => !p.src).filter(p => { const sp = data.find(x => x.n === p.n && x.l === p.l) || data.find(x => x.n === p.n); return sp && (sp.c || []).length && !(sp.c || []).includes("Bard"); }).length;
+}
 function bardMagicalSecretsList(c, s, ed, k) {
   if (!k || k.cls !== "Bard" || !(k.lv >= 10)) return false;
-  const lists = ed === "2024" ? ["Cleric", "Druid", "Wizard"] : null;
-  return lists ? (s.c || []).some(x => lists.includes(x)) : (s.c || []).length > 0;
+  if (ed === "2024") return (s.c || []).some(x => ["Cleric", "Druid", "Wizard"].includes(x));
+  if (!(s.c || []).length) return false;
+  if ((c.prepared || []).some(p => !p.src && p.n === s.n)) return true;
+  return bardSecretsUsed(c, ed) < bardSecretsAllowed(k.lv);
 }
+
+/* ---- Valor, Skalds, Sincerity, Eloquence and the Moon's cantrip (the second batch) ---- */
+const bardCombatInsp = name => ({ kind: "instant", noCost: true, choices: () => [["damage", "Add to weapon damage (after a hit)"], ["defense", "Add to AC (reaction, before the hit is known)"]],
+  use: (c, ch) => rollMsg(name, `1d${bardDie(c)}`, ch === "defense" ? "The creature holding your die uses its reaction and adds the roll to its AC against that attack, possibly turning the hit into a miss. The die is used up" : "The creature holding your die adds the roll to the damage it just dealt with a weapon attack. The die is used up") });
+Object.assign(ACT, {
+  "Combat Inspiration": bardCombatInsp("Combat Inspiration"),
+  "Saga of Deeds": bardCombatInsp("Saga of Deeds"),
+  "Battle Magic": { kind: "instant", noCost: true, use: c => edOf(c) === "2024" ? "Battle Magic: after casting a spell with a casting time of one action, make one weapon attack as a Bonus Action." : "Battle Magic: when you use your action to cast a Bard spell, you can make one weapon attack as a bonus action." },
+  "Song and Strike": { kind: "instant", noCost: true, use: () => "Song and Strike: after casting a bard spell as an action, make one weapon attack as a bonus action." },
+  "Extra Attack: swap for a cantrip": { kind: "instant", noCost: true, use: () => "College of Valor: when you take the Attack action you may replace one of your two attacks with casting a Bard cantrip that has a casting time of one action." },
+  "Unfailing Inspiration": { kind: "instant", noCost: true, use: () => "Unfailing Inspiration: a creature that used your Bardic Inspiration die and still failed keeps the die; it is not used up." },
+  "Lingering Presence": { kind: "instant", noCost: true, use: () => "Lingering Presence: a creature that failed its save against your Enchantment or Illusion spell has disadvantage on later saves to end that spell's effect." },
+});
+Object.assign(SUB_ABL, {
+  "Combat Inspiration": bardAbl("Ally holding your die", c => `The creature adds the die (d${bardDie(c)}) to a weapon damage roll, or uses its reaction to add it to its AC against an attack.`),
+  "Saga of Deeds": bardAbl("Ally holding your die", c => `The creature adds the die (d${bardDie(c)}) to a weapon damage roll it just made, or uses its reaction to add it to its AC against an attack.`),
+  "Battle Magic": bardAbl("Bonus action", () => "After casting a Bard spell with your action (2024: a spell with a casting time of one action), make one weapon attack."),
+  "Song and Strike": bardAbl("Bonus action", () => "After casting a bard spell as an action, make one weapon attack."),
+  "Unfailing Inspiration": bardAbl("Passive", () => "An ally keeps your Bardic Inspiration die when the roll still fails."),
+  "Lingering Presence": bardAbl("Passive", () => "Disadvantage on later saves against your Enchantment or Illusion spell's lasting effect."),
+  "Entourage": bardAbl("Always", () => "Two commoners serve you (charmed by you). They don't join combat or enter obvious danger; you pay for their lifestyle. They leave if mistreated."),
+  "Kind-Eyed Smile": bardAbl("Passive", () => "A target of your Enchantment spell stays unaware you affected its mind."),
+});
+const bardExtraBard = (c, add, ed) => {
+  if (ed === "2024" && characterSubclassLevel(c, "Bard", "College of Valor") >= 6) add("Extra Attack: swap for a cantrip", "Attack action", "Replace one of your two attacks with a Bard cantrip that has a casting time of one action.");
+};
+/* Primal Lore's free Druid cantrip (2024 College of the Moon, level 3), granted in 07g */
+CHOICES["Primal Lore cantrip"] = { label: "College of the Moon Druid cantrip (counts as a Bard spell)", n: c => characterSubclassLevel(c, "Bard", "College of the Moon") >= 3 ? 1 : 0,
+  opts: c => choiceSpellOptions(c, s => s.l === 0 && (s.c || []).includes("Druid") && !s.hb && !s.ref && !s.referenceOnly && !s.rulesSummary && !s.shadow) };
+additionalFeatureChoices["Primal Lore"] = ["Primal Lore cantrip"];
