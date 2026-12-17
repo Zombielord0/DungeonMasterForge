@@ -1429,6 +1429,7 @@ function pcRest(c, kind) {
   delete c.ravenQueenBlessing;
   if(kind==="long")delete c.runeKnightInscriptions;
   const back = [];
+  if (kind === "short" || kind === "long") delete c.relentlessUses;
   delete c.wizardMemorizeReady;
   if(kind==="short"&&wizardMemorizeEligible(c))c.wizardMemorizeReady=true;
   if(kind==="long"&&c.artilleristCannons){delete c.artilleristCannons;back.push("Eldritch Cannons expired");}
