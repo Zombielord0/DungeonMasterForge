@@ -895,6 +895,8 @@ function profInfo(c,skipArtificerSpecialist=false) {
   const speciesWeapons=speciesWeaponTraining(c);
   if(speciesWeapons.length)weapons.push(speciesWeapons.join(", ")+" (species)");
   const activeFeats=new Set(activeCharacterFeats(c));
+  /* martial weapons a subclass grants (the sheet's attack rolls already count them: eqProficient) */
+  if(!/martial/i.test(weapons.join(" "))&&(battleSmithLevel(c)>=3||[{cls:c.cls,lv:c.level,subclass:c.subclass},...(c.multi||[])].some(x=>x&&SUB_MARTIAL.some(([s,lv])=>s===x.subclass&&(+x.lv||0)>=lv))||subTraining2014(c).some(t=>t[3])))weapons.push("Martial weapons (subclass)");
   if(ed==="2024"&&activeFeats.has("Martial Weapon Training"))weapons.push("Martial weapons (feat)");
   if(ed==="2014"&&legacyWeaponMasterValues(c).length)weapons.push(legacyWeaponMasterValues(c).join(", ")+" (Weapon Master)");
   const tools = [CLASS_TOOLS[c.cls] || (HC && HC.tools), ...(c.multi || []).map(x => MC_TOOLS[x.cls]), (backgroundStructuredRecord(ed,c.bg)?coreBackgroundFixedTools(B):B.tools) && `${backgroundStructuredRecord(ed,c.bg)?coreBackgroundFixedTools(B):B.tools} (background)`, ...(ed==="2024"&&activeFeats.has("Crafter")?[...new Set(choiceOf(c,"Feat: Crafter"))].filter(n=>Object.hasOwn(CRAFTER_FAST_TABLE,n)).slice(0,3):[]), ...(ed==="2024"&&activeFeats.has("Musician")?[...new Set(choiceOf(c,"Feat: Musician"))].filter(n=>INSTRUMENTS.includes(n)).slice(0,3):[]), (c.subclass === "Battle Master" && "One artisan's tool (Student of War)")].filter(Boolean);

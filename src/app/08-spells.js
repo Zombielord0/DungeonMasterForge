@@ -71,7 +71,7 @@ function spPrep(s, ed, i) {
   // Tag exact legacy references without turning them into preparation choices or tagging other printings.
   const eligible = source && spellRulesIncomplete(s)
     ? ed === "2014" && s.src === source && s.ed === "2014"
-    : !s.referenceOnly && artificerSpells.has(name);
+    : !s.referenceOnly && artificerSpells.has(name) && !/^(ogl|cc)/i.test((typeof dmBook === "function" && dmBook(s.src)?.lic) || ""); /* the open extra books' same-named spells (Deep Magic's 5th-level Frostbite) aren't the Artificer's spells */
   if (!s.hb && eligible && !s.c.includes("Artificer")) {
     s.c.push("Artificer");
   }

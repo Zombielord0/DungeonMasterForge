@@ -499,6 +499,20 @@ const { chromium } = require("playwright");
       }
       console.log("PASS "+ed+" Forge character-file download, import, and reload keep own Artificer items and never claim a foreign item");
     }
+    /* QA pass (2026-12-17): a Battle Smith's martial weapons show on Proficiencies, and companion pickers use plain names */
+    const qa = await page.evaluate(() => {
+      const c = pcEnsure(generateCharacter({seed:"QA-ART-1",ed:"2014",cls:"Artificer",level:5,race:"Human",bg:"Sage",subclass:"Battle Smith"}));
+      const plain = pcEnsure(generateCharacter({seed:"QA-ART-2",ed:"2014",cls:"Artificer",level:5,race:"Human",bg:"Sage",subclass:"Alchemist"}));
+      return {smith:profInfo(c).weapons.join("; "), alch:profInfo(plain).weapons.join("; "), forms:companionForms("steel").map(x=>x[1]).concat(companionForms("homunculus").map(x=>x[1]))};
+    });
+    assert.match(qa.smith,/Martial weapons/);
+    assert.doesNotMatch(qa.alch,/Martial/);
+    assert.deepEqual(qa.forms,["Steel Defender","Homunculus Servant"]);
+    const extraSpells = await page.evaluate(async () => { await dmData("spellData"); spLoad();
+      return (SP.data["2014"]||[]).filter(s => (s.c||[]).includes("Artificer") && s.src === "deepm").map(s => s.n + " L" + s.l)
+        .concat((SP.data["2014"]||[]).filter(s => (s.c||[]).includes("Artificer") && s.l > 5).map(s => s.n + " L" + s.l)); });
+    assert.deepEqual(extraSpells, [], "Deep Magic's same-named spells (Frostbite 5th, Catapult 6th, Thunderclap 3rd) must not join the Artificer list");
+    console.log("PASS Battle Smith martial weapons on Proficiencies; companion form names are plain");
     assert.deepEqual(errors,[]);
   } finally {
     await browser?.close();

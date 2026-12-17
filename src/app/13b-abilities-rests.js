@@ -104,7 +104,7 @@ function companionLevel(c,key){
 function legacyBeastOptions(){
   bsLoad();return (BS.data["2014"]||[]).filter(m=>m.type==="beast"&&Number.isFinite(m.cr)&&m.cr<=0.25&&/^(tiny|small|medium)$/i.test(m.size||"")&&!monsterReferenceOnly(m)&&m.ac>0&&m.hp>0&&beastFormRecord(bsPrintingRef(m,"2014"),BS.data)===m).sort((a,b)=>a.n.localeCompare(b.n));
 }
-function companionForms(key){return key==="beast14"?legacyBeastOptions().map(m=>[bsPrintingRef(m,"2014"),beastFormLabel(m)]):SUB_COMPANIONS[key].forms.map(x=>[x,x]);}
+function companionForms(key){return key==="beast14"?legacyBeastOptions().map(m=>[bsPrintingRef(m,"2014"),beastFormLabel(m)]):SUB_COMPANIONS[key].forms.map(x=>[x,x==="steel"?"Steel Defender":x==="heart"?"Homunculus Servant":x]);}
 // The rules stat block; companionStats adds a table's customization (13l) on top.
 function companionStats(c,key,form){const s=companionRulesStats(c,key,form);return s&&CC_KEYS.includes(key)?ccApply(c,key,s):s;}
 function companionRulesStats(c,key,form){
