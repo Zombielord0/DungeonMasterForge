@@ -51,9 +51,10 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
         && el.querySelector(".ru-gb-ability-meta b").textContent === sgn(CharacterProgression.proficiencyBonus(c.characterLevel))
         && el.querySelector(".ru-gb-ability-meta").textContent.includes(c.align || "");
     }));
-    check(`Gestalt ${label}: all scores fit their panel without covering controls`, await panel.evaluate(el => {
-      const grid = el.querySelector("dl");
-      return grid.scrollWidth <= grid.clientWidth + 1 && !el.querySelector(".ru-gb-ability-grid button");
+    check(`Gestalt ${label}: all scores fit their panel, each tile with its own save button`, await panel.evaluate(el => {
+      const grid = el.querySelector("dl"), cells = [...grid.querySelectorAll(":scope > div")];
+      return grid.scrollWidth <= grid.clientWidth + 1 && cells.every(cell => cell.querySelectorAll("button[data-gbsaveroll]").length === 1
+        && cell.querySelector("button").dataset.gbsaveroll === cell.dataset.gbsave);
     }));
   }
 
@@ -64,8 +65,8 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
         const group=el.querySelector(".gb-setup-body");
         const every=selectors=>selectors.every(sel=>el.querySelector(sel)&&!el.querySelector(sel).closest(".sec:not(#sec-gbscores)"));
         return [...group.children].map(card=>card.querySelector("h4").textContent).join("|")
-          === "Ability Scores|Saving throws|Level and experience|Build & character files"
-          && every([".ru-gb-ability-grid","[data-gbsave]","[data-gbxp]","[data-gblvup]","[data-gblvdown]","[data-gbedit]","[data-pcfile]","[data-gbprogressions]",'[data-gbact="cards"]','[data-gbact="sheet"]'])
+          === "Ability Scores|Vitals|Level and experience|Build & character files"
+          && every([".ru-gb-ability-grid","[data-gbsave]","[data-gbhpcur]","[data-gbhptemp]","[data-gbxp]","[data-gblvup]","[data-gblvdown]","[data-gbedit]","[data-pcfile]","[data-gbprogressions]",'[data-gbact="cards"]','[data-gbact="sheet"]'])
           && el.querySelectorAll("[data-gbsave]").length===6 && el.querySelectorAll("[data-gbtrack]").length===2
           && group.scrollWidth<=group.clientWidth+1;
       }));
@@ -232,19 +233,27 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
       && hp.textContent===main.querySelector('[data-gbhpcur]').value+" / "+stat("hp")
       && el.querySelector('[data-kind=ac] strong').textContent===stat("ac")
       && el.querySelector('[data-kind=init] strong').textContent===stat("init")
-      && getComputedStyle(el,"::after").borderImageSource.includes("ru-home-antique-frame")
-      && !main.querySelector('[data-ru-native-gestalt-nav]').getClientRects().length;
+      && el.parentElement.matches("#sec-gbscores [data-ru-head-top]") && getComputedStyle(el).boxShadow==="none"
+      && [...el.querySelectorAll(".ru-sheet-vital")].every(t=>getComputedStyle(t).borderTopLeftRadius==="4px")
+      && !main.querySelector('[data-ru-native-gestalt-nav]').getClientRects().length && !main.querySelector('[data-gbidentity]').getClientRects().length;
   }));
-  check("Gestalt brings the native Attacks and Turn panels above build setup",await p.evaluate(()=>{
+  check("Gestalt keeps its header card (setup) above Attacks, Turn and Combat, as on a Standard sheet",await p.evaluate(()=>{
     const q=s=>document.querySelector(s), setup=q("[data-ru-gestalt-setup]");
-    return ["#sec-gbatk","#sec-gbturn","#sec-gbcombat"].every(s=>q(s).compareDocumentPosition(setup)&Node.DOCUMENT_POSITION_FOLLOWING)
+    return ["#sec-gbatk","#sec-gbturn","#sec-gbcombat"].every(s=>q(s).compareDocumentPosition(setup)&Node.DOCUMENT_POSITION_PRECEDING)
       && setup.querySelectorAll("[data-gbtrack]").length===2;
   }));
-  await overview.getByRole("button",{name:"Character",exact:true}).click();
+  const toolbar=p.locator("#sec-gbscores [data-ru-head-foot] .ru-sheet-play-toolbar");
+  check("Gestalt header: the jumps and both rests sit at the foot of the header card",await toolbar.isVisible()
+    && await toolbar.getByRole("button",{name:"Short rest",exact:true}).isVisible() && await toolbar.getByRole("button",{name:"Long rest",exact:true}).isVisible());
+  await overview.locator('button[data-ru-edit="hp"]').click();
+  check("Gestalt header: the HP plate is a square button that goes to Current HP",await p.evaluate(()=>document.activeElement?.matches("#sec-gbscores [data-gbhpcur]")));
+  await overview.locator('button[data-ru-edit="ac"]').click();
+  check("Gestalt header: the AC plate goes to the base AC choice",await p.evaluate(()=>document.activeElement?.matches("[data-gbac]")));
+  await toolbar.getByRole("button",{name:"Character",exact:true}).click();
   check("Character opens native Gestalt setup and both progressions",await p.evaluate(()=>!!document.activeElement.closest("[data-ru-gestalt-setup]") && document.querySelectorAll("[data-gbprogressions] [data-progression=class]").length===2));
-  await overview.getByRole("button",{name:"Play",exact:true}).click();
+  await toolbar.getByRole("button",{name:"Play",exact:true}).click();
   check("new Gestalt overview opens the existing Combat section",await p.evaluate(()=>document.activeElement.closest('#sec-gbcombat')!==null));
-  await overview.getByRole("button",{name:"Gear",exact:true}).click();
+  await toolbar.getByRole("button",{name:"Gear",exact:true}).click();
   check("new Gestalt overview opens existing equipment",await p.evaluate(()=>document.activeElement.closest('#sec-gbgear')!==null));
   const hpField=p.locator("#rosterMain [data-gbhpcur]");
   const originalHP=await hpField.inputValue();

@@ -324,8 +324,8 @@ function paintedPortrait(record) {
     const gestalt=!!c&&CharacterProgression.isGestalt(c);
     const gestaltHeader=gestalt?main.querySelector('[data-gbhead]'):null;
     summary.toggleAttribute('data-ru-gestalt',gestalt);
-    // A standard sheet draws its own header card; the overview sits at its top and the jumps at its foot.
-    const headTop=!gestalt?main.querySelector('[data-ru-head-top]'):null, headFoot=headTop?main.querySelector('[data-ru-head-foot]'):null;
+    // Both sheets draw their own header card (Gestalt's since 2026-12-17); the overview sits at its top and the jumps at its foot.
+    const headTop=main.querySelector('[data-ru-head-top]'), headFoot=headTop?main.querySelector('[data-ru-head-foot]'):null;
     if(headTop){if(summary.parentElement!==headTop)headTop.append(summary);}
     else if(summary.nextElementSibling!==main)main.before(summary);
     if(!c||!playing()){summary.hidden=true;return;}
@@ -378,6 +378,9 @@ function paintedPortrait(record) {
     };
     const inHead=!gestalt&&!!headTop&&!!main.querySelector('.sheet-head [data-rf="name"]');
     if(inHead)edit.setAttribute('aria-expanded',String(sheetHeadEditing(c)));
+    // On a Gestalt header the HP plate goes to Current HP in the vitals, and the AC plate to the base AC choice under Combat.
+    const gbEdit=gestalt&&!!headTop?{hp:'[data-gbhpcur]',ac:'[data-gbac]'}:null;
+    const gbGo=sel=>{const t=main.querySelector(sel);if(!t?.getClientRects().length||t.disabled)return;revealSheetTableTarget(t);foldOpen(t);t.scrollIntoView({block:'center'});t.focus({preventScroll:true});t.select?.();};
     edit.addEventListener('click',()=>{
       if(inHead){openEdit();return;}
       const target=editTarget();if(!target?.getClientRects().length||target.disabled)return;
@@ -387,9 +390,9 @@ function paintedPortrait(record) {
     const meta=make('div',null,'ru-sheet-identity-meta');meta.append(make('p',description),edit);identity.append(title,meta);head.append(portrait,identity);content.append(head);
     const vitals=make('div',null,'ru-sheet-vitals');
     for(const [kind,label,value] of [['hp','HP',hp!==''&&max!==''?`${hp} / ${max}`:''],['ac','AC',ac],['init','Initiative',initiative]]){
-      const interactive=kind==='init'&&canRollInitiative, editable=inHead&&kind!=='init'&&!!main.querySelector(kind==='hp'?'[data-rf="hpCur"]':'[data-rf="ac"]');
+      const interactive=kind==='init'&&canRollInitiative, gbSel=gbEdit?.[kind], editable=kind!=='init'&&(inHead&&!!main.querySelector(kind==='hp'?'[data-rf="hpCur"]':'[data-rf="ac"]')||!!gbSel&&!!main.querySelector(gbSel));
       const tile=make(interactive||editable?'button':'div',null,'ru-sheet-vital');
-      if(editable){tile.type='button';tile.dataset.ruEdit=kind;tile.title=kind==='hp'?'Change current and max HP':'Change armor class';tile.setAttribute('aria-label',`${label} ${value||''}. ${tile.title}`);tile.addEventListener('click',()=>openEdit(kind==='hp'?'[data-rf="hpCur"]':'[data-rf="ac"]'));}
+      if(editable){tile.type='button';tile.dataset.ruEdit=kind;tile.title=gbSel?(kind==='hp'?'Change current HP':'Choose how armor class is worked out'):kind==='hp'?'Change current and max HP':'Change armor class';tile.setAttribute('aria-label',`${label} ${value||''}. ${tile.title}`);tile.addEventListener('click',()=>gbSel?gbGo(gbSel):openEdit(kind==='hp'?'[data-rf="hpCur"]':'[data-rf="ac"]'));}
       tile.dataset.kind=kind;
       const caption=make('small',null,'ru-vital-caption');
       caption.append(icon(kind),make('span',interactive?'Roll initiative':label));
@@ -439,7 +442,7 @@ function paintedPortrait(record) {
       jumps.append(b);
     }
     const actions=make('div',null,'ru-sheet-quick');actions.setAttribute('role','group');actions.setAttribute('aria-label','Existing character actions');
-    for(const [label,selector] of headFoot?[]:[['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
+    for(const [label,selector] of headFoot&&!gestalt?[]:[['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
     const focus=document.activeElement, focusLabel=summary.contains(focus)||focus?.closest?.('.ru-sheet-play-toolbar')?focus.textContent:null;
     const toolbar=make('div',null,'ru-sheet-play-toolbar');
     toolbar.append(jumps,actions);

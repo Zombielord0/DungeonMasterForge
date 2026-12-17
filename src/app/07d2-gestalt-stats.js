@@ -178,9 +178,22 @@ function gestaltStats(c) {
 const gbTrackClass2 = c => gbStarts(c)[c.gestaltOptions.startingEquipmentTrack === "B" ? 1 : 0].classId;
 const gbSum = parts => parts.map(([l, v]) => `${esc(l)} ${v < 0 ? "−" + Math.abs(v) : v}`).join(" + ");
 
-function gestaltSavesHTML(S) {
-  const srcList = src => src.length ? `<small class="muted"> · ${esc(src.join("; "))}</small>` : "";
-  return `<section class="gb-setup-group" aria-labelledby="gbSavesHeading"><h4 class="gb-group" id="gbSavesHeading">Saving throws</h4><div class="gb-rows gb-setup-saves">${S.saves.map(s => `<div class="${s.p ? "on" : ""}" data-gbsave="${s.a}"><button type="button" class="btn roll-b gb-save-roll" data-gbsaveroll="${s.a}" aria-label="Roll ${esc(AB_FULL[s.a])} save"><span aria-hidden="true">🎲</span> <b>${AB_NAME[s.a]} ${sgn(s.v)}</b></button>${srcList(s.src)}</div>`).join("")}</div></section>`;
+/* The header card's ability tiles (2026-12-17, owner: the Gestalt sheet gets the Standard sheet's header): each score
+   with its modifier, and its saving throw as a roll button underneath, as on the Standard sheet. */
+function gestaltAbilityGridHTML(sc, S) {
+  const save = a => S.saves.find(s => s.a === a) || { a, v: mod(sc[a]), p: false, src: [] };
+  return `<dl class="ru-gb-ability-grid">${AB.map(a => { const s = save(a); return `<div class="${s.p ? "on" : ""}" data-gbsave="${a}"><dt>${AB_NAME[a]}</dt><dd><strong>${sc[a]}</strong> <span>(${sgn(mod(sc[a]))})</span></dd><dd class="gb-save"><button type="button" class="roll-b gb-save-roll" data-gbsaveroll="${a}" aria-label="Roll ${esc(AB_FULL[a])} save"${s.src.length ? ` title="${esc(s.src.join("; "))}"` : ""}>save ${sgn(s.v)}${s.p ? " ●" : ""}</button></dd></div>`; }).join("")}</dl>`;
+}
+/* the header card's vitals: current and temporary HP (typed here), speed, proficiency, passive Perception, Hit Dice left */
+function gestaltVitalsHTML(c, S) {
+  const cur = gbHpCur(c), temp = Number.isInteger(c.hpTemp) ? c.hpTemp : "", hd = c.characterLevel, hdLeft = hd - gbSpent(c, "hd", hd);
+  const vit = (val, label, attrs = "") => `<div class="vit"${attrs}>${val}<span>${label}</span></div>`;
+  return `<section class="gb-setup-group gb-vitals-group" aria-labelledby="gbVitalsHeading"><h4 class="gb-group sr-only" id="gbVitalsHeading">Vitals</h4><div class="vitals gb-vitals" data-gbvitals>
+    ${vit(`<input type="number" min="0" max="${S.hp.max}" value="${cur}" data-gbhpcur aria-label="Current hit points">`, "Current HP", ` title="Out of ${S.hp.max}"`)}
+    ${vit(`<input type="number" min="0" value="${temp}" data-gbhptemp aria-label="Temporary hit points">`, "Temp HP")}
+    ${vit(`<b>${S.speed.value}</b>`, "Speed (ft)")}${vit(`<b>${sgn(S.prof)}</b>`, "Proficiency")}${vit(`<b>${S.passive}</b>`, "Passive Perception")}
+    ${vit(`<b>${hdLeft} <small>/ ${hd}</small></b>`, `Hit dice (${S.hitDice.includes("+") ? esc(S.hitDice) : "d" + S.hitDie})`, ` title="Spend Hit Dice under Resources"`)}
+  </div>${cur === 0 ? `<div class="row gb-hp">${gbDeathHTML(c)}</div>` : ""}</section>`;
 }
 function gestaltStatsHTML(c, S) {
   const srcList = src => src.length ? `<small class="muted"> · ${esc(src.join("; "))}</small>` : "";
@@ -192,7 +205,6 @@ function gestaltStatsHTML(c, S) {
       <span class="tag gold" data-gbstat="ac" data-value="${S.ac.value}" title="${esc(S.ac.parts.map(([l, x]) => `${l} ${x}`).join(" + "))}">AC ${S.ac.value}</span><span class="tag" data-gbstat="speed">Speed ${S.speed.value} ft</span>
       <span class="tag" data-gbstat="init" data-value="${sgn(S.init.value)}">Initiative ${sgn(S.init.value)}</span><span class="tag" data-gbstat="prof">Proficiency ${sgn(S.prof)}</span>
       <span class="tag">Passive Perception ${S.passive}</span></div>
-    ${gbHpNowHTML(c, S)}
     <p class="hint">HP: ${gbSum(S.hp.parts)}. One Hit Die per level, the larger class's (§2).</p>
     <label class="lbl" style="max-width:520px">Base AC calculation (§4.3: choose one)<select data-gbac>${acChoices}</select></label>
     <p class="hint" data-gbacsrc><b>AC ${S.ac.value}</b> = ${gbSum(S.ac.parts)}.</p><p class="hint">Speed: ${gbSum(S.speed.parts)}. Initiative: ${gbSum(S.init.parts)}.${S.res.length ? ` Resistances: ${esc(S.res.join(", "))}.` : ""}</p>

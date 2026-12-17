@@ -241,16 +241,7 @@ function applyDesktopSheetLayout(main, mode) {
       const marker = document.createComment("panel slot"); el.before(marker); return marker;
     });
     slots.forEach((slot, i) => slot.replaceWith(byKey.get(order[i])));
-    if (!saved.length) {
-      const sheet = $(".gb-sheet", main), setup = $("[data-ru-gestalt-setup]", sheet);
-      const first = ["#sec-gbatk", "#sec-gbturn", "#sec-gbcombat"].map(sel => $(sel, sheet)).filter(Boolean);
-      if (setup) {
-        const pending = $("[data-gbpending]", sheet);
-        if (pending) setup.before(pending);
-        setup.before(...first);
-        sheet.setAttribute("data-ru-play-default", "");
-      }
-    }
+    /* The setup panel is the Gestalt header card (2026-12-17), so it stays first, as on a Standard sheet. */
     panels = desktopSheetPanels(main, mode);
   }
   const widths = sheetWidthsGet(), hidden = new Set(sheetStoredList(sheetHideKey(mode)));
