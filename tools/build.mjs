@@ -53,7 +53,7 @@ import { annotateMonsterContent } from "./monster-content-metadata.mjs";
 import { spellContentAudit } from "./spell-content-audit.mjs";
 import { itemContentAudit } from "./item-content-audit.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
-import { joinOptionPages, joinSpellPages } from "./extra-pages.mjs";
+import { joinOptionPages, joinSpellPages, joinCorePages } from "./extra-pages.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,addLegacySrdShields,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
 import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts,addSrdTrackedPoolContracts} from "./ref-srd-item-charges.mjs";
 import {buildRevisedGlossary} from "./ref-srd-2024-glossary.mjs";
@@ -169,6 +169,8 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
     data["2014"].push(...spellGrants.legacySpells);
     data=applyRecoveredCoreSpells(data,approvedRecovery);
   }
+  /* pages for the Forge's own book spells, magic items and monsters that recorded none (data/extra-pages.json "core", 2026-12-17) */
+  if (["spells", "items", "monsters"].includes(name)) data = joinCorePages(data, JSON.parse(read("data/extra-pages.json")), name);
   /* Book reference spells (owner, 2026-11-23): spells from other books join the list with their stats and book page only
      (data/book-references.json has no rules text). A spell the Forge already has is not added again. */
   if (name === "extra-spells") {

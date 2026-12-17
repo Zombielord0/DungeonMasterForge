@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-17-book-pages", date:"2026-12-17", title:"More book page numbers", go:"compendium", items:["36 book entries that showed their book but no page now show the page too: 20 spells from the 2024 Player's Handbook (Mind Sliver, the Summon spells and others), 9 magic items from the 2024 Dungeon Master's Guide (the Enspelled items, Hag Eye and others), and 7 monsters from the 2025 Monster Manual and D&D: World of Warcraft."] },
   { id:"2026-12-12-home-tools-cleanup", date:"2026-12-12", title:"A simpler Home page", go:"home", items:["Home keeps the main shortcuts and campaign controls. The header menus provide access to the rest of the tools."] },
   { id:"2026-12-12-world-map-save-labels", date:"2026-12-12", title:"Safer World map saves and clearer controls", go:"world", items:["A failed World map save preserves the previous map and tells you what happened. Backup explains which pictures it includes, map hints match mouse and touch, and more form fields have accessible names."] },
   { id:"2026-12-12-navigation-campaign-titles", date:"2026-12-12", title:"Clearer navigation and campaign titles", go:"tracker", items:["Switching tools brings the new page heading into view. The sidebar announces the current page, and long campaign names wrap above the Tracker with a Rename button."] },
