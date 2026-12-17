@@ -44,6 +44,8 @@ const { chromium } = require("playwright");
       // 2014 Deflect Missiles says ranged only; 2024 L13 says any damage type
       c = mk("2024", 13); out.def24 = /any damage type/.test(pcAbilities(c).find(x => x.name === "Deflect Attacks").text);
       c = mk("2014", 13); out.def14 = /ranged weapon attack/.test(pcAbilities(c).find(x => x.name === "Deflect Missiles").text);
+      c = mk("2014", 11); pcInvUpgrade(c); const ch2 = eqGear("2014", "Chain Mail"); c.inv.push({ id: "cm2", n: ch2.n, ref: ch2.id, qty: 1, eq: true }); pcRecompute(c);
+      out.maArmored = /Not active/.test(pcAbilities(c).find(x => x.name === "Martial Arts").text);
       return out;
     });
     assert.equal(r.sw14, "1d8"); assert.equal(r.dart14, "1d4");
@@ -51,7 +53,7 @@ const { chromium } = require("playwright");
     assert.match(r.armUn, /^2$|^\d+$/); assert.equal(r.armUnAb, "str"); assert.equal(r.armSw, "1d6");
     assert.equal(r.shUn, "2");
     assert.equal(r.mc, "1d6");
-    assert.ok(r.def24 && r.def14);
+    assert.ok(r.def24 && r.def14); assert.ok(r.maArmored);
     assert.deepEqual(errors, []);
     console.log("PASS monk-qa");
   } finally { if (browser) await browser.close(); server.close(); }
