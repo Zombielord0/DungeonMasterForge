@@ -327,6 +327,7 @@ function fightStyleOptions(c, slot) {
   /* a multiclass character chooses from each of its classes' lists */
   const mine = [c.cls, ...(c.multi || []).map(x => x && baseClassOf(x.cls))].filter(k => lists[k]);
   if (mine.length > 1) return [...new Set(mine.flatMap(k => lists[k]))];
+  if (c.cls === "Fighter" && mine.length <= 1) return [...lists.Fighter, ...FIGHTER_TASHA_STYLES.filter(k => FIGHT_STYLES[k] !== undefined)];
   return lists[c.cls] || ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"];
 }
 /* one slot per Fighting Style feature: a Fighter/Paladin multiclass gets one from each class (PHB multiclassing) */

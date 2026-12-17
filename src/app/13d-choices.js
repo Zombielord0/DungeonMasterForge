@@ -629,6 +629,7 @@ const additionalFeatureChoices = {
   "Expanded Spell List (Animal Lords)": ["Animal Lord Affinity"],
   "Bonus Proficiencies":["Lore Bonus Proficiencies","Order Bonus Proficiency"],
   "Bonus Proficiency":["Cavalier or Samurai Training"],
+  "Student of War":["Student of War tools","Student of War skill"],
   "Spell-Storing Item":["Spell-Storing Item Object"],
  "Battle Ready":["Battle Ready Ability"],
   "Pact Boon":["Pact Weapon","Pact Tome Cantrips"],
