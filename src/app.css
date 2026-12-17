@@ -2469,3 +2469,8 @@ body:not(.portal-player) #tourBtn{display:none!important}
 .live-handout[hidden]{display:none}
 .live-handout-box{display:flex;flex-direction:column;gap:8px;align-items:center;max-width:94vw;max-height:94vh}
 .live-handout-box canvas{max-width:94vw;max-height:80vh;object-fit:contain}
+
+.run-setup{list-style:none;margin:0 0 12px;padding:8px 10px;border:1px solid #6b5a3a;border-radius:8px;display:grid;gap:6px}
+.run-setup li{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.run-setup li.ok{color:#9bd6a5}
+.run-setup li.todo{color:#f6bd62}

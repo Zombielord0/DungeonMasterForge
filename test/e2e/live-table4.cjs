@@ -53,11 +53,22 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       tokAdd("Pia", "pc", null, { partyId: "pa" }); tokAdd("Rex", "pc", null, { partyId: "pr" });
       const d = currentMap, pia = HOST.tokens.find(t => t.name === "Pia");
       tokAdd("Goblin", "foe", null, { foeId: "g1", encounterId: "enc4" }); tokAdd("Ogre", "foe", null, { foeId: "o1", encounterId: "enc4", alias: "Big shape" });
-      HOST.fog.fill(1); tokChanged();
+      HOST.fog.fill(0); tokChanged();
       c.encounters = [{ id: "enc4", name: "Ambush", status: "Active", startedAt: Date.now(), round: 2, turn: "pa", pcInit: { pa: 15, pr: 12 }, level: 3,
         enemies: [{ id: "g1", name: "Goblin", stat: "Goblin", cr: 0.25, ac: 15, hp: 7, max: 7, init: 10 }, { id: "o1", name: "Ogre", stat: "Ogre", cr: 2, ac: 11, hp: 59, max: 59, init: 8, note: "secret weakness" }] }];
       Store.save(c);
     }, [piaId, rexId]);
+    // ---- the Run screen's setup list (before going live)
+    await dm.waitForTimeout(500);
+    const su = await dm.evaluate(() => ({ tools: !$("#fogTools").disabled, txt: $("#runSetup").textContent, vis: !$("#liveBox").hidden }));
+    check("run screen: the reveal tools work before going live", su.tools === true, JSON.stringify(su));
+    check("run screen: the list says nothing is revealed yet and offers fixes", /Nothing revealed/.test(su.txt) && /Reveal all/.test(su.txt) && /Reveal the entrance/.test(su.txt) && /Fight running/.test(su.txt), su.txt);
+    await dm.click('[data-run-fix="entrance"]'); await dm.waitForTimeout(300);
+    const e1 = await dm.evaluate(() => $("#runSetup").textContent);
+    check("run screen: Reveal the entrance shows part of the map", /Revealed: \d+%/.test(e1) && !/Revealed: 100%/.test(e1), e1);
+    await dm.click('[data-run-fix="all"]'); await dm.waitForTimeout(300);
+    check("run screen: Reveal all makes it 100% and ticks the step", await dm.evaluate(() => /✓ Revealed: 100%/.test($("#runSetup").textContent)));
+    check("run screen: a running fight is listed", await dm.evaluate(() => /Fight running: round 2/.test($("#runSetup").textContent)));
     await dm.click("#liveGo");
     await dm.waitForFunction(() => LIVE.role === "dm" && !$("#liveEnd").hidden, null, { timeout: 10000 }).catch(() => { });
     await hook(pl); await hook(rex);

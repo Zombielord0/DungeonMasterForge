@@ -9,7 +9,7 @@ const LIVE_HANDOUT = { rev: 0, p: null, id: "" }; /* the picture being shown: it
 function liveFightFor(uid, f, tokens, sent) {
   if (!f) return null;
   const rows = [];
-  for (const r of tvInitRows(f.c, f.e, { conds: true })) {
+  for (const r of tvInitRows(f.c, f.e, { conds: true, keys: true })) {
     if (rows.length >= 40) break;
     const key = r.key, own = tokens.find(t => r.foe || r.ally ? t.foeId === key : t.partyId === key);
     if (!r.foe && !r.ally) {

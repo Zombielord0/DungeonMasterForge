@@ -665,7 +665,7 @@ function liveHostClosed() {
 function liveUi() {
   const box = $("#liveBox"); if (!box) return;
   const on = LIVE.role === "dm", can = !!(window.Portal && Portal.linkedTrackerId && Portal.linkedTrackerId());
-  box.hidden = !can && !on;
+  box.hidden = false; /* always shown in Run mode: Go live explains what is missing */
   if (typeof hostTools === "function") { hostTools(); if (currentMap) drawMapDM(); }
   $("#liveGo").hidden = on; $("#liveEnd").hidden = !on; $("#liveLock").hidden = !on; $("#liveEnforce").hidden = !on;
   $("#liveEnforce").setAttribute("aria-pressed", String(!!LIVE.enforce)); $("#liveEnforce").classList.toggle("primary", !!LIVE.enforce);
@@ -682,6 +682,7 @@ function livePlayerState(uid) {
   return "left";
 }
 function livePlayersUi() {
+  if (typeof runSetupUi === "function") runSetupUi();
   const list = $("#livePlayers"); if (!list) return;
   const rows = [...LIVE_PLAYER_NAMES].filter(([uid]) => !LIVE_REMOVED.has(uid)).concat([...LIVE_REMOVED])
     .map(([uid, name]) => [uid, String(LIVE.peers.get(uid)?.name || name || "Player")]).sort((a, b) => a[1].localeCompare(b[1]));
@@ -855,3 +856,43 @@ $("#liveCondModal").addEventListener("click", e => {
   liveCondShow(); $(`#liveCondBody [data-live-cond="${CSS.escape(k)}"]`)?.focus();
 });
 $("#liveCondModal").addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); liveCondClose(); } });
+
+/* ---- the Run screen's setup list (2026-12-17): what is missing before players can see anything, each with a button that fixes it ---- */
+function runSetupState() {
+  const d = currentMap, linked = window.Portal && Portal.linkedTrackerId ? Portal.linkedTrackerId() : null, on = LIVE.role === "dm";
+  let floor = 0, shown = 0;
+  if (d && HOST.fog && HOST.key === fogKey(d.params)) for (let i = 0; i < d.grid.length; i++) if (d.grid[i] > 0) { floor++; if (HOST.fog[i]) shown++; }
+  const ft = d && typeof liveTableFight === "function" ? liveTableFight() : null;
+  return { d, linked, on, floor, shown, linkedOk: !!d && !!linked && curCampForMap()?.id === linked, players: on ? [...LIVE.peers.values()].filter(p => p.state === "open").length : 0, fight: ft };
+}
+function runSetupUi() {
+  const box = document.getElementById("runSetup"); if (!box) return;
+  const st = runSetupState(), rows = [];
+  const row = (ok, text, btns) => rows.push({ ok, text, btns });
+  row(!!st.d, st.d ? "Map: " + String(st.d.params.name || "open") : "Pick a map to run", st.d ? [] : [["list", "Your maps"]]);
+  row(!!st.linked && st.linkedOk, !st.linked ? "Sign in as the DM of a campaign to go live (the table needs your campaign)" : st.linkedOk ? "Campaign linked" : "This map isn't using your campaign yet", st.linked && !st.linkedOk && st.d ? [["campaign", "Use my campaign"]] : []);
+  const pct = st.floor ? Math.round(100 * st.shown / st.floor) : 0;
+  row(st.shown > 0, !st.d ? "Reveal what players can see" : st.shown ? "Revealed: " + pct + "% of the map" : "Nothing revealed yet. Players would see only black", st.d ? [["entrance", "Reveal the entrance"], ["all", "Reveal all"]] : []);
+  row(st.on && st.players > 0, st.on ? (st.players ? st.players + " player" + (st.players > 1 ? "s" : "") + " at the table" : "You're live. Waiting for players to join") : "Press Go live, then players join from their own screens", []);
+  const f = st.fight;
+  rows.push({ ok: !!f, text: f ? "Fight running: round " + (f.e.round || 1) + ". Players see the turn order" : "No fight yet. Start one from the Tracker and more options appear here", btns: f && st.d ? [["foes", "Add foes to the map"]] : [], fight: true });
+  const sig = JSON.stringify(rows);
+  if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.replaceChildren();
+  for (const r of rows) {
+    const li = document.createElement("li"); li.className = r.ok ? "ok" : "todo";
+    const t = document.createElement("span"); t.textContent = (r.ok ? "✓ " : "○ ") + r.text; li.appendChild(t);
+    for (const [k, label] of r.btns) { const b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.dataset.runFix = k; b.textContent = label; li.appendChild(b); }
+    box.appendChild(li);
+  }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-run-fix]"); if (!b) return;
+  const k = b.dataset.runFix, d = currentMap;
+  if (k === "list") { mapMode("list"); return; }
+  if (k === "campaign") { const l = Portal.linkedTrackerId && Portal.linkedTrackerId(); if (l) { selectMapCampaign(l); hostLoad(d); runSetupUi(); } return; }
+  if (!d) return;
+  hostLoad(d);
+  if (k === "all") { fogSnap(); HOST.fog.fill(1); fogChanged(); }
+  else if (k === "entrance") { const o = d.rooms[0], tmp = new Uint8Array(d.W * d.H); if (o && fogRevealRoom(d, tmp, o.cx, o.cy)) { fogSnap(); tmp.forEach((on, i) => { if (on) HOST.fog[i] = 1; }); fogChanged(); } else toast("Use the Reveal tools on the map to uncover a room."); }
+  else if (k === "foes") { const t = document.getElementById("tokFight"); if (t) t.click(); }
+});

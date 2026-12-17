@@ -803,8 +803,9 @@ $("#roomKey").addEventListener("click", e => {
 // placing and moving room numbers
 function imgPlaceOn() { return !!currentMap && currentMap.kind === "image" && $("#impPlace").checked && !hostOn(); }
 /* hosting = the TV window is open, or the live table is on: the fog tools and tokens work for either */
-function hostOn() { return !!(HOST.on || LIVE.role === "dm"); }
-function hostTools() { $("#fogTools").disabled = !hostOn(); $("#mapCanvas").classList.toggle("fogging", hostOn()); }
+/* the fog tools also work in Run mode before anyone is connected (2026-12-17): the DM sets up the reveal first, then goes live */
+function hostOn() { return !!(HOST.on || LIVE.role === "dm" || (typeof MAPMODE !== "undefined" && MAPMODE.m === "run" && currentMap && HOST.fog && HOST.key === fogKey(currentMap.params))); }
+function hostTools() { $("#fogTools").disabled = !hostOn(); $("#mapCanvas").classList.toggle("fogging", hostOn()); if (typeof runSetupUi === "function") runSetupUi(); }
 function imgDown(e) { const c = canvasCell(e); if (!c || !c.inGrid) return; MAPUI.drag = { o: mapRoomAt(c), x: c.x, y: c.y, moved: false }; e.target.setPointerCapture(e.pointerId); }
 function imgMove(e) {
   const g = MAPUI.drag, c = canvasCell(e); if (!g.o || !c || !c.inGrid || (c.x === g.o.cx && c.y === g.o.cy) || currentMap.rooms.some(r => r !== g.o && r.cx === c.x && r.cy === c.y)) return;
@@ -1057,7 +1058,8 @@ function tvInitRows(c, e, o = {}) {
   return rows.map(row => {
     const m = row.foe ? e.enemies.find(x => x.id === row.key) : null;
     const state = !m ? "" : m.hp <= 0 ? "Down" : m.hp <= m.max / 2 ? "Bloodied" : "";
-    const r = { key: row.key, name: row.name, foe: !!row.foe && !row.ally, ally: !!row.ally, cur: e.turn === row.key || !!row.ownerTurn && e.turn === row.ownerTurn, state };
+    const r = { name: row.name, foe: !!row.foe && !row.ally, cur: e.turn === row.key || !!row.ownerTurn && e.turn === row.ownerTurn, state };
+    if (o.keys) { r.key = row.key; r.ally = !!row.ally; } /* the live table needs which creature each row is (never sent on) */
     if (o.conds) {
       const pt = !row.foe ? (c.party || []).find(p => p.id === row.key) : null, pc = pt && pt.pcId ? partyPCById(pt.pcId) : null;
       const ks = m ? (m.conds || []).map(cd => cd.k) : [...((e.pcConds || {})[row.key] || []).map(cd => cd.k), ...(pc ? CONDS.filter(([k]) => condOn(pc, k)).map(([k]) => k) : [])];
@@ -1261,7 +1263,7 @@ function fogLoadLocal(key) {
   const e = fogStoreRead()[key]; if (!e || !currentMap) return null;
   return { fog: fogDecode(e.f, currentMap.W * currentMap.H), found: new Set(e.s || []), tokens: (e.k || []).filter(t => t.x < currentMap.W && t.y < currentMap.H), light: liveLightSettings(e.l), seen: liveSeenDecode(e.v, currentMap.W * currentMap.H) };
 }
-function fogChanged() { fogSaveLocal(); drawMapDM(); hostSend(); }
+function fogChanged() { fogSaveLocal(); drawMapDM(); hostSend(); if (typeof runSetupUi === "function") runSetupUi(); }
 function fogSnap() { HOST.undo.push({ f: HOST.fog.slice(), s: new Set(HOST.found) }); if (HOST.undo.length > 50) HOST.undo.shift(); }
 // which map square is under the mouse; fx/fy are fractions of the whole picture (for pings)
 function canvasCell(e) {
