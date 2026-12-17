@@ -17,7 +17,7 @@ Object.assign(SUB_ABL, {
     text: () => "Spend 3 Sorcery Points to cast Summon Beast as a bonus action without a slot, without preparing it and without Material components. The beast looks made of shadow, and enemies within 5 feet of it have disadvantage on saves against your spells. You may make the casting not require Concentration; its duration is then 1 minute, ending early if you cast it again." },
   "Shadow Walk": { book: true, when: "Bonus action, in dim light or darkness",
     text: () => "While you are in dim light or darkness, teleport up to 120 feet to an unoccupied space you can see that is also in dim light or darkness." },
-  "Umbral Form": { book: true, when: "Bonus action", uses: "sorc", res: sorcRes("Umbral Form (free use)", c => c.subclass === "Shadow Sorcery" ? 1 : 0, "long"),
+  "Umbral Form": { book: true, when: "Bonus action", uses: "sorc", resRules: "2024", res: sorcRes("Umbral Form (free use)", () => 1, "long"),
     text: c => c.subclass === "Shadow Sorcery"
       ? "While Innate Sorcery is active you can adopt a shadowy form until it ends or you end it (no action). You move through creatures and objects as difficult terrain (1d10 force damage if you end your turn inside one) and have resistance to all damage except force and radiant. Once used, you can't use it again until a long rest unless you spend 6 Sorcery Points (no action)."
       : "Spend 6 Sorcery Points as a bonus action to become a shadow for 1 minute: resistance to all damage except force and radiant, and you move through creatures and objects as difficult terrain (5 force damage if you end your turn inside an object). It ends early if you are incapacitated, die, or dismiss it as a bonus action." },
