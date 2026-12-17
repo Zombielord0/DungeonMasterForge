@@ -87,6 +87,73 @@ async function check(name,fn){try{await fn();console.log("PASS",name);}catch(err
     assert.equal(ws,"nowrap");
   });
 
+  /* ---- pass 2 ---- */
+  await check("P2 spells a subclass grants aren't flagged as outside the campaign's books",async()=>{
+    const r=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"qa41-totem",name:"Bo",cls:"Barbarian",subclass:"Path of the Totem Warrior",level:3,ed:"2014"}));
+      return {granted:(c.prepared||[]).filter(e=>e.bookGrant).map(e=>e.n),issues:characterSourceIssues(c,{edition:"2014",books:[],homebrew:false,strict:true})};
+    });
+    assert.ok(r.granted.includes("Beast Sense"),"Totem Warrior grants Beast Sense: "+r.granted);
+    assert.ok(!r.issues.includes("Beast Sense"),"flagged: "+r.issues);
+  });
+  await check("P2 a campaign with a null list entry doesn't break the Tracker",async()=>{
+    const r=await page.evaluate(()=>{
+      const all=JSON.parse(localStorage.getItem(LS_KEY)||"[]");
+      all.push({...blankCampaign("Bad file"),id:"c-bad",quests:[null,{title:"ok",status:"open"}],party:[null],chapters:[null],npcs:[7]});
+      localStorage.setItem(LS_KEY,JSON.stringify(all));Store.reload();activeId="c-bad";
+      let err=null;for(const t of ["overview","quests","party","npcs","encounters","session"]){try{subTab=t;renderTracker();}catch(e){err=t+": "+e.message;}}
+      const c=Store.get("c-bad");return {err,q:c.quests.length,p:c.party.length,n:c.npcs.length};
+    });
+    assert.equal(r.err,null);assert.equal(r.q,1);assert.equal(r.p,0);assert.equal(r.n,0);
+  });
+  await check("P2 the Spells damage filter picks every spell with that damage type",async()=>{
+    const r=await page.evaluate(()=>{
+      location.hash="#spells";spLoad();SP.ed="2024";renderSpells();
+      const opts=[...document.querySelectorAll("#spDmg option")].map(o=>o.value).filter(Boolean);
+      return {commas:opts.filter(o=>/,| or /.test(o)),types:spDmgTypes("Acid, Cold or Fire"),fire:opts.includes("Fire")};
+    });
+    assert.deepEqual(r.commas,[]);assert.deepEqual(r.types,["Acid","Cold","Fire"]);assert.ok(r.fire);
+  });
+
+  await check("P2 massive damage kills any character outright",async()=>{
+    const r=await page.evaluate(()=>{
+      const c=pcEnsure(generateCharacter({seed:"qa41-mass",name:"Mas",cls:"Fighter",level:3,ed:"2014",race:"Human"}));
+      c.hpCur=0;const notes=pcDamaged(c,c.hp+50,false,c.hp+40);return {dead:!!c.death?.dead,notes};
+    });
+    assert.ok(r.dead,JSON.stringify(r.notes));
+  });
+  await check("P2 a 2014 Stunned character can't move; a 2024 one can",async()=>{
+    const r=await page.evaluate(()=>{
+      const a=pcEnsure(generateCharacter({seed:"qa41-st",name:"A",cls:"Fighter",level:3,ed:"2014",race:"Human"}));a.conds={stunned:true};
+      const b=pcEnsure(generateCharacter({seed:"qa41-st",name:"B",cls:"Fighter",level:3,ed:"2024"}));b.conds={stunned:true};
+      return {a:pcSpeed(a).speed,b:pcSpeed(b).speed};
+    });
+    assert.equal(r.a,0);assert.ok(r.b>0);
+  });
+  await check("P2 a sixth level of exhaustion is death",async()=>{
+    const r=await page.evaluate(async()=>{
+      const c=pcEnsure(generateCharacter({seed:"qa41-ex",name:"Ex",cls:"Fighter",level:3,ed:"2024"}));c.exh=5;
+      PCS.roster=[c];pcPersist();RC.id=c.id;location.hash="#roster";renderRosterMain();
+      document.querySelector('[data-exh="1"]').click();await new Promise(r=>setTimeout(r,50));
+      return {exh:c.exh,dead:!!c.death?.dead};
+    });
+    assert.equal(r.exh,6);assert.ok(r.dead);
+  });
+  await check("P2 darkvision named without its range counts (60 ft, superior 120 ft)",async()=>{
+    const r=await page.evaluate(()=>[liveDarkvisionFt(["Darkvision"]),liveDarkvisionFt(["Superior Darkvision"]),liveDarkvisionFt(["Darkvision 90 ft"]),liveDarkvisionFt(["Keen Senses"])]);
+    assert.deepEqual(r,[60,120,90,0]);
+  });
+  await check("P2 a player whose hero is hidden can't ping, measure or place areas",async()=>{
+    const r=await page.evaluate(()=>{
+      const had="Portal" in window;const P0=window.Portal;window.Portal={...(P0||{}),ownerOf:id=>id==="pc-rex"?"u-rex":"u-pia"};
+      const c={id:"c1",party:[{id:"p1",pcId:"pc-rex",name:"Rex"}]};const ccm=window.curCampForMap,mct=window.mapCampaignTokens,lpo=window.livePartyOf;
+      window.curCampForMap=()=>c;window.mapCampaignTokens=()=>[{id:"t1",kind:"pc",name:"Rex",hidden:true}];window.livePartyOf=()=>c.party[0];
+      try{return {rex:liveHeroHidden("u-rex"),pia:liveHeroHidden("u-pia")};}
+      finally{window.curCampForMap=ccm;window.mapCampaignTokens=mct;window.livePartyOf=lpo;if(had)window.Portal=P0;else delete window.Portal;}
+    });
+    assert.deepEqual(r,{rex:true,pia:false});
+  });
+
   /* ---- phone layout ---- */
   const ph=await browser.newContext({serviceWorkers:"block",viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await ph.addInitScript(()=>{localStorage.setItem("dmforge.offline","1");localStorage.setItem("dmforge.newsSeen","9999");});

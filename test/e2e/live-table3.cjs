@@ -117,6 +117,12 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
     check("doors: the map lists its doors, all closed to start", doors.n > 0 && doors.open === 0, JSON.stringify(doors));
     const opened = await dm.evaluate(([uid, s]) => { const d = currentMap, L = liveLightOf(), before = liveLightFor(uid, d, liveFog(d)).lit.reduce((a, b) => a + b, 0); L.open = liveDoorList(d).map(o => o.k); LIVE_LC = null; const after = liveLightFor(uid, d, liveFog(d)).lit.reduce((a, b) => a + b, 0); L.open = []; LIVE_LC = null; return { before, after }; }, [piaId, spots]);
     check("doors: opening every door lets her see more", opened.after > opened.before, JSON.stringify(opened));
+    // QA pass 2 (PR 41): a hidden creature's torch lights nothing, so it can't give away where it is
+    const torch = await dm.evaluate(([uid]) => { const d = currentMap, L = liveLightOf(), was = L.ambient, rex = HOST.tokens.find(t => t.name === "Rex");
+      const lit = () => { LIVE_LC = null; return liveLightFor(uid, d, d.grid.map(() => 1)).lit.reduce((a, b) => a + b, 0); };
+      L.ambient = "dark"; rex.light = { b: 20, d: 20 }; const shown = lit(); rex.hidden = true; const hidden = lit(); rex.hidden = false; delete rex.light; L.ambient = was; LIVE_LC = null;
+      return { shown, hidden }; }, [piaId]);
+    check("lighting: a hidden hero's torch lights nothing for the others", torch.hidden < torch.shown, JSON.stringify(torch));
 
     // seen before stays on the map, with the DM's switch for dropping it
     const sb = await dm.evaluate(([uid]) => { const d = currentMap, a = liveLightFor(uid, d, liveFog(d)), pia = HOST.tokens.find(t => t.name === "Pia"), at = [pia.x, pia.y]; const seenNow = a.fog.reduce((x, y) => x + y, 0); return { seenNow }; }, [piaId]);

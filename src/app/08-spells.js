@@ -4,6 +4,8 @@
 const SP = { data: null, ed: "2024", levels: new Set() };
 const SAVE_ABBR = { STR: "Strength", DEX: "Dexterity", CON: "Constitution", INT: "Intelligence", WIS: "Wisdom", CHA: "Charisma" };
 const ordinal = n => n === 0 ? "Cantrip" : n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th") + " level";
+/* "Acid, Cold or Fire" -> ["Acid","Cold","Fire"] */
+function spDmgTypes(dt) { return String(dt || "").split(/\s*(?:,|\bor\b|\band\b|\/)\s*/i).map(t => t.trim()).filter(Boolean).map(t => t[0].toUpperCase() + t.slice(1).toLowerCase()); }
 function spTimeCat(t) {
   const x = t.toLowerCase();
   if (x.includes("bonus action")) return "Bonus Action";
@@ -88,7 +90,7 @@ function spLoad() {
   const fillSel = (id, vals) => vals.forEach(v => $(id).insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`));
   fillSel("#spClass", [...new Set(all.flatMap(s => s.c))].sort());
   fillSel("#spSchool", [...new Set(all.map(s => s.s))].sort());
-  fillSel("#spDmg", [...new Set(all.map(s => s.dt).filter(Boolean))].sort());
+  fillSel("#spDmg", [...new Set(all.flatMap(s => spDmgTypes(s.dt)))].sort()); /* one choice per damage type, not "Bludgeoning, Fire" */
   $("#spBook").innerHTML = bookOptions(all);
 }
 const FAV_KEY = "dmforge.favspells";
@@ -105,7 +107,7 @@ function spFiltered() {
   let list = SP.data[SP.ed].filter(s => !s.pend && !s.shadow && (!policy?.strict || sourceAllowed(policy, s.src, s.hb)) &&
     (!words.length || words.every(w => (inD ? s.hayD : s.hay).includes(w))) &&
     (!SP.levels.size || SP.levels.has(s.l)) && (!cls || s.c.includes(cls)) && (!sch || s.s === sch) &&
-    (!tm || s.tc === tm) && (conc === "" || s.co === +conc) && (!dmg || s.dt === dmg) &&
+    (!tm || s.tc === tm) && (conc === "" || s.co === +conc) && (!dmg || spDmgTypes(s.dt).includes(dmg)) &&
     (!sv || (sv === "attack" ? !!s.at : s.save === sv)) && (!rit || s.ri) && (!noM || !s.cp.includes("M")) && (!fav || favs.has(favKey(s))) && bookOk(s, book));
   const byName = (a, b) => a.n.localeCompare(b.n);
   list.sort($("#spSort").value === "name" ? byName : (a, b) => a.l - b.l || byName(a, b));

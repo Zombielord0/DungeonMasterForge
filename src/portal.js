@@ -1705,6 +1705,11 @@ function publishShared(rulesTracker = null) {
       const r = text ? await api(path, { method: "PUT", body: { data } }) : await api(path, { method: "DELETE" });
       ok = ok && r.ok;
       if (r.ok && inCampaign()) published[id] = text;
+      if (r.status === 413 && S.tooBigWarned !== campaignId + id) { /* players would silently keep an old (or empty) copy */
+        S.tooBigWarned = campaignId + id;
+        toast(id === "journal" ? "The players' Journal is too large to send, so players won't see changes. Shorten or remove some long session recaps, shared Lore or handout pictures." : "The turn order is too large to send to the players.");
+      }
+      if (r.ok && S.tooBigWarned === campaignId + id) S.tooBigWarned = null;
     }
     return ok && inCampaign() && trackerId() === tid;
   };
@@ -1761,7 +1766,9 @@ function renderJournal() {
 function renderTurnBar() {
   const bar = $("#turnBar"); if (!bar) return;
   const T = !isDM() && S.shared.turns && S.shared.turns.data;
-  if (!T || !(T.rows || []).length) { bar.hidden = true; bar.innerHTML = ""; return; }
+  /* a fight the DM left on "Show players" and never ended stops showing after 6 hours */
+  const at = Date.parse(S.shared.turns?.updatedAt || ""), stale = Number.isFinite(at) && Date.now() - at > 6 * 3600e3;
+  if (!T || stale || !(T.rows || []).length) { bar.hidden = true; bar.innerHTML = ""; return; }
   const mine = new Set(PCS.roster.filter(c => S.party.has(c.id)).map(c => String(c.name || "").toLowerCase()));
   const i = T.rows.findIndex(r => r.cur), cur = T.rows[i], next = i >= 0 ? T.rows[(i + 1) % T.rows.length] : null;
   const you = cur && !cur.foe && mine.has(String(cur.name).toLowerCase());

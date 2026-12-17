@@ -397,13 +397,9 @@ function pcDamaged(c, dmg, wasZero, excess=0) {
   const notes = [];
   if (!dmg) return notes;
   c.death = c.death || { s: 0, f: 0 };
-  // Check outright death before these features can offer recovery at 0 HP.
-  // The core Half-Orc (2014) and Orc (2024) cannot use Relentless Endurance on a lethal hit.
-  const ed=edOf(c);
-  const coreEndurance=(!c.sub||c.sub==="none")&&(ed==="2014"&&c.race==="Half-Orc"||ed==="2024"&&c.race==="Orc")
-    &&raceInfo(ed,c.race,c.sub).traits.includes("Relentless Endurance");
-  if(+c.hpCur===0&&+c.hp>0&&excess>=+c.hp&&
-     (coreEndurance||xgeFighterLevel(c,"Samurai")>=18||clsLv(c,"Artificer")>=20)){
+  // Check outright death before features (Relentless Endurance, the Samurai's and Artificer's) can offer recovery at 0 HP.
+  /* massive damage (both rule sets): damage left over at 0 HP that equals the hit point maximum kills anyone outright */
+  if(+c.hpCur===0&&+c.hp>0&&excess>=+c.hp){
     c.death={s:0,f:0,dead:true};notes.push(`${c.name} dies from massive damage`);
   }else if(wasZero&&!c.death.dead){
     if(c.samuraiDeathTurn==="pending")notes.push(...endSamuraiDeathTurn(c));

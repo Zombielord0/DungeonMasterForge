@@ -618,7 +618,7 @@ function pcSpeed(c, A) {
   const xn = exhOf(c);
   if (xn && ed === "2024") add(`exhaustion ${xn}`, -5 * xn);
   if (xn >= 2 && xn < 5 && ed === "2014") { sp = Math.floor(sp / 2); parts.push("exhaustion: halved"); }
-  const stop = ["grappled", "restrained", "paralyzed", "petrified", "unconscious"].find(k => condOn(c, k)) || (ed === "2014" && xn >= 5 ? "exhaustion" : "");
+  const stop = ["grappled", "restrained", "paralyzed", "petrified", "unconscious", ...(ed === "2014" ? ["stunned"] : [])].find(k => condOn(c, k)) /* 2014 Stunned: "can't move" */ || (ed === "2014" && xn >= 5 ? "exhaustion" : "");
   if (stop) { sp = 0; parts.push(`${stop}: speed 0`); }
   sp = Math.max(0, sp);
   const mv = v => v === "speed" ? sp : v === "2speed" ? 2 * sp : v;

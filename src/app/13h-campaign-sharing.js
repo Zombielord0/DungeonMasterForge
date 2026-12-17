@@ -182,6 +182,7 @@ function characterSourceIssues(pc, rules) {
     for (const entry of pc.prepared) {
       const spell = SP.data[entry.ed || ed]?.find(s => s.n === entry.n);
       const elementalEvilShapeWater=ed==="2014"&&pc.race===ELEMENTAL_EVIL_GENASI&&pc.sub==="Water Genasi"&&entry.bookGrant&&entry.n==="Shape Water";
+      if (entry.bookGrant && !elementalEvilShapeWater) continue; /* granted by a species, subclass or feat: that source is checked itself */
       if (spell) check(spell.n, elementalEvilShapeWater?"eepc":spell.src, spell.hb);
     }
   }

@@ -95,6 +95,9 @@ test("describeChange summarises the edits a DM cares about", () => {
     "added 2 × Potion of Healing");
   assert.equal(describeChange({ ...thorin, prepared: [{ n: "Fireball" }] }, thorin), "unprepared Fireball");
   assert.equal(describeChange(thorin, { ...thorin }), "");
+  // QA pass 2 (PR 41): the sheet's own bookkeeping isn't shown to the DM, only the speed change
+  assert.equal(describeChange({ ...thorin, speed: 30, speedSrc: "Human 30", speedAuto: 30, acManual: false },
+    { ...thorin, speed: 15, speedSrc: "Human 30 + exhaustion", speedAuto: 15, acManual: true }), "speed 30 → 15");
   assert.equal(describeChange(thorin, { ...thorin, companions: [{ n: "Wolf", hp: 11 }] }), "gained companion Wolf");
   assert.equal(describeChange({ ...thorin, scores: { str: 1, dex: 2 } }, { ...thorin, scores: { dex: 2, str: 1 } }), "", "key order is not a change");
   // opening a sheet fills in empty fields and recalculates modifiers: not a change

@@ -472,6 +472,7 @@ $("#importFile").addEventListener("change", async e => {
     const { extras, pictures, portalCampaignId, ...camp } = c;
     const base = blankCampaign(); const merged = { ...base, ...camp, id: uid("c") };
     ["chapters", "encounters", "sessions", "party", "npcs", "lore", "quests", "loot", "maps"].forEach(k => { if (!Array.isArray(merged[k])) merged[k] = []; });
+    campListsClean(merged);
     const restored = await restoreCampaignPictures(merged, pictures);
     Store.save(merged); activeId = merged.id; renderTracker();
     const got = await campExtrasAdopt(extras); worldAdopt(); renderTracker(); /* its World box shows the world the file brought */

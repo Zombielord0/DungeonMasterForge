@@ -537,7 +537,9 @@ spFiltersSync();
         if(delta<0&&darakhulHungerBlocked(c)){toast("Hunger for Flesh prevents exhaustion recovery until the recovery meal.");return;}
         const protection=delta>0&&speciesConditionProtection(c,"exhaustion",cause);
         if(protection){toast(protection);return;}
-        c.exh=clamp(exhOf(c)+delta,0,6);pcRecompute(c);pcPersist();renderRosterMain();
+        c.exh=clamp(exhOf(c)+delta,0,6);
+        if(delta>0&&exhOf(c)>=6&&!c.death?.dead){c.death={s:0,f:0,dead:true};toast(`${c.name} dies of exhaustion (level 6)`);} /* both rule sets: level 6 is death */
+        pcRecompute(c);pcPersist();renderRosterMain();
         const f=$(`[data-exh="${delta}"]`,main);if(f&&!f.disabled)f.focus();
       };
       if(delta>0&&speciesExhaustionProtection(c))choiceBox("Cause of Exhaustion","Choose the effect that would add one level.",WARFORGED_EXHAUSTION_CAUSES,"Apply").then(apply);

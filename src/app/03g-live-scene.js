@@ -234,8 +234,14 @@ function liveOnMove(uid, m) {
   tokChanged();
   return true;
 }
+/* a player whose hero the DM has hidden sends nothing that shows where they are (pings, rulers, spell areas), as with dice bubbles */
+function liveHeroHidden(uid) {
+  const c = curCampForMap(); if (!c || !window.Portal || !Portal.ownerOf) return false;
+  return mapCampaignTokens().some(t => t.hidden && (() => { const pc = livePartyOf(t, c)?.pcId; return pc && Portal.ownerOf(pc) === String(uid); })());
+}
 function liveOnPing(uid, m) {
   if (!liveHostCurrent() || !m || !(m.x >= 0 && m.x <= 1 && m.y >= 0 && m.y <= 1)) return;
+  if (liveHeroHidden(uid)) return;
   if (!liveRate(uid, "ping")) return;
   const p = LIVE.peers.get(uid); hostPing(+m.x, +m.y, p ? p.name : "Player");
 }
@@ -344,6 +350,7 @@ liveOn("ruler", (m, uid) => {
   if (LIVE.role !== "dm" || !liveHostCurrent() || !m || !liveRate(uid, "ruler")) return;
   const p = LIVE.peers.get(uid); if (!p || p.state !== "open") return;
   if (m.off === true) { liveRulerGone(uid); return; }
+  if (liveHeroHidden(uid)) { liveRulerGone(uid); return; }
   const d = currentMap; if (!d || m.map !== liveMapId(d)) return;
   const v = [m.x0, m.y0, m.x1, m.y1];
   if (!v.every(Number.isInteger) || m.x0 < 0 || m.x1 < 0 || m.y0 < 0 || m.y1 < 0 || m.x0 >= d.W || m.x1 >= d.W || m.y0 >= d.H || m.y1 >= d.H) return;
@@ -474,7 +481,7 @@ function liveOnArea(who, m) {
   const d = currentMap; if (!liveHostCurrent() || !d || !m || m.map !== liveMapId(d)) return false;
   const a = liveAreaClean(m, d); if (!a) return false;
   a.map = m.map;
-  if (!liveAreaPublic(a)) { liveSend(who, { t: "nope", id: "", why: "blocked" }); return false; }
+  if (!liveAreaPublic(a) || liveHeroHidden(who)) { liveSend(who, { t: "nope", id: "", why: "blocked" }); return false; }
   const p = LIVE.peers.get(who);
   liveAreaAdd({ id: uid("la"), ...a, by: liveCleanText(p && p.name || LIVE_PLAYER_NAMES.get(who) || "Player", 40) || "Player", owner: who, stamp: liveTurnNow(), pin: false });
   return true;
@@ -690,7 +697,7 @@ function livePlayersUi() {
   list.innerHTML = rows.map(([uid, name]) => {
     const st = livePlayerState(uid), out = st === "removed";
     return `<li><b>${esc(name)}</b><span class="live-state" data-state="${esc(st)}">${esc(st)}</span>` +
-      (out ? `<button class="btn sm" type="button" data-live-unblock="${esc(uid)}">Let back in</button>` : `<button class="btn sm" type="button" data-live-remove="${esc(uid)}">Remove</button>`) + "</li>";
+      (out ? `<button class="btn sm" type="button" data-live-unblock="${esc(uid)}" aria-label="Let ${esc(name)} back in">Let back in</button>` : `<button class="btn sm" type="button" data-live-remove="${esc(uid)}" aria-label="Remove ${esc(name)}">Remove</button>`) + "</li>";
   }).join("");
 }
 /* Remove: the server refuses the player first, then they are told and dropped */

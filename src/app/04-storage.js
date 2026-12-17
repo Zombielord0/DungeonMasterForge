@@ -75,6 +75,12 @@ $("#backupFile").addEventListener("change", e => { const f = e.target.files[0]; 
 
 /* ======================= Storage ======================= */
 const LS_KEY = "dmforge.campaigns.v1";
+/* A campaign's lists hold objects only: a hand-edited or damaged file with a null entry would otherwise break every Tracker tab */
+const CAMP_LISTS = ["chapters", "encounters", "sessions", "party", "npcs", "lore", "quests", "loot", "maps"];
+function campListsClean(c) {
+  if (c && typeof c === "object") CAMP_LISTS.forEach(k => { if (Array.isArray(c[k])) c[k] = c[k].filter(x => x && typeof x === "object" && !Array.isArray(x)); else if (k in c) c[k] = []; });
+  return c;
+}
 const Store = {
   mode: "local", col: null, cache: new Map(), timers: {}, inflight: {}, dirty: {}, readOnly: false,
   lsRead() { try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch { return []; } },
@@ -99,7 +105,7 @@ const Store = {
         if (local.length) { try { localStorage.removeItem(LS_KEY); } catch { } toast(`Moved ${local.length} campaign(s) into your account`); }
       } catch (e) { this.col = null; this.mode = "local"; }
     }
-    if (this.mode === "local") this.lsRead().forEach(c => this.cache.set(c.id, c));
+    if (this.mode === "local") this.lsRead().forEach(c => c && c.id && this.cache.set(c.id, campListsClean(c)));
     setBadge();
   },
   list() { return [...this.cache.values()].sort((a, b) => (b.updated || 0) - (a.updated || 0)); },
@@ -155,7 +161,7 @@ const Store = {
     await this.inflight[id];
     try { if (this.mode === "db") await this.col.doc(id).delete(); else { this.lsWrite(); if (this.mode === "cloud") Cloud.remove(id); } } catch { toast("Couldn't delete just now"); }
   },
-  reload() { this.cache.clear(); this.lsRead().forEach(c => c && c.id && this.cache.set(c.id, c)); }
+  reload() { this.cache.clear(); this.lsRead().forEach(c => c && c.id && this.cache.set(c.id, campListsClean(c))); }
 };
 function setBadge(state) {
   const b = $("#storeBadge");

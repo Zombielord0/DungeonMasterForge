@@ -288,7 +288,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   const words = query ? query.split(" ") : [], matches = [], playable = new Set();
   const wants = kind => !type || type === kind;
   const add = (kind, name, src, homebrew, open, group = "", sourceName = "", speciesEntry = null, detail = "") => {
-    src = compendiumCoreSrc(ed, kind, name, src, homebrew);
+    src = compendiumCoreSrc(ed, kind, name, src, homebrew); /* the Handbook's own entries follow its sourcebook box */
     if (!(speciesEntry ? campaignSpeciesAllowed(rules, speciesEntry) : sourceAllowed(rules, src, homebrew))) return;
     const entryKey = JSON.stringify([kind, name.toLowerCase(), src]);
     if (group === "Book reference" && playable.has(entryKey)) return;

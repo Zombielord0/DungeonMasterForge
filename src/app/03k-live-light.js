@@ -35,12 +35,12 @@ function liveLightCompute(d) {
   if (!liveLightActive(d)) return null;
   const L = liveLightOf(), toks = mapCampaignTokens();
   const sig = [HOST.key, [...HOST.found].sort().join(";"), L.open.join(";"), L.ambient, JSON.stringify(L.lights), d.W, d.H, (d.walls || []).length,
-    toks.map(t => [t.id, t.x, t.y, t.size || 1, t.light ? t.light.b + "/" + t.light.d : 0, t.dv === undefined ? "" : t.dv].join(",")).join("|")].join("#");
+    toks.map(t => [t.id, t.x, t.y, t.size || 1, t.light ? t.light.b + "/" + t.light.d : 0, t.dv === undefined ? "" : t.dv, t.hidden ? 1 : 0].join(",")).join("|")].join("#");
   if (LIVE_LC && LIVE_LC.d === d && LIVE_LC.sig === sig && Date.now() - LIVE_LC.at < 1500) return LIVE_LC;
   const W = d.W, H = d.H, floor = liveFloorFn(d), idx = liveWallIndex(W, H, liveLightWalls(d)), levels = new Uint8Array(W * H).fill(LIVE_AMBIENT[L.ambient]);
   if (L.ambient !== "lit") {
     for (const l of L.lights) liveLightLevels(idx, l.x, l.y, l, floor, levels);
-    for (const t of toks) { const l = liveLightCleanFt(t.light); if (l) { const o = ((t.size || 1) - 1) / 2; liveLightLevels(idx, t.x + o, t.y + o, l, floor, levels); } }
+    for (const t of toks) { if (t.hidden) continue; /* a hidden creature's torch would show where it is */ const l = liveLightCleanFt(t.light); if (l) { const o = ((t.size || 1) - 1) / 2; liveLightLevels(idx, t.x + o, t.y + o, l, floor, levels); } }
   }
   const c = curCampForMap(), masks = new Map();
   const cc = { d, sig, at: Date.now(), W, H, idx, floor, levels, mask(t) {

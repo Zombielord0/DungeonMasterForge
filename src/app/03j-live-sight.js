@@ -20,7 +20,12 @@ function liveLightByKey(key) { const k = LIVE_LIGHTS.find(x => x.key === key); r
 /* "Darkvision 60 ft", "Superior Darkvision 120 ft" and the like in a list of trait names: the longest range, in feet */
 function liveDarkvisionFt(texts) {
   let best = 0;
-  for (const s of texts || []) { const m = /darkvision\s*(\d+)\s*(?:ft|feet)/i.exec(String(s)); if (m) best = Math.max(best, Math.min(300, +m[1])); }
+  for (const s of texts || []) {
+    const t = String(s), m = /darkvision\s*(\d+)\s*(?:ft|feet)/i.exec(t);
+    if (m) best = Math.max(best, Math.min(300, +m[1]));
+    else if (/\bsuperior darkvision\b/i.test(t)) best = Math.max(best, 120); /* a trait named without its range: the rules' usual ranges */
+    else if (/\bdarkvision\b/i.test(t) && !/\bno darkvision\b/i.test(t)) best = Math.max(best, 60);
+  }
   return best;
 }
 

@@ -10,7 +10,7 @@ const isObj = v => v && typeof v === "object" && !Array.isArray(v);
 const IGNORE = new Set(["id", "seed", "updated", "created"]);
 // Worked out by the Forge from other fields, so they change whenever a sheet is
 // opened or a score moves; the score or level change itself is what gets reported.
-const DERIVED = new Set(["mods", "init", "passive", "prof", "saves", "skills", "attacks", "spell", "hd", "acSrc"]);
+const DERIVED = new Set(["mods", "init", "passive", "prof", "saves", "skills", "attacks", "spell", "hd", "acSrc", "speedSrc", "speedAuto", "acAuto", "acManual", "speedManual", "scoreAdj"]);
 const blank = v => v === undefined || v === null || v === "" || v === 0 || v === false ||
   (Array.isArray(v) && !v.length) || (isObj(v) && Object.values(v).every(blank));
 const MAX_PARTS = 5;

@@ -833,7 +833,7 @@ $("#mapImportVtt").addEventListener("change", async e => {
   const o = res.map_origin || { x: 0, y: 0 }, walls = [];
   const addLine = pts => { for (let i = 1; i < (pts || []).length; i++) walls.push([pts[i - 1].x - o.x, pts[i - 1].y - o.y, pts[i].x - o.x, pts[i].y - o.y]); };
   (j.line_of_sight || []).forEach(addLine); (j.objects_line_of_sight || []).forEach(addLine);
-  (j.portals || []).forEach(p => addLine(p.bounds)); // doors count as walls when revealing an area
+  (j.portals || []).filter(p => p && p.closed !== false).forEach(p => addLine(p.bounds)); /* closed doors count as walls when revealing an area; the file's open ones don't */
   const id = uid("img"); MAPIMG.put(id, await canvasBlob(loaded.cv)).catch(() => {});
   imgUse(imageMapBuild({ imgId: id, name: f.name.replace(/\.[^.]+$/, "").slice(0, 60), px: res.pixels_per_grid * loaded.k, walls, theme: $("#mapTheme").value }, loaded.cv), "VTT map imported with its grid and walls. Turn on Place rooms to number the rooms.");
 });
@@ -1152,7 +1152,7 @@ function refreshHostedTokens() {
   if (HOST.on) { drawMapDM(); hostSend(); }
 }
 function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for monsters, and their condition markers' names (marks)
-  const f = hostEnc(), enemies = f?.e.enemies || [], c = curCampForMap(), mf = tokMarkFight(c);
+  const f = (LIVE.role === "dm" && typeof liveTableFight === "function" && liveTableFight()) || hostEnc(), enemies = f?.e.enemies || [], c = curCampForMap(), mf = tokMarkFight(c); /* the live table's fight even when it isn't on the TV */
   return mapCampaignTokens().map(t => {
     const foe = t.kind !== "foe" ? null : t.foeId
       ? (t.encounterId === f?.e.id && enemies.find(m => m.id === t.foeId))
