@@ -249,6 +249,6 @@ function gbRecover(c, id, form) {
     const c = cur(), box = b.closest("[data-gbcastspell]"); if (!c || !box) return;
     const q = a => box.querySelector(`[${a}="${CSS.escape(b.dataset.gbcast)}"]`), sel = q("data-gbcastslot"), mm = q("data-gbcastmeta");
     const msg = gbCast(c, box.dataset.gbcastspell, b.dataset.gbcast, sel ? sel.value : b.dataset.gbcast === "light-bearer" ? "cantrip" : "", mm ? mm.value : "");
-    if (/^Cast /.test(msg)) { $("#characterReference").close(); done(c, msg); } else toast(msg);
+    if (/^Cast /.test(msg)) { const nm = box.dataset.gbcastspell, sp = spellOf("2024", nm); $("#characterReference").close(); done(c, msg); fxSpell(sp && sp.s, "2024", nm); /* same spell animation as Standard sheets */ } else toast(msg);
   });
 })();
