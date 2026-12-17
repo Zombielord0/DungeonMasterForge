@@ -1724,6 +1724,7 @@ function pcAbilities(c) {
     if(elixirs.length)add("Remove Experimental Elixir","Disposal or record correction",elixirs.length+" tracked. Remove a vial without rolling or applying effects.");
   }
   artificerSubAbilities(c,add,ed);
+  sorcererAbilities(c,add,ed);
   const cannonOwner=artilleristCannonOwner(c);
   if(cannonOwner){
     const cannons=artilleristTrackedCannons(c);
@@ -4117,6 +4118,7 @@ function pcFx(c) {
   if(artificerInfusionEquipped(c,"Arcane Propulsion Armor"))F.speed.push([5,"Arcane Propulsion Armor"]);
   if(characterSubclassLevel(c,"Artificer","Alchemist")>=15){F.res.add("acid");F.res.add("poison");F.notes.push("Chemical Mastery: immune to Poisoned.");}
   warlockPatronPassives(c,F);
+  sorcererPassives(c,F);
   if(edOf(c)==="2024"){
     const land=choiceOf(c,"Circle of the Land Spells")[0],ward={Arid:"fire",Polar:"cold",Temperate:"lightning",Tropical:"poison"}[land];
     if(characterSubclassLevel(c,"Druid","Circle of the Land")>=10&&ward){F.res.add(ward);F.notes.push("Nature's Ward: immune to Poisoned.");}
