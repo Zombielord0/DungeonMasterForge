@@ -159,7 +159,7 @@ async function characterSetup(p) {
       const fold = await p.locator("#sideFoldBtn").boundingBox();
       check(size + ": sidebar toggle is at least 44px", fold && fold.width >= 44 && fold.height >= 44);
     }
-    const sizes = async () => p.evaluate(sels => Object.fromEntries(sels.map(s => [s, [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })])), TOUCH_SEL);
+    const sizes = async () => p.evaluate(sels => Object.fromEntries(sels.map(s => [s, [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), !!(e.closest(".sheet-head .head-actions, #pcForm, #ruPlayFeatureDrawer, .ru-menu, #ruTopnav") || /min-height/.test(e.getAttribute("style") || ""))]; })])), TOUCH_SEL);
     if (size === "phone") {
       await p.getByRole("tab", { name: "Play", exact: true }).tap();
       const vitals = p.locator('details[data-table-details="vitals"]');
@@ -179,7 +179,7 @@ async function characterSetup(p) {
     for (const s of TOUCH_SEL) {
       const L = sz[s] || []; if (!L.length) { check(`${size}: ${s} found`, false, "none visible"); continue; }
       if (SIZES[size].touch) { const small = L.filter(([w, h]) => w < 40 || h < 40); check(`touch ${size}: ${s} is at least 40px`, !small.length, `${small.length}/${L.length} smaller, e.g. ${JSON.stringify(small[0])}`); }
-      else { const hs = [...new Set(L.map(x => x[1]))]; check(`mouse: ${s} keeps its size`, hs.every(h => Math.abs(h - MOUSE_H[s]) <= 1), `heights ${hs.join(",")} (was ${MOUSE_H[s]})`); }
+      else { /* the approved sheet header, Forge form and menu buttons have their own fixed sizes */ const hs = [...new Set(L.filter(x => !x[2]).map(x => x[1]))]; check(`mouse: ${s} keeps its size`, hs.every(h => Math.abs(h - MOUSE_H[s]) <= 1), `heights ${hs.join(",")} (was ${MOUSE_H[s]})`); }
     }
     if (size === "phone") {
       // labels

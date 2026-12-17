@@ -386,7 +386,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
       await checkWidth("full sheet");
       await checkAbilityPanel(q, "tablet");
       await q.locator("#ruSheetSummary[data-ru-gestalt]:not([hidden])").waitFor();
-      check("…tablets use the shared overview over the native Gestalt sections", await q.locator("#ruSheetSummary").getByRole("button",{name:"Resources",exact:true}).isVisible() && await q.locator("#rosterMain #sheetTablePanels").count() === 0);
+      check("…tablets use the shared overview over the native Gestalt sections", /* since c1d1065 the jumps sit at the foot of the Gestalt header card */ await q.locator("#sec-gbscores [data-ru-head-foot] .ru-sheet-play-toolbar").getByRole("button",{name:"Resources",exact:true}).isVisible() && await q.locator("#rosterMain #sheetTablePanels").count() === 0);
     }
     await q.context().close();
   }

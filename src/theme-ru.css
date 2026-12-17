@@ -2364,6 +2364,7 @@ html.landing-only #storeBadge{display:none!important}
 #view-roster.active #rosterMain .sheet-head .head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
 #view-roster.active #rosterMain .sheet-head .head-actions :is(.lv-bar,.actions){display:contents}
 #view-roster.active #rosterMain .sheet-head .head-actions .btn{font-size:14px;padding:6px 14px;min-height:38px;margin:0}
+@media (pointer:coarse) and (min-width:700px){#view-roster.active #rosterMain .sheet-head .head-actions .btn{min-height:44px}}
 #view-roster.active #rosterMain .sheet-head .head-actions .btn.danger:not(.primary){background:var(--ru-sheet-recess,#1a110b);color:#f2a3a3}
 #view-roster.active #rosterMain .sheet-head .rc-setup > .lv-bar{margin-top:10px}
 /* The HP and AC plates (quick edit) and the Roll initiative plate keep the square antique frame (owner, 2026-12-16). */
