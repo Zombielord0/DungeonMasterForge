@@ -1691,6 +1691,13 @@ function pcAbilities(c) {
   if (has("Favored Enemy") && ed === "2024") add("Hunter's Mark", "Bonus action", `Cast without a spell slot: +1d${has("Foe Slayer") ? 10 : 6} damage to the marked creature, advantage to track it.`, "hmark");
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=10)add("Tireless","Magic action","Gain temporary HP (1d8 + Wisdom modifier, minimum 1). Short rests also reduce exhaustion by one.","rangerTireless");
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=14)add("Nature’s Veil","Bonus action","Gain the Invisible condition through the end of your next turn. Track the condition duration manually.","rangerVeil");
+  /* Ranger class features that act at the table (QA, 2026-12-17) */
+  if(ed==="2014"&&has("Primeval Awareness"))add("Primeval Awareness","Action","Spend a Ranger spell slot: for 1 minute per slot level, sense whether aberrations, celestials, dragons, elementals, fey, fiends or undead are within 1 mile (6 miles in your favored terrain). It shows neither where they are nor how many.");
+  if(ed==="2014"&&has("Hide in Plain Sight"))add("Hide in Plain Sight","1 minute","Spend 1 minute camouflaging yourself against a solid surface at least as tall and wide as you: +10 to Stealth checks while you stay still and do not move or take actions. Moving or acting ends it.");
+  if(ed==="2014"&&has("Vanish"))add("Vanish","Bonus action","Take the Hide action as a Bonus Action. You also can't be tracked by nonmagical means unless you choose to leave a trail.");
+  if(ed==="2014"&&has("Foe Slayer"))add("Foe Slayer","Once per turn",`Add your Wisdom modifier (+${Math.max(0,c.mods.wis)}) to the attack roll or the damage roll of an attack against one of your favored enemies. Choose after the roll, before the result is declared.`);
+  if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=13)add("Relentless Hunter","Passive","Taking damage can't break your Concentration on Hunter's Mark.");
+  if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=17)add("Precise Hunter","Passive","You have Advantage on attack rolls against the creature currently marked by your Hunter's Mark.");
   if(ed==="2024"&&classFeatureLevel(c,"Sorcerer")>=1)add("Innate Sorcery","Bonus action","For 1 minute: +1 Sorcerer spell save DC and Advantage on Sorcerer spell attacks. End the toggle when it expires.","innateSorcery");
   if(ed==="2014"&&clsLv(c,"Warlock")>=20)add("Eldritch Master","1 minute","Entreat your patron for a minute to regain all your expended Pact Magic slots. You must finish a long rest before you can do it again.","eldritchMaster");
   if(ed==="2024"&&clsLv(c,"Warlock")>=2)add("Magical Cunning","1 minute","Recover expended Pact Magic slots: "+(clsLv(c,"Warlock")>=20?"all":"up to half the maximum, rounded up")+".","magicalCunning");
@@ -3973,6 +3980,8 @@ const ACT = {
     if (edOf(c) === "2014" || f?.subEdition === "2014") return roll("Dread Ambusher", "1d8", "damage", "Extra damage of the weapon's type when the one extra attack you make on the first turn of the fight hits");
     return roll("Dread Ambusher", (c.feats || []).some(f => f.f === "Stalker's Flurry") ? "2d8" : "2d6", "damage", "Psychic damage on this hit");
   } },
+  "Primeval Awareness": { kind: "instant", noCost: true, choices: c => pcResources(c).filter(r => /^slot[1-5]$/.test(r.key) && resLeft(c, r) > 0).map(r => [r.key, `Level ${r.key.slice(4)} slot (${r.key.slice(4)} minute${r.key === "slot1" ? "" : "s"})`]),
+    use: (c, ch) => { if (!/^slot[1-5]$/.test(ch || "")) return "No Ranger spell slot left."; c.used[ch] = (+c.used[ch] || 0) + 1; const n = +ch.slice(4); return `Primeval Awareness for ${n} minute${n === 1 ? "" : "s"}: sense aberrations, celestials, dragons, elementals, fey, fiends and undead within 1 mile (6 miles in favored terrain). No location or count.`; } },
   "Fey Reinforcements": { kind: "instant", dialog: c => castDialog(c,edOf(c),"Summon Fey") },
   "Misty Wanderer": { kind: "instant", dialog: c => castDialog(c,edOf(c),"Misty Step") },
   "Steps of the Fey": { kind: "instant", dialog: c => castDialog(c,edOf(c),"Misty Step") },
