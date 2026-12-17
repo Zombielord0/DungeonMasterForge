@@ -41,6 +41,7 @@ const server = http.createServer((req, res) => {
   check("forging folds the forge form away", await p.evaluate(() => !document.querySelector("#forgeBox").open));
   check("the draft's sheet is the editable one (rolls and fields)", await p.evaluate(() => !!document.querySelector('#rosterMain [data-rf="name"]') && !!document.querySelector("#rosterMain [data-roll]")));
   // editing the draft changes it, and it survives a reload while unsaved
+  await p.click("#ruSheetSummary .ru-sheet-edit"); /* name, HP and AC sit behind the header's pencil */
   await p.fill('#rosterMain [data-rf="name"]', "Mira the Bold"); await p.locator('#rosterMain [data-rf="name"]').dispatchEvent("change"); await p.waitForTimeout(200);
   check("editing the draft's name changes the draft", await p.evaluate(() => currentPC.name === "Mira the Bold"));
   await p.reload(); await p.waitForFunction(() => typeof renderRosterTab === "function" && $("#storeBadge").textContent !== "Connecting…", null, { timeout: 15000 }); await p.waitForTimeout(300);

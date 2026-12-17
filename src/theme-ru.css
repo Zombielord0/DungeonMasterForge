@@ -2330,11 +2330,49 @@ html.landing-only #storeBadge{display:none!important}
 #view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-jumps button{flex:0 0 auto;padding:5px 12px;min-height:40px;background:var(--ru-sheet-recess);border-color:var(--ru-sheet-button-rim)}
 #view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-jumps button::after{content:none}
 #view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-quick:empty{display:none}
-#view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(8,minmax(0,1fr)) minmax(150px,1.5fr)}
-@container (max-width:720px){#view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(4,minmax(0,1fr))}#view-roster.active #rosterMain .sheet-head .rc-setup .rc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(6,minmax(0,1fr))}
+@container (max-width:720px){#view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(3,minmax(0,1fr))}#view-roster.active #rosterMain .sheet-head .rc-setup .rc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #view-roster.active #rosterMain .sheet-head #sec-hp .vit:has([data-left="hd"]){grid-column:auto;flex-direction:column;gap:4px;padding-inline:6px}
 #view-roster.active #rosterMain .sheet-head #sec-hp .vit:has([data-left="hd"]) .ctr input{width:2.6em;font-size:20px}
 #view-roster.active #rosterMain .sheet-head #sec-hp .vit input{width:100%;min-width:0}
-@container (min-width:721px){#view-roster.active #rosterMain .sheet-head .rc-setup .rc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (min-width:721px){#view-roster.active #rosterMain .sheet-head .rc-setup .rc-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 /* Attacks opens the play boxes under the header card; keep it on its own row as before. */
 @media(min-width:901px){#view-roster.active #rosterMain .sheet-boxes[data-ru-play-default] > #sec-attacks:not([data-section-width]):not([data-custom-width]){grid-column:1/-1}}
+
+/* The header card matches the approved mockup (2026-12-16): HP, AC, initiative and the portrait live in the
+   overview above, so their native controls hide there; the pencil or the HP/AC plates open name, HP and AC. */
+#view-roster.active #rosterMain .sheet-head:has(#ruSheetSummary:not([hidden])) :is(.vit-init,.portrait-box,.gen-sub){display:none}
+#view-roster.active #rosterMain .sheet-head:has(#ruSheetSummary:not([hidden])):not(.head-editing) :is(.vit-edit,.rc-name){display:none}
+#view-roster.active #rosterMain .sheet-head .vit-edit{order:10}
+#view-roster.active #rosterMain .sheet-head.head-editing .vit-edit{box-shadow:inset 0 0 0 2px #2b190d,0 0 0 1px #d0a05c}
+#view-roster.active #rosterMain .sheet-head.head-editing .rc-setup .rc-name{grid-column:1/-1;order:-1}
+#view-roster.active #rosterMain .sheet-head .vit-size select{font:20px Georgia,serif;color:#fff0d3;background:transparent;border:1px solid transparent;text-align:center;min-width:0;width:100%}
+#view-roster.active #rosterMain .sheet-head .vit-size b{font-size:20px}
+#view-roster.active #rosterMain .sheet-head .vit .vit-note{font-size:11px;color:#e6c58d}
+#view-roster.active #rosterMain .sheet-head .rc-setup{margin:14px 0 0;padding:14px 0 0;border-top:0;background:linear-gradient(90deg,transparent,#a8793d,transparent) top/100% 1px no-repeat}
+#view-roster.active #rosterMain .sheet-head .rc-grid{margin-top:0}
+#view-roster.active #rosterMain .sheet-head .rc-grid label{min-width:0;color:#e6c58d}
+#view-roster.active #rosterMain .sheet-head .rc-grid :is(input,select){min-width:0;width:100%}
+#view-roster.active #rosterMain .sheet-head .rc-sub-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;min-height:38px;padding:7px 9px;font:16px Georgia,serif;letter-spacing:0;text-transform:none;text-align:left;color:#fff0d3;background:#120c08;border:1px solid #6e5130;border-radius:4px;cursor:pointer}
+#view-roster.active #rosterMain .sheet-head .rc-sub-btn > span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-roster.active #rosterMain .sheet-head .rc-sub-btn .rc-sub-act{flex:0 0 auto;font-size:12px;color:#e6c58d}
+#view-roster.active #rosterMain .sheet-head .rc-sub-btn.need .rc-sub-act{color:#f2a3a3}
+#view-roster.active #rosterMain .sheet-head .rc-sub-btn:is(:hover,:focus-visible){border-color:#d0a05c}
+#view-roster.active #rosterMain .sheet-head span.rc-sub-btn{cursor:default;color:#cdb68c}
+#view-roster.active #rosterMain .sheet-head .head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+#view-roster.active #rosterMain .sheet-head .head-actions :is(.lv-bar,.actions){display:contents}
+#view-roster.active #rosterMain .sheet-head .head-actions .btn{font-size:14px;padding:6px 14px;min-height:38px;margin:0}
+#view-roster.active #rosterMain .sheet-head .head-actions .btn.danger:not(.primary){background:var(--ru-sheet-recess,#1a110b);color:#f2a3a3}
+#view-roster.active #rosterMain .sheet-head .rc-setup > .lv-bar{margin-top:10px}
+/* The HP and AC plates open the quick edit but keep their square antique frame (owner, 2026-12-16). */
+#view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]{border-radius:4px;border:1px solid #986f3b;width:100%;min-width:0;font:inherit;color:#fff0d3;text-align:center;align-items:center;cursor:pointer}
+#view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]::after{content:''}
+#view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]:hover{border-color:#eabb79}
+#view-roster.active #ruSheetSummary button.ru-sheet-vital[data-ru-edit]:focus-visible{outline:2px solid #f1cf94;outline-offset:-3px}
+#view-roster.active #rosterMain .sheet-head button.rc-sub-btn{border-radius:4px}
+/* Every number in the header card uses the HP and AC plates' numerals, and labels stay in Georgia (owner, 2026-12-16). */
+/* :not(#ru-x) outweighs the sheet-wide sans-serif rule for roll numbers, whose :is() list holds an id. */
+#view-roster.active #rosterMain .sheet-head:not(#ru-x) :is(.ab-in,.ab .roll-b,.vit input,.vit:not(.vit-size) b,.vit .roll-b,.ctr,.ctr input,.rc-grid input[type=number]){
+  font-family:"Literata Numerals",Georgia,serif;font-weight:400;font-variant-numeric:lining-nums tabular-nums;
+}
+#view-roster.active #rosterMain .sheet-head :is(.ab .n,.vit span,.vit-size :is(b,select)){font-family:Georgia,serif}
