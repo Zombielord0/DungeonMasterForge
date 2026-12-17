@@ -19,7 +19,7 @@ function liveFightFor(uid, f, tokens, sent) {
       continue;
     }
     const seen = own && sent.get(String(own.id));
-    if (!seen) { rows.push({ n: "Unseen creature", cur: !!r.cur, s: "", c: [], u: true }); continue; }
+    if (!seen) continue; /* a foe this player can't see isn't in their turn order at all, not even as a blank row (owner, 2026-12-17) */
     rows.push({ n: liveCleanLabel(seen.name, 60), cur: !!r.cur, s: seen.state === "Bloodied" || seen.state === "Down" ? seen.state : "", c: [] });
   }
   return { round: Math.max(0, Math.min(999, +f.e.round || 0)), rows };
