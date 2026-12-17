@@ -1,5 +1,5 @@
 {
-  "_about": "Page numbers for extra-book entries whose Open5e source records none (owner's book rule, 2026-12-07: every entry shows its book and page). Pages are from the 5etools homebrew collection's conversions of Tome of Heroes (Kobold Press, 2022) and the Tal'Dorei Campaign Setting (Green Ronin, 2017); the 11 Tome of Heroes species match the pages already in src/app/07c-species.js. Kept apart from data/extra-options.json and data/extra-spells.json because tools/convert-open5e-extras.py rewrites those and tools/ref-open-subclasses.mjs checksums its subclasses. Keys: options 'kind|Name' ('subclass|Class|Name' for subclasses), spells 'Name'. tools/extra-pages.mjs joins them at build time; a key that matches nothing stops the build.",
+  "_about": "Page numbers for extra-book entries whose Open5e source records none (owner's book rule, 2026-12-07: every entry shows its book and page). Pages are from the 5etools homebrew collection's conversions of Tome of Heroes (Kobold Press, 2022) and the Tal'Dorei Campaign Setting (Green Ronin, 2017); the 11 Tome of Heroes species match the pages already in src/app/07c-species.js. Kept apart from data/extra-options.json and data/extra-spells.json because tools/convert-open5e-extras.py rewrites those and tools/ref-open-subclasses.mjs checksums its subclasses. Keys: options 'kind|Name' ('subclass|Class|Name' for subclasses), spells 'Name'. tools/extra-pages.mjs joins them at build time; a key that matches nothing stops the build. core (2026-12-17): the Forge's own book rows in data/spells.json, items.json and monsters.json that recorded no page, keyed kind -> book code -> name, joined by joinCorePages; pages from the owner's 5etools data export, which lists each entry's book and page. Lorwyn: First Light and Stranger Things: Welcome to the Hellfire Club have no page numbers there.",
   "options": {
     "toh": {
       "species|Alseid": 11,
@@ -228,6 +228,58 @@
       "Vine Carpet": 308,
       "War Horn": 308,
       "Wild Hunt": 308
+    }
+  },
+  "core": {
+    "spells": {
+      "phb-2024": {
+        "Mind Sliver": 298,
+        "Thunderclap": 333,
+        "Toll the Dead": 334,
+        "Word of Radiance": 343,
+        "Arcane Vigor": 242,
+        "Fount of Moonlight": 277,
+        "Jallarzi's Storm of Radiance": 289,
+        "Steel Wind Strike": 320,
+        "Synaptic Static": 330,
+        "Yolande's Regal Presence": 343,
+        "Tasha's Bubbling Cauldron": 330,
+        "Power Word Fortify": 306,
+        "Summon Beast": 322,
+        "Summon Fey": 326,
+        "Summon Undead": 328,
+        "Summon Aberration": 322,
+        "Summon Construct": 324,
+        "Summon Elemental": 325,
+        "Summon Celestial": 323,
+        "Summon Fiend": 326
+      }
+    },
+    "items": {
+      "dmg-2024": {
+        "Executioner's Axe": 259,
+        "Potion of Greater Invisibility": 288,
+        "Baba Yaga's Dancing Broom": 232,
+        "Hag Eye": 265,
+        "Hat of Many Spells": 266,
+        "Lute of Thunderous Thumping": 275,
+        "Enspelled Armor": 258,
+        "Enspelled Staff": 258,
+        "Enspelled Weapon": 258
+      }
+    },
+    "monsters": {
+      "mm-2025": {
+        "Mind Flayer": 214,
+        "Vampire Nightbringer": 316,
+        "Primeval Owlbear": 234
+      },
+      "wow": {
+        "Fel Imp": 227,
+        "Felhound": 228,
+        "Infernal": 233,
+        "Shadowstalker Satyr": 252
+      }
     }
   }
 }
