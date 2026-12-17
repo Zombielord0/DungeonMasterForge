@@ -63,6 +63,21 @@ const { chromium } = require("playwright");
     assert.ok(r.faerie[0].includes("Bard") && r.antipathy[0].includes("Bard") && r.bond[0].includes("Bard"), "2014 PHB Bard spells");
     console.log("PASS Bard pass 1 fixes");
 
+    /* pass 2: the 2014 (Xanathar's) Glamour Mantle of Inspiration gives a fixed 5, 8, 11 or 14 temporary hit points */
+    const mantle = await page.evaluate(() => {
+      const run = (ed, lv) => {
+        let c = pcEnsure(generateCharacter({ seed: "BQA", ed, cls: "Bard", level: lv, race: "Human", bg: "Sage", subclass: "College of Glamour" }));
+        PCS.roster = [c]; RC.id = c.id; renderRosterMain(); c = PCS.roster[0]; c.used = {};
+        const m = actRun(c, "Mantle of Inspiration");
+        return { amount: m.amount, used: c.used.bardic };
+      };
+      return { l3: run("2014", 3), l5: run("2014", 5), l10: run("2014", 10), l15: run("2014", 15), n24: run("2024", 10) };
+    });
+    assert.deepEqual([mantle.l3.amount, mantle.l5.amount, mantle.l10.amount, mantle.l15.amount], [5, 8, 11, 14]);
+    assert.equal(mantle.l10.used, 1);
+    assert.ok(mantle.n24.amount % 2 === 0 && mantle.n24.amount >= 2 && mantle.n24.amount <= 20, "2024: twice the die");
+    console.log("PASS Bard pass 2 fixes");
+
     assert.deepEqual(errors, []);
   } finally {
     if (browser) await browser.close();
