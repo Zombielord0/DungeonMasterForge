@@ -17,7 +17,7 @@ Object.assign(SUB_ABL, {
     text: () => "Spend 3 Sorcery Points to cast Summon Beast as a bonus action without a slot, without preparing it and without Material components. The beast looks made of shadow, and enemies within 5 feet of it have disadvantage on saves against your spells. You may make the casting not require Concentration; its duration is then 1 minute, ending early if you cast it again." },
   "Shadow Walk": { book: true, when: "Bonus action, in dim light or darkness",
     text: () => "While you are in dim light or darkness, teleport up to 120 feet to an unoccupied space you can see that is also in dim light or darkness." },
-  "Umbral Form": { book: true, when: "Bonus action", uses: "sorc",
+  "Umbral Form": { book: true, when: "Bonus action", uses: "sorc", resRules: "2024", res: sorcRes("Umbral Form (free use)", () => 1, "long"),
     text: c => c.subclass === "Shadow Sorcery"
       ? "While Innate Sorcery is active you can adopt a shadowy form until it ends or you end it (no action). You move through creatures and objects as difficult terrain (1d10 force damage if you end your turn inside one) and have resistance to all damage except force and radiant. Once used, you can't use it again until a long rest unless you spend 6 Sorcery Points (no action)."
       : "Spend 6 Sorcery Points as a bonus action to become a shadow for 1 minute: resistance to all damage except force and radiant, and you move through creatures and objects as difficult terrain (5 force damage if you end your turn inside an object). It ends early if you are incapacitated, die, or dismiss it as a bonus action." },
@@ -71,14 +71,16 @@ function surgeTable(ed) {
   return null;
 }
 /* The 2014 table is in the Player's Handbook reference, which loads on first use: ask early, use it when it is here. */
+let surgeLoading = false;
 function surgeLoad2014() {
-  if (SURGE_TABLES["2014"] || typeof compendiumCatalog !== "function") return;
+  if (SURGE_TABLES["2014"] || surgeLoading || typeof compendiumCatalog !== "function") return;
+  surgeLoading = true;
   compendiumCatalog("forge-book-references-2014", "bookReferences2014").then(rows => {
     const ref = (rows || []).find(r => r.kind === "Subclass" && r.name === "Wild Magic" && r.src === "phb-2014");
     const row = ref && (ref.details || []).find(d => d[0] === "Wild Magic (1st level)");
     const t = row ? surgeParse(row[1]) : [];
     if (t.length) SURGE_TABLES["2014"] = t;
-  }).catch(() => {});
+  }).catch(() => { surgeLoading = false; });
 }
 function surgeRoll(c, ed) {
   const t = ed === "2014" ? SURGE_TABLES["2014"] : surgeTable(ed);
@@ -88,6 +90,9 @@ function surgeRoll(c, ed) {
 }
 const surgeRange = r => String(r.lo).padStart(2, "0") + "–" + String(r.hi === 100 ? 0 : r.hi).padStart(2, "0");
 
+let umbralPaid = false;
+const umbralRes = c => c.subclass === "Shadow Sorcery" ? pcResources(c).find(x => x.key === subAblKey("Umbral Form")) : null;
+const umbralFree = c => { const r = umbralRes(c); return !!r && resLeft(c, r) > 0; };
 Object.assign(ACT, {
   "Power of Shadow": { kind: "instant", use: c => "Strength of the Grave: Charisma save DC 5 + the damage taken; on a success you drop to " + Math.max(1, c.mods.cha + sorcOrigin(c, "Shadow Sorcery")) + " hit points instead." },
   "Wild Magic Surge": {
@@ -132,7 +137,9 @@ Object.assign(ACT, {
   "Beasts of Ill Omen": { kind: "instant", cost: 3, use: () => "Summon Beast cast as a bonus action (3 Sorcery Points): the beast is made of shadow." },
   "Shadow Walk": { kind: "instant", noCost: true, use: () => "Shadow Walk: teleport up to 120 feet to a dim or dark space you can see." },
   "Umbral Form": {
-    kind: "toggle", cost: c => c.subclass === "Shadow Sorcery" ? 0 : 6,
+    kind: "toggle", cost: c => c.subclass !== "Shadow Sorcery" ? 6 : umbralFree(c) ? 1 : 0,
+    block: c => { umbralPaid = c.subclass === "Shadow Sorcery" && !umbralFree(c); if (!umbralPaid) return ""; const R = pcResources(c).find(x => x.key === "sorc"); return R && resLeft(c, R) >= 6 ? "" : "Umbral Form is used up; restoring it takes 6 Sorcery Points."; },
+    start: c => { if (umbralPaid) { umbralPaid = false; c.used.sorc = (+c.used.sorc || 0) + 6; return "Umbral Form active (6 Sorcery Points restored its use)."; } return "Umbral Form active."; },
     fx: () => ({ res: DMG_LIST.filter(t => t !== "radiant"), notes: ["Umbral Form: resistance to all damage except force and radiant; you move through creatures and objects as difficult terrain."] })
   },
   "Empowered Healing": { kind: "instant", cost: 1, use: () => "Empowered Healing: reroll any of the healing dice once (once per turn)." },
@@ -145,6 +152,8 @@ Object.assign(ACT, {
 
 /* Always-on effects, called from pcFx */
 function sorcererPassives(c, F) {
+  if (sorcOrigin(c, "Wild Magic") > 0) surgeLoad2014();
+  if (typeof sorcererXPassives === "function") sorcererXPassives(c, F);
   if (sorcOrigin(c, "Storm Sorcery") >= 6) {
     F.res.add("lightning"); F.res.add("thunder");
     F.notes.push("Heart of the Storm: lightning or thunder spells of level 1+ also hit creatures within 10 feet for " + Math.floor(sorcOrigin(c, "Storm Sorcery") / 2) + " damage.");
@@ -245,6 +254,12 @@ function sorcAffinityType(c) {
   return DRAGON_ANCESTRY[anc]?.type || "";
 }
 function sorcAffinityDice(c, P, dice) {
+  const r = sorcAffinityDice0(c, P, dice);
+  const bomb = P && P.dice && !P.heal && (sorcOrigin(c, "Wild Magic") >= 18 || sorcOrigin(c, "Wyrd Magic") >= 18);
+  if (bomb) r.note = (r.note ? r.note + " " : "") + (sorcOrigin(c, "Wyrd Magic") >= 18 ? "Magical Deluge" : "Spell Bombardment") + ": once per turn, if any damage die shows its maximum, re-roll one such die and add it.";
+  return r;
+}
+function sorcAffinityDice0(c, P, dice) {
   const t = sorcAffinityType(c);
   if (!t || !P || P.heal || !dice || String(P.type || "").toLowerCase() !== t) return { dice, note: "" };
   const m = String(dice).match(/^(\d+d\d+)([+-]\d+)?$/);
@@ -290,5 +305,115 @@ Object.assign(ACT, {
   "Crown of Spellfire": {
     kind: "toggle", noCost: false, cost: 1,
     fx: () => ({ fly: 60, notes: ["Crown of Spellfire: Fly Speed 60 ft (hover); Burning Life Force and Spell Avoidance while Innate Sorcery lasts."] })
+  }
+});
+
+/* ---------- Extra-book origins: Tome of Heroes, Tal'Dorei Campaign Setting, Open5e (both editions) ---------- */
+const sorcX = (c, n) => characterSubclassLevel(c, "Sorcerer", n);
+const pb = c => c.prof;
+Object.assign(SUB_ABL, {
+  /* Cold-Blooded */
+  "Insinuating Serpent": { book: true, when: "When a target saves against your enchantment or illusion", text: () => "The target is charmed by you until the start of your next turn even though it saved." },
+  "Spirit Venom": { book: true, when: "Reaction, start of your turn", text: () => "Spend your reaction to sap a charmed, frightened, paralyzed, restrained or stunned creature within 30 feet; see the feature text." },
+  "Mirrored Lamina": { book: true, when: "Reaction, after a failed save", text: () => "Force the caster to make a save against your spell save DC or suffer the same effect; see the feature text." },
+  /* Hungering */
+  "Feast of Arcana": { book: true, when: "After a spell drops a foe to 0 HP", text: () => "Regain 1 spent Sorcery Point (spell level 1+)." },
+  "Glutton for Punishment": { book: true, when: "Reaction", text: c => "Intentionally fail a save against a hostile damaging spell: regain " + Math.max(1, Math.floor(c.mods.cha / 2)) + " Sorcery Points." },
+  "Greedy Heart": { book: true, when: "Passive", text: () => "Making slots and using Metamagic each cost 1 less Sorcery Point (minimum 1)." },
+  /* Resonant Body */
+  "Signature Sound": { book: true, when: "No slot", res: sorcRes("Signature Sound (alarm)", () => 1, "long"), text: () => "Cast alarm (audible only) once without a slot or components per Long Rest. At 3rd level you can spend 3 Sorcery Points to cast shatter or thunderwave." },
+  "Sonic Savant": { book: true, when: "Passive", text: () => "Metamagic on thunder, deafening, silence or sound spells: 1-point options cost 0, others cost 1 less (minimum 1)." },
+  "Sound and Fury": { book: true, when: "On casting a damage spell", res: sorcRes("Sound and Fury", c => pb(c), "long"), text: () => "Change a damage spell's damage type to thunder, or impose deafened instead of another condition." },
+  "Resounding Spellcasting": { book: true, when: "Passive", text: () => "A creature that saves against your thunder cantrip still takes half damage but suffers no extra effect." },
+  /* Rifthopper */
+  "Shift Space": { book: true, when: "Once per turn", text: () => "Spend up to half your speed to teleport that many feet to a space you can see. At 3rd level, spend all your speed and a 2nd+ level slot to teleport farther (see the distance table)." },
+  "Teleport Object": { book: true, when: "Action", text: () => "Teleport an object of up to 5 pounds within 30 feet into your hand, or from your hand to a space you can see within 30 feet." },
+  "Tactical Swap": { book: true, when: "Reaction", text: () => "Swap places with a willing creature you can see within 60 feet when it starts its turn or is attacked." },
+  "Familiar Locations": { book: true, when: "Action", text: c => "After an hour in a place, teleport yourself and " + Math.max(1, c.mods.cha) + " willing creatures there later." },
+  "Dimensional Ambler": { book: true, when: "Action", text: c => "Take yourself and " + Math.max(1, c.mods.cha) + " willing creatures to the Astral or Ethereal Plane." },
+  /* Spore Sorcery */
+  "Spore Transmission": { book: true, when: "Bonus action", text: () => "Create a telepathic link with a creature within 30 feet." },
+  "Spore's Protection": { book: true, when: "Reaction", text: () => "When a melee attacker targets you, it has disadvantage; if it hits you gain 10 temporary hit points." },
+  "Spore Form": { book: true, when: "Action", res: sorcRes("Spore Form", () => 1, "long"), text: c => "Immune to poison damage and the poisoned condition. Radiate spores in 20 feet for 1 minute: allies heal and foes take poison damage equal to " + Math.max(1, c.mods.cha) + " each turn (double for your Spore Transmission target)." },
+  /* Wastelander */
+  "Aberrant Physiology": { book: true, when: "Reaction, when you are crit", res: sorcRes("Aberrant Physiology", c => pb(c), "long"), text: () => "Turn a critical hit against you into a normal hit; any critical-hit effects are cancelled." },
+  "Absorb Arcana": { book: true, when: "Reaction, after a successful save", text: () => "Spend Sorcery Points equal to the spell's level to take no damage from a spell you saved against." },
+  "Spontaneous Transformation": { book: true, when: "Bonus action", res: sorcRes("Spontaneous Transformation", () => 1, "short"), text: () => "Gain a second Alien Alteration and its evolved form for 1 minute." },
+  /* Runechild */
+  "Glyphs of Aegis": { book: true, when: "Reaction", text: () => "Expend charged runes: reduce damage by 1d6 per rune. From 6th level, expend one as an action to give a touched creature a one-use 1d6 glyph." },
+  "Runic Torrent": { book: true, when: "On casting a spell", text: () => "Expend charged runes equal to the spell's level to ignore resistance and immunity to its damage type." },
+  "Arcane Exemplar Form": { book: true, when: "Bonus action", res: sorcRes("Arcane Exemplar Form", () => 1, "long"), text: () => "Expend 6+ charged runes: for 3 rounds (+1 per extra rune) fly 40 ft, +2 spell save DC, resistance to spell damage, regain HP equal to spell level when casting." },
+  /* Wyrd Magic */
+  "Wyrd Weaver": { book: true, when: "No action", res: sorcRes("Wyrd Weaver", () => 1, "long"), text: () => "Give yourself advantage on one ability check, attack roll or saving throw. Regained at once if the GM has you roll on the Flood of Chaos table for a 1st-level or higher spell." },
+  "Tip the Scales of Fate": { book: true, when: "Reaction", uses: "sorc", text: () => "Spend 2 Sorcery Points: roll 1d4 and add it to or subtract it from another creature's check, attack or save." },
+  "Magical Deluge": { book: true, when: "Once per turn", text: () => "After rolling spell damage, re-roll one die showing its maximum and add both results." }
+});
+Object.assign(ACT, {
+  "Feast of Arcana": { kind: "instant", noCost: true, use: c => { c.used = c.used || {}; c.used.sorc = Math.max(0, (+c.used.sorc || 0) - 1); return "Feast of Arcana: regained 1 Sorcery Point."; } },
+  "Glutton for Punishment": { kind: "instant", noCost: true, use: c => { const n = Math.max(1, Math.floor(c.mods.cha / 2)); c.used = c.used || {}; c.used.sorc = Math.max(0, (+c.used.sorc || 0) - n); return "Glutton for Punishment: regained " + n + " Sorcery Points."; } },
+  "Tip the Scales of Fate": { kind: "instant", cost: 2, use: () => "Tip the Scales of Fate: roll 1d4 = " + rollDice("1d4").total + "; add it to or subtract it from the creature's roll." },
+  "Spore's Protection": { kind: "instant", noCost: true, use: c => { const ok = giveTemp(c, 10); return "Spore's Protection: the attacker has disadvantage. If it hits, " + (ok ? "you gain 10 temporary hit points (added now; remove them if it misses)." : "keep your current temporary hit points (they don't stack)."); } },
+  "Absorb Arcana": {
+    kind: "instant", noCost: true,
+    choices: () => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => [String(n), "Level " + n + " spell (" + n + " Sorcery Points)"]),
+    use: (c, ch) => { const n = +ch || 1, R = pcResources(c).find(r => r.key === "sorc"); if (!R || resLeft(c, R) < n) return "Not enough Sorcery Points (" + n + " needed)."; c.used.sorc = (+c.used.sorc || 0) + n; return "Absorb Arcana: the spell deals no damage to you (" + n + " Sorcery Points spent)."; }
+  },
+  "Aberrant Physiology": { kind: "instant", use: () => "Aberrant Physiology: the critical hit becomes a normal hit." },
+  "Spontaneous Transformation": { kind: "toggle", fx: () => ({ notes: ["Spontaneous Transformation: a second Alien Alteration and its evolved form for 1 minute."] }) },
+  "Spore Form": { kind: "toggle", fx: () => ({ notes: ["Spore Form: 20-foot spores; allies heal, foes take poison damage each turn."] }) },
+  "Arcane Exemplar Form": { kind: "toggle", fx: () => ({ fly: 40, notes: ["Arcane Exemplar Form: +2 spell save DC, resistance to spell damage, heal on casting; you can't move or act until after your next turn when it ends."] }) },
+  "Signature Sound": { kind: "instant", use: () => "Signature Sound: alarm cast without a slot (audible only)." },
+  "Sound and Fury": { kind: "instant", use: () => "Sound and Fury: the spell's damage becomes thunder, or deafened replaces its condition." },
+  "Wyrd Weaver": { kind: "instant", use: () => "Wyrd Weaver: advantage on one ability check, attack roll or saving throw." }
+});
+const SORC_X_PASSIVES = {
+  "Resonant Body": c => { const l = sorcX(c, "Resonant Body"); return { res: l >= 14 ? [] : l >= 3 ? ["thunder"] : [], imm: l >= 14 ? ["thunder"] : [], notes: ["Immune to deafened; tremorsense 10 ft" + (l >= 6 ? " (grows with level, see feature text)" : "") + "; advantage on saves against thunder damage."] }; },
+  "Cold-Blooded": () => ({ notes: ["Ophidian Metabolism: advantage on saving throws against poison and disease."] }),
+  "Hungering": () => ({ notes: ["Thirsty Soul: killing a hostile heals you (to half HP maximum at most)."] }),
+  "Spore Sorcery": c => sorcX(c, "Spore Sorcery") >= 18 ? { imm: ["poison"], notes: ["Spore Form: immune to poison damage and the poisoned condition."] } : null
+};
+function sorcererXPassives(c, F) {
+  for (const [name, fn] of Object.entries(SORC_X_PASSIVES)) {
+    if (!sorcX(c, name)) continue;
+    const r = fn(c); if (!r) continue;
+    (r.res || []).forEach(t => F.res.add(t));
+    (r.imm || []).forEach(t => F.notes.push("Immune to " + t + " damage."));
+    (r.notes || []).forEach(n => F.notes.push(n));
+  }
+}
+
+/* ---------- Runechild: Essence Runes (charged / inert) ---------- */
+const runeMax = c => sorcX(c, "Runechild");
+const runeCharged = c => Math.max(0, Math.min(runeMax(c), +c.runesCharged || 0));
+Object.assign(SUB_ABL, {
+  "Essence Runes": { book: true, when: "Bonus action", text: c => "You have " + runeMax(c) + " Essence Runes (one per Sorcerer level); " + runeCharged(c) + " are charged now. Spend Sorcery Points to charge that many as a bonus action; charged runes power your Runechild features and go inert when used." }
+});
+Object.assign(ACT, {
+  "Essence Runes": {
+    kind: "instant", noCost: true,
+    choices: c => {
+      const inert = runeMax(c) - runeCharged(c), ch = runeCharged(c), out = [];
+      for (let n = 1; n <= Math.min(inert, 9); n++) out.push(["charge:" + n, "Charge " + n + " rune" + (n > 1 ? "s" : "") + " (" + n + " Sorcery Point" + (n > 1 ? "s" : "") + ")"]);
+      if (!out.length || ch === 0) out.push(["charge1free", "Charge 1 rune as an action (no Sorcery Points, none charged)"]);
+      for (let n = 1; n <= Math.min(ch, 9); n++) out.push(["spend:" + n, "Spend " + n + " charged rune" + (n > 1 ? "s" : "")]);
+      return out;
+    },
+    use: (c, ch) => {
+      const max = runeMax(c), cur = runeCharged(c), R = pcResources(c).find(r => r.key === "sorc"), [kind, v] = String(ch || "").split(":"), n = +v || 1;
+      c.used = c.used || {};
+      if (kind === "charge") {
+        if (cur + n > max) return "Only " + (max - cur) + " inert runes left.";
+        if (!R || resLeft(c, R) < n) return "Not enough Sorcery Points (" + n + " needed).";
+        c.used.sorc = (+c.used.sorc || 0) + n; c.runesCharged = cur + n;
+        return "Charged " + n + " rune" + (n > 1 ? "s" : "") + ": " + c.runesCharged + " of " + max + " charged.";
+      }
+      if (ch === "charge1free") {
+        const noSp = !R || resLeft(c, R) === 0;
+        if (cur > 0 || !noSp || cur >= max) return "Only allowed with no Sorcery Points and no charged runes.";
+        c.runesCharged = 1; return "Charged 1 rune as an action.";
+      }
+      if (kind === "spend") { if (n > cur) return "Only " + cur + " charged."; c.runesCharged = cur - n; return "Spent " + n + " charged rune" + (n > 1 ? "s" : "") + ": " + c.runesCharged + " of " + max + " charged."; }
+      return "Choose an option.";
+    }
   }
 });
