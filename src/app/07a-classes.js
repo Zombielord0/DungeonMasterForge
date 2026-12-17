@@ -1156,6 +1156,8 @@ const clsSpellList = cls => (CLASS_DATA[cls] && CLASS_DATA[cls].spellsFrom) || c
 const SUB_CASTERS = {
   "Fighter|Eldritch Knight": { cast: ["third", "int"], list: "Wizard", cantrips: 2 },
   "Rogue|Arcane Trickster": { cast: ["third", "int"], list: "Wizard", cantrips: 3, fixedCantrip: "Mage Hand" },
+  /* 2024 Unearthed Arcana: Warrior of the Mystic Arts' table is the third-caster table (owner checked it, 2026-12-17) */
+  "Monk|Warrior of the Mystic Arts": { cast: ["third", "wis"], list: "Sorcerer", cantrips: 2 },
 };
 const OPEN_THIRD_CASTERS = {
   "Fighter|Arcane Warrior": {
