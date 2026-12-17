@@ -159,7 +159,7 @@ async function characterSetup(p) {
       const fold = await p.locator("#sideFoldBtn").boundingBox();
       check(size + ": sidebar toggle is at least 44px", fold && fold.width >= 44 && fold.height >= 44);
     }
-    const sizes = async () => p.evaluate(sels => Object.fromEntries(sels.map(s => [s, [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), !!(e.closest(".sheet-head .head-actions, #pcForm, #ruPlayFeatureDrawer, .ru-menu, #ruTopnav") || /min-height/.test(e.getAttribute("style") || ""))]; })])), TOUCH_SEL);
+    const sizes = async () => p.evaluate(sels => Object.fromEntries(sels.map(s => [s, [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), !!(e.closest(".sheet-head .head-actions, #pcForm, #ruPlayFeatureDrawer, .ru-menu, #ruTopnav"))]; })])), TOUCH_SEL);
     if (size === "phone") {
       await p.getByRole("tab", { name: "Play", exact: true }).tap();
       const vitals = p.locator('details[data-table-details="vitals"]');
