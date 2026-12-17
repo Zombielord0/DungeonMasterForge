@@ -299,6 +299,37 @@ ul.plain{margin:4px 0 0;padding-left:20px}
 .chapter input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px;margin-top:6px}
 .chapter .body{flex:1}
 .chapter textarea.ch-note{line-height:1.45;font-size:15px}
+/* the campaign outline under each chapter (05e-outline.js) */
+.ol-wrap{margin-top:10px;padding-top:8px;border-top:1px solid rgba(227,154,59,.25)}
+.ol-head{align-items:center;gap:8px;margin-bottom:4px}
+.ol-head>*,.ol-detail .row>*{flex:0 0 auto}
+.ol-head>.sp{flex:1}
+.ol-head b{font-family:Cinzel,serif;font-size:14px;letter-spacing:.04em}
+.ol-empty{margin:4px 0;font-size:14.5px}
+.ol-tree{list-style:none;margin:0;padding:0}
+.ol-tree .ol-tree{margin-left:13px;padding-left:12px;border-left:1px solid rgba(227,154,59,.28)}
+.ol-row{display:flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid transparent;border-radius:4px;min-height:40px}
+.ol-row:hover,.ol-row:focus-within{background:rgba(255,255,255,.04)}
+.ol-row.sel{background:rgba(227,154,59,.12);border-color:rgba(227,154,59,.55)}
+.ol-fold{flex:0 0 22px;width:22px;height:28px;padding:0;background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px}
+button.ol-fold:hover{color:var(--gold2)}
+.ol-row input[type=checkbox]{accent-color:var(--gold);width:16px;height:16px;flex:0 0 auto;margin:0}
+.ol-icon{flex:0 0 auto;background:none;border:0;padding:2px 3px;font-size:18px;line-height:1;cursor:pointer;border-radius:4px}
+.ol-icon:hover{background:rgba(255,255,255,.08)}
+.ol-row input.ol-title{flex:1 1 0;min-width:7em;width:auto;background:transparent;border:1px solid transparent;padding:4px 6px;font-size:16px;box-shadow:none}
+.ol-row input.ol-title:hover{border-color:rgba(227,154,59,.3)}
+.ol-row input.ol-title:focus{border-color:var(--gold);background:rgba(0,0,0,.25)}
+.ol-row.sel input.ol-title{font-weight:700}
+.ol-node.done>.ol-row input.ol-title{text-decoration:line-through;opacity:.6}
+.ol-has-note{color:var(--muted);font-size:13px}
+.ol-ctl{display:flex;gap:4px;flex:0 0 auto;opacity:0}
+.ol-row:hover .ol-ctl,.ol-row:focus-within .ol-ctl,.ol-row.sel .ol-ctl{opacity:1}
+@media (hover:none){.ol-ctl{opacity:1}.ol-row{flex-wrap:wrap}.ol-ctl{margin-left:auto}}
+.ol-ctl .btn.sm{padding:3px 8px;min-width:32px}
+.ol-detail{margin:4px 0 8px 34px;padding:8px;border-left:2px solid rgba(227,154,59,.55)}
+.ol-kind{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
+.ol-kind select{width:auto}
+textarea.ol-note{width:100%;min-height:70px;margin-top:8px;font-size:15px;line-height:1.45}
 details.brief{margin-top:6px}
 details.brief>summary{cursor:pointer;color:var(--gold);font-size:14px;font-weight:600}
 details.brief>div{margin-top:6px;padding:8px 12px;border-left:2px solid #5a4a36;font-size:15px}
@@ -2277,3 +2308,4 @@ html.on-home :is(#fside,#mobileNav,#fsideScrim){display:none!important}
   #rqForm .rq-shot img{max-width:min(180px,100%)}
   #rqMain{overflow-wrap:anywhere}
 }
+@media (max-width:600px){.ol-row{flex-wrap:wrap}.ol-ctl{margin-left:auto}.ol-row:not(.sel):not(:focus-within) .ol-ctl{display:none}.ol-tree .ol-tree{margin-left:6px;padding-left:8px}.ol-detail{margin-left:12px}}

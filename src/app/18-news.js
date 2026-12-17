@@ -2,6 +2,7 @@
    When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
 
 const NEWS = [
+  { id:"2026-12-17-campaign-outline", date:"2026-12-17", title:"Outline each chapter", go:"tracker", items:["On a campaign's Overview, every chapter now has an Outline. Add objectives, side quests, sub-plots, threads, clues and more, put entries under other entries with + Child, and rearrange them with ▲ ▼, Move in and Move out.", "Tick entries off as the party finishes them; they show up in the next session recap. Press an entry's icon for its type and notes. In a title, Enter adds the next entry and Shift+Enter one underneath."] },
   { id:"2026-12-12-home-tools-cleanup", date:"2026-12-12", title:"A simpler Home page", go:"home", items:["Home keeps the main shortcuts and campaign controls. The header menus provide access to the rest of the tools."] },
   { id:"2026-12-12-world-map-save-labels", date:"2026-12-12", title:"Safer World map saves and clearer controls", go:"world", items:["A failed World map save preserves the previous map and tells you what happened. Backup explains which pictures it includes, map hints match mouse and touch, and more form fields have accessible names."] },
   { id:"2026-12-12-navigation-campaign-titles", date:"2026-12-12", title:"Clearer navigation and campaign titles", go:"tracker", items:["Switching tools brings the new page heading into view. The sidebar announces the current page, and long campaign names wrap above the Tracker with a Rename button."] },
