@@ -845,6 +845,9 @@ async function impCharRead(file, ed) {
   let j = null; try { j = JSON.parse(txt); } catch { }
   if (j && j.app === "dmforge-backup") return { error: "That's a Forge backup file. Restore it with 💾 Backup instead." };
   if (j && j.app === PC_FILE_APP) return pcFileRead(j); /* a Forge character file (⬇ Save as file, 16a) */
+  /* other files picked at the wrong door (QA 2026-12-17) */
+  if (j && j.format === "mythweaver-account-export") return { error: "That's a MythWeaver export. Bring it in from the Campaign Tracker with Import campaign." };
+  if (j && j.ruleset === "gestalt" && Array.isArray(j.classTracks)) return { error: "That's a Gestalt character without its file wrapper. Save it with ⬇ Save as file on its sheet, then import that file." };
   if (j && j.cls && j.scores && j.skills) return { error: "That's a Forge character without its file wrapper. Save it with ⬇ Save as file on its sheet, or restore it with 💾 Backup." };
   return compImport(j, ed);
 }

@@ -1094,7 +1094,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <p id="mapPreviewHelp" class="muted">Drag or use the arrow keys to orbit. Scroll or pinch to zoom.</p>
   </div>
 </dialog>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div><div id="rollAnnounce" class="sr-only" aria-live="polite"></div>
 
 <div id="forgeWorkspaceStatus" class="card" hidden><span role="status"></span> <button class="btn" type="button" hidden>Try again</button></div>
 <template id="forge-workspace-scripts">

@@ -269,6 +269,68 @@ async function check(name,fn){try{await fn();console.log("PASS",name);}catch(err
     assert.equal(r.v,"");assert.equal(r.after,r.hp);
   });
 
+  /* ---- QA pass 4 (keyboard, screen readers, imports) ---- */
+  await check("P4 file buttons can be reached with Tab and opened with Enter",async()=>{
+    const r=await page.evaluate(()=>{const l=document.querySelector("#backupFile").closest("label");return {tab:l.tabIndex,role:l.getAttribute("role")};});
+    assert.deepEqual(r,{tab:0,role:"button"});
+    await page.evaluate(()=>impCharOpen());
+    const [chooser]=await Promise.all([page.waitForEvent("filechooser",{timeout:3000}),page.keyboard.press("Enter")]);
+    assert.ok(chooser);
+  });
+  await check("P4 Tab stays inside the Import character window",async()=>{
+    const out=[];for(let i=0;i<8;i++){await page.keyboard.press("Tab");out.push(await page.evaluate(()=>!!document.activeElement.closest("#impCharModal")));}
+    assert.ok(out.every(Boolean),JSON.stringify(out));
+    await page.evaluate(()=>impCharClose());
+  });
+  await check("P4 an import file picked at the wrong door says where it goes",async()=>{
+    const r=await page.evaluate(async()=>{const f=(o)=>new File([JSON.stringify(o)],"x.json");
+      return [(await impCharRead(f({format:"mythweaver-account-export",campaigns:[]}),"2024")).error,(await impCharRead(f({ruleset:"gestalt",classTracks:[]}),"2024")).error];});
+    assert.match(r[0],/MythWeaver/);assert.match(r[1],/Gestalt/);
+  });
+  await check("P4 the fight window takes focus, is modal, and keeps Tab inside",async()=>{
+    const eid=await encSetup();
+    await page.evaluate(eid=>fightOpen(eid),eid);
+    const a=await page.evaluate(()=>({inside:!!document.activeElement.closest("#fightWin"),modal:document.querySelector("#fightWin").getAttribute("aria-modal")}));
+    assert.deepEqual(a,{inside:true,modal:"true"});
+    const out=[];for(let i=0;i<40;i++){await page.keyboard.press("Tab");out.push(await page.evaluate(()=>!!document.activeElement.closest("#fightWin")));}
+    assert.ok(out.every(Boolean),out.filter(x=>!x).length+" stops outside");
+    await page.evaluate(()=>fightClose());
+  });
+  await check("P4 messages and rolls are announced to screen readers",async()=>{
+    const r=await page.evaluate(()=>{const c=pcEnsure(generateCharacter({seed:"qa41-roll",name:"Roller",cls:"Fighter",level:3,ed:"2024"}));PCS.roster=[c];pcPersist();
+      rollLog(c,{label:"Athletics",total:17});return {toast:document.querySelector("#toast").getAttribute("role"),live:document.querySelector("#rollAnnounce")?.getAttribute("aria-live"),said:document.querySelector("#rollAnnounce")?.textContent};});
+    assert.deepEqual(r,{toast:"status",live:"polite",said:"Athletics: 17"});
+  });
+
+  await check("P4 while live, a map built outside Run doesn't reach the players until it's run",async()=>{
+    const r=await page.evaluate(()=>{location.hash="#map";mapMode("build");document.querySelector("#mapSeed").value="qa41-live-a";renderMap();mapMode("run");
+      const saved={role:LIVE.role,mapId:LIVE.mapId};LIVE.role="dm";LIVE.mapId=liveMapId(currentMap);const first=LIVE.mapId;
+      mapMode("build");document.querySelector("#mapSeed").value="qa41-live-b";renderMap();
+      const paused=!liveOnLiveMap(),kept=LIVE.mapId===first,guarded=/liveOnLiveMap\(\)/.test(liveHostCurrent.toString());
+      mapMode("run");const ran=liveOnLiveMap()&&LIVE.mapId===liveMapId(currentMap)&&LIVE.mapId!==first;
+      mapMode("build");LIVE.role=saved.role;LIVE.mapId=saved.mapId;return {paused,kept,guarded,ran};});
+    assert.deepEqual(r,{paused:true,kept:true,guarded:true,ran:true});
+  });
+  await check("P4 an aliased token on the TV keeps its secret (no real name, picture or links)",async()=>{
+    const r=await page.evaluate(()=>{location.hash="#map";mapMode("build");document.querySelector("#mapSeed").value="qa41-alias";renderMap();
+      tokAdd("Vampire Lord","foe");const t=mapCampaignTokens().find(x=>x.name==="Vampire Lord");t.alias="Hooded figure";t.pic="data:image/png;base64,AAAA";t.stat="Vampire";
+      const pub=tokenPublic().find(x=>x.id===t.id);return pub&&{name:pub.name,kind:pub.kind,pic:"pic" in pub,stat:"stat" in pub,alias:"alias" in pub};});
+    assert.deepEqual(r,{name:"Hooded figure",kind:"unknown",pic:false,stat:false,alias:false});
+  });
+
+  await check("P4 2024 spells keep Range and Components apart, and typed damage is listed",async()=>{
+    const r=await page.evaluate(()=>{const d=dmData("spellData"),g=d["2024"].find(s=>s.n==="Guidance"&&!s.src),ds=d["2024"].find(s=>s.n==="Divine Smite"&&!s.src);
+      const dt=n=>d["2014"].find(s=>s.n===n&&!s.src).dt;
+      return {g:[g.r,g.cp],ds:[ds.r,ds.cp],bad:d["2024"].filter(s=>/ Component:/.test(s.r)).length,geas:dt("Geas"),web:dt("Web"),sg:dt("Spirit Guardians")};});
+    assert.deepEqual(r,{g:["Touch","VS"],ds:["Self","V"],bad:0,geas:"Psychic",web:"Fire",sg:"Necrotic, Radiant"});
+  });
+  await check("P4 a \"celestial or fiend\" monster shows under both types",async()=>{
+    const r=await page.evaluate(()=>{bsLoad();BS.ed="2024";bsFilters();
+      const sel=document.querySelector("#bsType"),out={};for(const t of ["celestial","fiend"]){sel.value=t;out[t]=bsFiltered().some(m=>/^Empyrean/.test(m.n));}
+      out.noOr=![...sel.options].some(o=>/ or /.test(o.value));sel.value="";return out;});
+    assert.deepEqual(r,{celestial:true,fiend:true,noOr:true});
+  });
+
   /* ---- phone layout ---- */
   const ph=await browser.newContext({serviceWorkers:"block",viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await ph.addInitScript(()=>{localStorage.setItem("dmforge.offline","1");localStorage.setItem("dmforge.newsSeen","9999");});

@@ -608,6 +608,7 @@ function fightRender({ keepAmounts = false } = {}) {
   box.classList.toggle("fight-minimized", FIGHT.minimized);
   fightDockUpdate();
   box.setAttribute("role", FIGHT.minimized || fightDocked() ? "region" : "dialog");
+  if (FIGHT.minimized || fightDocked()) box.removeAttribute("aria-modal"); else box.setAttribute("aria-modal", "true"); /* Tab stays inside a full-screen fight (modalTrap, 01-core.js) */
   keepAmounts ||= FIGHT.minimized;
   const all = fightAll(c, e), turnKey = fightTurnKey(c, e);
   if (!all.some(w => w.key === FIGHT.sel)) FIGHT.sel = (all.find(w => w.key === turnKey) || all[0])?.key || null;
@@ -685,7 +686,9 @@ function fightOpen(eid) {
   if (FIGHT.eid === eid && FIGHT.minimized) { fightMinimize(false); return; }
   FIGHT.eid = eid; FIGHT.sel = null; FIGHT.formFor = null; FIGHT.minimized = false;
   fightRender();
-  $("#fightWin [data-ea='next']")?.focus({ preventScroll: true });
+  /* Next turn is disabled before initiative is rolled, and a disabled button can't take focus (QA 2026-12-17) */
+  const first = [...document.querySelectorAll("#fightWin [data-ea='next'], #fightWin [data-ea='roll'], #fightWin button, #fightWin input, #fightWin select")].find(b => !b.disabled && b.getClientRects().length);
+  first?.focus({ preventScroll: true });
   const c = curCamp(), e = c && findEnc(c, eid);
   if (!extraMonstersReady && e?.enemies.some(m => {
     if(allyStatic(m))return false;

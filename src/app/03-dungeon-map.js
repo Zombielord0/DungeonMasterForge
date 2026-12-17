@@ -1162,7 +1162,8 @@ function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for 
   });
 }
 /* the tokens every player-facing picture may show (the TV, the Player Display): never one the DM has hidden */
-function tokenPublic() { return tokenView().filter(t => !t.hidden).map(({ marks, ...t }) => t); }
+/* what the TV draws: an aliased token goes as the live table sends it, grey with its alias and no picture (QA 2026-12-17) */
+function tokenPublic() { return tokenView().filter(t => !t.hidden).map(({ marks, ...t }) => { if (typeof t.alias !== "string") return t; const { pic, partyId, foeId, stat, encounterId, alias, pcId, npcId, ...rest } = t; return { ...rest, kind: "unknown", name: alias || "???" }; }); }
 function tokFree(tx, ty) { // the nearest floor square to (tx,ty) without a token
   const d = currentMap, seen = new Set([ty * d.W + tx]), q = [[tx, ty]], tokens = mapCampaignTokens();
   while (q.length) {

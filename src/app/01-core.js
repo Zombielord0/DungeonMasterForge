@@ -480,3 +480,31 @@ async function picShrink(file, max = 256) {
   }
   throw new Error("That picture couldn't be made small enough.");
 }
+
+/* ---- keyboard: modal windows and file buttons (QA 2026-12-17) ----
+   Tab stays inside the topmost open window marked aria-modal="true" (native <dialog>s already do this), and a
+   <label class="btn"> that holds a hidden file input can be reached with Tab and opened with Enter or Space. */
+const MODAL_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), summary';
+function modalOpenNow() {
+  const shown = el => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" && !el.closest("[hidden]");
+  const list = [...document.querySelectorAll('[aria-modal="true"]')].filter(el => el.tagName !== "DIALOG" && !el.closest("dialog") && shown(el));
+  return list.find(el => el.contains(document.activeElement)) || list[list.length - 1] || null;
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Tab" || e.defaultPrevented || document.querySelector("dialog[open]")) return;
+  const m = modalOpenNow(); if (!m) return;
+  const f = [...m.querySelectorAll(MODAL_FOCUSABLE)].filter(el => el.getClientRects().length && !el.closest("[hidden]") && !el.closest("details:not([open]) > :not(summary)"));
+  if (!f.length) return;
+  const i = f.indexOf(document.activeElement);
+  if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+});
+function fileLabelsReachable(root = document) {
+  root.querySelectorAll?.("label").forEach(l => { const inp = l.querySelector('input[type="file"]'); if (!inp || !inp.hidden && getComputedStyle(inp).display !== "none") return; if (!l.hasAttribute("tabindex")) l.tabIndex = 0; if (!l.hasAttribute("role")) l.setAttribute("role", "button"); });
+}
+document.addEventListener("keydown", e => {
+  if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches?.("label")) return;
+  const inp = e.target.querySelector('input[type="file"]'); if (!inp || inp.disabled) return;
+  e.preventDefault(); inp.click();
+});
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => fileLabelsReachable()); else fileLabelsReachable();
+new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.tagName === "LABEL" || n.querySelector?.('input[type="file"]'))))) fileLabelsReachable(); }).observe(document.documentElement, { childList: true, subtree: true });

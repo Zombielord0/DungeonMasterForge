@@ -14,7 +14,15 @@ const LIVE_WHY_STOP = ["off", "removed", "replaced"];
 const livePath = (x, cid = LIVE.camp ?? Portal.campId()) => `campaigns/${cid}/live${x || ""}`;
 function liveHostCurrent() {
   return LIVE.role === "dm" && LIVE.camp === Portal.campId() &&
-    LIVE.tracker === Portal.linkedTrackerId() && curCampForMap()?.id === LIVE.tracker;
+    LIVE.tracker === Portal.linkedTrackerId() && curCampForMap()?.id === LIVE.tracker && liveOnLiveMap();
+}
+/* the map that went live stays the players' map: a map shown in Run becomes it, but building, generating or opening
+   another map outside Run pauses the table (the players keep the last scene) until the DM runs it (QA, 2026-12-17) */
+function liveOnLiveMap() {
+  if (typeof currentMap === "undefined" || !currentMap) return true;
+  const id = liveMapId(currentMap);
+  if (typeof MAPMODE !== "undefined" && MAPMODE.m === "run") LIVE.mapId = id;
+  return !LIVE.mapId || LIVE.mapId === id;
 }
 /* The channel guard (stage 2): on the DM's page every player message is checked before any handler sees it.
    A string over LIVE_IN_MAX is dropped unread, the DM's own types are refused, and each type has a token bucket,
@@ -116,14 +124,14 @@ async function liveHostStart() {
     await Portal.api(livePath("",cid),{method:"DELETE"});
     throw new Error("The active campaign changed. Open this campaign again to host it.");
   }
-  LIVE.role = "dm"; LIVE.sid = r.data.sid; LIVE.camp=cid; LIVE.tracker=tracker;
+  LIVE.role = "dm"; LIVE.sid = r.data.sid; LIVE.camp=cid; LIVE.tracker=tracker; LIVE.mapId = currentMap ? liveMapId(currentMap) : null; LIVE.pauseSaid = false;
   liveBeatStart();
   await liveFetchOffers();
 }
 async function liveHostStop() {
   liveDropAll();
   LIVE.busy.clear(); const was = LIVE.role === "dm", cid=LIVE.camp, sid=LIVE.sid;
-  LIVE.role = null; LIVE.sid = null; LIVE.camp=null; LIVE.tracker=null; liveBeatStop();
+  LIVE.role = null; LIVE.sid = null; LIVE.camp=null; LIVE.tracker=null; LIVE.mapId = null; liveBeatStop();
   if (typeof liveMoveReset === "function") liveMoveReset();
   if (was && cid) await Portal.api(livePath(sid ? "?sid=" + encodeURIComponent(sid) : "",cid), { method: "DELETE" });
 }

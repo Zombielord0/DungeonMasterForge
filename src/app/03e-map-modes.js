@@ -53,6 +53,7 @@ function mapMode(m) {
   document.documentElement.classList.toggle("map-running", m === "run");
   if (m === "list") mapLibRender();
   if (m === "run" && currentMap) hostLoad(currentMap); /* the fog is ready to reveal before anyone connects */
+  if (m === "run" && typeof liveRefresh === "function") liveRefresh(); /* a map run while live becomes the players' map */
   if (m === "run") { $("#mapRunName").textContent = currentMap ? currentMap.params.name : ""; mapRunTab(MAPMODE.rtab); mapRunTv(); if (typeof hostTools === "function") hostTools(); }
   if (typeof fightDockSync === "function") fightDockSync(); /* the fight window docks beside the Run screen, and lets go when it closes */
   if (m !== "list" && currentMap) requestAnimationFrame(() => { drawMapDM(); });

@@ -189,7 +189,7 @@ const ROLL = { mode: "normal", open: false };
 const d20 = () => 1 + Math.floor(Math.random() * 20);
 const hasHalflingLuck=c=>c.race==="Halfling"&&c.traits?.includes(edOf(c)==="2024"?"Luck":"Lucky");
 /* o.share: share this roll whatever the tick says (the live table's dice button). o.die: the weapon's die, a hint for the roll animation on this screen only (13c1-fx.js), never saved or shared */
-function rollLog(c, e, o) { c.rollLog = [{ t: Date.now(), ...e }, ...(c.rollLog || [])].slice(0, 30); pcPersist(); const d = $("#rollDock"); if (d) d.outerHTML = rollDockHTML(c); if (window.Portal && Portal.rolled) Portal.rolled(c, e, o); if (typeof rollFx === "function") rollFx(e, o); }
+function rollLog(c, e, o) { c.rollLog = [{ t: Date.now(), ...e }, ...(c.rollLog || [])].slice(0, 30); pcPersist(); const d = $("#rollDock"); if (d) d.outerHTML = rollDockHTML(c); const ann = $("#rollAnnounce"); if (ann) ann.textContent = `${e.label || "Roll"}: ${e.total}`; /* screen readers hear each roll (QA 2026-12-17) */ if (window.Portal && Portal.rolled) Portal.rolled(c, e, o); if (typeof rollFx === "function") rollFx(e, o); }
 /* signed in as a player: a tick in the roll dock shares rolls with the DM's activity feed and the live table (src/portal.js, Portal.rolled) */
 const SHARE_ROLLS_KEY = "dmforge.shareRolls";
 const rollShareHTML = () => window.Portal && Portal.cloud && !Portal.isDM() ? `<label class="check rd-share"><input type="checkbox" data-rdshare ${localStorage.getItem(SHARE_ROLLS_KEY) === "1" ? "checked" : ""}><span>Share my rolls with the DM and the live table</span></label>` : "";

@@ -147,7 +147,13 @@ function livePicSettled(key) {
   return false;
 }
 /* a short wait (50 ms), then each player is sent their scene if it changed since the last one */
-function liveRefresh() { if (LIVE.role !== "dm") return; clearTimeout(liveTimer); liveTimer = setTimeout(liveRun, 50); }
+function liveRefresh() {
+  if (LIVE.role !== "dm") return;
+  const held = liveOnLiveMap();
+  if (!held && !LIVE.pauseSaid) { LIVE.pauseSaid = true; toast("You're live: players still see the map you ran. Open Run to show them this one."); }
+  if (held) LIVE.pauseSaid = false;
+  clearTimeout(liveTimer); liveTimer = setTimeout(liveRun, 50);
+}
 async function liveRun() {
   if (liveRunning) { liveAgain = true; return; }
   liveRunning = true;
