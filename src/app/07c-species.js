@@ -587,6 +587,13 @@ function subLabel(ed, race, sub) {
 }
 const raceLabel = c => subLabel(edOf(c), c.race, c.sub || (c.race === "Dragonborn" ? c.ancestry : null));
 const FEAT_DESC_2024 = {
+  "Slippery Mind":"Gain proficiency in Wisdom and Charisma saving throws.",
+  "Stroke of Luck":"If you fail a D20 Test (an attack roll, ability check or saving throw), turn the roll into a 20. Regain the use on a Short or Long Rest.",
+  "Elusive":"Attack rolls against you can't have Advantage unless you are Incapacitated.",
+  "Steady Aim":"If you have not moved this turn, take a Bonus Action to gain Advantage on your next attack roll this turn. Your Speed becomes 0 until the end of the turn.",
+  "Cunning Strike":"When you deal Sneak Attack damage, trade Sneak Attack dice for one effect (remove the dice before rolling). Save DC is 8 + Proficiency Bonus + Dexterity modifier. Poison (1d6, needs a Poisoner's Kit): failed CON save Poisons the target for 1 minute, repeating the save each turn. Trip (1d6): a Large or smaller target falls Prone on a failed DEX save. Withdraw (1d6): move up to half your Speed without provoking Opportunity Attacks.",
+  "Improved Cunning Strike":"Apply up to two Cunning Strike effects to the same Sneak Attack, paying the dice cost of each.",
+  "Devious Strikes":"Three more Cunning Strike options, same save DC: Daze (2d6, CON save: only a move, action or Bonus Action on its next turn), Knock Out (6d6, CON save: Unconscious for 1 minute or until it takes damage, repeating the save each turn), Obscure (3d6, DEX save: Blinded until the end of its next turn).",
   "Feral Instinct":"You have Advantage on Initiative rolls.",
   "Rage":"Enter Rage as a Bonus Action if you are not wearing Heavy armor. While raging, you resist Bludgeoning, Piercing, and Slashing damage, have Advantage on Strength checks and saves, and add Rage Damage when a weapon attack or Unarmed Strike using Strength deals damage. The bonus starts at +2, rises to +3 at level 9, and reaches +4 at level 16. During Rage you cannot cast spells or maintain Concentration. Rage runs through the end of your next turn. It ends early if you put on Heavy armor or become Incapacitated. On later turns, extend it through the end of the following turn by making an attack roll against an enemy, making an enemy attempt a save, or spending a Bonus Action specifically to extend Rage. Rage lasts up to 10 minutes. Uses start at 2 and increase to 3 at level 3, 4 at 6, 5 at 12, and 6 at 17. Recover one use on a Short Rest and all on a Long Rest. Persistent Rage changes duration and recovery at level 15.",
   "Danger Sense":"You have Advantage on Dexterity saving throws while you are not Incapacitated.",
