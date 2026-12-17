@@ -1332,3 +1332,47 @@ test("live: port 53 relay URLs are dropped (browsers block them and gathering st
   const only53 = await liveIce({ FORGE_TURN_KEY_ID: "k", FORGE_TURN_API_TOKEN: "t" }, async () => ({ ok: true, json: async () => ({ iceServers: [{ urls: "turn:x:53", username: "u", credential: "c" }] }) }));
   assert.match(only53.iceServers[0].urls, /^stun:/);
 });
+
+test("admins: root and granted admins see other campaigns read-only; everyone else is refused; admins still play normally", async () => {
+  process.env.FORGE_OWNER_EMAILS = "root@example.com";
+  const root = { id: "u-root", email: "Root@Example.com" }, helper = { id: "u-help", email: "helper@example.com" }, nobody = { id: "u-nb", email: "nb@example.com" };
+  const made = await call(DM, "POST", "campaigns", { name: "Hidden Hills", displayName: "Dana" });
+  await call(AVA, "POST", "join", { code: made.body.code, displayName: "Ava" });
+  await call(AVA, "POST", `campaigns/${made.body.id}/characters`, { data: thorin });
+  assert.equal((await call(null, "GET", "admin/overview")).status, 401);
+  assert.equal((await call(nobody, "GET", "admin/overview")).status, 403);
+  assert.equal((await call(DM, "GET", "admin/campaigns")).status, 403, "a DM isn't an admin");
+  assert.equal((await call(root, "GET", "me")).body.admin, true);
+  assert.equal((await call(nobody, "GET", "me")).body.admin, false);
+  const ov = await call(root, "GET", "admin/overview");
+  assert.equal(ov.status, 200); assert.ok(ov.body.campaigns >= 1);
+  const list = (await call(root, "GET", "admin/campaigns")).body.campaigns, camp = list.find(c => c.id === made.body.id);
+  assert.equal(camp.dmName, "Dana"); assert.equal(camp.members, 2); assert.equal(camp.characters, 1);
+  assert.equal(camp.code, undefined, "join codes are never shown");
+  const det = await call(root, "GET", `admin/campaigns/${made.body.id}`);
+  assert.equal(det.body.characters[0].name, "Thorin"); assert.equal(det.body.characters[0].owner, "Ava");
+  const sheet = await call(root, "GET", `admin/campaigns/${made.body.id}/characters/${thorin.id}`);
+  assert.equal(sheet.body.character.data.name, "Thorin");
+  assert.equal((await call(root, "PUT", `admin/campaigns/${made.body.id}/characters/${thorin.id}`, {})).status, 404, "no writes");
+  // granting: any admin can; the new admin works; bad emails and self/root removal are refused
+  assert.equal((await call(nobody, "POST", "admin/admins", { email: "helper@example.com" })).status, 403);
+  assert.equal((await call(root, "POST", "admin/admins", { email: "nonsense" })).status, 400);
+  assert.equal((await call(root, "POST", "admin/admins", { email: " Helper@Example.com " })).status, 201);
+  assert.equal((await call(helper, "GET", "me")).body.admin, true);
+  assert.equal((await call(helper, "GET", "admin/campaigns")).status, 200);
+  assert.equal((await call(helper, "DELETE", "admin/admins/helper%40example.com")).status, 400, "not yourself");
+  assert.equal((await call(helper, "DELETE", "admin/admins/root%40example.com")).status, 400, "not a permanent admin");
+  // an admin is still an ordinary player: creates and joins campaigns, saves characters
+  const mine = await call(helper, "POST", "campaigns", { name: "Helper's game", displayName: "Hel" });
+  assert.equal(mine.status, 201);
+  assert.equal((await call(helper, "POST", `campaigns/${mine.body.id}/characters`, { data: { ...thorin, id: "pc-h" } })).status, 201);
+  // admins can answer requests; the audit log records what they did
+  const rq = await call(nobody, "POST", "requests", { title: "T", kind: "bug", area: "spells", problem: "It is broken badly.", idea: "Please make it work." });
+  assert.equal((await call(helper, "PATCH", `requests/${rq.body.request.id}`, { status: "planned" })).status, 200);
+  const audit = (await call(root, "GET", "admin/audit")).body.entries.map(e => e.action);
+  for (const a of ["made admin", "viewed campaign", "viewed character", "updated request"]) assert.ok(audit.includes(a), a);
+  assert.equal((await call(root, "DELETE", "admin/admins/helper%40example.com")).status, 200);
+  assert.equal((await call(helper, "GET", "admin/overview")).status, 403);
+  assert.equal((await call(nobody, "GET", "admin/audit")).status, 403);
+  delete process.env.FORGE_OWNER_EMAILS;
+});

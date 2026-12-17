@@ -53,6 +53,21 @@ const server = http.createServer(async (req, res) => {
   });
   assert(em.has && /recovered 4/.test(em.first) && em.usedAfter.pact === 0 && em.usedAfter.eldritchMaster === 1, "2014 Eldritch Master restores every Pact Magic slot once");
   assert(/no/i.test(em.second) && !em.low, "…only once per long rest, and not before level 20");
+  for (const [ed, sub] of [["2014", "The Hexblade"], ["2024", "The Hexblade"]]) {
+    const hw = await p.evaluate(({ ed, sub }) => {
+      const c = pcEnsure(generateCharacter({ ed, cls: "Warlock", level: 5, subclass: sub, seed: "hw", race: "Human", bg: "Sage" }));
+      c.id = "hw"; c.inv = [{ id: "hw-sword", n: "Longsword", qty: 1, eq: true }]; PCS.roster = [c]; currentPC = null; RC.id = c.id;
+      const opts = hexWarriorOptions(c);
+      const weapon = (c.inv || []).find(i => opts.some(o => o[0] === i.id));
+      const before = pcAttacks(c).find(a => a.iid === weapon?.id);
+      if (weapon) { c.choices = c.choices || {}; c.choices["Hex Warrior Weapon"] = [weapon.id]; }
+      pcRecompute(c);
+      const after = pcAttacks(c).find(a => a.iid === weapon?.id);
+      return { has: !!weapon, before: before?.ab, after: after?.ab, curse: !!ACT["Hexblade's Curse"] };
+    }, { ed, sub });
+    assert(hw.curse, `${ed} Hexblade's Curse can be activated`);
+    assert(hw.has, `${ed} Hexblade has a Hex Warrior weapon option`); assert.equal(hw.after, "cha", `${ed} Hex Warrior weapon attacks with Charisma`);
+  }
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
   console.log("warlock-qa: ok");
