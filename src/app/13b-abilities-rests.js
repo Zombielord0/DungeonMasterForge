@@ -4107,7 +4107,7 @@ function actDialog(html) {
     m = $("#actModal");
     m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-actclose]")) actClose(); else actDialogClick(e); });
     m.addEventListener("input", e => { if (e.target.matches("[data-recn]")) recoverySum(); });
-    m.addEventListener("change", e => { const t = e.target; if(t.matches("[data-cc-pic]")){ccPic(t);return;} if(t.matches("[data-cast-target]")){castSupportTargetsUpdate();return;} if(t.id==="castSource"){const {ed,name}=ACTX.cast;$("#castFx").textContent=castPreview(ACTX.c,spellOf(ed,name),$("#castSlot").value,ed,t.value);castSupportTargetsUpdate();return;} if (t.name === "mcPick") { ACTX.mc.pick = t.value; ACTX.mc.sub = ""; mcRefresh(); return; } if (t.id === "mcSubSel") { ACTX.mc.sub = t.value; mcRefresh(); return; } if (t.id === "mcOverride") { mcRefresh(); return; } if (t.matches("[data-aoeok]") && ACTX.aoe) { const r = ACTX.aoe[+t.dataset.aoeok]; r.saveOk = t.value === "" ? null : t.value === "1"; $(`[data-aoeamt="${t.dataset.aoeok}"]`).textContent = ACTX.aoeAmt(r)??"Pending"; } });
+    m.addEventListener("change", e => { const t = e.target; if (t.id === "shotAll") { $$("[data-shot]").forEach(x => { x.value = t.value; }); return; } if(t.matches("[data-cc-pic]")){ccPic(t);return;} if(t.matches("[data-cast-target]")){castSupportTargetsUpdate();return;} if(t.id==="castSource"){const {ed,name}=ACTX.cast;$("#castFx").textContent=castPreview(ACTX.c,spellOf(ed,name),$("#castSlot").value,ed,t.value);castSupportTargetsUpdate();return;} if (t.name === "mcPick") { ACTX.mc.pick = t.value; ACTX.mc.sub = ""; mcRefresh(); return; } if (t.id === "mcSubSel") { ACTX.mc.sub = t.value; mcRefresh(); return; } if (t.id === "mcOverride") { mcRefresh(); return; } if (t.matches("[data-aoeok]") && ACTX.aoe) { const r = ACTX.aoe[+t.dataset.aoeok]; r.saveOk = t.value === "" ? null : t.value === "1"; $(`[data-aoeamt="${t.dataset.aoeok}"]`).textContent = ACTX.aoeAmt(r)??"Pending"; } });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && m.classList.contains("open")) actClose(); });
   }
   ACTX.back = document.activeElement;
@@ -4228,6 +4228,33 @@ function actApply(targetId, amount, kind, options={}) {
   Store.save(k);
   return kind === "damage" ? `${m.name} takes ${amount} damage (${m.hp}/${m.max}).${m.hp === 0 ? ` ${m.name} is down.` : ""}` : `${m.name} regains hit points (${m.hp}/${m.max}).`;
 }
+/* Per-shot targeting (2026-12-17): multi-dart, multi-ray and multi-beam spells (Magic Missile, Scorching Ray, Eldritch Blast) let each shot pick its own target; shots on the same target are added up and applied together. Returns false when there is nothing to aim at, so the caller falls back to the one-target dialog. */
+function actShotsDialog(c, R) {
+  const T = actTargets(c), foes = T.foes.filter(f => !f.ally), allies = T.foes.filter(f => f.ally);
+  if (!foes.length && !allies.length) return false;
+  ACTX.c = c; ACTX.r = R; ACTX.shots = R.shots;
+  const opt = x => `<option value="${esc(x.id)}">${esc(x.label)}</option>`;
+  const groups = [...new Set(T.foes.map(f => f.group))];
+  const sel = (cls, extra) => `<select class="${cls}" ${extra || ""}>${groups.map(g => `<optgroup label="${esc(g)}">${T.foes.filter(f => f.group === g).map(opt).join("")}</optgroup>`).join("")}<optgroup label="Characters">${T.pcs.map(opt).join("")}</optgroup></select>`;
+  const verb = R.verb || "shot", hits = R.shots.filter(s => s.amount > 0).length;
+  const rows = R.shots.map((s, i) => `<tr><td>${cap1(verb)} ${i + 1}</td><td>${esc(s.text)}</td><td>${s.amount > 0 ? `<b>${s.amount}</b>${R.dtype ? " " + esc(String(R.dtype).toLowerCase()) : ""}` : `<span class="muted">miss</span>`}</td><td>${s.amount > 0 ? sel("shot-t", `data-shot="${i}" aria-label="Target of ${esc(verb)} ${i + 1}"`) : "—"}</td></tr>`).join("");
+  actDialog(`<h3 id="actTitle">${esc(R.title)}</h3><p style="margin:10px 0">${esc(R.msg)}</p>
+    ${hits ? `<div class="field" style="margin:0 0 8px"><label for="shotAll">Send every ${esc(verb)} at</label>${sel("", 'id="shotAll"')}</div>
+    <p class="hint" style="margin:0 0 6px">Pick a target for each ${esc(verb)}, such as two on one monster and one on another. Shots at the same target are added together.</p>
+    <div style="overflow-x:auto"><table class="foes aoe-res"><thead><tr><th>${cap1(verb)}</th><th>Roll</th><th>Damage</th><th>Target</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="hint">Every ${esc(verb)} missed.</p>`}
+    <div class="row" style="justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button class="btn" type="button" data-actclose style="flex:0 0 auto">${hits ? "Don't apply" : "OK"}</button>${hits ? `<button class="btn primary" type="button" data-shotsapply style="flex:0 0 auto" autofocus>Apply damage</button>` : ""}</div>`);
+  const first = (foes[0] || allies[0]).id;
+  $$("#actBox select").forEach(x => { x.value = first; });
+  return true;
+}
+function actShotsApply() {
+  const R = ACTX.r, c = ACTX.c, by = new Map();
+  $$("[data-shot]").forEach(s => { const sh = ACTX.shots[+s.dataset.shot]; if (sh && sh.amount > 0) by.set(s.value, (by.get(s.value) || 0) + sh.amount); });
+  const dt = String(R.dtype || "").toLowerCase().trim(), typed = FIGHT_DAMAGE_TYPES.includes(dt) ? dt : "";
+  const how = typed ? { damageType: typed, context: "spell", ...(R.elemental ? { bypassType: typed } : {}) } : { rolledDamage: true };
+  const msgs = [...by].map(([id, n]) => actApply(id, n, "damage", how));
+  actClose(); toast(msgs.join(" "));
+}
 function actResultDialog(c, R) {
   ACTX.c = c; ACTX.r = R;
   const T = actTargets(c), kind = R.kind === "either" ? "damage" : R.kind, wantFoe = kind === "damage";
@@ -4286,6 +4313,7 @@ function actDialogClick(e) {
   if(e.target.closest("[data-rthw-bite-apply]")){
     const c=ACTX.c,msg=rthwBiteEmpower(c,Number($("#rthwBiteDamage").value),$("#rthwBiteMode").value,$("#rthwBiteEligible").checked);pcPersist();actClose();toast(msg);return;
   }
+  if (e.target.closest("[data-shotsapply]") && ACTX.shots) { actShotsApply(); return; }
   const ap = e.target.closest("[data-actapply]");
   if (ap && ACTX.r) {
     const R = ACTX.r, k = R.kind === "either" ? (($("input[name=actKind]:checked") || {}).value || "damage") : R.kind, n = ap.dataset.actapply === "half" ? (R.halfAmount??Math.floor(R.amount / 2)) : R.amount;
