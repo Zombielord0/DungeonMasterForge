@@ -75,6 +75,21 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
       assert.ok(times.endX>0,"and ends on screen: "+JSON.stringify(times));
       await page.locator(".roll-fx").waitFor({state:"detached",timeout:4000});
     });
+    await check("the d20 is a closed solid: every face pivots on its own centre and its corners are the icosahedron's corners",async()=>{
+      await forcedD20(page,7);
+      const r=await page.evaluate(()=>{
+        const g=d20Build(),w=g.edge,h=w*Math.sqrt(3)/2,faces=[...document.querySelectorAll(".roll-fx .rfx-die:not(.rfx-dim) .rfx-face")];
+        const verts=new Set();let bad=0;
+        g.faces.forEach(f=>{for(const [a,b] of [[0,-2*h/3],[-w/2,h/3],[w/2,h/3]]){
+          // a corner of the triangle in the face's own frame: x across, y down the face
+          const p=[0,1,2].map(n=>f.c[n]+f.x[n]*a+f.y[n]*(b+2*h/3-2*h/3));verts.add(p.map(v=>Math.round(v)).join(","));}});
+        const styles=faces.map(f=>{const c=getComputedStyle(f);return {mt:parseFloat(c.marginTop),oy:parseFloat(c.transformOrigin.split(" ")[1])};});
+        return {n:faces.length,verts:verts.size,h,styles};
+      });
+      assert.equal(r.n,20);
+      assert.equal(r.verts,12,"20 triangles share just 12 corners: "+JSON.stringify(r.verts));
+      for(const s of r.styles){assert.ok(Math.abs(s.mt+2*r.h/3)<0.2&&Math.abs(s.oy-2*r.h/3)<0.2,JSON.stringify(s));}
+    });
     await check("advantage shows both d20s with the unused one dimmed",async()=>{
       await page.evaluate(()=>{ROLL.mode="adv";const v=[.25,.75];let i=0;const real=Math.random;Math.random=()=>v[i++%2];
         try{rollD20(rosterCur(),"Adv test",0,"check","dex");}finally{Math.random=real;}});

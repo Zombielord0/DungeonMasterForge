@@ -66,14 +66,14 @@ const m3 = {
 function d20Final(value) {
   const g = d20Build(), f = g.faces.find(q => q.num === value) || g.faces[0];
   const Mt = [[f.x[0], f.x[1], f.x[2]], [f.y[0], f.y[1], f.y[2]], [f.z[0], f.z[1], f.z[2]]];
-  return m3.mul(m3.mul(m3.rot([1, 0, 0], -0.28), m3.rot([0, 1, 0], 0.2)), Mt);
+  return m3.mul(m3.mul(m3.rot([1, 0, 0], -0.2), m3.rot([0, 1, 0], 0.14)), Mt);
 }
 function d20HTML() {
   const g = d20Build(), w = g.edge, h = w * Math.sqrt(3) / 2;
   return `<span class="rfx-cube">` + g.faces.map((f, i) => {
     const tr = `matrix3d(${f.x[0].toFixed(4)},${f.x[1].toFixed(4)},${f.x[2].toFixed(4)},0,${f.y[0].toFixed(4)},${f.y[1].toFixed(4)},${f.y[2].toFixed(4)},0,${f.z[0].toFixed(4)},${f.z[1].toFixed(4)},${f.z[2].toFixed(4)},0,${(f.c[0]).toFixed(2)},${(f.c[1]).toFixed(2)},${(f.c[2]).toFixed(2)},1)`;
     const shade = 0.82 + ((i * 7) % 5) * 0.06;
-    return `<span class="rfx-face" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;margin:${(-h / 2).toFixed(1)}px 0 0 ${(-w / 2).toFixed(1)}px;transform:${tr};--sh:${shade.toFixed(2)}"><span><i>${f.num}</i></span></span>`;
+    return `<span class="rfx-face" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;margin:${(-2 * h / 3).toFixed(1)}px 0 0 ${(-w / 2).toFixed(1)}px;transform-origin:50% 66.667%;transform:${tr};--sh:${shade.toFixed(2)}"><span><i>${f.num}</i></span></span>`;
   }).join("") + `</span>`;
 }
 
