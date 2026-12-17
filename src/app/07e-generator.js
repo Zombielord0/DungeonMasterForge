@@ -321,7 +321,7 @@ const withTraitRes = c => {
 // Damage resistances, immunities and vulnerabilities from species traits and homebrew effects
 /* Paladin defences that come from the class and oath (2026-12-17 QA): Divine Health (2014), Aura of Courage, Aura of Devotion, Aura of Warding, Supernatural Resistance. The auras only count while the Paladin is conscious. */
 function paladinDefences(c) {
-  const out = { res: [], cimm: [] };
+  const out = { res: [], cimm: [], sadv: [] };
   const lv = classFeatureLevel(c, "Paladin");
   if (lv < 3 || c.death?.dead) return out;
   const ed = edOf(c), awake = !(c.hpCur <= 0), sub = n => characterSubclassLevel(c, "Paladin", n);
@@ -329,10 +329,13 @@ function paladinDefences(c) {
   if (lv >= 10 && awake) out.cimm.push("frightened");
   if (sub("Oath of Devotion") >= 7 && awake) out.cimm.push("charmed");
   if (sub("Oath of the Ancients") >= 7 && awake) out.res.push(...(ed === "2024" ? ["necrotic", "psychic", "radiant"] : ["damage from spells"]));
-  if (sub("Oathbreaker") >= 15) out.res.push("bludgeoning, piercing and slashing from nonmagical attacks");
+  if (Math.max(sub("Oathbreaker"), sub("Oathless Betrayer")) >= 15) out.res.push("bludgeoning, piercing and slashing from nonmagical attacks");
+  if (sub("Oath of the Hearth") >= 15) out.res.push("cold");
+  if (sub("Oath of the Plaguetouched") >= 7 && awake) out.res.push("necrotic");
+  if (sub("Oath of the Crown") >= 15) out.sadv.push("paralysis", "stunning");
   return out;
 }
-const defList = c => [["Senses", speciesSenses(c)], ["Resistant", ravenQueenBlessingActive(c) ? ["all damage until your next turn"] : [...new Set([...(c.res || []), ...itemResistanceTypes(c), ...paladinDefences(c).res, ...(typeof warlockPassiveResistances === "function" ? warlockPassiveResistances(c) : [])])].sort()], ["Immune", [...new Set([...(c.imm || []), ...itemDamageImmunities(c)])].sort()], ["Vulnerable", [...new Set([...(c.vul || []), ...itemDamageVulnerabilities(c)])].sort()], ["Condition immunities", [...new Set([...(c.cimm || []), ...itemConditionImmunities(c), ...paladinDefences(c).cimm, ...(typeof warlockConditionImmunities === "function" ? warlockConditionImmunities(c) : [])])].sort()], ["Advantage on", (c.sadv || []).map(x => / saves/.test(x) ? x.replace(" against ", " vs ") : `saves vs ${x}`)]].filter(([, l]) => l && l.length);
+const defList = c => [["Senses", speciesSenses(c)], ["Resistant", ravenQueenBlessingActive(c) ? ["all damage until your next turn"] : [...new Set([...(c.res || []), ...itemResistanceTypes(c), ...paladinDefences(c).res, ...(typeof druidDefences === "function" ? druidDefences(c).res : []), ...(typeof warlockPassiveResistances === "function" ? warlockPassiveResistances(c) : [])])].sort()], ["Immune", [...new Set([...(c.imm || []), ...itemDamageImmunities(c), ...(typeof druidDefences === "function" ? druidDefences(c).imm : [])])].sort()], ["Vulnerable", [...new Set([...(c.vul || []), ...itemDamageVulnerabilities(c)])].sort()], ["Condition immunities", [...new Set([...(c.cimm || []), ...itemConditionImmunities(c), ...paladinDefences(c).cimm, ...(typeof druidDefences === "function" ? druidDefences(c).cimm : []), ...(typeof warlockConditionImmunities === "function" ? warlockConditionImmunities(c) : [])])].sort()], ["Advantage on", [...(c.sadv || []), ...paladinDefences(c).sadv].map(x => / saves/.test(x) ? x.replace(" against ", " vs ") : `saves vs ${x}`)]].filter(([, l]) => l && l.length);
 const defHTML = c => { const L = defList(c); return L.length ? `<div class="chips" style="margin:8px 0 0">${L.map(([k, l]) => `<span class="tag ${k === "Vulnerable" ? "" : "gold"}">${k}: ${l.map(esc).join(", ")}</span>`).join("")}</div>` : ""; };
 const defText = c => defList(c).map(([k, l]) => `${k}: ${l.join(", ")}`).join(" | ");
 function sheetText(c) {

@@ -222,6 +222,7 @@ Playwright and Chromium are pre-installed in cloud sessions. To test offline mod
 | `docs/features/homebrew-classes.md` | Homebrew classes: how they join `CLASS_DATA`, `classList(ed)`, the editor, and import of unknown classes. |
 | `docs/features/world-maps.md` | World and region maps: data (`place.atlas`, `W.atlas`, `place.found`), pins, the map view, import, the TV. |
 | `docs/features/layout.md` | Phone and laptop layout, and the background picture. |
+| `docs/features/admin.md` | The Administrative tab: admins, the read-only campaign view, the audit log. |
 | `docs/features/requests.md` | The Requests tab: feature requests, the owner setting (`FORGE_OWNER_EMAILS`), the API. |
 | `docs/features/extra-books.md` | The extra books: their files, how they join the lists, the Book filter, licences and the credits page. |
 | `docs/features/bulk-import.md` | Bulk import: file formats, the templates, what each kind becomes. |

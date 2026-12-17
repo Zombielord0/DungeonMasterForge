@@ -44,11 +44,13 @@ function applyCoreSkillChoices(c){
     if(s.repeatSkilledGranted){s.p=false;s.x=false;delete s.repeatSkilledGranted;}
     if(s.generalFeatExpert){s.x=false;delete s.generalFeatExpert;}
     if(s.generalFeatProf){s.p=false;s.x=false;delete s.generalFeatProf;}
+    for(const f of ["invGranted","shadGranted","catGranted","moonGranted"])if(s[f]){s.p=false;s.x=false;delete s[f];}
     if(s.tomeChoiceGranted){s.p=false;s.x=false;delete s.tomeChoiceGranted;}
     if(s.efotaVersatilityGranted){s.p=false;s.x=false;delete s.efotaVersatilityGranted;}
     if(s.gearAcumenExpert){s.x=false;delete s.gearAcumenExpert;}
     if(s.gearAcumenGranted){s.p=false;s.x=false;delete s.gearAcumenGranted;}
   }
+  if(typeof bardSubSkills==="function")bardSubSkills(c);
   if(characterSubclassLevel(c,"Bard","College of Lore")>=3){const options=new Set(CHOICES["Lore Bonus Proficiencies"].opts(c).map(x=>x[0]));for(const name of [...new Set(choiceOf(c,"Lore Bonus Proficiencies"))].filter(n=>options.has(n)).slice(0,3)){const s=c.skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s.loreGranted=true;}}}
   const skills=c.skills||[],choose=(name,flag)=>{const s=skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s[flag]=true;}};
   if(characterSubclassLevel(c,"Cleric","Order Domain")){
@@ -140,9 +142,9 @@ function pcRecompute(c) {
   const IS = itemScores(c); if (Object.keys(IS.from).length) { c.itemScores = Object.fromEntries(Object.keys(IS.from).map(a => [a, IS.scores[a]])); c.itemScoreFrom = IS.from; } else { delete c.itemScores; delete c.itemScoreFrom; }
   itemHpApply(c);
   const m = {}; AB.forEach(a => m[a] = mod(effScore(c, a))); c.mods = m; const SB = subBonusOf(c);
-  c.init = m.dex + (c.initBonus ?? ((c.feats || []).some(f => !f.warlockLesson && f.f === "Feat: Alert") ? (edOf(c) === "2024" ? c.prof : 5) : 0)) + warlockLessonAlertBonus(c) + SB.init + (SB.athlete ? Math.ceil(c.prof / 2) : 0) + (clsLv(c,"Bard") >= 2 && edOf(c) === "2014" ? Math.floor(c.prof / 2) : 0);
+  c.init = m.dex + (c.initBonus ?? ((c.feats || []).some(f => !f.warlockLesson && f.f === "Feat: Alert") ? (edOf(c) === "2024" ? c.prof : 5) : 0)) + warlockLessonAlertBonus(c) + paladinInitBonus(c) + SB.init + (SB.athlete ? Math.ceil(c.prof / 2) : 0) + (clsLv(c,"Bard") >= 2 && edOf(c) === "2014" ? Math.floor(c.prof / 2) : 0) + rogueInitBonus(c);
   const jack = clsLv(c,"Bard")>=2;
-  applyCoreSkillChoices(c);
+  rogueSkillReset(c); applyCoreSkillChoices(c); rogueSkillGrants(c);
   const courtierBonus=xgeFighterLevel(c,"Samurai")>=7?m.wis:0;
   c.skills.forEach(s => s.v = m[s.ab] + (s.x ? c.prof * 2 : s.p ? c.prof : jack ? Math.floor(c.prof / 2) : 0) + athleteBonus(SB, s, c.prof) + orderCheckBonus(c,s.s) + (s.ab==="cha"&&characterSubclassLevel(c,"Ranger","Fey Wanderer")>=3?Math.max(1,m.wis):0) + (s.s==="Persuasion"?courtierBonus:0));
   const per = c.skills.find(s => s.s === "Perception"); c.passive = 10 + (per ? per.v : m.wis) + (edOf(c)==="2014"&&featTaken(c,"Observant")?5:0);
@@ -177,7 +179,7 @@ function pcLevelTo(c, lv, previousChannelPools = revisedChannelPools(c)) {
   c.hpCur = n.hp; delete c.hpItemAdj; delete c.itemScores; delete c.itemScoreFrom; /* the rebuilt HP has no item part yet; pcRecompute adds it again */
   if (Array.isArray(c.prepared)) syncGrantedSpells(c);
   c.hpCur = c.hp; // preserve the existing advancement behavior of starting from new max HP
-  c.init = n.init + warlockLessonAlertBonus(c);
+  c.init = n.init + warlockLessonAlertBonus(c) + paladinInitBonus(c);
   if (c.kitMoved) { c.attacks = pcAttacks(c); pcACApply(c); }
 }
 /* ---- equipment: the starting kit lives in the inventory; equipped weapons make the attack list ---- */
@@ -241,8 +243,24 @@ function eqWeaponOf(i, ed) {
   if ((!ref || ref.kind === "custom") && /(?:^staff of\b|\bstaff$)/i.test(String(ref?.n || i.n || "").trim()) && inventoryStaffIsWeapon(ref)) return eqGear(ed, "Quarterstaff");
   return null;
 }
+/* 2014 domains with Divine Strike at Cleric level 8 (2d8 from 14) and the damage they add */
+const DIVINE_STRIKE_2014 = { "Life Domain": "radiant", "Nature Domain": "cold, fire or lightning (your choice)", "Tempest Domain": "thunder", "Trickery Domain": "poison", "War Domain": "of the weapon's type", "Forge Domain": "fire", "Grave Domain": "necrotic" };
+function clericDivineStrike(c) {
+  const lv = clsLv(c, "Cleric"); if (!lv) return null;
+  if (edOf(c) === "2024") return lv >= 7 && hasChoice(c, "Blessed Strikes", "Divine Strike") ? { dice: lv >= 14 ? "2d8" : "1d8", type: "radiant or necrotic" } : null;
+  const sub = Object.keys(DIVINE_STRIKE_2014).find(n => characterSubclassLevel(c, "Cleric", n) >= 8);
+  return sub ? { dice: lv >= 14 ? "2d8" : "1d8", type: DIVINE_STRIKE_2014[sub] } : null;
+}
+/* Potent Spellcasting: the 2014 Knowledge and Light domains at Cleric level 8, or the 2024 Blessed Strikes choice at 7 */
+function clericPotentSpellcasting(c) {
+  const lv = clsLv(c, "Cleric"); if (!lv) return false;
+  if (edOf(c) === "2024") return lv >= 7 && hasChoice(c, "Blessed Strikes", "Potent Spellcasting");
+  return ["Knowledge Domain", "Light Domain"].some(n => characterSubclassLevel(c, "Cleric", n) >= 8);
+}
 /* subclasses that give martial weapon proficiency (2014 Tempest and War Domains, the College of Valor) (owner's Tempest cleric, 2026-11-26) */
 const SUB_MARTIAL = [["Tempest Domain", 1], ["War Domain", 1], ["College of Valor", 3]];
+/* the 2024 War Domain has no martial-weapon proficiency (only the 2014 one does) */
+const subMartialOk = (c, s) => !(s === "War Domain" && edOf(c) === "2024");
 /* 2014 subclasses' Bonus Proficiencies (Xanathar's, Tasha's, the Dungeon Master's Guide): [subclass, class level, armor, martial weapons, one weapon] */
 const SUB_TRAINING_2014 = [["Forge Domain", 1, "heavy"], ["Order Domain", 1, "heavy"], ["Twilight Domain", 1, "heavy", true], ["Death Domain", 1, "", true],
   ["The Hexblade", 1, "medium shield", true], ["College of Swords", 3, "medium", false, "scimitar"]];
@@ -261,7 +279,7 @@ function eqProficient(c, w) {
   if(edOf(c)==="2014"&&legacyWeaponMasterValues(c).some(n=>eqKey(n)===eqKey(w.n)))return true;
   if(/Martial/.test(w.cat)&&(revisedOrder(c,"Cleric")==="Protector"||revisedOrder(c,"Druid")==="Warden"))return true;
   if(/Martial/.test(w.cat)&&battleSmithLevel(c)>=3)return true;
-  if (/Martial/.test(w.cat) && [{ cls: c.cls, lv: c.level, subclass: c.subclass }, ...(c.multi || [])].some(x => x && SUB_MARTIAL.some(([s, lv]) => s === x.subclass && (+x.lv || 0) >= lv))) return true;
+  if (/Martial/.test(w.cat) && [{ cls: c.cls, lv: c.level, subclass: c.subclass }, ...(c.multi || [])].some(x => x && SUB_MARTIAL.some(([s, lv]) => s === x.subclass && (+x.lv || 0) >= lv && subMartialOk(c, s)))) return true;
   if (/Martial/.test(w.cat) && subTraining2014(c).some(t => t[3] || t[4] === name)) return true;
   const props = ((w.st.find(([k]) => k === "Properties") || [])[1] || "");
   if (["Barbarian", "Fighter", "Paladin", "Ranger"].includes(baseClassOf(c.cls)) || (c.multi || []).some(x => MC_MARTIAL.includes(baseClassOf(x.cls)))) return true;
@@ -284,7 +302,7 @@ function eqAttack(c, i, w) {
   const ref = inventoryCatalogItem(i, edOf(c)), IR = itemRuleForAttack(i, ref), finesse = /\bFinesse\b/i.test(props) || !!IR.finesse;
   const pact=isPactWeapon(c,i,w),normalAb=finesse||monk?(m.dex>m.str?"dex":"str"):ranged?"dex":"str";
   const battleReady=battleSmithLevel(c)>=3&&choiceOf(c,"Battle Ready Ability")[0]==="Intelligence"&&!itemRulesIncomplete(ref)&&(ref?.kind==="magic"||artificerInfusions(c).includes(i));
-  const ab=pact&&edOf(c)==="2024"&&choiceOf(c,"Pact Weapon Ability")[0]==="Charisma"?"cha":battleReady?"int":normalAb;
+  const ab=pact&&edOf(c)==="2024"&&choiceOf(c,"Pact Weapon Ability")[0]==="Charisma"||isHexWarriorWeapon(c,i,w)?"cha":battleReady?"int":normalAb;
   const infusion=artificerInfusionBonus(c,i,"weapon"), magic = inventoryEnhancement(i, ref, "weapon")+infusion, needsAtt = inventoryNeedsAttunement(i, ref) && !i.attuned, bonus = needsAtt ? 0 : magic;
   const prof = pact||eqProficient(c, w), mod = m[ab] + bonus, hit = m[ab] + (prof ? c.prof : 0) + bonus;
   const two = (dmgTxt.match(/two-handed (\d+d\d+)/) || [])[1];
@@ -327,6 +345,7 @@ function fightStyleOptions(c, slot) {
   /* a multiclass character chooses from each of its classes' lists */
   const mine = [c.cls, ...(c.multi || []).map(x => x && baseClassOf(x.cls))].filter(k => lists[k]);
   if (mine.length > 1) return [...new Set(mine.flatMap(k => lists[k]))];
+  if (c.cls === "Fighter" && mine.length <= 1) return [...lists.Fighter, ...FIGHTER_TASHA_STYLES.filter(k => FIGHT_STYLES[k] !== undefined)];
   return lists[c.cls] || ["Archery", "Defense", "Dueling", "Great Weapon Fighting", "Protection", "Two-Weapon Fighting"];
 }
 /* one slot per Fighting Style feature: a Fighter/Paladin multiclass gets one from each class (PHB multiclassing) */
@@ -611,6 +630,7 @@ function pcSpeed(c, A) {
   if (has("Fast Movement") && A.bodyKind !== "heavy") add("Fast Movement", 10);
   const roving=ed==="2024"&&clsLv(c,"Ranger")>=6;
   if(roving&&A.bodyKind!=="heavy")add("Roving",10);
+  if(rogueSubLv(c,"Scout")>=9)add("Superior Mobility",10);
   if(armorerArcaneArmorActive(c,A.bodyId,"Infiltrator"))add("Infiltrator Arcane Armor",5);
   if (+c.hbSpeed) add("homebrew", +c.hbSpeed);
   if (featTaken(c, "Mobile")) add("Mobile", 10);
@@ -662,6 +682,7 @@ function pcSpeed(c, A) {
   if(tomeLineage(c,"minotaur","Boghaid"))other.push("Highlander and Wooly: high-altitude adaptation and protection against cold weather");
   if(depths)other.push("Breathe underwater (Gift of the Depths)");
   if (ed === "2024" && characterSubclassLevel(c,"Rogue","Thief")>=3) other.push(`Climb ${sp} ft`);
+  if (rogueSubLv(c,"Cat Burglar")>=3) other.push(`Climb ${sp} ft (Up, Over, and In)`);
   if (has("Unarmored Movement") && clsLv(c, "Monk") >= 9 && !A.bodyKind && !A.shieldOn) other.push("Run up walls and across liquids on your turn");
   return { speed: sp, src: parts.join(" + "), other };
 }
@@ -835,6 +856,9 @@ function pcAttacks(c) {
   /* 2014 Improved Divine Smite (level 11): every melee weapon hit deals an extra 1d8 radiant; it does not apply to Unarmed Strikes. */
   if(ed==="2014"&&clsLv(c,"Paladin")>=11)out.filter(a=>a.iid&&a.melee).forEach(a=>a.extra.push("1d8 radiant (Improved Divine Smite)"));
   if(ed==="2024"&&clsLv(c,"Death Knight")>=11)out.filter(a=>a.unarmed||(a.iid&&a.melee)).forEach(a=>a.extra.push("1d8 necrotic (Runic Strikes)"));
+  /* Cleric Divine Strike (2014 domain feature, or the 2024 Blessed Strikes choice) is a once-per-turn rider on weapon attacks */
+  const strike=clericDivineStrike(c);
+  if(strike)out.filter(a=>a.iid).forEach(a=>a.extra.push(`${strike.dice} ${strike.type} (Divine Strike, once per turn)`));
   // active abilities
   F.atk.forEach(x => out.filter(ATK_F[x.f] || ATK_F.all).forEach(a => { if (x.hit) a.hit += x.hit; if (x.dmg) a.dmgB += x.dmg; if (x.extra) a.extra.push(x.extra); if (x.adv) a.tags.push(x.adv); else if (x.label) a.tags.push(x.label); }));
   const A = pcAC(c);

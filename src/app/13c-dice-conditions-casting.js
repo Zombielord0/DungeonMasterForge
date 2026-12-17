@@ -142,6 +142,7 @@ function rollState(c, kind, ab, o = {}) {
     for (const item of inventoryInitiativeAdvantageSources(c, ed)) S.adv.push(`${item} (equipped)`);
     if (c.subclass === "Champion" && ed === "2024" && c.level >= 3) S.adv.push("Remarkable Athlete");
     if (c.subclass === "Assassin" && ed === "2024" && c.level >= 3) S.adv.push("Assassinate");
+    rogueInitAdvantage(c, S);
   }
   { const LD = pcLoad(c); if (LD.variant && LD.lb > LD.heavy && ["str", "dex", "con"].includes(ab) && kind !== "init") S.dis.push("heavily encumbered"); }
   if (kind === "save") {
@@ -198,7 +199,7 @@ const rollShareHTML = () => window.Portal && Portal.cloud && !Portal.isDM() ? `<
 function skillCheckD20Floor(c,kind,skill,raw,proficient=false) {
   const level=clsLv(c,"Rogue"), qualifies=kind==="check"&&level>=(edOf(c)==="2024"?7:11)
     &&(proficient||(c.skills||[]).some(s=>s.s===skill&&(s.p||s.x)));
-  return qualifies?Math.max(10,raw):raw;
+  return rogueInsightFloor(c,kind,skill,qualifies?Math.max(10,raw):raw);
 }
 function revisedLuckyResource(c){
   return edOf(c)==="2024"&&featTaken(c,"Lucky")?pcResources(c).find(r=>r.key==="luckfeat"):null;
@@ -604,6 +605,7 @@ function spellPlan(sp) {
 function spellTweak(c, sp, P) {
   if (P.manual) return P;
   if (sp.n === "Eldritch Blast") { const L = totalLv(c); P.count = 1 + (L >= 5) + (L >= 11) + (L >= 17); P.cantripTiers = false; }
+  if(sp.l===0&&P.dice&&!P.heal&&Array.isArray(sp.c)&&sp.c.includes("Cleric")&&clericPotentSpellcasting(c))P.flat+=c.mods.wis;
   if(sp.l===0&&P.dice&&!P.heal&&invocationAffects(c,"agonizing",sp.n))P.flat+=c.mods.cha;
   return P;
 }
@@ -775,9 +777,9 @@ function castSlotLevel(c, sp, how, ed = edOf(c)) {
   if (how === "potentDragonmark") return potentSlotLevel(c);
   return spellPreparationSources(c,sp.n,ed,sp).find(g => g.free === how)?.castLevel || sp.l;
 }
-// Only apply the revised Life Domain modifier to parsed immediate healing.
+// Life Domain healing (Disciple of Life, Blessed Healer, Supreme Healing) applies to parsed immediate healing in both printings.
 function revisedLifeHealing(c,P,slot,how){
- const level=edOf(c)==="2024"?characterSubclassLevel(c,"Cleric","Life Domain"):0;
+ const level=characterSubclassLevel(c,"Cleric","Life Domain");
  if(!level||!P.heal||P.manual||!P.dice)return {bonus:0,maximum:false,blessed:0};
  const paid=(/^slot[1-9]$/.test(how)||how==="pact"||how==="potentDragonmark")&&slot>=1&&slot<=9;
  return {bonus:paid?2+slot:0,maximum:level>=17,blessed:paid&&level>=6?2+slot:0};
@@ -906,7 +908,7 @@ function castPreview(c, sp, how, ed = edOf(c), selected) {
   if(how==="freeContactPatron"&&sp.n==="Contact Other Plane")parts.push("Contact your patron; automatically succeed on the spell’s saving throw.");
   if (P.dice) parts.push(`${P.heal ? "heals" : "deals"} ${spellDice(c, sp, P, slot, K)}${P.type && !P.heal ? " " + P.type.toLowerCase() : ""}${count > 1 ? ` × ${count}` : ""}`);
   const life=revisedLifeHealing(c,P,slot,how);
-  if(life.bonus)parts.push("Disciple of Life +"+life.bonus+" HP on casting turn");
+  if(life.bonus)parts.push("Disciple of Life +"+life.bonus+(ed==="2024"?" HP on casting turn":" HP"));
   if(life.maximum)parts.push("Supreme Healing: maximum healing dice");
   else if(P.heal&&!P.manual&&P.dice&&revisedHealer(c))parts.push("Healer: reroll healing dice showing 1 once");
   if(P.heal&&!P.manual&&P.dice&&greaterMarkHealingFloor(c,sp,ed))parts.push("Improved Healing: minimum 3 per healing die");
@@ -1003,7 +1005,7 @@ function castDialog(c, ed, name, o = {}) {
     const first = opts.find(x => !x[3] && x[0]===o.prefer)||opts.find(x => !x[3] && (sp.l === 0 || /^slot\d$|^pact$/.test(x[0])));
     const unavailable = opts.some(x => x[2] === SUNLIGHT_CAST_UNAVAILABLE) ? "Move out of direct sunlight to cast with Duergar Magic."
       : "No cast available. Finish a rest to regain uses.";
-    cast = `<div class="cast-box"><div class="cast-h">${sp.l ? "Cast at level" : "Cast"}</div>
+    cast = `<div class="cast-box"><div class="cast-h">${sp.l ? "Cast at level" : "Cast"}</div>${druidBeastCastWarning(c) ? `<p class="hint" id="beastCastWarning" style="margin:0 0 8px">${esc(druidBeastCastWarning(c))}</p>` : ""}
       ${sp.l || opts.length>1 ? `<div class="cast-lvs" role="group" aria-label="${sp.l?"Cast at level":"Casting method"}">${opts.map(([v, l, sub, dis]) => `<button type="button" class="cast-lv" data-castlv="${esc(v)}" aria-pressed="${!!(first && first[0] === v)}" ${dis ? "disabled" : ""}><b>${esc(l)}</b><span>${esc(sub)}</span></button>`).join("")}</div>` : ""}
       ${subclassCast?`<label class="hint"><input type="checkbox" id="${subclassCast.control}"> ${subclassCast.feature}: cast without concentration (duration 1 minute)</label>`:""}
       ${typeof sorcMetaHTML==="function"?sorcMetaHTML(c,sp,ed):""}
@@ -1061,6 +1063,7 @@ function castGoRun() {
   const c = ACTX.c;
   if (c.armorUntrained) { toast(ARMOR_CASTING_WARNING); return; }
   if (!ACTX.cast) return;
+  const beastWarn = druidBeastCastWarning(c); if (beastWarn) toast(beastWarn);
   const { ed, name, catalogKey } = ACTX.cast, sp = spellByCatalogKey(ed,catalogKey);
   if (spellCastBlocked(c, sp, ed)) { toast("Complete spell rules or DM approval are required before casting."); return; }
   const how = $("#castSlot").value, P = spellTweak(c, sp, spellPlan(sp)), R = pcResources(c), selected=$("#castSource")?.value;

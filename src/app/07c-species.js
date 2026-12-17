@@ -587,6 +587,12 @@ function subLabel(ed, race, sub) {
 }
 const raceLabel = c => subLabel(edOf(c), c.race, c.sub || (c.race === "Dragonborn" ? c.ancestry : null));
 const FEAT_DESC_2024 = {
+  "Bardic Inspiration":"As a Bonus Action, give another creature within 60 feet that can see or hear you a Bardic Inspiration die. Within the next hour, when it fails a D20 Test, it can roll the die and add the number to the d20, which can turn the failure into a success. A creature holds only one die at a time. Uses equal your Charisma modifier (minimum one), regained on a Long Rest (on a Short Rest too from level 5). The die is d6, d8 at level 5, d10 at 10 and d12 at 15.",
+  "Jack of All Trades":"Add half your Proficiency Bonus (rounded down) to any ability check that uses a skill you lack proficiency in and doesn't already use your Proficiency Bonus. Already counted in the skill numbers on this sheet. It doesn't apply to Initiative in the 2024 rules.",
+  "Font of Inspiration":"You regain all expended uses of Bardic Inspiration on a Short or Long Rest. You can also expend a spell slot (no action) to regain one use.",
+  Countercharm:"Reaction: when you or an ally within 30 feet fails a saving throw against an effect that causes the Charmed or Frightened condition, the creature can reroll the save with Advantage.",
+  "Magical Secrets":"Whenever you prepare spells, you can choose them from the Bard, Cleric, Druid and Wizard spell lists. Spells chosen this way count as Bard spells for you.",
+  "Superior Inspiration":"When you roll Initiative, you regain expended uses of Bardic Inspiration until you have two.",
   "Slippery Mind":"Gain proficiency in Wisdom and Charisma saving throws.",
   "Stroke of Luck":"If you fail a D20 Test (an attack roll, ability check or saving throw), turn the roll into a 20. Regain the use on a Short or Long Rest.",
   "Elusive":"Attack rolls against you can't have Advantage unless you are Incapacitated.",
@@ -900,7 +906,8 @@ function featuresListHTML(c, edit) {
 }
 function featLi(f, tag, c, edit, feature, move = "", key = "") {
   const d = featDesc(f, c, feature), full = subFeatDesc(f, c) || chosenSubclassFeature(f, c, feature) ? "" : FEAT_FULL[f];
-  const head = `<b>${esc(f)}</b> <span class="muted" style="font-size:13px">(${tag})</span>${d ? `<div class="ft-desc">${esc(d)}</div>` : ""}${edit ? featureChoiceHTML(c, f) : ""}`;
+  const shown = c?.subclass && String(f).endsWith(` (${c.subclass})`) ? String(f).slice(0, -(c.subclass.length + 3)) : f; /* the book names add "(College of X)" only to tell same-named features apart */
+  const head = `<b>${esc(shown)}</b> <span class="muted" style="font-size:13px">(${tag})</span>${d ? `<div class="ft-desc">${esc(d)}</div>` : ""}${edit ? featureChoiceHTML(c, f) : ""}`;
   const row = key ? ` data-orow="features" data-okey="${esc(key)}"` : "";
   return full ? `<li class="ft-li"${row}>${move}<details><summary title="Show the full description">${head}</summary><div class="ft-full">${esc(full)}</div>${conditionLinksHTML(edOf(c), full)}</details></li>` : `<li${row}>${move}<div class="ft-body">${head}</div></li>`;
 }

@@ -116,7 +116,7 @@ function rosterAfterLoad() {
 const ROOM_OF = {
   spells: "library", compendium: "library", feats: "library", homebrew: "library",
   monsters: "beasthall",
-  tracker: "warroom", generate: "warroom", "dm-settings": "warroom", party: "armoury", requests: "library",
+  tracker: "warroom", generate: "warroom", "dm-settings": "warroom", party: "armoury", requests: "library", admin: "library",
   roster: "armoury", character: "armoury", items: "armoury",
   npc: "tavern", journal: "journal", whispers: "chat",
   world: "maproom", map: "maproom",
@@ -131,7 +131,7 @@ let encounterShortcutPending = false;
 function route() {
   if (location.hash !== "#npc") { NL.selected = ""; NL.generating = false; }
   if (typeof window.ruRosterBeforeRoute === "function") window.ruRosterBeforeRoute(); // internal routes keep the original sheet
-  const views = (window.Portal && Portal.views) || ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
+  const views = (window.Portal && Portal.views) || ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(window.Portal?.admin?.() ? ["admin"] : []), ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
   let v = !window.Portal?.homeGuest?.() && views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
   /* Characters and My Characters are one tab (#roster) since 2026-11-19; #character (old links, a player's home) opens it with the forge form */
   if (v === "character") {
@@ -174,6 +174,7 @@ function route() {
   if (v === "whispers" && window.Portal) Portal.renderWhispers();
   if (v === "journal" && window.Portal) Portal.renderJournal();
   if (v === "requests") renderRequests();
+  if (v === "admin") renderAdmin(); /* 23-admin.js */
   if (v === "home" && window.homeReady) renderHome(); /* 22-home.js */
   roomSet(v);
   /* the Home screen stands alone: no side menu or phone bar until someone picks where to start (owner, 2026-12-09) */
