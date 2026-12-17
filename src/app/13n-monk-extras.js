@@ -115,3 +115,25 @@ Object.assign(SUB_ABL,{
  "Arms of the Astral Self":{when:"Bonus action",uses:"ki"},"Visage of the Astral Self":{when:"Bonus action",uses:"ki"},"Body of the Astral Self":{when:"Reaction"},"Awakened Astral Self":{when:"Bonus action",uses:"ki"},
  "Touch of Death":{when:"When you drop a creature to 0 HP"},"Hour of Reaping":{when:"Action"},"Touch of the Long Death":{when:"Action",uses:"ki"}
 });
+
+/* ---------- Warrior of the Mystic Arts (2024 Unearthed Arcana) ---------- */
+const MYSTIC_RECOVER=[[1,2,6],[2,3,7],[3,5,13],[4,6,19]]; /* slot level, Focus Point cost, min Monk level */
+function mysticSlot(c,n){return pcResources(c).find(r=>r.key==="slot"+n);}
+Object.assign(ACT,{
+ "Mystic Focus":{kind:"instant",
+  choices:c=>{const L=clsLv(c,"Monk"),out=[];
+   for(let n=1;n<=4;n++){const r=mysticSlot(c,n);if(r&&resLeft(c,r)>0)out.push(["to"+n,"Expend a level "+n+" slot: regain "+n+" Focus Points (no action)"]);}
+   for(const [n,fp,min] of MYSTIC_RECOVER){const r=mysticSlot(c,n);if(r&&L>=min&&(+c.used["slot"+n]||0)>0&&monkCanPay(c,"ki",fp))out.push(["from"+n,"Recover a level "+n+" slot for "+fp+" Focus Points (Short Rest or Uncanny Metabolism)"]);}
+   return out;},
+  noCost:true,
+  use:(c,ch)=>{const n=+ch.slice(-1);c.used=c.used||{};
+   if(ch.startsWith("to")){c.used["slot"+n]=(+c.used["slot"+n]||0)+1;const left=monkKiLeft(c);return "Mystic Focus: a level "+n+" slot spent, "+restoreResource(c,"ki",left+n)+" Focus Points regained.";}
+   const row=MYSTIC_RECOVER.find(x=>x[0]===n);monkPay(c,"ki",row[1]);c.used["slot"+n]=Math.max(0,(+c.used["slot"+n]||0)-1);
+   return "Mystic Focus: "+row[1]+" Focus Points spent, one level "+n+" spell slot recovered.";}},
+ "Mystic Fighting Style":{kind:"instant",use:()=>"Mystic Fighting Style: when you take the Attack action, replace one Unarmed Strike with a casting of one of your Sorcerer cantrips that has a casting time of an action."},
+ "Focused Strike":{kind:"instant",use:()=>"Focused Strike: when you use Stunning Strike, hit or miss, the target has Disadvantage on saving throws against your spells until the start of your next turn."},
+ "Improved Mystic Fighting Style":{kind:"instant",use:()=>"Improved Mystic Fighting Style: when you use Flurry of Blows, replace two Unarmed Strikes with a casting of a level 1 or 2 Sorcerer spell with a casting time of an action, cast as part of the same Bonus Action."}
+});
+Object.assign(SUB_ABL,{
+ "Mystic Focus":{when:"No action / Short Rest"},"Mystic Fighting Style":{when:"With the Attack action"},"Focused Strike":{when:"With Stunning Strike"},"Improved Mystic Fighting Style":{when:"With Flurry of Blows"}
+});
