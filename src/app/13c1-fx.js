@@ -1,10 +1,10 @@
 /* 13c1-fx.js: small animations for rolls, fights and spells (2026-12-16). CSS only, no libraries.
    One switch for all of them: fxOn(). Reduced motion always turns them off; otherwise "Animations" (in the open Rolls
    dock and the fight window) sets dmforge.fx.v1 to "on" or "off" for this device (not backed up), and with no choice
-   they're on for laptops and off for phones. Every effect is under 600 ms of motion, ignores the pointer, is hidden
+   they're on for laptops and off for phones. Every effect is under 600 ms of motion (except the rolling die, about a second), ignores the pointer, is hidden
    from screen readers, and runs after the change it shows has happened, so it never holds anything up. They only play
    on the screen where the thing happened: nothing is sent to the TV, the live table or other players.
-   - Rolls: rollLog (13c) calls rollFx. The rolled die tumbles for about a third of a second, then the result pops: a
+   - Rolls: rollLog (13c) calls rollFx. A real-looking die is thrown in from the left edge of the screen, bounces and spins across it for about a second and settles on its spot, then the result pops: a
      natural 20 (or another critical hit) glows gold and a natural 1 shakes red. The result rests a moment and fades.
    - Fights: fightRender (05b) calls fxFightRows, which compares each row's HP with the last drawing: a hit flashes red
      and shakes with a floating "−N", healing floats a green "+N", the HP bar drains smoothly, a foe dropping to 0
@@ -13,14 +13,14 @@
      window), tinted by its school. */
 const FX_KEY = "dmforge.fx.v1";
 const FX_PHONE = "(max-width:600px), (pointer:coarse) and (max-width:950px)";
-const ROLL_FX_TIMES = Object.freeze({ tumble: 330, land: 220, rest: 1400, fade: 150 });
+const ROLL_FX_TIMES = Object.freeze({ tumble: 1050, land: 220, rest: 2300, fade: 200 });
 const ROLL_FX_SHAPES = {
-  4: `<polygon points="50,6 94,88 6,88"/><path class="rfx-edge" d="M50,6V62L6,88M50,62L94,88"/>`,
-  6: `<rect x="10" y="10" width="80" height="80" rx="12"/>`,
-  8: `<polygon points="50,4 94,50 50,96 6,50"/><path class="rfx-edge" d="M6,50H94"/>`,
-  10: `<polygon points="50,4 94,42 50,96 6,42"/><path class="rfx-edge" d="M6,42L50,58L94,42M50,58V96"/>`,
-  12: `<polygon points="50,4 95,37 78,92 22,92 5,37"/><polygon class="rfx-edge" points="50,26 72,42 64,70 36,70 28,42"/>`,
-  20: `<polygon points="50,3 91,26 91,74 50,97 9,74 9,26"/><polygon class="rfx-edge" points="50,24 76,68 24,68"/>`
+  4: `<polygon points="50,6 94,88 6,88"/><path class="rfx-facet f1" d="M50,6V62L6,88Z"/><path class="rfx-facet f2" d="M50,62L94,88L50,6Z"/><path class="rfx-edge" d="M50,6V62L6,88M50,62L94,88"/>`,
+  6: `<rect x="10" y="10" width="80" height="80" rx="12"/><path class="rfx-facet f1" d="M10 22Q10 10 22 10H78Q90 10 90 22V45Q50 58 10 45Z"/>`,
+  8: `<polygon points="50,4 94,50 50,96 6,50"/><path class="rfx-facet f1" d="M50,4L94,50H6Z"/><path class="rfx-edge" d="M6,50H94"/>`,
+  10: `<polygon points="50,4 94,42 50,96 6,42"/><path class="rfx-facet f1" d="M50,4L94,42L50,58L6,42Z"/><path class="rfx-edge" d="M6,42L50,58L94,42M50,58V96"/>`,
+  12: `<polygon points="50,4 95,37 78,92 22,92 5,37"/><polygon class="rfx-facet f1" points="50,4 95,37 72,42 50,26 28,42 5,37"/><polygon class="rfx-edge" points="50,26 72,42 64,70 36,70 28,42"/>`,
+  20: `<polygon points="50,3 91,26 91,74 50,97 9,74 9,26"/><polygon class="rfx-facet f1" points="50,3 91,26 76,68 50,24"/><polygon class="rfx-facet f2" points="9,26 50,24 24,68"/><polygon class="rfx-facet f3" points="24,68 76,68 50,97 9,74"/><polygon class="rfx-edge" points="50,24 76,68 24,68"/><path class="rfx-edge" d="M50,3V24M91,26L76,68M9,26L24,68M91,74L76,68M9,74L24,68M50,97V68"/>`
 };
 let rollFxNow = null;
 
@@ -120,13 +120,32 @@ function rollFxShow(p) {
   document.body.append(el);
   const now = rollFxNow = { el, timers: [] }, later = (ms, fn) => now.timers.push(setTimeout(fn, ms));
   const nums = [...el.querySelectorAll(".rfx-die b")], top = p.sides === 100 ? 100 : p.sides;
+  rollFxThrow(el);
   // the faces flicker while the die tumbles; the real number shows as it lands
   const flicker = () => nums.forEach(n => { n.textContent = String(1 + Math.floor(Math.random() * top)); });
   flicker();
-  for (let ms = 75; ms < ROLL_FX_TIMES.tumble - 40; ms += 75) later(ms, flicker);
+  for (let ms = 90; ms < ROLL_FX_TIMES.tumble - 120; ms += 90) later(ms, flicker);
   later(ROLL_FX_TIMES.tumble, () => { nums.forEach((n, i) => { n.textContent = p.faces[i] == null ? "" : String(p.faces[i]); }); el.classList.add("rfx-land"); });
   later(ROLL_FX_TIMES.rest, () => el.classList.add("rfx-out"));
   later(ROLL_FX_TIMES.rest + ROLL_FX_TIMES.fade, () => { if (rollFxNow === now) rollFxClear(); });
+}
+/* throws each die in from the left edge of the screen: it bounces and spins on three axes along the way, slows and
+   settles flat on its spot. Positions are worked out as a run of short keyframes (a decaying bounce, a spin that
+   eases to nothing), so it needs no animation library. */
+function rollFxThrow(el) {
+  if (!el.animate) return;
+  const dice = [...el.querySelectorAll(".rfx-die")], N = 36, bounces = 3;
+  dice.forEach((die, k) => {
+    const r = die.getBoundingClientRect(), dx = -(r.left + r.width + 40 + k * 60), h = Math.min(130, Math.max(60, innerHeight * 0.16));
+    const spin = (k % 2 ? -1 : 1), frames = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, ease = 1 - Math.pow(1 - t, 2.1), left = 1 - ease;
+      const hop = Math.abs(Math.sin(t * bounces * Math.PI)) * Math.pow(1 - t, 1.4);
+      const y = -h * hop, sc = 1 + 0.35 * hop;
+      frames.push({ transform: `translate3d(${(dx * left).toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotateX(${(spin * 720 * left).toFixed(0)}deg) rotateY(${(540 * left).toFixed(0)}deg) rotateZ(${(spin * 900 * left).toFixed(0)}deg)`, offset: t });
+    }
+    die.animate(frames, { duration: ROLL_FX_TIMES.tumble, delay: k * 70, easing: "linear", fill: "both" });
+  });
 }
 /* called by rollLog after the roll is logged; a problem here must never get in the way of the roll itself */
 function rollFx(e, hint) {

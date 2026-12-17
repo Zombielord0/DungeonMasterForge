@@ -43,7 +43,7 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
       assert.equal(await fx.getAttribute("aria-hidden"),"true");
       assert.equal(await fx.getAttribute("data-sides"),"20");
       assert.equal(await fx.evaluate(el=>getComputedStyle(el).pointerEvents),"none");
-      await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:1000});
+      await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:2500});
       assert.ok(await fx.evaluate(el=>el.classList.contains("nat20")&&!el.classList.contains("nat1")));
       assert.equal(await fx.locator(".rfx-die:not(.rfx-dim) b").textContent(),"20");
       assert.equal(await fx.locator(".rfx-total").textContent(),String(r.total));
@@ -54,27 +54,26 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
       await forcedD20(page,1);
       const fx=page.locator(".roll-fx");
       assert.equal(await fx.count(),1,"a new roll replaces the last animation");
-      await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:1000});
+      await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:2500});
       assert.ok(await fx.evaluate(el=>el.classList.contains("nat1")&&!el.classList.contains("nat20")));
       assert.equal(await fx.locator(".rfx-die b").textContent(),"1");
     });
-    for(const face of [12,20,1])await check("all the motion stays under 600 ms and the picture goes away by itself (natural "+face+")",async()=>{
+    for(const face of [12,20,1])await check("the die rolls across the screen in about a second, lands, and the picture goes away by itself (natural "+face+")",async()=>{
       await forcedD20(page,face);
       const times=await page.evaluate(()=>new Promise(done=>{
-        const el=document.querySelector(".roll-fx"),start=performance.now(),seen=new Set();
+        const el=document.querySelector(".roll-fx"),start=performance.now();
+        const die=el.querySelector(".rfx-die:not(.rfx-dim)");
+        const startX=die.getBoundingClientRect().left;
         const look=()=>{
-          for(const a of el.getAnimations({subtree:true}))seen.add(a.effect.getTiming().duration);
           if(el.classList.contains("rfx-land")){
-            requestAnimationFrame(()=>{for(const a of el.getAnimations({subtree:true}))seen.add(a.effect.getTiming().duration);
-              done({land:performance.now()-start,durations:[...seen]});});
+            done({land:performance.now()-start,startX,endX:die.getBoundingClientRect().left,anims:die.getAnimations().length});
           }else requestAnimationFrame(look);
         };look();
       }));
-      assert.ok(times.land<520,JSON.stringify(times));
-      assert.ok(times.durations.some(d=>d>=300)&&times.durations.some(d=>d<300),JSON.stringify(times));
-      const tumble=Math.max(...times.durations.filter(d=>d>=300)),land=Math.max(...times.durations.filter(d=>d<300));
-      assert.ok(tumble+land<600,JSON.stringify(times));
-      await page.locator(".roll-fx").waitFor({state:"detached",timeout:2500});
+      assert.ok(times.land>800&&times.land<1500,JSON.stringify(times));
+      assert.ok(times.startX<0,"the die starts off the left edge of the screen: "+JSON.stringify(times));
+      assert.ok(times.endX>0,"and ends on screen: "+JSON.stringify(times));
+      await page.locator(".roll-fx").waitFor({state:"detached",timeout:4000});
     });
     await check("advantage shows both d20s with the unused one dimmed",async()=>{
       await page.evaluate(()=>{ROLL.mode="adv";const v=[.25,.75];let i=0;const real=Math.random;Math.random=()=>v[i++%2];
@@ -91,7 +90,7 @@ const openDock=async page=>{const t=page.locator("#rollDock [data-rdtoggle]");if
         fx:document.querySelector(".roll-fx")?.dataset.sides}));
       assert.ok(now.log.dmg&&now.toast.includes(now.log.total+" damage"),JSON.stringify(now));
       if(die){assert.equal(now.fx,String(die),JSON.stringify(now));
-        await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:1000});
+        await page.waitForFunction(()=>document.querySelector(".roll-fx.rfx-land"),null,{timeout:2500});
         assert.equal(await page.locator(".roll-fx .rfx-total").textContent(),String(now.log.total),"the damage total pops beside the die");}
       assert.deepEqual(Object.keys(now.log).sort(),["dmg","label","note","t","total"],"the saved and shared roll has no animation fields");
     });
