@@ -1121,7 +1121,7 @@ function castGoRun() {
   const tempNote = applySelfSpellTempHP(c, temp); if (tempNote) notes.push(tempNote);
   if (sp.n === "Heroism" && !sp.hb) notes.push("At the start of each chosen target’s turn, enter the spell's temporary HP on that target’s sheet. None is applied on cast.");
   /* Wizard (QA batch 2): Mage Armor turns on its AC; Benign Transposition comes back after a conjuration; Evoker reminders */
-  if(sp.n==="Mage Armor"&&!sp.hb&&(/^slot\d$|^pact$/.test(how)||how==="free")){c.fx={...(c.fx||{}),mageArmor:true};pcACApply(c);notes.push("Mage Armor: AC 13 + DEX while you wear no armor (switched on under Spell effects; turn it off when it ends).");}
+  if(sp.n==="Mage Armor"&&!sp.hb&&(/^slot\d$|^pact$/.test(how)||how==="free")){c.fx={...(c.fx||{}),mageArmor:true};pcACApply(c);notes.push("Mage Armor: AC 13 + DEX while you wear no armor (switched on under Spell effects; untick it if you cast this on someone else, or when it ends).");}
   if(String(sp.s).toLowerCase()==="conjuration"&&+sp.l>=1&&characterSubclassLevel(c,"Wizard",ed==="2024"?"Conjurer":"School of Conjuration")>=6&&ed==="2014"&&(+(c.used||{})[subAblKey("Benign Transposition")]||0)>0){c.used[subAblKey("Benign Transposition")]=0;notes.push("Benign Transposition recharged by casting a conjuration spell.");}
   if(String(sp.s).toLowerCase()==="evocation"){
     const ev=characterSubclassLevel(c,"Wizard",ed==="2024"?"Evoker":"School of Evocation");

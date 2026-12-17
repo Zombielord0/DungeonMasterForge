@@ -151,6 +151,8 @@ const { chromium } = require("playwright");
         out[ed] = { gain: c.ac - ac0, speed: c.speed - sp0, int: Math.max(1, c.mods.int), spent: left0 - resLeft(c, pcResources(c).find(r => r.key === "sub:bladesong")), msg };
         c.inv = [{ id:"s", n:"Shield", qty:1, eq:true }]; delete c.active.Bladesong; 
         out[ed].blocked = /shield/i.test(bladesongBlock(c));
+        const wear = n => { const a = eqGear(ed, n); c.inv = [{ id:"w", n:a.n, ref:a.id, qty:1, eq:true }]; return bladesongBlock(c); };
+        out[ed].light = wear("Studded Leather Armor"); out[ed].heavy = wear("Breastplate");
       }
       const w = pcEnsure(generateCharacter({ seed:"TW", ed:"2014", cls:"Wizard", level:6, race:"Human", bg:"Sage", subclass:"War Magic" }));
       const plain = pcEnsure(generateCharacter({ seed:"TW", ed:"2014", cls:"Wizard", level:6, race:"Human", bg:"Sage", subclass:"School of Evocation" }));
@@ -166,6 +168,8 @@ const { chromium } = require("playwright");
       assert.equal(batch1[ed].speed, 10, ed + " Bladesong adds 10 ft of speed");
       assert.equal(batch1[ed].spent, 1, ed + " Bladesong spends a use");
       assert.equal(batch1[ed].blocked, true, ed + " Bladesong is blocked by a shield");
+      assert.equal(batch1[ed].light, "", ed + " Bladesong works in Light armor");
+      assert.match(batch1[ed].heavy, /Medium or Heavy/, ed + " Bladesong is blocked by Medium armor");
     }
     assert.deepEqual(batch1.init, [0, 0], "Tactical Wit adds INT to initiative (War Magic) and nothing else does");
     assert(["Arcane Deflection","Tactical Wit","Power Surge"].every(n => batch1.abil.includes(n)), "War Magic abilities are listed");

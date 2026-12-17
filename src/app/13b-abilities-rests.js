@@ -2020,12 +2020,12 @@ function rollDice(expr) {
 }
 const healSelf = (c, n) => { if(darakhulHungerBlocked(c))return 0; const before = +c.hpCur || 0, max = +c.hp || 0; c.hpCur = Math.min(max, before + n); pcHealed(c, before === 0); return c.hpCur - before; };
 const giveTemp = (c, n) => { if (n > (+c.hpTemp || 0)) { c.hpTemp = n; delete c.armorerFieldSuit; endSymbioticEntity(c); return true; } return false; };
-/* Bladesong needs no shield, and no armor (2014) or no Medium or Heavy armor (2024) */
+/* Bladesong (both editions) needs no shield and no Medium or Heavy armor; Light armor is fine */
 function bladesongBlock(c){
   const ed=edOf(c),worn=(c.inv||[]).filter(i=>i.eq&&(+i.qty||0)>0).map(i=>eqArmorOf(i,ed)).filter(Boolean);
   if(worn.some(a=>a.cat==="Shield"))return "You can't use Bladesong while wielding a shield.";
   const body=worn.filter(a=>a.cat!=="Shield");
-  if(ed==="2014"?body.length:body.some(a=>/^(Medium|Heavy)/i.test(a.cat)))return ed==="2014"?"You can't use Bladesong while wearing armor.":"You can't use Bladesong while wearing Medium or Heavy armor.";
+  if(body.some(a=>/^(Medium|Heavy)/i.test(a.cat)))return "You can't use Bladesong while wearing Medium or Heavy armor.";
   return "";
 }
 /* 2014 War Magic, Tactical Wit: add Intelligence to initiative */
