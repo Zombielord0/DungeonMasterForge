@@ -143,7 +143,7 @@ const kiNote=(name,text)=>({kind:"instant",use:()=>name+": "+text});
 const kiCost=(n,name,text)=>({kind:"instant",cost:n,use:()=>name+": "+text});
 Object.assign(ACT,{
  /* Concordant Motion */
- "Cooperative Ki":{kind:"instant",choices:[["flurry","Flurry of Blows: empower up to two allies (1 ki)"],["dodge","Patient Defense, plus an ally Dodges (2 ki)"],["move","Step of the Wind, plus an ally moves (2 ki)"]],cost:(c,ch)=>ch==="flurry"?1:2,
+ "Cooperative Ki":{kind:"instant",choices:[["flurry","Flurry of Blows: empower up to two allies (spend the Flurry ki on Ki / Monk's Focus)"],["dodge","Extra ki: with Patient Defense an ally Dodges (1 ki)"],["move","Extra ki: with Step of the Wind an ally moves (1 ki)"]],cost:(c,ch)=>ch==="flurry"?0:1,
   use:(c,ch)=>ch==="flurry"?"Cooperative Ki: up to two visible allies within 30 ft instead of your two strikes: their next hit before your next turn adds "+rollMsg("damage","1d"+maDie(c)+sgn(c.mods.wis),"in its damage type")
    :ch==="dodge"?"Cooperative Ki: Patient Defense; one visible ally within 30 ft can use its Reaction to Dodge.":"Cooperative Ki: Step of the Wind; one visible ally within 30 ft can use its Reaction to move half its speed without Opportunity Attacks."},
  "Deflect Strike":{kind:"instant",cost:2,use:c=>{const r=rollDice("1d10"+sgn(c.mods.dex+clsLv(c,"Monk")));return "Deflect Strike (reaction): move up to half your speed toward the ally. If you end within 5 ft, reduce the damage by "+r.total+" ("+r.text+"); at 0 you may make an Unarmed Strike against the attacker.";}},
@@ -164,8 +164,9 @@ Object.assign(ACT,{
  "Turbulent Waters":{kind:"instant",choices:c=>[["gain","Gain a Turbulence die (reaction)"],...[...Array(Math.max(0,c.prof)).keys()].map(i=>[String(i+1),"Roll "+(i+1)+" stored dice on a hit"])],
   use:(c,ch)=>{const have=+c.used.turbulence||0;
    if(ch==="gain"){if(have>=c.prof)return "Turbulent Waters: you already hold "+have+" dice (limit "+c.prof+").";c.used.turbulence=have+1;return "Turbulent Waters: Turbulence die gained ("+(have+1)+"/"+c.prof+"). Lose all dice after 1 minute without attacking or being targeted.";}
-   const n=Math.min(+ch,have);if(!n)return "Turbulent Waters: no stored dice.";const r=rollDice(n+"d"+maDie(c)),rolls=(r.text.match(/\d+/g)||[]);
-   return "Turbulent Waters: "+n+"d"+maDie(c)+" extra damage: "+r.text+". Expend only the dice that show 1 or 2 (you hold "+have+").";}},
+   const n=Math.min(+ch,have);if(!n)return "Turbulent Waters: no stored dice.";const faces=[...Array(n)].map(()=>1+Math.floor(Math.random()*maDie(c))),spent=faces.filter(x=>x<=2).length;
+   c.used.turbulence=have-spent;
+   return "Turbulent Waters: "+n+"d"+maDie(c)+" extra damage: ["+faces.join(", ")+"] = "+faces.reduce((a,b)=>a+b,0)+". Dice showing 1 or 2 are expended ("+spent+"); you now hold "+(have-spent)+".";}},
  "Spreading Ripples":kiNote("Spreading Ripples","reaction when a friend within 10 ft is hit or fails a save: gain one Turbulence die (add it with Turbulent Waters). Using two or more dice on a hit lets a visible creature within 10 ft of the target take one die's damage; 1 ki affects any number of creatures."),
  /* Tipsy Monkey */
  "Sway and Strike":{kind:"instant",cost:1,use:c=>"Sway and Strike: make the Opportunity Attack without spending a Reaction. On a hit, the target makes a Strength save, DC "+monkDC(c)+", or is knocked prone."},
