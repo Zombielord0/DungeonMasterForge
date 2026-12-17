@@ -1056,7 +1056,7 @@ function mbRenderLib() {
       <button class="icon-btn" type="button" data-mbrm="${esc(f.id)}" title="Delete ${esc(f.name || "this monster")}">✕</button></div>`).join("")
     : `<p class="muted" style="font-size:15px">Nothing saved yet. Build one and press “Save to My monsters”.</p>`;
 }
-function mbOpen(f) { MB.f = JSON.parse(JSON.stringify(f)); MB.f.lair = MB.f.lair || []; mbFillForm(); mbRenderLib(); }
+function mbOpen(f) { MB.npcLink = null; MB.f = JSON.parse(JSON.stringify(f)); MB.f.lair = MB.f.lair || []; mbFillForm(); mbRenderLib(); }
 function mbStore() {
   if (!MB.f.name.trim()) { toast("Give your monster a name first"); $("#mbName").focus(); return false; }
   const raw=$("#mbBossKit")?.value.trim();
@@ -1066,6 +1066,7 @@ function mbStore() {
   if (i >= 0) MB.lib[i] = copy; else MB.lib.unshift(copy);
   if (!mbSaveLib()) return false;
   bsCustomRefresh(); mbRenderLib();
+  if (MB.npcLink && typeof npcLibSet === "function") { npcLibSet(MB.npcLink, { stat: MB.f.name.trim() }); toast(`Saved, and linked to its NPC (${MB.f.name.trim()}). Open the NPC tab to add it to a fight.`); }
   return true;
 }
 function bsCustomRefresh() {

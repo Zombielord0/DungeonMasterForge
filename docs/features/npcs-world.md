@@ -71,3 +71,7 @@ Moved here from `CLAUDE.md` on 2026-11-17, unchanged except that `public/index.h
   - A place with `p.shop` shows "🛒 Open the shop" (`[data-w="openshop"]` → `shopOpen(p)`; see Shops in `dm-tools.md`).
 - **Campaign files:** `campExtras(c)` adds `world`: the places the campaign uses, plus their ancestors. `campExtrasAdopt` merges them by id or name and remaps parents.
 - **Tests:** `npm run test:world` (`test/e2e/world.cjs`).
+
+## NPC stat blocks (2026-12-17)
+
+An NPC (`n.stat`, shared across campaigns through `NPC_SHARED`) names a stat block: a Person stat block (`STAT_CR`), a Monster Manual creature or one of My monsters. The NPC profile's **Combat** box (`npcCombatHTML`) picks it, shows CR/AC/HP, and has **Add to encounter** (`npcEncAdd`: `addCampaignCreature` then `makeEnemies`, same checks as `bsAdd`) and **Customize a copy / Edit stat block** (`npcStatEdit`). That opens the monster builder with a copy named after the NPC and its Gestalt card on (the class option); `MB.npcLink` makes `mbStore` write the saved monster's name back to the NPC. Check: `npm run test:npcstat`.

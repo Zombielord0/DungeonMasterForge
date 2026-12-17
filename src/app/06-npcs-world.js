@@ -99,7 +99,7 @@ function drawNPCs() { $("#npcOut").innerHTML = `<div class="npc-grid">${npcs.map
     else if (b.dataset.npc === "copy") { try { await navigator.clipboard.writeText(npcText(n)); toast("NPC copied"); } catch { toast("Couldn't copy here"); } }
     else {
       const c = Store.get($("#npcCampaign").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
-      const saved = { id: uid("n"), name: n.name, role: `${n.race} ${n.occupation}`, attitude: { Wary: "Neutral" }[n.attitude] || n.attitude, notes: npcText(n).split("\n").slice(1).join("\n") };
+      const saved = { id: uid("n"), name: n.name, role: `${n.race} ${n.occupation}`, attitude: { Wary: "Neutral" }[n.attitude] || n.attitude, stat: n.stat, notes: npcText(n).split("\n").slice(1).join("\n") };
       b.disabled = true;
       if (n._portraitBlob) {
         const key = "npc-" + saved.id;
@@ -125,7 +125,7 @@ function drawNPCs() { $("#npcOut").innerHTML = `<div class="npc-grid">${npcs.map
    campaigns share a lib id (npcLibId); editing a copy here or in the Tracker updates the others (npcSync).
    NPCs in no campaign are kept in localStorage dmforge.npclib.v1 ("loose"). */
 const NPCLIB_KEY = "dmforge.npclib.v1";
-const NPC_SHARED = ["name", "role", "attitude", "place", "placeId", "notes", "img", "imgUrl"];
+const NPC_SHARED = ["name", "role", "stat", "attitude", "place", "placeId", "notes", "img", "imgUrl"];
 const NPC_ATT = ["Friendly", "Neutral", "Unknown", "Hostile", "Dead"];
 const NL = { q: "", camp: "", tab: "", attitude: "", selected: "", generating: false, stars: new Set() };
 const NL_NEW = "\u0001new";
@@ -205,7 +205,7 @@ function npcRosterCard(g, camps) {
       <span class="ru-roster-info npc-lib-name">
         <b class="ru-roster-name">${name}</b>
         <span class="ru-roster-class">${esc(n.role || "No role assigned")}</span>
-        <span class="ru-roster-meta">${esc([n.attitude || "Unknown", n.place].filter(Boolean).join(" · "))}</span>
+        <span class="ru-roster-meta">${esc([n.attitude || "Unknown", n.place, n.stat && "⚔ " + n.stat].filter(Boolean).join(" · "))}</span>
         <span class="ru-roster-campaign">${esc(campaigns.join(", ") || "Not in a campaign")}</span>
       </span>
     </button>
@@ -237,6 +237,7 @@ function npcProfile(g, camps) {
       const on = g.camps.includes(c.id);
       return `<label class="chip${on ? " on" : ""}"><input type="checkbox" data-nlc="${esc(c.id)}" ${on ? "checked" : ""}>${on ? "✓ " : ""}${esc(c.name)}</label>`;
     }).join("") || '<span class="muted">Create a campaign in the Campaign Tracker to link this NPC.</span>'}</div>
+    ${npcCombatHTML(g, camps)}
     <label>Notes<textarea data-nlf="notes" rows="8" placeholder="Voice, goals, secrets and story notes">${esc(n.notes || "")}</textarea></label>
     <div class="ru-roster-actions">
       <button class="btn ru-roster-control" type="button" data-nl="export">Save file</button>
@@ -244,6 +245,57 @@ function npcProfile(g, camps) {
       <button class="btn primary ru-roster-control" type="button" data-nl="done">Done</button>
     </div>
   </article>`;
+}
+/* ---- Combat: an NPC can carry a stat block (n.stat = its name), to be dropped into a fight like a villain ---- */
+function npcStatFind(name) {
+  if (!name) return null; bsLoad();
+  const mine = (BS.data.custom || []).find(m => m.n === name); if (mine) return { m: mine, ed: "custom" };
+  for (const ed of ["2024", "2014"]) { const m = monByName(BS.data[ed], name); if (m) return { m, ed }; }
+  return null;
+}
+function npcCombatHTML(g, camps) {
+  const n = g.n, hit = npcStatFind(n.stat); mbLoadLib();
+  const mine = MB.lib.map(f => f.name).filter(Boolean), people = Object.keys(STAT_CR);
+  const opt = v => `<option ${v === n.stat ? "selected" : ""}>${esc(v)}</option>`;
+  const extra = n.stat && !mine.includes(n.stat) && !people.includes(n.stat) ? opt(n.stat) : "";
+  const encs = [];
+  camps.filter(c => g.camps.includes(c.id)).forEach(c => (c.encounters || []).forEach(e => encs.push(`<option value="${esc(c.id + "|" + e.id)}">${esc(c.name)}: ${esc(e.name || "Encounter")}</option>`)));
+  const m = hit && hit.m, line = m ? `CR ${crLabel(m.cr)} · AC ${m.ac} · ${m.hp} HP${m.gestalt ? " · " + esc(m.gestalt) : ""}${hit.ed === "custom" ? " · yours" : ""}` : n.stat ? "Not found in the Monster Manual or My monsters; fights use a rough guess." : "No stat block yet.";
+  return `<div class="npc-combat"><h3>⚔ Combat</h3>
+    <div class="npc-fields"><label>Stat block<select data-nlf="stat"><option value="">None</option>${mine.length ? `<optgroup label="My monsters">${mine.map(opt).join("")}</optgroup>` : ""}<optgroup label="Person stat blocks">${people.map(opt).join("")}</optgroup>${extra}</select></label></div>
+    <p class="hint" data-npcstatline>${line}</p>
+    <div class="ru-roster-actions"><button class="btn ru-roster-control" type="button" data-nl="statedit">${hit && hit.ed === "custom" ? "Edit stat block" : n.stat ? "Customize a copy…" : "Build a stat block…"}</button>
+      <select data-nlenc aria-label="Encounter to add ${esc(n.name || "this NPC")} to"${encs.length ? "" : " disabled"}><option value="">${encs.length ? "Add to encounter…" : "No encounter in its campaigns"}</option>${encs.join("")}</select></div>
+    <p class="hint">Customize opens the monster builder with a copy of this stat block. Its Gestalt card gives the NPC class abilities. Saving there links it back here.</p></div>`;
+}
+function npcStatEdit(lib) {
+  const g = npcGroups().find(x => x.lib === lib); if (!g) return; const n = g.n, hit = npcStatFind(n.stat); mbLoadLib();
+  let f = hit && hit.ed === "custom" ? MB.lib.find(x => x.id === hit.m.key) : null;
+  if (!f) {
+    f = hit ? mbFromMonster(hit.m) : Object.assign(mbBlank(), { type: "humanoid", size: "medium", al: "any alignment", cr: 1, role: "soldier", ac: 12, acd: "", hdN: 4, hdD: 8, scores: [12, 12, 12, 10, 10, 10], lang: "Common", speed: { walk: 30, fly: "", swim: "", climb: "", burrow: "", hover: false }, senses: { dark: "", blind: "", tremor: "", true: "" } });
+    f.id = uid("mm"); delete f.key; f.name = n.name || f.name; f.gestalt = f.gestalt || { a: "", b: "", lv: 5, pool: "separate", picks: [] };
+  }
+  location.hash = "monsters";
+  setTimeout(() => {
+    mbOpen(f); MB.npcLink = lib;
+    const r = $('input[name="monMode"][value="build"]'); r.checked = true; r.dispatchEvent(new Event("change")); window.scrollTo({ top: 0 });
+  }, 80);
+}
+function npcEncAdd(lib, val) {
+  const [cid, eid] = String(val).split("|"), c = Store.get(cid), e = c && (c.encounters || []).find(x => x.id === eid), g = npcGroups().find(x => x.lib === lib);
+  if (!e || !g) return; const n = g.n, hit = npcStatFind(n.stat);
+  if (!n.stat) { toast("Give this NPC a stat block first"); return; }
+  let stat = n.stat, cr = hit ? hit.m.cr : 1;
+  if (hit) {
+    const rules = normalizeSourceRules(c.sourceRules);
+    if (monsterReferenceOnly(hit.m)) { toast("Reference only. Complete and verify the stat block before adding it to a fight."); return; }
+    if (rules && ((hit.ed !== "custom" && hit.ed !== rules.edition) || !sourceAllowed(rules, hit.m.src, hit.ed === "custom"))) { toast("This stat block is outside the campaign's sourcebooks."); return; }
+    stat = addCampaignCreature(c, hit.m, hit.ed).name;
+  }
+  const rows = makeEnemies([{ name: n.name || stat, stat, cr, count: 1, boss: false }], c);
+  const same = e.enemies.filter(x => x.npc === lib).length; rows.forEach(r => { r.npc = lib; if (same) r.name = `${r.name} ${same + 1}`; });
+  e.enemies.push(...rows); Store.save(c);
+  toast(`${n.name || "NPC"} added to “${e.name || "encounter"}”`);
 }
 function npcAttitudes(extra) { return [...new Set([...NPC_ATT, "Wary", extra].filter(Boolean))]; }
 function npcLibListHTML(all, camps) {
@@ -458,7 +510,8 @@ function npcRosterBack() {
       a.download = (n.name || "NPC") + ".txt";
       a.href = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    } else if (b.dataset.nl === "done") npcRosterBack();
+    } else if (b.dataset.nl === "statedit") npcStatEdit(lib);
+    else if (b.dataset.nl === "done") npcRosterBack();
     else if (b.dataset.nl === "del") npcLibDelete(lib);
   });
   box.addEventListener("click", e => { const t = e.target.closest("[data-nltab]"); if (!t) return; NL.tab = t.dataset.nltab; renderNpcLib(true); const nb = box.querySelector(`[data-nltab="${CSS.escape(NL.tab)}"]`); if (nb) nb.focus(); });
@@ -473,9 +526,11 @@ function npcRosterBack() {
       const sel = box.querySelector(`[data-lib="${CSS.escape(lib)}"] [data-nlmove]`); if (sel) sel.focus();
       return;
     }
+    if (t.hasAttribute("data-nlenc")) { if (t.value) npcEncAdd(row.dataset.lib, t.value); t.value = ""; return; }
     if (t.dataset.nlc) { npcLibToggle(row.dataset.lib, t.dataset.nlc, t.checked); renderNpcLib(true); const cb = box.querySelector(`[data-lib="${CSS.escape(row.dataset.lib)}"] [data-nlc="${CSS.escape(t.dataset.nlc)}"]`); if (cb) cb.focus(); return; }
     if (t.dataset.nlf) {
       npcLibEdit(row.dataset.lib, t.dataset.nlf, t.value);
+      if (t.dataset.nlf === "stat") { const lib = row.dataset.lib; renderNpcLib(true); $(`[data-lib="${CSS.escape(lib)}"] [data-nlf="stat"]`, box)?.focus(); return; }
       if (t.dataset.nlf === "name") $(".npc-lib-name b", row).textContent = t.value || "Unnamed NPC";
     }
   });
