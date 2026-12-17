@@ -1361,7 +1361,13 @@ function actRun(c, name, choice) {
   if(Object.hasOwn(SPECIES_FORMS,name))syncSpeciesForm(c);
   const a = pcAbilities(c).find(x => x.name === name), S = a && actSpec(a); if (!S) return "";
   c.active = c.active || {}; c.used = c.used || {};
-  if (S.kind === "toggle" && c.active[name]) { delete c.active[name]; if (name === "Wild Shape") delete c.formHp; if (name === "Aspect of the Wyrm") delete c.dragonFuryPending; if(name==="Symbiotic Entity")endSymbioticEntity(c); if(name==="Starry Form")endStarryForm(c); if(Object.hasOwn(SPECIES_FORMS,name))syncSpeciesForm(c); return `${name} ended.`; }
+  if (S.kind === "toggle" && c.active[name]) { delete c.active[name]; if (name === "Wild Shape") delete c.formHp; if (name === "Aspect of the Wyrm") delete c.dragonFuryPending; if(name==="Symbiotic Entity")endSymbioticEntity(c); if(name==="Starry Form")endStarryForm(c); if(Object.hasOwn(SPECIES_FORMS,name))syncSpeciesForm(c);
+    if (name === "Rage") { /* what only works while raging ends with the Rage; a 2014 Frenzy costs a level of exhaustion */
+      const ended = Object.keys(c.active).filter(k => actSpec({ name: k })?.needs === "Rage"); ended.forEach(k => delete c.active[k]);
+      if (ended.includes("Frenzy") && edOf(c) === "2014" && !speciesConditionProtection(c, "exhaustion", "other")) { c.exh = clamp(exhOf(c) + 1, 0, 6); return "Rage ended. Frenzy: you gain one level of exhaustion (now " + c.exh + ")."; }
+    }
+    return `${name} ended.`; }
+  if (S.kind === "toggle" && S.needs === "Rage" && !c.active["Rage"]) return `${name} only works while you are raging. Start Rage first.`;
   if (S.block) { const blocked = S.block(c); if (blocked) return blocked; }
   if (S.dialog) { S.dialog(c, a); return null; }
   const options=actChoices(c,S);

@@ -46,6 +46,10 @@ const { chromium } = require("playwright");
       const t24 = mk("2024", 11); out.rel24 = featDesc("Relentless Rage", t24); out.feral24 = featDesc("Feral Instinct", t24);
       const names = (sub, lv, ed = "2014") => pcAbilities(pcEnsure(generateCharacter({ ed, cls:"Barbarian", level:lv, seed:"bqa", race:"Human", bg:"Soldier", subclass:sub }))).map(a => a.name);
       out.zealot = names("Path of the Zealot", 14); out.ancestral = names("Path of the Ancestral Guardian", 14); out.totem = names("Path of the Totem Warrior", 10);
+      const ds = mk("2014", 5); out.ds14 = rollState(ds, "save", "dex", {}).adv.includes("Danger Sense");
+      ds.conds = { blinded: true }; out.ds14blind = rollState(ds, "save", "dex", {}).adv.includes("Danger Sense");
+      const fz = mk("2014", 8, "Path of the Berserker"); out.frenzyNoRage = actRun(fz, "Frenzy"); actRun(fz, "Rage"); actRun(fz, "Frenzy"); actRun(fz, "Rage");
+      out.frenzyEnd = { active: Object.keys(fz.active || {}), exh: fz.exh };
       return out;
     });
     for (const ed of ["2014", "2024"]) {
@@ -60,6 +64,8 @@ const { chromium } = require("playwright");
     for (const n of ["Divine Fury", "Fanatical Focus", "Rage beyond Death"]) assert.ok(r.zealot.includes(n), n);
     for (const n of ["Ancestral Protectors", "Spirit Shield", "Vengeful Ancestors"]) assert.ok(r.ancestral.includes(n), n);
     for (const n of ["Spirit Seeker", "Spirit Walker"]) assert.ok(r.totem.includes(n), n);
+    assert.equal(r.ds14, true); assert.equal(r.ds14blind, false);
+    assert.match(r.frenzyNoRage, /raging/); assert.deepEqual(r.frenzyEnd, { active: [], exh: 1 });
     assert.deepEqual(errors, []);
     console.log("PASS Barbarian QA fixes");
   } finally { if (browser) await browser.close(); server.close(); }
