@@ -132,7 +132,8 @@ function rqCardHTML(x) {
     </div>` : ""}</div>`;
 }
 function rqRenderMain() {
-  const box = $("#rqMain"); if (!box) return;
+  /* the list shows on the Feedback tab, and for admins inside the Administrative tab's Feedback section (23-admin.js) */
+  const box = $("#view-admin.active #adReqBox") || $("#rqMain"); if (!box) return;
   if (!rqSignedIn()) { box.innerHTML = `<div class="card empty"><h2>Help shape Realms Unbound</h2><p>Signed-in players and DMs can request features or report bugs, then follow their status here.</p></div>`; return; }
   if (RQ.list === null) { box.innerHTML = `<div class="card"><p class="muted">${RQ.err ? esc(RQ.err) : "Loading requests…"}</p></div>`; return; }
   const L = RQ.list, counts = Object.fromEntries(RQ_STATUS.map(([k]) => [k, L.filter(x => x.status === k).length]));
@@ -146,26 +147,8 @@ function rqRenderMain() {
   box.querySelectorAll("textarea").forEach(autoGrow);
 }
 
-(function initRequests() {
-  const side = $("#rqSide"), main = $("#rqMain"); if (!side || !main) return;
-  side.addEventListener("input", e => {
-    const t = e.target;
-    if (t.dataset.rq) { RQ.draft[t.dataset.rq] = t.value; if (t.tagName === "TEXTAREA") autoGrow(t); if (t.dataset.rq === "edition") $("#rqRulesWrap").classList.toggle("hidden", t.value === "none"); }
-    else if (t.dataset.rqdev) { const k = t.dataset.rqdev, D = RQ.draft.devices; RQ.draft.devices = t.checked ? [...new Set([...D, k])] : D.filter(v => v !== k); }
-  });
-  side.addEventListener("change", async e => {
-    const t = e.target; if (t.id !== "rqFile" || !t.files || !t.files[0]) return;
-    try { RQ.image = await rqShrink(t.files[0]); rqRenderSide(); } catch (err) { toast(err.message); t.value = ""; }
-  });
-  side.addEventListener("click", e => {
-    const mode = e.target.closest("[data-rqmode]")?.dataset.rqmode;
-    if (mode && !RQ.busy) {
-      if (mode === "bug" || RQ.draft.kind === "bug") RQ.draft.kind = mode;
-      rqRenderSide();
-      side.querySelector(`[data-rqmode="${mode}"]`)?.focus({preventScroll:true});
-    } else if (e.target.closest('[data-rqimg="remove"]')) { RQ.image = null; rqRenderSide(); }
-  });
-  side.addEventListener("submit", e => { e.preventDefault(); if (!RQ.busy) rqSend(); });
+/* the list's buttons, bound once to #rqMain and once to the admin tab's container (they only react to data-rq* attributes) */
+function rqBindMain(main) {
   main.addEventListener("click", async e => {
     const t = e.target, el = s => t.closest(s);
     let b;
@@ -197,4 +180,26 @@ function rqRenderMain() {
     if (!r.ok) { toast(r.data.error || "Couldn't save"); rqRenderMain(); return; }
     RQ.list = RQ.list.map(x => x.id === id ? { ...x, ...r.data.request } : x); rqRenderMain(); toast(`Marked ${rqLabel(RQ_STATUS, t.value).toLowerCase()}`);
   });
+}
+(function initRequests() {
+  const side = $("#rqSide"), main = $("#rqMain"); if (!side || !main) return;
+  side.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.rq) { RQ.draft[t.dataset.rq] = t.value; if (t.tagName === "TEXTAREA") autoGrow(t); if (t.dataset.rq === "edition") $("#rqRulesWrap").classList.toggle("hidden", t.value === "none"); }
+    else if (t.dataset.rqdev) { const k = t.dataset.rqdev, D = RQ.draft.devices; RQ.draft.devices = t.checked ? [...new Set([...D, k])] : D.filter(v => v !== k); }
+  });
+  side.addEventListener("change", async e => {
+    const t = e.target; if (t.id !== "rqFile" || !t.files || !t.files[0]) return;
+    try { RQ.image = await rqShrink(t.files[0]); rqRenderSide(); } catch (err) { toast(err.message); t.value = ""; }
+  });
+  side.addEventListener("click", e => {
+    const mode = e.target.closest("[data-rqmode]")?.dataset.rqmode;
+    if (mode && !RQ.busy) {
+      if (mode === "bug" || RQ.draft.kind === "bug") RQ.draft.kind = mode;
+      rqRenderSide();
+      side.querySelector(`[data-rqmode="${mode}"]`)?.focus({preventScroll:true});
+    } else if (e.target.closest('[data-rqimg="remove"]')) { RQ.image = null; rqRenderSide(); }
+  });
+  side.addEventListener("submit", e => { e.preventDefault(); if (!RQ.busy) rqSend(); });
+  rqBindMain(main);
 })();

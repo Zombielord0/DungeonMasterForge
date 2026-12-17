@@ -140,6 +140,61 @@ const { chromium } = require("playwright");
     assert.equal(shifter.changelingKept, true, "the Changeling's Shape-Shifter keeps its appearance handler");
     console.log("PASS 2024 Transmuter Shape-Shifter is not the Changeling's appearance change");
 
+    const batch1 = await page.evaluate(() => {
+      const out = {};
+      for (const [ed, sub] of [["2014","Bladesinging"],["2024","Bladesinger"]]) {
+        const c = pcEnsure(generateCharacter({ seed:"BS"+ed, ed, cls:"Wizard", level:6, race:"Human", bg:"Sage", subclass:sub }));
+        pcInvUpgrade(c); c.inv = (c.inv || []).filter(i => !i.eq); pcRecompute(c);
+        const ac0 = c.ac, sp0 = c.speed, left0 = resLeft(c, pcResources(c).find(r => r.key === "sub:bladesong"));
+        const msg = actRun(c, "Bladesong");
+        pcRecompute(c);
+        out[ed] = { gain: c.ac - ac0, speed: c.speed - sp0, int: Math.max(1, c.mods.int), spent: left0 - resLeft(c, pcResources(c).find(r => r.key === "sub:bladesong")), msg };
+        c.inv = [{ id:"s", n:"Shield", qty:1, eq:true }]; delete c.active.Bladesong; 
+        out[ed].blocked = /shield/i.test(bladesongBlock(c));
+        const wear = n => { const a = eqGear(ed, n); c.inv = [{ id:"w", n:a.n, ref:a.id, qty:1, eq:true }]; return bladesongBlock(c); };
+        out[ed].light = wear("Studded Leather Armor"); out[ed].heavy = wear("Breastplate");
+      }
+      const w = pcEnsure(generateCharacter({ seed:"TW", ed:"2014", cls:"Wizard", level:6, race:"Human", bg:"Sage", subclass:"War Magic" }));
+      const plain = pcEnsure(generateCharacter({ seed:"TW", ed:"2014", cls:"Wizard", level:6, race:"Human", bg:"Sage", subclass:"School of Evocation" }));
+      pcInvUpgrade(w); pcRecompute(w); pcInvUpgrade(plain); pcRecompute(plain);
+      out.init = [w.init - w.mods.dex - (w.mods.int), plain.init - plain.mods.dex];
+      out.abil = pcAbilities(w).map(a => a.name);
+      const sm = pcEnsure(generateCharacter({ seed:"PK", ed:"2024", cls:"Wizard", level:20, race:"Human", bg:"Sage" }));
+      out.untracked = wizardSpellChoicesHTML(sm).includes("Track the spellbook above") ? 0 : 1;
+      return out;
+    });
+    for (const ed of ["2014","2024"]) {
+      assert.equal(batch1[ed].gain, batch1[ed].int, ed + " Bladesong adds INT to AC");
+      assert.equal(batch1[ed].speed, 10, ed + " Bladesong adds 10 ft of speed");
+      assert.equal(batch1[ed].spent, 1, ed + " Bladesong spends a use");
+      assert.equal(batch1[ed].blocked, true, ed + " Bladesong is blocked by a shield");
+      assert.equal(batch1[ed].light, "", ed + " Bladesong works in Light armor");
+      assert.match(batch1[ed].heavy, /Medium or Heavy/, ed + " Bladesong is blocked by Medium armor");
+    }
+    assert.deepEqual(batch1.init, [0, 0], "Tactical Wit adds INT to initiative (War Magic) and nothing else does");
+    assert(["Arcane Deflection","Tactical Wit","Power Surge"].every(n => batch1.abil.includes(n)), "War Magic abilities are listed");
+    assert.equal(batch1.untracked, 0, "before the spellbook is tracked, the Spell Mastery and Signature pickers say to track it");
+    console.log("PASS Batch 1: Bladesong effects, Tactical Wit, War Magic abilities, untracked-book pickers");
+
+    await page.addStyleTag({ content: "#forgeWorkspaceStatus{display:none!important}" });
+    const cast = async (ed, sub, lv, spell, usedBenign) => {
+      await page.evaluate(([ed, sub, lv, spell]) => {
+        const c = pcEnsure(generateCharacter({ seed:"CG"+spell, ed, cls:"Wizard", level:lv, race:"Human", bg:"Sage", subclass:sub, name:"I" }));
+        const s = spellOf(ed, spell); c.prepared.push({ n:s.n, l:s.l, ed, catalogKey:spellCatalogKey(s) });
+        PCS.roster = [c]; RC.id = c.id; pcPersist(); renderRosterTab();
+      }, [ed, sub, lv, spell]);
+      await page.evaluate(([ed, spell, used]) => { const c = rosterCur(); if (used) c.used = { [subAblKey("Benign Transposition")]: 1 }; castDialog(c, ed, spell); }, [ed, spell, usedBenign]);
+      await page.locator("#actModal [data-castgo]").click();
+      return page.evaluate(() => { const c = rosterCur(); return { fx: c.fx, used: c.used, text: document.body.innerText }; });
+    };
+    const mage = await cast("2024", "Evoker", 10, "Mage Armor");
+    assert.equal(mage.fx && mage.fx.mageArmor, true, "casting Mage Armor switches its AC on");
+    const benign = await cast("2014", "School of Conjuration", 8, "Misty Step", true);
+    assert.equal(benign.used["sub:benign-transposition"], 0, "casting a conjuration spell recharges Benign Transposition");
+    const fire = await cast("2014", "School of Evocation", 10, "Fireball");
+    assert(/Sculpt Spells: choose up to 4/.test(fire.text) && /Empowered Evocation: add \+\d/.test(fire.text), "Evoker casts remind about Sculpt Spells and Empowered Evocation");
+    console.log("PASS Batch 2: Mage Armor on cast, Benign Transposition recharge, Evoker cast reminders");
+
     assert.deepEqual(errors, []);
   } finally {
     if (browser) await browser.close();

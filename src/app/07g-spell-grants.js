@@ -1527,7 +1527,7 @@ function syncGrantedSpells(c) {
         addLegacyRitualBook("ancient",{...classSource,feature:"Book of Ancient Secrets"},()=>({innate:true,ritualOnly:true,known:true,ab:"cha",ritualBook:true}));
       }
       // At-will spells without self-target or special-use caveats. Others remain manual.
-      const atWill={mask:"Disguise Self",misty:"Silent Image",grave:"Speak with Dead",visions:"Arcane Eye",sight:"Detect Magic",beast:"Speak with Animals",myriad:"Alter Self",armor:"Mage Armor",vigor:"False Life",ascend:"Levitate",leap:"Jump",...(ed==="2024"?{shadows:"Invisibility"}:{})};
+      const atWill={mask:"Disguise Self",misty:"Silent Image",grave:"Speak with Dead",visions:"Arcane Eye",sight:"Detect Magic",beast:"Speak with Animals",myriad:"Alter Self",armor:"Mage Armor",vigor:"False Life",ascend:"Levitate",leap:"Jump",...(ed==="2014"?{shroudshadow:"Invisibility"}:{}),...(ed==="2024"?{shadows:"Invisibility"}:{})};
       if(hasChoice(c,"Eldritch Invocations","depths")){
         addFixedCore({1:["Water Breathing"]},lv,{...classSource,feature:"Gift of the Depths"},()=>({free:"invocation:depths",uses:1}));
       }
