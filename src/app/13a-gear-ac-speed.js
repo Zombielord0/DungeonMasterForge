@@ -248,7 +248,9 @@ const SUB_TRAINING_2014 = [["Forge Domain", 1, "heavy"], ["Order Domain", 1, "he
   ["The Hexblade", 1, "medium shield", true], ["College of Swords", 3, "medium", false, "scimitar"]];
 /* the class level of the class that has this subclass (the main class or a multiclass), or 0 */
 const subclassOwnerLevel = (c, sub) => Math.max(0, ...[{ lv: c.level, subclass: c.subclass }, ...(c.multi || [])].filter(x => x && x.subclass === sub).map(x => +x.lv || 0));
-const subTraining2014 = c => edOf(c) === "2014" ? SUB_TRAINING_2014.filter(([sub, lv]) => subclassOwnerLevel(c, sub) >= lv) : [];
+/* the Hexblade is a 2014 book subclass a 2024 Warlock can take too: its Hex Warrior (from level 3 there) still gives these proficiencies (Warlock QA, 2026-12-17) */
+const SUB_TRAINING_2024_LEGACY = [["The Hexblade", 3, "medium shield", true]];
+const subTraining2014 = c => (edOf(c) === "2014" ? SUB_TRAINING_2014 : SUB_TRAINING_2024_LEGACY).filter(([sub, lv]) => subclassOwnerLevel(c, sub) >= lv);
 function eqProficient(c, w) {
   if(!w||typeof w.cat!=="string"||typeof w.n!=="string")return false;
   if (CharacterProgression.isGestalt(c)) return gbWeaponProficient(c, w); /* both classes combined (07d4) */
@@ -278,7 +280,7 @@ function monkMartialArts(c) {
 function eqAttack(c, i, w) {
   const st = k => ((w.st.find(([x]) => x === k) || [])[1] || ""), dmgTxt = st("Damage"), props = st("Properties");
   const dm = dmgTxt.match(/^(\d+(?:d\d+)?)\s+([a-z]+)/); if (!dm) return null;
-  const m = c.mods, ranged = /Ranged/.test(w.cat), monk = monkMartialArts(c) && !/Two-Handed|Heavy/i.test(props) && (/Simple Melee/.test(w.cat) || w.n === "Shortsword" || (/Melee/.test(w.cat) && /Light/.test(props) && edOf(c) === "2024"));
+  const m = c.mods, ranged = /Ranged/.test(w.cat), monk = monkMartialArts(c) && (edOf(c) === "2024" || !/Two-Handed|Heavy/i.test(props)) && (/Simple Melee/.test(w.cat) || w.n === "Shortsword" || (/Melee/.test(w.cat) && /Light/.test(props) && edOf(c) === "2024"));
   const ref = inventoryCatalogItem(i, edOf(c)), IR = itemRuleForAttack(i, ref), finesse = /\bFinesse\b/i.test(props) || !!IR.finesse;
   const pact=isPactWeapon(c,i,w),normalAb=finesse||monk?(m.dex>m.str?"dex":"str"):ranged?"dex":"str";
   const battleReady=battleSmithLevel(c)>=3&&choiceOf(c,"Battle Ready Ability")[0]==="Intelligence"&&!itemRulesIncomplete(ref)&&(ref?.kind==="magic"||artificerInfusions(c).includes(i));
@@ -830,6 +832,8 @@ function pcAttacks(c) {
   }
   // Radiant Strikes is an attack rider, never a separate spell-slot cost.
   if(ed==="2024"&&clsLv(c,"Paladin")>=11)out.filter(a=>a.unarmed||(a.iid&&a.melee)).forEach(a=>a.extra.push("1d8 radiant (Radiant Strikes)"));
+  /* 2014 Improved Divine Smite (level 11): every melee weapon hit deals an extra 1d8 radiant; it does not apply to Unarmed Strikes. */
+  if(ed==="2014"&&clsLv(c,"Paladin")>=11)out.filter(a=>a.iid&&a.melee).forEach(a=>a.extra.push("1d8 radiant (Improved Divine Smite)"));
   if(ed==="2024"&&clsLv(c,"Death Knight")>=11)out.filter(a=>a.unarmed||(a.iid&&a.melee)).forEach(a=>a.extra.push("1d8 necrotic (Runic Strikes)"));
   // active abilities
   F.atk.forEach(x => out.filter(ATK_F[x.f] || ATK_F.all).forEach(a => { if (x.hit) a.hit += x.hit; if (x.dmg) a.dmgB += x.dmg; if (x.extra) a.extra.push(x.extra); if (x.adv) a.tags.push(x.adv); else if (x.label) a.tags.push(x.label); }));
