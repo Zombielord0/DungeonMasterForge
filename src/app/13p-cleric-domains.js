@@ -99,3 +99,57 @@ function clericDomainSkills(c) {
   if (clericDomainOn(c, "Nature Domain")) { const s = skills.find(x => x.s === pick("Nature Skill")[0]); if (s && !s.p) { s.p = true; s.domainGranted = true; } }
 }
 function clericKnowledgeLanguages(c) { return clericDomainOn(c, "Knowledge Domain") ? [...new Set(choiceOf(c, "Knowledge Languages"))].slice(0, 2) : []; }
+
+/* ---------- Batch 2: the book domains (Xanathar's Forge and Grave, Tasha's Order, Peace and Twilight, SCAG Arcana, DMG Death) ---------- */
+const clericWisUses = c => Math.max(1, c.mods.wis);
+const clericHeavyArmor = c => (c.inv || []).some(i => i.eq && (+i.qty || 0) > 0 && (a => a && /^(plate|splint|chain mail|ring mail)/i.test(a.n || ""))(eqArmorOf(i, edOf(c))));
+/* the Destroy Undead / Arcane Abjuration challenge rating limit by Cleric level */
+const clericCrLimit = lv => lv >= 17 ? 4 : lv >= 14 ? 3 : lv >= 11 ? 2 : lv >= 8 ? 1 : lv >= 5 ? "1/2" : null;
+Object.assign(SUB_ABL, {
+  "Eyes of the Grave": { book: true, when: "Action", res: ["Eyes of the Grave", clericWisUses, "long"] },
+  "Eyes of Night": { book: true, when: "Action", res: ["Eyes of Night", () => 1, "long"] },
+  "Embodiment of the Law": { book: true, when: "When you cast an Enchantment spell", res: ["Embodiment of the Law", clericWisUses, "long"] },
+  "Voice of Authority": { book: true, when: "When you cast a spell on an ally with a slot" },
+  "Vigilant Blessing": { book: true, when: "Action" },
+  "Protective Bond": { book: true, when: "Reaction" },
+  "Circle of Mortality": { book: true, when: "When you heal a creature at 0 HP" },
+  "Reaper": { book: true, when: "When you cast a necromancy cantrip" },
+  "Improved Reaper": { book: true, when: "When you cast a necromancy spell" },
+  "Keeper of Souls": { book: true, when: "When an enemy dies within 60 ft" }
+});
+const clericDc = c => 8 + c.prof + c.mods.wis;
+Object.assign(ACT, {
+  "Channel Divinity: Artisan's Blessing": { kind: "instant", noCost: true, use: () => "Artisan's Blessing: in a 1-hour ritual, create one nonmagical item that is made of metal (a simple or martial weapon, a suit of armor, tools or an adventuring item), worth no more than 100 gp. It appears in an unoccupied space within 60 ft." },
+  "Channel Divinity: Path to the Grave": { kind: "instant", noCost: true, use: () => "Path to the Grave: choose a creature you can see within 30 ft. The next attack against it, from you or an ally, treats it as vulnerable to all of that attack's damage. It ends at the start of your next turn." },
+  "Channel Divinity: Order's Demand": { kind: "instant", noCost: true, use: c => `Order's Demand: creatures of your choice within 30 ft make a WIS save (DC ${clericDc(c)}) or are charmed by you until the end of your next turn. A creature charmed this way drops whatever it is holding.` },
+  "Channel Divinity: Balm of Peace": { kind: "instant", noCost: true, use: c => `Balm of Peace: move up to your speed without provoking opportunity attacks. Each creature you pass within 5 ft of regains 2d6 + ${c.mods.wis} hit points (2d6 + your WIS modifier).` },
+  "Channel Divinity: Twilight Sanctuary": { kind: "instant", noCost: true, use: c => `Twilight Sanctuary: a 30-ft sphere of dim light centered on you for 1 minute. When a creature (you included) ends its turn in it, you choose: it gains 1d6 + ${clsLv(c, "Cleric")} temporary hit points, or one charm or fright effect on it ends.` },
+  "Channel Divinity: Arcane Abjuration": { kind: "instant", noCost: true, use: c => { const cr = clericCrLimit(clsLv(c, "Cleric")); return `Arcane Abjuration: a celestial, elemental, fey or fiend within 30 ft makes a WIS save (DC ${clericDc(c)}) or is turned for 1 minute. ${cr ? `One of challenge rating ${cr} or lower that fails the save is banished to its home plane instead (it stays there if it is not native here).` : "At level 5 it can banish low-CR creatures instead."}`; } },
+  "Channel Divinity: Touch of Death": { kind: "instant", noCost: true, use: c => { const n = 5 + 2 * clsLv(c, "Cleric"); return { title: "Touch of Death", msg: `Touch of Death: when you hit a creature with a melee attack, deal an extra ${n} necrotic damage (5 + 2 x Cleric level).` }; } },
+  "Eyes of the Grave": { kind: "instant", noCost: true, use: c => "Eyes of the Grave: until the end of your next turn you know the location of every undead within 60 ft that isn't behind total cover (it doesn't find constructs or those hidden from divination)." },
+  "Eyes of Night": { kind: "instant", noCost: true, use: () => "Eyes of Night: you have darkvision to 300 ft. As an action, you can share it with a number of willing creatures within 10 ft of you equal to your Wisdom modifier (min. 1) for 1 hour. You can use it again after a Long Rest, or by spending a spell slot of any level." },
+  "Vigilant Blessing": { kind: "instant", noCost: true, use: () => "Vigilant Blessing: touch a creature (not yourself). It has advantage on its next initiative roll. This ends if you use it on someone else." },
+  "Voice of Authority": { kind: "instant", noCost: true, use: () => "Voice of Authority: when you cast a spell with a slot that targets an ally (not yourself), that ally can use its reaction right after to make one weapon attack against a creature of your choice you can see." },
+  "Protective Bond": { kind: "instant", noCost: true, use: () => "Protective Bond: when a creature affected by your Emboldening Bond is about to take damage, a second affected creature within 30 ft of it can use its reaction to teleport to an unoccupied space within 5 ft of the first. The second creature then takes all that damage instead." },
+  "Embodiment of the Law": { kind: "instant", noCost: true, use: () => "Embodiment of the Law: cast an Enchantment spell (1st level or higher) that normally takes 1 action as a bonus action instead." },
+  "Circle of Mortality": { kind: "instant", noCost: true, use: () => "Circle of Mortality: when you restore HP to a creature at 0 HP with a spell, it regains the maximum number of HP the spell's dice can give." },
+  "Reaper": { kind: "instant", noCost: true, use: () => "Reaper: a necromancy cantrip that targets one creature can instead target two creatures within 5 ft of each other." },
+  "Improved Reaper": { kind: "instant", noCost: true, use: () => "Improved Reaper: a 1st to 5th-level necromancy spell that targets one creature can also target a second creature within 5 ft of the first." },
+  "Keeper of Souls": { kind: "instant", noCost: true, use: () => "Keeper of Souls: once per round, when an enemy you can see dies within 60 ft, you or an ally of your choice within 60 ft regains hit points equal to the number of Hit Dice of the enemy that died." },
+});
+/* passive effects of the book domains, read by pcFx */
+function clericDomainFx(c, F) {
+  if (edOf(c) !== "2014" && !(c.feats || []).some(f => f.bookSub)) return;
+  const lv = sub => characterSubclassLevel(c, "Cleric", sub);
+  if (lv("Forge Domain") >= 6) {
+    F.res.add("fire");
+    F.notes.push("Soul of the Forge: resistance to fire damage; +1 AC while wearing heavy armor.");
+    if (clericHeavyArmor(c)) F.ac.push([1, "Soul of the Forge"]);
+  }
+  if (lv("Forge Domain") >= 17) {
+    F.res.add("fire");
+    F.notes.push("Saint of Forge and Fire: immune to fire damage; resistance to nonmagical bludgeoning, piercing and slashing damage while in heavy armor.");
+    if (clericHeavyArmor(c)) for (const t of ["bludgeoning", "piercing", "slashing"]) F.res.add(t);
+  }
+  if (lv("Death Domain") >= 6) F.notes.push("Inescapable Destruction: necrotic damage from your Cleric spells and Channel Divinity ignores resistance to necrotic damage.");
+}

@@ -247,18 +247,18 @@ function eqWeaponOf(i, ed) {
   return null;
 }
 /* 2014 domains with Divine Strike at Cleric level 8 (2d8 from 14) and the damage they add */
-const DIVINE_STRIKE_2014 = { "Life Domain": "radiant", "Nature Domain": "cold, fire or lightning (your choice)", "Tempest Domain": "thunder", "Trickery Domain": "poison", "War Domain": "of the weapon's type", "Forge Domain": "fire", "Grave Domain": "necrotic" };
+const DIVINE_STRIKE_2014 = { "Life Domain": "radiant", "Nature Domain": "cold, fire or lightning (your choice)", "Tempest Domain": "thunder", "Trickery Domain": "poison", "War Domain": "of the weapon's type", "Forge Domain": "fire", "Twilight Domain": "radiant", "Order Domain": "psychic", "Death Domain": "necrotic" };
 function clericDivineStrike(c) {
   const lv = clsLv(c, "Cleric"); if (!lv) return null;
   if (edOf(c) === "2024") return lv >= 7 && hasChoice(c, "Blessed Strikes", "Divine Strike") ? { dice: lv >= 14 ? "2d8" : "1d8", type: "radiant or necrotic" } : null;
   const sub = Object.keys(DIVINE_STRIKE_2014).find(n => characterSubclassLevel(c, "Cleric", n) >= 8);
   return sub ? { dice: lv >= 14 ? "2d8" : "1d8", type: DIVINE_STRIKE_2014[sub] } : null;
 }
-/* Potent Spellcasting: the 2014 Knowledge and Light domains at Cleric level 8, or the 2024 Blessed Strikes choice at 7 */
+/* Potent Spellcasting: the 2014 Knowledge, Light, Grave, Peace and Arcana domains at Cleric level 8, or the 2024 Blessed Strikes choice at 7 */
 function clericPotentSpellcasting(c) {
   const lv = clsLv(c, "Cleric"); if (!lv) return false;
   if (edOf(c) === "2024") return lv >= 7 && hasChoice(c, "Blessed Strikes", "Potent Spellcasting");
-  return ["Knowledge Domain", "Light Domain"].some(n => characterSubclassLevel(c, "Cleric", n) >= 8);
+  return ["Knowledge Domain", "Light Domain", "Grave Domain", "Peace Domain", "Arcana Domain"].some(n => characterSubclassLevel(c, "Cleric", n) >= 8);
 }
 /* subclasses that give martial weapon proficiency (2014 Tempest and War Domains, the College of Valor) (owner's Tempest cleric, 2026-11-26) */
 const SUB_MARTIAL = [["Tempest Domain", 1], ["War Domain", 1], ["College of Valor", 3]];

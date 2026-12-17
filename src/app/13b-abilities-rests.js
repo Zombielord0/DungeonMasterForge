@@ -4189,6 +4189,7 @@ function pcFx(c) {
     for(const type of ["bludgeoning","piercing","slashing"])F.res.add(type);
     F.notes.push(edOf(c)==="2024"?"Avatar of Battle: resistance to Bludgeoning, Piercing and Slashing damage, including from magical sources.":"Avatar of Battle: the resistance is to nonmagical Bludgeoning, Piercing and Slashing damage.");
   }
+  clericDomainFx(c,F);
   if(characterSubclassLevel(c,"Artificer","Alchemist")>=15){F.res.add("acid");F.res.add("poison");F.notes.push("Chemical Mastery: immune to Poisoned.");}
   warlockPatronPassives(c,F);
   sorcererPassives(c,F);
