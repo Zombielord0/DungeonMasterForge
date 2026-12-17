@@ -1,5 +1,5 @@
-// The laptop's header card on the phone Play tab (owner, 2026-12-17): the card stays whole, the sticky strip tucks
-// while the overview is on screen and comes back past it, focus survives the tuck, and the plates open their fields.
+// The laptop's header card on the phone Play tab (owner, 2026-12-17): the card stays whole under the sticky strip,
+// and the plates open their fields.
 // Run with:  npm run test:phone-sheet-header
 const http = require("node:http"), fs = require("node:fs"), path = require("node:path");
 const assert = require("node:assert/strict");
@@ -29,7 +29,6 @@ const frames = page => page.evaluate(() => new Promise(r => requestAnimationFram
       PCS.roster = [c]; RC.id = c.id; forgeOpen(false); pcPersist(); renderRosterTab();
     });
     await page.locator("#sheet-panel-play .sheet-head #ruSheetSummary:not([hidden])").waitFor();
-    const strip = page.locator("#rosterMain .mobile-sheet-quick");
 
     // The card is whole on Play: overview, scores, vitals and rests, with the Conditions fold naming what is on.
     assert.ok(await page.locator("#sheet-panel-play .sheet-head input[data-rs=str]").isVisible());
@@ -37,23 +36,12 @@ const frames = page => page.evaluate(() => new Promise(r => requestAnimationFram
     assert.match(await page.locator('#sheet-panel-play [data-table-details="conditions"] > summary').textContent(), /Poisoned/);
     console.log("PASS the phone Play tab opens on the whole header card");
 
-    // Tucked while the overview shows; back once scrolled past it.
-    await page.evaluate(() => scrollTo(0, 0)); await frames(page);
-    assert.equal(await strip.evaluate(el => getComputedStyle(el).visibility + (el.inert ? " inert" : "")), "hidden inert");
+    // The sticky strip (Pins, Switch, HP buttons) stays on Play and on the other tabs.
+    const strip = page.locator("#rosterMain .mobile-sheet-quick");
+    assert.ok(await strip.locator("[data-sheet-switch]").isVisible() && await strip.locator("[data-ru-open-pins]").isVisible());
     await page.evaluate(() => document.querySelector("#sec-attacks").scrollIntoView()); await frames(page);
-    assert.equal(await strip.evaluate(el => getComputedStyle(el).visibility + (el.inert ? " inert" : "")), "visible");
-    console.log("PASS the strip tucks under the overview and comes back past it");
-
-    // Keyboard focus in the strip moves to the HP plate when the strip tucks, rather than falling to the page.
-    await page.locator('.mobile-sheet-quick [data-table-hp="1"]').focus();
-    await page.evaluate(() => scrollTo(0, 0)); await frames(page);
-    assert.ok(await page.evaluate(() => document.activeElement?.matches('#ruSheetSummary [data-ru-edit="hp"]')), "focus moved to the HP plate");
-    console.log("PASS focus moves to the HP plate when the strip tucks");
-
-    // Other tabs keep the strip.
-    await page.locator("#sheet-tab-skills").evaluate(b => b.click()); await frames(page);
-    assert.equal(await strip.evaluate(el => getComputedStyle(el).visibility + (el.inert ? " inert" : "")), "visible");
-    await page.locator("#sheet-tab-play").evaluate(b => b.click()); await frames(page);
+    assert.ok(await strip.locator("[data-table-hp='1']").isVisible());
+    console.log("PASS the sticky strip keeps Pins, Switch and the HP buttons on Play");
 
     // The HP and AC plates open their fields in the card.
     await page.locator('#ruSheetSummary [data-ru-edit="ac"]').evaluate(b => b.click());

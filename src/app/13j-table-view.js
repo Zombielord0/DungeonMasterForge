@@ -264,32 +264,3 @@ $("#rosterMain").addEventListener("toggle", e => {
   if (e.target.matches("details[data-table-details][open]")) growSheetTextareas(e.target);
 }, true);
 
-/* On the Play tab the header card carries the portrait, HP, AC and initiative (owner, 2026-12-17), so the sticky
-   strip takes no room there and stays tucked away while the card's overview is on screen. Scrolled past it, the
-   strip slides back in over the page, so the HP buttons stay in reach. Other tabs keep the strip as before. */
-let sheetStripFrame = 0;
-function syncSheetStrip() {
-  sheetStripFrame = 0;
-  const strip = $("#rosterMain .mobile-sheet-quick"), wrap = $("#sheetTablePanels");
-  if (!strip) return;
-  const overview = wrap?.dataset.active === "play" ? $("#sheet-panel-play #ruSheetSummary:not([hidden])") : null;
-  const float = !!overview && document.body.classList.contains("phone-table");
-  strip.classList.toggle("strip-float", float);
-  if (!float) { strip.classList.remove("strip-tucked"); strip.inert = false; return; }
-  strip.style.setProperty("--ru-strip-h", strip.offsetHeight + "px");
-  // Tucked while the HP/AC plates are still below the strip's own sticky top.
-  const plates = $(".ru-sheet-vitals", overview) || overview, top = parseFloat(getComputedStyle(strip).top) || 0;
-  const tucked = plates.getBoundingClientRect().bottom > top + strip.offsetHeight / 2;
-  // Keep keyboard focus: a focused strip control hands it to the matching plate before the strip goes inert.
-  if (tucked && strip.contains(document.activeElement)) {
-    const kind = document.activeElement.matches("[data-table-hp], [data-table-gb-hp], [data-quick-hp], [data-gbhpcur]") ? "hp" : "";
-    ($(`[data-ru-edit="${kind}"]`, overview) || $("button", overview) || $("#sheet-panel-play"))?.focus({ preventScroll: true });
-  }
-  strip.classList.toggle("strip-tucked", tucked);
-  strip.inert = tucked;
-}
-function queueSheetStrip() { if (!sheetStripFrame) sheetStripFrame = requestAnimationFrame(syncSheetStrip); }
-addEventListener("scroll", queueSheetStrip, { passive: true });
-addEventListener("resize", queueSheetStrip);
-new MutationObserver(queueSheetStrip).observe($("#rosterMain"), { childList: true, subtree: true, attributes: true, attributeFilter: ["data-active", "hidden"] });
-new MutationObserver(queueSheetStrip).observe(document.body, { attributes: true, attributeFilter: ["class"] });

@@ -2429,11 +2429,7 @@ html.landing-only #storeBadge{display:none!important}
 #view-roster.active #rosterMain .gb-head [data-gblevel]>.row>.lbl{flex:1 1 140px!important;min-width:0}
 @media(max-width:600px){#view-roster.active #rosterMain .gb-head [data-gblevel]>.row>.hint{white-space:normal;flex:1 1 100%}}
 
-/* Phones: the header card leads the Play tab (owner, 2026-12-17). The sticky strip floats over the page there
-   and stays tucked while the card's overview is on screen (syncSheetStrip). */
-.phone-table #rosterMain .mobile-sheet-quick.strip-float{margin-bottom:calc(10px - var(--ru-strip-h,0px));transition:opacity .18s ease,visibility .18s}
-.phone-table #rosterMain .mobile-sheet-quick.strip-tucked{visibility:hidden;opacity:0;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.phone-table #rosterMain .mobile-sheet-quick.strip-float{transition:none}}
+/* Phones: the header card leads the Play tab (owner, 2026-12-17), under the sticky strip as before. */
 @media(max-width:600px){
   .phone-table #view-roster.active #rosterMain .sheet-head{padding:10px}
   .phone-table #view-roster.active #rosterMain .sheet-head #ruSheetSummary{margin:0 0 10px}

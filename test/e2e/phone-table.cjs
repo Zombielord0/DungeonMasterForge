@@ -289,8 +289,7 @@ const server = http.createServer(async (req, res) => {
       PCS.roster.push(g); RC.id = g.id; pcPersist(); renderRosterTab();
     });
     assert.equal(await activeTab(), "Play");
-    /* the strip is tucked under the header card at the top of Play (2026-12-17); it still carries the status */
-    assert.match(await page.locator(".mobile-sheet-quick").textContent(), /Aldric Gestalt.*Poisoned.*Bless/s);
+    assert.match(await page.locator(".mobile-sheet-quick").innerText(), /Aldric Gestalt.*Poisoned.*Bless/s);
     assert.equal(await page.locator("#sheet-panel-play #sec-gbatk").isVisible(), true);
     await page.locator("#sheet-panel-play [data-gbturnstart]").tap();
     assert.equal(await page.locator("#sheet-panel-play [data-gbturnnext]").isVisible(), true);

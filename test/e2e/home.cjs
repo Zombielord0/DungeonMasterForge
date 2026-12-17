@@ -35,7 +35,7 @@ async function homeFits(p, width, height) {
 }
 
 async function checkPortrait(p, phone) {
-  /* Phones show the header card's portrait too (2026-12-17); the sticky strip's copy is tucked away on Play. */
+  /* Phones show the header card's portrait too (2026-12-17), below the sticky strip's small copy. */
   const scope=p.locator("#ruSheetSummary");
   const button=scope.getByRole("button",{name:"Import character portrait",exact:true});
   await button.click();
@@ -129,7 +129,7 @@ async function checkInitiative(p, edition, phone) {
     await p.evaluate(() => {const native=document.querySelector('#rosterMain [data-roll=init]');native.disabled=true;});
     await tile.waitFor({state:"detached"});
     check(edition+" disabled native roll leaves a noninteractive vital",await p.locator('#ruSheetSummary div[data-kind=init]').count()===1);
-  }else check(edition+" phone only shows one set of vitals: the header card, with the sticky strip tucked away",await p.locator("#ruSheetSummary").isVisible()&&await p.locator("#rosterMain .mobile-sheet-quick").evaluate(el=>getComputedStyle(el).visibility==="hidden"));
+  }else check(edition+" phone shows the header card's overview under the sticky strip",await p.locator("#ruSheetSummary").isVisible()&&await p.locator("#rosterMain .mobile-sheet-quick").isVisible());
 }
 
 
