@@ -1133,14 +1133,16 @@ function castGoRun() {
   if (!dice) { if(feyTeleportOptions(c,sp,ed).length||how.startsWith("majesty")||wardNote||recovered||c.spellBreakerPending){actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p><button class="btn" type="button" data-actclose>Close</button>`);return;} actClose(); toast(notes.join(" ")); return; }
   if (P.heal) { const life=revisedLifeHealing(c,P,slot,how),r=rollLifeHealing(dice,life,c,undefined,greaterMarkHealingFloor(c,sp,ed)); actResultDialog(c,{title:sp.n,msg:`${notes.join(" ")} Healing ${r.text}. Total ${r.total} HP.${life.blessed?" If you restore HP to another creature, regain "+life.blessed+" HP yourself (apply manually).":""}`,amount:r.total,kind:"heal"});return; }
   if (P.attack) {
-    const lines = []; let tot = 0;
+    const lines = [], shots = []; let tot = 0;
     for (let i = 0; i < count; i++) {
       const a = rollD20(c, `${sp.n}${count > 1 ? ` ${i + 1}` : ""} attack`, K.atk, "attack", K.ab, K.innateSorcery?{tags:["advantage (Innate Sorcery)"]}:{});
-      if (a.fail) { lines.push(`attack ${i + 1}: fails`); continue; }
+      if (a.fail) { lines.push(`attack ${i + 1}: fails`); shots.push({amount:0,text:"attack fails"}); continue; }
       const expr=a.crit?dice.replace(/^(\d+)d/,(m,n)=>`${2*n}d`):dice,hit=elemental?elementalSpellRoll(c,expr,P.type):rollDice(expr);
       lines.push(`${count > 1 ? `${sp.n === "Eldritch Blast" ? "beam" : /dart/i.test(sp.d) ? "dart" : "ray"} ${i + 1}: ` : ""}attack ${a.total}${a.crit ? " (critical)" : a.fumble ? " (natural 1, misses)" : ""}, damage ${hit.total}`);
       if (!a.fumble) tot += hit.total;
+      shots.push({amount:a.fumble?0:hit.total,text:`attack ${a.total}${a.crit?" (critical)":a.fumble?" (natural 1)":""}`});
     }
+    if(count>1&&actShotsDialog(c,{title:sp.n,msg:`${notes.join(" ")} ${lines.join("; ")}.${sp.manualEffects?" "+sp.d:""}`,shots:shots,dtype:P.type||"",elemental,verb:/beam/.test(lines[0]||"")?"beam":"ray"}))return;
     actResultDialog(c, { title: sp.n, msg: `${notes.join(" ")} ${lines.join("; ")}. Apply the damage of the attacks that hit (total if all hit: ${tot}).${sp.manualEffects ? " " + sp.d : ""}`, amount: tot, kind: "damage" });
     return;
   }
@@ -1151,5 +1153,6 @@ function castGoRun() {
   }
   // automatic hits such as Magic Missile: every dart rolls
   const each = []; let tot = 0; for (let i = 0; i < count; i++) { const r=elemental?elementalSpellRoll(c,dice,P.type):rollDice(dice); tot += r.total; each.push(r.total); }
+  if(count>1&&actShotsDialog(c,{title:sp.n,msg:`${notes.join(" ")} ${count} × ${dice}${type}: ${each.join(" + ")} = ${tot}. The darts never miss.`,shots:each.map(n=>({amount:n,text:"auto-hit"})),dtype:P.type||"",elemental,verb:"dart"}))return;
   actResultDialog(c, { title: sp.n, msg: `${notes.join(" ")} ${count > 1 ? `${count} × ${dice}${type}: ${each.join(" + ")} = ${tot}` : `${dice}${type}: ${tot}`}. Split the darts between targets as you like.`, amount: tot, kind: "damage" });
 }
