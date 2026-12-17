@@ -998,7 +998,7 @@ function castDialog(c, ed, name, o = {}) {
       <div id="castSourceGroup">${first?castSourceHTML(c,sp,first[0],ed):""}</div>
       <div id="expertDivinationChoice">${first?expertDivinationHTML(c,sp,first[0],ed):""}</div>
       <input type="hidden" id="castSlot" value="${first ? esc(first[0]) : ""}">
-      <p id="castFx" class="cast-fx">${esc(first ? castPreview(c, sp, first[0], ed) : opts.some(x => !x[3]) ? "No slots left for this spell. Choose another way to cast." : unavailable)}</p>${first?castSupportTargetsHTML(c,sp,first[0],ed):""}</div>
+      <p id="castFx" class="cast-fx">${esc(first ? castPreview(c, sp, first[0], ed) : opts.some(x => !x[3]) ? (opts.some(x => /^slot\d$|^pact$/.test(x[0])) ? "No slots left for this spell. Choose another way to cast." : "Choose how to cast this spell.") : unavailable)}</p>${first?castSupportTargetsHTML(c,sp,first[0],ed):""}</div>
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Close</button><button class="btn primary" type="button" data-castgo style="flex:0 0 auto" ${first ? "" : "disabled"}>✦ Cast</button></div>`;
   }
   const sources = spellPreparationSources(c,sp.n,ed,sp);

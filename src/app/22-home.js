@@ -2,7 +2,14 @@
    visitors get campaign controls without replacing the role and tool cards. */
 const homeCan = v => !window.Portal?.views || Portal.views.includes(v);
 
+/* the home page's fixed tiles only link to tabs this person can open: a player's home hides the DM's Tracker tiles,
+   which would otherwise change the address and do nothing (QA, 2026-12-17) */
+function homeLinksForViews() {
+  const views = window.Portal && Array.isArray(Portal.views) ? Portal.views : null; /* null: every tab (offline, or no campaign) */
+  document.querySelectorAll('#view-home a[href^="#"]').forEach(a => { const v = a.getAttribute("href").slice(1); a.hidden = !!views && !!v && v !== "character" && !views.includes(v); });
+}
 function renderHome() {
+  homeLinksForViews();
   const host = $("#homeMain"); if (!host) return;
   const info = window.Portal?.homeInfo ? Portal.homeInfo() : null, camp = info && info.camp;
   const player = !!camp && camp.role === "player";

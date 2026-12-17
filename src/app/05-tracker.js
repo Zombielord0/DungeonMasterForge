@@ -150,12 +150,12 @@ function renderCampList() {
   const list = Store.list();
   $("#campList").innerHTML = list.length ? list.map(c => {
     const done = (c.chapters || []).filter(x => x.done).length, tot = (c.chapters || []).length;
-    return `<button class="camp-item ${c.id === activeId ? "on" : ""}" data-camp="${c.id}"><b>${esc(c.name)}</b><small>Lv ${c.currentLevel || 1} · ${(c.sessions || []).length} sessions${tot ? ` · ${Math.round(done / tot * 100)}%` : ""}</small></button>`;
+    return `<button class="camp-item ${c.id === activeId ? "on" : ""}" data-camp="${c.id}"><b>${esc(c.name || "Untitled campaign")}</b><small>Lv ${c.currentLevel || 1} · ${(c.sessions || []).length} sessions${tot ? ` · ${Math.round(done / tot * 100)}%` : ""}</small></button>`;
   }).join("") : `<p class="muted" style="font-size:15px">No campaigns yet. Build one in Adventure, or start blank.</p>`;
   $$(".campSelect").forEach(sel => {
     const keep = sel.value;
     const choices = sel.dataset.excludeCamp ? list.filter(c => c.id !== sel.dataset.excludeCamp) : list;
-    sel.innerHTML = choices.length ? choices.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("") : `<option value="">No campaigns yet</option>`;
+    sel.innerHTML = choices.length ? choices.map(c => `<option value="${c.id}">${esc(c.name || "Untitled campaign")}</option>`).join("") : `<option value="">No campaigns yet</option>`;
     if (choices.some(c => c.id === keep)) sel.value = keep; else if (activeId && choices.some(c => c.id === activeId)) sel.value = activeId;
     if (sel.id === "mapCampaign" && sel.value !== keep) mapCampaignChanged();
   });
@@ -1028,6 +1028,8 @@ function onEdit(e) {
   }
 }
 campMain.addEventListener("input", onEdit);
+/* leaving the Party level box shows the level actually kept (1 to 20), not what was typed */
+campMain.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.field === "currentLevel") { const c = curCamp(); if (c) t.value = c.currentLevel; } });
 campMain.addEventListener("click", e => {
   const button = e.target.closest("#campNameToggle");
   if (!button) return;

@@ -491,5 +491,17 @@ const Cloud = {
     return this.meta === meta;
   },
 };
+/* leaving or hiding the page: a Tracker change still inside Store.save's 600 ms wait is written to this browser now,
+   synchronously, so text typed just before a refresh or a closed tab isn't lost (QA, 2026-12-17). Registered before
+   Cloud's own handler below, so a signed-in DM's change is also marked unsent and pushed. */
+function storeFlushNow() {
+  if (Store.mode === "db" || Store.readOnly) return;
+  const ids = Object.keys(Store.timers).filter(id => Store.dirty[id]); if (!ids.length) return;
+  try { if (!Store.lsWrite()) return; } catch { return; }
+  for (const id of ids) { clearTimeout(Store.timers[id]); delete Store.timers[id]; delete Store.dirty[id]; if (Store.mode === "cloud") Cloud.touch(id); }
+  setBadge();
+}
+addEventListener("pagehide", storeFlushNow);
+document.addEventListener("visibilitychange", () => { if (document.hidden) storeFlushNow(); });
 /* leaving the page or switching apps: send unsent changes now */
 document.addEventListener("visibilitychange", () => { if (document.hidden && Cloud.on) Object.keys(Cloud.meta.dirty).forEach(id => Cloud.push(id)); });

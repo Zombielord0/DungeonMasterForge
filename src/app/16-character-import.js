@@ -883,7 +883,7 @@ async function importCommit(D, c, { character = true } = {}) {
   PCS.roster.unshift(c); RC.id = c.id; CB.on = false; forgeOpen(false); pcShow("sheet"); pcPersist(); hbPendSync(); renderRosterTab();
   return true;
 }
-function impCharOpen() { IMPC.file = null; document.getElementById("impCharFile").value = ""; impCharRefresh(); document.getElementById("impCharModal").classList.add("open"); document.getElementById("impCharFile").closest("label").focus(); }
+function impCharOpen() { IMPC.file = null; document.getElementById("impCharFile").value = ""; impCharRefresh(); document.getElementById("impCharModal").classList.add("open"); const l = document.getElementById("impCharFile").closest("label"); l.focus(); requestAnimationFrame(() => { if (document.getElementById("impCharModal").classList.contains("open") && !document.getElementById("impCharModal").contains(document.activeElement)) l.focus(); }); /* again once the window is drawn */ }
 function impCharClose() { document.getElementById("impCharModal").classList.remove("open"); IMPC.file = IMPC.draft = IMPC.built = null; const b = document.getElementById("impCharBtn"); if (b) b.focus(); }
 document.getElementById("impCharBtn").addEventListener("click", impCharOpen);
 document.getElementById("impCharCancel").addEventListener("click", impCharClose);

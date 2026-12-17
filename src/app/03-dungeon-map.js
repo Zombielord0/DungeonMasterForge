@@ -1058,7 +1058,8 @@ function tvInitRows(c, e, o = {}) {
   return rows.map(row => {
     const m = row.foe ? e.enemies.find(x => x.id === row.key) : null;
     const state = !m ? "" : m.hp <= 0 ? "Down" : m.hp <= m.max / 2 ? "Bloodied" : "";
-    const r = { name: row.name, foe: !!row.foe && !row.ally, cur: e.turn === row.key || !!row.ownerTurn && e.turn === row.ownerTurn, state };
+    const alias = m && (HOST.tokens || []).find(t => t.foeId === m.id && typeof t.alias === "string"); /* a disguised foe keeps its disguise in the turn order too */
+    const r = { name: alias ? alias.alias || "???" : row.name, foe: !!row.foe && !row.ally, cur: e.turn === row.key || !!row.ownerTurn && e.turn === row.ownerTurn, state };
     if (o.keys) { r.key = row.key; r.ally = !!row.ally; } /* the live table needs which creature each row is (never sent on) */
     if (o.conds) {
       const pt = !row.foe ? (c.party || []).find(p => p.id === row.key) : null, pc = pt && pt.pcId ? partyPCById(pt.pcId) : null;
@@ -1181,9 +1182,9 @@ function tokAdd(name, kind, room, source = {}) {
 /* a name already on the map gets numbered: the first "Goblin" becomes "Goblin 1", the next is "Goblin 2" (2026-11-24) */
 const tokBase = n => String(n).replace(/ \d+$/, "");
 function tokName(base) {
-  const re = new RegExp("^" + base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?: (\\d+))?$"), same = mapCampaignTokens().filter(t => re.test(t.name));
+  const re = new RegExp("^" + base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?: (\\d+))?$", "i"), same = mapCampaignTokens().filter(t => re.test(t.name));
   if (!same.length) return base;
-  const plain = same.find(t => t.name === base); if (plain) plain.name = base + " 1";
+  const plain = same.find(t => t.name.toLowerCase() === base.toLowerCase()); if (plain) plain.name += " 1"; /* "goblin" and "Goblin" are one kind */
   const top = Math.max(1, ...same.map(t => +(t.name.match(re) || [])[1] || 1));
   return base + " " + (top + 1);
 }

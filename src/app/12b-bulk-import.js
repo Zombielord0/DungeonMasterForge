@@ -58,11 +58,12 @@ function csvParse(text) {
   text = String(text).replace(/^﻿/, "");
   const first = text.split(/\r?\n/, 1)[0] || "", n = c => first.split(c).length - 1;
   const delim = n("\t") > n(",") && n("\t") > n(";") ? "\t" : n(";") > n(",") ? ";" : ",";
-  const rows = []; let row = [], cell = "", q = false, qRow = 0;
+  const rows = []; let row = [], cell = "", q = false, qRow = 0, line = 1; /* line: the file line being read, quoted line breaks included */
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
+    if (ch === "\n" || ch === "\r" && text[i + 1] !== "\n") line++;
     if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
-    if (ch === '"' && cell === "") { q = true; qRow = rows.length + 1; continue; }
+    if (ch === '"' && cell === "") { q = true; qRow = line; continue; }
     if (ch === delim) { row.push(cell); cell = ""; continue; }
     if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; continue; }
     cell += ch;

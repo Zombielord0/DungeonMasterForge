@@ -821,7 +821,7 @@ spFiltersSync();
       else if (k === "prep") {
         const p = $("#rcPrepPanel"); p.classList.toggle("hidden"); const open = !p.classList.contains("hidden");
         a.textContent = open ? "Close search" : "✦ Prepare spells";
-        if (open) { $("#rcPrepEd").value = SP.ed; renderPrepList(c, "rc"); $("#rcPrepQ").focus(); }
+        if (open) { $("#rcPrepEd").value = edOf(c) === "2014" ? "2014" : "2024"; /* the character's own rules, not the Spells tab's */ renderPrepList(c, "rc"); $("#rcPrepQ").focus(); }
       }
       return;
     }

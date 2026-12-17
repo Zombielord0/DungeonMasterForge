@@ -274,7 +274,9 @@ async function check(name,fn){try{await fn();console.log("PASS",name);}catch(err
     const r=await page.evaluate(()=>{const l=document.querySelector("#backupFile").closest("label");return {tab:l.tabIndex,role:l.getAttribute("role")};});
     assert.deepEqual(r,{tab:0,role:"button"});
     await page.evaluate(()=>impCharOpen());
-    const [chooser]=await Promise.all([page.waitForEvent("filechooser",{timeout:3000}),page.keyboard.press("Enter")]);
+    await page.waitForFunction(()=>document.activeElement===document.querySelector("#impCharFile").closest("label"),null,{timeout:3000});
+    const wait=page.waitForEvent("filechooser",{timeout:5000});await page.waitForTimeout(150); /* let Playwright start catching the chooser first */
+    await page.keyboard.press("Enter");const chooser=await wait;
     assert.ok(chooser);
   });
   await check("P4 Tab stays inside the Import character window",async()=>{
@@ -331,6 +333,81 @@ async function check(name,fn){try{await fn();console.log("PASS",name);}catch(err
     assert.deepEqual(r,{celestial:true,fiend:true,noOr:true});
   });
 
+  await check("P5 a second token whose name differs only in capitals is numbered",async()=>{
+    const r=await page.evaluate(()=>{location.hash="#map";mapMode("build");document.querySelector("#mapSeed").value="qa41-tokname";renderMap();
+      tokAdd("goblin","foe");tokAdd("Goblin","foe");return mapCampaignTokens().map(t=>t.name).filter(n=>/goblin/i.test(n)).sort();});
+    assert.deepEqual(r,["Goblin 2","goblin 1"]);
+  });
+
+  await check("P5 the TV turn order keeps a disguised foe's alias",async()=>{
+    const r=await page.evaluate(()=>{location.hash="#map";mapMode("build");document.querySelector("#mapSeed").value="qa41-tvalias";renderMap();
+      const c={id:"c-tv",party:[],encounters:[]},e={id:"e1",enemies:[{id:"f1",name:"Goblin",hp:7,max:7,init:12}],party:[],turn:"f1",round:1,pcInit:{}};
+      tokAdd("Goblin","foe");const t=mapCampaignTokens().find(x=>x.name==="Goblin");t.foeId="f1";t.alias="Stranger";
+      let rows;try{rows=tvInitRows(c,e,{conds:true});}catch(err){return "err "+err.message;}
+      return rows.filter(x=>x.foe).map(x=>x.name);});
+    assert.deepEqual(r,["Stranger"]);
+  });
+  await check("P5 the damage-type filter reads the spell text too (2024 Magic Missile is Force, Ice Storm is also Cold)",async()=>{
+    const r=await page.evaluate(()=>{spLoad();const f=(ed,n)=>spDmgAll(SP.data[ed].find(s=>s.n===n&&!s.src));
+      return {mm:f("2024","Magic Missile"),sw:f("2024","Spiritual Weapon"),ice:f("2014","Ice Storm"),cure:f("2024","Cure Wounds")};});
+    assert.deepEqual(r,{mm:["Force"],sw:["Force"],ice:["Bludgeoning","Cold"],cure:[]});
+  });
+  await check("P5 a bulk-import unclosed quote names the file line, counting quoted line breaks",async()=>{
+    const r=await page.evaluate(()=>biRead('kind,name,description\nfeat,One,"multi\nline"\nfeat,Two,"bad\nfeat,Three,ok\n'));
+    assert.ok(r.error&&/line 4/.test(r.error),JSON.stringify(r));
+  });
+  await check("P5 picking the d6 on a mixed short rest caps Spend at the d6s left",async()=>{
+    const r=await page.evaluate(()=>{const c=pcEnsure(generateCharacter({seed:"qa41-hd3",name:"Mix3",cls:"Fighter",level:3,ed:"2024",race:"Human",multi:[{cls:"Wizard",lv:2}]}));
+      PCS.roster=[c];pcPersist();RC.id=c.id;shortRestDialog(c);const d=document.querySelector("#srDie"),n=document.querySelector("#srN");
+      const before=n.max;n.value="3";d.value="6";d.dispatchEvent(new Event("change",{bubbles:true}));const out={before,after:n.max,val:n.value};actClose();return out;});
+    assert.deepEqual(r,{before:"3",after:"2",val:"2"});
+  });
+
+  await check("P5 a 2014 Tiefling's racial spell asks how to cast it, not 'no slots left', and Prepare spells starts on the sheet's rules",async()=>{
+    const r=await page.evaluate(()=>{const c=pcEnsure(generateCharacter({seed:"qa41-tief",name:"Tief",cls:"Cleric",level:3,ed:"2014",race:"Tiefling"}));PCS.roster=[c];pcPersist();RC.id=c.id;location.hash="#roster";renderRosterMain();
+      castDialog(c,"2014","Hellish Rebuke");const fx=document.querySelector("#castFx")?.textContent,opts=[...document.querySelectorAll(".cast-lv")].map(e=>e.textContent+(e.disabled?"(x)":""));actClose();
+      SP.ed="2024";const b=document.querySelector("#rosterMain [data-ra=prep]");let ed=null;if(b){b.click();ed=document.querySelector("#rcPrepEd")?.value;}
+      return {fx,opts,ed,btn:!!b};});
+    assert.ok(!/No slots left/.test(r.fx),JSON.stringify(r));assert.equal(r.ed,"2014",JSON.stringify(r));
+  });
+
+  await check("P5 a Tracker note typed just before the page is hidden is written at once",async()=>{
+    const r=await page.evaluate(()=>{const c={id:"c-flush",name:"Flushy",chapters:[],encounters:[],sessions:[],party:[],npcs:[],quests:[],loot:[],notes:""};Store.cache.set(c.id,c);
+      c.notes="typed just now";Store.save(c);const pending=!!Store.timers[c.id];storeFlushNow();
+      const saved=JSON.parse(localStorage.getItem("dmforge.campaigns.v1")||"[]").find(x=>x.id==="c-flush");Store.cache.delete("c-flush");Store.lsWrite();
+      return {pending,notes:saved&&saved.notes,left:!!Store.timers["c-flush"]};});
+    assert.deepEqual(r,{pending:true,notes:"typed just now",left:false});
+  });
+  await check("P5 a blank new Homebrew entry can be left without a Discard question",async()=>{
+    await page.evaluate(()=>{location.hash="#homebrew";});await page.waitForTimeout(200);
+    const r=await page.evaluate(async()=>{await hbOpen(null,"spell");const dirty=hbDirty();let asked=false;const keep=window.confirmBox;window.confirmBox=async()=>{asked=true;return true;};
+      try{await hbOpen(null,"feat");}finally{window.confirmBox=keep;}return {dirty,asked,kind:HBE.draft.kind};});
+    assert.deepEqual(r,{dirty:false,asked:false,kind:"feat"});
+  });
+  await check("P5 a campaign with no name shows as Untitled, and Party level shows the level kept",async()=>{
+    await page.evaluate(()=>{location.hash="#tracker";});await page.waitForTimeout(200);
+    const r=await page.evaluate(()=>{const c={id:"c-blank",name:"",chapters:[],encounters:[],sessions:[],party:[],npcs:[],quests:[],loot:[],currentLevel:3,updated:Date.now()+1e6};Store.cache.set(c.id,c);activeId=c.id;renderCampList();renderTracker();
+      const card=document.querySelector('#campList [data-camp="c-blank"] b')?.textContent;
+      const lv=document.querySelector('#campMain [data-field="currentLevel"]');let shown=null;if(lv){lv.value="99";lv.dispatchEvent(new Event("input",{bubbles:true}));lv.dispatchEvent(new Event("change",{bubbles:true}));shown=lv.value;}
+      Store.cache.delete("c-blank");clearTimeout(Store.timers["c-blank"]);delete Store.timers["c-blank"];delete Store.dirty["c-blank"];Store.lsWrite();activeId=null;renderCampList();
+      return {card,shown};});
+    assert.deepEqual(r,{card:"Untitled campaign",shown:"20"});
+  });
+  await check("P5 the side search finds a campaign by its name",async()=>{
+    const r=await page.evaluate(()=>{const c={id:"c-thunder",name:"Thunderpeak Saga",chapters:[],encounters:[],sessions:[],party:[],npcs:[],quests:[],loot:[]};Store.cache.set(c.id,c);
+      const hits=sideMine(["thunderpeak"]).map(h=>h.sub+":"+h.name);Store.cache.delete("c-thunder");return hits;});
+    assert.ok(r.includes("Campaign:Thunderpeak Saga"),JSON.stringify(r));
+  });
+  await check("P5 a player's home hides tiles for tabs players can't open",async()=>{
+    const r=await page.evaluate(()=>{const P=window.Portal||(window.Portal={});const keep=P.views;P.views=["home","roster","spells","compendium"];homeLinksForViews();
+      const hidden=[...document.querySelectorAll('#view-home a[href="#tracker"]')].map(a=>a.hidden),shown=[...document.querySelectorAll('#view-home a[href="#roster"]')].map(a=>a.hidden);
+      P.views=keep;homeLinksForViews();const back=[...document.querySelectorAll('#view-home a[href="#tracker"]')].every(a=>!a.hidden);return {hidden,shown,back};});
+    assert.ok(r.hidden.length&&r.hidden.every(Boolean)&&r.shown.every(x=>!x)&&r.back,JSON.stringify(r));
+  });
+  await check("P5 every What's new entry has its own id",async()=>{
+    const ids=await page.evaluate(()=>NEWS.map(n=>n.id));assert.equal(new Set(ids).size,ids.length);
+  });
+
   /* ---- phone layout ---- */
   const ph=await browser.newContext({serviceWorkers:"block",viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await ph.addInitScript(()=>{localStorage.setItem("dmforge.offline","1");localStorage.setItem("dmforge.newsSeen","9999");});
@@ -359,6 +436,32 @@ async function check(name,fn){try{await fn();console.log("PASS",name);}catch(err
     if(ok){const w=await p2.evaluate(()=>getComputedStyle(document.querySelector("[data-ru-demo]")).overflowWrap);assert.equal(w,"break-word");}
     else console.log("  (the demo didn't open on this server; skipped)");
     await p2.close();
+  });
+
+  const tb=await browser.newContext({serviceWorkers:"block",viewport:{width:820,height:1180},isMobile:true,hasTouch:true});
+  await tb.addInitScript(()=>{localStorage.setItem("dmforge.offline","1");localStorage.setItem("dmforge.newsSeen","9999");});
+  const tp=await tb.newPage();tp.on("pageerror",e=>errors.push(e.message));
+  await tp.goto(base+"/#roster");await tp.waitForFunction(()=>typeof pcLevelTo==="function");
+  await check("P5 on a touch tablet the sheet header's controls are 44px and the ability buttons stay inside their boxes",async()=>{
+    const r=await tp.evaluate(async()=>{const c=pcEnsure(generateCharacter({seed:"qa41-tab",name:"Tab",cls:"Fighter",level:3,ed:"2024"}));PCS.roster=[c];pcPersist();RC.id=c.id;location.hash="#roster";renderRosterMain();
+      await new Promise(r=>setTimeout(r,300));
+      const small=[...document.querySelectorAll("#rosterMain :is(.ru-sheet-edit,.ctr-b,.rc-sub-btn,[data-ru-head-foot] .ru-sheet-jumps button), #rosterMain .sheet-head .ab .m")].filter(x=>x.offsetParent&&x.getBoundingClientRect().height<44).map(x=>x.className+" "+Math.round(x.getBoundingClientRect().height));
+      const out=[...document.querySelectorAll("#rosterMain .sheet-head .ab")].filter(a=>a.querySelector("[data-rs]")).filter(a=>a.querySelector(".m").getBoundingClientRect().right>a.getBoundingClientRect().right+0.5).length;
+      return {small,out};});
+    assert.deepEqual(r,{small:[],out:0});
+  });
+
+  const sm=await browser.newContext({serviceWorkers:"block",viewport:{width:1024,height:768}});
+  await sm.addInitScript(()=>{localStorage.setItem("dmforge.offline","1");localStorage.setItem("dmforge.newsSeen","9999");});
+  const sp=await sm.newPage();sp.on("pageerror",e=>errors.push(e.message));
+  await sp.goto(base+"/#roster");await sp.waitForFunction(()=>typeof pcLevelTo==="function");
+  await check("P5 at 1024px the sheet fits: no sideways scroll and the ability boxes don't overlap",async()=>{
+    const r=await sp.evaluate(async()=>{const c=pcEnsure(generateCharacter({seed:"qa41-1024",name:"Narrow",cls:"Fighter",level:3,ed:"2024"}));PCS.roster=[c];pcPersist();RC.id=c.id;location.hash="#roster";renderRosterMain();
+      await new Promise(r=>setTimeout(r,400));
+      const ab=[...document.querySelectorAll("#rosterMain .sheet-head .ab")].filter(a=>a.querySelector("[data-rs]")).map(a=>a.getBoundingClientRect());
+      const overlap=ab.some((b,i)=>ab.some((o,j)=>j!==i&&b.left<o.right-1&&o.left<b.right-1&&b.top<o.bottom-1&&o.top<b.bottom-1));
+      return {scroll:document.documentElement.scrollWidth<=innerWidth,overlap};});
+    assert.deepEqual(r,{scroll:true,overlap:false});
   });
 
   await check("no page errors",async()=>assert.deepEqual(errors,[]));

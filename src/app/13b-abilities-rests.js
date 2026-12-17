@@ -4393,6 +4393,8 @@ function shortRestDialog(c) {
     <label class="check"><input type="checkbox" id="srChefMeal"><span>Confirm I ate a qualifying Chef meal and spent a Hit Die to heal during this rest (extra 1d8 once).</span></label>
     ${edOf(c)==="2024"&&classFeatureLevel(c,"Sorcerer")>=5&&resLeft(c,pcResources(c).find(r=>r.key==="sorcerousRestore"))>0?`<label class="check"><input type="checkbox" id="srSorcerousRestoration"><span>Use Sorcerous Restoration (regain up to ${Math.floor(classFeatureLevel(c,"Sorcerer")/2)} Sorcery Points)</span></label>`:""}
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" data-restfinish style="flex:0 0 auto" autofocus>Finish short rest</button></div>`);
+  const die = $("#srDie"); /* picking another die size sets the most you can spend to what's left of that size */
+  if (die) die.addEventListener("change", () => { const cur = hdPools(c).pools.find(x => x.d === +die.value), n = $("#srN"); if (!cur || !n) return; n.max = Math.min(resLeft(c, hd), cur.left); if (+n.value > +n.max) n.value = n.max; });
 }
 function azeriteDice(c){const lv=totalLv(c);return (1+(lv>=5)+(lv>=11)+(lv>=17))+"d10";}
 function quietContemplationBonus(c,n){return azerothSpecies(c,"earthen")||azerothSpecies(c,"pandaren")?Math.max(0,Math.trunc(n)||0):0;}

@@ -515,7 +515,7 @@ const hbMyReq = id => hbPlayer() && hbReqs().find(q => q.id === id);
 async function hbOpen(id, kind) {
   if (hbDirty() && !(await confirmBox("Discard changes?", `Your changes to “${HBE.draft.name || "this entry"}” aren't saved.`, "Discard"))) return;
   const q = id && hbMyReq(id), x = q ? { ...q.data, id } : id && HB.list.find(y => y.id === id);
-  HBE.draft = x ? hbDraftOf(x) : hbNew(kind); HBE.id = HBE.draft.id; HBE.saved = x ? JSON.stringify(hbItemOf(HBE.draft)) : "";
+  HBE.draft = x ? hbDraftOf(x) : hbNew(kind); HBE.id = HBE.draft.id; HBE.saved = JSON.stringify(hbItemOf(HBE.draft)); /* an untouched new entry has nothing to discard */
   renderHomebrew(); const n = $('#hbMain [data-hbf="name"]'); if (n) n.focus();
 }
 function renderHomebrew() {

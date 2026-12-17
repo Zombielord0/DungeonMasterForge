@@ -215,6 +215,11 @@ function sideMine(words) {
   }
   if (sideCan("tracker")) {
     const subs = Object.fromEntries(SIDE_SECTIONS.tracker);
+    for (const c of Store.list()) { /* the campaign itself, by its name */
+      if (hits.length >= max * 2) break;
+      const t = compendiumText(String(c.name || "")); if (!t || !words.every(w => t.includes(w))) continue;
+      hits.push({ icon: "📜", name: c.name, sub: "Campaign", where: `Campaign "${c.name}"`, open: () => { activeId = c.id; sideGo("tracker", "overview"); } });
+    }
     for (const c of Store.list()) for (const key of ["npcs", "lore", "quests", "loot", "sessions", "encounters", "notes"]) {
       if (hits.length >= max * 2) break;
       const list = Array.isArray(c[key]) ? c[key] : c[key] ? [c[key]] : [];

@@ -6,6 +6,15 @@ const SAVE_ABBR = { STR: "Strength", DEX: "Dexterity", CON: "Constitution", INT:
 const ordinal = n => n === 0 ? "Cantrip" : n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th") + " level";
 /* "Acid, Cold or Fire" -> ["Acid","Cold","Fire"] */
 function spDmgTypes(dt) { return String(dt || "").split(/\s*(?:,|\bor\b|\band\b|\/)\s*/i).map(t => t.trim()).filter(Boolean).map(t => t[0].toUpperCase() + t.slice(1).toLowerCase()); }
+/* the damage types a spell deals: its dt field, plus any "NdM [+ N] <type> damage" in its rules text, so the filter
+   finds spells whose dt was left blank or incomplete (QA, 2026-12-17) */
+const SP_DMG_RE = /\b\d+d\d+(?:\s*(?:[+]|plus)\s*(?:\d+|your spellcasting ability modifier))?\s+(acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder)\s+damage|\btakes\s+(acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder)\s+damage/gi;
+function spDmgAll(s) {
+  if (s._dmg) return s._dmg;
+  const out = new Set(spDmgTypes(s.dt));
+  for (const m of String((s.d || "") + "\n" + (s.h || "")).matchAll(SP_DMG_RE)) { const t = m[1] || m[2]; out.add(t[0].toUpperCase() + t.slice(1).toLowerCase()); }
+  return (s._dmg = [...out]);
+}
 function spTimeCat(t) {
   const x = t.toLowerCase();
   if (x.includes("bonus action")) return "Bonus Action";
@@ -90,7 +99,7 @@ function spLoad() {
   const fillSel = (id, vals) => vals.forEach(v => $(id).insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`));
   fillSel("#spClass", [...new Set(all.flatMap(s => s.c))].sort());
   fillSel("#spSchool", [...new Set(all.map(s => s.s))].sort());
-  fillSel("#spDmg", [...new Set(all.flatMap(s => spDmgTypes(s.dt)))].sort()); /* one choice per damage type, not "Bludgeoning, Fire" */
+  fillSel("#spDmg", [...new Set(all.flatMap(spDmgAll))].sort()); /* one choice per damage type, not "Bludgeoning, Fire" */
   $("#spBook").innerHTML = bookOptions(all);
 }
 const FAV_KEY = "dmforge.favspells";
@@ -107,7 +116,7 @@ function spFiltered() {
   let list = SP.data[SP.ed].filter(s => !s.pend && !s.shadow && (!policy?.strict || sourceAllowed(policy, s.src, s.hb)) &&
     (!words.length || words.every(w => (inD ? s.hayD : s.hay).includes(w))) &&
     (!SP.levels.size || SP.levels.has(s.l)) && (!cls || s.c.includes(cls)) && (!sch || s.s === sch) &&
-    (!tm || s.tc === tm) && (conc === "" || s.co === +conc) && (!dmg || spDmgTypes(s.dt).includes(dmg)) &&
+    (!tm || s.tc === tm) && (conc === "" || s.co === +conc) && (!dmg || spDmgAll(s).includes(dmg)) &&
     (!sv || (sv === "attack" ? !!s.at : s.save === sv)) && (!rit || s.ri) && (!noM || !s.cp.includes("M")) && (!fav || favs.has(favKey(s))) && bookOk(s, book));
   const byName = (a, b) => a.n.localeCompare(b.n);
   list.sort($("#spSort").value === "name" ? byName : (a, b) => a.l - b.l || byName(a, b));
