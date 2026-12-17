@@ -1738,12 +1738,9 @@ function pcAbilities(c) {
     if(elixirs.length)add("Remove Experimental Elixir","Disposal or record correction",elixirs.length+" tracked. Remove a vial without rolling or applying effects.");
   }
   artificerSubAbilities(c,add,ed);
-<<<<<<< HEAD
   sorcererAbilities(c,add,ed);
-=======
   rogueSubAbilities(c,add,ed);
   druidSubAbilities(c,add);
->>>>>>> origin/ui/production-audit
   const cannonOwner=artilleristCannonOwner(c);
   if(cannonOwner){
     const cannons=artilleristTrackedCannons(c);
