@@ -4039,7 +4039,8 @@ function slotRecover(c, budget, label) {
   return got.length ? `${label}: recovered ${got.map(L => `a level ${L}`).join(", ")} slot${got.length > 1 ? "s" : ""}.` : `${label}: no spent slots that it can recover.`;
 }
 const DRACONIC_PRESENCE_REROLL = {kind:"instant",noCost:true,choices:dragonPresenceChoices,use:dragonPresenceUse};
-const actSpec = a => a.res === "dragonPresence" ? DRACONIC_PRESENCE_REROLL : ACT[a.name] || (a.res ? { kind: "instant" } : null);
+/* "Shape-Shifter" is the Changeling's appearance change and also the 2024 Transmuter's Polymorph feature: only the Changeling's uses the appearance handler (QA, Wizard pass 1). */
+const actSpec = a => a.res === "dragonPresence" ? DRACONIC_PRESENCE_REROLL : (a.name === "Shape-Shifter" && a.src !== "Changeling" ? null : ACT[a.name]) || (a.res ? { kind: "instant" } : null);
 const actChoices = (c, S) => typeof S.choices === "function" ? S.choices(c) : S.choices || [];
 // everything active right now, merged into one set of effects
 function pcFx(c) {
