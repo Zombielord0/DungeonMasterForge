@@ -7,7 +7,7 @@ function ruPhoneActions() {
   return Array.isArray(list) ? [...new Set(list.filter(k => typeof k === "string" && Object.hasOwn(RU_PHONE_ACTIONS, k)))] : [];
 }
 function ruPhoneActionButton(attr, value, label, text = label, disabled = false) {
-  return `<button class="btn sm" style="min-height:44px;min-width:44px" type="button" ${attr}="${value}" aria-label="${label}"${disabled ? " disabled" : ""}>${text}</button>`;
+  return `<button class="btn sm" style="min-height:44px;min-width:44px;white-space:nowrap;overflow-wrap:normal" type="button" ${attr}="${value}" aria-label="${label}"${disabled ? " disabled" : ""}>${text}</button>`;
 }
 function ruPhoneActionsHTML() {
   const list = ruPhoneActions();

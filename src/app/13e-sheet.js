@@ -771,7 +771,9 @@ spFiltersSync();
       if (clearUnsupportedAttunement(c, item)) pcPersist();
       return;
     }
-    if (t.dataset.rs) { c.scores[t.dataset.rs] = clamp(parseInt(t.value) || 10, 1, 30); pcRecompute(c); pcPersist(); renderRosterMain(); }
+    if (t.dataset.rs) { const a = t.dataset.rs, v = clamp(parseInt(t.value) || 10, 1, 30), d = v - (+c.scores[a] || 0);
+      if (d && !CharacterProgression.isGestalt(c)) { c.scoreAdj = { ...(c.scoreAdj || {}) }; c.scoreAdj[a] = (+c.scoreAdj[a] || 0) + d; if (!c.scoreAdj[a]) delete c.scoreAdj[a]; if (!Object.keys(c.scoreAdj).length) delete c.scoreAdj; } /* pcKeep carries it, so the next level-up keeps the typed score */
+      c.scores[a] = v; pcRecompute(c); pcPersist(); renderRosterMain(); }
     else if (t.dataset.rlv) {
       const lv = clamp(parseInt(t.value) || 1, 1, 20);
       if (LV.c) return; // the Level up window is already open for this change

@@ -2462,6 +2462,8 @@ body:has(.cast-box) #toast{opacity:0;visibility:hidden}
 .tour-btns .btn{min-height:40px}
 #tourBtn{white-space:nowrap}
 @media (max-width:760px){#tourBtn{padding-inline:12px}#tourBtn .tour-long{display:none}}
+/* the short-landscape header gives the tour button a 44px column: just the "?" there too */
+@media (min-width:601px) and (max-width:950px) and (max-height:500px) and (orientation:landscape){#tourBtn{padding-inline:12px}#tourBtn .tour-long{display:none}}
 body:not(.portal-player) #tourBtn{display:none!important}
 /* Live table stage 3: the Lighting box */
 .live-light-panel{display:grid;gap:8px;margin:8px 0}

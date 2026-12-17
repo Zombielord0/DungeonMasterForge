@@ -127,6 +127,13 @@ function catalogBrowser(prefix, noun, rowHTML, detailHTML, emptyHTML, mountDetai
     }
   };
 }
+/* The 2014 SRD prints one background (Acolyte) and one feat (Grappler); the Forge's other built-in 2014 backgrounds and
+   feats are the Player's Handbook's, so they're labelled (and allowed) as that book. */
+const COMPENDIUM_SRD51 = { Background: ["Acolyte"], Feat: ["Grappler"] };
+function compendiumCoreSrc(ed, kind, name, src, homebrew) {
+  if (src || homebrew || ed !== "2014" || !COMPENDIUM_SRD51[kind]) return src;
+  return COMPENDIUM_SRD51[kind].includes(name) ? src : "phb-2014";
+}
 const catalogSource = (ed, x, homebrew = false) => homebrew ? "Homebrew" : x.src ? dmBook(x.src).name : ed === "2024" ? "SRD 5.2" : "SRD 5.1";
 const catalogCard = (x, kind, ed, source, meta, action) =>
   `<div class="compendium-entry catalog-entry"><button type="button" class="camp-item" data-${action}="toggle" data-id="${esc(x.id)}">
@@ -281,6 +288,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   const words = query ? query.split(" ") : [], matches = [], playable = new Set();
   const wants = kind => !type || type === kind;
   const add = (kind, name, src, homebrew, open, group = "", sourceName = "", speciesEntry = null, detail = "") => {
+    src = compendiumCoreSrc(ed, kind, name, src, homebrew);
     if (!(speciesEntry ? campaignSpeciesAllowed(rules, speciesEntry) : sourceAllowed(rules, src, homebrew))) return;
     const entryKey = JSON.stringify([kind, name.toLowerCase(), src]);
     if (group === "Book reference" && playable.has(entryKey)) return;

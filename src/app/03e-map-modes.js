@@ -68,10 +68,13 @@ function mapRunTv() { const b = $("#mapRunTv"); if (b) { b.textContent = ruDunge
 function mapShowBuild() { if (MAPMODE.m !== "run") mapMode("build"); }
 /* arriving at the tab: Your maps when there are saved maps, otherwise Build; within a visit, the mode it was left in */
 function mapEnter() {
+  const back = MAPMODE.backToRun; MAPMODE.backToRun = false;
+  if (back && mapTableLive()) { mapMode("run"); return; } /* the table is still live: come back to its controls */
   if (MAPMODE.m === null) mapMode(mapLibAll().length ? "list" : "build");
   else mapMode(MAPMODE.m === "run" ? "run" : MAPMODE.m);
 }
-function mapLeave() { if (MAPMODE.m === "run") mapMode(MAPMODE.from); }
+function mapTableLive() { return (typeof LIVE !== "undefined" && LIVE.role === "dm") || (typeof hostLive === "function" && hostLive()); }
+function mapLeave() { if (MAPMODE.m === "run") { MAPMODE.backToRun = mapTableLive(); mapMode(MAPMODE.from); } }
 
 $("#mapLibGrid").addEventListener("click", async e => {
   const ed = e.target.closest("[data-mapedit]"), run = e.target.closest("[data-maprun]");

@@ -139,6 +139,18 @@ $("#sideFoldBtn").addEventListener("click", () => { if (sideDrawer()) sideClose(
 $("#fsideShade").addEventListener("click", sideClose);
 $("#ruMobileMenu").addEventListener("click", e => { if (sideDrawer()) sideOpen(e.currentTarget); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.documentElement.classList.contains("fside-open") && !document.querySelector("dialog[open]")) { e.preventDefault(); sideClose(); } });
+/* the open phone menu keeps Tab inside it, so focus can't wander to controls hidden behind it */
+document.addEventListener("keydown", e => {
+  if (e.key !== "Tab" || !document.documentElement.classList.contains("fside-open") || document.querySelector("dialog[open]")) return;
+  const side = $("#fside");
+  const items = [...side.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+    .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1], a = document.activeElement;
+  if (!side.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+});
 const drawerUtilities = $("#ruDrawerUtilities");
 const movedControls = ["storeBadge", "backupBtn", "installBtn", "forgeUpdate"].map(id => {
   const node = document.getElementById(id), slot = document.createComment(id);

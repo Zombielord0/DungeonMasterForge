@@ -7,12 +7,13 @@ function ruSessionCheckHTML(c) {
   const displays = [...(window.ruPresentationDisplays?.() || [])].filter(([kind, s]) =>
     s?.ready && !s.win?.closed && (kind === "fight" ? s.source.cid === c.id : kind === "dungeon" ? linkedMap && ruDungeonDisplayLive() : false));
   const tv = linkedMap && hostLive();
+  const liveN = typeof LIVE !== "undefined" && LIVE.role === "dm" && linkedMap ? [...LIVE.peers.values()].filter(p => p && p.state === "open").length : -1;
   const e = curCamp()?.id === c.id && FIGHT.eid ? findEnc(c, FIGHT.eid) : null;
   const fields = [
     ["Campaign", c.name],
     ["Ruleset", ed === "2014" ? "2014 (original 5e)" : ed === "2024" ? "2024 (revised 5e)" : "Open selection"],
     ["Gestalt", g.mode === "gestalt" ? "Gestalt only" : g.mode === "mixed" ? "Standard and Gestalt" : "Standard only"],
-    ["Player display", [tv && "Dungeon TV", ...displays.map(([kind]) => kind === "fight" ? "Turn order" : "Dungeon")].filter(Boolean).join(", ") || "No display detected for this campaign"],
+    ["Player display", [tv && "Dungeon TV", liveN >= 0 && `Live table (${liveN} player${liveN === 1 ? "" : "s"} connected)`, ...displays.map(([kind]) => kind === "fight" ? "Turn order" : "Dungeon")].filter(Boolean).join(", ") || "No display detected for this campaign"],
     ["Active fight", e ? e.name || e.title || "Encounter in progress" : "No fight open"],
   ];
   return `<dl style="margin:8px 0">${fields.map(([key, value]) => `<div class="row" style="gap:8px;align-items:start;overflow-wrap:anywhere"><dt><b>${esc(key)}</b></dt><dd style="margin:0">${esc(value)}</dd></div>`).join("")}</dl>`;

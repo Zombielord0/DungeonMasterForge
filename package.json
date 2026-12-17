@@ -64,6 +64,7 @@
     "test:cast": "node tools/build.mjs --quiet && node test/e2e/spell-cast.cjs",
     "test:rollfx": "node tools/build.mjs --quiet && node test/e2e/roll-fx.cjs",
     "test:multishot": "node tools/build.mjs --quiet && node test/e2e/multi-shot.cjs",
+    "test:qa41": "node tools/build.mjs --quiet && node test/e2e/qa-preview41.cjs",
     "test:fightfx": "node tools/build.mjs --quiet && node test/e2e/fight-spell-fx.cjs",
     "test:lore": "node tools/build.mjs --quiet && node test/e2e/lore.cjs",
     "test:mythweaver": "node tools/build.mjs --quiet && node test/e2e/mythweaver.cjs",

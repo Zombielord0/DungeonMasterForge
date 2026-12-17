@@ -26,7 +26,7 @@ function ruDemoSeed() {
   const demo = document.createElement("aside");
   demo.className = "card";
   demo.dataset.ruDemo = "";
-  demo.style.cssText = "margin:12px max(12px,2vw);overflow-wrap:anywhere";
+  demo.style.cssText = "margin:12px max(12px,2vw);overflow-wrap:break-word"; /* break-word, not anywhere: buttons keep whole words */
   demo.innerHTML = `<strong>Lanternwatch demo</strong><p class="hint">Only this tab has these records. Close or reload it to discard your changes.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <a class="btn sm" href="#tracker">Campaign</a><a class="btn sm" href="#roster">Two demo sheets</a>

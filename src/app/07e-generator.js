@@ -96,6 +96,8 @@ function generateCharacter(o) {
   fx.filter(e => e.t === "ab").forEach(e => { sc[e.a] = e.v >= 0 ? Math.max(sc[e.a], Math.min(e.max || 20, sc[e.a] + e.v)) : Math.max(1, sc[e.a] + e.v); });
   coreCapstoneScores(ed,cls,lv,sc);
   for(const x of MC)coreCapstoneScores(ed,x.cls,x.lv,sc);
+  /* scores the player typed onto the sheet (a DM's ruling, a manual): kept as a difference, so a rebuild keeps them */
+  if (o.scoreAdj && typeof o.scoreAdj === "object") AB.forEach(a => { const d = Math.round(+o.scoreAdj[a]); if (Number.isFinite(d) && d) sc[a] = clamp(sc[a] + d, 1, 30); });
   const m = {}; AB.forEach(a => m[a] = mod(sc[a]));
   const prof = 2 + Math.floor((TL - 1) / 4);
   // skills
