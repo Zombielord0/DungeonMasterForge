@@ -11,7 +11,7 @@ function gbWeaponProficient(c, w) {
   if (have.has("Martial")) return true;
   if (have.has("Martial weapons with the Light property") && /Light/.test(props)) return true;
   if (have.has("Martial weapons with the Finesse or Light property") && /Finesse|Light/.test(props)) return true;
-  return gbTracks(c).some(t => SUB_MARTIAL.some(([s, lv]) => s === gbSubclassName(t.subclassId) && t.level >= lv));
+  return gbTracks(c).some(t => SUB_MARTIAL.some(([s, lv]) => s === gbSubclassName(t.subclassId) && t.level >= lv && subMartialOk(c, s)));
 }
 const gbMasteryCount = c => Math.max(0, ...gbTracks(c).map(t => GP.masteryCount(t.classId, t.level)));
 
