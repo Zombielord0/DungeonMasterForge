@@ -587,14 +587,12 @@ function subLabel(ed, race, sub) {
 }
 const raceLabel = c => subLabel(edOf(c), c.race, c.sub || (c.race === "Dragonborn" ? c.ancestry : null));
 const FEAT_DESC_2024 = {
-<<<<<<< HEAD
   "Bardic Inspiration":"As a Bonus Action, give another creature within 60 feet that can see or hear you a Bardic Inspiration die. Within the next hour, when it fails a D20 Test, it can roll the die and add the number to the d20, which can turn the failure into a success. A creature holds only one die at a time. Uses equal your Charisma modifier (minimum one), regained on a Long Rest (on a Short Rest too from level 5). The die is d6, d8 at level 5, d10 at 10 and d12 at 15.",
   "Jack of All Trades":"Add half your Proficiency Bonus (rounded down) to any ability check that uses a skill you lack proficiency in and doesn't already use your Proficiency Bonus. Already counted in the skill numbers on this sheet. It doesn't apply to Initiative in the 2024 rules.",
   "Font of Inspiration":"You regain all expended uses of Bardic Inspiration on a Short or Long Rest. You can also expend a spell slot (no action) to regain one use.",
   Countercharm:"Reaction: when you or an ally within 30 feet fails a saving throw against an effect that causes the Charmed or Frightened condition, the creature can reroll the save with Advantage.",
   "Magical Secrets":"Whenever you prepare spells, you can choose them from the Bard, Cleric, Druid and Wizard spell lists. Spells chosen this way count as Bard spells for you.",
   "Superior Inspiration":"When you roll Initiative, you regain expended uses of Bardic Inspiration until you have two.",
-=======
   "Slippery Mind":"Gain proficiency in Wisdom and Charisma saving throws.",
   "Stroke of Luck":"If you fail a D20 Test (an attack roll, ability check or saving throw), turn the roll into a 20. Regain the use on a Short or Long Rest.",
   "Elusive":"Attack rolls against you can't have Advantage unless you are Incapacitated.",
@@ -606,7 +604,6 @@ const FEAT_DESC_2024 = {
   "Rage":"Enter Rage as a Bonus Action if you are not wearing Heavy armor. While raging, you resist Bludgeoning, Piercing, and Slashing damage, have Advantage on Strength checks and saves, and add Rage Damage when a weapon attack or Unarmed Strike using Strength deals damage. The bonus starts at +2, rises to +3 at level 9, and reaches +4 at level 16. During Rage you cannot cast spells or maintain Concentration. Rage runs through the end of your next turn. It ends early if you put on Heavy armor or become Incapacitated. On later turns, extend it through the end of the following turn by making an attack roll against an enemy, making an enemy attempt a save, or spending a Bonus Action specifically to extend Rage. Rage lasts up to 10 minutes. Uses start at 2 and increase to 3 at level 3, 4 at 6, 5 at 12, and 6 at 17. Recover one use on a Short Rest and all on a Long Rest. Persistent Rage changes duration and recovery at level 15.",
   "Danger Sense":"You have Advantage on Dexterity saving throws while you are not Incapacitated.",
   "Relentless Rage":"While raging, if you drop to 0 Hit Points without dying outright, you can make a Constitution save to have Hit Points equal to twice your Barbarian level instead. The DC starts at 10 and rises by 5 after each use. A Short or Long Rest resets it to 10.",
->>>>>>> fa39a88c03e8136cc0a276c72dceb443fb33e067
   "Primal Knowledge":"Gain one skill proficiency from the Barbarian class list. While raging, you may use Strength for Acrobatics, Intimidation, Perception, Stealth, and Survival checks (resolve substituted ability checks manually).",
   "Instinctive Pounce":"As part of the Bonus Action to enter Rage, move up to half your Speed.",
   "Brutal Strike":"When using Reckless Attack, you can give up its Advantage on one Strength-based attack on your turn, provided the roll does not have Disadvantage. On a hit, deal 1d10 extra damage of the attack’s type and choose Forceful Blow (push 15 feet and optionally move up to half Speed toward the target without provoking Opportunity Attacks) or Hamstring Blow (reduce its Speed by 15 feet until your next turn starts).",
