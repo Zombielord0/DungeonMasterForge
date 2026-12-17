@@ -85,6 +85,23 @@ const server = http.createServer(async (req, res) => {
   assert(["improved", "smite", "devouring", "depths"].every(k => inv.blade.includes(k)), "2014 Blade invocations offered");
   assert(inv.bowHit === (Math.max(0, 0) + inv.bowHit) && inv.bowHit >= 1, "Improved Pact Weapon bow carries the +1");
   assert(inv.hasGrasp && inv.bow, "2014 Grasp of Hadar is offered, and Improved Pact Weapon lets a longbow be the pact weapon");
+  const pt = await p.evaluate(() => {
+    const out = {};
+    const g = pcEnsure(generateCharacter({ ed: "2014", cls: "Warlock", level: 6, subclass: "The Genie", seed: "gen", race: "Human", bg: "Sage" }));
+    g.id = "gen"; g.choices = g.choices || {}; g.choices["Genie's Vessel"] = ["Efreeti"]; g.inv = [{ id: "sw", n: "Shortsword", qty: 1, eq: true }];
+    PCS.roster = [g]; currentPC = null; RC.id = g.id; pcRecompute(g);
+    out.wrath = JSON.stringify(pcAttacks(g).map(a => a.extra || [])) + JSON.stringify(pcFx(g).atk || []);
+    out.gift = !!ACT["Elemental Gift"].fx(g).res.includes("fire");
+    const t = pcEnsure(generateCharacter({ ed: "2014", cls: "Warlock", level: 10, subclass: "The Undead", seed: "und", race: "Human", bg: "Sage" }));
+    t.id = "und"; PCS.roster = [t]; currentPC = null; RC.id = t.id; pcRecompute(t);
+    const before = t.hpTemp || 0; ACT["Form of Dread"].start(t); out.temp = (t.hpTemp || 0) > before;
+    const cel = pcEnsure(generateCharacter({ ed: "2024", cls: "Warlock", level: 6, subclass: "Celestial Patron", seed: "cel", race: "Human", bg: "Sage" }));
+    out.rider = warlockSpellRiders(cel, { n: "Sacred Flame", c: ["Warlock"] }, { dice: "1d8", type: "Radiant" }, "2024");
+    return out;
+  });
+  assert(/Genie's Wrath/.test(pt.wrath) && /fire/.test(pt.wrath), "Efreeti Genie's Wrath adds proficiency fire damage to weapon attacks");
+  assert(pt.gift && pt.temp, "Elemental Gift gives the kind's resistance; Form of Dread grants temporary hit points");
+  assert(pt.rider.some(x => /Radiant Soul/.test(x)), "Celestial Radiant Soul rider shows for a radiant spell");
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
   console.log("warlock-qa: ok");

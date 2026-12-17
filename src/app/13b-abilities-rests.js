@@ -4092,6 +4092,8 @@ const ACT = {
   "Trickster's Escape": { kind: "instant", use: c => "Trickster's Escape: you cast Freedom of Movement on yourself, no slot." },
   "Undying Servitude": { kind: "instant", use: c => "Undying Servitude: you cast Animate Dead without a spell slot." },
   "Bond of the Talisman": { kind: "instant", use: c => "Bond of the Talisman: teleport to within 30 ft of the talisman's wearer (or the wearer to you)." },
+  "Elemental Gift": { kind: "toggle", fx: c => { const k = genieKind(c), t = GENIE_KINDS[k]; return { res: t ? [t] : [], notes: [t ? `Elemental Gift (${k}): resistance to ${t} damage and a 30 ft flying speed for 10 minutes` : "Elemental Gift: choose your Genie kind under Genie's Vessel"] }; }, start: c => { const k = genieKind(c); return k ? `Elemental Gift: resistance to ${GENIE_KINDS[k]} damage and a flying speed of 30 ft for 10 minutes.` : "Elemental Gift: pick your Genie kind in Genie's Vessel first."; } },
+  "Form of Dread": { kind: "toggle", fx: c => ({ notes: ["Form of Dread: immune to frightened; once per turn a creature you hit makes a WIS save or is frightened until the end of your next turn"] }), start: c => { const r = rollDice("1d10"), n = r.total + clsLv(c,"Warlock"); giveTemp(c, n); return `Form of Dread: ${n} temporary hit points (${r.text} + Warlock level) for 1 minute.`; } },
   "Hexblade's Curse": { kind: "toggle", fx: c => ({ atk: [{ f: "all", extra: `+${c.prof} damage vs the cursed target`, label: "Hexblade's Curse" }], notes: ["Hexblade's Curse: attack rolls against the cursed target score a critical hit on a 19 or 20", `If the cursed target dies you regain ${clsLv(c,"Warlock") + c.mods.cha} hit points`] }), start: c => "Hexblade's Curse: choose a creature you can see within 30 ft. For 1 minute you add +" + c.prof + " to damage against it, crit on 19–20, and regain " + (clsLv(c,"Warlock") + c.mods.cha) + " HP if it dies." },
   "Celestial Resilience": { kind: "instant", use: c => { const n = clsLv(c,"Warlock") + c.mods.cha; giveTemp(c, n); return `Celestial Resilience: ${n} temporary hit points.`; } },
   "Warping Implosion": { kind: "instant", use: c => area("Warping Implosion", "3d10", "str", 8 + c.prof + c.mods.cha, "Force", "You teleport up to 120 ft. Each creature within 30 ft of the space you left makes a STR save: force damage and pulled next to that space, half and not pulled on a success.") },
@@ -4212,6 +4214,21 @@ function warlockPatronPassives(c,F){
     if(fx.swim&&(F.swim==null||F.swim<fx.swim))F.swim=fx.swim;
     if(fx.note)F.notes.push(fx.note);
   }
+  const gk=genieKind(c);
+  if(gk&&warlockPatronHas(c,["The Genie"],edOf(c)==="2024"?3:1))F.atk.push({f:"all",extra:`+${c.prof} ${GENIE_KINDS[gk]} (Genie's Wrath, once per turn)`,label:"Genie's Wrath"});
+}
+/* Genie patron: the chosen kind sets Genie's Wrath damage and Elemental Gift resistance */
+const GENIE_KINDS={Dao:"bludgeoning",Djinni:"thunder",Efreeti:"fire",Marid:"cold"};
+const genieKind=c=>{const k=(choiceOf(c,"Genie's Vessel")||[])[0];return GENIE_KINDS[k]?k:"";};
+/* patron riders on spells, shown in the cast window */
+function warlockSpellRiders(c,sp,P,ed){
+  const out=[],cha=Math.max(0,c.mods.cha),dmg=P&&P.dice&&!P.heal;
+  if(!dmg||!clsLv(c,"Warlock"))return out;
+  const type=String(P.type||"").toLowerCase();
+  if(warlockPatronHas(c,["The Celestial","Celestial Patron"],6)&&(type==="radiant"||type==="fire"))out.push(`Radiant Soul: +${cha} to one damage roll`);
+  if(ed==="2024"&&warlockPatronHas(c,["Great Old One Patron"],6)&&Array.isArray(sp.c)&&sp.c.includes("Warlock"))out.push("Psychic Spells: you may change this spell's damage to psychic");
+  if(ed==="2024"&&warlockPatronHas(c,["Undead Patron"],6)&&Array.isArray(sp.c)&&sp.c.includes("Warlock"))out.push("Grave Touched: you may change this spell's damage to necrotic and roll one extra damage die");
+  return out;
 }
 /* the damage types a Warlock's patron always resists (shown with Resistant) */
 const warlockPassiveResistances=c=>WARLOCK_PASSIVES.filter(([names,lv])=>warlockPatronHas(c,names,lv)).flatMap(x=>x[2].res||[]);
