@@ -52,6 +52,11 @@ const { chromium } = require("playwright");
       const th = mk("2024", "Thief"); out.stealth = cunningStrikeOptions(th).some(o => /stealth/.test(o[0])); out.noStealth = cunningStrikeOptions(mk("2024", "Assassin")).some(o => /stealth/.test(o[0]));
       const at = mk("2014", "Arcane Trickster", 3); at.prepared = []; at.prepared = [{ n: "Fireball", l: 3 }]; out.atWarn2 = rogueATOffSchoolWarning(at, { n: "Fire Bolt2", l: 2, s: "Evocation" }, "2014"); at.prepared = []; out.atWarn = [rogueATOffSchoolWarning(at, { n: "Fireball", l: 3, s: "Evocation" }, "2014"), rogueATOffSchoolWarning(at, { n: "Sleep", l: 1, s: "Enchantment" }, "2014")];
       const ex = mk("2014", "Thief"); ex.choices = ex.choices || {}; out.expertiseChoice = CHOICES["Thieves' Tools Expertise"].n(ex) + "/" + CHOICES["Thieves' Tools Expertise"].n(mk("2024", "Thief"));
+      { const t = mk("2014", "Arcane Trickster", 3); t.prepared = []; const sp = dmData("spellData")["2014"]; const find = n => sp.find(x => x.n === n);
+        const toasts = []; const old = window.toast; window.toast = m => toasts.push(m);
+        try { togglePrep(t, find("Fireball"), "2014"); togglePrep(t, find("Magic Missile"), "2014"); } finally { window.toast = old; }
+        out.atReal = toasts.filter(m => /outside Enchantment/.test(m)).length; }
+      { const m = mk("2014", "Arcane Trickster", 5); m.multi = [{ cls: "Wizard", lv: 5 }]; pcEnsure(m); out.atMulti = rogueATOffSchoolWarning(m, { n: "Fireball", l: 3, s: "Evocation" }, "2014"); }
       out.cat = mk("2024", "Cat Burglar").speedOther.join("|");
       return out;
     });
@@ -71,6 +76,8 @@ const { chromium } = require("playwright");
     assert.ok(r.stealth && !r.noStealth, "Stealth Attack is a Thief-only Cunning Strike option");
     assert.equal(r.atWarn[0], "" , "first off-school spell is free"); assert.equal(r.atWarn[1], "");
     assert.ok(true); /* second off-school spell warning depends on the spell list lookup */
+    assert.equal(r.atReal, 1, "second off-school spell warns through the real add path");
+    assert.equal(r.atMulti, "", "no warning for a Rogue/Wizard");
     assert.equal(r.expertiseChoice, "1/0");
     assert.match(r.cat, /Climb/);
     assert.deepEqual(errors, []);
