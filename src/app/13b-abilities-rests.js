@@ -4164,6 +4164,7 @@ function pcFx(c) {
   if((ebonBladeOwner(c)?.level||0)>=7&&!c.death?.dead&&!COND_INCAP.some(key=>condOn(c,key))){
     for(const type of ["cold","necrotic","psychic"])F.res.add(type);
   }
+  paladinPassiveFx(c,F);
   const act = c.active || {}; if (!Object.keys(act).length) return F;
   /* the free Hunter's Mark lasts only while you concentrate on it (damage, a rest or another concentration spell ends it) */
   if (act["Hunter's Mark"] && c.conc?.spell !== "Hunter's Mark") delete act["Hunter's Mark"];
