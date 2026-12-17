@@ -54,6 +54,7 @@ function mapMode(m) {
   if (m === "list") mapLibRender();
   if (m === "run" && currentMap) hostLoad(currentMap); /* the fog is ready to reveal before anyone connects */
   if (m === "run") { $("#mapRunName").textContent = currentMap ? currentMap.params.name : ""; mapRunTab(MAPMODE.rtab); mapRunTv(); if (typeof hostTools === "function") hostTools(); }
+  if (typeof fightDockSync === "function") fightDockSync(); /* the fight window docks beside the Run screen, and lets go when it closes */
   if (m !== "list" && currentMap) requestAnimationFrame(() => { drawMapDM(); });
   /* the button pressed may now be hidden: move keyboard focus to the new screen */
   const a = document.activeElement;

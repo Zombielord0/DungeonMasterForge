@@ -2476,3 +2476,9 @@ body:not(.portal-player) #tourBtn{display:none!important}
 .run-setup li{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .run-setup li.ok{color:#9bd6a5}
 .run-setup li.todo{color:#f6bd62}
+
+/* the fight beside the map (2026-12-17): wide screens, Run screen open */
+html.fight-docked #fightWin{inset:0 0 0 auto;width:clamp(480px,48vw,780px);border-left:2px solid var(--gold2);z-index:62}
+html.fight-docked #view-map.map-run>.layout{right:clamp(480px,48vw,780px)}
+html.fight-docked .fight-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,3fr) minmax(0,2fr)}
+html.fight-docked .fight-cols>:nth-child(3){grid-column:1/-1}

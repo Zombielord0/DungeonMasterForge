@@ -127,6 +127,21 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
     await pl.waitForFunction(() => !document.getElementById("liveHandout").hidden, null, { timeout: 15000 }).catch(() => { });
     check("handout: a new handout opens again after one was closed", await pl.evaluate(() => !document.getElementById("liveHandout").hidden));
 
+    // ---- the fight beside the map
+    const dock = await dm.evaluate(() => {
+      location.hash = "map"; mapMode("run");
+      const c = Store.get(Portal.linkedTrackerId());
+      c.encounters.push({ id: "enc5", name: "Dock", status: "Active", startedAt: Date.now(), round: 1, turn: "pa", pcInit: { pa: 15, pr: 12 }, level: 3, enemies: [{ id: "g5", name: "Goblin", stat: "Goblin", cr: 0.25, ac: 15, hp: 7, max: 7, init: 10 }] });
+      Store.save(c); activeId = c.id; fightOpen("enc5");
+      const w = $("#fightWin").getBoundingClientRect(), m = $("#mapWrap").getBoundingClientRect();
+      return { docked: document.documentElement.classList.contains("fight-docked"), winLeft: w.left, winW: w.width, vw: innerWidth, mapRight: m.right, mapW: m.width };
+    });
+    check("fight beside the map: on a wide screen the fight takes the right side and the map stays visible", dock.docked && dock.winLeft > dock.vw * 0.4 && dock.mapW > 200 && dock.mapRight <= dock.winLeft + 2, JSON.stringify(dock));
+    check("fight beside the map: closing the Run screen lets go of the dock", await dm.evaluate(() => { mapMode("build"); const a = !document.documentElement.classList.contains("fight-docked") && $("#fightWin").getBoundingClientRect().width >= innerWidth - 2; mapMode("run"); return a && document.documentElement.classList.contains("fight-docked"); }));
+    await dm.evaluate(() => fightMinimize(true));
+    check("fight beside the map: minimizing gives the screen back", await dm.evaluate(() => !document.documentElement.classList.contains("fight-docked")));
+    await dm.setViewportSize({ width: 900, height: 800 }); await dm.evaluate(() => fightMinimize(false)); await dm.waitForTimeout(300);
+    check("fight beside the map: on a narrow screen it stays full screen", await dm.evaluate(() => !document.documentElement.classList.contains("fight-docked") && $("#fightWin").getBoundingClientRect().width >= innerWidth - 2));
     check("no page errors", errs.length === 0, errs.join(" | "));
   } finally { await browser.close(); srv.kill(); }
   console.log(fails ? `\n${fails} FAILED` : "\nAll live table stage 4 checks passed"); process.exit(fails ? 1 : 0);
