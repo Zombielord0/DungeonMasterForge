@@ -463,7 +463,9 @@ function togglePrep(c, s, ed) {
     toast("Choose this subclass’s known spells under Features & Traits.");return false;
   }
   if(wizardBookActive(c)&&s.l>0&&isWizardBookSpell(c,s)&&!wizardBookOtherClass(c,s,ed)&&!wizardBookContains(c,s)){toast("Record this spell in your Wizard spellbook first.");return false;}
+  const atWarn=rogueATOffSchoolWarning(c,s,ed);
   c.prepared.push({ n: s.n, l: s.l, ed, ...(!s.hb?{catalogKey:spellCatalogKey(s)}:{}) });
+  if(atWarn){toast(atWarn+" Added anyway.");return true;}
   const L = spellLimits(c);
   if (L) {
     const selections = manualPreparedSpells(c);
@@ -507,7 +509,7 @@ function spellBackgroundList(c, s, ed) {
     (bg.spellListExtensions || []).some(d => d.name === s.n && d.src === (s.src || "srd") && d.level === s.l));
 }
 function spellClassListEligible(c, s, ed, k) {
-  return (s.c || []).includes(k.cls) || (s.c || []).includes(k.list || clsSpellList(k.cls)) || spellBackgroundList(c, s, ed) || legacySubclassOption(c,ed,k.cls,s) || legacyMarkSpellList(c,s,ed) || revisedDragonmarkListEligible(c,s,ed);
+  return (s.c || []).includes(k.cls) || (s.c || []).includes(k.list || clsSpellList(k.cls)) || spellBackgroundList(c, s, ed) || legacySubclassOption(c,ed,k.cls,s) || legacyMarkSpellList(c,s,ed) || revisedDragonmarkListEligible(c,s,ed) || bardMagicalSecretsList(c,s,ed,k);
 }
 function spellConditionalEligible(c, s, ed) {
   if (!s.backgroundLists?.length) return true;
