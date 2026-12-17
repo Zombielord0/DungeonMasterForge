@@ -541,7 +541,7 @@ async function route(req, user, db) {
         return json({ ok: true }, 201);
       }
       if (cid === "admins" && b && m === "DELETE") {
-        const email = clean(decodeURIComponent(b), 200).toLowerCase();
+        let email; try { email = clean(decodeURIComponent(b), 200).toLowerCase(); } catch { throw new HttpError(400, "That isn't a valid email"); }
         if (rootAdmins().includes(email)) throw new HttpError(400, "That's a permanent admin (set in Netlify), so it can't be removed here");
         if (email === String(user.email).toLowerCase()) throw new HttpError(400, "You can't remove your own admin access");
         const { rowCount } = await db.query("DELETE FROM admins WHERE email = $1", [email]);
@@ -592,6 +592,7 @@ async function route(req, user, db) {
         if (!rows.length) throw new HttpError(404, "That request no longer exists");
         if (!owner && (rows[0].user_id !== user.id || rows[0].status !== "new")) throw new HttpError(403, "You can only take back your own requests that haven't been looked at yet");
         await db.query("DELETE FROM feature_requests WHERE id = $1", [rid]);
+        if (owner && rows[0].user_id !== user.id) await auditLog(db, user, "deleted request", rid);
         return json({ ok: true });
       }
       throw new HttpError(404, "Not found");

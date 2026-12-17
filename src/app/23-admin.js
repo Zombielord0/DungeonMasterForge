@@ -11,8 +11,8 @@ async function adApi(path, opts) {
 }
 const adWhen = t => t ? new Date(t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "never";
 
-async function adLoad(what) {
-  AD.err = "";
+async function adLoad(what, keepErr) {
+  if (!keepErr) AD.err = "";
   const map = { overview: ["overview", d => AD.ov = d], campaigns: ["campaigns", d => AD.camps = d.campaigns], admins: ["admins", d => AD.admins = d], audit: ["audit", d => AD.audit = d.entries] };
   const [path, set] = map[what];
   const r = await adApi(path);
@@ -108,7 +108,7 @@ document.addEventListener("click", async e => {
   else if (t.dataset.adRemove) {
     if (!(await confirmBox("Remove this admin?", `${t.dataset.adRemove} will lose access to the Administrative tab. Their account and campaigns are not touched.`, "Remove"))) return;
     const r = await adApi("admins/" + encodeURIComponent(t.dataset.adRemove), { method: "DELETE" });
-    if (!r.ok) AD.err = r.data.error || "Couldn't remove that admin"; adLoad("admins");
+    if (!r.ok) AD.err = r.data.error || "Couldn't remove that admin"; adLoad("admins", !r.ok);
   }
 });
 document.addEventListener("input", e => { if (e.target.id === "adSearch") { AD.q = e.target.value; adRender(); } });
@@ -120,5 +120,5 @@ document.addEventListener("submit", async e => {
   const r = await adApi("admins", { method: "POST", body: { email } });
   AD.busy = false;
   if (r.ok) toast("They're now an admin"); else AD.err = r.data.error || "Couldn't add that admin";
-  adLoad("admins");
+  adLoad("admins", !r.ok);
 });

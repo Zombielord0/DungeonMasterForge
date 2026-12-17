@@ -1,6 +1,6 @@
 # Administrative tab (2026-12-17)
 
-Alex asked for admin accounts and a tab for admin work. Owner's choice on privacy: **metadata plus a read-only view** (campaigns, people, character sheets; never whispers, party chat or a DM's private Tracker/World/NPC data).
+The owner asked for admin accounts and a tab for admin work. The owner's choice on privacy: **metadata plus a read-only view** (campaigns, people, character sheets; never whispers, party chat or a DM's private Tracker/World/NPC data).
 
 - **Who is an admin:** the emails in `FORGE_OWNER_EMAILS` (permanent, can't be removed on the tab) plus rows in the `admins` table (migration `20261217130000_admins.sql`). `isAdmin(user, db)` in `netlify/lib/api.mjs`; `/api/me` returns `admin`. Checked on the server on every `/api/admin/*` call; the tab being hidden is only a convenience.
 - **Additive:** an admin plays like anyone else (own characters, host and join campaigns). The tab is just one more view (`admin` in `Portal.views`, `S.admin`).
