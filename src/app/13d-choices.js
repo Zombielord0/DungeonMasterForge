@@ -1362,6 +1362,7 @@ function actRun(c, name, choice) {
   const a = pcAbilities(c).find(x => x.name === name), S = a && actSpec(a); if (!S) return "";
   c.active = c.active || {}; c.used = c.used || {};
   if (S.kind === "toggle" && c.active[name]) { delete c.active[name]; if (name === "Wild Shape") delete c.formHp; if (name === "Aspect of the Wyrm") delete c.dragonFuryPending; if(name==="Symbiotic Entity")endSymbioticEntity(c); if(name==="Starry Form")endStarryForm(c); if(Object.hasOwn(SPECIES_FORMS,name))syncSpeciesForm(c); return `${name} ended.`; }
+  if (S.block) { const blocked = S.block(c); if (blocked) return blocked; }
   if (S.dialog) { S.dialog(c, a); return null; }
   const options=actChoices(c,S);
   if(name==="Wild Shape"&&choice){choice=beastFormRef(choice);if(!choice)return "That beast printing is unavailable.";}

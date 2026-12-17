@@ -346,6 +346,13 @@ function rollDamage(c, label, a, crit, options={}) {
     total+=extra.total;
     txt.push("Savage Attacks: "+extra.text);
   }
+  /* 2014 Barbarian: Brutal Critical adds 1 weapon die at level 9, 2 at 13 and 3 at 17 on a melee weapon critical hit */
+  const bcl=crit&&edOf(c)==="2014"&&a.iid&&a.melee?classFeatureLevel(c,"Barbarian"):0,bcDice=bcl>=17?3:bcl>=13?2:bcl>=9?1:0,bcSides=String(a.dmg).match(/^\d*d(\d+)/)?.[1];
+  if(bcDice&&bcSides){
+    const extra=rollDice(bcDice+"d"+bcSides);
+    total+=extra.total;
+    txt.push("Brutal Critical: "+extra.text);
+  }
   total = Math.max(0, total);
   rollLog(c, { label, total, note: `${crit ? "critical: dice doubled · " : ""}${txt.join(" · ")}`, dmg: true }, { die: +(String(a.dmg).match(/d(\d+)/) || [])[1] || 0 });
   toast(`${label}: ${total} damage${crit ? " (critical)" : ""}`);
