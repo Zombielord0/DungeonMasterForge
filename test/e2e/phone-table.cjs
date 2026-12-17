@@ -89,7 +89,8 @@ const server = http.createServer(async (req, res) => {
       assert.ok(size.targets, "tabs have 44px touch targets");
       /* Play and Spells allow 2.1 screens since 2026-12-08: the imported Mark of Sentinel Human now has its real Vigilant Guardian reaction and mark spells */
       /* Play allows 3.7 since 2026-12-17: it opens on the laptop's full header card (scores, vitals, rests) */
-      if (name !== "Gear") assert.ok(size.page / size.viewport <= ({ Play: 3.7, Spells: 2.2 }[name] || 1.7), name + " height is " + size.page + " for viewport " + size.viewport);
+      /* Play allows 4.6 since later on 2026-12-17: the imported Ranger now has its base and subclass ability cards */
+      if (name !== "Gear") assert.ok(size.page / size.viewport <= ({ Play: 4.6, Spells: 2.2 }[name] || 1.7), name + " height is " + size.page + " for viewport " + size.viewport);
       console.log("PASS " + name + " fits the width at " + size.page + " / " + size.viewport + " px including navigation");
     }
     await tab("Play").tap();
