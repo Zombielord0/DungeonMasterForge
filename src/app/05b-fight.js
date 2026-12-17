@@ -226,7 +226,8 @@ function fightOnTurn(c, e, prevTurn, prevRound) {
   if (!e.turn) return; /* the same creature again (one left standing) counts as its turn ending, then starting */
   const key = id => e.enemies.some(m => m.id === id) ? "foe:" + id : "pc:" + id;
   const prev = prevTurn ? fightWho(c, e, key(prevTurn)) : null, cur = fightWho(c, e, key(e.turn)), notes = [];
-  const ask = (w, cd, when) => (e.prompts = e.prompts || []).push({ id: uid("fp"), type: "save", who: w.key, condId: cd.id, castId: cd.castId || null,
+  /* QA 2026-12-17: one waiting reminder per creature and condition, not a new copy each round */
+  const ask = (w, cd, when) => (e.prompts = e.prompts || []).some(p => p.type === "save" && p.who === w.key && p.condId === cd.id) || e.prompts.push({ id: uid("fp"), type: "save", who: w.key, condId: cd.id, castId: cd.castId || null,
     text: `${w.name}, ${when} of turn: ${(cd.save || {}).ab ? cd.save.ab.toUpperCase() : "a"} save${(cd.save || {}).dc ? ` DC ${cd.save.dc}` : ""} to end ${fightCondLabel(cd.k)}${cd.src && (cd.src.spell || cd.src.name) ? ` (${[cd.src.spell, cd.src.name].filter(Boolean).join(" · ")})` : ""}` });
   if (prev) for (const cd of [...fightCondList(e, prev)]) {
     if (cd.ends === "saveEnd") ask(prev, cd, "end");
@@ -566,7 +567,7 @@ function fightNowHTML(c, e, w) {
     }
     const edNote = fightEditionNote(c, w.m); if (edNote) body += `<p class="hint">${esc(edNote)}</p>`;
     body += foeTurnHTML(c, e, w); /* C6.2: action, bonus action, reaction and limited powers */
-    if (f?.mon) body += bsSbHTML(f.mon, f.ed === "custom" ? normalizeSourceRules(c.sourceRules)?.edition || "2024" : f.ed);
+    if (f?.mon) body += bsSbHTML(f.mon, f.ed === "custom" ? normalizeSourceRules(c.sourceRules)?.edition || "2024" : f.ed) + bookLine(f.mon, "monster"); /* its book and page, as in the Monster Manual (QA 2026-12-17) */
     else if (f?.text) body += `<div class="statblock"><p>${esc(f.text).replace(/\n/g, "<br>")}</p></div>`;
     else if(!allyStatic(w.m))body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
   }
@@ -611,6 +612,9 @@ function fightRender({ keepAmounts = false } = {}) {
   const all = fightAll(c, e), turnKey = fightTurnKey(c, e);
   if (!all.some(w => w.key === FIGHT.sel)) FIGHT.sel = (all.find(w => w.key === turnKey) || all[0])?.key || null;
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
+  /* QA 2026-12-17: once foes have rolled, a hero with no initiative still gets a box, or they'd never get a turn */
+  const pcBlank = p => { const v = (e.pcInit || {})[p.id]; return v === undefined || v === null || v === ""; };
+  const initParty = (c.party || []).filter(p => !rolled || pcBlank(p));
   const notes = typeof e.notes === "string" ? e.notes.trim() : "";
   const prompts = e.prompts || [], p0 = prompts[0], saveSpec=p0&&fightSaveSpec(c,e,p0);
   const lr=p0&&["save","conc"].includes(p0.type)?fightLegendaryResistance(c,e,fightWho(c,e,p0.who)):null;
@@ -644,7 +648,7 @@ function fightRender({ keepAmounts = false } = {}) {
         <button class="btn sm" type="button" data-fmin="minimize" title="Return to the map or encounter without closing the fight">Minimize</button>
         <button class="btn sm" type="button" data-fclose="1">✕ Close</button>
       </div></div>
-    ${(c.party || []).length && !rolled ? `<div class="pc-init"><span class="muted">Heroes' initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
+    ${initParty.length ? `<div class="pc-init"><span class="muted">Heroes' initiative${rolled ? " (missing)" : ""}:</span>${initParty.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
     ${p0 ? `<div class="fight-rem" role="status">⏳ <span>${esc(p0.text)}</span>${prompts.length > 1 ? `<span class="muted">(+${prompts.length - 1} more)</span>` : ""}<span class="sp"></span>
       ${saveSpec?`<select id="fightSaveMode" aria-label="Additional saving throw advantage or disadvantage"><option value="normal">No additional modifier</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select><button class="btn sm" type="button" data-froll="${esc(p0.id)}" ${p0.saveRoll?"disabled":""}>Roll save</button>${lucky?`<button class="btn sm" type="button" data-fresource="lucky" data-fpid="${esc(p0.id)}">Roll with Lucky (${resLeft(saveSpec.w.pc,lucky)} left)</button>`:""}${lucky14?`<button class="btn sm" type="button" data-fresource="lucky14" data-fpid="${esc(p0.id)}">Lucky: roll another d20 (${resLeft(saveSpec.w.pc,lucky14)} left)</button>`:""}${indom?`<button class="btn sm" type="button" data-fresource="indom" data-fpid="${esc(p0.id)}">Indomitable reroll (${resLeft(saveSpec.w.pc,indom)} left)</button>`:""}<span data-froll-result role="status">${p0.saveRoll?esc(p0.saveRoll.text)+". Confirm outcome.":""}</span>`:""}
 ${lr?`<button class="btn sm" type="button" data-fp="resist" data-fpid="${esc(p0.id)}" ${lr.left&&p0.saveRoll?.ok!==true?"":"disabled"} title="Confirm this save failed and expend one use to succeed instead">Failed → Legendary Resistance (${lr.left}/${lr.max})</button>`:""}

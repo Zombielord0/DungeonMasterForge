@@ -4260,7 +4260,8 @@ function actResultDialog(c, R) {
   const T = actTargets(c), kind = R.kind === "either" ? "damage" : R.kind, wantFoe = kind === "damage";
   const opt = x => `<option value="${esc(x.id)}">${esc(x.label)}</option>`;
   const groups = [...new Set(T.foes.map(f => f.group))];
-  const sel = `<select id="actTarget" aria-label="Target">${wantFoe && T.foes.length ? "" : ""}<optgroup label="Characters">${T.pcs.map(opt).join("")}</optgroup>${groups.map(g => `<optgroup label="${esc(g)}">${T.foes.filter(f => f.group === g).map(opt).join("")}</optgroup>`).join("")}</select>`;
+  const noFoe = wantFoe && !T.foes.some(f => !f.ally); /* QA 2026-12-17: damage with no foe in a fight starts on no target, so one tap can't hurt you */
+  const sel = `<select id="actTarget" aria-label="Target">${noFoe ? `<option value="">Choose a target…</option>` : ""}<optgroup label="Characters">${T.pcs.map(opt).join("")}</optgroup>${groups.map(g => `<optgroup label="${esc(g)}">${T.foes.filter(f => f.group === g).map(opt).join("")}</optgroup>`).join("")}</select>`;
   const kinds = R.kind === "either" ? `<div class="seg" style="margin:10px 0 0"><label class="opt"><input type="radio" name="actKind" value="heal"><span>Heal</span></label><label class="opt"><input type="radio" name="actKind" value="damage" checked><span>Damage</span></label></div>` : "";
   const saveAmount=R.halfAmount??Math.floor(R.amount/2);
   const saveLabel=R.halfAmount===undefined?"Apply half":"Apply on successful save";
@@ -4268,7 +4269,7 @@ function actResultDialog(c, R) {
     ${R.amount ? `<div class="field" style="margin:0"><label for="actTarget">${kind === "heal" ? "Heal" : kind === "temp" ? "Give temporary hit points to" : "Apply damage to"}</label>${sel}${!T.foes.length && wantFoe ? `<p class="hint" style="margin:6px 0 0">No monsters in an active encounter. Add an encounter in the Campaign Tracker to apply damage to it.</p>` : ""}</div>${kinds}
     <div class="row" style="justify-content:flex-end;margin-top:16px;flex-wrap:wrap"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Don't apply</button>${R.half ? `<button class="btn" type="button" data-actapply="half" style="flex:0 0 auto">${saveLabel} (${saveAmount})</button>` : ""}<button class="btn primary" type="button" data-actapply="full" style="flex:0 0 auto" autofocus>Apply ${R.amount}</button></div>`
     : `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" type="button" data-actclose style="flex:0 0 auto" autofocus>OK</button></div>`}`);
-  const s = $("#actTarget"); if (s) s.value = (wantFoe && T.foes.find(f=>!f.ally)?.id) || "pc:" + c.id;
+  const s = $("#actTarget"); if (s) s.value = noFoe ? "" : (wantFoe && T.foes.find(f=>!f.ally)?.id) || "pc:" + c.id;
 }
 function rthwBiteEmpower(c,amount,mode,eligible){
   if(!revisedRavenloftSpecies(c,"dhampir")||c.death?.dead||!eligible||!Number.isSafeInteger(amount)||amount<=0||!["drain","strengthen"].includes(mode))return "Confirm eligible target and positive actual piercing damage.";
@@ -4317,6 +4318,7 @@ function actDialogClick(e) {
   const ap = e.target.closest("[data-actapply]");
   if (ap && ACTX.r) {
     const R = ACTX.r, k = R.kind === "either" ? (($("input[name=actKind]:checked") || {}).value || "damage") : R.kind, n = ap.dataset.actapply === "half" ? (R.halfAmount??Math.floor(R.amount / 2)) : R.amount;
+    if (!$("#actTarget")?.value) { toast("Choose a target first."); return; }
     const msg = actApply($("#actTarget").value,n,k,{halfHpCap:!!R.halfHpCap,rolledDamage:true}); actClose(); toast(msg); return;
   }
   const spellDiceButton = e.target.closest("[data-spell-dice]");
@@ -4360,13 +4362,33 @@ function recoveryConfirm() {
   pick.forEach(([L, n]) => c.used["slot" + L] = Math.max(0, (+c.used["slot" + L] || 0) - n));
   pcPersist(); actClose(); toast(`${name}: recovered ${pick.map(([L, n]) => `${n} level ${L} slot${n > 1 ? "s" : ""}`).join(", ")}`);
 }
+/* A multiclass character's hit dice by size (QA 2026-12-17): [{ d, max, left }], largest first. c.used.hd stays the total spent;
+   c.used.hdBy notes which sizes the short rest spent. Spends made elsewhere (feats, a long rest's regain) are matched up:
+   extra regained dice come back largest first, and spends with no size noted come from the smallest dice. */
+function hdPools(c) {
+  const list = (c.hdList || [c.hd]).map(Number), multi = Array.isArray(c.multi) ? c.multi : [], counts = {};
+  const mainLv = Math.max(0, totalLv(c) - multi.reduce((s, m) => s + (+m.lv || 0), 0));
+  counts[list[0]] = (counts[list[0]] || 0) + mainLv;
+  multi.forEach((m, i) => { const d = list[i + 1] || list[0]; counts[d] = (counts[d] || 0) + (+m.lv || 0); });
+  const dice = Object.keys(counts).map(Number).filter(d => d > 0 && counts[d] > 0).sort((a, b) => b - a);
+  const used = Math.max(0, +((c.used || {}).hd) || 0), by = {};
+  dice.forEach(d => { by[d] = clamp(Math.floor(+(((c.used || {}).hdBy || {})[d]) || 0), 0, counts[d]); });
+  let sum = dice.reduce((t, d) => t + by[d], 0);
+  for (const d of dice) while (sum > used && by[d] > 0) { by[d]--; sum--; }
+  const left = Object.fromEntries(dice.map(d => [d, counts[d] - by[d]]));
+  let extra = used - sum;
+  for (const d of [...dice].reverse()) { const t = Math.min(extra, left[d]); left[d] -= t; extra -= t; }
+  return { pools: dice.map(d => ({ d, max: counts[d], left: Math.max(0, left[d]) })), by };
+}
 /* ---- short rest: spend hit dice to heal, then regain short-rest abilities ---- */
 function shortRestDialog(c) {
   ACTX.c = c; ACTX.log = [];
-  const hd = pcResources(c).find(r => r.key === "hd"), left = resLeft(c, hd);
-  actDialog(`<h3 id="actTitle">Short rest</h3><p style="margin:10px 0">An hour of rest. Spend hit dice to heal: each one rolls a d${c.hd} and adds your CON modifier (${sgn(c.mods.con)}).</p>
+  const hd = pcResources(c).find(r => r.key === "hd"), left = resLeft(c, hd), { pools } = hdPools(c), mixed = pools.length > 1;
+  const first = pools.find(x => x.left > 0) || pools[0] || { d: c.hd };
+  actDialog(`<h3 id="actTitle">Short rest</h3><p style="margin:10px 0">An hour of rest. Spend hit dice to heal: each one rolls ${mixed ? "its own class's die" : `a d${c.hd}`} and adds your CON modifier (${sgn(c.mods.con)}).</p>
+    ${mixed ? `<label style="display:inline-flex;gap:6px;align-items:center;margin:0 0 8px">Die <select id="srDie" aria-label="Which hit dice to spend">${pools.map(x => `<option value="${x.d}" ${x.d === first.d ? "selected" : ""} ${x.left ? "" : "disabled"}>d${x.d} (${x.left} of ${x.max} left)</option>`).join("")}</select></label>` : ""}
     <p style="margin:0 0 8px"><b>Hit points:</b> <span id="srHp">${c.hpCur}/${c.hp}</span> · <b>Hit dice left:</b> <span id="srHd">${left}/${hd.max}</span></p>
-    <div class="row" style="flex-wrap:wrap;gap:8px"><label style="flex:0 0 auto;display:inline-flex;gap:6px;align-items:center">Spend <input type="number" id="srN" min="1" max="${left}" value="${left ? 1 : 0}" style="width:64px" ${left ? "" : "disabled"}> hit dice</label><button class="btn" type="button" data-hdroll style="flex:0 0 auto" ${left ? "" : "disabled"}>Roll and heal</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><label style="flex:0 0 auto;display:inline-flex;gap:6px;align-items:center">Spend <input type="number" id="srN" min="1" max="${mixed ? Math.min(left, first.left) : left}" value="${left ? 1 : 0}" style="width:64px" ${left ? "" : "disabled"}> hit dice</label><button class="btn" type="button" data-hdroll style="flex:0 0 auto" ${left ? "" : "disabled"}>Roll and heal</button></div>
     <div id="srLog" class="hint"></div>
     <label class="check"><input type="checkbox" id="srChefMeal"><span>Confirm I ate a qualifying Chef meal and spent a Hit Die to heal during this rest (extra 1d8 once).</span></label>
     ${edOf(c)==="2024"&&classFeatureLevel(c,"Sorcerer")>=5&&resLeft(c,pcResources(c).find(r=>r.key==="sorcerousRestore"))>0?`<label class="check"><input type="checkbox" id="srSorcerousRestoration"><span>Use Sorcerous Restoration (regain up to ${Math.floor(classFeatureLevel(c,"Sorcerer")/2)} Sorcery Points)</span></label>`:""}
@@ -4385,15 +4407,18 @@ function mushroomRestfulSelf(c,hitDiceHealing){
 }
 function shortRestRoll() {
   if(darakhulHungerBlocked(ACTX.c)){toast("Hunger for Flesh prevents healing. Record the recovery meal first.");return;}
-  const c = ACTX.c, hd = pcResources(c).find(r => r.key === "hd"), n = clamp(parseInt($("#srN").value) || 0, 0, resLeft(c, hd)); if (!n) return;
+  const c = ACTX.c, hd = pcResources(c).find(r => r.key === "hd"), hp = hdPools(c), pick = $("#srDie") && hp.pools.find(x => x.d === +$("#srDie").value);
+  const die = pick ? pick.d : c.hd, n = clamp(parseInt($("#srN").value) || 0, 0, Math.min(resLeft(c, hd), pick ? pick.left : Infinity)); if (!n) return;
   c.used = c.used || {}; c.used.hd = (+c.used.hd || 0) + n;
-  const rolls = Array.from({ length: n }, () => wowRestDie(c,1+Math.floor(Math.random()*c.hd))), tot = rolls.reduce((s, x) => s + x, 0), bonus=quietContemplationBonus(c,n), got = healSelf(c, tot+bonus);
+  if (pick) { hp.by[die] = (hp.by[die] || 0) + n; c.used.hdBy = hp.by; }
+  const rolls = Array.from({ length: n }, () => wowRestDie(c,1+Math.floor(Math.random()*die))), tot = rolls.reduce((s, x) => s + x, 0), bonus=quietContemplationBonus(c,n), got = healSelf(c, tot+bonus);
   const spores=mushroomRestfulSelf(c,got);
-  ACTX.log.push(`${n}d${c.hd}${c.mods.con ? ` ${sgn(c.mods.con)} each` : ""}: ${rolls.join(" + ")} = ${tot}${bonus?` + ${bonus} ${azerothSpecies(c,"pandaren")?"Inner Peace":"Quiet Contemplation"}`:""}, healed ${got}${spores?`, Restful Spores +${spores}`:""}`);
+  ACTX.log.push(`${n}d${die}${c.mods.con ? ` ${sgn(c.mods.con)} each` : ""}: ${rolls.join(" + ")} = ${tot}${bonus?` + ${bonus} ${azerothSpecies(c,"pandaren")?"Inner Peace":"Quiet Contemplation"}`:""}, healed ${got}${spores?`, Restful Spores +${spores}`:""}`);
   pcPersist();
   const left = resLeft(c, hd);
   $("#srHp").textContent = `${c.hpCur}/${c.hp}`; $("#srHd").textContent = `${left}/${hd.max}`; $("#srLog").innerHTML = ACTX.log.map(esc).join("<br>");
   $("#srN").max = left; $("#srN").value = left ? 1 : 0; $("#srN").disabled = !left; $("[data-hdroll]").disabled = !left;
+  if ($("#srDie")) { const P = hdPools(c).pools; $("#srDie").innerHTML = P.map(x => `<option value="${x.d}" ${x.d === die && x.left ? "selected" : ""} ${x.left ? "" : "disabled"}>d${x.d} (${x.left} of ${x.max} left)</option>`).join(""); const cur = P.find(x => x.d === +$("#srDie").value); if (cur) $("#srN").max = Math.min(left, cur.left); }
 }
 function shortRestFinish() {
   const c = ACTX.c, restoreSorcery=!!$("#srSorcerousRestoration")?.checked, back = pcRest(c, "short"), fxEnded = c.fxEnded; delete c.fxEnded;

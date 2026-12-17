@@ -345,6 +345,14 @@ document.addEventListener("change", e => {
   const t = e.target; if (!t.dataset || !t.dataset.lootgive || !t.value) return;
   const camp = Store.get(activeId), it = camp && (camp.loot || []).find(x => x.id === t.dataset.lootgive), p = standardPCById(t.value);
   if (!it || !p || !camp.party?.some(entry => entry.pcId === p.id)) return;
+  /* a hoard's coins go into the purse, once (QA 2026-12-17) */
+  if (it.coins && typeof it.coins === "object") {
+    if (it.givenTo) { toast(`These coins were already given to ${it.givenTo}.`); renderTracker(); return; }
+    p.coins = p.coins || { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 };
+    ["cp", "sp", "ep", "gp", "pp"].forEach(k => { const n = Math.max(0, Math.floor(+it.coins[k] || 0)); if (n) p.coins[k] = (+p.coins[k] || 0) + n; });
+    it.holder = p.name; it.givenTo = p.name; Store.save(camp); pcPersist();
+    toast(`${it.item || "Coins"} added to ${p.name}'s purse`); renderTracker(); return;
+  }
   itLoad(); const ref = (it.ref && itFind(it.ref)) || [...itCustomList(), ...IT.data[edOf(p)]].find(x => x.n.toLowerCase() === String(it.item || "").toLowerCase());
   p.inv = p.inv || [];
   /* only plain gear stacks: a magic item keeps its own row, so its charges, attunement and base weapon stay its own (C7 QA-11) */
@@ -2028,6 +2036,13 @@ async function encClick(ev) {
     const rows = makeEnemies([{ name: nm, stat: nm, cr: monster?.cr ?? monCR(nm), count: n, boss: false }], stored ? c : undefined);
     if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; row.statEdition = c.sourceRules.edition; row.statRef = bsPrintingRef(monster, row.statEdition); if(Number.isFinite(monster.xp))row.xp=monster.xp; });
     rows.forEach((r, k) => r.name = (have + n > 1) ? `${nm} ${have + k + 1}` : nm);
+    /* QA 2026-12-17: added after initiative was rolled, it rolls its own (or joins its group) so it gets a turn */
+    if (e.status === "Active" && e.enemies.some(x => x.init !== "" && x.init !== null)) {
+      const mate = e.groupInit && e.enemies.find(x => !x.boss && (x.stat || x.name) === nm && x.init !== "" && x.init !== null);
+      let groupRoll = mate ? mate.init : null;
+      rows.forEach(r => { if (e.groupInit && groupRoll !== null) { r.init = groupRoll; return; } r.init = 1 + Math.floor(Math.random() * 20) + foeInit(r.stat, c, r.statEdition, r.statRef); if (e.groupInit) groupRoll = r.init; });
+      toast(`${n > 1 ? n + " " + nm + "s join" : nm + " joins"} the turn order (initiative ${rows.map(r => r.init).join(", ")}).`);
+    }
     e.enemies.push(...rows);
   } else if (a === "roll") {
     /* re-rolling a fight already under way starts it again at round 1, so ask first (2026-11-24) */

@@ -154,6 +154,121 @@ async function check(name,fn){try{await fn();console.log("PASS",name);}catch(err
     assert.deepEqual(r,{rex:true,pia:false});
   });
 
+  /* ---- QA pass 3 (DM tools) ---- */
+  const encSetup=async()=>page.evaluate(()=>{
+    if(typeof FIGHT!=="undefined"&&FIGHT.eid)fightClose();
+    const c=blankCampaign("P3 fights");c.id="c-p3";c.party=[{id:"pm",name:"Mira"}];
+    const e=newEncounter(null,"Goblins",1,[{name:"Goblin",stat:"Goblin",cr:0.25,count:2}],{},c);c.encounters=[e];
+    Store.save(c);activeId=c.id;location.hash="#tracker";subTab="encounters";renderTracker();return e.id;
+  });
+  const encBtn=(sel)=>page.evaluate(sel=>{const b=document.querySelector("#campMain "+sel);if(!b)throw new Error("no "+sel);b.click();},sel);
+  await check("P3 a hero with no initiative still gets a box in the fight window after foes roll",async()=>{
+    const eid=await encSetup();await encBtn(`[data-ea="roll"][data-eid="${eid}"]`);await page.waitForTimeout(100);
+    const r=await page.evaluate(eid=>{fightOpen(eid);return {box:!!document.querySelector('#fightWin .pc-init input[data-pid="pm"]')};},eid);
+    assert.ok(r.box);
+    await page.evaluate(()=>fightClose());
+  });
+  await check("P3 a foe added mid-fight rolls initiative and joins the turn order",async()=>{
+    const eid=await encSetup();await encBtn(`[data-ea="roll"][data-eid="${eid}"]`);await page.waitForTimeout(100);
+    await page.evaluate(eid=>{document.querySelector(`[data-addsel="${eid}"]`).value="Wolf";},eid);
+    await encBtn(`[data-ea="addMon"][data-eid="${eid}"]`);await page.waitForTimeout(100);
+    const r=await page.evaluate(eid=>{const c=Store.get("c-p3"),e=c.encounters.find(x=>x.id===eid),w=e.enemies.find(m=>m.stat==="Wolf");return {init:w&&w.init,inOrder:!!w&&encOrder(c,e).some(o=>o.key&&String(o.key).includes(w.id))};},eid);
+    assert.ok(Number.isFinite(r.init),JSON.stringify(r));assert.ok(r.inOrder,JSON.stringify(r));
+  });
+  await check("P3 an ignored save reminder isn't queued again every round",async()=>{
+    const n=await page.evaluate(()=>{
+      const c=blankCampaign("P3 saves");const e=newEncounter(null,"G",1,[{name:"Goblin",stat:"Goblin",cr:0.25,count:2}],{},c);
+      const [a,b]=e.enemies;a.init=15;b.init=10;a.conds=[{id:"cd1",k:"poisoned",ends:"saveEnd",save:{ab:"con",dc:13}}];
+      e.round=1;e.status="Active";e.turn=b.id;fightOnTurn(c,e,a.id,1);e.turn=a.id;fightOnTurn(c,e,b.id,1);e.turn=b.id;fightOnTurn(c,e,a.id,2);
+      return (e.prompts||[]).filter(p=>p.condId==="cd1").length;});
+    assert.equal(n,1);
+  });
+  await check("P3 an extra-book monster names its book in the fight window",async()=>{
+    const r=await page.evaluate(()=>{
+      const m={n:"Test beast",src:Object.keys(dmBooks())[0],page:12};
+      return {html:bookLine(m,"monster"),name:m.src};});
+    assert.ok(/Source:/.test(r.html),r.name);
+    const src=await page.evaluate(()=>/bookLine\(f\.mon/.test(fightNowHTML.toString()));assert.ok(src,"fightNowHTML adds the book line");
+  });
+  await check("P3 Edit a copy keeps a 2024 monster's printed Initiative",async()=>{
+    const r=await page.evaluate(()=>{const m=dmData("monsterData")["2024"].find(x=>x.n==="Aboleth");const f=mbFromMonster(m);const a=mbCompile(f).init;f.scores[1]=20;const b=mbCompile(f).init;return {printed:m.init,a,b};});
+    assert.equal(r.a,+r.printed);assert.equal(r.b,5);
+  });
+  await check("P3 a campaign missing its basic lists still opens in the Tracker",async()=>{
+    const r=await page.evaluate(()=>{
+      const all=JSON.parse(localStorage.getItem(LS_KEY)||"[]");const c={...blankCampaign("Old file"),id:"c-old"};["chapters","sessions","party","npcs","quests","loot"].forEach(k=>delete c[k]);
+      all.push(c);localStorage.setItem(LS_KEY,JSON.stringify(all));Store.reload();activeId="c-old";
+      let err=null;for(const t of ["overview","quests","party","npcs","encounters","session","loot"]){try{subTab=t;renderTracker();}catch(e){err=t+": "+e.message;}}return err;});
+    assert.equal(r,null);
+  });
+  await check("P3 a Tracker hoard follows the campaign's edition and books, and its coins go to the purse",async()=>{
+    const r=await page.evaluate(()=>{
+      itLoad();const c=blankCampaign("P3 loot");c.id="c-loot";c.sourceRules={edition:"2014",books:["srd-2014"],homebrew:false};
+      let extra=0,ed=new Set();for(let i=0;i<60;i++){const H=hoardRoll(3,"H"+i,"2024",c);ed.add(H.ed);H.items.forEach(x=>{if(x.src)extra++;});}
+      const hero=pcEnsure(generateCharacter({seed:"qa41-loot",name:"Loot",cls:"Fighter",level:3,ed:"2014",race:"Human"}));hero.coins={cp:0,sp:0,ep:0,gp:5,pp:0};
+      PCS.roster=[hero];pcPersist();c.party=[{id:"p1",pcId:hero.id,name:hero.name}];Store.save(c);activeId=c.id;
+      hoardToLoot(c,{tier:0,coins:{gp:40,sp:7},groups:[],items:[]});const it=c.loot.find(x=>x.coins);
+      return {extra,ed:[...ed],coins:it&&it.coins,id:it&&it.id,hid:hero.id};});
+    assert.equal(r.extra,0);assert.deepEqual(r.ed,["2014"]);assert.deepEqual(r.coins,{sp:7,gp:40});
+    await page.evaluate(()=>{location.hash="#tracker";subTab="loot";renderTracker();});
+    await page.selectOption(`select[data-lootgive="${r.id}"]`,r.hid);await page.waitForTimeout(150);
+    const after=await page.evaluate(id=>{const p=standardPCById(id);return {coins:p.coins,inv:(p.inv||[]).some(i=>/^Coins/.test(i.n))};},r.hid);
+    assert.equal(after.coins.gp,45);assert.equal(after.coins.sp,7);assert.ok(!after.inv);
+  });
+  await check("P3 a shop never stocks the same item twice",async()=>{
+    const r=await page.evaluate(()=>{itLoad();const bad=[];for(let i=0;i<60;i++){const s=shopMake({type:"temple",size:"city",ed:"2024",seed:"s"+i,level:1+(i%15)});const n=s.stock.map(x=>x.n.toLowerCase());if(new Set(n).size!==n.length)bad.push("s"+i);}return bad;});
+    assert.deepEqual(r,[]);
+  });
+
+  await check("P3 two books with one name show their rules edition in Campaign rules",async()=>{
+    const h=await page.evaluate(()=>campaignSourcesHTML({...blankCampaign("B"),sourceRules:{edition:"2024",books:[],homebrew:false}},true));
+    assert.ok(/Open5e Originals \(2014 rules\)/.test(h)&&/Open5e Originals \(2024 rules\)/.test(h));
+  });
+
+  await check("P3 a bulk-import CSV with a quote never closed is refused, naming its line",async()=>{
+    const r=await page.evaluate(()=>biRead('kind,name,description\nfeat,Alpha,"Open quote never closed\nfeat,Beta,fine\nfeat,Gamma,fine\n'));
+    assert.ok(r.error&&/line 2/.test(r.error),JSON.stringify(r));
+    const ok=await page.evaluate(()=>biRead('kind,name,description\nfeat,Alpha,"has ""quotes"", fine"\nfeat,Beta,fine\n'));
+    assert.equal(ok.rows.length,2);
+  });
+  await check("P3 the World builder's heading follows the typed name",async()=>{
+    await page.evaluate(()=>{location.hash="#world";});await page.waitForTimeout(200);
+    await page.evaluate(()=>{W.mode="build";wbStart("settlement");renderWorld();});
+    const inp=page.locator('#worldMain [data-wb="name"]');await inp.fill("Zorbtown");
+    assert.match(await page.locator("#worldMain .wbuild .wb-out .gen-title").innerText(),/Zorbtown/);
+  });
+
+  await check("P3 a Fighter 5 / Wizard 5 short rest spends each class's own hit die",async()=>{
+    const r=await page.evaluate(async()=>{
+      const c=pcEnsure(generateCharacter({seed:"qa41-hd",name:"Mixed",cls:"Fighter",level:5,ed:"2024",race:"Human",multi:[{cls:"Wizard",lv:5}]}));
+      c.hpCur=1;PCS.roster=[c];pcPersist();RC.id=c.id;shortRestDialog(c);
+      const opts=[...document.querySelectorAll("#srDie option")].map(o=>o.textContent);
+      document.querySelector("#srDie").value="6";document.querySelector("#srN").value="5";document.querySelector("[data-hdroll]").click();
+      const after=hdPools(c).pools.map(x=>[x.d,x.left]);const log=document.querySelector("#srLog").textContent;actClose();
+      return {opts,after,log};
+    });
+    assert.deepEqual(r.opts,["d10 (5 of 5 left)","d6 (5 of 5 left)"]);assert.deepEqual(r.after,[[10,5],[6,0]]);assert.match(r.log,/^5d6/);
+  });
+  await check("P3 a long rest's regained hit dice and other spends keep the per-die count whole",async()=>{
+    const r=await page.evaluate(()=>{const c=pcEnsure(generateCharacter({seed:"qa41-hd2",name:"M2",cls:"Fighter",level:5,ed:"2024",race:"Human",multi:[{cls:"Wizard",lv:5}]}));
+      c.used={hd:4,hdBy:{6:4}};const a=hdPools(c).pools.map(x=>x.left);c.used.hd=2;const b=hdPools(c).pools.map(x=>x.left);c.used.hd=3;delete c.used.hdBy;const d=hdPools(c).pools.map(x=>x.left);return {a,b,d};});
+    assert.deepEqual(r.a,[5,1]);assert.deepEqual(r.b,[5,3]);assert.deepEqual(r.d,[5,2]);
+  });
+  await check("P3 book-printed giant-strength belts, Ioun stones and Aurochs Bracers set their score",async()=>{
+    const r=await page.evaluate(()=>{itLoad();const out={};
+      for(const [ed,name] of [["2024","Belt of Hill Giant Strength"],["2024","Ioun Stone, Agility"],["2014","Aurochs Bracers"]]){
+        const ref=IT.data[ed].find(x=>x.src&&x.n===name);if(!ref){out[name]="missing";continue;}
+        out[name]=itemRuleOf({n:ref.n},ref);}
+      return out;});
+    assert.deepEqual(r["Belt of Hill Giant Strength"],{set:{str:21}});assert.deepEqual(r["Ioun Stone, Agility"],{add:{dex:[2,20]}});assert.deepEqual(r["Aurochs Bracers"],{set:{str:19}});
+  });
+  await check("P3 damage with no foe in a fight doesn't default to hurting yourself",async()=>{
+    const r=await page.evaluate(()=>{const c=pcEnsure(generateCharacter({seed:"qa41-mm",name:"Wiz",cls:"Wizard",level:3,ed:"2024"}));PCS.roster=[c];pcPersist();
+      const hp=c.hpCur;actResultDialog(c,{title:"Magic Missile",msg:"x",amount:17,kind:"damage"});const v=document.querySelector("#actTarget").value;
+      document.querySelector('[data-actapply="full"]').click();const after=c.hpCur;actClose();return {v,hp,after};});
+    assert.equal(r.v,"");assert.equal(r.after,r.hp);
+  });
+
   /* ---- phone layout ---- */
   const ph=await browser.newContext({serviceWorkers:"block",viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await ph.addInitScript(()=>{localStorage.setItem("dmforge.offline","1");localStorage.setItem("dmforge.newsSeen","9999");});

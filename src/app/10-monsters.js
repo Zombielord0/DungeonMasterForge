@@ -979,7 +979,7 @@ function mbCompile(f, id) {
     id: id || "custom-x", key: f.id, n: f.name.trim() || "Unnamed monster", cr, type: f.type, sub: f.sub.trim(), size: f.size, al: f.al.trim(),
     ac: +f.ac > 0 ? Math.round(+f.ac) : 10, acd: f.acd.trim(), hp: mbNum(f.hp) > 0 ? Math.round(mbNum(f.hp)) : avg, /* 0 or less: the average (QA-5, 2026-11-24) */ hd: n ? `${n}d${die}${conT ? (conT > 0 ? "+" : "") + conT : ""}` : "", speed: sp.join(", "),
     scores: f.scores.map(x => clamp(Math.round(+x || 10), 1, 30)), saves: f.saves.slice().sort().map(i => `${MB_ABS[i]} ${sgn(mods[i] + pb)}`), skills,
-    vul: f.vul.trim(), res: f.res.trim(), imm: f.imm.trim(), ci: f.ci.trim(), senses: sen.join(", "), lang: f.lang.trim() || "—", init: mods[1],
+    vul: f.vul.trim(), res: f.res.trim(), imm: f.imm.trim(), ci: f.ci.trim(), senses: sen.join(", "), lang: f.lang.trim() || "—", init: ov.init && sameIn(ov.init, 1) ? ov.init.val : mods[1], /* a 2024 printed Initiative stays while DEX and CR are untouched (QA 2026-12-17) */
     traits: L("traits"), actions: L("actions"), bonus: L("bonus"), reacts: L("reacts"), legend: L("legend"), lair: L("lair"), ...(f.bossKit ? {bossKit:f.bossKit}:{}),
     /* Phase 14: boss phases (Run It opens one when the boss's hit points fall to its trigger), the Gestalt classes, and the
        extra damage a round their abilities add, for the recommended CR */
@@ -1000,6 +1000,7 @@ function mbFromMonster(m) {
   f.saves = MB_ABS.map((a, i) => (m.saves || []).some(s => s.startsWith(a + " ")) ? i : -1).filter(i => i >= 0);
   const pb = bsPB(m.cr); f.ov = {};
   (m.skills || []).forEach(s => { const r = /^(.+) ([+-]\d+)$/.exec(s); if (r) { const key = Object.keys(MB_SKILLS).find(k => k.toLowerCase() === r[1].toLowerCase()); if (key) r[1] = key; } if (!r || MB_SKILLS[r[1]] === undefined) { (f.ov.extra = f.ov.extra || []).push(s); return; } const base = mod(m.scores[MB_SKILLS[r[1]]]); const lvl = +r[2] >= base + 2 * pb ? 2 : 1; f.skills[r[1]] = lvl; (f.ov.skills = f.ov.skills || {})[r[1]] = { lvl, val: r[2], cr: m.cr, score: clamp(+m.scores[MB_SKILLS[r[1]]] || 10, 1, 30) }; });
+  if (m.init !== undefined && m.init !== null && m.init !== "" && Number.isFinite(+m.init)) f.ov.init = { val: +m.init, cr: m.cr, score: clamp(+m.scores[1] || 10, 1, 30) };
   const pp = /passive Perception (\d+)/.exec(m.senses || ""); if (pp) f.ov.passive = { val: +pp[1], lvl: f.skills.Perception || 0, cr: m.cr, score: clamp(+m.scores[4] || 10, 1, 30) };
   f.senses = { dark: "", blind: "", tremor: "", true: "" };
   [["dark", "darkvision"], ["blind", "blindsight"], ["tremor", "tremorsense"], ["true", "truesight"]].forEach(([k, w]) => { const r = new RegExp(w + " (\\d+)").exec(m.senses || ""); if (r) f.senses[k] = +r[1]; });

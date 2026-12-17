@@ -76,9 +76,10 @@ $("#backupFile").addEventListener("change", e => { const f = e.target.files[0]; 
 /* ======================= Storage ======================= */
 const LS_KEY = "dmforge.campaigns.v1";
 /* A campaign's lists hold objects only: a hand-edited or damaged file with a null entry would otherwise break every Tracker tab */
+const CAMP_LISTS_NEEDED = ["chapters", "encounters", "sessions", "party", "npcs", "quests", "loot"];
 const CAMP_LISTS = ["chapters", "encounters", "sessions", "party", "npcs", "lore", "quests", "loot", "maps"];
 function campListsClean(c) {
-  if (c && typeof c === "object") CAMP_LISTS.forEach(k => { if (Array.isArray(c[k])) c[k] = c[k].filter(x => x && typeof x === "object" && !Array.isArray(x)); else if (k in c) c[k] = []; });
+  if (c && typeof c === "object") CAMP_LISTS.forEach(k => { if (Array.isArray(c[k])) c[k] = c[k].filter(x => x && typeof x === "object" && !Array.isArray(x)); else if (k in c || CAMP_LISTS_NEEDED.includes(k)) c[k] = []; }); /* QA 2026-12-17: the Tracker reads these without checking, so an old or hand-made campaign gets empty ones */
   return c;
 }
 const Store = {

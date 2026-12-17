@@ -10,9 +10,21 @@ const itemVariant = i => String(i?.variant || (String(i?.n || "").match(/\(([^()
 /* items with more than one kind, and the kinds to choose from in Item details */
 const ITEM_VARIANTS = { "belt of giant strength": ["Hill", "Frost", "Stone", "Fire", "Cloud", "Storm"], "ioun stone": ["Absorption", "Agility", "Awareness", "Fortitude", "Greater Absorption", "Insight", "Intellect", "Leadership", "Mastery", "Protection", "Regeneration", "Reserve", "Strength", "Sustenance"] };
 const itemVariantChoices = ref => (ref && !ref.src && ref.kind !== "custom" && ITEM_VARIANTS[String(ref.n || "").toLowerCase()]) || [];
+/* QA 2026-12-17: book-printed rows (a 2024 DMG belt, "Ioun Stone, Agility", Kobold Press's Aurochs Bracers) set their score too;
+   only these ability-score rules apply to rows with a book `src` */
+function itemBookScoreRule(n) {
+  let m;
+  if ((m = n.match(/^belt of (hill|stone|frost|fire|cloud|storm) giant strength$/))) return { set: { str: GIANT_STR[m[1]] } };
+  if ((m = n.match(/^ioun stone(?: of|,) (agility|fortitude|insight|intellect|leadership|strength)$/))) return { add: { [IOUN_SCORE[m[1]]]: [2, 20] } };
+  if (n === "gauntlets of ogre power" || n === "aurochs bracers") return { set: { str: 19 } };
+  if (n === "headband of intellect") return { set: { int: 19 } };
+  if (n === "amulet of health") return { set: { con: 19 } };
+  return null;
+}
 function itemRuleOf(i, ref) {
-  if (!ref || ref.src || ref.kind === "custom" || ref.referenceOnly || itemRulesIncomplete(ref)) return null;
+  if (!ref || ref.kind === "custom" || ref.referenceOnly || itemRulesIncomplete(ref)) return null;
   const n = String(ref.n || "").trim().toLowerCase(), v = itemVariant(i);
+  if (ref.src) return itemBookScoreRule(n);
   let m;
   if (n === "gauntlets of ogre power") return { set: { str: 19 } };
   if (n === "headband of intellect") return { set: { int: 19 } };

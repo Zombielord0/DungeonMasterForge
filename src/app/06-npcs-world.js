@@ -1134,7 +1134,7 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
     const t = e.target;
     if (t.id === "worldQ") { W.q = t.value; renderWorld(true); return; }
     if (t.dataset.wbname && W.build) { const v = t.value.trim().slice(0, 60), n = { ...(W.build.o.names || {}) }; if (v) n[t.dataset.wbname] = v; else delete n[t.dataset.wbname]; W.build.o.names = n; wbMapDraw(); return; }
-    if (t.dataset.wb === "name") { W.build.o.name = t.value; return; }
+    if (t.dataset.wb === "name") { W.build.o.name = t.value; const d = wbDraft(), h = $("#worldMain .wbuild .wb-out .gen-title"); if (h) h.innerHTML = `${wpIcon({ type: d.type })} ${esc(d.name)}`; wbMapDraw(); return; } /* the heading follows the typed name (QA 2026-12-17) */
     const p = wp(W.sel); if (!p || !t.dataset.wf || t.tagName === "SELECT") return;
     const k = t.dataset.wf; p[k] = k === "name" ? t.value.slice(0, 120) : t.value; if (k === "imgUrl" && !p.imgUrl) delete p.imgUrl;
     if (t.tagName === "TEXTAREA") autoGrow(t);

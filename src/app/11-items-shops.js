@@ -195,7 +195,8 @@ function shopMake({ type, size, level, seed, ed, rar, amount, moodIx }) {
     all.filter(x => x.kind === "magic" && x.src && rkOk(x) && !itemRulesIncomplete(x) && priced(x) && S.magic(x)), key) : [];
   const gearPool = r.shuffle(all.filter(x => x.kind === "gear" && priced(x) && S.gear(x)));
   nMagic = Math.min(nMagic, total, magicPool.length);
-  const picks = [...gearPool.slice(0, total - nMagic), ...magicPool.slice(0, nMagic)];
+  const gearPicks = gearPool.slice(0, total - nMagic), gearNames = new Set(gearPicks.map(x => x.n.toLowerCase()));
+  const picks = [...gearPicks, ...magicPool.filter(x => !gearNames.has(x.n.toLowerCase())).slice(0, nMagic)]; /* the 2024 data has Potion of Healing as gear and as a magic item: stock it once (QA 2026-12-17) */
   const mi = moodOn ? +moodIx : null, mood = moodOn ? SHOP_MOODS[mi] : r.pick(SHOP_MOODS);
   const stock = picks.map(x => {
     const k = mood[1] || (0.8 + r.f() * 0.4), gp = shopNiceGp(+x.gp * k);

@@ -44,8 +44,11 @@ const HOARD_ART_HOW = ["engraved with a hunting scene", "set with tiny garnets",
   "showing a sea battle", "edged with filigree", "bearing a noble house's crest", "polished to a mirror shine"];
 const HOARD = { tier: 0, seed: "", camp: "" };
 
-function hoardRoll(tier, seed, ed) {
+/* camp (QA 2026-12-17): a Tracker hoard follows that campaign's rules edition and its ticked books */
+function hoardRoll(tier, seed, ed, camp) {
   tier = clamp(+tier || 0, 0, 3);
+  const rules = camp && typeof normalizeSourceRules === "function" ? normalizeSourceRules(camp.sourceRules) : null;
+  if (camp && typeof campaignEdition === "function") ed = campaignEdition(camp);
   const r = makeRng("hoard", seed, tier), d = (n, s) => { let t = 0; for (let i = 0; i < n; i++) t += r.int(1, s); return t; };
   const coins = {};
   HOARD_COINS[tier].forEach(([k, n, s, m]) => { coins[k] = d(n, s) * m; });
@@ -56,7 +59,7 @@ function hoardRoll(tier, seed, ed) {
     else groups.push({ kind: "art", name: cap1(`${r.pick(HOARD_ART_THINGS)} ${r.pick(HOARD_ART_HOW)}`), each: v, qty: 1 });
   }
   itLoad();
-  const pool = ((IT.data && IT.data[ed === "2014" ? "2014" : "2024"]) || []).filter(x => x.kind === "magic" && x.rk >= 0 && x.rk <= 4 && !itemRulesIncomplete(x));
+  const pool = ((IT.data && IT.data[ed === "2014" ? "2014" : "2024"]) || []).filter(x => x.kind === "magic" && x.rk >= 0 && x.rk <= 4 && !itemRulesIncomplete(x) && (!rules || sourceAllowed(rules, x.src, false)));
   const M = HOARD_MAGIC[tier], items = [], seen = new Set();
   for (let i = r.int(M.n[0], M.n[1]); i > 0; i--) {
     let roll = r.int(1, M.w.reduce((a, b) => a + b, 0)), rk = 0;
@@ -107,10 +110,10 @@ function hoardText(H) {
 function hoardToLoot(c, H) {
   c.loot = c.loot || [];
   const e = H.enc && hoardEncs(c).find(x => x.id === H.enc), from = e ? `From ${e.name || "an encounter"}` : "";
-  const add = (item, value, notes) => c.loot.push({ id: uid("l"), item, holder: "", value, notes: [from, notes].filter(Boolean).join(": "), ...(e ? { encId: e.id } : {}) });
+  const add = (item, value, notes, extra) => c.loot.push({ id: uid("l"), item, holder: "", value, notes: [from, notes].filter(Boolean).join(": "), ...(e ? { encId: e.id } : {}), ...(extra || {}) });
   if (e) { const line = [hoardCoinText(H.coins) && `Coins ${hoardCoinText(H.coins)}`, H.groups.length && `${H.groups.length} gem or art ${H.groups.length === 1 ? "lot" : "lots"}`, ...H.items.map(x => x.n)].filter(Boolean).join("; ");
     e.treasure = [e.treasure, line].filter(Boolean).join("\n"); }
-  if (hoardCoinText(H.coins)) add(`Coins: ${hoardCoinText(H.coins)}`, `${Math.round(hoardCoinGp(H.coins)).toLocaleString()} gp`, e ? "" : "From a treasure hoard");
+  if (hoardCoinText(H.coins)) add(`Coins: ${hoardCoinText(H.coins)}`, `${Math.round(hoardCoinGp(H.coins)).toLocaleString()} gp`, e ? "" : "From a treasure hoard", { coins: Object.fromEntries(["cp", "sp", "ep", "gp", "pp"].filter(k => +H.coins[k] > 0).map(k => [k, +H.coins[k]])) }); /* Give to… adds these to the hero's purse (QA 2026-12-17) */
   H.groups.forEach(g => add(hoardGroupText(g), `${(g.each * g.qty).toLocaleString()} gp`, g.kind === "art" ? "Art object" : "Gems"));
   H.items.forEach(x => add(x.n, x.c || "", `${RARITY[x.rk] || ""} ${x.cat || ""}${x.att ? ", requires attunement" : ""}`.trim()));
   Store.save(c);
@@ -124,18 +127,18 @@ function hoardItemsRender() {
   box.hidden = false; box.innerHTML = hoardHTML(HOARD.H, "items");
 }
 /* pick (or clear) the encounter a hoard is for; its band follows the encounter's toughest monster */
-function hoardForEnc(H, camp, encId, ed) {
+function hoardForEnc(H, camp, encId, ed, follow) {
   const e = encId && hoardEncs(camp).find(x => x.id === encId);
   if (!e) return { ...H, enc: "" };
   const tier = hoardEncTier(e);
-  return { ...(tier === H.tier ? H : hoardRoll(tier, newSeed(), ed || H.ed)), enc: e.id, ...(H.camp ? { camp: H.camp } : {}) };
+  return { ...(tier === H.tier ? H : hoardRoll(tier, newSeed(), ed || H.ed, follow ? camp : null)), enc: e.id, ...(H.camp ? { camp: H.camp } : {}) };
 }
 function hoardNew(tier) { HOARD.H = hoardRoll(tier, newSeed(), IT.ed); return HOARD.H; } /* the Items tab's rules edition */
 async function hoardAct(e, where) {
   const b = e.target.closest("[data-hoard]"); if (!b || b.tagName === "SELECT") return false;
   const k = b.dataset.hoard, H = where === "tracker" ? HOARD.T : HOARD.H; if (!H) return true;
   const redraw = () => where === "tracker" ? renderTracker() : hoardItemsRender();
-  if (k === "roll") { const n = { ...hoardRoll(H.tier, newSeed(), where === "tracker" ? H.ed : IT.ed), enc: H.enc || "" }; if (where === "tracker") HOARD.T = { ...n, camp: activeId }; else HOARD.H = n; redraw(); }
+  if (k === "roll") { const n = { ...hoardRoll(H.tier, newSeed(), where === "tracker" ? H.ed : IT.ed, where === "tracker" ? curCamp() : null), enc: H.enc || "" }; if (where === "tracker") HOARD.T = { ...n, camp: activeId }; else HOARD.H = n; redraw(); }
   else if (k === "close") { if (where === "tracker") HOARD.T = null; else HOARD.H = null; redraw(); }
   else if (k === "copy") { try { await navigator.clipboard.writeText(hoardText(H)); toast("Hoard copied"); } catch { toast("Couldn't copy here"); } }
   else if (k === "loot") {
@@ -163,13 +166,13 @@ async function hoardAct(e, where) {
   if (typeof campMain === "undefined") return;
   campMain.addEventListener("click", e => {
     const eb = e.target.closest('[data-ea="hoard"]');
-    if (eb) { const c = curCamp(), en = c && hoardEncs(c).find(x => x.id === eb.dataset.eid); if (!en) return; HOARD.T = { ...hoardRoll(hoardEncTier(en), newSeed(), IT.ed || "2024"), camp: activeId, enc: en.id }; subTab = "loot"; renderTracker(); const h = document.querySelector("#campMain .hoard"); if (h) h.scrollIntoView({ block: "nearest" }); return; }
-    if (e.target.closest("[data-hoardopen]")) { const c = curCamp(); HOARD.T = hoardRoll(tierOf(+(c && c.currentLevel) || 1), newSeed(), IT.ed || "2024"); HOARD.T.camp = activeId; renderTracker(); return; }
+    if (eb) { const c = curCamp(), en = c && hoardEncs(c).find(x => x.id === eb.dataset.eid); if (!en) return; HOARD.T = { ...hoardRoll(hoardEncTier(en), newSeed(), IT.ed || "2024", c), camp: activeId, enc: en.id }; subTab = "loot"; renderTracker(); const h = document.querySelector("#campMain .hoard"); if (h) h.scrollIntoView({ block: "nearest" }); return; }
+    if (e.target.closest("[data-hoardopen]")) { const c = curCamp(); HOARD.T = hoardRoll(tierOf(+(c && c.currentLevel) || 1), newSeed(), IT.ed || "2024", c); HOARD.T.camp = activeId; renderTracker(); return; }
     if (e.target.closest(".hoard [data-hoard]")) hoardAct(e, "tracker");
   });
   campMain.addEventListener("change", e => {
     const t = e.target; if (!t.closest(".hoard") || !HOARD.T) return;
-    if (t.dataset.hoard === "tier") { HOARD.T = { ...hoardRoll(+t.value, newSeed(), HOARD.T.ed), camp: activeId, enc: HOARD.T.enc || "" }; renderTracker(); }
-    else if (t.dataset.hoard === "enc") { HOARD.T = { ...hoardForEnc(HOARD.T, curCamp(), t.value, HOARD.T.ed), camp: activeId }; renderTracker(); }
+    if (t.dataset.hoard === "tier") { HOARD.T = { ...hoardRoll(+t.value, newSeed(), HOARD.T.ed, curCamp()), camp: activeId, enc: HOARD.T.enc || "" }; renderTracker(); }
+    else if (t.dataset.hoard === "enc") { HOARD.T = { ...hoardForEnc(HOARD.T, curCamp(), t.value, HOARD.T.ed, true), camp: activeId }; renderTracker(); }
   });
 })();
