@@ -280,6 +280,11 @@ function syncSheetStrip() {
   // Tucked while the HP/AC plates are still below the strip's own sticky top.
   const plates = $(".ru-sheet-vitals", overview) || overview, top = parseFloat(getComputedStyle(strip).top) || 0;
   const tucked = plates.getBoundingClientRect().bottom > top + strip.offsetHeight / 2;
+  // Keep keyboard focus: a focused strip control hands it to the matching plate before the strip goes inert.
+  if (tucked && strip.contains(document.activeElement)) {
+    const kind = document.activeElement.matches("[data-table-hp], [data-table-gb-hp], [data-quick-hp], [data-gbhpcur]") ? "hp" : "";
+    ($(`[data-ru-edit="${kind}"]`, overview) || $("button", overview) || $("#sheet-panel-play"))?.focus({ preventScroll: true });
+  }
   strip.classList.toggle("strip-tucked", tucked);
   strip.inert = tucked;
 }

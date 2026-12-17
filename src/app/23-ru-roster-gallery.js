@@ -385,7 +385,8 @@ function paintedPortrait(record) {
     if(inHead)edit.setAttribute('aria-expanded',String(sheetHeadEditing(c)));
     // On a Gestalt header the HP plate goes to Current HP in the vitals, and the AC plate to the base AC choice under Combat.
     const gbEdit=gestalt&&!!headTop?{hp:'[data-gbhpcur]',ac:'[data-gbac]'}:null;
-    const gbGo=sel=>{const t=main.querySelector(sel);if(!t?.getClientRects().length||t.disabled)return;revealSheetTableTarget(t);foldOpen(t);t.scrollIntoView({block:'center'});t.focus({preventScroll:true});t.select?.();};
+    // Reveal first: on phones the AC choice sits in a closed fold, with no size until it opens.
+    const gbGo=sel=>{const t=main.querySelector(sel);if(!t||t.disabled)return;revealSheetTableTarget(t);foldOpen(t);if(!t.getClientRects().length)return;t.scrollIntoView({block:'center'});t.focus({preventScroll:true});t.select?.();};
     edit.addEventListener('click',()=>{
       if(inHead){openEdit();return;}
       const target=editTarget();if(!target?.getClientRects().length||target.disabled)return;
