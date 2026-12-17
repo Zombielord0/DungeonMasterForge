@@ -1199,26 +1199,26 @@ nav a[hidden]{display:none}
 .ds{width:13px;height:13px;border-radius:50%;border:1px solid #777;display:inline-block}
 .ds.s.on{background:#6fb150;border-color:#6fb150}
 .ds.f.on{background:#c0392b;border-color:#c0392b}
-/* the roll animation (13c1-fx.js): the rolled die tumbles, then the result pops; under 600 ms of motion, never in the way */
-.roll-fx{position:fixed;z-index:59;display:flex;align-items:center;gap:8px;pointer-events:none;transition:opacity .15s}
+/* the roll animation (13c1-fx.js): a die is thrown across the screen (about 1 s), then the result pops; never in the way */
+.roll-fx{position:fixed;z-index:59;perspective:600px;display:flex;align-items:center;gap:8px;pointer-events:none;transition:opacity .15s}
 .roll-fx.rfx-center{left:0;right:0;justify-content:center;bottom:calc(150px + env(safe-area-inset-bottom))}
 .roll-fx.rfx-out{opacity:0}
-.rfx-die{position:relative;width:64px;height:64px;display:grid;place-items:center;animation:rfx-tumble .33s cubic-bezier(.2,.8,.3,1) both}
-.rfx-die.rfx-dim{width:46px;height:46px;opacity:.5}
+.rfx-die{position:relative;width:72px;height:72px;display:grid;place-items:center;filter:drop-shadow(0 8px 6px rgba(0,0,0,.55))}
+.rfx-die.rfx-dim{width:50px;height:50px;opacity:.55}
 .rfx-die svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.rfx-die svg :is(polygon,rect):not(.rfx-edge){fill:#2b211a;stroke:var(--gold);stroke-width:4;stroke-linejoin:round}
+.rfx-die svg :is(polygon,rect):not(.rfx-edge):not(.rfx-facet){fill:#35261c;stroke:var(--gold);stroke-width:4;stroke-linejoin:round}
+.rfx-die svg .rfx-facet{fill:rgba(255,226,170,.16);stroke:none}.rfx-die svg .rfx-facet.f2{fill:rgba(255,226,170,.07)}.rfx-die svg .rfx-facet.f3{fill:rgba(0,0,0,.28)}
 .rfx-die svg .rfx-edge{fill:none;stroke:rgba(227,154,59,.45);stroke-width:2;stroke-linejoin:round}
 .rfx-die b{position:relative;font:700 1.35rem/1 "Crimson Pro",Georgia,serif;color:var(--text);font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
 .rfx-die.rfx-dim b{font-size:1rem}
 .rfx-total{font:700 1.6rem/1 "Crimson Pro",Georgia,serif;color:var(--gold2);background:var(--slab);border:1px solid #7a4415;border-radius:6px;padding:4px 10px;box-shadow:0 6px 16px rgba(0,0,0,.6);opacity:0}
 .roll-fx.rfx-land .rfx-die:not(.rfx-dim) b,.roll-fx.rfx-land .rfx-total{animation:rfx-pop .22s ease-out both}
 .roll-fx.nat20.rfx-land .rfx-die:not(.rfx-dim){animation:rfx-glow .22s ease-out both}
-.roll-fx.nat20.rfx-land .rfx-die:not(.rfx-dim) svg :is(polygon,rect):not(.rfx-edge){stroke:var(--gold2)}
+.roll-fx.nat20.rfx-land .rfx-die:not(.rfx-dim) svg :is(polygon,rect):not(.rfx-edge):not(.rfx-facet){stroke:var(--gold2)}
 .roll-fx.nat20.rfx-land .rfx-die:not(.rfx-dim) b{color:var(--gold2)}
-.roll-fx.nat1.rfx-land .rfx-die:not(.rfx-dim){animation:rfx-shake .22s linear both}
-.roll-fx.nat1.rfx-land .rfx-die:not(.rfx-dim) svg :is(polygon,rect):not(.rfx-edge){stroke:#e0574b;fill:#3a1714}
+.roll-fx.nat1.rfx-land{animation:rfx-shake .22s linear both}
+.roll-fx.nat1.rfx-land .rfx-die:not(.rfx-dim) svg :is(polygon,rect):not(.rfx-edge):not(.rfx-facet){stroke:#e0574b;fill:#3a1714}
 .roll-fx.nat1.rfx-land .rfx-die:not(.rfx-dim) b{color:#ff8a7c}
-@keyframes rfx-tumble{from{transform:translateY(22px) rotate(-260deg) scale(.55);opacity:0}45%{opacity:1}to{transform:none;opacity:1}}
 @keyframes rfx-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.25);opacity:1}to{transform:none;opacity:1}}
 @keyframes rfx-glow{0%{filter:drop-shadow(0 0 0 rgba(246,189,98,0))}50%{filter:drop-shadow(0 0 16px rgba(246,189,98,1))}to{filter:drop-shadow(0 0 9px rgba(246,189,98,.85))}}
 @keyframes rfx-shake{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-6deg)}40%{transform:translateX(5px) rotate(5deg)}60%{transform:translateX(-4px) rotate(-3deg)}80%{transform:translateX(3px)}}
@@ -2454,3 +2454,9 @@ body:has(.cast-box) #toast{opacity:0;visibility:hidden}
 #tourBtn{white-space:nowrap}
 @media (max-width:760px){#tourBtn{padding-inline:12px}#tourBtn .tour-long{display:none}}
 body:not(.portal-player) #tourBtn{display:none!important}
+/* Live table stage 3: the Lighting box */
+.live-light-panel{display:grid;gap:8px;margin:8px 0}
+.live-light-panel .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.live-light-row{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.live-light-tokens{display:grid;gap:4px;max-height:180px;overflow:auto}
+.live-light-panel input[type=number]{width:64px}

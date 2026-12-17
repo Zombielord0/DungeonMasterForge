@@ -187,11 +187,11 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       });
       check("hidden is saved with the map and in backups", saved.stored && saved.backup && saved.reopened, JSON.stringify(saved));
 
-      // a hidden hero isn't sent, even to its owner
+      // a hidden hero is sent only to its own player (owner, 2026-12-16; stage 2 first hid it from them too)
       await dm.evaluate(id => { const t = HOST.tokens.find(o => o.id === id); t.hidden = true; tokChanged(); }, lk.pia[0]);
       await settle();
       const heroGone = { pia: await pl.evaluate(id => (window.scene?.tokens || []).some(t => t.id === id), lk.pia[0]), rex: await rex.evaluate(id => (window.scene?.tokens || []).some(t => t.id === id), lk.pia[0]) };
-      check("a hidden hero isn't sent, even to its owner", !heroGone.pia && !heroGone.rex, JSON.stringify(heroGone));
+      check("a hidden hero is sent to its owner and to nobody else", heroGone.pia && !heroGone.rex, JSON.stringify(heroGone));
       await dm.evaluate(id => { const t = HOST.tokens.find(o => o.id === id); delete t.hidden; tokChanged(); }, lk.pia[0]);
 
       // revealing Lurker sends it again

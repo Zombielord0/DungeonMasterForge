@@ -59,7 +59,7 @@ const assert=require("node:assert/strict");
       });
       assert.ok(narrowFeature,"long feature label should wrap inside a narrow section");
       const buttonStyles=await page.locator("#ruSheetSummary").evaluate(el=>{
-        const controls=[...el.querySelectorAll("button:not(.ru-portrait-trigger)"),
+        const controls=[...el.querySelectorAll("button:not(.ru-portrait-trigger):not([data-ru-edit]):not([data-ru-initiative])"),
           ...document.querySelectorAll("#rosterMain :is(button.btn,a.btn,button.roll-b),#ruRosterBack,#forgeBox>summary")].filter(n=>n.getClientRects().length);
         return controls.map(n=>{
           const css=getComputedStyle(n);
@@ -69,6 +69,9 @@ const assert=require("node:assert/strict");
       });
       assert.ok(buttonStyles.length>5);
       assert.deepEqual(buttonStyles.filter(([,ok])=>!ok),[]);
+      assert.ok(await page.locator("#rosterMain .sheet-head #ruSheetSummary").evaluate(el=>{const cs=getComputedStyle(el);return cs.boxShadow==="none"&&cs.borderTopWidth==="0px"&&getComputedStyle(el,"::after").content==="none";}),"the overview draws no box inside the header card");
+      /* The HP, AC and Roll initiative plates are buttons but keep the square antique frame (owner, 2026-12-16). */
+      assert.ok(await page.locator("#ruSheetSummary :is([data-ru-edit],[data-ru-initiative])").evaluateAll(ns=>ns.length===3&&ns.every(n=>parseFloat(getComputedStyle(n).borderTopLeftRadius)<=6&&getComputedStyle(n,"::after").content!=="none")));
       assert.ok(await page.locator("#ruSheetSummary").evaluate(el=>getComputedStyle(el,"::after").borderImageSource.includes("ru-home-antique-frame")));
       console.log("PASS",ed,"fresh reload has thin rounded buttons inside the framed header");
       const outer=await page.evaluate(()=>{
@@ -95,6 +98,22 @@ const assert=require("node:assert/strict");
       await initiative.click();
       assert.equal(await page.evaluate(()=>rosterCur().rollLog[0].label),"Initiative");
       console.log("PASS",ed,width,"Hit Dice buttons fit and the Initiative tile rolls");
+      // The approved mockup: six tiles under the scores, the details row, and name/HP/AC behind the pencil.
+      const vis=sel=>page.locator(sel).evaluateAll(els=>els.filter(e=>e.getClientRects().length).map(e=>e.textContent.trim()));
+      assert.deepEqual((await vis("#rosterMain .sheet-head #sec-hp > .vit > span:last-child")).map(t=>t.replace(/ \(.*/,"")),["Temp HP","Speed","Proficiency","Passive Perception","Hit dice","Size"]);
+      assert.equal(await page.locator('#rosterMain [data-rf="hpCur"]').isVisible(),false);
+      assert.equal(await page.locator("#rosterMain .sheet-head .portrait-box").isVisible(),false);
+      assert.equal(await page.locator("#rosterMain .sheet-head .rc-sub").count(),1);
+      await page.locator('#ruSheetSummary [data-ru-edit="hp"]').click();
+      assert.ok(await page.locator('#rosterMain [data-rf="hpCur"]').evaluate(el=>document.activeElement===el));
+      assert.ok(await page.locator('#rosterMain [data-rf="name"]').isVisible()&&await page.locator('#rosterMain [data-rf="ac"]').isVisible());
+      await page.locator("#ruSheetSummary .ru-sheet-edit").click();
+      assert.equal(await page.locator('#rosterMain [data-rf="name"]').isVisible(),false);
+      const fonts=await page.evaluate(()=>{const f=s=>[...document.querySelectorAll("#rosterMain .sheet-head "+s)].filter(e=>e.getClientRects().length).map(e=>getComputedStyle(e).fontFamily);
+        return {nums:[".ab-in",".ab .roll-b",".vit input",".vit:not(.vit-size) b",'.rc-grid input[type=number]'].flatMap(f),labels:[".ab .n",".vit > span"].flatMap(f)};});
+      assert.ok(fonts.nums.length>10&&fonts.nums.every(x=>x.startsWith('"Libre Baskerville"')),JSON.stringify(fonts.nums));
+      assert.ok(fonts.labels.length>10&&fonts.labels.every(x=>x.startsWith('"Libre Baskerville"')),JSON.stringify(fonts.labels));
+      console.log("PASS",ed,width,"header matches the mockup; the pencil and HP plate open name, HP and AC");
       for(const [label,sel] of Object.entries(jumps)){
         const button=page.locator("#rosterMain [data-ru-head-foot] .ru-sheet-jumps").getByRole("button",{name:label,exact:true});
         try {
