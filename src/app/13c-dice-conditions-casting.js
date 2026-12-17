@@ -142,6 +142,7 @@ function rollState(c, kind, ab, o = {}) {
     for (const item of inventoryInitiativeAdvantageSources(c, ed)) S.adv.push(`${item} (equipped)`);
     if (c.subclass === "Champion" && ed === "2024" && c.level >= 3) S.adv.push("Remarkable Athlete");
     if (c.subclass === "Assassin" && ed === "2024" && c.level >= 3) S.adv.push("Assassinate");
+    rogueInitAdvantage(c, S);
   }
   { const LD = pcLoad(c); if (LD.variant && LD.lb > LD.heavy && ["str", "dex", "con"].includes(ab) && kind !== "init") S.dis.push("heavily encumbered"); }
   if (kind === "save") {
@@ -198,7 +199,7 @@ const rollShareHTML = () => window.Portal && Portal.cloud && !Portal.isDM() ? `<
 function skillCheckD20Floor(c,kind,skill,raw,proficient=false) {
   const level=clsLv(c,"Rogue"), qualifies=kind==="check"&&level>=(edOf(c)==="2024"?7:11)
     &&(proficient||(c.skills||[]).some(s=>s.s===skill&&(s.p||s.x)));
-  return qualifies?Math.max(10,raw):raw;
+  return rogueInsightFloor(c,kind,skill,qualifies?Math.max(10,raw):raw);
 }
 function revisedLuckyResource(c){
   return edOf(c)==="2024"&&featTaken(c,"Lucky")?pcResources(c).find(r=>r.key==="luckfeat"):null;
