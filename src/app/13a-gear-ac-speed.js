@@ -44,11 +44,13 @@ function applyCoreSkillChoices(c){
     if(s.repeatSkilledGranted){s.p=false;s.x=false;delete s.repeatSkilledGranted;}
     if(s.generalFeatExpert){s.x=false;delete s.generalFeatExpert;}
     if(s.generalFeatProf){s.p=false;s.x=false;delete s.generalFeatProf;}
+    for(const f of ["invGranted","shadGranted","catGranted","moonGranted"])if(s[f]){s.p=false;delete s[f];}
     if(s.tomeChoiceGranted){s.p=false;s.x=false;delete s.tomeChoiceGranted;}
     if(s.efotaVersatilityGranted){s.p=false;s.x=false;delete s.efotaVersatilityGranted;}
     if(s.gearAcumenExpert){s.x=false;delete s.gearAcumenExpert;}
     if(s.gearAcumenGranted){s.p=false;s.x=false;delete s.gearAcumenGranted;}
   }
+  if(typeof bardSubSkills==="function")bardSubSkills(c);
   if(characterSubclassLevel(c,"Bard","College of Lore")>=3){const options=new Set(CHOICES["Lore Bonus Proficiencies"].opts(c).map(x=>x[0]));for(const name of [...new Set(choiceOf(c,"Lore Bonus Proficiencies"))].filter(n=>options.has(n)).slice(0,3)){const s=c.skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s.loreGranted=true;}}}
   const skills=c.skills||[],choose=(name,flag)=>{const s=skills.find(x=>x.s===name);if(s&&!s.p){s.p=true;s[flag]=true;}};
   if(characterSubclassLevel(c,"Cleric","Order Domain")){

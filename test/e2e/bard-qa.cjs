@@ -78,6 +78,37 @@ const { chromium } = require("playwright");
     assert.ok(mantle.n24.amount % 2 === 0 && mantle.n24.amount >= 2 && mantle.n24.amount <= 20, "2024: twice the die");
     console.log("PASS Bard pass 2 fixes");
 
+    /* build: Bard class and college buttons, bonus skills, Magical Secrets pool, Tactics pool */
+    const b = await page.evaluate(() => {
+      const mk = (ed, sub, lv) => { let c = pcEnsure(generateCharacter({ seed: "BQB", ed, cls: "Bard", level: lv, race: "Human", bg: "Sage", subclass: sub })); PCS.roster = [c]; RC.id = c.id; renderRosterMain(); c = PCS.roster[0]; c.used = {}; return c; };
+      const names = c => pcAbilities(c).map(a => a.name);
+      const sw = mk("2014", "College of Swords", 5), val = mk("2014", "College of Valor", 17);
+      const slash = actRun(sw, "Slashing Flourish");
+      const song = actRun(val, "Song of Rest");
+      const tac = mk("2014", "College of Tactics", 5);
+      const inv = mk("2014", "College of Investigation", 5), cat = mk("2014", "College of the Cat", 5);
+      const lore = mk("2014", "College of Lore", 10), lore24 = mk("2024", "College of Lore", 10);
+      const font = mk("2024", "College of Valor", 5); font.used = { bardic: 2 };
+      const slotLeft = () => pcResources(font).find(r => r.key === "slot1");
+      const before = +(font.used.slot1 || 0);
+      const fr = actRun(font, "Font of Inspiration: spend a spell slot", "1");
+      const moon = mk("2024", "College of the Moon", 6);
+      return { swNames: names(sw), slash, song, tacMax: pcResources(tac).find(r => r.key === "bardic").max, chaPb: Math.max(1, tac.mods.cha) + tac.prof,
+        invIns: inv.skills.find(s => s.s === "Insight").p, catSkills: ["Acrobatics", "Stealth"].every(n => cat.skills.find(s => s.s === n).p),
+        poolOut14: pcSpellPool(lore, "2014").some(s => !(s.c || []).includes("Bard")), poolOut24: pcSpellPool(lore24, "2024").some(s => !(s.c || []).some(x => ["Bard", "Cleric", "Druid", "Wizard"].includes(x))),
+        fontBI: font.used.bardic, fontSlot: (+font.used.slot1 || 0) - before, fr, moonBtn: names(moon).includes("Moon's Inspiration"), swDefensive: names(sw).includes("Defensive Flourish") };
+    });
+    assert.ok(b.swDefensive && b.swNames.includes("Mobile Flourish"));
+    assert.match(b.slash, /Slashing Flourish: 1d8/);
+    assert.match(b.song, /1d12/);
+    assert.equal(b.tacMax, b.chaPb);
+    assert.ok(b.invIns && b.catSkills, "Investigation Insight, Cat Acrobatics and Stealth");
+    assert.ok(b.poolOut14, "2014 Magical Secrets pool has other classes' spells");
+    assert.ok(!b.poolOut24, "2024 Magical Secrets pool is Bard, Cleric, Druid and Wizard only");
+    assert.equal(b.fontBI, 1); assert.equal(b.fontSlot, 1);
+    assert.ok(b.moonBtn);
+    console.log("PASS Bard build: buttons, skills, Magical Secrets pool");
+
     assert.deepEqual(errors, []);
   } finally {
     if (browser) await browser.close();
