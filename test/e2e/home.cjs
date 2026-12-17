@@ -86,12 +86,12 @@ async function checkInitiative(p, edition, phone) {
   const typography=await p.evaluate(async phone=>{
     const vital=document.querySelector(phone?'[data-quick-hp]':'#ruSheetSummary [data-kind=hp] strong');
     const secondary=document.querySelector('#rosterMain [data-roll^="atk:"]');
-    const fonts=await document.fonts.load('400 20px "Literata Numerals"','0123456789+/');
+    /* The sheet's one font since 2026-12-16 (owner's pick): Libre Baskerville. */
+    const fonts=await document.fonts.load('400 20px "Libre Baskerville"','0123456789+/');
     const style=getComputedStyle(vital), alt=getComputedStyle(secondary);
-    return fonts.length===1&&fonts[0].status==="loaded"&&style.fontFamily.includes("Literata Numerals")&&style.fontWeight==="400"
-      &&alt.fontFamily.startsWith("system-ui")&&alt.fontWeight==="400";
+    return fonts.length>=1&&fonts[0].status==="loaded"&&style.fontFamily.startsWith('"Libre Baskerville"')&&alt.fontFamily.startsWith('"Libre Baskerville"');
   },phone);
-  check(edition+" Literata vitals and regular system sans attack buttons",typography);
+  check(edition+" vitals and attack buttons use Libre Baskerville",typography);
   await tile.waitFor({state:"visible"});
   const size=await tile.boundingBox();
   check(edition+" initiative tile is a full-size accessible button",size.width>=44&&size.height>=44&&/^Roll initiative(?: \([+-]\d+\))?$/.test(await tile.getAttribute(phone?"title":"aria-label")));

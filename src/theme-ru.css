@@ -2379,3 +2379,19 @@ html.landing-only #storeBadge{display:none!important}
 /* Inside the header card the overview draws no box of its own: no inset line, panel face or rounded edge (owner, 2026-12-16). !important beats the sheet-wide panel rule. */
 #view-roster.active #rosterMain .sheet-head:not(#ru-x) #ruSheetSummary{box-shadow:none!important;border:0;border-radius:0;background:none!important}
 #view-roster.active #rosterMain .sheet-head:not(#ru-x) #ruSheetSummary::after{content:none;display:none}
+
+/* The character sheet's font (owner's pick from ten rulebook-style options, 2026-12-16): Libre Baskerville,
+   SIL Open Font License, self-hosted. One family for headings, text and numbers across the sheet. */
+@font-face{font-family:"Libre Baskerville";src:url("/assets/ru-libre-baskerville-400.woff2") format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
+@font-face{font-family:"Libre Baskerville";src:url("/assets/ru-libre-baskerville-400-italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
+#view-roster.active :is(#rosterMain,#ruSheetSummary,#pcSide,#sheetTableTabs,#ruRosterGallery),
+#view-roster.active :is(#rosterMain,#ruSheetSummary,#pcSide,#sheetTableTabs,#ruRosterGallery) :is(*,input,select,button,textarea){
+  font-family:"Libre Baskerville",Georgia,serif!important;font-variant-numeric:lining-nums;
+}
+/* Baskerville runs wide: keep the header's plates and tiles on one line. */
+#view-roster.active #rosterMain .sheet-head :is(.vit>span,.ru-vital-caption span){font-size:12px}
+#view-roster.active #ruSheetSummary .ru-sheet-vital strong{font-size:clamp(18px,1.8vw,26px)}
+#view-roster.active #rosterMain .sheet-head #sec-hp .vit:has([data-left="hd"]) .ctr input{width:2.4em;font-size:17px;padding-inline:2px}
+#view-roster.active #rosterMain .sheet-head .rc-grid :is(input,select,.rc-sub-btn){font-size:15px;padding-inline:8px}
+/* Baskerville is wider than Georgia: scale the name to its column so a surname never breaks. */
+#view-roster.active #ruSheetSummary .ru-sheet-title h2{font-size:clamp(1.1rem,7.2cqi,2rem)}
