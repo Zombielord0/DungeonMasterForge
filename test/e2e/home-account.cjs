@@ -17,6 +17,23 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const hash = p => p.evaluate(() => location.hash);
     const homeText = p => p.textContent("#homeMain");
 
+    // A new signed-out landing paints without fetching any workspace rules.
+    const cold = await mk();
+    const coldAssets = [];
+    await cold.route("**/api/me", async route => {
+      const response = await route.fetch();
+      await route.fulfill({response,headers:{...response.headers(),"x-ru-welcome":"guest"}});
+    });
+    cold.on("request", req => { if (/\/assets\/(?:spells|monsters|items|extra-[\w-]+|app)\.[\da-f]+\.js$/.test(req.url())) coldAssets.push(req.url()); });
+    await cold.goto(URL);
+    await cold.waitForFunction(() => document.documentElement.classList.contains("landing-only"));
+    check("anonymous Home is visible without the core app or catalogs", await cold.locator("#ruHomeSignIn").isVisible() && coldAssets.length === 0);
+    await cold.locator('#ruGuestHome .ru-feature[href="#spells"]').click();
+    await cold.locator('#gate.open [data-g="offline"]').click();
+    await cold.locator("#view-spells.active").waitFor();
+    check("cold Home opens the selected tool after loading real rules", coldAssets.length >= 4 && await cold.locator("#spList").evaluate(el=>el.children.length>0));
+    await cold.context().close();
+
     // ---- signed out: Home opens before the existing sign-in form.
     const dm = await mk();
     await dm.goto(URL); await dm.locator("#ruHomeSignIn").waitFor();
@@ -177,7 +194,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await guest.locator("#view-tracker.active").waitFor();
     check("local play opens the selected Encounters section",
       await guest.evaluate(()=>subTab==="encounters" && !document.querySelector("#gate.open")));
-    await guest.goto(URL);
+    await guest.goto(URL,{waitUntil:"domcontentloaded"});
     await guest.locator("#view-home.active").waitFor();
     await guest.locator('#ruGuestHome .ru-feature[href="#roster"]').tap();
     await guest.locator("#view-roster.active").waitFor();
@@ -252,7 +269,9 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
 
     const playerEntry = await mk();
     await playerEntry.goto(URL);
-    await playerEntry.locator("#ruHomeSignIn").waitFor();
+    await playerEntry.locator("#ruHomeSignIn").click();
+    await playerEntry.locator("#gEmail").waitFor();
+    await playerEntry.locator('#gate [data-g="home"]').click();
     await playerEntry.evaluate(()=>{
       const c=pcEnsure(generateCharacter({seed:"HOME-IMPORT",name:"Local Test Hero",ed:"2024",cls:"Fighter",level:1}));
       c.id="pc-home-import";PCS.roster.push(c);pcPersist();

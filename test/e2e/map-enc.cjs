@@ -41,9 +41,10 @@ const server = http.createServer((req, res) => {
   {
     const s = await p.evaluate(() => {
       const c = curCampForMap(), e = c.encounters[c.encounters.length - 1], w = document.querySelector("#fightWin");
-      return { open: !!w && w.getBoundingClientRect().width > 1000, rows: w ? [...w.querySelectorAll("[data-fsel]")].map(b => b.textContent.trim()) : [], init: e.enemies.every(m => m.init !== "" && m.init !== null), active: e.status === "Active" && e.round === 1 && !!e.turn, tv: HOST.enc && HOST.enc.eid === e.id, mapStill: location.hash === "#map", count: c.encounters.length };
+      /* in the Run screen on a wide screen it docks beside the map (2026-12-17) */
+      return { open: !!w && !w.hidden && (w.getBoundingClientRect().width > 1000 || (document.documentElement.classList.contains("fight-docked") && w.getBoundingClientRect().width >= 480)), rows: w ? [...w.querySelectorAll("[data-fsel]")].map(b => b.textContent.trim()) : [], init: e.enemies.every(m => m.init !== "" && m.init !== null), active: e.status === "Active" && e.round === 1 && !!e.turn, tv: HOST.enc && HOST.enc.eid === e.id, mapStill: location.hash === "#map", count: c.encounters.length };
     });
-    check("Run this fight opens the fight window over the map", s.open && s.mapStill, JSON.stringify(s));
+    check("Run this fight opens the fight window over (or beside) the map", s.open && s.mapStill, JSON.stringify(s));
     check("…with the room's monsters, initiative rolled and the fight started", s.rows.length >= 1 && s.init && s.active, JSON.stringify(s));
     check("…and that fight's turn order is on the TV", s.tv);
     const current = await p.evaluate(() => findEnc(curCamp(), FIGHT.eid).turn);

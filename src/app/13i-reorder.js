@@ -232,12 +232,6 @@ function sheetListSave(key, list) {
 function applyDesktopSheetLayout(main, mode) {
   let panels = desktopSheetPanels(main, mode);
   if (!panels.length) return;
-  if (mode === "standard" && $(".sheet-boxes[data-ru-play-default]", main)) {
-    const setup = $('[data-table-more="setup"]', main), boxes = $(".sheet-boxes", main);
-    if (setup && boxes) boxes.after(setup);
-    const conditions = $("#sec-conditions", boxes), scores = $("[data-table-vitals] .abil", boxes);
-    if (conditions && scores) scores.before(conditions);
-  }
   if (mode === "gestalt" && panels.length > 1) {
     const byKey = new Map(panels.map(el => [sheetPanelKey(el, mode), el]));
     const saved = sheetStoredList(GESTALT_LAYOUT_KEY);
@@ -247,16 +241,7 @@ function applyDesktopSheetLayout(main, mode) {
       const marker = document.createComment("panel slot"); el.before(marker); return marker;
     });
     slots.forEach((slot, i) => slot.replaceWith(byKey.get(order[i])));
-    if (!saved.length) {
-      const sheet = $(".gb-sheet", main), setup = $("[data-ru-gestalt-setup]", sheet);
-      const first = ["#sec-gbatk", "#sec-gbturn", "#sec-gbcombat"].map(sel => $(sel, sheet)).filter(Boolean);
-      if (setup) {
-        const pending = $("[data-gbpending]", sheet);
-        if (pending) setup.before(pending);
-        setup.before(...first);
-        sheet.setAttribute("data-ru-play-default", "");
-      }
-    }
+    /* The setup panel is the Gestalt header card (2026-12-17), so it stays first, as on a Standard sheet. */
     panels = desktopSheetPanels(main, mode);
   }
   const widths = sheetWidthsGet(), hidden = new Set(sheetStoredList(sheetHideKey(mode)));

@@ -168,6 +168,14 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await pl.waitForFunction(() => /Your turn!/.test(document.getElementById("turnBar").textContent), null, { timeout: 15000 }).catch(() => {});
     check("on their character's turn the bar says 'Your turn!'", /Your turn!/.test(await pl.textContent("#turnBar")) && await pl.evaluate(() => document.getElementById("turnBar").classList.contains("yours")));
     check("the turn bar stays open when it updates", await pl.locator("#turnBar details[open]").count() === 1);
+    { /* QA pass 2 (PR 41): a fight left on players' phones stops showing after 6 hours */
+      /* its own context (signed in as the player), so its clock doesn't touch the change counter the player's tabs share */
+      const laterCtx = await pl.context().browser().newContext({ storageState: await pl.context().storageState(), serviceWorkers: "block" });
+      const later = await laterCtx.newPage(); await later.clock.install({ time: Date.now() + 7 * 3600e3 });
+      await later.goto(URL); await ready(later); await later.waitForTimeout(4000);
+      check("a fight shared more than 6 hours ago isn't shown", await later.evaluate(() => document.getElementById("turnBar").hidden));
+      await laterCtx.close();
+    }
     await dm.evaluate(() => { renderTracker(); }); await dm.click('[data-ea="players"]');
     await pl.waitForFunction(() => document.getElementById("turnBar").hidden, null, { timeout: 15000 }).catch(() => {});
     check("taking it off players' phones hides the bar", await pl.evaluate(() => document.getElementById("turnBar").hidden));
@@ -220,7 +228,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     // 3. shared rolls
     await pl.goto(URL + "#roster");
     await pl.getByRole("tab", { name: "Play", exact: true }).tap();
-    const initiative = pl.locator('#sheet-panel-play [data-roll="init"]');
+    const initiative = pl.locator('#sheet-panel-play #ruSheetSummary [data-ru-initiative]'); /* the card's Roll initiative plate on phones since 2026-12-17 */
     await initiative.click(); await pl.waitForTimeout(1200);
     check("rolls stay private until the player ticks the box", !(await activity(dm)).some(s => /🎲/.test(s)));
     await pl.click("[data-rdtoggle]"); await pl.waitForSelector("[data-rdshare]");

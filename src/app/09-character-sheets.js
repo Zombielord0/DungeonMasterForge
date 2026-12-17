@@ -33,7 +33,7 @@ const MC_MARTIAL = ["Barbarian", "Fighter", "Paladin", "Ranger"];
 function casterLv(ed, k, l, sub, printing, race) { const cast = castOf(k, sub, ed, printing, race); if (!cast) return 0; const kind = cast[0]; return kind === "full" ? l : kind === "artificer" ? Math.ceil(l / 2) : kind === "half" ? (ed === "2024" ? Math.ceil(l / 2) : Math.floor(l / 2)) : kind === "third" ? Math.floor(l / 3) : 0; }
 const pactSlots = l => ({ n: l >= 17 ? 4 : l >= 11 ? 3 : l >= 2 ? 2 : 1, lvl: Math.min(5, Math.ceil(l / 2)) });
 // what a rebuild keeps from the character as it is: rolled or assigned base scores, skill picks, expertise
-const pcKeep = c => ({ backgroundChoices:c.choices,multi:c.multi?.length?c.multi:undefined,subclassPrints:c.subclassPrints,keepMcSkills: c.mcSkills, speciesSkill: c.speciesSkill, speciesBonusSkill:c.speciesBonusSkill, halfElfSkillChoices:c.halfElfSkillChoices, speciesSize:c.speciesSize, base: c.customData ? undefined : c.base, rolls: c.rolls || undefined, keepSkills: (c.skills || []).filter(s => s.p&&!s.primalGranted&&!s.loreGranted&&!s.orderGranted&&!s.envoyGranted&&!s.peaceGranted&&!s.glamourGranted&&!s.archerGranted&&!s.decadentGranted&&!s.humanSkilledGranted&&!s.repeatSkilledGranted&&!s.generalFeatProf&&!s.tomeChoiceGranted).map(s => s.s), keepExpert: c.expertOrder || (c.skills || []).filter(s => s.x&&!s.scholarGranted&&!s.primalGranted&&!s.loreGranted&&!s.orderGranted&&!s.envoyExpert&&!s.envoyGranted&&!s.peaceGranted&&!s.glamourGranted&&!s.archerGranted&&!s.decadentGranted&&!s.humanSkilledGranted&&!s.repeatSkilledGranted&&!s.generalFeatProf&&!s.generalFeatExpert&&!s.tomeChoiceGranted).map(s => s.s), keepSkilled: c.skilled });
+const pcKeep = c => ({ scoreAdj: c.scoreAdj || undefined, backgroundChoices:c.choices,multi:c.multi?.length?c.multi:undefined,subclassPrints:c.subclassPrints,keepMcSkills: c.mcSkills, speciesSkill: c.speciesSkill, speciesBonusSkill:c.speciesBonusSkill, halfElfSkillChoices:c.halfElfSkillChoices, speciesSize:c.speciesSize, base: c.customData ? undefined : c.base, rolls: c.rolls || undefined, keepSkills: (c.skills || []).filter(s => s.p&&!s.primalGranted&&!s.loreGranted&&!s.orderGranted&&!s.envoyGranted&&!s.peaceGranted&&!s.glamourGranted&&!s.archerGranted&&!s.decadentGranted&&!s.humanSkilledGranted&&!s.repeatSkilledGranted&&!s.generalFeatProf&&!s.tomeChoiceGranted).map(s => s.s), keepExpert: c.expertOrder || (c.skills || []).filter(s => s.x&&!s.scholarGranted&&!s.primalGranted&&!s.loreGranted&&!s.orderGranted&&!s.envoyExpert&&!s.envoyGranted&&!s.peaceGranted&&!s.glamourGranted&&!s.archerGranted&&!s.decadentGranted&&!s.humanSkilledGranted&&!s.repeatSkilledGranted&&!s.generalFeatProf&&!s.generalFeatExpert&&!s.tomeChoiceGranted).map(s => s.s), keepSkilled: c.skilled });
 /* Numbers on a sheet are numbers (including the spell block and hit dice). Other members' characters arrive from the campaign database as any JSON, and many
    of these fields are written into the page as they are, so a string here could carry page code. "" stays "" where the
    sheet lets a box be emptied. */
@@ -59,7 +59,9 @@ function pcNums(c) {
    only a rules edition that isn't 2014/2024 and number fields that aren't numbers are fixed; text is kept exactly as typed.
    Page code hidden in text is stopped by the page-wide guard (00-guard.js) and by esc() in the templates. */
 function pcIncoming(d) {
+  if (d && typeof d === "object" && !Array.isArray(d) && d.portrait !== undefined && !picOk(d.portrait)) delete d.portrait; /* only small image data URLs are shown */
   if (!d || typeof d !== "object" || Array.isArray(d) || CharacterProgression.isGestalt(d)) return d;
+  ccIncoming(d); /* customized companions: known keys only, cleaned, small pictures only */
   if (d.ed !== undefined && d.ed !== "2014" && d.ed !== "2024") d.ed = "2014";
   pcNums(d);
   return d;
@@ -68,6 +70,7 @@ function pcEnsure(c) { if (pcUsesStandardRules(c)) { pcNums(c); if(c.death?.dead
 function pcPersist() {
   PCS.cur = currentPC; PCS.updated = Date.now();
   if (currentPC) { const i = PCS.roster.findIndex(x => x.id === currentPC.id); if (i >= 0) PCS.roster[i] = currentPC; }
+  if (typeof liveRefresh === "function") liveRefresh(); /* the live table: a hero's conditions show as markers (debounced; only while the DM hosts) */
   // Signed in to a campaign: save the sheet to the account. Party membership is separate.
   if (window.Portal && (Portal.cloud || Portal.privateMode?.())) { Portal.changed(); return; }
   pcWriteLocal();
@@ -460,7 +463,9 @@ function togglePrep(c, s, ed) {
     toast("Choose this subclass’s known spells under Features & Traits.");return false;
   }
   if(wizardBookActive(c)&&s.l>0&&isWizardBookSpell(c,s)&&!wizardBookOtherClass(c,s,ed)&&!wizardBookContains(c,s)){toast("Record this spell in your Wizard spellbook first.");return false;}
+  const atWarn=rogueATOffSchoolWarning(c,s,ed);
   c.prepared.push({ n: s.n, l: s.l, ed, ...(!s.hb?{catalogKey:spellCatalogKey(s)}:{}) });
+  if(atWarn){toast(atWarn+" Added anyway.");return true;}
   const L = spellLimits(c);
   if (L) {
     const selections = manualPreparedSpells(c);
@@ -504,7 +509,7 @@ function spellBackgroundList(c, s, ed) {
     (bg.spellListExtensions || []).some(d => d.name === s.n && d.src === (s.src || "srd") && d.level === s.l));
 }
 function spellClassListEligible(c, s, ed, k) {
-  return (s.c || []).includes(k.cls) || (s.c || []).includes(k.list || clsSpellList(k.cls)) || spellBackgroundList(c, s, ed) || legacySubclassOption(c,ed,k.cls,s) || legacyMarkSpellList(c,s,ed) || revisedDragonmarkListEligible(c,s,ed);
+  return (s.c || []).includes(k.cls) || (s.c || []).includes(k.list || clsSpellList(k.cls)) || spellBackgroundList(c, s, ed) || legacySubclassOption(c,ed,k.cls,s) || legacyMarkSpellList(c,s,ed) || revisedDragonmarkListEligible(c,s,ed) || bardMagicalSecretsList(c,s,ed,k);
 }
 function spellConditionalEligible(c, s, ed) {
   if (!s.backgroundLists?.length) return true;

@@ -66,7 +66,7 @@ const { chromium } = require("playwright");
     });
     assert.ok(/3 more/.test(split.after1) && split.offered === "3" && split.rows.length === 5 && split.rows.filter(r => /^Zombie/.test(r[0])).length === 3
       && new Set(split.rows.map(r => r[1])).size === 1 && split.done, "C6 fix splitCast: " + JSON.stringify(split));
-    /* C6.1: every legacy monster book reference (1,008, Wizards books not in the SRD) shows its exact book and page and
+    /* C6.1: every legacy monster book reference (1,136, Wizards books not in the SRD, the 2014 Monster Manual included) shows its exact book and page and
        stays reference only: no stat block, nothing added to encounters. Its rules can't be published here. */
     const refs = await page.evaluate(async () => {
       const rows = (await compendiumCatalog("forge-book-references-2014", "bookReferences2014")) || [];
@@ -78,7 +78,7 @@ const { chromium } = require("playwright");
       const srd = new Set(dmData("monsterData")["2014"].filter(m => !m.src).map(m => m.n));
       return { count: mons.length, bad: bad.slice(0, 5), badN: bad.length, books: [...new Set(mons.map(e => e.src))].length, playable: mons.filter(e => srd.has(e.name) && e.statBlock).length };
     });
-    assert.ok(refs.count === 1008 && refs.badN === 0 && refs.playable === 0, "C6 fix refLocators: " + JSON.stringify(refs));
+    assert.ok(refs.count === 1136 && refs.badN === 0 && refs.playable === 0, "C6 fix refLocators: " + JSON.stringify(refs));
     /* owner, 2026-12-08: each one with a challenge rating shows a free stand-in's stat block (SRD now, extra books once loaded) */
     /* review: when the extra monsters can't load, the box says so instead of "Loading…" forever */
     const failed = await page.evaluate(async () => {

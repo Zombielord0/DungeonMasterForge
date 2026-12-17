@@ -70,6 +70,7 @@ function rec({ id, A, B, level, subA, subB, race = "Dwarf", bg = "Soldier", base
   check("casting offers the shared pool's slots of the spell's level or higher", opts.join() === "slot:std:1,slot:std:2,slot:std:3", opts.join());
   await p.selectOption("#characterReference [data-gbcastslot=Cleric]", "slot:std:2");
   await p.click("#characterReference [data-gbcast=Cleric]"); await p.waitForTimeout(80);
+  check("…the spell animation plays on a Gestalt cast, named for the spell", (await p.locator(".fx-spell .fxs-name b").count()) === 1 && (await p.locator(".fx-spell .fxs-name b").textContent()) === "Bless");
   u = await used();
   check("…Cast spends a 2nd-level slot and starts Concentration on Bless", u["slot:std:2"] === 1 && (await p.evaluate(() => rosterCur().conc?.spell)) === "Bless" && /Concentrating on Bless/.test(await txt("[data-gbconc]")));
   await p.click("#rosterMain [data-gbgranted=Paladin] [data-gbspellref='Shield of Faith']");

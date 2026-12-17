@@ -25,6 +25,7 @@ test("initiative advantage follows active item rules without trusting the 2014 D
   try {
     const page = await browser.newPage();
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.waitForFunction(() => typeof pcEnsure === "function" && typeof rollState === "function");
     const result = await page.evaluate(() => {
       const make = ed => pcEnsure(generateCharacter({ seed: "ITEM-INIT", ed, cls: "Fighter", bg: "Soldier", level: 1 }));
       const prepare = c => { PCS.roster = [c]; RC.id = c.id; pcInvUpgrade(c); itLoad(); };

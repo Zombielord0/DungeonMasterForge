@@ -133,6 +133,7 @@ function paintedPortrait(record) {
         if(edit&&!edit.disabled&&!edit.hidden){revealSheetTableTarget(edit);edit.click();}
       }else{
         const field=main.querySelector('[data-rf="name"], .title-input');
+        if(field&&typeof sheetHeadEdit==='function')sheetHeadEdit(rosterCur(),true);
         if(field){revealSheetTableTarget(field);foldOpen(field);if(field.getClientRects().length){field.focus({preventScroll:true});field.scrollIntoView({block:'center'});}}
       }
       return;
@@ -323,12 +324,17 @@ function paintedPortrait(record) {
     const gestalt=!!c&&CharacterProgression.isGestalt(c);
     const gestaltHeader=gestalt?main.querySelector('[data-gbhead]'):null;
     summary.toggleAttribute('data-ru-gestalt',gestalt);
+    // Both sheets draw their own header card (Gestalt's since 2026-12-17); the overview sits at its top and the jumps at its foot.
+    const headTop=main.querySelector('[data-ru-head-top]'), headFoot=headTop?main.querySelector('[data-ru-head-foot]'):null;
+    if(headTop){if(summary.parentElement!==headTop)headTop.append(summary);}
+    else if(summary.nextElementSibling!==main)main.before(summary);
     if(!c||!playing()){summary.hidden=true;return;}
     const mobile=main.querySelector('#sheetTablePanels');
+    // Phones show the header card's overview too (owner, 2026-12-17); the sticky strip keeps its own small portrait.
     if(mobile||(!quick&&!gestaltHeader)){
-      summary.hidden=true;
+      if(!(mobile&&headTop))summary.hidden=true;
       const compactHeader=mobile?quick?.querySelector('.table-strip-heading'):null;
-      if(!compactHeader)return;
+      if(compactHeader)(()=>{
       const old=compactHeader.querySelector('[data-ru-portrait]');
       const state={c,name:String(c.name||'Unnamed character'),url:portraitUrl(c),edit:canEditPortrait(c),defaultArt:defaultPortraitKey(c)};
       const last=old&&phonePortraitState.get(old);
@@ -339,7 +345,8 @@ function paintedPortrait(record) {
         if(old)old.replaceWith(next);else compactHeader.prepend(next);
         if(restoreFocus)next.querySelector('button')?.focus({preventScroll:true});
       }
-      return;
+      })();
+      if(!(mobile&&headTop))return;
     }
     // Read the native Gestalt view's already rendered values; never
     // derive a second HP, AC, or initiative calculation in the overview.
@@ -364,7 +371,24 @@ function paintedPortrait(record) {
     edit.setAttribute('aria-label',editLabel);edit.title=editLabel;edit.append(icon('edit'));
     const editTarget=()=>main.querySelector(gestalt?'button[data-gbedit]':'[data-rf="name"], .title-input');
     edit.hidden=!editTarget();edit.disabled=!!editTarget()?.disabled;
+    // The standard sheet keeps name, current and max HP and AC behind this pencil (and the HP and AC plates).
+    const openEdit=focusSel=>{
+      const open=!sheetHeadEditing(c)||!!focusSel;sheetHeadEdit(c,open);
+      edit.setAttribute('aria-expanded',String(open));
+      const target=open?main.querySelector(focusSel||'[data-rf="name"]'):null;
+      // On phones the name lives in More, under Character setup: open that tab and fold first.
+      if(target&&!target.getClientRects().length&&main.querySelector('#sheetTablePanels')){revealSheetTableTarget(target);target.scrollIntoView({block:'center'});}
+      if(target?.getClientRects().length&&!target.disabled){target.focus({preventScroll:true});target.select?.();}
+    };
+    // The card's HP and AC fields decide it: on phones the name field sits under More, outside the card.
+    const inHead=!gestalt&&!!headTop&&!!main.querySelector('.sheet-head [data-rf="hpCur"]');
+    if(inHead)edit.setAttribute('aria-expanded',String(sheetHeadEditing(c)));
+    // On a Gestalt header the HP plate goes to Current HP in the vitals, and the AC plate to the base AC choice under Combat.
+    const gbEdit=gestalt&&!!headTop?{hp:'[data-gbhpcur]',ac:'[data-gbac]'}:null;
+    // Reveal first: on phones the AC choice sits in a closed fold, with no size until it opens.
+    const gbGo=sel=>{const t=main.querySelector(sel);if(!t||t.disabled)return;revealSheetTableTarget(t);foldOpen(t);if(!t.getClientRects().length)return;t.scrollIntoView({block:'center'});t.focus({preventScroll:true});t.select?.();};
     edit.addEventListener('click',()=>{
+      if(inHead){openEdit();return;}
       const target=editTarget();if(!target?.getClientRects().length||target.disabled)return;
       if(gestalt){target.click();return;}
       target.scrollIntoView({block:'center'});target.focus({preventScroll:true});
@@ -372,8 +396,9 @@ function paintedPortrait(record) {
     const meta=make('div',null,'ru-sheet-identity-meta');meta.append(make('p',description),edit);identity.append(title,meta);head.append(portrait,identity);content.append(head);
     const vitals=make('div',null,'ru-sheet-vitals');
     for(const [kind,label,value] of [['hp','HP',hp!==''&&max!==''?`${hp} / ${max}`:''],['ac','AC',ac],['init','Initiative',initiative]]){
-      const interactive=kind==='init'&&canRollInitiative;
-      const tile=make(interactive?'button':'div',null,'ru-sheet-vital');
+      const interactive=kind==='init'&&canRollInitiative, gbSel=gbEdit?.[kind], editable=kind!=='init'&&(inHead&&!!main.querySelector(kind==='hp'?'[data-rf="hpCur"]':'[data-rf="ac"]')||!!gbSel&&!!main.querySelector(gbSel));
+      const tile=make(interactive||editable?'button':'div',null,'ru-sheet-vital');
+      if(editable){tile.type='button';tile.dataset.ruEdit=kind;tile.title=gbSel?(kind==='hp'?'Change current HP':'Choose how armor class is worked out'):kind==='hp'?'Change current and max HP':'Change armor class';tile.setAttribute('aria-label',`${label} ${value||''}. ${tile.title}`);tile.addEventListener('click',()=>gbSel?gbGo(gbSel):openEdit(kind==='hp'?'[data-rf="hpCur"]':'[data-rf="ac"]'));}
       tile.dataset.kind=kind;
       const caption=make('small',null,'ru-vital-caption');
       caption.append(icon(kind),make('span',interactive?'Roll initiative':label));
@@ -423,17 +448,21 @@ function paintedPortrait(record) {
       jumps.append(b);
     }
     const actions=make('div',null,'ru-sheet-quick');actions.setAttribute('role','group');actions.setAttribute('aria-label','Existing character actions');
-    for(const [label,selector] of [['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
-    const focus=document.activeElement, focusLabel=summary.contains(focus)?focus.textContent:null;
+    for(const [label,selector] of headFoot&&!gestalt?[]:[['Short rest','[data-rest="short"], [data-gbrest="short"]'],['Long rest','[data-rest="long"], [data-gbrest="long"]']]){const native=main.querySelector(selector);if(!native)continue;const b=make('button',label,'btn ru-roster-control ru-roster-primary');b.type='button';b.disabled=native.disabled;b.addEventListener('click',()=>{const control=main.querySelector(selector);if(control&&!control.disabled&&control.getClientRects().length)control.click();});actions.append(b);}
+    const focus=document.activeElement, focusLabel=summary.contains(focus)||focus?.closest?.('.ru-sheet-play-toolbar')?focus.textContent:null;
     const toolbar=make('div',null,'ru-sheet-play-toolbar');
     toolbar.append(jumps,actions);
-    summary.replaceChildren(content,toolbar);summary.hidden=false;
+    summary.replaceChildren(content);summary.hidden=false;
+    if(headFoot){headFoot.querySelector('.ru-sheet-play-toolbar')?.remove();headFoot.prepend(toolbar);}
+    else summary.append(toolbar);
     if(focus?.matches('[data-portrait-action]'))summary.querySelector('[data-portrait-action]')?.focus({preventScroll:true});
     else if(focus?.matches('[data-ru-initiative], .ru-sheet-edit'))summary.querySelector(focus.matches('.ru-sheet-edit')?'.ru-sheet-edit':'[data-ru-initiative]')?.focus({preventScroll:true});
-    else if(focusLabel)[...summary.querySelectorAll('button')].find(b=>b.textContent===focusLabel)?.focus({preventScroll:true});
+    else if(focusLabel)[...summary.querySelectorAll('button'),...toolbar.querySelectorAll('button')].find(b=>b.textContent===focusLabel)?.focus({preventScroll:true});
   }
   function queue(){if(scheduled)return;scheduled=true;requestAnimationFrame(sync);}
-  new MutationObserver(queue).observe(main,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['value','disabled']});
+  // Ignore the overview's own redraws now that it can sit inside the sheet.
+  const ownChange=r=>{const el=r.target.nodeType===1?r.target:r.target.parentElement;if(el?.closest('#ruSheetSummary, .ru-sheet-play-toolbar'))return true;const nodes=[...r.addedNodes,...r.removedNodes];return nodes.length>0&&nodes.every(n=>n===summary||n.classList?.contains('ru-sheet-play-toolbar'));};
+  new MutationObserver(records=>{if(records.some(r=>!ownChange(r)))queue();}).observe(main,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['value','disabled']});
   new MutationObserver(queue).observe(view,{attributes:true,attributeFilter:['class']});
   main.addEventListener('input',queue);main.addEventListener('change',queue);queue();
 })();

@@ -159,3 +159,34 @@ Tests: `npm run test:c7-items`, `test/item-rules.test.mjs`.
 ## Origin feats for older backgrounds (C4 QA, 2026-12-09)
 
 Under the 2024 rules, an older book's background that has no Origin feat of its own (Sentry, Court Servant, Con Artist and 21 others; `legacyOriginFeatBackground`) gets an "Origin feat" background choice (`legacyOriginFeatRules` in `13d-choices.js`). It lists the 2024 Origin feats the campaign's books allow, and is flagged on the sheet until it's picked. The pick goes through `backgroundChosenFeat` to `generateCharacter`'s background feat, so it stays through level-ups. Gestalt sheets don't offer this choice yet.
+
+## Customized companions (player request, 2026-12-16)
+
+`src/app/13l-companion-custom.js` lets a player change an artificer's Steel Defender (2014 `steel`, 2024 `steel24`) or Homunculus (2014 infusion `homunculus`, 2024 Homunculus Servant spell `homunculus24`) to the version their DM allows.
+
+- **Where:** a Customize button on the companion's card on the sheet, and in the Homunculus Servant spell window. A 2024 character with the spell prepared gets its own homunculus card (`ccHomunculusCardHTML`), shown at spell level 2.
+- **What can change:** name, size, AC, speed, a set HP maximum and/or extra HP, the six scores, a description, up to 10 effects (each with optional dice to roll as damage or healing) and one small picture.
+- **How it's stored:** `c.companionCustom[key]`. `companionStats` is `companionRulesStats` with `ccApply` on top, so the fight window, rests and HP tracking all see the custom numbers. `ccGet` cleans the saved object on read (cached per object), and `pcIncoming` drops unknown keys and anything that fails the checks (`ccIncoming`).
+- **HP:** when the maximum changes, a companion at full HP stays full; otherwise its HP is kept within the new maximum (`ccFitHP`).
+- **Size:** pictures are shrunk to 192 px and must be under `CC_PIC_MAX`; a save that would take the sheet over `CC_SHEET_MAX` (below the server's 300 KB limit) is refused with a message.
+- **Reset:** needs two presses and puts the rules stat block back.
+
+Check: `npm run test:companion-custom`.
+
+## The roll animation (2026-12-16)
+
+`13c1-fx.js` (shared with the fight and spell animations; see below). `rollLog(c, e, fx)` calls `rollFx(e, fx)` after the roll is logged, the dock redrawn and the roll shared, so the animation can never hold a roll up. `rollFxPlan` turns the log entry into what to show: d20 tests use `e.d` and `e.mode` (both dice for advantage or disadvantage, the unused one dimmed; a natural 20 gets `nat20`, a natural 1 `nat1`; the total pops beside the die when it differs from the face). Damage passes `{ die }` from the weapon's dice as the `fx` hint (flat damage with no die doesn't animate); other numeric entries animate only when their label or note names a die (`2d10`). Those dice land blank and their total pops beside them. A wider critical range (`e.crit`) glows gold like a natural 20. Entries that aren't rolls (`"✦"`, `"↶"`, automatic failures) don't animate. The `fx` hint is never saved in `c.rollLog` or sent by `Portal.rolled`.
+
+- Motion: a d20 is a real 3D icosahedron (20 CSS triangles, `d20Build`/`d20HTML`, opposite faces add to 21) thrown in from the left that tumbles to the middle of the screen and comes to rest on its rolled face (`d20Final`, `rollFxThrow`, Web Animations keyframes, about 0.9 s); other dice are still flat shapes, then a 220 ms pop, gold glow or red shake (`ROLL_FX_TIMES`; the shake runs on `.roll-fx` because the die's transform belongs to the throw). The result then rests about a second and fades. The picture is `aria-hidden` (the toast already says the result) and ignores the pointer.
+- Only the screen that rolled shows it: nothing goes to the TV, the live table or other players.
+- On or off: `fxOn()`, one switch for rolls, fights and spells. Reduced motion always turns it off. Otherwise `dmforge.fx.v1` ("on"/"off", set by "Animations" in the open roll dock or the fight window, `fxToggleHTML`), and with no choice it's on for laptops and off for phones (`FX_PHONE`, the same phone test as the sheet's).
+- Check: `npm run test:rollfx`.
+
+## Fight and spell animations (2026-12-16)
+
+Also `13c1-fx.js`. One helper, `fx(kind, el, o)`, restarts a short class on an element and, for some kinds, floats an `aria-hidden` piece over it: `hit` (red flash and shake, `o.text` "−N"), `heal` (green, "+N"), `down` (a fading ☠), `turn` (a gold glow) and `spell` (the cast moment drawn by `fxBurst`). Everything but the spell and the roll is gone after 600 ms.
+
+- Fights: `fightRender` ends with `fxFightRows(e, box, all, turnKey)`. It keeps each row's HP and the turn from the last drawing (`FX_FIGHT`) and animates only what changed, so every path (damage buttons, area spells, healing, undo, a hero's sheet) gets the same effect without hooking each one. The first drawing of a window (just opened, or reopened) and a minimized window only remember. Rows are found by `data-fkey`. The HP bar slides from its old width (`fxDrain`).
+- Spells: `castGo` calls `fxSpell(school, ed, name)` once the cast went through (the character changed). For about 1.4 s it takes the middle of the screen (2026-12-17, owner: "more upfront"): a veil dims the page, a magic circle with the school's sign spins up, flashes and throws sparks, and the spell's name shows under it, all in the school's colour (`FX_SCHOOLS`: evocation orange burst, abjuration blue ripples, necromancy green, enchantment pink, conjuration gold swirl, divination pale ripples, illusion violet swirl, transmutation teal swirl).
+- Nothing is saved with the encounter or the character, and nothing is sent to the TV, the live table or players' phones.
+- Check: `npm run test:fightfx`.

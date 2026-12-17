@@ -96,7 +96,7 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     await p.waitForFunction(() => scrollY > 260 && document.documentElement.classList.contains("hdr-auto"));
     const still = { moved: Math.round(await docTop() - before) };
     check("laptop: nothing below the header moves when it shrinks", Math.abs(still.moved) <= 1, JSON.stringify(still));
-    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
+    await p.evaluate(() => scrollTo(0, 0)); await p.waitForFunction(() => scrollY === 0 && !document.documentElement.classList.contains("hdr-auto"));
     const hb = await p.evaluate(() => ({ h: Math.round(document.querySelector("header").getBoundingClientRect().height), full: !document.documentElement.classList.contains("hdr-auto") && !!document.querySelector(".ru-brand img").getClientRects().length }));
     check("laptop: the full header comes back at the top", hb.full && hb.h >= hs, JSON.stringify(hb)); /* the tabs moved to the side menu (2026-11-24), so the full header is one row */
     await p.goto(URL + "#character"); await p.waitForTimeout(400);
@@ -129,7 +129,7 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     await p.goto(URL + "#generate"); await p.waitForTimeout(400);
     await p.click("#genForm button[type=submit]"); await p.waitForTimeout(500);
     await p.evaluate(() => scrollTo(0, 700)); await p.waitForTimeout(300);
-    await p.setViewportSize({ width: 375, height: 812 }); await p.waitForTimeout(300);
+    await p.setViewportSize({ width: 375, height: 812 }); await p.waitForFunction(() => !document.documentElement.classList.contains("hdr-auto") && !document.querySelector("header").style.marginBottom);
     const st = await p.evaluate(() => ({ auto: document.documentElement.classList.contains("hdr-auto"), margin: document.querySelector("header").style.marginBottom }));
     check("narrowing to phone width while the header is slim leaves no gap", !st.auto && !st.margin, JSON.stringify(st));
     await ctx.close();
@@ -169,7 +169,7 @@ const EMOJI = /\p{Extended_Pictographic}/u;
     check("phone: the sheet's buttons are at least 44px tall", !small.length, JSON.stringify(small));
     await p.getByRole("tab", { name: "More", exact: true }).tap();
     await p.locator('details[data-table-details="setup"] > summary').tap();
-    const over = await p.evaluate(() => { const card = document.querySelector("#rosterMain .pc-actions").closest(".card").getBoundingClientRect(); return [...document.querySelectorAll("#rosterMain .pc-actions > *, #rosterMain .pc-actions .pc-camp > *")].filter(x => x.getBoundingClientRect().right > card.right + 1).map(x => x.textContent.trim().slice(0, 20) || x.tagName); });
+    const over = await p.evaluate(() => { const card = document.querySelector("#rosterMain .pc-actions").closest(".card, [data-table-more=setup]").getBoundingClientRect(); return [...document.querySelectorAll("#rosterMain .pc-actions > *, #rosterMain .pc-actions .pc-camp > *")].filter(x => x.getBoundingClientRect().right > card.right + 1).map(x => x.textContent.trim().slice(0, 20) || x.tagName); });
     check("phone: the sheet's actions stay inside the card", !over.length, JSON.stringify(over));
     await p.goto(URL + "#items"); await p.waitForTimeout(400);
     const first = await p.evaluate(() => [...document.querySelectorAll("#itList .compendium-entry > button")].find(e => e.offsetHeight).getBoundingClientRect().top + scrollY); /* groups start folded (2026-11-18): the first visible bar or row */

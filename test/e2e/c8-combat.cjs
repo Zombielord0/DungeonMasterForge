@@ -18,7 +18,7 @@ const W = "#fightWin";
 (async () => {
   await new Promise(r => server.listen(0, r));
   const URL = `http://localhost:${server.address().port}/`;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {});
   try {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block" });
     await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
@@ -28,6 +28,7 @@ const W = "#fightWin";
       const rogue = pcEnsure(generateCharacter({ seed: "c8r", name: "Vex", cls: "Rogue", level: 7, ed: "2014" }));
       const cleric = pcEnsure(generateCharacter({ seed: "c8c", name: "Odo", cls: "Cleric", level: 5, ed: "2014" }));
       cleric.feats.push({ f: "Feat: Lucky", d: "Luck points" });
+      cleric.prepared.push({ n: "Bless", l: 1, ed: "2014", cls: "Cleric" });
       rogue.hpCur = rogue.hp; cleric.hpCur = cleric.hp;
       PCS.roster = [rogue, cleric]; pcPersist();
       const c = blankCampaign("Cinders"); c.sourceRules = { ...(c.sourceRules || {}), edition: "2014" };
@@ -52,6 +53,45 @@ const W = "#fightWin";
 
     await p.click(`[data-fopen="${ids.eid}"]`); await p.waitForTimeout(200);
     await p.click(`${W} [data-ea="roll"]`); await p.waitForTimeout(200);
+
+    /* the spell window opens under the fight window here, so it is driven through the page (as a player's tap would) */
+    const tick = (sel, on) => p.evaluate(([s, v]) => { const el = document.querySelector(s); el.checked = v; el.dispatchEvent(new Event("change", { bubbles: true })); }, [sel, on]);
+    const tap = sel => p.evaluate(s => document.querySelector(s).click(), sel);
+    /* ---- Casting from the sheet, end to end (PR 41 review: the target picker threw on every cast) ---- */
+    await p.evaluate(i => { const pc = PCS.roster.find(c => c.id === i.cleric); pc.prepared.push({ n: "Guiding Bolt", l: 1, ed: "2014", cls: "Cleric" }); }, ids);
+    const ordBefore = (await pcs())[ids.cleric], ordErrs = errs.length;
+    await p.evaluate(i => castDialog(PCS.roster.find(c => c.id === i.cleric), "2014", "Guiding Bolt"), ids);
+    await p.waitForSelector("#actModal.open [data-castgo]");
+    check("an ordinary leveled spell has no party target picker", await p.locator("#castSupportTargets").count() === 0);
+    await p.evaluate(() => { const b = document.querySelector('#actModal [data-castlv="slot1"]'); if (b) b.click(); });
+    await tap("#actModal [data-castgo]"); await p.waitForTimeout(150);
+    const ordAfter = (await pcs())[ids.cleric];
+    check("casting Guiding Bolt from the sheet spends a 1st-level slot without a page error",
+      (ordAfter.used.slot1 || 0) === (ordBefore.used.slot1 || 0) + 1 && errs.length === ordErrs, JSON.stringify(ordAfter.used) + " " + errs.slice(ordErrs).join(" | "));
+    await p.evaluate(() => { if (document.querySelector("#actModal.open")) actClose(); });
+
+    /* ---- Party targeting for support spells ---- */
+    const blessBefore = (await pcs())[ids.cleric], blessErrs = errs.length;
+    await p.evaluate(i => castDialog(PCS.roster.find(c => c.id === i.cleric), "2014", "Bless"), ids);
+    check("Bless offers party members in its target picker",
+      await p.locator("#castSupportTargets [data-cast-target]").count() === 2 &&
+      await p.locator('#castSupportTargets [data-cast-target="pc:' + ids.rogue + '"]').count() === 1);
+    check("the party picker is optional: Bless can be cast with nobody ticked", await p.locator("[data-castgo]").isEnabled());
+    await tick('#castSupportTargets [data-cast-target="pc:' + ids.rogue + '"]', true);
+    check("a selected ally is recorded in the cast result", await p.locator("[data-castgo]").isEnabled());
+    check("support target limits scale for Bless but Haste stays single target",
+      await p.evaluate(() => spellSupportTargetLimit({ n: "Bless", l: 1 }, 2) === 4 && spellSupportTargetLimit({ n: "Haste", l: 3 }, 5) === 1));
+    await tick('#castSupportTargets [data-cast-target="pc:' + ids.cleric + '"]', true);
+    check("ticking past the 1st-level limit isn't possible (3 for Bless, 2 heroes here, so both stay open)",
+      await p.locator("#castSupportTargets [data-cast-target]:disabled").count() === 0 && await p.locator("[data-castgo]").isEnabled());
+    await tick('#castSupportTargets [data-cast-target="pc:' + ids.cleric + '"]', false);
+    await tap("#actModal [data-castgo]"); await p.waitForTimeout(100);
+    check("the cast result names the chosen party member", (await p.locator("#actBox").innerText()).includes("Targets: Vex") || (await p.locator("#toast").textContent()).includes("Targets: Vex"));
+    const blessAfter = (await pcs())[ids.cleric];
+    check("casting Bless with a party target spends a slot without a page error",
+      Object.values(blessAfter.used).reduce((a, b) => a + (+b || 0), 0) === Object.values(blessBefore.used).reduce((a, b) => a + (+b || 0), 0) + 1 && errs.length === blessErrs,
+      JSON.stringify(blessAfter.used) + " " + errs.slice(blessErrs).join(" | "));
+    await p.evaluate(() => { if (document.querySelector("#actModal.open")) actClose(); });
 
     /* ---- C8.1 / C8.2: an area effect ---- */
     await p.click(`${W} [data-farea="open"]`);

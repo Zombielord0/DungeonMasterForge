@@ -101,7 +101,7 @@ function bookPageHTML(src, page, kind, cls) {
 }
 /* the small tag on a list row, and the "Source" line in its details */
 const bookTag = x => { const b = dmBook(x && x.src); return b ? `<span class="tag book hide-sm" title="${esc(b.name)}">${esc(b.short)}</span>` : ""; };
-const bookLine = (x, kind) => { const b = dmBook(x && x.src); return b ? `<p class="hint book-line">Source: <i>${b.ed === "2024" && b.url && /^https:\/\//.test(b.url) ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>` : esc(b.name)}</i> (${esc(b.by)})${x.page ? `, p. ${esc(x.page)}` : bookPlace(x.src, kind || x.kind) ? bookPageHTML(x.src, null, kind || x.kind, x.cls) : ""}${x.srdSpell ? " · Full SRD 5.1 rules" : x.full ? " · Full rules text" : b.lic === "reference" ? (x.recoveryId ? " · Full rules in the Forge's own words" : " · Rules summary") : ", open content"}. <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a></p>` : ""; };
+const bookLine = (x, kind) => { const b = dmBook(x && x.src); return b ? `<p class="hint book-line">Source: <i>${b.ed === "2024" && b.url && /^https:\/\//.test(b.url) ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>` : esc(b.name)}</i> (${esc(b.by)})${bookPageHTML(x.src, x.page, kind || x.kind, x.cls)}${x.srdSpell ? " · Full SRD 5.1 rules" : x.full ? " · Full rules text" : b.lic === "reference" ? (x.recoveryId ? " · Full rules in the Forge's own words" : " · Rules summary") : ", open content"}. <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a></p>` : ""; };
 /* The Book filter's choices for a list: Any, the SRD, then each extra book in it. Its values: "", "srd" or a book code. */
 function bookOptions(list) {
   const codes = [...new Set(list.map(x => x.src).filter(Boolean))].sort((a, b) => dmBook(a).name.localeCompare(dmBook(b).name));
@@ -461,3 +461,50 @@ const TITLE_ADJ = ["Crimson", "Silent", "Broken", "Hollow", "Last", "Gilded", "D
 const CH_NOUN = ["Road", "Gate", "Debt", "Oath", "Crown", "Flame", "Tide", "Vault", "Key", "Hunt", "Bargain", "Reckoning", "Descent", "Return"];
 const tierOf = lv => lv <= 4 ? 0 : lv <= 10 ? 1 : lv <= 16 ? 2 : 3;
 const TAGMAP = { crypt: ["crypt"], cavern: ["cave"], keep: ["keep"], sewer: ["sewer"], temple: ["temple"], mine: ["mine", "cave"] };
+
+/* ---- small pictures (portraits, monster pictures, token pictures) ----
+   picShrink: any image file -> a data: URL no more than `max` px on the long side, re-encoded through a canvas (WebP, else PNG, else JPEG if too big).
+   picOk: the only pictures the app will show from saved or shared data. */
+const PIC_OK_RE = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]*={0,2}$/;
+const picOk = s => typeof s === "string" && s.length < 100000 && PIC_OK_RE.test(s);
+async function picShrink(file, max = 256) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(bmp.width * k)); cv.height = Math.max(1, Math.round(bmp.height * k));
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); if (bmp.close) bmp.close();
+  const enc = (type, q) => new Promise(res => cv.toBlob(b => res(b && b.type === type ? b : null), type, q));
+  const url = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+  let out = null;
+  for (const [type, q] of [["image/webp", .85], ["image/png"], ["image/jpeg", .8]]) {
+    const b = await enc(type, q); if (!b) continue;
+    out = await url(b); if (picOk(out)) return out;
+  }
+  throw new Error("That picture couldn't be made small enough.");
+}
+
+/* ---- keyboard: modal windows and file buttons (QA 2026-12-17) ----
+   Tab stays inside the topmost open window marked aria-modal="true" (native <dialog>s already do this), and a
+   <label class="btn"> that holds a hidden file input can be reached with Tab and opened with Enter or Space. */
+const MODAL_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), summary';
+function modalOpenNow() {
+  const shown = el => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" && !el.closest("[hidden]");
+  const list = [...document.querySelectorAll('[aria-modal="true"]')].filter(el => el.tagName !== "DIALOG" && !el.closest("dialog") && shown(el));
+  return list.find(el => el.contains(document.activeElement)) || list[list.length - 1] || null;
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Tab" || e.defaultPrevented || document.querySelector("dialog[open]")) return;
+  const m = modalOpenNow(); if (!m) return;
+  const f = [...m.querySelectorAll(MODAL_FOCUSABLE)].filter(el => el.getClientRects().length && !el.closest("[hidden]") && !el.closest("details:not([open]) > :not(summary)"));
+  if (!f.length) return;
+  const i = f.indexOf(document.activeElement);
+  if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+});
+function fileLabelsReachable(root = document) {
+  root.querySelectorAll?.("label").forEach(l => { const inp = l.querySelector('input[type="file"]'); if (!inp || !inp.hidden && getComputedStyle(inp).display !== "none") return; if (!l.hasAttribute("tabindex")) l.tabIndex = 0; if (!l.hasAttribute("role")) l.setAttribute("role", "button"); });
+}
+document.addEventListener("keydown", e => {
+  if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches?.("label")) return;
+  const inp = e.target.querySelector('input[type="file"]'); if (!inp || inp.disabled) return;
+  e.preventDefault(); inp.click();
+});
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => fileLabelsReachable()); else fileLabelsReachable();
+new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.tagName === "LABEL" || n.querySelector?.('input[type="file"]'))))) fileLabelsReachable(); }).observe(document.documentElement, { childList: true, subtree: true });

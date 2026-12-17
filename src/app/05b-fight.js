@@ -226,7 +226,8 @@ function fightOnTurn(c, e, prevTurn, prevRound) {
   if (!e.turn) return; /* the same creature again (one left standing) counts as its turn ending, then starting */
   const key = id => e.enemies.some(m => m.id === id) ? "foe:" + id : "pc:" + id;
   const prev = prevTurn ? fightWho(c, e, key(prevTurn)) : null, cur = fightWho(c, e, key(e.turn)), notes = [];
-  const ask = (w, cd, when) => (e.prompts = e.prompts || []).push({ id: uid("fp"), type: "save", who: w.key, condId: cd.id, castId: cd.castId || null,
+  /* QA 2026-12-17: one waiting reminder per creature and condition, not a new copy each round */
+  const ask = (w, cd, when) => (e.prompts = e.prompts || []).some(p => p.type === "save" && p.who === w.key && p.condId === cd.id) || e.prompts.push({ id: uid("fp"), type: "save", who: w.key, condId: cd.id, castId: cd.castId || null,
     text: `${w.name}, ${when} of turn: ${(cd.save || {}).ab ? cd.save.ab.toUpperCase() : "a"} save${(cd.save || {}).dc ? ` DC ${cd.save.dc}` : ""} to end ${fightCondLabel(cd.k)}${cd.src && (cd.src.spell || cd.src.name) ? ` (${[cd.src.spell, cd.src.name].filter(Boolean).join(" · ")})` : ""}` });
   if (prev) for (const cd of [...fightCondList(e, prev)]) {
     if (cd.ends === "saveEnd") ask(prev, cd, "end");
@@ -498,13 +499,13 @@ function fightCharacterHP(pc) {
 function fightRowHTML(c, e, w, turnKey) {
   const conds = fightCondList(e, w);
   let hp, max, ac, extra = "", conc = null;
-  if (w.t === "foe") { hp = w.m.hp; max = w.m.max; ac = w.m.ac; conc = w.m.conc && w.m.conc.spell; if(w.m.summoned?.companion)extra='<span class="fight-chip">Class companion</span>';else if(w.m.summoned)extra='<span class="fight-chip">Summoned ally</span>';else if(w.m.fungal)extra='<span class="fight-chip">Fungal Infestation ally</span>'; }
+  if (w.t === "foe") { hp = w.m.hp; max = w.m.max; ac = w.m.ac; conc = w.m.conc && w.m.conc.spell; if(w.m.summoned?.companion)extra='<span class="fight-chip">Class companion</span>';else if(w.m.summoned)extra='<span class="fight-chip">Summoned ally</span>';else if(w.m.fungal)extra='<span class="fight-chip">Fungal Infestation ally</span>';else if(w.m.npc)extra=`<button type="button" class="fight-chip" data-fnpc="${esc(w.m.npc)}" title="Open this NPC">NPC ↗</button>`; }
   else if (w.pc) { max = +w.pc.hp || 0; hp = fightCharacterHP(w.pc); ac = w.pc.ac; conc = w.pc.conc && w.pc.conc.spell; const D = w.pc.death || {}; if (hp === 0) extra = `<span class="fight-chip down">${D.dead ? "Dead" : D.stable ? "Stable" : `Dying ${+D.s || 0}✓ ${+D.f || 0}✗`}</span>`; }
   const pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
   const quick = `<select data-fqk="${esc(w.key)}" aria-label="Add a condition to ${esc(w.name)}"><option value="">+ Condition</option>${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`;
   const dmg = w.t === "foe" ? `<select class="fight-dtype" data-fdamage-type="${esc(w.m.id)}" aria-label="Damage type for ${esc(w.name)}"><option value="">Final (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-amt="${esc(w.m.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-ea="dmg" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Damage">−</button><button class="btn sm" type="button" data-ea="heal" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Heal">+</button></div>`
     : w.pc ? `<select class="fight-dtype" data-fpcdamage-type="${esc(w.pc.id)}" aria-label="Damage type for ${esc(w.name)}"><option value="">Final (manual)</option>${FIGHT_DAMAGE_TYPES.map(type=>`<option value="${type}">${cap1(type)}</option>`).join("")}</select><div class="fight-dmg"><input type="number" min="0" data-pgamt="${esc(w.pc.id)}" placeholder="0" aria-label="Amount for ${esc(w.name)}"><button class="btn sm danger" type="button" data-pg="damage" data-pc="${esc(w.pc.id)}" title="Damage">−</button><button class="btn sm" type="button" data-pg="heal" data-pc="${esc(w.pc.id)}" title="Heal">+</button></div>` : "";
-  return `<div class="fight-row ${w.t} ${turnKey === w.key ? "cur" : ""} ${FIGHT.sel === w.key ? "sel" : ""} ${hp <= 0 && max ? "down" : ""}">
+  return `<div class="fight-row ${w.t} ${turnKey === w.key ? "cur" : ""} ${FIGHT.sel === w.key ? "sel" : ""} ${hp <= 0 && max ? "down" : ""}" data-fkey="${esc(w.key)}">
     <div class="fight-init">${w.init === null ? "–" : w.init}</div>
     <div class="fight-main"><button type="button" class="fight-name" data-fsel="${esc(w.key)}" aria-controls="fightDetails" aria-pressed="${FIGHT.sel === w.key}">${esc(w.name)}</button>
       ${max ? `<div class="hpbar"><span style="width:${pct}%"></span></div>` : ""}
@@ -513,9 +514,10 @@ function fightRowHTML(c, e, w, turnKey) {
 }
 function fightCharacterHTML(pc) {
   const signed = value => value != null && value !== "" && Number.isFinite(+value) ? sgn(+value) : "—";
+  const canChange = fightCanChangePC(pc), hp = fightCharacterHP(pc), death = pc.death || { s: 0, f: 0 };
   const stats = [
     ["AC", pc.ac ?? "—"],
-    ["HP", `${fightCharacterHP(pc)}/${+pc.hp || 0}${+pc.hpTemp > 0 ? ` (+${+pc.hpTemp} temp)` : ""}`],
+    ["HP", `${hp}/${+pc.hp || 0}`],
     ["Speed", pc.speed == null || pc.speed === "" ? "—" : `${pc.speed} ft`],
     ["Initiative", signed(pc.init)],
     ["Passive Perception", pc.passive ?? "—"]
@@ -528,11 +530,12 @@ function fightCharacterHTML(pc) {
       <p class="sb-sub">${esc([raceLabel(pc), classLine(pc), pc.subclass, `${edOf(pc)} rules`].filter(Boolean).join(" · "))}</p>
       <button type="button" class="btn sm" data-fsheet>Open full character sheet</button>
     </div>
-    <div class="fight-stats">${stats.map(([label, value]) => `<span><b>${label}</b> ${esc(value)}</span>`).join("")}</div>
+    <div class="fight-stats">${stats.map(([label, value]) => label === "HP" ? `<span><b>${label}</b> ${esc(value)}${+pc.hpTemp > 0 ? ` (+${+pc.hpTemp} temp)` : ""}${canChange ? ` · Temp <input class="fight-hp-temp" type="number" min="0" step="1" value="${Math.max(0, Math.trunc(+pc.hpTemp || 0))}" data-fight-hp-temp="${esc(pc.id)}" aria-label="${esc(pc.name)} temporary hit points">` : ""}</span>` : `<span><b>${label}</b> ${esc(value)}</span>`).join("")}</div>
+    ${hp === 0 && !death.dead && pc.samuraiDeathTurn !== "pending" ? `<div class="fight-death-adjust" role="group" aria-label="Manually adjust ${esc(pc.name)} death saves"><span>Death saves ${+death.s || 0} successes · ${+death.f || 0} failures</span><button type="button" class="btn sm" data-fight-death-adjust="s" data-pc="${esc(pc.id)}" ${canChange && +death.s < 3 ? "" : "disabled"}>Add success</button><button type="button" class="btn sm" data-fight-death-adjust="f" data-pc="${esc(pc.id)}" ${canChange && +death.f < 3 ? "" : "disabled"}>Add failure</button></div>` : ""}
     ${pc.conc?.spell ? `<p>◎ Concentrating on <b>${esc(pc.conc.spell)}</b></p>` : ""}
     <div class="abil">${FIGHT_ABS.map(([key, label]) => `<div class="ab"><div class="n">${label}</div><div class="m">${signed(pc.mods?.[key])}</div><div class="s">${esc(pc.scores?.[key] ?? "—")}</div><div class="sv">Save ${signed(pcSaveBonus(pc, key))}</div></div>`).join("")}</div>
     ${defHTML(pc)}
-    ${attacks.length ? `<h4 class="sb-h">Attacks</h4>${attacks.map(a => `<p>${atkLine(a)}</p>`).join("")}` : ""}
+    ${attacks.length ? `<h4 class="sb-h">Attacks</h4>${attacks.map((a,i) => `<p>${atkLine(a)}${canChange&&!a.save?` <button type="button" class="btn sm" data-fight-crit="${i}" title="Confirm this hit was critical; roll doubled critical damage">Crit dmg</button>`:""}</p>`).join("")}` : ""}
     ${casting.length || spells.length ? `<h4 class="sb-h">Spells</h4>
       ${casting.map(s => `<p>${casting.length > 1 ? `<b>${esc(s.cls || pc.cls)}</b> · ` : ""}Spell save DC <b>${esc(s.dc)}</b> · Spell attack <b>${signed(s.atk)}</b></p>`).join("")}
       ${spells.length ? `<p>${spells.map(p => esc(p.n)).join(", ")}</p>` : ""}` : ""}
@@ -564,7 +567,7 @@ function fightNowHTML(c, e, w) {
     }
     const edNote = fightEditionNote(c, w.m); if (edNote) body += `<p class="hint">${esc(edNote)}</p>`;
     body += foeTurnHTML(c, e, w); /* C6.2: action, bonus action, reaction and limited powers */
-    if (f?.mon) body += bsSbHTML(f.mon, f.ed === "custom" ? normalizeSourceRules(c.sourceRules)?.edition || "2024" : f.ed);
+    if (f?.mon) body += bsSbHTML(f.mon, f.ed === "custom" ? normalizeSourceRules(c.sourceRules)?.edition || "2024" : f.ed) + bookLine(f.mon, "monster"); /* its book and page, as in the Monster Manual (QA 2026-12-17) */
     else if (f?.text) body += `<div class="statblock"><p>${esc(f.text).replace(/\n/g, "<br>")}</p></div>`;
     else if(!allyStatic(w.m))body += `<p class="muted">No stat block found for ${esc(w.m.stat || w.name)}.</p>`;
   }
@@ -603,11 +606,16 @@ function fightRender({ keepAmounts = false } = {}) {
   box.hidden = false;
   document.documentElement.classList.toggle("fight-open", !FIGHT.minimized);
   box.classList.toggle("fight-minimized", FIGHT.minimized);
-  box.setAttribute("role", FIGHT.minimized ? "region" : "dialog");
+  fightDockUpdate();
+  box.setAttribute("role", FIGHT.minimized || fightDocked() ? "region" : "dialog");
+  if (FIGHT.minimized || fightDocked()) box.removeAttribute("aria-modal"); else box.setAttribute("aria-modal", "true"); /* Tab stays inside a full-screen fight (modalTrap, 01-core.js) */
   keepAmounts ||= FIGHT.minimized;
   const all = fightAll(c, e), turnKey = fightTurnKey(c, e);
   if (!all.some(w => w.key === FIGHT.sel)) FIGHT.sel = (all.find(w => w.key === turnKey) || all[0])?.key || null;
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
+  /* QA 2026-12-17: once foes have rolled, a hero with no initiative still gets a box, or they'd never get a turn */
+  const pcBlank = p => { const v = (e.pcInit || {})[p.id]; return v === undefined || v === null || v === ""; };
+  const initParty = (c.party || []).filter(p => !rolled || pcBlank(p));
   const notes = typeof e.notes === "string" ? e.notes.trim() : "";
   const prompts = e.prompts || [], p0 = prompts[0], saveSpec=p0&&fightSaveSpec(c,e,p0);
   const lr=p0&&["save","conc"].includes(p0.type)?fightLegendaryResistance(c,e,fightWho(c,e,p0.who)):null;
@@ -631,13 +639,17 @@ function fightRender({ keepAmounts = false } = {}) {
         ${rolled ? "" : `<button class="btn sm primary" type="button" data-ea="roll" data-eid="${esc(e.id)}">🎲 Roll enemy initiative</button>`}
         <button class="btn sm" type="button" data-farea="open">💥 Area effect</button>
         <button class="btn sm" type="button" data-ea="tv" data-eid="${esc(e.id)}">${(HOST.enc?.eid === e.id || ruDisplayIs("fight","eid",e.id)) ? "📺 Off TV" : "📺 Show on TV"}</button>
-        ${combatHistory(e).some(r => !r.undone) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">↶ Undo</button>` : ""}
+        <label class="chk-inline" title="One initiative roll for each kind of monster, so all the goblins act together"><input type="checkbox" data-ef="groupInit" data-eid="${esc(e.id)}" ${e.groupInit ? "checked" : ""}> Group by monster</label>
+        ${fxToggleHTML("chk-inline")}
+        ${window.Portal?.linkedTrackerId?.() === c.id ? `<button class="btn sm" type="button" data-ea="players" data-eid="${esc(e.id)}" title="Show the turn order on your players' phones. Monsters show as Bloodied or Down, never their HP.">${playersFight(c.id, e.id) ? "📱 Off players' phones" : "📱 Show players"}</button>` : ""}
+        <button class="btn sm primary" type="button" data-ea="complete" data-eid="${esc(e.id)}" title="Finish the fight: mark it Done and offer to award its XP">✔ Complete combat</button>
+        ${combatUndoAvailable(e) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">↶ Undo</button>` : ""}
         <button class="btn sm" type="button" data-ru-fight-display>Separate player turn order</button>
         <button class="btn sm" type="button" data-ru-fight-console>Pop out fight</button>
         <button class="btn sm" type="button" data-fmin="minimize" title="Return to the map or encounter without closing the fight">Minimize</button>
         <button class="btn sm" type="button" data-fclose="1">✕ Close</button>
       </div></div>
-    ${(c.party || []).length && !rolled ? `<div class="pc-init"><span class="muted">Heroes' initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
+    ${initParty.length ? `<div class="pc-init"><span class="muted">Heroes' initiative${rolled ? " (missing)" : ""}:</span>${initParty.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
     ${p0 ? `<div class="fight-rem" role="status">⏳ <span>${esc(p0.text)}</span>${prompts.length > 1 ? `<span class="muted">(+${prompts.length - 1} more)</span>` : ""}<span class="sp"></span>
       ${saveSpec?`<select id="fightSaveMode" aria-label="Additional saving throw advantage or disadvantage"><option value="normal">No additional modifier</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select><button class="btn sm" type="button" data-froll="${esc(p0.id)}" ${p0.saveRoll?"disabled":""}>Roll save</button>${lucky?`<button class="btn sm" type="button" data-fresource="lucky" data-fpid="${esc(p0.id)}">Roll with Lucky (${resLeft(saveSpec.w.pc,lucky)} left)</button>`:""}${lucky14?`<button class="btn sm" type="button" data-fresource="lucky14" data-fpid="${esc(p0.id)}">Lucky: roll another d20 (${resLeft(saveSpec.w.pc,lucky14)} left)</button>`:""}${indom?`<button class="btn sm" type="button" data-fresource="indom" data-fpid="${esc(p0.id)}">Indomitable reroll (${resLeft(saveSpec.w.pc,indom)} left)</button>`:""}<span data-froll-result role="status">${p0.saveRoll?esc(p0.saveRoll.text)+". Confirm outcome.":""}</span>`:""}
 ${lr?`<button class="btn sm" type="button" data-fp="resist" data-fpid="${esc(p0.id)}" ${lr.left&&p0.saveRoll?.ok!==true?"":"disabled"} title="Confirm this save failed and expend one use to succeed instead">Failed → Legendary Resistance (${lr.left}/${lr.max})</button>`:""}
@@ -659,6 +671,7 @@ ${lr?`<button class="btn sm" type="button" data-fp="resist" data-fpid="${esc(p0.
   if (detailsScroll) $("#fightDetails").scrollTop = detailsScroll;
   if (amounts) for (const input of $$(amountSelector, box)) input.value = amounts.get(amountKey(input)) ?? "";
   if(damageTypes)for(const input of $$(damageTypeSelector,box))input.value=damageTypes.get(damageTypeKey(input))??"";
+  fxFightRows(e, box, all, turnKey); /* 13c1-fx.js: hit, heal, drop and new-turn animations, after the drawing */
 }
 function fightFormUpdate(c, e) {
   const caster = $("#fcCaster")?.value || "", dl = $("#fcSpellList"); if (!dl) return;
@@ -673,7 +686,9 @@ function fightOpen(eid) {
   if (FIGHT.eid === eid && FIGHT.minimized) { fightMinimize(false); return; }
   FIGHT.eid = eid; FIGHT.sel = null; FIGHT.formFor = null; FIGHT.minimized = false;
   fightRender();
-  $("#fightWin [data-ea='next']")?.focus({ preventScroll: true });
+  /* Next turn is disabled before initiative is rolled, and a disabled button can't take focus (QA 2026-12-17) */
+  const first = [...document.querySelectorAll("#fightWin [data-ea='next'], #fightWin [data-ea='roll'], #fightWin button, #fightWin input, #fightWin select")].find(b => !b.disabled && b.getClientRects().length);
+  first?.focus({ preventScroll: true });
   const c = curCamp(), e = c && findEnc(c, eid);
   if (!extraMonstersReady && e?.enemies.some(m => {
     if(allyStatic(m))return false;
@@ -695,6 +710,12 @@ function fightEditionNote(c, m) {
   return alt ? `These are the 2014 rules' stats. The 2024 version is called ${alt}: add it from the Monster Manual to use it.`
     : `These are the 2014 rules' stats: the free 2024 rules have no ${m.stat}.`;
 }
+/* beside the map (2026-12-17): while the Dungeon Map's Run screen is open on a wide screen, the fight window takes the right side and the map stays usable on the left */
+function fightDocked() { return !!(FIGHT.eid && !FIGHT.minimized && !FIGHT.sheet && document.getElementById("view-map")?.classList.contains("map-run") && location.hash === "#map" && innerWidth >= 1100); }
+function fightDockUpdate() { document.documentElement.classList.toggle("fight-docked", fightDocked()); }
+function fightDockSync() { if (!FIGHT.eid) return; const was = document.documentElement.classList.contains("fight-docked"); fightDockUpdate(); if (was !== document.documentElement.classList.contains("fight-docked")) fightRender({ keepAmounts: true }); }
+window.addEventListener("hashchange", fightDockSync);
+window.addEventListener("resize", fightDockSync);
 function fightMinimize(minimized) {
   FIGHT.minimized = minimized;
   fightRender({ keepAmounts: true });
@@ -705,7 +726,7 @@ function fightClose() {
   FIGHT.eid = null; FIGHT.sheet = null; FIGHT.minimized = false;
   $("#fightSheetReturn").hidden = true;
   $("#fightWin")?.remove();
-  document.documentElement.classList.remove("fight-open");
+  document.documentElement.classList.remove("fight-open", "fight-docked");
 }
 function fightFocusDetails() {
   const details = $("#fightDetails");
@@ -716,7 +737,8 @@ function fightOpenSheet(c, pc) {
   const hash = location.hash;
   FIGHT.sheet = { cid: c.id, hash, scroll: scrollY, mapFrom: hash === "#map" && MAPMODE.m === "run" ? MAPMODE.from : null };
   $("#fightWin").hidden = true;
-  document.documentElement.classList.remove("fight-open");
+  delete $("#fightWin").dataset.fxSeen; /* 13c1-fx.js: coming back from the sheet doesn't replay its changes */
+  document.documentElement.classList.remove("fight-open", "fight-docked");
   RC.id = pc.id; CB.on = false; forgeOpen(false);
   const back = $("#fightSheetReturn");
   back.hidden = false;
@@ -751,11 +773,30 @@ document.addEventListener("click", e => {
   const minimize = e.target.closest("[data-fmin]");
   if (minimize) { fightMinimize(minimize.dataset.fmin === "minimize"); return; }
   if (e.target.closest("[data-fclose]")) { fightClose(); return; }
+  const npcGo = e.target.closest("[data-fnpc]"); if (npcGo) { fightClose(); worldGoNpc(npcGo.dataset.fnpc); return; }
   const sel = e.target.closest("[data-fsel]"); if (sel) { FIGHT.sel = sel.dataset.fsel; fightRender(); fightFocusDetails(); return; }
   if (e.target.closest("[data-fsheet]")) {
     const w = fightWho(c, en, FIGHT.sel);
     if (w?.pc) fightOpenSheet(c, w.pc);
     return;
+  }
+  const critical=e.target.closest("[data-fight-crit]");
+  if(critical){
+    const selected=fightWho(c,en,FIGHT.sel),pc=selected?.t==="pc"?selected.pc:null;
+    const attack=pc?.attacks?.[+critical.dataset.fightCrit];
+    if(!pc||!attack||attack.save||!fightCanChangePC(pc)){toast("Only the DM or this hero's player can roll for that sheet.");return;}
+    const total=rollDamage(pc,`${attack.name} damage`,attack,true);
+    if(total!==null){combatRecordNote(en,`${pc.name}: ${attack.name} critical damage roll · ${total} damage`);pcPersist();Store.save(c);rerenderEnc(c,en);}
+    fightRender();return;
+  }
+  const deathAdjust=e.target.closest("[data-fight-death-adjust]");
+  if(deathAdjust){
+    const pc=standardPCById(deathAdjust.dataset.pc),selected=fightWho(c,en,FIGHT.sel);
+    if(!pc||selected?.t!=="pc"||selected.pc?.id!==pc.id||!fightCanChangePC(pc)){toast("Only the DM or this hero's player can change that sheet.");return;}
+    const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en,pc.id),track=deathAdjust.dataset.fightDeathAdjust;
+    if(!deathSaveAdjust(pc,track))return;
+    pcRecompute(pc);pcPersist();combatRecord(en,before,`${pc.name}: manually added a death-save ${track==="s"?"success":"failure"}`,concentrationBefore,c);
+    Store.save(c);rerenderEnc(c,en);fightRender();renderTracker();return;
   }
   const econ=e.target.closest("[data-fecon],[data-fpower],[data-fpower-back]");
   if(econ){
@@ -872,6 +913,18 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   const box = e.target.closest && e.target.closest("#fightWin"); if (!box) return;
   const c = curCamp(), en = c && findEnc(c, FIGHT.eid); if (!en) return;
+  if(e.target.matches("[data-fight-hp-temp]")){
+    const pc=standardPCById(e.target.dataset.fightHpTemp),selected=fightWho(c,en,FIGHT.sel);
+    if(!pc||selected?.t!=="pc"||selected.pc?.id!==pc.id||!fightCanChangePC(pc)){fightRender();toast("Only the DM or this hero's player can change that sheet.");return;}
+    const input=e.target,current=Math.max(0,Math.trunc(+pc.hpTemp||0)),value=input.valueAsNumber;
+    if(!Number.isSafeInteger(value)||value<0){input.value=String(current);toast("Temporary hit points must be a whole number of zero or more.");return;}
+    if(value===current)return;
+    const before=combatSnapshot(en),concentrationBefore=combatConcentrationSnapshot(c,en,pc.id);
+    if(value===0||value>current)delete pc.armorerFieldSuit;
+    pc.hpTemp=value;if(value===0)endSymbioticEntity(pc);
+    pcRecompute(pc);pcPersist();combatRecord(en,before,`${pc.name}: temporary hit points ${current} → ${value}`,concentrationBefore,c);
+    Store.save(c);rerenderEnc(c,en);fightRender();renderTracker();return;
+  }
   if (e.target.dataset.fqk) {
     const w = fightWho(c, en, e.target.dataset.fqk), k = e.target.value; if (!w || !k) return;
     const before = combatSnapshot(en), concentrationBefore = combatConcentrationSnapshot(c,en);
@@ -896,4 +949,4 @@ document.addEventListener("change", e => {
   }
   if (e.target.id === "fcEnds") fightFormUpdate(c, en);
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && FIGHT.eid && !FIGHT.sheet && !FIGHT.minimized && !document.querySelector('dialog[open], #modal.open, [id$="Modal"].open, #newsPanel:not([hidden])') && !(e.target.closest && e.target.closest("input, select, textarea"))) fightClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && FIGHT.eid && !FIGHT.sheet && !FIGHT.minimized && !(fightDocked() && !(e.target.closest && e.target.closest("#fightWin"))) && !document.querySelector('dialog[open], #modal.open, [id$="Modal"].open, #newsPanel:not([hidden])') && !(e.target.closest && e.target.closest("input, select, textarea"))) fightClose(); });

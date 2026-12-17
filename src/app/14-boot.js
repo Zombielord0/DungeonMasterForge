@@ -43,8 +43,10 @@ function hdrShrink(y) {
   const field = e => e && e.matches && e.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select") && !e.closest("header, #gate");
   addEventListener("scroll", () => {
     const y = scrollY, d = y - lastY; lastY = y;
-    if (!hdrPhone.matches) { set(false); hdrShrink(y); return; }
+    // Home keeps the approved wordmark and artwork alignment. Let its content
+    // scroll in short windows without switching to the compact tool header.
     if (H.classList.contains("on-home")) { set(false); return; }
+    if (!hdrPhone.matches) { set(false); hdrShrink(y); return; }
     if (performance.now() < hdrHold) return;
     if (!document.getElementById("newsPanel").hidden) { set(false); return; } // What's new opens from the header
     if (typing) { set(true); return; }
@@ -114,7 +116,7 @@ function rosterAfterLoad() {
 const ROOM_OF = {
   spells: "library", compendium: "library", feats: "library", homebrew: "library",
   monsters: "beasthall",
-  tracker: "warroom", generate: "warroom", "dm-settings": "warroom", party: "armoury", requests: "library",
+  tracker: "warroom", generate: "warroom", "dm-settings": "warroom", party: "armoury", requests: "library", admin: "library",
   roster: "armoury", character: "armoury", items: "armoury",
   npc: "tavern", journal: "journal", whispers: "chat",
   world: "maproom", map: "maproom",
@@ -129,7 +131,7 @@ let encounterShortcutPending = false;
 function route() {
   if (location.hash !== "#npc") { NL.selected = ""; NL.generating = false; }
   if (typeof window.ruRosterBeforeRoute === "function") window.ruRosterBeforeRoute(); // internal routes keep the original sheet
-  const views = (window.Portal && Portal.views) || ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
+  const views = (window.Portal && Portal.views) || ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "requests", ...(window.Portal?.admin?.() ? ["admin"] : []), ...(!window.Portal?.privateMode?.() ? ["dm-settings"] : [])];
   let v = !window.Portal?.homeGuest?.() && views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
   /* Characters and My Characters are one tab (#roster) since 2026-11-19; #character (old links, a player's home) opens it with the forge form */
   if (v === "character") {
@@ -172,10 +174,16 @@ function route() {
   if (v === "whispers" && window.Portal) Portal.renderWhispers();
   if (v === "journal" && window.Portal) Portal.renderJournal();
   if (v === "requests") renderRequests();
+  if (v === "admin") renderAdmin(); /* 23-admin.js */
   if (v === "home" && window.homeReady) renderHome(); /* 22-home.js */
   roomSet(v);
   /* the Home screen stands alone: no side menu or phone bar until someone picks where to start (owner, 2026-12-09) */
-  document.documentElement.classList.toggle("on-home", v === "home"); if (v === "home") document.documentElement.classList.remove("fside-open");
+  document.documentElement.classList.toggle("on-home", v === "home");
+  if (v === "home") {
+    document.documentElement.classList.remove("fside-open");
+    if (!hdrPhone.matches) hdrShrink(0);
+  }
+  liveViewRoute(v); /* the players' table, full screen (03h-live-player.js) */
   hdrSync();
   mobileNavSync(v);
   if (window.sideReady) sideSync(v); /* the side menu (21-sidebar.js) starts after the first route() */

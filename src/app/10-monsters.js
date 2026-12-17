@@ -811,7 +811,7 @@ function bsFilters() {
   $("#bsCrMin").value = crs.includes(+keepMin) && keepMin !== "" ? keepMin : crs[0];
   $("#bsCrMax").value = crs.includes(+keepMax) && keepMax !== "" ? keepMax : crs[crs.length - 1];
   const fill = (sel, vals, label = cap1) => { const k = $(sel).value; $(sel).innerHTML = `<option value="">Any</option>` + vals.map(v => `<option value="${esc(v)}">${esc(label(v))}</option>`).join(""); if (vals.includes(k)) $(sel).value = k; };
-  fill("#bsType", [...new Set(all.map(m => m.type))].sort());
+  fill("#bsType", [...new Set(all.flatMap(m => String(m.type || "").split(" or ")))].filter(Boolean).sort()); /* "celestial or fiend" counts as both */
   fill("#bsSize", BS_SIZES.filter(z => all.some(m => String(m.size || "").split(" or ").includes(z))));
   const envs = [...new Set(all.flatMap(m => m.env || []))].sort();
   fill("#bsEnv", envs); $("#bsEnvWrap").classList.toggle("hidden", !envs.length);
@@ -825,7 +825,7 @@ function bsFiltered() {
   const leg = $("#bsLeg").checked, cast = $("#bsCast").checked, mine = $("#bsMine").checked;
   const list = BS.data[BS.ed].filter(m =>
     (!rules || (BS.ed === "custom" || BS.ed === rules.edition) && sourceAllowed(rules, m.src, BS.ed === "custom")) &&
-    m.cr >= Math.min(lo, hi) && m.cr <= Math.max(lo, hi) && (!type || m.type === type) && (!size || String(m.size || "").split(" or ").includes(size)) &&
+    m.cr >= Math.min(lo, hi) && m.cr <= Math.max(lo, hi) && (!type || String(m.type || "").split(" or ").includes(type)) && (!size || String(m.size || "").split(" or ").includes(size)) &&
     (!env || (m.env || []).includes(env)) && (!leg || (m.legend || []).length) && (!cast || m.cast) &&
     (!q || m.n.toLowerCase().includes(q) || (inText && m.blob.includes(q))) && (!mine || bsInCamp(m, BS.ed)) && bookOk(m, BS.ed === "custom" ? "" : book));
   const by = $("#bsSort").value;
@@ -966,16 +966,20 @@ function mbCompile(f, id) {
   const avg = n ? Math.max(1, Math.floor(n * (die + 1) / 2) + conT) : 1;
   const sp = [`${mbNum(f.speed.walk) ?? 0} ft.`];
   ["burrow", "climb", "fly", "swim"].forEach(k => { if (mbNum(f.speed[k])) sp.push(`${k} ${f.speed[k]} ft.${k === "fly" && f.speed.hover ? " (hover)" : ""}`); });
-  const skills = Object.entries(f.skills).filter(([, l]) => l).map(([k, l]) => `${k} ${sgn(mods[MB_SKILLS[k]] + pb * l)}`);
+  /* "Edit a copy": a number the book printed is kept while the things it depends on (level, ability score, CR) are untouched */
+  const ov = f.ov || {}, sameIn = (o, ab) => o && o.cr === cr && o.score === clamp(+f.scores[ab] || 10, 1, 30);
+  const skills = Object.entries(f.skills).filter(([, l]) => l).map(([k, l]) => { const o = ov.skills && ov.skills[k]; return `${k} ${o && o.lvl === l && sameIn(o, MB_SKILLS[k]) ? o.val : sgn(mods[MB_SKILLS[k]] + pb * l)}`; });
+  (ov.extra || []).forEach(x => skills.push(x)); /* printed skills the builder has no chip for (an odd spelling, a note) */
   const perc = f.skills.Perception ? mods[4] + pb * f.skills.Perception : mods[4];
+  const percOv = ov.passive && ov.passive.lvl === (f.skills.Perception || 0) && sameIn(ov.passive, 4) ? ov.passive.val : null;
   const sen = [["blind", "blindsight"], ["dark", "darkvision"], ["tremor", "tremorsense"], ["true", "truesight"]].filter(([k]) => mbNum(f.senses[k])).map(([k, w]) => `${w} ${f.senses[k]} ft.`);
-  sen.push(`passive Perception ${10 + perc}`);
+  sen.push(`passive Perception ${percOv ?? 10 + perc}`);
   const L = k => (f[k] || []).filter(x => x.n.trim() || x.t.trim()).map(x => [x.n.trim() || MB_LISTS[k], x.t.trim()]);
   return {
     id: id || "custom-x", key: f.id, n: f.name.trim() || "Unnamed monster", cr, type: f.type, sub: f.sub.trim(), size: f.size, al: f.al.trim(),
     ac: +f.ac > 0 ? Math.round(+f.ac) : 10, acd: f.acd.trim(), hp: mbNum(f.hp) > 0 ? Math.round(mbNum(f.hp)) : avg, /* 0 or less: the average (QA-5, 2026-11-24) */ hd: n ? `${n}d${die}${conT ? (conT > 0 ? "+" : "") + conT : ""}` : "", speed: sp.join(", "),
     scores: f.scores.map(x => clamp(Math.round(+x || 10), 1, 30)), saves: f.saves.slice().sort().map(i => `${MB_ABS[i]} ${sgn(mods[i] + pb)}`), skills,
-    vul: f.vul.trim(), res: f.res.trim(), imm: f.imm.trim(), ci: f.ci.trim(), senses: sen.join(", "), lang: f.lang.trim() || "—", init: mods[1],
+    vul: f.vul.trim(), res: f.res.trim(), imm: f.imm.trim(), ci: f.ci.trim(), senses: sen.join(", "), lang: f.lang.trim() || "—", init: ov.init && sameIn(ov.init, 1) ? ov.init.val : mods[1], /* a 2024 printed Initiative stays while DEX and CR are untouched (QA 2026-12-17) */
     traits: L("traits"), actions: L("actions"), bonus: L("bonus"), reacts: L("reacts"), legend: L("legend"), lair: L("lair"), ...(f.bossKit ? {bossKit:f.bossKit}:{}),
     /* Phase 14: boss phases (Run It opens one when the boss's hit points fall to its trigger), the Gestalt classes, and the
        extra damage a round their abilities add, for the recommended CR */
@@ -994,8 +998,10 @@ function mbFromMonster(m) {
   ["fly", "swim", "climb", "burrow"].forEach(k => { const r = new RegExp(k + " (\\d+)").exec(m.speed || ""); if (r) f.speed[k] = +r[1]; });
   if(m.bossKit)f.bossKit=JSON.parse(JSON.stringify(m.bossKit));
   f.saves = MB_ABS.map((a, i) => (m.saves || []).some(s => s.startsWith(a + " ")) ? i : -1).filter(i => i >= 0);
-  const pb = bsPB(m.cr);
-  (m.skills || []).forEach(s => { const r = /^(.+) ([+-]\d+)$/.exec(s); if (!r || MB_SKILLS[r[1]] === undefined) return; const base = mod(m.scores[MB_SKILLS[r[1]]]); f.skills[r[1]] = +r[2] >= base + 2 * pb ? 2 : 1; });
+  const pb = bsPB(m.cr); f.ov = {};
+  (m.skills || []).forEach(s => { const r = /^(.+) ([+-]\d+)$/.exec(s); if (r) { const key = Object.keys(MB_SKILLS).find(k => k.toLowerCase() === r[1].toLowerCase()); if (key) r[1] = key; } if (!r || MB_SKILLS[r[1]] === undefined) { (f.ov.extra = f.ov.extra || []).push(s); return; } const base = mod(m.scores[MB_SKILLS[r[1]]]); const lvl = +r[2] >= base + 2 * pb ? 2 : 1; f.skills[r[1]] = lvl; (f.ov.skills = f.ov.skills || {})[r[1]] = { lvl, val: r[2], cr: m.cr, score: clamp(+m.scores[MB_SKILLS[r[1]]] || 10, 1, 30) }; });
+  if (m.init !== undefined && m.init !== null && m.init !== "" && Number.isFinite(+m.init)) f.ov.init = { val: +m.init, cr: m.cr, score: clamp(+m.scores[1] || 10, 1, 30) };
+  const pp = /passive Perception (\d+)/.exec(m.senses || ""); if (pp) f.ov.passive = { val: +pp[1], lvl: f.skills.Perception || 0, cr: m.cr, score: clamp(+m.scores[4] || 10, 1, 30) };
   f.senses = { dark: "", blind: "", tremor: "", true: "" };
   [["dark", "darkvision"], ["blind", "blindsight"], ["tremor", "tremorsense"], ["true", "truesight"]].forEach(([k, w]) => { const r = new RegExp(w + " (\\d+)").exec(m.senses || ""); if (r) f.senses[k] = +r[1]; });
   Object.keys(MB_LISTS).filter(k => k !== "phases").forEach(k => f[k] = (m[k] || []).map((a,i) => Array.isArray(a)?({n:a[0],t:a[1]}):({n:"Lair action "+(i+1),t:String(a)})));
@@ -1005,15 +1011,20 @@ function mbFromMonster(m) {
 }
 function mbGet(path) { return path.split(".").reduce((o, k) => o && o[k], MB.f); }
 function mbSet(path, v) { const ks = path.split("."), last = ks.pop(); ks.reduce((o, k) => o[k], MB.f)[last] = v; }
+function mbPicShow() {
+  const ok = picOk(MB.f.pic);
+  $("#mbPicShow").innerHTML = ok ? `<img class="portrait" src="${esc(MB.f.pic)}" alt="Picture of ${esc(MB.f.name || "this monster")}" width="96" height="96">` : `<span class="portrait empty" aria-hidden="true">No picture</span>`;
+  $("#mbPicLbl").textContent = ok ? "Change picture" : "Upload picture"; $("#mbPicDel").classList.toggle("hidden", !ok);
+}
 function mbFillForm() {
-  const f = MB.f;
+  const f = MB.f; mbPicShow();
   $$("#mbForm [data-mbsense]").forEach(el => mbSenseOptions(el, mbGet(el.dataset.mb)));
   $$("#mbForm [data-mb]").forEach(el => { const v = mbGet(el.dataset.mb); if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? ""; });
   $("#mbAbil").innerHTML = AB.map((a, i) => `<div class="ab"><div class="n">${AB_NAME[a]}</div><div class="m" id="mbMod${i}">${sgn(mod(+f.scores[i] || 10))}</div><input type="number" min="1" max="30" class="ab-in" data-mbab="${i}" value="${esc(f.scores[i])}" aria-label="${AB_NAME[a]} score"></div>`).join("");
   $("#mbSaves").innerHTML = MB_ABS.map((a, i) => `<span class="chip ${f.saves.includes(i) ? "on" : ""}" data-mbsave="${i}" role="button" tabindex="0" aria-pressed="${f.saves.includes(i)}">${a}</span>`).join("");
   $("#mbSkills").innerHTML = Object.keys(MB_SKILLS).map(k => `<span class="chip ${f.skills[k] ? "on" : ""}" data-mbskill="${esc(k)}" role="button" tabindex="0" aria-pressed="${!!f.skills[k]}">${esc(k)}${f.skills[k] === 2 ? " ★" : ""}</span>`).join("");
   Object.keys(MB_LISTS).forEach(mbRenderList);
-  gnRender();
+  gnRender(); scRender();
   if($("#mbBossKit"))$("#mbBossKit").value=f.bossKit?JSON.stringify(f.bossKit,null,2):"";
   mbPreview();
 }
@@ -1045,7 +1056,7 @@ function mbRenderLib() {
       <button class="icon-btn" type="button" data-mbrm="${esc(f.id)}" title="Delete ${esc(f.name || "this monster")}">✕</button></div>`).join("")
     : `<p class="muted" style="font-size:15px">Nothing saved yet. Build one and press “Save to My monsters”.</p>`;
 }
-function mbOpen(f) { MB.f = JSON.parse(JSON.stringify(f)); MB.f.lair = MB.f.lair || []; mbFillForm(); mbRenderLib(); }
+function mbOpen(f) { MB.npcLink = null; MB.f = JSON.parse(JSON.stringify(f)); MB.f.lair = MB.f.lair || []; mbFillForm(); mbRenderLib(); }
 function mbStore() {
   if (!MB.f.name.trim()) { toast("Give your monster a name first"); $("#mbName").focus(); return false; }
   const raw=$("#mbBossKit")?.value.trim();
@@ -1055,6 +1066,7 @@ function mbStore() {
   if (i >= 0) MB.lib[i] = copy; else MB.lib.unshift(copy);
   if (!mbSaveLib()) return false;
   bsCustomRefresh(); mbRenderLib();
+  if (MB.npcLink && typeof npcLibSet === "function") { npcLibSet(MB.npcLink, { stat: MB.f.name.trim() }); toast(`Saved, and linked to its NPC (${MB.f.name.trim()}). Open the NPC tab to add it to a fight.`); }
   return true;
 }
 function bsCustomRefresh() {
@@ -1121,6 +1133,11 @@ function mbEditFrom(m) {
       $("#mbAtkN").value = ""; mbRenderList("actions"); mbPreview(); toast("Attack added"); return;
     }
   });
+  $("#mbPicFile").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    picShrink(f).then(u => { MB.f.pic = u; mbPicShow(); }).catch(() => toast("Couldn't use that picture. Try a different image."));
+  });
+  $("#mbPicDel").addEventListener("click", () => { delete MB.f.pic; mbPicShow(); });
   $("#mbSave").addEventListener("click", () => { if (mbStore()) toast(`${MB.f.name} saved to My monsters`); });
   $("#mbNew").addEventListener("click", () => { mbOpen(mbBlank()); $("#mbName").focus(); });
   /* 14.10: one monster as a file, and opening one (it joins My monsters as a new monster) */

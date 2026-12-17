@@ -1,8 +1,8 @@
-# Dungeon Master's Forge — ChatGPT Work Handoff
+# Realms Unbound — ChatGPT Work Handoff
 
 **Prepared:** 2026-11-20  
 **Repository:** https://github.com/Zombielord0/DungeonMasterForge  
-**Live site:** https://dungeonmasterforge.netlify.app  
+**Live site:** https://realmsunbound-rpg.netlify.app  
 **Purpose:** Transfer the goals, discoveries, decisions, and next steps from a ChatGPT planning conversation into a new ChatGPT Work project.
 
 > **Read this first.** This document records *intent and preliminary findings*, not a completed code audit. Verify all implementation details directly in the current repository before making changes. Do not treat proposed integrations or prior chat-generated starter code as installed functionality.

@@ -16,7 +16,8 @@ const W = "#fightWin";
 (async () => {
   await new Promise(r => server.listen(0, r));
   const URL = `http://localhost:${server.address().port}/`;
-  const browser = await chromium.launch();
+    const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {});
   try {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 800 }, serviceWorkers: "block" });
     await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
@@ -101,6 +102,17 @@ const W = "#fightWin";
       details.includes(`HP ${ids.hp - 3}/${ids.hp} (+2 temp)`) && details.includes(ids.attack) &&
       details.includes(`Spell save DC ${ids.dc}`) && details.includes("Hold Person") &&
       (await hero.locator(".ab").nth(4).locator(".sv").innerText()) === `Save ${ids.save}`, details);
+    check("the Fight card offers manual critical damage beside an attack", await hero.locator('[data-fight-crit="0"]').isVisible());
+    await hero.locator('[data-fight-crit="0"]').click();
+    check("Fight card manual critical damage doubles the damage dice", await st(i => /critical: dice doubled/.test(PCS.roster.find(x => x.id === i.pcId).rollLog?.[0]?.note || "")));
+    check("manual critical damage is recorded in the encounter log", /critical damage roll · \d+ damage/.test((await enc()).combatHistory?.[0]?.label || ""));
+    check("Temp HP is editable from the selected hero's fight card", await hero.locator("[data-fight-hp-temp]").inputValue() === "2");
+    await hero.locator("[data-fight-hp-temp]").fill("5"); await hero.locator("[data-fight-hp-temp]").dispatchEvent("change");
+    check("manually increasing Temp HP persists", await st(i => +PCS.roster.find(x => x.id === i.pcId).hpTemp) === 5);
+    check("manual Temp HP changes appear in the encounter log", /temporary hit points 2 → 5/.test((await enc()).combatHistory?.[0]?.label || ""));
+    await hero.locator("[data-fight-hp-temp]").fill("2"); await hero.locator("[data-fight-hp-temp]").dispatchEvent("change");
+    await p.fill(`${W} input[data-pgamt="${ids.pcId}"]`, "1"); await p.click(`${W} button[data-pg="damage"][data-pc="${ids.pcId}"]`);
+    check("damage removes Temp HP before current HP", await st(i => { const pc=PCS.roster.find(x=>x.id===i.pcId); return +pc.hpTemp===1 && +pc.hpCur===i.hp-3; }));
     await p.click(`${W} [data-fsel="${foe(1)}"]`);
     check("selecting a Goblin still opens its enemy stat block", await p.locator("#fightDetails .statblock .sb-name").innerText() === "Goblin");
     await p.click(`${W} [data-fsel="pc:pt1"]`);
@@ -124,10 +136,14 @@ const W = "#fightWin";
     const beforeSheet = await enc();
     await p.fill("#fcDC", "17");
     await p.click("#fightDetails [data-fsheet]");
+    await p.locator("#view-roster.active #ruSheetSummary .ru-sheet-edit").click(); /* name, HP and AC sit behind the header's pencil */
     const sheet = p.locator('#view-roster.active #rosterMain [data-rf="name"]');
     check("Run Fight opens the visible editable sheet for the selected hero",
       await sheet.isVisible() && await sheet.inputValue() === "Mira" && !await p.locator(W).isVisible());
     await p.fill('#rosterMain [data-rf="hpCur"]', String(ids.hp - 6));
+    check("the sheet offers a manual critical damage action", await p.locator('#rosterMain [data-roll="crit:0"]').isVisible());
+    await p.click('#rosterMain [data-roll="crit:0"]');
+    check("manual critical damage records doubled dice", await st(i => /critical: dice doubled/.test(PCS.roster.find(x => x.id === i.pcId).rollLog?.[0]?.note || "")));
     await p.click("#fightSheetReturn");
     const afterSheet = await enc();
     check("returning from the sheet keeps the encounter, turn, selected hero and condition draft",
@@ -276,6 +292,15 @@ const W = "#fightWin";
       !!(await enc()).enemies[1].conc && await st(i=>!!PCS.roster.find(x=>x.id===i.pcId).conds.paralyzed));
     await p.selectOption(`${W} select[data-fqk="${foe(2)}"]`,"incapacitated"); await p.waitForTimeout(200);
     await p.click(`${W} [data-frm][data-fwho="${foe(2)}"]`); await p.waitForTimeout(200);
+
+    await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);pc.hpCur=0;pc.death={s:0,f:0};pcPersist();FIGHT.sel="pc:pt1";fightRender();});
+    await p.click(`${W} [data-fight-death-adjust="s"][data-pc="${ids.pcId}"]`);
+    await p.click(`${W} [data-fight-death-adjust="f"][data-pc="${ids.pcId}"]`);
+    check("manual death-save successes and failures persist from the fight", await st(i=>{const d=PCS.roster.find(x=>x.id===i.pcId).death;return d.s===1&&d.f===1;}));
+    check("manual death-save adjustments appear in the encounter log", /manually added a death-save failure/.test((await enc()).combatHistory?.[0]?.label || ""));
+    await p.click(`${W} [data-ea="undo"]`); await p.waitForTimeout(150);
+    check("Undo restores the previous manually adjusted death-save counters", await st(i=>{const d=PCS.roster.find(x=>x.id===i.pcId).death;return d.s===1&&d.f===0;}));
+    await st(i=>{const pc=PCS.roster.find(x=>x.id===i.pcId);pc.hpCur=i.hp-6;delete pc.death;pcPersist();fightRender();});
 
     // rounds run out
     await p.click(`${W} [data-fsel="${foe(1)}"]`);
@@ -524,3 +549,4 @@ const W = "#fightWin";
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll fight window checks passed");
   process.exit(fails ? 1 : 0);
 })();
+

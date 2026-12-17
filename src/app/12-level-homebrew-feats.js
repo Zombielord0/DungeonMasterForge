@@ -2,14 +2,14 @@
 
 /* ======================= Level up & subclass choice ======================= */
 /* plain: no orange button (the Characters tab's sheet keeps one main action, Save to My characters) */
-function lvBarHTML(c, plain) {
+function lvBarHTML(c, plain, noSub) {
   const id = esc(c.id), max = c.level >= 20, sl = subclassLevel(edOf(c), c.cls);
   return `<div class="lv-bar">
     <button class="btn ${plain ? "" : "primary "}sm" type="button" data-lvup="${id}" ${max || totalLv(c) >= 20 ? "disabled" : ""}>${max || totalLv(c) >= 20 ? "Level 20 (max)" : (c.multi || []).length ? `Level up ${esc(c.cls)} to ${c.level + 1}` : `Level up to ${c.level + 1}`}</button>
     ${totalLv(c) < 20 ? `<button class="btn sm" type="button" data-mcup="${id}" title="Take a level in another class (multiclassing)">＋ Another class</button>` : ""}
     ${(() => { const nx = xpNext(c), xp = +c.xp || 0; return nx === null ? "" : xp >= nx ? `<span class="tag gold lv-ready">✨ Enough XP for level ${totalLv(c) + 1}</span>` : xp ? `<span class="muted" style="font-size:13px">XP ${xp.toLocaleString()} / ${nx.toLocaleString()}</span>` : ""; })()}
     ${(c.multi || []).filter(x => +x.lv > 0).map(x => `<span class="tag">${esc(x.cls)} ${x.lv}${x.subclass ? ` · ${esc(x.subclass)}` : ""}<button type="button" class="icon-btn" data-mcdown="${id}|${esc(x.cls)}" title="Remove a ${esc(x.cls)} level" aria-label="Remove a ${esc(x.cls)} level">−</button></span>`).join("")}
-    ${needsSubclass(c) ? `<span class="lv-need">⚠ ${esc(c.cls)} subclass not chosen</span><button class="btn sm" type="button" data-subpick="${id}">Choose subclass</button>`
+    ${noSub ? "" : needsSubclass(c) ? `<span class="lv-need">⚠ ${esc(c.cls)} subclass not chosen</span><button class="btn sm" type="button" data-subpick="${id}">Choose subclass</button>`
       : c.subclass ? `<span class="tag gold" title="${esc(subclassDesc(c.subclass))}">${esc(c.subclass)}</span><button class="btn sm" type="button" data-subchange="${id}" title="Pick a different ${esc(c.cls)} subclass, for example the book version instead of a homebrew copy">Change</button>`
       : `<span class="muted" style="font-size:14px">Subclass at level ${sl}</span>`}
   </div>`;
@@ -515,7 +515,7 @@ const hbMyReq = id => hbPlayer() && hbReqs().find(q => q.id === id);
 async function hbOpen(id, kind) {
   if (hbDirty() && !(await confirmBox("Discard changes?", `Your changes to “${HBE.draft.name || "this entry"}” aren't saved.`, "Discard"))) return;
   const q = id && hbMyReq(id), x = q ? { ...q.data, id } : id && HB.list.find(y => y.id === id);
-  HBE.draft = x ? hbDraftOf(x) : hbNew(kind); HBE.id = HBE.draft.id; HBE.saved = x ? JSON.stringify(hbItemOf(HBE.draft)) : "";
+  HBE.draft = x ? hbDraftOf(x) : hbNew(kind); HBE.id = HBE.draft.id; HBE.saved = JSON.stringify(hbItemOf(HBE.draft)); /* an untouched new entry has nothing to discard */
   renderHomebrew(); const n = $('#hbMain [data-hbf="name"]'); if (n) n.focus();
 }
 function renderHomebrew() {
@@ -523,7 +523,7 @@ function renderHomebrew() {
   const pl = hbPlayer();
   const where = pl ? `Make your own and send it to your DM. Once they approve it, everyone in ${esc(Portal.campName())} can pick it.` : hbCloud() ? `Shared with everyone in ${esc(Portal.campName())}. Players pick these when building and levelling characters.` : "Saved in this browser. Sign in and join a campaign to share homebrew with your players.";
   side.innerHTML = `<p class="hint" style="margin:0 0 4px">${where}</p>${pl ? hbMyReqsHTML() : `<button class="btn wide" type="button" id="hbBulk" style="margin:4px 0 8px">📥 Bulk import from a file <small class="muted">(CSV or JSON)</small></button>${hbReqBoxHTML()}${hbPendHTML()}`}
-    ${Object.entries(HB_KINDS).map(([k, l]) => `<div class="hb-kind"><h4>${l}</h4><button class="btn sm" type="button" data-hbnew="${k}" style="flex:0 0 auto" aria-label="New ${l.toLowerCase()}">+ New</button></div>
+    ${Object.entries(HB_KINDS).map(([k, l]) => `<div class="hb-kind"><h2>${l}</h2><button class="btn sm" type="button" data-hbnew="${k}" style="flex:0 0 auto" aria-label="New ${l.toLowerCase()}">+ New</button></div>
       <div class="ru-hb-entries">${hbOf(k).map(x => `<button class="camp-item ${HBE.id === x.id ? "on" : ""}" type="button" data-hbsel="${esc(x.id)}"><b>${esc(x.name)}</b><small>${esc([x.kind === "subclass" ? x.cls : x.kind === "class" ? `d${x.hd}${x.cast && x.cast !== "none" ? ", spellcaster" : ""}` : "", x.ed === "both" || !x.ed ? "2014 & 2024" : x.ed + " rules"].filter(Boolean).join(" · "))}</small></button>`).join("") || `<p class="muted" style="font-size:14px;margin:0">None yet.</p>`}</div>`).join("")}`;
   window.revealApprovalRequest?.();
   const d = HBE.draft;
@@ -895,6 +895,9 @@ function profInfo(c,skipArtificerSpecialist=false) {
   const speciesWeapons=speciesWeaponTraining(c);
   if(speciesWeapons.length)weapons.push(speciesWeapons.join(", ")+" (species)");
   const activeFeats=new Set(activeCharacterFeats(c));
+  /* martial weapons a subclass grants (the sheet's attack rolls already count them: eqProficient) */
+  if(!/martial/i.test(weapons.join(" "))&&(battleSmithLevel(c)>=3||[{cls:c.cls,lv:c.level,subclass:c.subclass},...(c.multi||[])].some(x=>x&&SUB_MARTIAL.some(([s,lv])=>s===x.subclass&&(+x.lv||0)>=lv&&subMartialOk(c,s)))||subTraining2014(c).some(t=>t[3])))weapons.push("Martial weapons (subclass)");
+  subTraining2014(c).filter(t=>t[4]).forEach(t=>weapons.push(t[4][0].toUpperCase()+t[4].slice(1)+"s (subclass)"));
   if(ed==="2024"&&activeFeats.has("Martial Weapon Training"))weapons.push("Martial weapons (feat)");
   if(ed==="2014"&&legacyWeaponMasterValues(c).length)weapons.push(legacyWeaponMasterValues(c).join(", ")+" (Weapon Master)");
   const tools = [CLASS_TOOLS[c.cls] || (HC && HC.tools), ...(c.multi || []).map(x => MC_TOOLS[x.cls]), (backgroundStructuredRecord(ed,c.bg)?coreBackgroundFixedTools(B):B.tools) && `${backgroundStructuredRecord(ed,c.bg)?coreBackgroundFixedTools(B):B.tools} (background)`, ...(ed==="2024"&&activeFeats.has("Crafter")?[...new Set(choiceOf(c,"Feat: Crafter"))].filter(n=>Object.hasOwn(CRAFTER_FAST_TABLE,n)).slice(0,3):[]), ...(ed==="2024"&&activeFeats.has("Musician")?[...new Set(choiceOf(c,"Feat: Musician"))].filter(n=>INSTRUMENTS.includes(n)).slice(0,3):[]), (c.subclass === "Battle Master" && "One artisan's tool (Student of War)")].filter(Boolean);
@@ -931,6 +934,7 @@ function profInfo(c,skipArtificerSpecialist=false) {
       else picks.push("one language of your choice (Genasi)");
     }
   }
+  for(const language of clericKnowledgeLanguages(c))if(!langs.includes(language))langs.push(language);
   if(isLegacyGith(c,"Githyanki")){
     const proficiency=choiceOf(c,"Decadent Mastery proficiency")[0];
     if(proficiency?.startsWith("tool:")&&LEGACY_GITH_TOOLS.includes(proficiency.slice(5)))
@@ -972,6 +976,7 @@ function profInfo(c,skipArtificerSpecialist=false) {
     const specialist=artificerSpecialistTools(c,tools);
     if(specialist)tools.push(...[...specialist.grants,...specialist.selected].map(t=>t+" ("+specialist.name+")"));
   }
+  rogueToolGrants(c,tools);rogueLangGrants(c,langs);
   return { armor, weapons, tools, langs, picks };
 }
 function profSecHTML(c) {

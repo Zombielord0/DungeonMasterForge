@@ -72,7 +72,7 @@ const ROOT=path.join(__dirname,"../.."), PORT=8916, URL=`http://localhost:${PORT
     await open(a,"home"); await a.locator('#homeMain .ru-feature[data-home-go="roster"]').click();
     const rosterCard=p=>p.getByRole("button",{name:"Open Painted Hero sheet"});
     await rosterCard(a).click();
-    await a.getByRole("button",{name:"Import character portrait",exact:true}).click();
+    await a.locator("#ruSheetSummary").getByRole("button",{name:"Import character portrait",exact:true}).click();
     await a.getByLabel("Choose portrait image").setInputFiles(file(await img(a,220,120,"#751c20")));
     await a.getByRole("dialog",{name:"Character portrait"}).waitFor({state:"detached"});
     await a.waitForFunction(()=>Portal.flushForReload());
@@ -96,7 +96,8 @@ const ROOT=path.join(__dirname,"../.."), PORT=8916, URL=`http://localhost:${PORT
     const cardPhoto=rosterCard(b).locator("img");
     await cardPhoto.waitFor();await cardPhoto.evaluate(el=>el.decode());
     await rosterCard(b).click();
-    await b.getByRole("button",{name:"View character portrait",exact:true}).waitFor();
+    /* the phone (b) shows one portrait, in the strip joined to the header card (2026-12-17) */
+    await b.locator("#rosterMain .mobile-sheet-quick").getByRole("button",{name:"View character portrait",exact:true}).waitFor();
     await open(b,"npc");
     await npc(b).locator("img[data-photo-ready]").waitFor();
     await npc(b).locator("[data-nl=open]").click();
@@ -166,5 +167,33 @@ const ROOT=path.join(__dirname,"../.."), PORT=8916, URL=`http://localhost:${PORT
     await gear.getByLabel("Choose item image").setInputFiles(file(await img(a,130,180,"#43627b")));
     await gear.getByText("Image synced.",{exact:true}).waitFor();
     console.log("PASS ordinary catalog and custom inventory artwork, item-card export, and isolation");
+    // Isolate the disabled production-like API response without touching a hosted service.
+    await different.dialog.getByRole("button",{name:"Close",exact:true}).click();
+    await other.route("**/api/me/art/**",route=>route.fulfill({status:501,json:{error:"Account artwork sync is unavailable."}}));
+    for(const entry of [monster,catalogItem]){
+      const opened=await entry(other), dialog=opened.dlg||opened.dialog, art=opened.art||opened.panel;
+      await art.getByRole("button",{name:"Add image",exact:true}).waitFor();
+      assert.equal(await art.locator("[data-art-location]").textContent(),"");
+      await art.locator('input[type=file]').setInputFiles(file(await img(other,90,90,"#7c5433")));
+      await art.getByText("Saved in this browser only",{exact:true}).waitFor();
+      assert.equal(await art.getByText("Synced to your account",{exact:true}).count(),0);
+      assert.equal(await art.getByRole("button",{name:"Sync browser image",exact:true}).count(),0);
+      await dialog.getByRole("button",{name:"Close",exact:true}).click();
+      const reopened=await entry(other), panel=reopened.art||reopened.panel;
+      await panel.getByText("Saved in this browser only",{exact:true}).waitFor();
+      await (reopened.dlg||reopened.dialog).getByRole("button",{name:"Close",exact:true}).click();
+    }
+    await other.evaluate(async()=>{npcLooseSave([{id:"inkkeeper",lib:"inkkeeper",name:"The Inkkeeper",notes:"Browser-only test"}]);await Cloud.flushForReload();});
+    await open(other,"npc");
+    await npc(other).locator("[data-nl=open]").click();
+    const localPick=other.waitForEvent("filechooser");
+    await npc(other).getByRole("button",{name:/Add image for/}).click();
+    await (await localPick).setFiles(file(await img(other,100,90,"#586756")));
+    await npc(other).getByText("Saved in this browser only",{exact:true}).waitFor();
+    assert.equal(await npc(other).getByText("Synced to your account",{exact:true}).count(),0);
+    assert.equal(await npc(other).getByRole("button",{name:"Sync browser image",exact:true}).count(),0);
+    assert.deepEqual(errors,[]);
+    console.log("PASS unavailable account art accurately labels local NPC, monster and item pictures");
+
   }finally{await browser?.close();srv.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

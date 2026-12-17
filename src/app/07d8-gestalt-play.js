@@ -57,12 +57,6 @@ function gbResControls(c, r) {
   return `<div class="gb-ctl">${ctl}</div>${GB_RECOVERY_IDS.has(r.id) ? gbRecoveryHTML(c, r) : ""}${r.id === "Sorcerer:sorc" ? gbFontHTML(c) : ""}`;
 }
 
-/* current and temporary hit points (Combat section) */
-function gbHpNowHTML(c, S) {
-  const cur = gbHpCur(c), temp = Number.isInteger(c.hpTemp) ? c.hpTemp : "";
-  return `<div class="row gb-hp" style="flex-wrap:wrap;gap:10px;margin:8px 0"><label class="lbl" style="margin:0">Current HP<input type="number" min="0" max="${S.hp.max}" value="${cur}" data-gbhpcur aria-label="Current hit points"></label><span class="muted" style="align-self:end">of ${S.hp.max}</span>
-    <label class="lbl" style="margin:0">Temporary HP<input type="number" min="0" value="${temp}" data-gbhptemp aria-label="Temporary hit points"></label>${cur === 0 ? gbDeathHTML(c) : ""}</div>`;
-}
 
 /* death saves at 0 hit points: three successes stabilise, three failures kill */
 const gbDeath = c => { const d = c.death && typeof c.death === "object" ? c.death : {}; return { s: Number.isInteger(d.s) ? d.s : 0, f: Number.isInteger(d.f) ? d.f : 0, dead: d.dead === true, stable: d.stable === true }; };
@@ -255,6 +249,6 @@ function gbRecover(c, id, form) {
     const c = cur(), box = b.closest("[data-gbcastspell]"); if (!c || !box) return;
     const q = a => box.querySelector(`[${a}="${CSS.escape(b.dataset.gbcast)}"]`), sel = q("data-gbcastslot"), mm = q("data-gbcastmeta");
     const msg = gbCast(c, box.dataset.gbcastspell, b.dataset.gbcast, sel ? sel.value : b.dataset.gbcast === "light-bearer" ? "cantrip" : "", mm ? mm.value : "");
-    if (/^Cast /.test(msg)) { $("#characterReference").close(); done(c, msg); } else toast(msg);
+    if (/^Cast /.test(msg)) { const nm = box.dataset.gbcastspell, sp = spellOf("2024", nm); $("#characterReference").close(); done(c, msg); fxSpell(sp && sp.s, "2024", nm); /* same spell animation as Standard sheets */ } else toast(msg);
   });
 })();

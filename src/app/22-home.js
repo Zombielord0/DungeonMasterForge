@@ -2,13 +2,24 @@
    visitors get campaign controls without replacing the role and tool cards. */
 const homeCan = v => !window.Portal?.views || Portal.views.includes(v);
 
+/* the home page's fixed tiles only link to tabs this person can open: a player's home hides the DM's Tracker tiles,
+   which would otherwise change the address and do nothing (QA, 2026-12-17) */
+function homeLinksForViews() {
+  const views = window.Portal && Array.isArray(Portal.views) ? Portal.views : null; /* null: every tab (offline, or no campaign) */
+  document.querySelectorAll('#view-home a[href^="#"]').forEach(a => { const v = a.getAttribute("href").slice(1); a.hidden = !!views && !!v && v !== "character" && !views.includes(v); });
+}
 function renderHome() {
+  homeLinksForViews();
   const host = $("#homeMain"); if (!host) return;
   const info = window.Portal?.homeInfo ? Portal.homeInfo() : null, camp = info && info.camp;
   const player = !!camp && camp.role === "player";
   host.hidden = !info;
   $("#ruGuestHome").hidden = !!info;
-  if (!info) { host.replaceChildren(); return; }
+  if (!info) {
+    host.replaceChildren();
+    ruHomeQAControls();
+    return;
+  }
   const guest = $("#ruGuestHome");
   const others = info.campaigns;
   const bar = `<div class="home-cur"><small>${camp ? "Current campaign" : info.privateMode ? "Private characters" : "No campaign open"}</small>
@@ -54,6 +65,7 @@ function renderHome() {
   roles.replaceChildren(...Array.from(roles.querySelectorAll("a"), a => card(a, true)));
   host.querySelector(".ru-signed-hero").replaceChildren(...hero.childNodes);
   host.querySelector(".ru-features").replaceChildren(...Array.from(guest.querySelectorAll(".ru-feature"), a => card(a)));
+  ruHomeQAControls();
 
 }
 
@@ -70,6 +82,9 @@ $("#homeMain").addEventListener("click", e => {
 });
 /* the switch menu closes when you click elsewhere */
 document.addEventListener("click", e => { const d = $(".home-sw[open]"); if (d && !d.contains(e.target)) d.open = false; });
+function ruHomeQAControls() {
+  ruPlayFeaturesMenu();
+}
 /* route() runs before this file at start-up (14-boot.js): draw the page now if it's open */
 window.homeReady = true;
 if ($("#view-home").classList.contains("active")) renderHome();

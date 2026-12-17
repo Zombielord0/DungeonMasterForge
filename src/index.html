@@ -44,6 +44,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <span id="storeBadge" class="badge" title="Where your campaigns are saved">Connecting…</span>
   <button class="btn sm" type="button" id="backupBtn" hidden aria-haspopup="dialog" title="Download or restore a backup of everything saved in this browser">💾 Backup</button>
   <span class="hdr-mini-label" id="hdrMiniLabel">Realms Unbound</span>
+  <button class="btn sm" type="button" id="tourBtn" aria-haspopup="dialog" title="A short tour of where to find things" aria-label="How to use: a short tour">?<span class="tour-long"> How to use</span></button>
   <button class="news-btn" type="button" id="newsBtn" aria-haspopup="dialog" aria-expanded="false" title="What's new in Realms Unbound"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="news-n" id="newsN" hidden></span><span class="sr-only" id="newsSr">What's new</span></button>
   <button class="btn sm" type="button" id="installBtn" hidden title="Install the Forge as an app on this device">⬇ Install app</button>
   <div id="ruDesktopSearch" role="search" aria-label="Realms Unbound"></div>
@@ -75,9 +76,11 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <a href="#dm-settings" data-view="dm-settings">DM Settings</a>
     <a href="#homebrew" data-view="homebrew">Homebrew<span id="hbN" hidden></span></a>
     <a href="#requests" data-view="requests">Send feedback</a>
+    <a href="#admin" data-view="admin" hidden>Administrative</a>
     <a href="#party" data-view="party" hidden>Party<span id="partyN" hidden></span></a>
     <a href="#journal" data-view="journal" hidden>Journal</a>
     <a href="#whispers" data-view="whispers" hidden>Chat<span id="whisperN" hidden></span></a>
+    <a href="#live" data-view="live" hidden>Live table</a>
   </nav>
 </aside>
 <div id="fsideShade" class="fside-shade" hidden></div>
@@ -107,7 +110,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <div class="ru-hero">
     <div class="ru-hero-art"><img src="/assets/ru-wordmark.webp" alt="" width="460" height="210"></div>
     <div class="ru-hero-copy">
-      <h2 id="ruWelcome">Well met, adventurer!</h2>
+      <h1 id="ruWelcome">Well met, adventurer!</h1>
       <div class="ru-rule" aria-hidden="true"><span>◆</span></div>
       <p class="ru-intro">A complete tabletop RPG toolkit for players and Dungeon Masters.</p>
       <div class="ru-roles">
@@ -233,6 +236,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <h1 id="ruTabTitle-map">Dungeon Map</h1>
     <p>Browse saved maps, build new ones, and run them at the table.</p>
   </div>
+  <h1 id="ruRunMapTitle" class="sr-only">Dungeon Map</h1>
   <div class="ru-collection-search" data-ru-card-search="map">
     <label class="sr-only" for="ruTabSearch-map">Search saved maps</label>
     <input type="search" id="ruTabSearch-map" autocomplete="off" placeholder="Search saved maps…">
@@ -330,10 +334,44 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         </details>
       </div>
       <div class="map-tools"><button class="btn sm" type="button" id="mapZoomOut" aria-label="Zoom out">−</button><button class="btn sm" type="button" id="mapZoomIn" aria-label="Zoom in">+</button><button class="btn sm" type="button" id="mapFit">Fit</button><button class="btn sm" type="button" id="mapPreviewDungeon" aria-haspopup="dialog" hidden>3D preview</button><span class="muted" id="mapToolsHint"><span class="map-pointer-hint">Hover over a room to highlight it in the key. Click to jump there.</span><span class="map-touch-hint">Tap a room to jump to it in the key.</span> Drag to pan when zoomed in.</span></div>
-      <div class="map-wrap" id="mapWrap"><div class="map-stage"><canvas id="mapCanvas"></canvas><canvas id="mapOverlay" aria-hidden="true"></canvas></div></div>
+      <div class="map-wrap" id="mapWrap"><div class="map-stage"><canvas id="mapCanvas" role="img" aria-label="Dungeon map"></canvas><canvas id="mapOverlay" aria-hidden="true"></canvas></div></div>
       <div class="card" id="hostCard" style="margin-top:14px">
         <div class="sec-h"><h3>Player Screen</h3><span class="sp"></span><span class="badge" id="hostStatus">Not connected</span></div>
-        <p class="muted" style="margin:0 0 10px">Open a second window, drag it onto the TV or second monitor, and double-click it for full screen. Players only see what you reveal, and nothing is sent over the internet.</p>
+        <p class="muted" style="margin:0 0 10px">Go live for signed-in players on their own devices, or use Present to players for a local TV or second monitor. Both views show only what you reveal.</p>
+        <ul class="run-setup" id="runSetup" aria-label="Before you go live" aria-live="polite"></ul>
+        <div class="live-box" id="liveBox" hidden>
+          <div class="row"><button class="btn primary" type="button" id="liveGo">▶ Go live</button><button class="btn" type="button" id="liveLock" aria-pressed="false" hidden>Lock player movement</button><button class="btn sm" type="button" id="liveEnforce" aria-pressed="false" hidden title="Refuse players' moves past their hero's speed (in a fight, over the hero's turn)">Enforce speed</button><button class="btn" type="button" id="liveEnd" hidden>End the live table</button></div>
+          <p class="hint" id="liveStatus" style="margin:6px 0 10px" aria-live="polite">Signed-in players join from their own screens and move their own heroes. You keep the fog.</p>
+          <ul class="live-players" id="livePlayers" aria-live="polite" hidden></ul>
+          <div class="row live-tools" id="liveDmTools" hidden><button class="btn" type="button" id="liveDmMeasure" aria-pressed="false">📏 Measure</button><label class="live-share" id="liveDmRulerShareBox" hidden><input autocomplete="off" type="checkbox" id="liveDmRulerShare"> Share</label><button class="btn" type="button" id="liveDmArea" aria-pressed="false">◎ Area</button><span class="hint" id="liveDmToolHint" hidden>Drag on the map to measure. Shared rulers show only between revealed squares.</span><span class="hint" id="liveDmAreaHint" hidden>Press where the spell starts, drag to aim, let go to place it. Players see an area once a square at its starting point is revealed.</span></div>
+          <div class="live-area-panel" id="liveDmAreaPanel" role="group" aria-label="Spell area" hidden><div class="live-shapes" role="group" aria-label="Shape"><button class="btn" type="button" data-live-shape="sphere" aria-pressed="true">● Sphere</button><button class="btn" type="button" data-live-shape="cone" aria-pressed="false">◣ Cone</button><button class="btn" type="button" data-live-shape="line" aria-pressed="false">━ Line</button><button class="btn" type="button" data-live-shape="cube" aria-pressed="false">■ Cube</button></div><div class="live-num"><label for="liveDmAreaSize">Size (ft)</label><button class="btn" type="button" data-live-step="size" data-by="-5" aria-label="Smaller">−</button><input type="number" id="liveDmAreaSize" data-live-size min="5" max="300" step="5" value="20" inputmode="numeric" autocomplete="off"><button class="btn" type="button" data-live-step="size" data-by="5" aria-label="Bigger">+</button></div><div class="live-num" data-live-widthrow hidden><label for="liveDmAreaWidth">Width (ft)</label><button class="btn" type="button" data-live-step="width" data-by="-5" aria-label="Narrower">−</button><input type="number" id="liveDmAreaWidth" data-live-width min="5" max="30" step="5" value="5" inputmode="numeric" autocomplete="off"><button class="btn" type="button" data-live-step="width" data-by="5" aria-label="Wider">+</button></div></div>
+          <div class="live-light-panel" id="liveLightPanel" role="group" aria-label="Lighting" hidden>
+            <label class="live-light-on"><input autocomplete="off" type="checkbox" id="liveLightOn"> 💡 Lighting: players see only what their heroes can see</label>
+            <p class="hint warn" id="liveLightWarn" hidden>This map has no walls, so lighting can't work on it. Lighting only works if you map out the walls yourself: trace them in the map editor.</p>
+            <div id="liveLightBody" hidden>
+              <div class="row"><label>Map light <select id="liveLightAmbient" autocomplete="off"><option value="lit">Bright</option><option value="dim">Dim</option><option value="dark">Dark</option></select></label>
+                <label><input autocomplete="off" type="checkbox" id="liveLightSeen" checked> Keep areas players have seen</label></div>
+              <div class="row"><button class="btn" type="button" id="liveDmDoor" aria-pressed="false">🚪 Doors</button><button class="btn" type="button" id="liveDmLight" aria-pressed="false">💡 Place light</button>
+                <select id="liveLightKind" aria-label="Light to place" hidden><option value="torch">Torch (20/20)</option><option value="candle">Candle (5/5)</option><option value="spell">Light spell (20/20)</option><option value="lantern">Lantern (30/30)</option><option value="daylight">Daylight (60/60)</option><option value="custom">Custom…</option></select>
+                <span id="liveLightCustom" hidden><input type="number" id="liveLightCustomB" min="0" max="300" step="5" value="20" aria-label="Bright feet"> / <input type="number" id="liveLightCustomD" min="0" max="300" step="5" value="20" aria-label="Dim feet"> ft</span></div>
+              <div class="row"><span class="hint" id="liveLightDoorInfo"></span><button class="btn" type="button" id="liveLightDoorsOpen">Open all</button><button class="btn" type="button" id="liveLightDoorsShut">Close all</button></div>
+              <div class="hint">Doors block sight until you open them. Click a door on the map with Doors on; click a placed light with Place light on to remove it.</div>
+              <div id="liveLightTokens" class="live-light-tokens"></div>
+              <div class="row"><label>View as <select id="liveLightViewAs" autocomplete="off"></select></label><button class="btn" type="button" id="liveLightForget">Forget seen areas</button></div>
+            </div>
+          </div>
+          <div class="live-area-table" id="liveAreaBox" hidden><b>Areas on the table</b><ul class="live-area-list" id="liveAreaList" aria-live="polite"></ul></div>
+          <details id="livePerms" class="live-permissions" hidden>
+            <summary>Grant token movement</summary>
+            <p class="hint">Players can always move their own heroes. Grant a player control of specific extra tokens for this session. Fog, walls, occupied spaces and the movement lock still apply.</p>
+            <div class="row live-grant-controls">
+              <div class="field"><label for="liveGrantPlayer">Player</label><select id="liveGrantPlayer"><option value="">Choose a player</option></select></div>
+              <div class="field"><label for="liveGrantToken">Token</label><select id="liveGrantToken"><option value="">Choose a token</option></select></div>
+              <button class="btn sm" type="button" id="liveGrantAdd" disabled>Grant movement</button>
+            </div>
+            <ul id="liveGrantList" class="live-grant-list" aria-live="polite"><li class="muted">No extra movement permissions granted.</li></ul>
+          </details>
+        </div>
         <button class="btn primary" type="button" data-ru-dungeon-console>Present to players</button>
         <button class="btn" type="button" id="hostStart">📺 Host for players</button>
         <fieldset id="fogTools" class="fog-tools" disabled>
@@ -342,7 +380,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
           </div>
           <div class="field row">
             <div><label>Mode</label><div class="seg"><label class="opt"><input type="radio" name="fogVal" value="reveal" checked><span>Reveal</span></label><label class="opt"><input type="radio" name="fogVal" value="hide"><span>Hide</span></label></div></div>
-            <div><label>Brush size</label><select id="fogSize"><option value="1">1 square</option><option value="3" selected>3 × 3</option><option value="5">5 × 5</option></select></div>
+            <div><label for="fogSize">Brush size</label><select id="fogSize"><option value="1">1 square</option><option value="3" selected>3 × 3</option><option value="5">5 × 5</option></select></div>
           </div>
           <div class="row" style="margin-bottom:10px">
             <button class="btn sm" type="button" id="fogAll">Reveal all</button><button class="btn sm" type="button" id="fogNone">Hide all</button><button class="btn sm" type="button" id="fogUndo">↶ Undo</button>
@@ -351,21 +389,21 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
           <p class="hint" style="margin:6px 0 0"><b>Room:</b> click a room or corridor. <b>Brush:</b> paint over squares. <b>Box:</b> drag a rectangle. <b>Secret door:</b> click an “S” once the players find it, and it appears on the TV. <b>Shift+click</b> flashes a ring on the TV to point something out. Fog is kept on this computer; press Save to store it with a campaign.</p>
           <div class="field" id="tokField" style="margin:16px 0 0">
             <label>Tokens</label>
-            <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><button class="btn sm" type="button" id="tokParty" style="flex:0 0 auto" title="A token for each hero in the campaign chosen under Save to campaign, placed in the entrance">+ Party</button><button class="btn sm" type="button" id="tokFight" style="flex:0 0 auto" title="The monsters of the fight on the TV">+ Fight on TV</button><input type="text" id="tokName" placeholder="Name" style="width:150px;flex:0 0 auto"><select id="tokKind" style="width:auto;flex:0 0 auto"><option value="pc">Hero</option><option value="foe">Monster</option><option value="npc">NPC</option></select><button class="btn sm" type="button" id="tokAdd" style="flex:0 0 auto">Add</button></div>
+            <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><button class="btn sm" type="button" id="tokParty" style="flex:0 0 auto" title="A token for each hero in the campaign chosen under Save to campaign, placed in the entrance">+ Party</button><button class="btn sm" type="button" id="tokFight" style="flex:0 0 auto" title="The monsters of the fight on the TV">+ Fight on TV</button><input type="text" id="tokName" placeholder="Name" aria-label="Token name" style="width:150px;flex:0 0 auto"><select id="tokKind" aria-label="Token kind" style="width:auto;flex:0 0 auto"><option value="pc">Hero</option><option value="foe">Monster</option><option value="npc">NPC</option></select><button class="btn sm" type="button" id="tokAdd" style="flex:0 0 auto">Add</button></div>
             <div id="tokList" class="tok-list"></div>
             <p class="hint" style="margin:4px 0 0">Choose the <b>Tokens</b> tool above to drag them. Tokens in the fog stay hidden from players; monsters in the fight on the TV show Bloodied or Down.</p>
           </div>
           <div class="field" id="handoutField" style="margin:16px 0 0">
             <label>Handout</label>
             <div class="row" style="margin-bottom:8px"><label class="btn sm" style="flex:0 0 auto">🖼 Show a picture…<input type="file" id="handoutFile" accept="image/*" hidden></label><button class="btn sm primary" type="button" id="handoutBack" hidden style="flex:0 0 auto">🗺 Back to map</button></div>
-            <input type="text" id="handoutTitle" placeholder="Title (optional), e.g. A torn letter" style="margin-bottom:6px">
-            <textarea id="handoutText" placeholder="Or write a letter, note or riddle to show on the TV…" style="min-height:70px"></textarea>
+            <input type="text" id="handoutTitle" aria-label="Handout title" placeholder="Title (optional), e.g. A torn letter" style="margin-bottom:6px">
+            <textarea id="handoutText" aria-label="Handout text" placeholder="Or write a letter, note or riddle to show on the TV…" style="min-height:70px"></textarea>
             <button class="btn sm" type="button" id="handoutTextShow" style="margin-top:6px">📜 Show writing on TV</button>
           </div>
         </fieldset>
       </div>
       <div class="card" id="roomKeyCard" style="margin-top:14px">
-        <div class="sec-h"><h3>Room Key</h3><span class="sp"></span><span class="muted" style="font-size:14px">1 square = 5 ft · encounter math uses the 5e DMG XP thresholds</span></div>
+        <div class="sec-h"><h2 class="ru-sub-heading">Room Key</h2><span class="sp"></span><span class="muted" style="font-size:14px">1 square = 5 ft · encounter math uses the 5e DMG XP thresholds</span></div>
         <div id="roomKey"></div>
       </div>
     </div>
@@ -392,7 +430,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   </div>
   <div class="tlayout">
     <div class="card side">
-      <div class="sec-h"><h3>Campaigns</h3></div>
+      <div class="sec-h"><h2 class="ru-sub-heading">Campaigns</h2></div>
       <div class="ru-view-picker" role="group" aria-label="Campaigns and encounters view" data-ru-view-picker="list"></div>
       <div id="campList"></div>
       <form id="newCampForm">
@@ -475,6 +513,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <form id="mbForm" autocomplete="off" onsubmit="return false">
       <div class="card"><div class="sec-h"><h3>Basics</h3></div>
         <div class="field"><label for="mbName">Name</label><input type="text" id="mbName" data-mb="name" maxlength="80" placeholder="e.g. Ash Wight"></div>
+        <div class="portrait-box" id="mbPicBox"><span id="mbPicShow"></span><label class="btn sm portrait-up"><span id="mbPicLbl">Upload picture</span><input type="file" accept="image/*" id="mbPicFile" hidden></label><button class="btn sm hidden" type="button" id="mbPicDel">Remove picture</button></div>
         <div class="field row">
           <div><label for="mbSize">Size</label><select id="mbSize" data-mb="size"></select></div>
           <div><label for="mbType">Type</label><select id="mbType" data-mb="type"></select></div>
@@ -492,6 +531,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
         <div class="field"><label for="mbDesc">Description</label><textarea id="mbDesc" data-mb="desc" placeholder="What it looks like, where it lairs, what it wants, how the heroes might hear of it…"></textarea></div>
       </div>
       <div class="card" id="mbGestalt"></div>
+      <div class="card" id="mbCaster"></div>
       <div class="card"><div class="sec-h"><h3>Defenses &amp; movement</h3></div>
         <div class="field row">
           <div><label for="mbAC">Armor class</label><input type="number" id="mbAC" data-mb="ac" min="1" max="30"></div>
@@ -825,10 +865,11 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 
 <!-- ================= CHARACTERS (forge, saved characters and the sheet in one tab) ================= -->
 <section class="view" id="view-roster">
+  <h1 id="ruRosterSheetTitle" class="sr-only">Character sheets</h1>
   <button type="button" id="ruRosterBack" class="btn sm ru-roster-back">‹ Character roster</button>
   <button type="button" id="ruRosterListToggle" class="btn sm ru-roster-back" aria-controls="rosterBox" aria-expanded="true">Hide quick character list</button>
   <div id="ruRosterGallery" hidden>
-    <div class="ru-roster-heading"><div class="ru-roster-heading-copy"><h2><img src="/assets/ru-home-swords.svg" width="54" height="54" alt=""> Characters</h2><p>Manage your adventurers, create new characters, and prepare for adventure.</p><div class="ru-rule" aria-hidden="true"><span>◆</span></div></div></div>
+    <div class="ru-roster-heading"><div class="ru-roster-heading-copy"><h1><img src="/assets/ru-home-swords.svg" width="54" height="54" alt=""> Characters</h1><p>Manage your adventurers, create new characters, and prepare for adventure.</p><div class="ru-rule" aria-hidden="true"><span>◆</span></div></div></div>
     <div class="ru-roster-toolbar">
       <label class="ru-roster-search"><span class="sr-only">Search characters</span><input type="search" id="ruRosterSearch" placeholder="Search characters…" autocomplete="off"></label>
       <label><span class="sr-only">Campaign</span><select id="ruRosterCampaign"><option value="">All campaigns</option></select></label>
@@ -914,6 +955,14 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <div><div class="ru-view-picker" role="group" aria-label="Feedback view" data-ru-view-picker="list"></div><div id="rqMain"></div></div>
   </div>
 </section>
+<!-- ================= ADMINISTRATIVE (admins only) ================= -->
+<section class="view" id="view-admin" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-admin">
+    <h1 id="ruTabTitle-admin">Administrative</h1>
+    <p>Look after Realms Unbound: other people's campaigns (read-only), feedback, and who else is an admin.</p>
+  </div>
+  <div id="adminMain"></div>
+</section>
 <!-- ================= HOMEBREW ================= -->
 <section class="view" id="view-homebrew">
   <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-homebrew">
@@ -973,6 +1022,18 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <div id="whispersMain"></div>
   </div>
 </section>
+<!-- ================= LIVE TABLE (signed-in players: the DM's map, full screen; 03h-live-player.js) ================= -->
+<section class="view" id="view-live">
+  <div class="live-top" id="liveTop"><button class="btn sm" type="button" id="liveLeave">← Back</button><b id="liveName" class="live-name"></b><span class="live-conn" id="liveConn" aria-live="polite" hidden>reconnecting…</span><span class="sp"></span><button class="btn sm" type="button" id="liveNames" aria-pressed="false">Names</button></div>
+  <div class="live-turns" id="liveTurns" aria-label="Turn order" aria-live="polite" hidden></div>
+  <div class="live-stage" id="liveStage"><canvas id="liveCanvas" aria-label="The table's map"></canvas><div class="live-dist" id="liveDist" aria-live="polite" hidden></div>
+    <div class="live-paused" id="livePaused"><p id="livePausedText">The DM isn't live yet.</p><button class="btn sm" type="button" id="liveRetry">Try again</button></div></div>
+  <div class="live-handout" id="liveHandout" role="dialog" aria-label="Handout from the DM" hidden><div class="live-handout-box"><canvas id="liveHandoutCv" role="img" aria-label="Handout picture"></canvas><button class="btn" type="button" id="liveHandoutClose">Close</button></div></div>
+  <div class="live-bar" id="liveBar" role="group" aria-label="Table tools"><button class="btn" type="button" id="liveMove" aria-pressed="true">Move</button><button class="btn" type="button" id="livePing" aria-pressed="false">Ping</button><button class="btn" type="button" id="liveMeasure" aria-pressed="false">📏 Measure</button><label class="live-share" id="liveRulerShareBox" hidden><input autocomplete="off" type="checkbox" id="liveRulerShare"> Share</label><button class="btn" type="button" id="liveArea" aria-pressed="false">◎ Area</button><button class="btn" type="button" id="liveDash" hidden title="Dash: your speed again this turn">Dash</button><button class="btn" type="button" id="liveStatusBtn" aria-pressed="false" aria-controls="liveStatusPanel" hidden title="Your hero's conditions">◉ Status</button><button class="btn" type="button" id="liveDice" aria-pressed="false" aria-controls="liveDicePanel" disabled title="Roll dice at the table: everyone sees the result">🎲 Dice</button><span class="live-hint muted" id="liveHint">Drag your hero to move. Drag the map to look around.</span></div>
+  <div class="live-area-panel" id="liveAreaPanel" role="group" aria-label="Spell area" hidden><div class="live-shapes" role="group" aria-label="Shape"><button class="btn" type="button" data-live-shape="sphere" aria-pressed="true">● Sphere</button><button class="btn" type="button" data-live-shape="cone" aria-pressed="false">◣ Cone</button><button class="btn" type="button" data-live-shape="line" aria-pressed="false">━ Line</button><button class="btn" type="button" data-live-shape="cube" aria-pressed="false">■ Cube</button></div><div class="live-num"><label for="liveAreaSize">Size (ft)</label><button class="btn" type="button" data-live-step="size" data-by="-5" aria-label="Smaller">−</button><input type="number" id="liveAreaSize" data-live-size min="5" max="300" step="5" value="20" inputmode="numeric" autocomplete="off"><button class="btn" type="button" data-live-step="size" data-by="5" aria-label="Bigger">+</button></div><div class="live-num" data-live-widthrow hidden><label for="liveAreaWidth">Width (ft)</label><button class="btn" type="button" data-live-step="width" data-by="-5" aria-label="Narrower">−</button><input type="number" id="liveAreaWidth" data-live-width min="5" max="30" step="5" value="5" inputmode="numeric" autocomplete="off"><button class="btn" type="button" data-live-step="width" data-by="5" aria-label="Wider">+</button></div><div class="live-area-mine"><span class="muted">Your areas</span><ul class="live-area-list" id="liveAreaMine" aria-live="polite"></ul></div></div>
+  <div class="live-area-panel live-status-panel" id="liveStatusPanel" role="group" aria-label="Your hero's conditions" hidden></div>
+  <div class="live-area-panel live-dice-panel" id="liveDicePanel" role="group" aria-label="Dice" hidden><div class="live-status-who" id="liveDiceWho" role="group" aria-label="Hero" hidden></div><div class="live-shapes" role="group" aria-label="Die"><button class="btn" type="button" data-live-die="4" aria-pressed="false">d4</button><button class="btn" type="button" data-live-die="6" aria-pressed="false">d6</button><button class="btn" type="button" data-live-die="8" aria-pressed="false">d8</button><button class="btn" type="button" data-live-die="10" aria-pressed="false">d10</button><button class="btn" type="button" data-live-die="12" aria-pressed="false">d12</button><button class="btn" type="button" data-live-die="20" aria-pressed="true">d20</button><button class="btn" type="button" data-live-die="100" aria-pressed="false">d100</button></div><div class="live-num"><label for="liveDiceCount">Dice</label><button class="btn" type="button" data-live-dstep="n" data-by="-1" aria-label="One die fewer">−</button><input type="number" id="liveDiceCount" data-live-dcount min="1" max="10" step="1" value="1" inputmode="numeric" autocomplete="off"><button class="btn" type="button" data-live-dstep="n" data-by="1" aria-label="One die more">+</button></div><div class="live-num"><label for="liveDiceMod">Modifier</label><button class="btn" type="button" data-live-dstep="mod" data-by="-1" aria-label="Modifier down">−</button><input type="number" id="liveDiceMod" data-live-dmod min="-20" max="20" step="1" value="0" inputmode="numeric" autocomplete="off"><button class="btn" type="button" data-live-dstep="mod" data-by="1" aria-label="Modifier up">+</button></div><div class="live-shapes" data-live-dmoderow role="group" aria-label="d20 roll"><button class="btn" type="button" data-live-dmode="normal" aria-pressed="true">Normal</button><button class="btn" type="button" data-live-dmode="adv" aria-pressed="false">Advantage</button><button class="btn" type="button" data-live-dmode="dis" aria-pressed="false">Disadvantage</button></div><button class="btn primary" type="button" id="liveDiceRoll">🎲 Roll <span id="liveDiceExpr">1d20</span></button><span class="hint">Everyone at the table sees the roll.</span></div>
+</section>
 </main>
 
 <div id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupTitle"><div class="box">
@@ -1014,6 +1075,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
   <p id="impCampOut" class="imp-err" aria-live="polite"></p>
   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" type="button" id="impCampCancel" style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" id="impCampGo" style="flex:0 0 auto">Import</button></div>
 </div></div>
+<div id="liveCondModal" role="dialog" aria-modal="true" aria-labelledby="liveCondTitle"><div class="box"><div id="liveCondBody"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="liveCondClose">Done</button></div></div></div>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMsg"><div class="box"><h3 id="modalTitle">Are you sure?</h3><p id="modalMsg"></p><div class="confirm-actions"><button type="button" class="btn" id="modalNo">Cancel</button><button type="button" class="btn danger" id="modalYes">Confirm</button></div></div></div>
 <dialog class="card" id="installHelp" aria-labelledby="installHelpTitle">
   <h3 id="installHelpTitle">Install the Forge</h3>
@@ -1042,8 +1104,10 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <p id="mapPreviewHelp" class="muted">Drag or use the arrow keys to orbit. Scroll or pinch to zoom.</p>
   </div>
 </dialog>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div><div id="rollAnnounce" class="sr-only" aria-live="polite"></div>
 
+<div id="forgeWorkspaceStatus" class="card" hidden><span role="status"></span> <button class="btn" type="button" hidden>Try again</button></div>
+<template id="forge-workspace-scripts">
 <!-- The built-in spells, monsters and items, then the app. npm run build writes these into public/assets/ with a fingerprint in each name. -->
 <script defer src="/assets/spells.js"></script>
 <script defer src="/assets/monsters.js"></script>
@@ -1055,5 +1119,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
 <script defer src="/assets/extra-books.js"></script>
 <script defer src="/assets/app.js"></script>
 <script type="module" src="/portal.js"></script>
+</template>
+<script src="/assets/entry.js"></script>
 </body>
 </html>

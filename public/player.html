@@ -13,21 +13,30 @@
   #wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#c9b48a;font-family:Cinzel,Georgia,serif;text-align:center;pointer-events:none}
   #wait img{width:clamp(120px,27vw,280px);max-height:28vh;object-fit:contain;height:auto}
   #wait h1{margin:0;font-size:clamp(22px,4vw,44px);font-weight:700;letter-spacing:.04em}
-  #wait p{margin:0;font-family:'Crimson Pro',Georgia,serif;font-style:italic;font-size:clamp(14px,1.6vw,20px);color:#8c7a5a}
+  #wait p{margin:0;font-family:'Crimson Pro',Georgia,serif;font-style:italic;font-size:clamp(14px,1.6vw,20px);color:#d4bf98}
   #wait{box-sizing:border-box;padding:clamp(20px,5vw,72px);color:#f3d7a0;
     background:radial-gradient(ellipse at center,#140e09d9,#0d09078c 75%,#0d0907),url("/assets/realms-unbound-maproom.webp") center/cover no-repeat #0d0907;
     box-shadow:inset 0 0 0 5px #1b1008,inset 0 0 0 6px #bc8742,inset 0 0 0 10px #27180c,inset 0 0 0 11px #73542d}
   #wait h1{border-top:1px solid #bc8742;padding-top:14px;text-shadow:0 2px 4px #000}
   #wait p{color:#e3cba1}
   #wait[hidden]{display:none}
-  #hint{position:fixed;right:12px;bottom:10px;font:13px Georgia,serif;color:#d1bfa4;opacity:.9;transition:opacity 1s}
-  body.idle #hint{opacity:0}
+  #playerFullscreen{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));
+    min-height:44px;max-width:calc(100vw - 24px);padding:8px 16px;border:1px solid #bc8742;border-radius:6px;
+    background:#211509;color:#f3d7a0;font:16px Georgia,serif;cursor:pointer}
+  #playerFullscreen:focus-visible{outline:2px solid #f4dbab;outline-offset:3px}
+  body.idle.display-active #playerFullscreen:not(:focus-visible){opacity:.65}
+  #fullscreenStatus{position:fixed;right:12px;bottom:64px;max-width:calc(100vw - 24px);margin:0;
+    font:14px Georgia,serif;color:#f3d7a0;background:#211509}
+  #fullscreenStatus:not(:empty){padding:6px 8px}
 </style>
 </head>
 <body>
-<canvas id="tv"></canvas>
+<main aria-label="Player display">
+<canvas id="tv" role="img" aria-label="Shared map or turn order"></canvas>
 <div id="wait"><img src="/assets/realms-unbound-wordmark-v1.webp" width="477" height="205" alt="Realms Unbound"><h1>Waiting for the DM…</h1><p>The map appears here when the DM shares it.</p></div>
-<div id="hint">Double-click for full screen</div>
+<button type="button" id="playerFullscreen" hidden>Full screen</button>
+<p id="fullscreenStatus" role="status"></p>
+</main>
 <script>
 (() => {
   const cv = document.getElementById("tv"), g = cv.getContext("2d"), wait = document.getElementById("wait");
@@ -71,14 +80,14 @@
         if (version < shown) { bmp.close(); return; }
         shown = version;
         if (img?.close) img.close();
-        img = bmp; wait.hidden = true; draw(); window.tvFrames++;
+        img = bmp; wait.hidden = true; document.body.classList.add("display-active"); draw(); window.tvFrames++;
       } catch (err) { /* ignore a broken frame */ }
     } else if (m.t === "ping" && img) {
       pings.push({ x: +m.x || 0, y: +m.y || 0, t: performance.now() }); requestAnimationFrame(draw);
     } else if (m.t === "bye") {
       shown = ++arrival;
       if (img?.close) img.close();
-      img = null; wait.hidden = false; draw();
+      img = null; wait.hidden = false; document.body.classList.remove("display-active"); draw();
     }
   };
   if (ch) ch.onmessage = e => receive(e.data);
@@ -86,7 +95,25 @@
     if (e.origin === location.origin && e.source === owner && e.data?.kind === kind) receive(e.data);
   });
   addEventListener("resize", draw);
-  addEventListener("dblclick", () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); });
+  const fullButton = document.getElementById("playerFullscreen");
+  const status = document.getElementById("fullscreenStatus");
+  if (document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === "function" && typeof document.exitFullscreen === "function") {
+    fullButton.hidden = false;
+    const syncFullButton = () => { fullButton.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; };
+    document.addEventListener("fullscreenchange", syncFullButton);
+    const toggleFullscreen = async () => {
+      status.textContent = "";
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+        syncFullButton();
+      } catch { status.textContent = "Full screen is unavailable in this window."; }
+    };
+    fullButton.addEventListener("click", toggleFullscreen);
+    addEventListener("dblclick", e => {
+      if (!e.target.closest("#playerFullscreen") && matchMedia("(pointer:fine)").matches) toggleFullscreen();
+    });
+  }
   let idle; addEventListener("mousemove", () => { document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 2500); });
   idle = setTimeout(() => document.body.classList.add("idle"), 4000);
   addEventListener("pagehide", () => up?.postMessage({ t: "bye" }));

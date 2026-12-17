@@ -110,7 +110,7 @@ select option{background:#1c1510}
 .field label:not(.check):not(.opt),.lbl{color:#d9c19a}
 .card,.sec,#modal .box,#backupModal .box,#impCharModal .box,#impCampModal .box,#bulkModal .box,#lvModal .box,#featModal .box,#choiceModal .box,#actModal .box{
   border:1px solid #6b4a27;box-shadow:inset 0 0 0 1px #0008,inset 0 1px 0 #ffe3a422,0 8px 22px #000a;backdrop-filter:none}
-.sec-h h3,.gen-title{color:var(--ru-gold);text-shadow:0 2px 3px #000}
+.sec-h :is(h3,.ru-sub-heading),.gen-title{color:var(--ru-gold);text-shadow:0 2px 3px #000}
 
 /* ---- the side menu: gold-edged panel, crimson selected row ---- */
 #fside{top:var(--hdr-live,64px);background:linear-gradient(180deg,#1b140d,#0d0a07);backdrop-filter:none;-webkit-backdrop-filter:none;
@@ -137,7 +137,7 @@ body:has(#view-home.active) main{max-width:1440px}
 .ru-hero-art{padding-left:clamp(36px,8vw,140px);padding-bottom:15%}
 .ru-hero-art img{width:82%;max-width:560px;height:auto;filter:drop-shadow(0 6px 5px #000c)}
 .ru-hero-copy{text-align:center;padding:8px clamp(10px,3.5vw,55px) 8px 0}
-.ru-hero-copy h2{font-size:clamp(29px,3.1vw,49px);line-height:1.12;color:#f5dfb8;text-shadow:0 3px 8px #000;margin:12px 0 7px;letter-spacing:-.02em}
+.ru-hero-copy h1{font-size:clamp(29px,3.1vw,49px);line-height:1.12;color:#f5dfb8;text-shadow:0 3px 8px #000;margin:12px 0 7px;letter-spacing:-.02em}
 .ru-rule{display:flex;align-items:center;justify-content:center;gap:10px;width:min(320px,70%);margin:10px auto;color:#dbab60}
 .ru-rule::before,.ru-rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#aa7e3b)}
 .ru-rule::after{transform:rotate(180deg)}
@@ -200,7 +200,7 @@ body:has(#view-home.active) main{max-width:min(96vw,2300px)}
 #view-home .ru-hero-art{padding-left:clamp(24px,7.8vw,170px);padding-bottom:10%;min-width:0}
 #view-home .ru-hero-art img{width:92%;max-width:900px}
 #view-home .ru-hero-copy{min-width:0;padding:10px clamp(8px,2.7vw,60px) 12px 0;background:radial-gradient(ellipse,#0b08058c,transparent 72%)}
-#view-home .ru-hero-copy h2{font-size:clamp(30px,3.25vw,77px);font-weight:700;line-height:1.1;margin:8px 0 10px}
+#view-home .ru-hero-copy h1{font-size:clamp(30px,3.25vw,77px);font-weight:700;line-height:1.1;margin:8px 0 10px}
 #view-home .ru-rule{width:86%;max-width:620px;margin:12px auto;color:#f0c376}
 #view-home .ru-rule span{font-size:17px}
 #view-home .ru-intro{max-width:32ch;margin:14px auto clamp(18px,2.2vw,42px);font-size:clamp(18px,1.9vw,40px);line-height:1.3}
@@ -229,7 +229,7 @@ body:has(#view-home.active) main{max-width:min(96vw,2300px)}
 @media(hover:hover){#view-home .ru-ornate:hover{background:var(--ru-selected);box-shadow:inset 0 4px 10px #ffc28d45,inset 0 -7px 16px #320503c9,inset 0 0 0 4px #6d220b}}
 @media(min-width:1450px){body:has(#view-home.active) header{min-height:clamp(64px,4.1vw,105px);padding-inline:4vw;gap:clamp(18px,2vw,50px)}body:has(#view-home.active) .ru-brand img{width:clamp(135px,8vw,205px)}body:has(#view-home.active) .ru-link{font-size:clamp(17px,1.1vw,26px);padding:10px 19px}body:has(#view-home.active) .ru-link.active::after{border-width:13px}}
 @media(min-width:761px) and (max-width:1100px){#view-home .ru-hero{grid-template-columns:48% 52%;min-height:310px}#view-home .ru-hero-art{padding-left:10px}#view-home .ru-role{padding:11px 8px;gap:6px}#view-home .ru-role strong{font-size:19px}#view-home .ru-role small{font-size:12px}#view-home .ru-home-role-icon{width:42px;height:42px}#view-home .ru-features{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){body:has(#view-home.active){background-size:100% auto!important;background-repeat:no-repeat!important}body:has(#view-home.active) main{max-width:100%}#view-home{padding-top:4px;padding-bottom:12px}#view-home .ru-hero{display:flex;flex-direction:column;min-height:0}#view-home .ru-hero-art{padding:0;height:clamp(100px,29vw,210px);width:100%}#view-home .ru-hero-copy{width:100%;max-width:540px;padding:8px 4px 12px;background:linear-gradient(180deg,#0b090752,#0b0907bd 38%,#0b0907c2)}#view-home .ru-hero-copy h2{font-size:clamp(26px,7.2vw,39px)}#view-home .ru-intro{font-size:clamp(16px,4.4vw,23px);margin:9px auto 15px}#view-home .ru-rule{margin:8px auto}#view-home .ru-roles{grid-template-columns:1fr;gap:8px}#view-home .ru-role{min-height:68px;--frame:12px;justify-content:flex-start;gap:14px;padding:9px 16px}#view-home .ru-role strong{font-size:23px}#view-home .ru-role small{font-size:13px}#view-home .ru-home-role-icon{width:47px;height:47px}#view-home .ru-features{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}#view-home .ru-feature{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;justify-items:start;align-content:center;text-align:left;min-height:88px;--frame:10px;padding:9px;gap:3px 7px}#view-home .ru-home-tile-icon{width:42px;height:42px;grid-row:1/3;grid-column:1}#view-home .ru-feature strong{grid-column:2;font-size:clamp(14px,3.9vw,20px);overflow-wrap:anywhere}#view-home .ru-feature small{grid-column:2;font-size:11px;line-height:1.2}}
+@media(max-width:760px){body:has(#view-home.active){background-size:100% auto!important;background-repeat:no-repeat!important}body:has(#view-home.active) main{max-width:100%}#view-home{padding-top:4px;padding-bottom:12px}#view-home .ru-hero{display:flex;flex-direction:column;min-height:0}#view-home .ru-hero-art{padding:0;height:clamp(100px,29vw,210px);width:100%}#view-home .ru-hero-copy{width:100%;max-width:540px;padding:8px 4px 12px;background:linear-gradient(180deg,#0b090752,#0b0907bd 38%,#0b0907c2)}#view-home .ru-hero-copy h1{font-size:clamp(26px,7.2vw,39px)}#view-home .ru-intro{font-size:clamp(16px,4.4vw,23px);margin:9px auto 15px}#view-home .ru-rule{margin:8px auto}#view-home .ru-roles{grid-template-columns:1fr;gap:8px}#view-home .ru-role{min-height:68px;--frame:12px;justify-content:flex-start;gap:14px;padding:9px 16px}#view-home .ru-role strong{font-size:23px}#view-home .ru-role small{font-size:13px}#view-home .ru-home-role-icon{width:47px;height:47px}#view-home .ru-features{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}#view-home .ru-feature{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;justify-items:start;align-content:center;text-align:left;min-height:88px;--frame:10px;padding:9px;gap:3px 7px}#view-home .ru-home-tile-icon{width:42px;height:42px;grid-row:1/3;grid-column:1}#view-home .ru-feature strong{grid-column:2;font-size:clamp(14px,3.9vw,20px);overflow-wrap:anywhere}#view-home .ru-feature small{grid-column:2;font-size:11px;line-height:1.2}}
 @media(max-width:360px){#view-home .ru-feature{grid-template-columns:33px minmax(0,1fr);padding:8px 6px;gap:3px 5px}#view-home .ru-home-tile-icon{width:33px;height:33px}#view-home .ru-role strong{font-size:20px}}
 #view-home a[hidden]{display:none!important}
 
@@ -310,12 +310,12 @@ body:has(#view-home.active) main{max-width:min(96vw,2300px)}
 @media(min-width:761px) and (max-width:1100px){#view-home .ru-home-access-btn{font-size:13px;padding:8px 5px;gap:5px}}
 @media(max-width:760px){
  #view-home .ru-home-access{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
- #view-home .ru-home-access-btn{min-height:48px;padding:7px 6px;--frame:8px;gap:5px;font-size:clamp(12px,3.3vw,16px)}
+ #view-home .ru-home-access-btn{min-height:48px;padding:7px 6px;--frame:8px;gap:5px;font-size:clamp(14px,3.3vw,16px)}
  #view-home .ru-home-access-btn svg{width:22px;height:22px}
  #view-home .ru-hero-copy{padding-bottom:7px}
  #view-home .ru-features{margin-top:8px}
 }
-@media(max-width:360px){#view-home .ru-home-access-btn svg{width:18px;height:18px}#view-home .ru-home-access-btn{padding-inline:5px;font-size:12px}}
+@media(max-width:360px){#view-home .ru-home-access-btn svg{width:18px;height:18px}#view-home .ru-home-access-btn{padding-inline:5px;font-size:14px}}
 @media(min-width:761px) and (max-width:1100px) and (orientation:portrait){#view-home .ru-feature{min-height:clamp(137px,22vh,235px)}}
 
 /* RU_HOME_ANTIQUE_40: scoped, nine-slice aged brass frame. No behavior changes. */
@@ -365,8 +365,8 @@ body:has(#view-home.active) .ru-link.active::after,body:has(#view-home.active) .
 #ruRosterGallery{min-width:0;color:var(--ru-ivory);padding:clamp(8px,1.4vw,24px);background:linear-gradient(180deg,#120d09a0,#120d09e0),var(--ru-stone);border:1px solid #73542d;box-shadow:0 8px 24px #0008}
 .ru-roster-heading{min-height:clamp(112px,12vw,210px);display:grid;place-items:center;background:url('/assets/ru-roster-left.webp') left center/auto 100% no-repeat,url('/assets/ru-roster-right.webp') right center/auto 100% no-repeat;position:relative;overflow:hidden}
 .ru-roster-heading-copy{position:relative;text-align:center;padding:14px 12px;background:radial-gradient(ellipse,#100c09e8 40%,#100c0900 80%);width:min(100%,850px)}
-.ru-roster-heading h2{margin:0;display:flex;align-items:center;justify-content:center;gap:10px;font:600 clamp(28px,3.1vw,54px) Georgia,serif;color:#f3d7a0;text-shadow:0 3px 6px black}
-.ru-roster-heading h2 img{width:clamp(32px,4vw,60px);height:auto}
+.ru-roster-heading h1{margin:0;display:flex;align-items:center;justify-content:center;gap:10px;font:600 clamp(28px,3.1vw,54px) Georgia,serif;color:#f3d7a0;text-shadow:0 3px 6px black}
+.ru-roster-heading h1 img{width:clamp(32px,4vw,60px);height:auto}
 .ru-roster-heading p{margin:7px 0;font:italic clamp(15px,1.35vw,22px) Georgia,serif;color:#f0d7ac}
 .ru-roster-toolbar{display:grid;grid-template-columns:minmax(150px,2fr) repeat(3,minmax(115px,1fr)) auto auto;gap:10px;align-items:center;margin:14px 0 8px}
 .ru-roster-toolbar label{min-width:0;margin:0}.ru-roster-toolbar :is(input,select){width:100%;min-height:44px;border-color:#a77b41;color:#f5e8d1;background:var(--ru-antique-face);font-size:15px}
@@ -418,7 +418,7 @@ body:has(#view-home.active) .ru-link.active::after,body:has(#view-home.active) .
 .ru-sheet-vitals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.ru-sheet-vital{position:relative;background:var(--ru-antique-face);border:1px solid #986f3b;border-radius:4px;text-align:center;padding:10px 4px;min-width:0}.ru-sheet-vital::after{content:'';position:absolute;inset:0;pointer-events:none;border:11px solid transparent;border-image:url('/assets/ru-home-antique-frame.svg') 26 stretch}.ru-sheet-vital small{display:block;color:#e6c58d}.ru-sheet-vital strong{display:block;font:600 clamp(20px,2vw,29px) Georgia,serif;color:#fff0d3;overflow-wrap:anywhere}
 .ru-sheet-jumps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.ru-sheet-jumps button{flex:1 1 96px}.ru-sheet-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ru-sheet-quick button{flex:1 1 100px}
 @media(min-width:1450px){.ru-sheet-summary-content{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}.ru-sheet-vitals{margin-top:0}}
-@media(max-width:600px){#ruSheetSummary{display:none!important}#rosterMain .mobile-sheet-quick{background:var(--ru-antique-face);border-color:#a6763d}#rosterMain .mobile-sheet-quick .table-stats>div{color:#f5dfb6}#sheetTableTabs button[aria-selected=true]{background:var(--ru-antique-selected);border-color:#d9ac68}.ru-roster-entry .ru-roster-card{padding:11px 11px 4px}.ru-roster-actions{padding:4px 11px 11px}.ru-roster-actions .ru-roster-control{padding:7px 9px}}
+@media(max-width:600px){#rosterMain .mobile-sheet-quick{background:var(--ru-antique-face);border-color:#a6763d}#rosterMain .mobile-sheet-quick .table-stats>div{color:#f5dfb6}#sheetTableTabs button[aria-selected=true]{background:var(--ru-antique-selected);border-color:#d9ac68}.ru-roster-entry .ru-roster-card{padding:11px 11px 4px}.ru-roster-actions{padding:4px 11px 11px}.ru-roster-actions .ru-roster-control{padding:7px 9px}}
 /* Native roll controls remain recognizably clickable, not browser-default white buttons. */
 #rosterMain :is(.ab,.vit) .roll-b{background:var(--ru-antique-face);border:1px solid #83592e;color:#f7d8a3;border-radius:3px;font-family:Georgia,serif;cursor:pointer}
 #rosterMain :is(.ab,.vit) .roll-b:hover,#rosterMain :is(.ab,.vit) .roll-b:focus-visible{background:var(--ru-antique-selected);border-color:#d0a05c}
@@ -515,7 +515,8 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
 
 /* The shared Gestalt overview replaces the duplicate title and wide jump
    row, not the original track tags, build controls or progression buttons. */
-#ruSheetSummary[data-ru-gestalt]:not([hidden]) ~ #rosterMain :is([data-gbidentity],[data-ru-native-gestalt-nav]){
+#ruSheetSummary[data-ru-gestalt]:not([hidden]) ~ #rosterMain :is([data-gbidentity],[data-ru-native-gestalt-nav]),
+#rosterMain:has(#ruSheetSummary[data-ru-gestalt]:not([hidden])) :is([data-gbidentity],[data-ru-native-gestalt-nav]){
   display:none;
 }
 #ruSheetSummary[data-ru-gestalt] .ru-sheet-identity-meta p{
@@ -531,12 +532,6 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
   text-wrap:balance;
 }
 
-/* RU_COMPACT_PHONE_SHEET: the live sticky strip replaces the duplicate overview. */
-@media(max-width:600px){
-  .phone-table #view-roster.active #rosterMain .ru-compact-vitals>.sec-h{display:none}
-  .phone-table #view-roster.active #rosterMain .ru-compact-vitals{padding:0;border:0;background:none;box-shadow:none}
-  .phone-table #view-roster.active #rosterMain .ru-compact-vitals::after{display:none}
-}
 
 /* RU_CHARACTER_PORTRAIT — one framed image, no stretching or remote fetch. */
 #view-roster.active .ru-sheet-portrait{position:relative}
@@ -561,8 +556,8 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
 @media(max-width:600px){
   .ru-phone-portrait:not(.ru-gestalt-desktop-portrait){--ru-portrait-width:clamp(72px,23vw,104px);flex-basis:var(--ru-portrait-width);width:var(--ru-portrait-width);height:auto;aspect-ratio:4/5}
   .ru-phone-portrait-cue{right:3px;bottom:3px;padding:2px 4px;text-align:center}
-  .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],[data-readiness],.rc-grid){scroll-margin-top:calc(var(--hdr-live,52px) + 120px + 1.25 * clamp(72px,23vw,104px))}
-  .hdr-away .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],.rc-grid){scroll-margin-top:calc(env(safe-area-inset-top) + 120px + 1.25 * clamp(72px,23vw,104px))}
+  .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],[data-readiness],.rc-grid){scroll-margin-top:8px}
+  .hdr-away .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],.rc-grid){scroll-margin-top:8px}
 }
 .ru-portrait-dialog:has(.ru-portrait-view-image){width:min(94vw,660px);overflow:auto}
 .ru-portrait-view-image{display:block;width:100%;height:min(54dvh,520px);object-fit:contain;margin:8px 0 12px;background:#15100b}
@@ -620,10 +615,6 @@ body:has(#view-roster.active){
   box-shadow:var(--ru-sheet-shadow)!important;
   backdrop-filter:none;
 }
-#view-roster.active #rosterMain .ru-compact-vitals{
-  background:none!important;
-  box-shadow:none!important;
-}
 #view-roster.active #rosterMain :is(
   .atk-row,.rc-sk,.rc-inv tr,.rd-list li,.roll-dock,.prep-row,.sp-head,.sp-detail,
   .gb-res,.rc-res,.resource,.rc-coins,.table-strip-status button,
@@ -664,7 +655,7 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
 #view-home .ru-hero{min-height:clamp(235px,53svh,720px)}
 #view-home .ru-hero-art{padding-bottom:0}
 #view-home .ru-hero-art img{max-height:39svh;object-fit:contain}
-#view-home .ru-hero-copy h2{font-size:clamp(30px,min(3.25vw,6svh),77px)}
+#view-home .ru-hero-copy h1{font-size:clamp(30px,min(3.25vw,6svh),77px)}
 #view-home .ru-intro{margin-block:clamp(7px,1.4svh,16px) clamp(12px,2svh,30px);font-size:clamp(17px,min(1.9vw,3.2svh),40px)}
 #view-home .ru-role{min-height:clamp(62px,11svh,140px)}
 #view-home .ru-feature{min-height:clamp(92px,19svh,290px)}
@@ -675,19 +666,19 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
   #view-home .ru-hero{min-height:0}
   #view-home .ru-hero-art{height:clamp(40px,10svh,132px)}
   #view-home .ru-hero-copy{padding:4px 3px 3px}
-  #view-home .ru-hero-copy h2{font-size:clamp(24px,6.9vw,39px);margin:4px 0}
+  #view-home .ru-hero-copy h1{font-size:clamp(24px,6.9vw,39px);margin:4px 0}
   #view-home .ru-rule{margin:4px auto}
   #view-home .ru-intro{font-size:clamp(15px,4vw,23px);margin-block:5px 9px}
   #view-home .ru-roles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   #view-home .ru-role{min-height:60px;justify-content:center;gap:6px;padding:7px 5px}
   #view-home .ru-role strong{font-size:clamp(15px,4.15vw,24px)}
-  #view-home .ru-role small{font-size:clamp(10px,2.65vw,13px)}
+  #view-home .ru-role small{font-size:clamp(12px,2.8vw,14px)}
   #view-home .ru-home-role-icon{width:clamp(24px,7vw,42px);height:clamp(24px,7vw,42px)}
   #view-home .ru-features{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  #view-home .ru-feature{display:flex;min-height:80px;justify-content:center;text-align:center;padding:5px 3px;gap:3px}
+  #view-home .ru-feature{display:flex;min-height:96px;justify-content:center;text-align:center;padding:10px 7px;gap:3px}
   #view-home .ru-home-tile-icon{width:clamp(24px,7.2vw,44px);height:clamp(24px,7.2vw,44px)}
   #view-home .ru-feature strong{font-size:clamp(12px,3.15vw,18px)}
-  #view-home .ru-feature small{font-size:clamp(9px,2.3vw,12px)}
+  #view-home .ru-feature small{font-size:clamp(12px,2.6vw,14px)}
 }
 @media(max-width:600px) and (min-height:700px) and (orientation:portrait){
   #view-home .ru-roles,#view-home .ru-home-access{grid-template-columns:minmax(0,1fr);max-width:26rem;margin-inline:auto}
@@ -702,9 +693,9 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
   #view-home .ru-hero{min-height:42svh}
   #view-home .ru-feature{min-height:clamp(92px,17svh,180px)}
 }
-@media(max-width:375px) and (max-height:620px){
-  #view-home .ru-hero-art{height:9px}
-  #view-home .ru-feature{min-height:67px}
+@media(max-width:375px) and (max-height:690px){
+  #view-home .ru-hero-art{height:48px}
+  #view-home .ru-feature{min-height:94px}
 }
 
 /* Keep the desktop wordmark in the same coordinate space as the fixed
@@ -797,7 +788,7 @@ header > .ru-brand:focus-visible{outline-offset:2px}
   html.hdr-away .sheet-jump,html.hdr-away .phone-table .mobile-sheet-quick{top:var(--ru-brand-strip)}
   html.hdr-away .phone-table.table-switcher-open #pcSide{top:calc(var(--ru-brand-strip) + 8px)}
   html.hdr-away .phone-table:has(.ru-phone-portrait) #sheetTablePanels :is([id^=sec-],.rc-grid){
-    scroll-margin-top:calc(var(--ru-brand-strip) + 120px + 1.25 * clamp(72px,23vw,104px))
+    scroll-margin-top:8px
   }
   html.hdr-away:has(.phone-table .ru-phone-portrait){
     scroll-padding-block-start:calc(var(--ru-brand-strip) + 118px + 1.25 * clamp(72px,23vw,104px))
@@ -900,9 +891,9 @@ header > .ru-brand:focus-visible{outline-offset:2px}
   #fightWin.fight-minimized{bottom:calc(var(--mobile-nav-space,60px) + 10px + env(safe-area-inset-bottom))}
 }
 
-/* The landing toolbar (including update/install rows) scrolls with Home on phones.
-   Keep the compact sticky brand on tool pages, where it aids navigation. */
-@media(max-width:600px), (max-width:900px) and (max-height:500px) and (orientation:landscape){
+/* Let the landing toolbar scroll away on phones, including touch landscape.
+   A short desktop window must not send the Home wordmark offscreen. */
+@media(max-width:600px), (max-width:900px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse){
   html.on-home body > header{position:relative;transform:none}
   html.on-home #forgeReload{min-height:44px}
   html.on-home.hdr-away body > header > :not(.ru-brand){visibility:visible}
@@ -1024,6 +1015,7 @@ body:has(#view-roster.active) #sheetTableTabs [role="tab"]:focus-visible{
 #view-roster.active #rollDock .rd-mode{
   background:var(--ru-sheet-recess);
   border-color:var(--ru-sheet-border);
+  flex-wrap:wrap;max-inline-size:100%;
 }
 #view-roster.active #rollDock .rd-mode label:has(input:checked)>span{
   color:var(--ru-ivory);
@@ -1489,7 +1481,7 @@ body:has(#view-roster.active) #lvModal :is([data-lvno],[data-lvyes]){
   #view-roster.active>.layout{grid-template-columns:minmax(0,1fr)}
   #view-roster.active #rosterMain .mobile-sheet-quick{grid-template-columns:minmax(0,1fr)}
   #view-roster.active #rosterMain .table-strip-heading h3{
-    white-space:normal;overflow-wrap:anywhere;text-overflow:clip;
+    white-space:normal;overflow-wrap:break-word;hyphens:auto;text-overflow:clip;
   }
   #view-roster.active :is(.pc-main,#rosterMain,#sheetTablePanels,[data-sheet-panel],#sheetTablePanels details[data-table-details]){min-inline-size:0}
   #view-roster.active #sheetTablePanels>[data-sheet-panel]:not([hidden]){grid-template-columns:minmax(0,1fr)}
@@ -1887,7 +1879,7 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
   .ru-collection-search input{min-height:44px}
   #view-items .ru-collection-hero{padding:3px 8px;margin-bottom:5px}
   #view-items .ru-collection-hero h1{font-size:22px}
-  #view-items .ru-collection-hero p{font-size:12px;margin-top:2px}
+  #view-items .ru-collection-hero p{font-size:14px;margin-top:2px}
 }
 @media(max-width:600px){
   /* Keep both destination choices and the first item on the initial phone
@@ -1951,7 +1943,7 @@ html.ru-fire-paused .ru-fire-patch{animation-play-state:paused!important}
 
 /* Homebrew uses the same category dividers and selected state as the rules catalogs. */
 #hbSide .hb-kind{padding-block:5px;border-bottom:1px solid var(--ru-line);flex-wrap:wrap}
-#hbSide .hb-kind h4{font:600 16px Georgia,serif;color:var(--ru-gold-bright);letter-spacing:.015em}
+#hbSide .hb-kind h2{font:600 16px Georgia,serif;color:var(--ru-gold-bright);letter-spacing:.015em}
 #hbSide [data-hbsel].on{background:var(--ru-antique-selected);color:var(--ru-ivory);border-color:var(--ru-line)}
 #hbMain :is(.hb-row,.hb-fxrow,.hb-fxrow>*),#hbSide [data-hbsel]{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #hbMain .hb-row{padding:10px;border:1px solid var(--ru-line)}
@@ -2224,3 +2216,263 @@ body:has(#newsPanel:not([hidden])) #hbAlert{display:none}
   position:relative;top:auto;max-height:none;overflow:visible;scrollbar-gutter:auto;
 }
 #view-homebrew :is(#hbSide,#hbMain > .card)::after {content:none}
+
+/* Leave space between Home copy and the painted corners on narrow phones. */
+@media(max-width:374px){
+  #view-home .ru-features{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-home .ru-roles,#view-home .ru-home-access{grid-template-columns:1fr}
+  #view-home .ru-feature strong{font-size:14px}
+}
+@media(max-width:600px){
+  #mobileNavLinks a,#mobileMore{font-size:clamp(12px,3.5vw,14px)}
+  #mobileNavLinks a[href="#compendium"]{flex-grow:1.35}
+  [data-ru-workspace] :is(label,.btn.sm){font-size:max(13px,.8125rem)}
+  [data-ru-workspace] :is(input:not([type]),input[type=text],input[type=search],textarea,select){font-size:16px}
+  #view-home .ru-feature small{font-size:12px;line-height:1.3}
+  #view-home .ru-role small{font-size:13px;line-height:1.3}
+}
+@media(min-width:376px) and (max-width:600px) and (max-height:690px){
+  #view-home .ru-hero-art{height:clamp(90px,25vw,120px)}
+  #view-home .ru-roles,#view-home .ru-home-access{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-home .ru-features{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #view-home .ru-feature{min-height:70px;padding:7px 4px}
+  #view-home .ru-feature small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(min-width:601px){
+  #fside #sideFoldBtn{min-width:44px;min-height:44px}
+}
+#view-home :is(.ru-feature,.ru-role):focus-visible,
+#fside :is(a,button):focus-visible{
+  outline:2px solid var(--ru-gold-bright);outline-offset:-4px
+}
+.view :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+@media(prefers-reduced-motion:reduce){
+  section.view.active{animation:none}
+}
+/* Keep all six shortcuts in reach on short phones. Retain their descriptions
+   for assistive technology while using icon and title as the compact face. */
+@media(max-width:375px) and (max-height:690px){
+  #view-home .ru-roles,#view-home .ru-home-access{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-home .ru-features{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #view-home .ru-feature{min-height:66px;padding:6px 3px}
+  body:has(#view-home.active) main{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  #view-home .ru-feature strong{font-size:12px}
+  #view-home .ru-feature small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #view-home .ru-home-access-btn{font-size:13px}
+  #view-home .ru-role small{margin-top:2px}
+}
+
+/* Keep one page heading when alternate views hide their illustrated hero. */
+#view-map:not(.map-run)>#ruRunMapTitle,#view-roster.ru-gallery-open>#ruRosterSheetTitle{display:none}
+
+/* Cold Home can be painted before the full rules workspace downloads. */
+html.landing-only #storeBadge{display:none!important}
+#forgeWorkspaceStatus:not([hidden]){
+  position:fixed;z-index:45;bottom:calc(62px + env(safe-area-inset-bottom));
+  left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);
+}
+
+/* Encounters tab: compact rows that open into the planner */
+.encard .enc-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;min-height:44px}
+.encard .enc-rname{flex:1;min-width:140px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.encard .enc-row .enc-meta{margin:0}
+.encard .enc-rsum,.encard .enc-rstatus{font-size:13px;white-space:nowrap}
+.encard .enc-rstatus{border:1px solid var(--ru-line);border-radius:10px;padding:1px 8px;color:var(--ru-muted)}
+.encard.live .enc-rstatus{background:var(--ru-gold);color:#1a0f06;border-color:var(--ru-gold)}
+.encard .enc-chev{color:var(--ru-gold);transition:transform .15s;width:14px}
+.encard.open .enc-chev{transform:rotate(90deg)}
+.encard .enc-body{margin-top:10px;padding-top:10px;border-top:1px solid var(--ru-line)}
+.encard .enc-body[hidden]{display:none}
+.encard .add-foe input[type=search]{flex:1;min-width:200px}
+
+/* the yes/no box must sit above the full-screen fight window (z-index 62), or Complete combat and Re-roll could not be answered */
+#modal.open{z-index:70}
+
+/* One header card on the standard sheet (2026-12-16): the overview, scores, vitals,
+   conditions, character details and rests together. */
+#view-roster.active #rosterMain .sheet-head{padding:18px 20px;container-type:inline-size}
+#view-roster.active #rosterMain .sheet-head > .sheet-head-top:empty{display:none}
+#view-roster.active #rosterMain .sheet-head #ruSheetSummary{background:none;border:0;box-shadow:none;padding:0;margin:0 0 14px;isolation:auto}
+#view-roster.active #rosterMain .sheet-head #ruSheetSummary::after{display:none}
+#view-roster.active #rosterMain .sheet-head #ruSheetSummary .ru-sheet-head{grid-template-columns:clamp(120px,12vw,168px) minmax(0,1fr);gap:18px}
+#view-roster.active #rosterMain .sheet-head #ruSheetSummary .ru-sheet-portrait{aspect-ratio:4/5}
+#view-roster.active #rosterMain .sheet-head .abil{margin:0 0 10px}
+#view-roster.active #rosterMain .sheet-head :is(.ab,.vit){background:var(--ru-antique-face);border-color:#986f3b}
+#view-roster.active #rosterMain .sheet-head .ab{padding:6px 6px 8px;gap:2px}
+#view-roster.active #rosterMain .sheet-head .ab .n{font-size:14px;color:#f3d9a6;letter-spacing:.05em}
+#view-roster.active #rosterMain .sheet-head .ab .ab-line{order:1;display:flex;align-items:center;justify-content:center;gap:8px}
+#view-roster.active #rosterMain .sheet-head .ab .ab-in{width:2.2em;flex:0 0 auto;font-size:26px;padding:0}
+#view-roster.active #rosterMain .sheet-head .ab .m{min-height:30px;padding:0 10px;font-size:15px;border-radius:999px}
+#view-roster.active #rosterMain .sheet-head .ab .ab-line{padding-bottom:4px;margin:0 14% 2px;border-bottom:1px solid #8a6534}
+#view-roster.active #rosterMain .sheet-head .ab .sv{order:4;min-height:0;margin:0 auto;padding:2px 12px;border:1px solid transparent;background:none;font-size:14px;color:#fbe9c6}
+#view-roster.active #rosterMain .sheet-head .vitals{gap:8px}
+#view-roster.active #rosterMain .sheet-head .vit{display:flex;flex-direction:column-reverse;justify-content:center;gap:4px;padding:8px 6px}
+#view-roster.active #rosterMain .sheet-head .vit span{font-size:13px;color:#f3d9a6;letter-spacing:.04em;text-transform:none}
+#view-roster.active #rosterMain .sheet-head .vit :is(input,b){font-size:22px;background:transparent;border-color:transparent;color:#fff0d3}
+#view-roster.active #rosterMain .sheet-head #sec-conditions{margin:12px 0 0}
+#view-roster.active #rosterMain .sheet-head .rc-setup{margin:16px 0 0;padding:14px 0 0;border-top:1px solid #8a6534}
+#view-roster.active #rosterMain .sheet-head .rc-setup .rc-name{grid-column:span 2}
+#view-roster.active #rosterMain .sheet-head .rc-setup .rc-name .title-input{font-size:18px}
+#view-roster.active #rosterMain .sheet-head .sheet-head-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
+#view-roster.active #rosterMain .sheet-head .sheet-head-foot .ru-sheet-play-toolbar{flex:1 1 auto;margin:0;min-width:0}
+#view-roster.active #rosterMain .sheet-head .sheet-head-foot .rest-btns{margin-left:auto;display:flex;gap:8px}
+@media(max-width:600px){#view-roster.active #rosterMain .sheet-head{padding:11px}#view-roster.active #rosterMain .sheet-head .rc-setup .rc-name{grid-column:auto}}
+#view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-play-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-jumps{margin:0;gap:5px}
+#view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-jumps button{flex:0 0 auto;padding:5px 12px;min-height:40px;background:var(--ru-sheet-recess);border-color:var(--ru-sheet-button-rim)}
+#view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-jumps button::after{content:none}
+#view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-quick:empty{display:none}
+#view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(6,minmax(0,1fr))}
+@container (max-width:720px){#view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(3,minmax(0,1fr))}#view-roster.active #rosterMain .sheet-head .rc-setup .rc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#view-roster.active #rosterMain .sheet-head #sec-hp .vit:has([data-left="hd"]){grid-column:auto;flex-direction:column;gap:4px;padding-inline:6px}
+#view-roster.active #rosterMain .sheet-head #sec-hp .vit:has([data-left="hd"]) .ctr input{width:2.6em;font-size:20px}
+#view-roster.active #rosterMain .sheet-head #sec-hp .vit input{width:100%;min-width:0}
+@container (min-width:721px){#view-roster.active #rosterMain .sheet-head .rc-setup .rc-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* Attacks opens the play boxes under the header card; keep it on its own row as before. */
+@media(min-width:901px){#view-roster.active #rosterMain .sheet-boxes[data-ru-play-default] > #sec-attacks:not([data-section-width]):not([data-custom-width]){grid-column:1/-1}}
+
+/* The header card matches the approved mockup (2026-12-16): HP, AC, initiative and the portrait live in the
+   overview above, so their native controls hide there; the pencil or the HP/AC plates open name, HP and AC. */
+#view-roster.active #rosterMain .sheet-head:has(#ruSheetSummary:not([hidden])) :is(.vit-init,.portrait-box,.gen-sub){display:none}
+#view-roster.active #rosterMain .sheet-head:has(#ruSheetSummary:not([hidden])):not(.head-editing) :is(.vit-edit,.rc-name){display:none}
+#view-roster.active #rosterMain .sheet-head .vit-edit{order:10}
+#view-roster.active #rosterMain .sheet-head.head-editing .vit-edit{box-shadow:inset 0 0 0 2px #2b190d,0 0 0 1px #d0a05c}
+#view-roster.active #rosterMain .sheet-head.head-editing .rc-setup .rc-name{grid-column:1/-1;order:-1}
+#view-roster.active #rosterMain .sheet-head .vit-size select{font:20px Georgia,serif;color:#fff0d3;background:transparent;border:1px solid transparent;text-align:center;min-width:0;width:100%}
+#view-roster.active #rosterMain .sheet-head .vit-size b{font-size:20px}
+#view-roster.active #rosterMain .sheet-head .vit .vit-note{font-size:11px;color:#e6c58d}
+#view-roster.active #rosterMain .sheet-head .rc-setup{margin:14px 0 0;padding:14px 0 0;border-top:0;background:linear-gradient(90deg,transparent,#a8793d,transparent) top/100% 1px no-repeat}
+#view-roster.active #rosterMain .sheet-head .rc-grid{margin-top:0}
+#view-roster.active #rosterMain .sheet-head .rc-grid label{min-width:0;color:#e6c58d}
+#view-roster.active #rosterMain .sheet-head .rc-grid :is(input,select){min-width:0;width:100%}
+#view-roster.active #rosterMain .sheet-head .rc-sub-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;min-height:38px;padding:7px 9px;font:16px Georgia,serif;letter-spacing:0;text-transform:none;text-align:left;color:#fff0d3;background:#120c08;border:1px solid #6e5130;border-radius:4px;cursor:pointer}
+#view-roster.active #rosterMain .sheet-head .rc-sub-btn > span:first-child{min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.2} /* a long subclass wraps rather than reading "Pat…" */
+#view-roster.active #rosterMain .sheet-head .rc-sub-btn .rc-sub-act{flex:0 0 auto;font-size:12px;color:#e6c58d}
+#view-roster.active #rosterMain .sheet-head .rc-sub-btn.need .rc-sub-act{color:#f2a3a3}
+#view-roster.active #rosterMain .sheet-head .rc-sub-btn:is(:hover,:focus-visible){border-color:#d0a05c}
+#view-roster.active #rosterMain .sheet-head span.rc-sub-btn{cursor:default;color:#cdb68c}
+#view-roster.active #rosterMain .sheet-head .head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+#view-roster.active #rosterMain .sheet-head .head-actions :is(.lv-bar,.actions){display:contents}
+#view-roster.active #rosterMain .sheet-head .head-actions .btn{font-size:14px;padding:6px 14px;min-height:38px;margin:0}
+@media (pointer:coarse) and (min-width:700px){#view-roster.active #rosterMain .sheet-head .head-actions .btn{min-height:44px}}
+/* touch tablets (not landscape phones): every sheet-header control is a full 44px target, and an ability box too narrow for
+   its score and its 44px check button puts the button under the score instead of past the box's edge (QA, 2026-12-17) */
+@media (pointer:coarse) and (min-width:700px) and (min-height:600px){
+  #view-roster.active #rosterMain :is(.ru-sheet-edit,.ctr-b,.rc-sub-btn,.ru-sheet-jumps .btn){min-height:44px}
+  #view-roster.active #rosterMain :is(.ru-sheet-edit,.ctr-b){min-width:44px}
+  #view-roster.active #rosterMain .sheet-head .ab .m,#view-roster.active #rosterMain [data-ru-head-foot] .ru-sheet-jumps button{min-height:44px}
+  #view-roster.active #rosterMain .sheet-head .ab .ab-line{flex-wrap:wrap;gap:4px;margin:0 4% 2px}
+}
+#view-roster.active #rosterMain .sheet-head .head-actions .btn.danger:not(.primary){background:var(--ru-sheet-recess,#1a110b);color:#f2a3a3}
+#view-roster.active #rosterMain .sheet-head .rc-setup > .lv-bar{margin-top:10px}
+/* The HP and AC plates (quick edit) and the Roll initiative plate keep the square antique frame (owner, 2026-12-16). */
+#view-roster.active #ruSheetSummary button.ru-sheet-vital:is([data-ru-edit],[data-ru-initiative]){border-radius:4px;border:1px solid #986f3b;width:100%;min-width:0;font:inherit;color:#fff0d3;text-align:center;align-items:center;cursor:pointer}
+#view-roster.active #ruSheetSummary button.ru-sheet-vital:is([data-ru-edit],[data-ru-initiative])::after{content:''}
+#view-roster.active #ruSheetSummary button.ru-sheet-vital:is([data-ru-edit],[data-ru-initiative]):hover{border-color:#eabb79}
+#view-roster.active #ruSheetSummary button.ru-sheet-vital:is([data-ru-edit],[data-ru-initiative]):focus-visible{outline:2px solid #f1cf94;outline-offset:-3px}
+#view-roster.active #rosterMain .sheet-head button.rc-sub-btn{border-radius:4px}
+/* Every number in the header card uses the HP and AC plates' numerals, and labels stay in Georgia (owner, 2026-12-16). */
+/* :not(#ru-x) outweighs the sheet-wide sans-serif rule for roll numbers, whose :is() list holds an id. */
+#view-roster.active #rosterMain .sheet-head:not(#ru-x) :is(.ab-in,.ab .roll-b,.vit input,.vit:not(.vit-size) b,.vit .roll-b,.ctr,.ctr input,.rc-grid input[type=number]){
+  font-family:"Literata Numerals",Georgia,serif;font-weight:400;font-variant-numeric:lining-nums tabular-nums;
+}
+#view-roster.active #rosterMain .sheet-head :is(.ab .n,.vit span,.vit-size :is(b,select)){font-family:Georgia,serif}
+/* Inside the header card the overview draws no box of its own: no inset line, panel face or rounded edge (owner, 2026-12-16). !important beats the sheet-wide panel rule. */
+#view-roster.active #rosterMain .sheet-head:not(#ru-x) #ruSheetSummary{box-shadow:none!important;border:0;border-radius:0;background:none!important}
+#view-roster.active #rosterMain .sheet-head:not(#ru-x) #ruSheetSummary::after{content:none;display:none}
+
+/* The character sheet's font (owner's pick from ten rulebook-style options, 2026-12-16): Libre Baskerville,
+   SIL Open Font License, self-hosted. One family for headings, text and numbers across the sheet. */
+@font-face{font-family:"Libre Baskerville";src:url("/assets/ru-libre-baskerville-400.woff2") format("woff2");font-style:normal;font-weight:400 700;font-display:swap} /* one variable file covers 400 to 700, so bold is real */
+@font-face{font-family:"Libre Baskerville";src:url("/assets/ru-libre-baskerville-400-italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
+#view-roster.active :is(#rosterMain,#ruSheetSummary,#pcSide,#sheetTableTabs,#ruRosterGallery),
+#view-roster.active :is(#rosterMain,#ruSheetSummary,#pcSide,#sheetTableTabs,#ruRosterGallery) :is(*,input,select,button,textarea){
+  font-family:"Libre Baskerville",Georgia,serif!important;font-variant-numeric:lining-nums;
+}
+/* Baskerville runs wide: keep the header's plates and tiles on one line. */
+#view-roster.active #rosterMain .sheet-head :is(.vit>span,.ru-vital-caption span){font-size:12px}
+#view-roster.active #ruSheetSummary .ru-sheet-vital strong{font-size:clamp(18px,1.8vw,26px)}
+#view-roster.active #rosterMain .sheet-head #sec-hp .vit:has([data-left="hd"]) .ctr input{width:2.4em;font-size:17px;padding-inline:2px}
+#view-roster.active #rosterMain .sheet-head .rc-grid :is(input,select,.rc-sub-btn){font-size:15px;padding-inline:8px}
+/* Baskerville is wider than Georgia: scale the name to its column so a surname never breaks. */
+#view-roster.active #ruSheetSummary .ru-sheet-title h2{font-size:clamp(1.1rem,7.2cqi,2rem)}
+
+/* The Gestalt header card (2026-12-17, owner: "This should also be done for gestalt builds"). The Character setup panel
+   is the header: the overview on top, then score tiles with their saves, vitals, level and build, and the jumps and rests. */
+#view-roster.active #rosterMain .gb-head:has(#ruSheetSummary:not([hidden])) :is(.gb-head-h,#gbScoresHeading){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#view-roster.active #rosterMain .gb-head:has(#ruSheetSummary:not([hidden])) [data-gbidentity]{display:none}
+#view-roster.active #rosterMain .gb-head .gb-setup-group:first-child{border-top:0;padding-top:0}
+#view-roster.active #rosterMain .gb-head .gb-setup-body{gap:10px}
+#view-roster.active #rosterMain .gb-head .gb-vitals-group{border-top:0;padding-top:0}
+/* a Gestalt Initiative is shown, not rolled, so its plate is a plain box: square like the HP and AC plates */
+#view-roster.active #rosterMain .sheet-head #ruSheetSummary div.ru-sheet-vital{border-radius:4px;border:1px solid #986f3b}
+#view-roster.active #rosterMain .sheet-head #ruSheetSummary div.ru-sheet-vital::after{content:''}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-meta{justify-content:flex-end;margin:0 0 6px;font-size:13px}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid>div{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:6px 6px 8px;background:var(--ru-antique-face);border:1px solid #986f3b;border-radius:4px}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid dt{font-size:14px;color:#f3d9a6;letter-spacing:.05em}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid dd:not(.gb-save){display:flex;align-items:center;justify-content:center;gap:8px;padding-bottom:4px;margin:0 14% 2px;border-bottom:1px solid #8a6534}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid strong{font-size:26px;font-weight:400;color:#fff0d3}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid dd span{display:inline-flex;align-items:center;min-height:30px;padding:0 10px;font-size:15px;color:#fbe9c6;border:1px solid #8a6534;border-radius:999px;background:var(--ru-sheet-recess,#1a110b)}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid dd.gb-save{margin:0}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-grid :is(dd,strong,span,button){overflow-wrap:normal;white-space:nowrap}
+#view-roster.active #rosterMain .gb-head .ru-gb-ability-meta span[title]{display:none}
+#view-roster.active #rosterMain .gb-head:not(#ru-x) .gb-save-roll{display:block;margin:0 auto;min-height:0;padding:2px 12px;border:1px solid transparent;border-radius:999px;background:none;box-shadow:none;font-size:14px;color:#fbe9c6;cursor:pointer}
+#view-roster.active #rosterMain .gb-head:not(#ru-x) .gb-save-roll:is(:hover,:focus-visible){border-color:#d0a05c}
+#view-roster.active #rosterMain .gb-head .vitals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0}
+#view-roster.active #rosterMain .gb-head .vit{display:flex;flex-direction:column-reverse;justify-content:center;gap:4px;padding:8px 6px;min-width:0;text-align:center;background:var(--ru-antique-face);border:1px solid #986f3b;border-radius:4px}
+#view-roster.active #rosterMain .gb-head .vit input{width:100%;min-width:0;text-align:center}
+#view-roster.active #rosterMain .gb-head .vit b small,#view-roster.active #rosterMain .gb-head .vit span small{font-size:12px;color:#e6c58d}
+#view-roster.active #rosterMain .gb-head .gb-hp{margin:8px 0 0;flex-wrap:wrap;gap:8px}
+#view-roster.active #rosterMain .gb-head .gb-acts{display:flex;flex-wrap:wrap;gap:8px}
+#view-roster.active #rosterMain .gb-head :is(.gb-acts,[data-gbprogressions],[data-gblevel] .row) .btn{font-size:14px;padding:6px 14px;min-height:38px;margin:0}
+#view-roster.active #rosterMain .gb-head .gb-acts .btn.danger:not(.primary){background:var(--ru-sheet-recess,#1a110b);color:#f2a3a3}
+#view-roster.active #rosterMain .gb-head .sheet-head-foot .ru-sheet-quick{display:flex;gap:8px;margin-left:auto}
+#view-roster.active #rosterMain .gb-head .sheet-head-foot .ru-sheet-quick button{flex:0 0 auto;white-space:nowrap}
+@container (max-width:720px){
+  #view-roster.active #rosterMain .gb-head :is(.ru-gb-ability-grid,.vitals){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* the level row reads in words, not one letter per line, on a phone */
+#view-roster.active #rosterMain .gb-head [data-gblevel]>.row{overflow-wrap:normal}
+#view-roster.active #rosterMain .gb-head [data-gblevel]>.row>:is(.tag,.btn,.hint){white-space:nowrap;flex:0 0 auto}
+#view-roster.active #rosterMain .gb-head [data-gblevel]>.row>.lbl{flex:1 1 140px!important;min-width:0}
+@media(max-width:600px){#view-roster.active #rosterMain .gb-head [data-gblevel]>.row>.hint{white-space:normal;flex:1 1 100%}}
+/* a narrow sheet (a 1024-1180px window with the side menu and the quick character list open): the six ability boxes
+   go to two rows of three instead of overlapping (QA, 2026-12-17) */
+@container (max-width:560px){#view-roster.active #rosterMain .sheet-head .abil{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#view-home a[hidden]{display:none!important}
+
+/* Phones: the header card leads the Play tab (owner, 2026-12-17), under the sticky strip as before. */
+@media(max-width:600px){
+  .phone-table #view-roster.active #rosterMain .sheet-head{padding:10px}
+  .phone-table #view-roster.active #rosterMain .sheet-head #ruSheetSummary{margin:0 0 10px}
+  .phone-table #view-roster.active #rosterMain .sheet-head #ruSheetSummary .ru-sheet-head{grid-template-columns:84px minmax(0,1fr);gap:12px}
+  .phone-table #view-roster.active #rosterMain .sheet-head #ruSheetSummary .ru-sheet-vitals{gap:6px}
+  .phone-table #view-roster.active #rosterMain .sheet-head .abil{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}
+  .phone-table #view-roster.active #rosterMain .sheet-head .ab{display:flex;flex-direction:column;align-items:stretch;padding:5px 4px 6px}
+  .phone-table #view-roster.active #rosterMain .sheet-head .ab .n{font-size:13px}
+  .phone-table #view-roster.active #rosterMain .sheet-head .ab .ab-line{margin:0 4% 2px;gap:4px}
+  .phone-table #view-roster.active #rosterMain .sheet-head .ab .ab-in{width:2em;font-size:20px;min-height:44px}
+  .phone-table #view-roster.active #rosterMain .sheet-head .ab .m{min-height:44px;min-width:44px;padding:0 6px;font-size:14px}
+  .phone-table #view-roster.active #rosterMain .sheet-head .ab .sv{min-height:44px;padding:0 4px;font-size:13px}
+  .phone-table #view-roster.active #rosterMain .sheet-head .vitals{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .phone-table #view-roster.active #rosterMain .sheet-head .vit{padding:6px 4px;gap:2px}
+  .phone-table #view-roster.active #rosterMain .sheet-head .vit span{font-size:12px;line-height:1.2}
+  .phone-table #view-roster.active #rosterMain .sheet-head .vit :is(input,b){font-size:19px}
+  .phone-table #view-roster.active #rosterMain .sheet-head [data-ru-head-foot] .ru-sheet-jumps{display:none}
+  .phone-table #view-roster.active #rosterMain .sheet-head .sheet-head-foot{margin:12px 0 0}
+  .phone-table #view-roster.active #rosterMain .sheet-head .sheet-head-foot .rest-btns{margin:0;flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr}
+}
+/* Phones, Play tab: the sticky strip and the header card read as ONE piece, like the laptop's header (owner,
+   2026-12-17: "all of the stats etc should all be in one piece"). The strip already shows the portrait and name, so
+   the card drops its second portrait and name and keeps the class line and the pencil; the card butts onto the strip
+   at the same width, with no top frame of its own. */
+@media(max-width:600px){
+  .phone-table #view-roster.active #rosterMain:has(#sheetTablePanels[data-active=play] .sheet-head #ruSheetSummary:not([hidden])) .mobile-sheet-quick{margin-bottom:0}
+  .phone-table #view-roster.active #rosterMain #sheetTablePanels[data-active=play]:has(.sheet-head #ruSheetSummary:not([hidden])){margin-top:0}
+  .phone-table #view-roster.active #rosterMain #sheetTablePanels[data-active=play] #sheet-panel-play>.sheet-head:has(#ruSheetSummary:not([hidden])){margin-inline:-6px}
+  .phone-table #view-roster.active #rosterMain #sheetTablePanels[data-active=play] #sheet-panel-play>.sheet-head:has(#ruSheetSummary:not([hidden]))::after{border-top-width:0}
+  .phone-table #view-roster.active #rosterMain #sheet-panel-play .sheet-head #ruSheetSummary :is(.ru-sheet-portrait,.ru-sheet-title){display:none}
+  .phone-table #view-roster.active #rosterMain #sheet-panel-play .sheet-head #ruSheetSummary .ru-sheet-head{display:block}
+  .phone-table #view-roster.active #rosterMain #sheet-panel-play .sheet-head #ruSheetSummary .ru-sheet-identity-meta{margin:0}
+}

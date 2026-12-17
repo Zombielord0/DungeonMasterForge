@@ -4,6 +4,7 @@
 import { accountArt } from "./account-art.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { LOAN_FIELD, StoredSpellError, currentLoan, loanSpell, stripClientLoan, preserveLoanOnSheetSave, loanView, changeLoan } from "./stored-spell-loan.mjs";
+import { liveSdpOk, livePrune, liveBlank, liveIce, liveIsOn, LIVE_MAX_BLOCKED } from "./live.mjs";
 import optionsCatalog from "../../data/extra-options.json" with { type: "json" };
 import booksCatalog from "../../data/extra-books.json" with { type: "json" };
 const bookEdition = src => booksCatalog.books[src]?.ed || (/-2024$/.test(src) ? "2024" : "2014");
@@ -53,6 +54,17 @@ const MAX_REQ_IMAGE = 700_000;   // one screenshot, shrunk in the browser first 
 const MAX_REQ_PER_DAY = 20;
 // The app's owner: emails in the FORGE_OWNER_EMAILS setting (comma-separated), set in Netlify's environment variables.
 const isOwner = user => !!(user && user.email) && String(process.env.FORGE_OWNER_EMAILS || "").split(",").map(e => e.trim().toLowerCase()).filter(Boolean).includes(String(user.email).toLowerCase());
+/* Admins: the root admins above, plus anyone in the admins table. Always checked on the server. Being an admin adds the
+   Administrative tab and nothing else: the account still plays, hosts and joins campaigns like any other. */
+const isAdmin = async (user, db) => {
+  if (!user || !user.email) return false;
+  if (isOwner(user)) return true;
+  const { rows } = await db.query("SELECT 1 FROM admins WHERE email = $1", [String(user.email).toLowerCase()]);
+  return rows.length > 0;
+};
+const rootAdmins = () => String(process.env.FORGE_OWNER_EMAILS || "").split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
+const auditLog = (db, user, action, target) => db.query("INSERT INTO admin_audit (actor_id, actor_email, action, target) VALUES ($1, $2, $3, $4)",
+  [user.id, String(user.email || ""), action, clean(target, 200)]);
 const text = (s, max) => String(s ?? "").replace(/\r/g, "").trim().slice(0, max); // keeps line breaks, unlike clean()
 function requestData(p) {
   if (!p || typeof p !== "object") throw new HttpError(400, "Expected a request");
@@ -245,10 +257,146 @@ async function bump(pulse, cid, topic) {
     await pulse.update(cid.toLowerCase(), cur => ({ v: s, t: { ...((cur && cur.t) || {}), [topic]: s } }));
   } catch (e) { console.error("pulse bump failed", e && e.message); }
 }
-export async function handle(req, user, db, pulse, artwork) {
+/* ---- the live table's introductions (netlify/lib/live.mjs). One record per campaign in the `live` store:
+   { sid, dm, at, beat, blocked: [uid, ...], offers: { uid: { sdp, name, at } }, answers: { uid: { sdp, at } } }. uid and name are always stamped here
+   from the sign-in and the members table, never taken from a body. The live routes bump the `live` topic themselves
+   (only a new, closed or offered session; answers and reads don't) and return before the generic bump below. */
+async function liveRoute(req, user, db, pulse, live, cid, sub) {
+  try {
+    if (!user) throw new HttpError(401, "Please sign in");
+    if (!/^[0-9a-f-]{36}$/i.test(cid)) throw new HttpError(404, "Campaign not found");
+    if (!live) throw new HttpError(503, "Live table isn't available");
+    const m = req.method, key = cid.toLowerCase();
+    const role = await roleIn(db, cid, user.id), isDM = role === "dm";
+    const needDM = () => { if (!isDM) throw new HttpError(403, "Only the DM can do that"); };
+    const needPlayer = () => { if (isDM) throw new HttpError(403, "Only players send offers"); };
+    const read = async () => {
+      let r;
+      try { r = await live.read(key); } catch { throw new HttpError(503, "Live table isn't available"); }
+      return livePrune(r && typeof r === "object" ? r : liveBlank(), Date.now());
+    };
+    const write = async fn => {
+      let ok = false;
+      try { ok = await live.update(key, cur => livePrune(fn(cur && typeof cur === "object" ? cur : liveBlank()), Date.now())); } catch (e) { console.error("live update failed", e && e.message); }
+      if (!ok) throw new HttpError(503, "Live table is busy, try again");
+    };
+    const isOn = r => liveIsOn(r, Date.now());
+    const isBlocked = r => Array.isArray(r.blocked) && r.blocked.includes(user.id);
+    const ring = async () => { if (pulse) await bump(pulse, cid, "live"); };
+
+    if (!sub) {
+      if (m === "GET") {
+        const r = await read(); const on = isOn(r);
+        return json({ on, sid: on ? r.sid : null, removed: on && isBlocked(r) });
+      }
+      if (m === "POST") {
+        needDM();
+        const sid = stamp() + stamp();
+        await write(() => ({ sid, dm: user.id, at: Date.now(), beat: Date.now(), blocked: [], offers: {}, answers: {} }));
+        await ring(); return json({ sid }, 201);
+      }
+      if (m === "DELETE") {
+        /* with ?sid=, only that session ends: a tab that was taken over (its pagehide) can't end the newer table */
+        needDM();
+        const only = new URL(req.url).searchParams.get("sid");
+        let ended = false;
+        await write(r => { if (only && r.sid !== only) return r; ended = true; return liveBlank(); });
+        if (ended) await ring();
+        return json({ ok: true, ended });
+      }
+    }
+    if (sub === "beat" && m === "PUT") {
+      /* the hosting tab's heartbeat (about once a minute); doesn't ring the topic */
+      needDM();
+      const b = await body(req);
+      if (typeof b.sid !== "string") throw new HttpError(400, "That heartbeat isn't valid");
+      let stale = false;
+      await write(r => { if (!isOn(r) || r.sid !== b.sid || r.dm !== user.id) { stale = true; return r; } return { ...r, beat: Date.now() }; });
+      if (stale) throw new HttpError(409, "The table has closed");
+      return json({ ok: true });
+    }
+    if (sub === "block" && m === "PUT") {
+      /* the DM removes (or lets back in) one player for this session; Go live and End start a fresh list */
+      needDM();
+      const b = await body(req);
+      if (typeof b.sid !== "string" || typeof b.uid !== "string" || b.uid.length < 1 || b.uid.length > 64 || typeof b.on !== "boolean") throw new HttpError(400, "That isn't valid");
+      const cur = await read();
+      if (!isOn(cur) || cur.sid !== b.sid) throw new HttpError(409, "The table has changed, try again");
+      if (b.on && !(cur.blocked || []).includes(b.uid) && (cur.blocked || []).length >= LIVE_MAX_BLOCKED) throw new HttpError(400, "Too many removed players");
+      let stale = false, full = false;
+      await write(r => {
+        if (!isOn(r) || r.sid !== b.sid) { stale = true; return r; }
+        const list = (r.blocked || []).filter(u => u !== b.uid);
+        if (!b.on) return { ...r, blocked: list };
+        if (list.length >= LIVE_MAX_BLOCKED) { full = true; return r; }
+        const offers = { ...r.offers }, answers = { ...r.answers };
+        delete offers[b.uid]; delete answers[b.uid];
+        return { ...r, blocked: [...list, b.uid], offers, answers };
+      });
+      if (stale) throw new HttpError(409, "The table has changed, try again");
+      if (full) throw new HttpError(400, "Too many removed players");
+      return json({ ok: true });
+    }
+    if (sub === "offer" && m === "PUT") {
+      needPlayer();
+      const b = await body(req);
+      if (typeof b.sid !== "string" || !liveSdpOk(b.sdp)) throw new HttpError(400, "That offer isn't valid");
+      const cur = await read();
+      if (!isOn(cur) || cur.sid !== b.sid) throw new HttpError(409, "The table has changed, try again");
+      if (isBlocked(cur)) throw new HttpError(403, "The DM has removed you from this table", { removed: true });
+      const { rows } = await db.query("SELECT display_name FROM members WHERE campaign_id = $1 AND user_id = $2", [cid, user.id]);
+      const name = clean(rows[0] && rows[0].display_name, 40) || "Player";
+      let stale = false, removed = false;
+      await write(r => {
+        if (!isOn(r) || r.sid !== b.sid) { stale = true; return r; }
+        if (isBlocked(r)) { removed = true; return r; }
+        const answers = { ...r.answers }; delete answers[user.id];
+        return { ...r, offers: { ...r.offers, [user.id]: { sdp: b.sdp, name, at: Date.now() } }, answers };
+      });
+      if (stale) throw new HttpError(409, "The table has changed, try again");
+      if (removed) throw new HttpError(403, "The DM has removed you from this table", { removed: true });
+      await ring(); return json({ ok: true });
+    }
+    if (sub === "offers" && m === "GET") {
+      needDM();
+      const r = await read();
+      return json({ offers: Object.entries(r.offers).filter(([uid]) => !Object.hasOwn(r.answers, uid)).map(([uid, o]) => ({ uid, name: o.name, sdp: o.sdp })) });
+    }
+    if (sub === "answer" && m === "PUT") {
+      needDM();
+      const b = await body(req);
+      if (typeof b.uid !== "string" || !liveSdpOk(b.sdp)) throw new HttpError(400, "That answer isn't valid");
+      const cur = await read();
+      if (!isOn(cur) || cur.dm !== user.id) throw new HttpError(409, "The table has changed, try again");
+      if (!Object.hasOwn(cur.offers, b.uid)) throw new HttpError(404, "No offer from that player");
+      await write(r => {
+        if (!Object.hasOwn(r.offers, b.uid)) return r;
+        const offers = { ...r.offers }; delete offers[b.uid];
+        return { ...r, offers, answers: { ...r.answers, [b.uid]: { sdp: b.sdp, at: Date.now() } } };
+      });
+      return json({ ok: true });
+    }
+    if (sub === "answer" && m === "GET") {
+      const r = await read();
+      /* `closed` lets a joining player stop waiting at once when the table has gone */
+      return json({ sdp: !isBlocked(r) && Object.hasOwn(r.answers, user.id) ? r.answers[user.id].sdp : null, ...(isOn(r) ? {} : { closed: true }) });
+    }
+    throw new HttpError(404, "Not found");
+  } catch (e) {
+    if (e instanceof HttpError) return json({ error: e.message, ...(e.extra || {}) }, e.status);
+    console.error(e);
+    return json({ error: "Something went wrong on the server" }, 500);
+  }
+}
+export async function handle(req, user, db, pulse, artwork, live) {
   const url = new URL(req.url), m = req.method;
   if (url.pathname.startsWith("/api/me/art/")) return accountArt(req,user,db,artwork);
   const [a, cid, b, id] = url.pathname.replace(/^\/api\/?/, "").replace(/\/$/, "").split("/").filter(Boolean);
+  if (a === "live" && cid === "ice" && !b && m === "GET") {
+    if (!user) return json({ error: "Please sign in" }, 401);
+    return json(await liveIce(globalThis.process?.env, (u, o) => fetch(u, o)));
+  }
+  if (a === "campaigns" && cid && b === "live" && (!id || ["offer", "offers", "answer", "beat", "block"].includes(id))) return liveRoute(req, user, db, pulse, live, cid, id);
   if (a === "campaigns" && cid && b === "pulse" && !id && m === "GET") {
     if (!user) return json({ error: "Please sign in" }, 401);
     if (!/^[0-9a-f-]{36}$/i.test(cid)) return json({ error: "Campaign not found" }, 404);
@@ -294,7 +442,7 @@ async function route(req, user, db) {
       const { rows: [campaignDefaults] } = await db.query(
         "SELECT data, version FROM user_docs WHERE user_id = $1 AND id = $2 AND deleted_at IS NULL", [user.id, CAMPAIGN_DEFAULTS_DOC]);
       return json({
-        user: { id: user.id, email: user.email, name: user.name }, owner: isOwner(user), campaignDefaults: campaignDefaults || null,
+        user: { id: user.id, email: user.email, name: user.name }, owner: isOwner(user), admin: await isAdmin(user, db), campaignDefaults: campaignDefaults || null,
         campaigns: rows.map(r => ({ id: r.id, name: r.name, role: r.role, displayName: r.display_name, code: r.role === "dm" ? r.code : undefined, trackerSetup: r.tracker_setup || undefined })),
       });
     }
@@ -328,9 +476,89 @@ async function route(req, user, db) {
       return json({ emailMode:p.emailMode, emailDelivery:false });
     }
 
+    // ---- the Administrative tab (admins only; checked here on the server). Read-only for other people's data. ----
+    if (a === "admin") {
+      if (!(await isAdmin(user, db))) throw new HttpError(403, "Admins only");
+      const UUID = /^[0-9a-f-]{36}$/i;
+      if (cid === "overview" && m === "GET") {
+        const q = async sql => (await db.query(sql)).rows[0].n;
+        const { rows: st } = await db.query("SELECT status, count(*)::int AS n FROM feature_requests GROUP BY status");
+        const { rows: kinds } = await db.query("SELECT data->>'kind' AS kind, count(*)::int AS n FROM feature_requests WHERE status IN ('new','planned','in-progress') GROUP BY 1");
+        return json({
+          campaigns: await q("SELECT count(*)::int AS n FROM campaigns"),
+          people: await q("SELECT count(DISTINCT user_id)::int AS n FROM members"),
+          characters: await q("SELECT count(*)::int AS n FROM characters WHERE deleted_at IS NULL"),
+          pendingHomebrew: await q("SELECT count(*)::int AS n FROM homebrew_requests"),
+          requestsByStatus: Object.fromEntries(st.map(r => [r.status, r.n])),
+          openByKind: Object.fromEntries(kinds.map(r => [r.kind || "feature", r.n])),
+          admins: rootAdmins().length + await q("SELECT count(*)::int AS n FROM admins"),
+        });
+      }
+      if (cid === "campaigns" && !b && m === "GET") {
+        const { rows } = await db.query(
+          `SELECT k.id, k.name, k.created_at,
+                  dm.display_name AS dm_name, dm.email AS dm_email,
+                  (SELECT count(*)::int FROM members x WHERE x.campaign_id = k.id) AS members,
+                  (SELECT count(*)::int FROM characters c WHERE c.campaign_id = k.id AND c.deleted_at IS NULL) AS characters,
+                  (SELECT max(c.updated_at) FROM characters c WHERE c.campaign_id = k.id) AS last_active,
+                  (SELECT count(*)::int FROM homebrew_requests h WHERE h.campaign_id = k.id) AS pending_homebrew
+             FROM campaigns k LEFT JOIN members dm ON dm.campaign_id = k.id AND dm.role = 'dm'
+            ORDER BY last_active DESC NULLS LAST, k.created_at DESC LIMIT 500`);
+        return json({ campaigns: rows.map(r => ({ id: r.id, name: r.name, createdAt: r.created_at, dmName: r.dm_name || "", dmEmail: r.dm_email || "",
+          members: r.members, characters: r.characters, lastActive: r.last_active, pendingHomebrew: r.pending_homebrew })) });
+      }
+      if (cid === "campaigns" && b && UUID.test(b) && !id && m === "GET") {
+        const { rows: [k] } = await db.query("SELECT id, name, created_at FROM campaigns WHERE id = $1", [b]);
+        if (!k) throw new HttpError(404, "That campaign no longer exists");
+        const { rows: members } = await db.query("SELECT user_id, email, display_name, role, joined_at FROM members WHERE campaign_id = $1 ORDER BY role, joined_at", [b]);
+        const { rows: chars } = await db.query(
+          "SELECT id, owner_id, data, version, updated_at FROM characters WHERE campaign_id = $1 AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 200", [b]);
+        const names = new Map(members.map(x => [x.user_id, x.display_name]));
+        await auditLog(db, user, "viewed campaign", `${k.name} (${k.id})`);
+        return json({ campaign: { id: k.id, name: k.name, createdAt: k.created_at },
+          members: members.map(x => ({ userId: x.user_id, email: x.email || "", name: x.display_name, role: x.role, joinedAt: x.joined_at })),
+          characters: chars.map(x => { const d = x.data || {}; return { id: x.id, owner: names.get(x.owner_id) || "", name: clean(d.name, 80), race: clean(d.race, 60), cls: clean(d.cls, 60),
+            level: num(d.level), updatedAt: x.updated_at, version: x.version }; }) });
+      }
+      if (cid === "campaigns" && b && UUID.test(b) && id === "characters" && c && m === "GET") {
+        const { rows: [x] } = await db.query("SELECT id, owner_id, data, version, updated_at FROM characters WHERE campaign_id = $1 AND id = $2 AND deleted_at IS NULL", [b, c]);
+        if (!x) throw new HttpError(404, "That character no longer exists");
+        const { rows: [o] } = await db.query("SELECT display_name FROM members WHERE campaign_id = $1 AND user_id = $2", [b, x.owner_id]);
+        const d = x.data || {};
+        await auditLog(db, user, "viewed character", `${clean(d.name, 80)} (${b}/${x.id})`);
+        /* read-only: the sheet's plain facts, never sent back anywhere */
+        return json({ character: { id: x.id, owner: o ? o.display_name : "", updatedAt: x.updated_at, version: x.version, data: d } });
+      }
+      if (cid === "admins" && !b && m === "GET") {
+        const { rows } = await db.query("SELECT email, added_by, added_at FROM admins ORDER BY added_at");
+        return json({ root: rootAdmins(), admins: rows.map(r => ({ email: r.email, addedBy: r.added_by, addedAt: r.added_at })) });
+      }
+      if (cid === "admins" && !b && m === "POST") {
+        const email = clean((await body(req)).email, 200).toLowerCase();
+        if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) throw new HttpError(400, "Enter the person's email address");
+        await db.query("INSERT INTO admins (email, added_by) VALUES ($1, $2) ON CONFLICT (email) DO NOTHING", [email, String(user.email).toLowerCase()]);
+        await auditLog(db, user, "made admin", email);
+        return json({ ok: true }, 201);
+      }
+      if (cid === "admins" && b && m === "DELETE") {
+        let email; try { email = clean(decodeURIComponent(b), 200).toLowerCase(); } catch { throw new HttpError(400, "That isn't a valid email"); }
+        if (rootAdmins().includes(email)) throw new HttpError(400, "That's a permanent admin (set in Netlify), so it can't be removed here");
+        if (email === String(user.email).toLowerCase()) throw new HttpError(400, "You can't remove your own admin access");
+        const { rowCount } = await db.query("DELETE FROM admins WHERE email = $1", [email]);
+        if (!rowCount) throw new HttpError(404, "That person isn't an admin");
+        await auditLog(db, user, "removed admin", email);
+        return json({ ok: true });
+      }
+      if (cid === "audit" && m === "GET") {
+        const { rows } = await db.query("SELECT actor_email, action, target, created_at FROM admin_audit ORDER BY created_at DESC, id DESC LIMIT 200");
+        return json({ entries: rows.map(r => ({ who: r.actor_email, action: r.action, target: r.target, at: r.created_at })) });
+      }
+      throw new HttpError(404, "Not found");
+    }
+
     // ---- feature requests: anyone signed in sends them and sees their own; the owner sees all and sets the status ----
     if (a === "requests") {
-      const owner = isOwner(user), rid = cid;
+      const owner = await isAdmin(user, db), rid = cid;
       if (rid && !/^[0-9a-f-]{36}$/i.test(rid)) throw new HttpError(404, "Not found");
       if (!rid && m === "GET") {
         const { rows } = owner
@@ -356,6 +584,7 @@ async function route(req, user, db) {
           `UPDATE feature_requests SET status = COALESCE($2, status), reply = COALESCE($3, reply), updated_at = now() WHERE id = $1 RETURNING *`,
           [rid, p.status ?? null, p.reply === undefined ? null : text(p.reply, 2000)]);
         if (!rows.length) throw new HttpError(404, "That request no longer exists");
+        await auditLog(db, user, "updated request", `${clean(rows[0].data && rows[0].data.title, 80)} → ${rows[0].status}`);
         return json({ request: { ...reqRow(rows[0], owner), mine: rows[0].user_id === user.id } });
       }
       if (rid && m === "DELETE") {
@@ -363,6 +592,7 @@ async function route(req, user, db) {
         if (!rows.length) throw new HttpError(404, "That request no longer exists");
         if (!owner && (rows[0].user_id !== user.id || rows[0].status !== "new")) throw new HttpError(403, "You can only take back your own requests that haven't been looked at yet");
         await db.query("DELETE FROM feature_requests WHERE id = $1", [rid]);
+        if (owner && rows[0].user_id !== user.id) await auditLog(db, user, "deleted request", rid);
         return json({ ok: true });
       }
       throw new HttpError(404, "Not found");

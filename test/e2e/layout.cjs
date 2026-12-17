@@ -13,8 +13,8 @@ const server = http.createServer((req, res) => {
 const TABS = ["generate", "npc", "monsters", "character", "roster", "spells", "feats", "items", "map", "tracker", "homebrew"];
 const SIZES = { phone: { width: 390, height: 640, touch: true }, tablet: { width: 768, height: 1024, touch: true }, laptop: { width: 1366, height: 768, touch: false } };
 // heights of small controls on a computer with a mouse, before this work (they must not change)
-const MOUSE_H = { ".btn.sm": 27, ".icon-btn": 26, ".ctr-b": 26, ".cond": 27, "#spLevels .chip": 32 };
-const TOUCH_SEL = [".btn.sm", ".icon-btn", ".ctr-b", ".cond", "#spLevels .chip"];
+const MOUSE_H = { ".btn.sm": 27, ".icon-btn:not(#sideFoldBtn)": 26, ".ctr-b": 26, ".cond": 27, "#spLevels .chip": 32 };
+const TOUCH_SEL = [".btn.sm", ".icon-btn:not(#sideFoldBtn)", ".ctr-b", ".cond", "#spLevels .chip"];
 
 async function page(browser, size, URL) {
   const S = SIZES[size] || size;
@@ -155,17 +155,31 @@ async function characterSetup(p) {
     }
     // tap sizes
     await go(p, URL, "roster");
-    const sizes = async () => p.evaluate(sels => Object.fromEntries(sels.map(s => [s, [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })])), TOUCH_SEL);
+    if (size !== "phone") {
+      const fold = await p.locator("#sideFoldBtn").boundingBox();
+      check(size + ": sidebar toggle is at least 44px", fold && fold.width >= 44 && fold.height >= 44);
+    }
+    const sizes = async () => p.evaluate(sels => Object.fromEntries(sels.map(s => [s, [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), !!(e.closest(".sheet-head .head-actions, #pcForm, #ruPlayFeatureDrawer, .ru-menu, #ruTopnav"))]; })])), TOUCH_SEL);
     if (size === "phone") {
       await p.getByRole("tab", { name: "Play", exact: true }).tap();
       const vitals = p.locator('details[data-table-details="vitals"]');
-      if (await vitals.getAttribute("open") === null) await vitals.locator("summary").tap();
+      if (await vitals.count() && await vitals.getAttribute("open") === null) await vitals.locator("summary").tap();
+    }
+    if (size === "phone") {
+      /* the header's Conditions button lands the box just under the header card, not behind the bottom bar */
+      await p.evaluate(() => scrollTo(0, 0));
+      await p.locator('.mobile-sheet-quick [data-jump="conditions"]').click().catch(() => { }); await p.waitForTimeout(1500);
+      const top = await p.evaluate(() => { const e = document.getElementById("sec-conditions"); return e ? e.getBoundingClientRect().top : -1; });
+      check("phone: the Conditions jump lands in the upper half of the screen", top >= 0 && top < 400, "top " + top);
+      await p.setViewportSize({ width: 320, height: 568 }); await p.locator("[data-rdtoggle]").first().click().catch(() => { }); await p.waitForTimeout(300);
+      check("phone: the open Rolls dock fits a 320px screen", await p.evaluate(() => document.documentElement.scrollWidth <= 320));
+      await p.setViewportSize({ width: 390, height: 640 });
     }
     const sz = await sizes(); await go(p, URL, "spells"); await p.evaluate(() => { const f = document.getElementById("spForm"); if (f) f.classList.add("filters-open"); }); Object.assign(sz, { "#spLevels .chip": (await sizes())["#spLevels .chip"] }); await p.evaluate(() => document.getElementById("spForm").classList.remove("filters-open"));
     for (const s of TOUCH_SEL) {
       const L = sz[s] || []; if (!L.length) { check(`${size}: ${s} found`, false, "none visible"); continue; }
       if (SIZES[size].touch) { const small = L.filter(([w, h]) => w < 40 || h < 40); check(`touch ${size}: ${s} is at least 40px`, !small.length, `${small.length}/${L.length} smaller, e.g. ${JSON.stringify(small[0])}`); }
-      else { const hs = [...new Set(L.map(x => x[1]))]; check(`mouse: ${s} keeps its size`, hs.every(h => Math.abs(h - MOUSE_H[s]) <= 1), `heights ${hs.join(",")} (was ${MOUSE_H[s]})`); }
+      else { /* the approved sheet header, Forge form and menu buttons have their own fixed sizes */ const hs = [...new Set(L.filter(x => !x[2]).map(x => x[1]))]; check(`mouse: ${s} keeps its size`, hs.every(h => Math.abs(h - MOUSE_H[s]) <= 1), `heights ${hs.join(",")} (was ${MOUSE_H[s]})`); }
     }
     if (size === "phone") {
       // labels

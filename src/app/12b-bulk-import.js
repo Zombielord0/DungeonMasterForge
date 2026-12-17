@@ -58,17 +58,20 @@ function csvParse(text) {
   text = String(text).replace(/^﻿/, "");
   const first = text.split(/\r?\n/, 1)[0] || "", n = c => first.split(c).length - 1;
   const delim = n("\t") > n(",") && n("\t") > n(";") ? "\t" : n(";") > n(",") ? ";" : ",";
-  const rows = []; let row = [], cell = "", q = false;
+  const rows = []; let row = [], cell = "", q = false, qRow = 0, line = 1; /* line: the file line being read, quoted line breaks included */
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
+    if (ch === "\n" || ch === "\r" && text[i + 1] !== "\n") line++;
     if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
-    if (ch === '"' && cell === "") { q = true; continue; }
+    if (ch === '"' && cell === "") { q = true; qRow = line; continue; }
     if (ch === delim) { row.push(cell); cell = ""; continue; }
     if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; continue; }
     cell += ch;
   }
   if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter(r => r.some(c => c.trim() !== ""));
+  const out = rows.filter(r => r.some(c => c.trim() !== ""));
+  if (q) out.openQuoteRow = qRow; /* a quote never closed swallowed the rest of the file (QA 2026-12-17) */
+  return out;
 }
 const csvCell = v => /[",\n\r;]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
 function biTemplate(kind) {
@@ -85,7 +88,9 @@ function biRead(text) {
     if (!Array.isArray(L)) return { error: "The JSON file should hold a list of entries, each with a kind and a name." };
     objs = L.filter(x => x && typeof x === "object").map(x => Object.fromEntries(Object.entries(x).map(([k, v]) => [biKey(k), biKey(k)==="boss_kit"&&v&&typeof v==="object"?JSON.stringify(v):Array.isArray(v) ? v.join(", ") : typeof v === "object" ? "" : v])));
   } else {
-    const rows = csvParse(t); if (rows.length < 2) return { error: "The file needs a header row and at least one entry. Start from a template." };
+    const rows = csvParse(t);
+    if (rows.openQuoteRow) return { error: `A quote mark on line ${rows.openQuoteRow} is never closed, so everything after it would be read as one cell. Close the quote (or remove it) and import again.` };
+    if (rows.length < 2) return { error: "The file needs a header row and at least one entry. Start from a template." };
     const head = rows[0].map(biKey);
     if (!head.includes("name")) return { error: "The header row has no name column. Start from a template, and keep its first row." };
     const kindOf = head.includes("kind") ? null : Object.keys(BI_COLS).find(k => BI_COLS[k].every(c => head.includes(c)));

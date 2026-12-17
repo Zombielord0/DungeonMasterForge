@@ -6,6 +6,7 @@ import pg from "pg";
 import { handle } from "../netlify/lib/api.mjs";
 import { describeChange } from "../netlify/lib/diff.mjs";
 import { pulseFrom, memoryStore } from "../netlify/lib/pulse.mjs";
+import { liveIce } from "../netlify/lib/live.mjs";
 
 let ndb, pool;
 before(async () => {
@@ -94,6 +95,9 @@ test("describeChange summarises the edits a DM cares about", () => {
     "added 2 × Potion of Healing");
   assert.equal(describeChange({ ...thorin, prepared: [{ n: "Fireball" }] }, thorin), "unprepared Fireball");
   assert.equal(describeChange(thorin, { ...thorin }), "");
+  // QA pass 2 (PR 41): the sheet's own bookkeeping isn't shown to the DM, only the speed change
+  assert.equal(describeChange({ ...thorin, speed: 30, speedSrc: "Human 30", speedAuto: 30, acManual: false },
+    { ...thorin, speed: 15, speedSrc: "Human 30 + exhaustion", speedAuto: 15, acManual: true }), "speed 30 → 15");
   assert.equal(describeChange(thorin, { ...thorin, companions: [{ n: "Wolf", hp: 11 }] }), "gained companion Wolf");
   assert.equal(describeChange({ ...thorin, scores: { str: 1, dex: 2 } }, { ...thorin, scores: { dex: 2, str: 1 } }), "", "key order is not a change");
   // opening a sheet fills in empty fields and recalculates modifiers: not a change
@@ -1091,4 +1095,284 @@ test("C8.4: fights — turn order is the DM's, carries no fight details, and she
   assert.equal((await call(ava, "PUT", path, { data: { id: "pc-ava", name: "Ava", hp: 30, hpCur: 20 }, baseVersion: 2 })).status, 200, "Ava can change her own");
   const now = (await call(dm, "GET", `campaigns/${cid}/characters`)).body.characters.find(x => x.id === "pc-ava");
   assert.equal(now.data.hpCur, 20);
+});
+
+/* ---- the live table's introductions (docs/superpowers/specs/2026-12-08-live-table-design.md) ---- */
+async function liveSetup() {
+  const pulse = pulseFrom(memoryStore()), live = pulseFrom(memoryStore());
+  const callL = async (user, method, path, body) => {
+    const req = new Request("https://forge.test/api/" + path, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const res = await handle(req, user, pool, pulse, undefined, live);
+    return { status: res.status, body: await res.json() };
+  };
+  const LDM = { id: "u-ldm", email: "ldm@example.com" };
+  const made = await callL(LDM, "POST", "campaigns", { name: "Live", displayName: "Lena" });
+  const cid = made.body.id;
+  await callL(AVA, "POST", "join", { code: made.body.code, displayName: "Ava the Bold" });
+  await callL(BEN, "POST", "join", { code: made.body.code, displayName: "Ben" });
+  return { callL, LDM, cid, pulse, live };
+}
+const SDP = "v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\ns=-\r\n";
+
+test("live: only the DM opens a session, members see it, outsiders don't", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: false, sid: null, removed: false });
+  const open = await callL(LDM, "POST", `campaigns/${cid}/live`);
+  assert.equal(open.status, 201);
+  assert.ok(open.body.sid);
+  assert.equal((await callL(AVA, "POST", `campaigns/${cid}/live`)).status, 403);
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid: open.body.sid, removed: false });
+  const out = await callL({ id: "u-out" }, "GET", `campaigns/${cid}/live`);
+  assert.ok(out.status === 403 || out.status === 404);
+  assert.equal((await callL(AVA, "DELETE", `campaigns/${cid}/live`)).status, 403);
+  assert.deepEqual((await callL(LDM, "DELETE", `campaigns/${cid}/live`)).body, { ok: true, ended: true });
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.on, false);
+});
+
+test("live: a player's offer reaches only the DM, the answer only that player", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP, uid: "u-ben", name: "Mallory" })).status, 200);
+  assert.equal((await callL(BEN, "GET", `campaigns/${cid}/live/offers`)).status, 403);
+  const offers = (await callL(LDM, "GET", `campaigns/${cid}/live/offers`)).body.offers;
+  assert.equal(offers.length, 1);
+  assert.equal(offers[0].uid, "u-ava");
+  assert.equal(offers[0].name, "Ava the Bold");
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/answer`, { uid: "u-ava", sdp: SDP })).status, 403);
+  assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/answer`, { uid: "u-ava", sdp: SDP })).status, 200);
+  assert.deepEqual((await callL(BEN, "GET", `campaigns/${cid}/live/answer`)).body, { sdp: null });
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live/answer`)).body, { sdp: SDP });
+  assert.deepEqual((await callL(LDM, "GET", `campaigns/${cid}/live/offers`)).body.offers, []);
+});
+
+test("live: bad offers are refused", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  const put = b => callL(AVA, "PUT", `campaigns/${cid}/live/offer`, b);
+  assert.equal((await put({ sid: "old", sdp: SDP })).status, 409);
+  assert.equal((await put({ sid, sdp: "<script>" })).status, 400);
+  assert.equal((await put({ sid, sdp: "v=0\r\n" + "a".repeat(30000) })).status, 400);
+  assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP })).status, 403);
+});
+
+test("live: an offer bumps the live topic", async () => {
+  const { callL, LDM, cid, pulse } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  const t0 = (await pulse.read(cid)).t.live;
+  assert.ok(t0);
+  await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP });
+  const t1 = (await pulse.read(cid)).t.live;
+  assert.notEqual(t1, t0);
+  await callL(LDM, "PUT", `campaigns/${cid}/live/answer`, { uid: "u-ava", sdp: SDP });
+  assert.equal((await pulse.read(cid)).t.live, t1, "answers don't bump");
+});
+
+test("live: ending with an old session id leaves the newer session alone (a taken-over tab's pagehide)", async () => {
+  const { callL, LDM, cid, pulse } = await liveSetup();
+  const old = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  const now = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  assert.notEqual(old, now);
+  const t0 = (await pulse.read(cid)).t.live;
+  const stale = await callL(LDM, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(old)}`);
+  assert.equal(stale.status, 200);
+  assert.equal(stale.body.ended, false);
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid: now, removed: false }, "the newer session is still on");
+  assert.equal((await pulse.read(cid)).t.live, t0, "an ignored end doesn't ring the topic");
+  assert.equal((await callL(AVA, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(now)}`)).status, 403, "players can't end it");
+  const ok = await callL(LDM, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(now)}`);
+  assert.equal(ok.body.ended, true);
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.on, false);
+  await callL(LDM, "POST", `campaigns/${cid}/live`);
+  assert.equal((await callL(LDM, "DELETE", `campaigns/${cid}/live`)).body.ended, true, "End without a session id still ends the table");
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.on, false);
+});
+
+test("live: only the DM blocks, with the current sid", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  const p = `campaigns/${cid}/live/block`;
+  assert.equal((await callL(AVA, "PUT", p, { sid, uid: "u-ben", on: true })).status, 403);
+  assert.equal((await callL(LDM, "PUT", p, { sid: "old", uid: "u-ben", on: true })).status, 409);
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: 5, on: true })).status, 400);
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: "u-ben", on: "yes" })).status, 400);
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: "x".repeat(65), on: true })).status, 400);
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: "u-ben", on: true })).status, 200);
+});
+
+test("live: a blocked player's offer is refused and GET says removed", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/block`, { sid, uid: "u-ava", on: true })).status, 200);
+  const o = await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP });
+  assert.equal(o.status, 403);
+  assert.equal(o.body.removed, true);
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid, removed: true });
+  assert.equal((await callL(BEN, "GET", `campaigns/${cid}/live`)).body.removed, false);
+  assert.equal((await callL(BEN, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP })).status, 200);
+});
+
+test("live: blocking clears a waiting offer and answer", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP });
+  await callL(LDM, "PUT", `campaigns/${cid}/live/answer`, { uid: "u-ava", sdp: SDP });
+  await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP });
+  await callL(LDM, "PUT", `campaigns/${cid}/live/block`, { sid, uid: "u-ava", on: true });
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live/answer`)).body, { sdp: null });
+  assert.deepEqual((await callL(LDM, "GET", `campaigns/${cid}/live/offers`)).body.offers, []);
+});
+
+test("live: a block set on a waiting answer hides the answer", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP });
+  await callL(LDM, "PUT", `campaigns/${cid}/live/answer`, { uid: "u-ava", sdp: SDP });
+  await callL(LDM, "PUT", `campaigns/${cid}/live/block`, { sid, uid: "u-ava", on: true });
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live/answer`)).body, { sdp: null });
+});
+
+test("live: on:false lets a player back in", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  const p = `campaigns/${cid}/live/block`;
+  await callL(LDM, "PUT", p, { sid, uid: "u-ava", on: true });
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: "u-ava", on: false })).status, 200);
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP })).status, 200);
+});
+
+test("live: a new Go live clears the block list", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const a = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  await callL(LDM, "PUT", `campaigns/${cid}/live/block`, { sid: a, uid: "u-ava", on: true });
+  const b = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.removed, false);
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid: b, sdp: SDP })).status, 200);
+});
+
+test("live: a stale-sid DELETE leaves the block list alone, and a real DELETE clears it", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const old = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  const now = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  await callL(LDM, "PUT", `campaigns/${cid}/live/block`, { sid: now, uid: "u-ava", on: true });
+  await callL(LDM, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(old)}`);
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.removed, true);
+  await callL(LDM, "DELETE", `campaigns/${cid}/live?sid=${encodeURIComponent(now)}`);
+  const again = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body.sid;
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid: again, sdp: SDP })).status, 200);
+});
+
+test("live: the block list is capped at 100", async () => {
+  const { callL, LDM, cid } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  const p = `campaigns/${cid}/live/block`;
+  for (let i = 0; i < 100; i++) assert.equal((await callL(LDM, "PUT", p, { sid, uid: "u" + i, on: true })).status, 200);
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: "u100", on: true })).status, 400);
+  assert.equal((await callL(LDM, "PUT", p, { sid, uid: "u5", on: true })).status, 200, "already blocked is fine");
+});
+
+test("live: a session with no heartbeat for 3 minutes counts as off", async () => {
+  const { callL, LDM, cid, live } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  const age = ms => live.update(cid.toLowerCase(), r => ({ ...r, at: Date.now() - ms, beat: Date.now() - ms }));
+  await age(2.5 * 60 * 1000);
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live`)).body.on, true, "two and a half minutes is still on");
+  await age(4 * 60 * 1000);
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: false, sid: null, removed: false });
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/offer`, { sid, sdp: SDP })).status, 409, "offers to a silent table are refused");
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live/answer`)).body.closed, true, "a waiting player hears the table has closed");
+  assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/beat`, { sid })).status, 409, "a heartbeat doesn't bring a closed table back");
+});
+
+test("live: the hosting DM's heartbeat keeps the session on", async () => {
+  const { callL, LDM, cid, live, pulse } = await liveSetup();
+  const { sid } = (await callL(LDM, "POST", `campaigns/${cid}/live`)).body;
+  await live.update(cid.toLowerCase(), r => ({ ...r, beat: Date.now() - 2.5 * 60 * 1000 }));
+  const t0 = (await pulse.read(cid)).t.live;
+  assert.equal((await callL(AVA, "PUT", `campaigns/${cid}/live/beat`, { sid })).status, 403, "only the DM beats");
+  assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/beat`, { sid: "old" })).status, 409, "an old tab's heartbeat is refused");
+  assert.equal((await callL(LDM, "PUT", `campaigns/${cid}/live/beat`, { sid })).status, 200);
+  assert.equal((await pulse.read(cid)).t.live, t0, "a heartbeat doesn't ring the topic");
+  const rec = await live.read(cid.toLowerCase());
+  assert.ok(Date.now() - rec.beat < 5000, "the heartbeat is stamped");
+  await live.update(cid.toLowerCase(), r => ({ ...r, beat: Date.now() - 2.5 * 60 * 1000 }));
+  await callL(LDM, "PUT", `campaigns/${cid}/live/beat`, { sid });
+  assert.deepEqual((await callL(AVA, "GET", `campaigns/${cid}/live`)).body, { on: true, sid, removed: false });
+  assert.equal((await callL(AVA, "GET", `campaigns/${cid}/live/answer`)).body.closed, undefined);
+});
+
+test("live: without the live store the routes say so", async () => {
+  const res = await handle(new Request("https://forge.test/api/campaigns/0b5c7a7e-1111-4222-8333-944455556666/live"), DM, pool, null, null);
+  assert.equal(res.status, 503);
+});
+
+test("live: ice servers without a relay key are STUN only", async () => {
+  const none = await liveIce({}, async () => { throw new Error("must not be called"); });
+  assert.equal(none.iceServers.length, 1);
+  assert.match(none.iceServers[0].urls, /^stun:/);
+  let calls = 0;
+  const stub = async () => { calls++; return { ok: true, json: async () => ({ iceServers: [{ urls: ["turn:x"], username: "u", credential: "c" }] }) }; };
+  const got = await liveIce({ FORGE_TURN_KEY_ID: "k", FORGE_TURN_API_TOKEN: "t" }, stub);
+  assert.equal(calls, 1);
+  assert.equal(got.iceServers[0].username, "u");
+  const bad = await liveIce({ FORGE_TURN_KEY_ID: "k", FORGE_TURN_API_TOKEN: "t" }, async () => ({ ok: false }));
+  assert.match(bad.iceServers[0].urls, /^stun:/);
+});
+
+test("live: port 53 relay URLs are dropped (browsers block them and gathering stalls)", async () => {
+  const stub = async () => ({ ok: true, json: async () => ({ iceServers: [
+    { urls: ["stun:stun.cloudflare.com:3478", "stun:stun.cloudflare.com:53"], },
+    { urls: ["turn:turn.cloudflare.com:3478?transport=udp", "turn:turn.cloudflare.com:53?transport=udp", "turns:turn.cloudflare.com:443?transport=tcp"], username: "u", credential: "c" },
+    { urls: "turn:turn.cloudflare.com:53", username: "u", credential: "c" },
+  ] }) });
+  const got = await liveIce({ FORGE_TURN_KEY_ID: "k", FORGE_TURN_API_TOKEN: "t" }, stub);
+  const urls = got.iceServers.flatMap(s => [].concat(s.urls));
+  assert.equal(urls.length, 3);
+  assert.ok(!urls.some(u => /:53(\?|$)/.test(u)));
+  assert.equal(got.iceServers.length, 2);
+  const only53 = await liveIce({ FORGE_TURN_KEY_ID: "k", FORGE_TURN_API_TOKEN: "t" }, async () => ({ ok: true, json: async () => ({ iceServers: [{ urls: "turn:x:53", username: "u", credential: "c" }] }) }));
+  assert.match(only53.iceServers[0].urls, /^stun:/);
+});
+
+test("admins: root and granted admins see other campaigns read-only; everyone else is refused; admins still play normally", async () => {
+  process.env.FORGE_OWNER_EMAILS = "root@example.com";
+  const root = { id: "u-root", email: "Root@Example.com" }, helper = { id: "u-help", email: "helper@example.com" }, nobody = { id: "u-nb", email: "nb@example.com" };
+  const made = await call(DM, "POST", "campaigns", { name: "Hidden Hills", displayName: "Dana" });
+  await call(AVA, "POST", "join", { code: made.body.code, displayName: "Ava" });
+  await call(AVA, "POST", `campaigns/${made.body.id}/characters`, { data: thorin });
+  assert.equal((await call(null, "GET", "admin/overview")).status, 401);
+  assert.equal((await call(nobody, "GET", "admin/overview")).status, 403);
+  assert.equal((await call(DM, "GET", "admin/campaigns")).status, 403, "a DM isn't an admin");
+  assert.equal((await call(root, "GET", "me")).body.admin, true);
+  assert.equal((await call(nobody, "GET", "me")).body.admin, false);
+  const ov = await call(root, "GET", "admin/overview");
+  assert.equal(ov.status, 200); assert.ok(ov.body.campaigns >= 1);
+  const list = (await call(root, "GET", "admin/campaigns")).body.campaigns, camp = list.find(c => c.id === made.body.id);
+  assert.equal(camp.dmName, "Dana"); assert.equal(camp.members, 2); assert.equal(camp.characters, 1);
+  assert.equal(camp.code, undefined, "join codes are never shown");
+  const det = await call(root, "GET", `admin/campaigns/${made.body.id}`);
+  assert.equal(det.body.characters[0].name, "Thorin"); assert.equal(det.body.characters[0].owner, "Ava");
+  const sheet = await call(root, "GET", `admin/campaigns/${made.body.id}/characters/${thorin.id}`);
+  assert.equal(sheet.body.character.data.name, "Thorin");
+  assert.equal((await call(root, "PUT", `admin/campaigns/${made.body.id}/characters/${thorin.id}`, {})).status, 404, "no writes");
+  // granting: any admin can; the new admin works; bad emails and self/root removal are refused
+  assert.equal((await call(nobody, "POST", "admin/admins", { email: "helper@example.com" })).status, 403);
+  assert.equal((await call(root, "POST", "admin/admins", { email: "nonsense" })).status, 400);
+  assert.equal((await call(root, "POST", "admin/admins", { email: " Helper@Example.com " })).status, 201);
+  assert.equal((await call(helper, "GET", "me")).body.admin, true);
+  assert.equal((await call(helper, "GET", "admin/campaigns")).status, 200);
+  assert.equal((await call(helper, "DELETE", "admin/admins/helper%40example.com")).status, 400, "not yourself");
+  assert.equal((await call(helper, "DELETE", "admin/admins/root%40example.com")).status, 400, "not a permanent admin");
+  // an admin is still an ordinary player: creates and joins campaigns, saves characters
+  const mine = await call(helper, "POST", "campaigns", { name: "Helper's game", displayName: "Hel" });
+  assert.equal(mine.status, 201);
+  assert.equal((await call(helper, "POST", `campaigns/${mine.body.id}/characters`, { data: { ...thorin, id: "pc-h" } })).status, 201);
+  // admins can answer requests; the audit log records what they did
+  const rq = await call(nobody, "POST", "requests", { title: "T", kind: "bug", area: "spells", problem: "It is broken badly.", idea: "Please make it work." });
+  assert.equal((await call(helper, "PATCH", `requests/${rq.body.request.id}`, { status: "planned" })).status, 200);
+  const audit = (await call(root, "GET", "admin/audit")).body.entries.map(e => e.action);
+  for (const a of ["made admin", "viewed campaign", "viewed character", "updated request"]) assert.ok(audit.includes(a), a);
+  assert.equal((await call(root, "DELETE", "admin/admins/helper%40example.com")).status, 200);
+  assert.equal((await call(helper, "GET", "admin/overview")).status, 403);
+  assert.equal((await call(nobody, "GET", "admin/audit")).status, 403);
+  delete process.env.FORGE_OWNER_EMAILS;
 });

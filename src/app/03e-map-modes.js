@@ -52,7 +52,10 @@ function mapMode(m) {
   v.classList.toggle("map-list", m === "list"); v.classList.toggle("map-build", m === "build"); v.classList.toggle("map-run", m === "run");
   document.documentElement.classList.toggle("map-running", m === "run");
   if (m === "list") mapLibRender();
-  if (m === "run") { $("#mapRunName").textContent = currentMap ? currentMap.params.name : ""; mapRunTab(MAPMODE.rtab); mapRunTv(); }
+  if (m === "run" && currentMap) hostLoad(currentMap); /* the fog is ready to reveal before anyone connects */
+  if (m === "run" && typeof liveRefresh === "function") liveRefresh(); /* a map run while live becomes the players' map */
+  if (m === "run") { $("#mapRunName").textContent = currentMap ? currentMap.params.name : ""; mapRunTab(MAPMODE.rtab); mapRunTv(); if (typeof hostTools === "function") hostTools(); }
+  if (typeof fightDockSync === "function") fightDockSync(); /* the fight window docks beside the Run screen, and lets go when it closes */
   if (m !== "list" && currentMap) requestAnimationFrame(() => { drawMapDM(); });
   /* the button pressed may now be hidden: move keyboard focus to the new screen */
   const a = document.activeElement;
@@ -62,15 +65,18 @@ function mapRunTab(t) {
   MAPMODE.rtab = t; $("#view-map").dataset.rtab = t;
   $$("#mapRTabs [data-rtab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.rtab === t)));
 }
-function mapRunTv() { const b = $("#mapRunTv"); if (b) { b.textContent = ruDungeonDisplayLive() ? "Dungeon player display open" : !HOST.on ? "TV not connected" : HOST.tv ? "📺 TV connected" : "Waiting for the TV window…"; b.classList.toggle("ok", !!(HOST.on && HOST.tv)); } }
+function mapRunTv() { const b = $("#mapRunTv"); if (b) { b.textContent = ruDungeonDisplayLive() ? "Dungeon player display open" : !HOST.on ? "TV not connected" : HOST.tv ? "📺 TV connected" : "Waiting for the TV window…"; b.classList.toggle("ok", !!(HOST.on && HOST.tv)); } liveUi(); }
 /* opening a particular map (from a card, the Tracker or the World) shows it in Build, unless Run is open */
 function mapShowBuild() { if (MAPMODE.m !== "run") mapMode("build"); }
 /* arriving at the tab: Your maps when there are saved maps, otherwise Build; within a visit, the mode it was left in */
 function mapEnter() {
+  const back = MAPMODE.backToRun; MAPMODE.backToRun = false;
+  if (back && mapTableLive()) { mapMode("run"); return; } /* the table is still live: come back to its controls */
   if (MAPMODE.m === null) mapMode(mapLibAll().length ? "list" : "build");
   else mapMode(MAPMODE.m === "run" ? "run" : MAPMODE.m);
 }
-function mapLeave() { if (MAPMODE.m === "run") mapMode(MAPMODE.from); }
+function mapTableLive() { return (typeof LIVE !== "undefined" && LIVE.role === "dm") || (typeof hostLive === "function" && hostLive()); }
+function mapLeave() { if (MAPMODE.m === "run") { MAPMODE.backToRun = mapTableLive(); mapMode(MAPMODE.from); } }
 
 $("#mapLibGrid").addEventListener("click", async e => {
   const ed = e.target.closest("[data-mapedit]"), run = e.target.closest("[data-maprun]");

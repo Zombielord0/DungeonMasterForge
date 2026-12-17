@@ -182,6 +182,7 @@ function characterSourceIssues(pc, rules) {
     for (const entry of pc.prepared) {
       const spell = SP.data[entry.ed || ed]?.find(s => s.n === entry.n);
       const elementalEvilShapeWater=ed==="2014"&&pc.race===ELEMENTAL_EVIL_GENASI&&pc.sub==="Water Genasi"&&entry.bookGrant&&entry.n==="Shape Water";
+      if (entry.bookGrant && !elementalEvilShapeWater) continue; /* granted by a species, subclass or feat: that source is checked itself */
       if (spell) check(spell.n, elementalEvilShapeWater?"eepc":spell.src, spell.hb);
     }
   }
@@ -204,7 +205,7 @@ function campaignSourcesHTML(c, live = false) {
     </select></label>
     <p class="hint">An edition keeps its SRD enabled. Select additional sources to use when making new character and encounter choices.</p>
     <fieldset><legend>Additional sources</legend><label class="check"><input type="checkbox" name="homebrew" ${!rules || rules.homebrew ? "checked" : ""}> Campaign homebrew</label>
-    ${books.map(code => `<label class="check" data-book-edition="${campaignBookEdition(code)}"><input type="checkbox" name="books" value="${esc(code)}" ${!rules || rules.books.includes(code) ? "checked" : ""}> ${esc(dmBook(code).name)}</label>`).join("")}</fieldset>
+    ${books.map(code => `<label class="check" data-book-edition="${campaignBookEdition(code)}"><input type="checkbox" name="books" value="${esc(code)}" ${!rules || rules.books.includes(code) ? "checked" : ""}> ${esc(dmBook(code).name)}${books.filter(x => dmBook(x).name === dmBook(code).name).length > 1 ? ` (${campaignBookEdition(code)} rules)` : ""}</label>`).join("")}</fieldset>
     ${live ? `<details data-legacy-species ${rules?.legacySpecies?.length ? 'open' : ''}><summary>Approve legacy species for 2024</summary>
       <p class="hint">Approve individual printings that already work with the 2024 builder. This does not enable old classes, backgrounds, feats or other options from that source. Ability bonuses still come from the 2024 background.</p>
       ${legacy.length ? legacy.map(([key, entry, id]) => `<label class="check"><input type="checkbox" name="legacySpecies" value="${esc(id)}" ${rules?.legacySpecies?.includes(id) ? 'checked' : ''}> ${esc(speciesName("2024",key))} · ${esc(dmBook(entry.src).name)}</label>`).join("") : '<p class="muted">No compatible legacy printings are installed.</p>'}

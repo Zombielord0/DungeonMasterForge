@@ -1,0 +1,297 @@
+# The Live table (stages 1 and 2)
+
+Stage 1 shipped 2026-12-09, stage 2 on 2026-12-16. Designs: `docs/superpowers/specs/2026-12-08-live-table-design.md` (stage 1) and `docs/superpowers/specs/2026-12-14-live-table-stage2-design.md` (stage 2, with its plan in `docs/superpowers/plans/`). Checks: `npm run test:live` (port 8889, stage 1), `npm run test:live-qa` (port 8879) for the fixes from the 2026-12-14 QA pass, and `npm run test:live2` (port 8885, stage 2).
+
+Signed-in players see the DM's map on their own phone or laptop and move their own heroes. During a live session, the DM can also grant a selected player permission to move a specific extra token, then revoke that grant. Grants end when the session ends. The DM's browser is the host. Each player connects straight to it over one WebRTC data channel (`table`, in order, reliable). The server only passes the first hello messages and says whether a table is open. Nothing is stored about play.
+
+## The DM's side (Dungeon Map, Run mode)
+
+- The **Live table** box (`#liveBox`, `liveUi`) shows when the DM has a linked Tracker campaign, or is already live.
+- **▶ Go live** (`#liveGo`): needs a map open. It loads that map's fog (`hostLoad`), calls `liveHostStart` (POST `/live`, which makes a session id), then collects offers. It warns on a phone that the table stops if the screen sleeps.
+- **Lock / Unlock player movement** (`#liveLock`, `LIVE.locked`): while locked, every move is refused with `locked`, and players see "movement locked".
+- **Grant token movement** (`#livePerms`): choose a joined player and a token, then grant or revoke that pair. Players can move their own heroes automatically; extra grants apply only to that token and player for the current session. Fog visibility, floor, occupancy, wall and movement-lock checks still apply.
+- **End** (`#liveEnd`, `liveHostStop`): drops every player and calls DELETE `/live?sid=…`.
+- **Leaving without End** (QA-4, 2026-12-14): when the hosting tab closes, reloads or navigates away, its `pagehide` sends DELETE `/live?sid=<its session>` with `fetch(…, { keepalive: true })` (the sign-in is the cookie, so no header is needed). The server ignores an end for a session id that isn't current, so a tab that was taken over can't end the newer table. A reload therefore ends the table; the DM presses Go live again and players rejoin by themselves.
+- **Heartbeat** (`liveBeat`, every 60 s while hosting): PUT `/live/beat` stamps `beat` on the session record. A table with no heartbeat for 3 minutes (`LIVE_BEAT_MS`) counts as off, for a crashed tab or a lost connection where `pagehide` never ran. If the heartbeat is refused (409), the tab checks `GET /live`: another tab's session means `liveTakenOver`, otherwise `liveHostClosed` stops hosting and tells the DM "The live table has closed". The DM's change-counter tick does the same when `GET /live` says off.
+- **Second tab:** if another tab of the same DM goes live, this tab sees a different session id on its next change-counter tick and calls `liveTakenOver`. It stops quietly without ending the new table and shows "Hosting moved to another tab."
+
+## Joining (by account)
+
+Only signed-in campaign members join; the server uses the sign-in and the members table, never names or ids from a request.
+
+1. `liveJoin` asks `GET /live` whether a table is on. It creates an offer (all candidates gathered, at most 3 s) and sends it with `PUT /live/offer`.
+2. It then checks `GET /live/answer` **once a second for at most 30 s** (`LIVE_ANSWER_MS`), only during the join. Nothing polls during play.
+3. The DM's page sees the new offer on its next change-counter tick (the offer rings the `live` topic) and `liveFetchOffers` makes an answer with `liveAnswer`, sent with `PUT /live/answer`.
+4. The channel opens (15 s limit). `LIVE.auto` is then set, so if the DM goes away and comes back (or starts again), the player rejoins without a click (`liveOnPulse`).
+5. A player who isn't on the table sees a "The DM is live" banner with **Join the table** (`liveBanner`), styled as the app's main button (`btn primary`) since 2026-12-14; it had looked greyed out. Sitting on the `#live` view joins by itself.
+
+## API routes (`netlify/lib/api.mjs` `liveRoute`, `netlify/lib/live.mjs`)
+
+One record per campaign in the `live` blob store: `{ sid, dm, at, beat, offers, answers, blocked }`. `blocked` (stage 2) holds the account ids the DM removed this session, at most 100 (`LIVE_MAX_BLOCKED`); a new session (POST) or a real DELETE empties it. Offers and answers older than 2 minutes are dropped (`livePrune`); a table older than 12 hours, or with no heartbeat for 3 minutes, counts as off (`liveIsOn`). An offer is at most 20,000 characters and must start `v=0` (`liveSdpOk`).
+
+| Route | Who | What |
+| --- | --- | --- |
+| `GET /api/campaigns/:id/live` | members | `{ on, sid, removed }`; `removed` is true when the caller is on this session's block list |
+| `POST /api/campaigns/:id/live` | DM | start: new `sid` (rings the `live` topic) |
+| `DELETE /api/campaigns/:id/live` | DM | end (rings the topic). With `?sid=`, only if that is the current session: `{ ok, ended }` |
+| `PUT .../live/beat` | DM | `{ sid }`: the hosting tab's heartbeat; 409 when that session is no longer on. Doesn't ring the topic |
+| `PUT .../live/offer` | players | `{ sid, sdp }`; the name comes from the members table. A removed player gets 403 `{ error, removed: true }` |
+| `GET .../live/offers` | DM | offers not yet answered |
+| `PUT .../live/answer` | DM | `{ uid, sdp }` |
+| `GET .../live/answer` | players | their own answer, or `null` (always `null` for a removed player); `closed: true` when the table is off, so a joining player stops waiting |
+| `PUT .../live/block` | DM | `{ sid, uid, on }` (stage 2): `on: true` adds the player to the block list and deletes their waiting offer and answer; `on: false` lets them back in. 400 for a bad body or a full list, 409 for a stale `sid`. Doesn't ring the topic |
+| `GET /api/live/ice` | signed in | ICE servers: Cloudflare TURN when both keys are set, else public STUN (`liveIce`) |
+
+## Messages (JSON strings on the channel; `liveOn`, `liveSend`)
+
+| Type | From | What |
+| --- | --- | --- |
+| `scene` | DM | the player-safe scene (below) |
+| `map` | DM | a new map picture is coming: `{ id, ppg }` |
+| `pic` + binary | both | a picture sent in 16 KB chunks: a `{ t:"pic", id, n, i, last, type }` header, then the bytes. The receiver rebuilds it and fires a `blob` event. Only webp, png and jpeg, 8 MB at most. The map's id is `map:<map id>`; a token's is its picture id |
+| `move` | player | `{ map, id, x, y }` in squares; the DM's browser checks token ownership or an explicit session grant |
+| `nope` | DM | a move was refused: `why` is `locked`, `map`, `notmine`, `blocked` or (stage 2) `speed`. A refused area gets `blocked` with `id: ""` |
+| `ping` | both | a point on the map as fractions 0 to 1. The DM rate-limits to one per 400 ms and shows it on the DM's map and TV (`hostPing`) |
+| `hello` | player | "send me the scene"; sent 2.5 s after connecting if nothing arrived |
+| `pulse` | DM | the change counter (below) |
+| `removed` | DM | stage 2: you were removed; don't rejoin |
+| `ruler` | player | `{ map, x0, y0, x1, y1 }` in squares while a shared ruler is held, or `{ off: true }` on release. The player's page re-sends a held ruler every 2 s even when it doesn't move, and every copy expires 5 s after its last update, so a lost release can't leave a ruler stuck |
+| `rulers` | DM | someone else's shared ruler: `{ key, by, x0, y0, x1, y1 }` or `{ key, off: true }`. `key` is a random 6-character id per person per session (`LIVE_RULER_KEYS`, "dm" included), never an account id. Never sent back to its sender |
+| `area` | player | a new spell area: `{ map, shape, x, y, dir, size, width }` (below) |
+| `areaDel` | player | `{ id }`: remove one of your own areas |
+| `dash` | player | `{ id }`: Dash for a hero you can move, in a fight |
+| `roll` | player | `{ cid, text }`: a shared roll, for a bubble over that character's token |
+| `bubble` | DM | `{ id, text }`: a roll bubble over token `id` |
+
+`peer` and `leave` are built-in events for a channel opening or closing, and `unsteady`/`steady` for a shaky connection (stage 2); a sender can't pose as them or as `blob`.
+
+**The DM's page checks every message from a player** (stage 2, `liveWire` in `03f-live-net.js`):
+- a text message over 2,048 characters (`LIVE_IN_MAX`) is dropped unread;
+- the DM's own types (`LIVE_DM_ONLY`: `scene`, `map`, `nope`, `pulse`, `replaced`, `removed`, `bubble`, `rulers`) and picture headers or chunks from players are dropped;
+- handlers are looked up as the table's own keys only, so a type such as `constructor` or `__proto__` finds nothing (2026-12-16);
+- rate limits, one bucket per player and type (`liveRate`, `LIVE_LIMITS`): `hello` 2 then 1 every 2 s, `move` 8 a second, `ping` 1 every 400 ms, `ruler` 15 a second, `area` 3 then 1 every 2 s, `areaDel` 5 then 2 a second, `roll` 3 then 1 a second, `dash` 2 then 1 a second, and 60 a second for all types together. A dropped `move` gets one `nope` `blocked` at most once a second;
+- each handler checks its own fields (whole numbers on the map, known shapes, lengths), and text from players has control characters removed and is cut short before it's relayed (`liveCleanText`).
+
+
+## The scene (`liveSceneFor`, `03g-live-scene.js`)
+
+Each player is sent their own scene, again only when it changed (`liveRefresh` waits 50 ms; `LIVE_SENT` remembers what each player has):
+
+- `map`: id, name, W, H, `ppg` (pixels per square, at most 4096 px on the long side);
+- `fog`: the DM's fog, encoded (`fogEncode`);
+- `tokens`: `id`, `name`, `kind`, `x`, `y`, `size`, `facing`, `pic` (a picture id), `state` ("Bloodied" or "Down", else blank), `mine` (true when the token is a hero owned by that player), and `canMove` (true for an owned hero or token the DM has granted to that player). Stage 2 adds:
+  - `marks`: condition names, always there, maybe empty (see "Status markers");
+  - `move: { speed, used, dash, fight }` on party tokens the player can move (see "Movement limit");
+  - `cid`: the player's own character id, only on `mine` tokens;
+- `locked`;
+- `enforce` (stage 2): the DM refuses moves past a hero's speed;
+- `areas` (stage 2): `[{ id, shape, x, y, dir, size, width, by, mine }]`, the spell areas players can see.
+
+The player-safe picture is drawn from the map and covered squares are blacked out before encoding. `liveMapPicture` copies `mapVttPicture`'s canvas onto a fresh one first and blacks out the copy, because for a generated or drawn map that canvas is the shared cached base (`mapBase`), still scaled, which the DM's map, the TV and the Roll20 export reuse (QA-1 to QA-3, 2026-12-14). When fog or revealed doors change, the picture key changes. If the fog is missing or belongs to a different map, every square counts as hidden. Live scenes and player movement stay tied to the campaign linked when the DM went live.
+
+**Never sent to players:** room key text, HP, AC, notes, **hidden tokens (`t.hidden`) except a hero's own, which goes only to its own player (owner, 2026-12-16)**, foes or NPCs on hidden squares, unfound secret doors, traps, the boss marker, a foe's real name behind an alias, any marker on an aliased token other than the plainly visible ones, any marker detail beyond a condition's name, or a player's account id inside relayed rulers. Names are drawn as canvas text only, never put into HTML.
+
+## Picture tokens and aliases
+
+- Pictures: a hero's `c.portrait` (a sheet upload), an NPC's picture, a monster's `m.pic` (My monsters). Each is shrunk to at most 256 px and kept only as a `data:image/(webp|png|jpeg);base64,` URL. `tokPic` picks the picture, `livePicId` gives it a short hash id, and `liveSyncPeer` sends each picture once per player.
+- Tokens also have `t.facing` (turns toward the last move) and `t.alias`.
+- **✎** beside a token in the Run list sets the name players see (`t.alias`). A blank alias shows "???". **↺ Real name** removes the alias. An aliased token has no picture on the table, since the picture would give it away, and goes to players as kind `unknown`, drawn grey (`TOKEN_COLORS.unknown`), since red for foes or blue for NPCs would give it away too (2026-12-14). The DM still sees its real kind.
+
+## The player's view (`#live`, `03h-live-player.js`)
+
+- The map fills the screen, with the DM's fog as black. Phones: one finger drags a token you can move or pans the map, two fingers pinch, hold a token to see its name, and token touch targets are at least 22 px, except that this minimum never takes more than 45% of the way to another token's centre (`liveTokR`), so tokens side by side stay apart, each with its own edge, when the whole map is fitted on a phone (2026-12-14). Laptops: drag, mouse wheel zoom, hover for names.
+- Buttons: **Move**, **Ping**, **Names**, Leave ("← Back", which only goes back; it doesn't disconnect). Stage 2 adds **Measure**, **Area**, **Status**, **Dash** (in a fight) and **🎲** (see below). With Names on, each name goes below its token, else above, else a line further out, so names of tokens side by side don't overlap; a name with no free place is left out, and hover (or tap and hold) still shows it (2026-12-14). Dragging shows the distance in feet (5 ft a square, diagonals count 5 ft).
+- Your own heroes have a gold ring; extra tokens the DM lets you move have a blue ring. Moves are checked on the DM's browser (`liveOnMove`): only owned or granted tokens, this map, not locked, onto an empty floor square the DM has revealed, with no wall in the way. Every kind of "no" gets the same answer (`blocked`), so a player can't probe for hidden squares or walls.
+- A "paused" cover shows while not connected (`liveOverlay`) with a Retry button. Once the page has seen the table on and the server then says off (`LIVE.sawOn`, `LIVE.why = "off"` since stage 2), it reads "The DM's table has closed. You'll rejoin when the DM goes live again." A join attempt on a closed table stops at once (the first `GET /live`, or `closed` on the answer check) instead of waiting 30 s.
+
+## Who's connected and Remove (stage 2)
+
+- The live box lists every player who joined this session (`#livePlayers`, `livePlayersUi`, from `LIVE_PLAYER_NAMES` and `LIVE_REMOVED`), each with a state: "connected", "reconnecting…" (inside the 8 s grace, below), "left" or "removed". Names are escaped.
+- **Remove** (`data-live-remove`, 44 px on touch, `liveRemove`) asks "Remove Pia from the table?", then:
+  1. `PUT /live/block { on: true }` first, so a quick rejoin can't slip in. If that fails, the DM is told and nothing else happens;
+  2. sends `removed`, marks the peer "removing" (nothing more is sent to it, and its messages are ignored), waits about 1.15 s so the message arrives, then drops it;
+  3. `liveForget(uid)` takes away the player's grants, rulers and areas.
+- `LIVE_REMOVED` is a Map (account id → name), so the removed row keeps its name. **Let back in** (`data-live-unblock`, `liveUnblock`) undoes it within the session. A new Go live clears the list.
+- The removed player sees "The DM removed you from this table." with no Retry; their banner and auto-join stay quiet while `GET /live` says `removed`. After the DM's next Go live they can join again.
+- **Toasts:** "Pia left the table" when a drop lasts past the grace period, and "Pia is back at the table" when she returns. None during the DM's own End, none for removed players, and none for a blip that recovers or for a player's reconnect that replaces their own old connection.
+
+## Hidden tokens (stage 2)
+
+- Each Run-mode token chip has a 👁 / 🚫 button (`data-tokhide`, "Hidden from players") that sets or deletes `t.hidden`, then `tokChanged()`.
+- A hidden token is **never sent to any other player**, whatever the fog. **A hidden hero is still sent to its own player** (owner, 2026-12-16; stage 2 first hid it from them too), so they keep seeing and moving it. The TV and the Player Display never show it. It gets no markers, bubbles or ruler start for anyone else.
+- The TV and the Player Display use `tokenPublic()`, so they don't draw it either. The DM's own views draw it faded with a dashed ring.
+- A hidden token **doesn't block players' moves**, so it can't be found by trying squares. Two tokens can then share a square until the DM sorts it out.
+- A grant on a hidden token stays, and works again once it's revealed.
+
+## Dropped connections (stage 2)
+
+- **Grace period** (`livePeerState`, `LIVE_GRACE_MS` = 8 s), on both sides: when a connection goes `disconnected`, the peer is marked unsteady and dropped only if it hasn't recovered after 8 s. `failed`, `closed` or a closed data channel drop it at once. While unsteady, the DM's row says "reconnecting…" and the player's top bar says "reconnecting…" (`#liveConn`); nothing else changes.
+- **The player's cover** (`liveOverlay`) follows one state, `LIVE.why`:
+
+  | `LIVE.why` | Text | Retry |
+  | --- | --- | --- |
+  | `joining` | "Joining the table…" | no |
+  | `dropped` (an unplanned drop) | "The DM left, waiting…" (pulsing dots) | yes |
+  | `off` (the DM pressed End, the tab closed, or the heartbeat ran out) | "The DM's table has closed. You'll rejoin when the DM goes live again." | yes |
+  | `removed` | "The DM removed you from this table." | no |
+  | `replaced` | "The table is open on your other screen." | no |
+  | none | stage 1's "paused" or "isn't live yet" | yes |
+
+  `LIVE.closed` from the QA pass is gone: use `LIVE.why === "off"`.
+- **Bounded rejoin** (`liveRejoin`, `LIVE_REJOIN_MS`): after an unplanned drop, with `LIVE.auto` on, the player tries `liveJoin` 2, 6, 20 and 60 s after the drop, one try at a time. Each try starts with one `GET /live` and stops the schedule when the table is off or the player was removed. After the last try the page waits for the change counter (stage 1's `liveOnPulse`). A planned drop starts no rejoin: the player's own leave, a join replacing its own old connection, `replaced` or `removed`. `LIVE.quiet` silences toasts on those.
+- A player reconnecting from another screen replaces the old connection quietly (`swap`), with no left or back toasts. The old screen shows `replaced` and doesn't rejoin by itself.
+
+## Measuring (stage 2)
+
+- Feet are counted from square centres: 5 × max(|dx|, |dy|) (`liveFeetSq`), the same rule as moves, so a diagonal square is 5 ft.
+- **Players:** **Measure** (`#liveMeasure`) on the bar, then press on a token or square and drag. A dashed line with a label such as "25 ft" shows while held and goes on release. It may end anywhere, fogged squares included, since it shows only a number.
+- **Share** (`#liveRulerShare`, off by default, for this session only) sends the ruler while held, at most 10 a second, and `off` on release. The DM's page checks the map and that every end is a whole square on the map, then relays it to the others as `rulers` with the sender's name (`liveRulerLabel`: "25 ft · Pia") and a random key. A held ruler is re-sent every 2 s, and every copy disappears 5 s after its last update.
+- **The DM:** 📏 Measure (`#liveDmMeasure`) makes a drag on the DM's map measure instead of moving tokens or painting fog, with its own Share switch (`#liveDmRulerShare`). A shared DM ruler goes to players only if both ends are on revealed squares.
+- A player who leaves or is removed takes their ruler away (`liveRulerGone`). Rulers clear on Go live and End (`liveRulersReset`); on a map change players drop theirs at once and the DM's expire. The TV doesn't draw rulers.
+
+## Spell areas (stage 2)
+
+**Shapes** (in squares; `x`, `y` is the point of origin; `dir` in radians, 0 = east, π/2 = south):
+- **Sphere** (also a cylinder from above, and Circle): radius `size`, a true circle. Origin on a grid corner.
+- **Cube:** side `size`, with its corner on the origin, growing into the quarter `dir` points at. Origin on a grid corner.
+- **Cone:** length `size`; its width at any distance equals that distance (half-angle atan ½ ≈ 26.57°). Origin on a grid corner or the middle of a square's edge, never a square's centre (`liveAreaSnap`).
+- **Line:** length `size`, width `width` (5 to 30 ft, lines only). Origin as for cones.
+
+**The centre rule** (`liveAreaCells(a, W, H)`, `03i-live-marks.js`, the same on every browser):
+- a square is inside when its centre is inside the shape, edges included (with a 1e-9 allowance);
+- the origin itself isn't inside a cone or line (a centre must be ahead of it);
+- a centre exactly on a line's side edge counts only on the line's left, seen along `dir`, so a 5 ft line along a grid line is one square wide;
+- walls don't stop areas yet (stage 3 can clip them);
+- areas are true shapes while the ruler counts 5 ft a diagonal square, so a diagonal 30 ft line covers fewer squares than a diagonal 30 ft ruler reaches.
+
+| Area | Squares |
+| --- | --- |
+| Sphere 20 ft at a corner | 52 |
+| Sphere 10 ft at a corner | 12 |
+| Cube 15 ft | 9 |
+| Cone 15 ft east from a corner | 4 |
+| Cone 15 ft east from an edge middle | 5 |
+| Cone 15 ft south-east from a corner | 6 |
+| Line 60 ft east from a corner | 12 |
+| Line 60 ft × 10 ft | 24 |
+| Line 30 ft south-east from a corner | 4 |
+
+**Placing:**
+- Players: **Area** (`#liveArea`) opens a panel (`#liveAreaPanel`): four shapes, the size in 5 ft steps with − and +, a width for lines, and "Your areas" with ✕. Press to set the origin (snapped), drag to aim (cones and lines turn, a cube picks its quarter, a sphere ignores the drag), release to place.
+- The DM's page checks every `area` (`liveAreaOk`, `liveAreaClean`): a known shape; `x`, `y` multiples of 0.5 on the map, whole numbers for spheres and cubes; a finite `dir` for every shape (spheres too); `size` a multiple of 5, 5–120 ft (line 5–300); `width` only on lines; the map id; and at least one square touching the origin revealed. Otherwise `nope` `blocked` with `id: ""`, so areas can't probe the fog.
+- Stored on the DM's page in `LIVE_AREAS` with `id`, `by` (the player's name), `owner`, `stamp` and `pin`. Players see them through `liveAreaShown` (a whitelist) with `mine` on their own. Areas carry no token information.
+- The DM: ◎ Area (`#liveDmArea`, same panel) on the DM's map. A DM area whose origin touches no revealed square stays on the DM's screen until one is revealed.
+
+**Limits:** 3 per player (a fourth replaces that player's oldest) and 30 on the table (the oldest unpinned goes).
+
+**Removing and clearing:**
+- `areaDel` removes the sender's own areas only. The DM removes any from "Areas on the table" (`#liveAreaList`, ✕).
+- An area placed during the active fight records its turn (`liveTurnNow()`: `encounter id:round:turn`). **Unpinned fight areas clear when the turn changes, and also when the fight ends**, ✔ Complete combat included (2026-12-16): `liveSweepAreas` runs on every scene build, and every encounter change calls `liveRefresh()` through `rerenderEnc`, the fight bar's Next turn and Complete combat. The DM's 📌 (`data-live-area-pin`) keeps one for lasting spells. Players can't pin.
+- Areas placed outside a fight stay until removed. A map change, Go live or End clears them all, and a player who leaves for good or is removed takes theirs away (`liveAreasGone`).
+- The TV and the Player Display draw the areas players can see, as shaded squares and an outline in one colour, with no names (`livePublicOverlay`).
+
+## Movement limit (stage 2)
+
+- **Speed** (`liveSpeedOf(pc)`): the walking speed on the sheet. A typed speed (`pc.speedManual`) wins when it's a real number; a blank one falls back to `pcSpeed(pc).speed` (2026-12-16; it used to count as 0 ft). `pcSpeed` already applies speed-0 conditions and exhaustion. Flying, swimming and climbing aren't used yet.
+- Party tokens use their party entry's character (`livePartyOf`, `partyPCById`), so a granted hero uses its own character's speed, not the mover's. Monsters, NPCs and heroes whose character isn't loaded have no limit.
+- **The fight** (`liveTableFight()`, not the fight bar's `liveFight`): the linked campaign's encounter on the TV if it's Active, otherwise its most recently started Active encounter.
+- **The turn count** (`LIVE_MOVED`, `liveAllowance`): in a fight, for a hero in the turn order, every accepted player move adds its feet under the stamp `liveTurnStamp` (encounter id and the round of that hero's latest turn start). It's worked out from the round and whose turn it is, so it resets exactly when the hero's turn begins. Moves out of turn count toward the hero's latest turn. Outside a fight, each move is judged on its own. The DM's own drags never count.
+- **Dash** (`#liveDash`, in a fight, `liveOnDash`): at most twice a turn, each adding the speed once more. The DM gets a toast, "Pia dashes (Ilsa)". It goes to the player's own hero first; a granted hero gets it only when the player has none in the fight.
+- **The warning** (always): the drag label reads "15 ft", or in a fight "15 ft · 25 / 30 ft this turn". Past the allowance the line and label turn red: "35 ft · over your 30 ft speed" (in a fight "… this turn", naming the turn's full allowance after a Dash). The move still goes through.
+- **Enforce speed** (`#liveEnforce`, `LIVE.enforce`, off by default, reset on each Go live): the DM's page refuses a move past the allowance with `nope` `speed` ("That's farther than your speed."), and the scene's `enforce` tells players.
+- **Order of checks** in `liveOnMove`: map, lock, ownership, a whole square on the map, **speed**, then fog, floor, other (unhidden) tokens and walls, all `blocked`. The speed answer uses only the token's square, the target and the speed, so it reveals nothing hidden.
+
+## Status markers (stage 2)
+
+- A marker is a condition name: the 14 conditions in `CONDS`, plus "Concentrating" and "Exhaustion n". Never a source, DC, rounds, save, spell name or note.
+- **Where they come from** (`tokMarks`, `tokMarkNames` in `03i-live-marks.js`, on the DM's page):
+
+  | Token | Source |
+  | --- | --- |
+  | a hero (party token with a character) | the sheet (`pc.conds`, `pc.exh`, `pc.conc`), plus the active fight's `e.pcConds` for that hero |
+  | a foe linked to an encounter (`t.foeId`, `t.encounterId`) | that foe's `m.conds`, and `m.conc` as Concentrating |
+  | any other token | `t.conds` on the token |
+
+- Scene tokens carry at most 8 names of at most 24 characters, whitelisted against `LIVE_MARK_CODES`. **An aliased token shows only Prone, Grappled, Restrained, Unconscious and Petrified** (`LIVE_ALIAS_MARKS`): anything else could hint at what it is. Hidden tokens aren't sent at all. Bloodied and Down are unchanged.
+- Drawn as small round badges with a short code (Pr, Po, Co…) along the top of the token, at most 3 plus "+n"; hover or hold shows the full names under the name label. The DM's map shows them too; the TV doesn't (its turn-order strip already lists conditions).
+- **The DM sets them** with ◉ on a token chip (`data-tokmarks`, `liveCondChooser`): 14 toggles, 44 px. `liveCondSet` writes to the source: a hero's sheet through `pcCondToggle` (removing one also removes the fight's matching `e.pcConds`), a linked foe's fight conditions, or the token's `t.conds`. Concentrating and Exhaustion are changed only on the sheet or in the fight window.
+- **Players set them on their own heroes** with **Status** (`#liveStatusBtn`, `#liveStatusPanel`, `liveStatusToggle`). The toggle writes the player's own sheet on their own page (found by the token's `cid`) and saves it the usual way. The new state comes from the sheet (`condOn`), not from the badges shown (2026-12-16), and the badge changes at once (`LIVEV.markHint`, display only, until the next scene). Nothing about it goes over the channel, so the server's ownership check on character saves stays the only gate.
+- **Sync delay:** others see a player's change after the normal character sync: the DM's page reloads the party while hosting (`PULSE_LOAD.chars`) and `loadParty` calls `liveRefresh()`. That takes a few seconds. The DM's own sheet changes, fight-window changes and chooser toggles go out at once (`pcPersist` calls `liveRefresh()` since 2026-12-16).
+- `pcCondToggle(c, k, on, cause, { items })` is shared by the sheet, the table and the DM's chooser. The sheet passes `{ items: false }`, keeping its old behaviour of not checking item immunities; the table's paths check them. Gestalt sheets (`liveCondWrite`) just set `conds`.
+
+## Dice on the table (stage 2)
+
+- A roll shared from a sheet (`shareRoll` in `src/portal.js`) also goes to the table as `{ t: "roll", cid, text }` (`liveRollOut`), but only once the activity post has succeeded (2026-12-16), so a refused roll makes no bubble.
+- The DM's page (`liveOnRoll`) checks the rate limit, that `cid` is the sender's own character (`Portal.ownerOf`), and that it has an unhidden party token on the current map; it cleans the text and cuts it to 80 characters. Then it sends `bubble` to every player whose scene holds the token, shows it on the DM's map, and adds it to the TV for 4 s (`LIVE_BUBBLES`).
+- Bubbles are canvas text in a rounded box above the token, at most 2 a token, gone after 4 s.
+- **Only shared rolls bubble.** The roll dock's tick reads "Share my rolls with the DM and the live table". Every shared roll-log entry bubbles, casts and damage included. The DM's own rolls don't.
+- **🎲** (`#liveDice`, `#liveDicePanel`) on the player's bar: d4 to d100, a count of 1 to 10, a modifier of −20 to +20 with − and +, Normal / Advantage / Disadvantage for d20, and Roll (`#liveDiceRoll`). It logs on the player's selected hero as "Table: 1d20+3" and **always shares**, tick or not. The button is off when the player has no visible hero.
+
+## Known limits (stage 2)
+
+Small things a DM or player might notice, left as they are for now:
+- A hidden foe still appears in the TV's and phones' turn order, which comes from the encounter, not the tokens.
+- **"← Back" on the player's view only goes back**; it doesn't leave the table, and a later change-counter tick can rejoin.
+- After End, a player may see "The DM left, waiting…" for up to 2 s before "The DM's table has closed".
+- A Leave pressed while a join is just starting can still connect that one time.
+- **Areas:** the DM can't remove an area with a long press on the map (use ✕ in "Areas on the table"). Areas may reach over fogged squares, shading black. A sphere's or cube's `dir` is stored but unused.
+- **The DM's ruler** from an old map stays on the DM's screen until it expires (5 s). A player who navigates away while holding a shared ruler leaves it to expire.
+- **Dash** is accepted out of turn (still at most twice a turn), and goes to the player's own hero when they can move several.
+- **Markers:** a player's change can blink off for a moment if an unrelated scene arrives before the sync lands. Gestalt sheets skip species and item protection and the concentration end. A foe token matched only by name uses `t.conds`, not the fight.
+- **Dice:** bubbles vanish after 4 s rather than fading. Casts and damage rolls that are shared bubble too.
+
+## Riding the DM's change counter
+
+Pages normally check the change counter every few seconds (`docs/features/accounts.md`, "Live updates"). While a player is connected, `Portal.liveRelay` is true and the DM's browser passes on each counter it reads (`liveOnDmPulse`, `pulse` messages; `Portal.pulseFromLive` checks the shape), so the player's page doesn't ask. **Fallback:** if no counter arrives for 15 s (`PULSE_RELAY_MS`), the player asks for itself again, and as soon as the channel closes it asks straight away. A hosting DM counts as active, so a hidden-tab idle rule doesn't stop it.
+
+## Cost during play
+
+The design aims for near-zero Netlify credit use during play: nothing polls once players are connected, and players ride the DM's change counter. The one standing cost is the hosting tab's heartbeat (2026-12-14): one small `PUT /live/beat` a minute from one tab (one function call, one blob read and one write), for as long as the DM is live. It doesn't ring the change counter, so it wakes nobody else. **Stage 2 adds no polling.** Rulers, areas, markers, Dash and dice all travel over the data channel. The only new server calls are the DM's Remove and Let back in (one `PUT /live/block` each) and the bounded rejoin after a drop. A rejoin's worst case per drop is 4 `GET /live`, 4 offers, and each offer's answer checks (at most 30 per try, as in stage 1); usually the first try connects within a few seconds. Players' own condition changes reach the DM through the normal character sync.
+
+A session record with no `beat` (started by a tab still running older code) counts from its start time `at`, so right after a deploy such a table goes off 3 minutes after it began; pressing Go live again fixes it.
+
+## The TV
+
+**In stage 1 the TV stays the picture TV.** The party's combined sight is the DM's fog, which the TV already shows. The TV gets picture tokens and players' moves through `tokChanged()` and `hostSend()`. It becomes a live viewer in stage 3, when combined sight differs from the fog.
+
+**Stage 2:** the TV picture and the Player Display draw from `tokenPublic()` (`tokenView()` without hidden tokens or markers), so hidden tokens never show there. They draw the spell areas players can see and roll bubbles for 4 s (`livePublicOverlay`), but not rulers (re-encoding a frame for every ruler move is too much) and not token markers (the TV's turn-order strip already lists conditions in a fight).
+
+## Saved fields
+
+`c.portrait` (characters; in the `pcLevelTo` copy list), `m.pic` (My monsters), `t.facing` and `t.alias` (tokens). Stage 2: `t.hidden` (boolean) and `t.conds` (condition keys, for tokens with no sheet or fight), saved where tokens already are (`dmforge.fog.v1`, map entries, backups, the DM's account). No new localStorage keys. Everything else in stage 2 (areas, rulers, turn counts, the removed list on the page, Enforce speed) lasts one live session only; the server keeps only `blocked`.
+
+## Setting up the relay (Cloudflare TURN)
+
+Most players connect through the free public STUN server and need nothing. Some networks (phone data, strict routers) block that, and need a relay. This is the owner's one-time setup:
+
+1. In the Cloudflare dashboard, open **Realtime → TURN** and create a TURN key.
+2. Copy its **Key ID** and its **API token**.
+3. In Netlify, open **Site configuration → Environment variables** and add `FORGE_TURN_KEY_ID` (the Key ID) and `FORGE_TURN_API_TOKEN` (the API token).
+4. In Cloudflare, set a spending cap or an alert, since relayed data is billed.
+5. Redeploy the site so the new variables are picked up.
+
+Without these, players on most home networks still connect through public STUN, but some won't. If Cloudflare can't be reached, the route quietly falls back to STUN.
+
+
+## Dynamic lighting (stage 3, 2026-12-16)
+
+Design: `docs/superpowers/specs/2026-12-16-live-table-stage3-design.md`. Check: `npm run test:live3` (port 8884). Code: `03j-live-sight.js` (pure rules), `03k-live-light.js` (the DM's side), plus `liveSceneFor` (03g) and `liveDraw` (03h).
+
+- **Off by default.** The DM turns it on in the Live table's Lighting box (💡). It needs walls: generated and drawn maps have them; picture maps only when walls were traced in the map editor. Without walls the box says plainly that **lighting only works if the DM maps out the walls themself**, and stays off (the DM's fog still works).
+- **Both apply.** A player may see a square only if the DM's fog is open there and their heroes see it, or saw it before.
+- **Sight** (`liveSightMask`): a straight line from the hero's middle to a square's middle that crosses no wall. Wall squares show beside a seen floor square. Dark squares need light or darkvision (read from the character's traits by `liveDarkvisionFt`; the DM can override per token with `t.dv`). Your own square is always seen.
+- **Light:** map light Bright/Dim/Dark (`HOST.light.ambient`); lights placed on the map (`HOST.light.lights`, 💡 Place light tool, click one again to remove) and carried by tokens (`t.light = {b,d}`, set per token in the Lighting box). List: Candle 5/5, Torch 20/20, Light spell 20/20, Lantern 30/30, Daylight 60/60, or a custom radius (`LIVE_LIGHTS`).
+- **Doors** start closed and block sight (`liveLightWalls`); the DM opens them with the 🚪 Doors tool or Open all / Close all (`HOST.light.open`). Doors don't block movement.
+- **What a player is sent** (`liveLightFor`): `fog` becomes the squares the DM has revealed that this player has ever seen (so the baked picture only grows), `lit` the squares seen now, `seen` whether the rest stay drawn grey. Foes, NPCs and objects are sent only when a square they stand on is lit; party tokens always. Each player's picture is their own (`LIVE_FOGS`, `livePicKey(d, fog)`, up to 12 cached).
+- **Seen-before** is kept per player (`HOST.seen[uid]`), saved with the map's fog (`v`), with "Forget seen areas".
+- **View as** (DM): pick a hero; the DM's map covers what that hero doesn't see. **TV** (`liveTvFog`): with lighting on, the TV's fog is the party's combined sight.
+- **Saved:** in the fog store entry: `l` = settings, `v` = seen masks. No new key.
+- **Limits:** lighting is worked out for one wall layout at a time, so a map edited while live may take a second to catch up (1.5 s cache); light colour and bright-versus-dim shading aren't drawn; very thin diagonal gaps count as closed; a foe's own light lights the room but its token stays hidden unless seen.
+
+## Fights on the table (stage 4, 2026-12-17)
+
+- **Turn order** (`03l-live-fight.js`, `liveFightFor`): while a Tracker fight is Active (the TV's fight, else the newest Active one), each player's scene carries `fight: { round, rows }` built from the same rows as the TV (`tvInitRows`, now with `key` and `ally`). Heroes show name and condition names. A foe or ally shows its token's name (its alias when it has one) and Bloodied or Down only while a token of it is in *that player's* scene (so lighting, fog and hidden tokens apply); otherwise the row is left out of that player's turn order (owner, 2026-12-17; it used to be "Unseen creature"). If it's an unseen foe's turn, no row is highlighted. Never sent: foe HP, AC, notes, real names behind an alias, conditions of foes. A hidden hero's row goes only to its own player.
+- **Whose turn:** the current creature's token carries `turn: true` and gets a gold dashed ring on the player's table; the current row is highlighted in the strip (`#liveTurns`, text only).
+- **Handouts:** when the DM shows a handout (`HOST.show === "handout"`), the scene carries `handout: { id, w, h }` and the picture follows as a blob `handout:<id>` (scaled to at most 2000 px, encoded once, `liveHandoutBlob`). Players get a pop-up over the table (`#liveHandout`) with Close; it stays closed until a new handout. Back to map removes it.
+- **Player side checks:** `liveFightClean` and `liveHandoutClean` (names at most 60 characters, at most 40 rows, 6 conditions of 24 characters, handout id at most 24 characters and sizes 1 to 4000).
+- Check: `npm run test:live4`.

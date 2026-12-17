@@ -55,7 +55,8 @@ function npcCardPortrait(n, mode, id) {
     <div class="ru-npc-portrait-actions">
       <button class="btn sm" type="button" data-npc-portrait="choose" data-portrait-mode="${mode}" data-portrait-id="${key}" aria-label="${has ? "Change" : "Add"} image for ${named}">${has ? "Change image" : "Add image"}</button>
       ${has || artSlot ? `<button class="btn sm" type="button" data-npc-portrait="remove" data-portrait-mode="${mode}" data-portrait-id="${key}" aria-label="Remove image for ${named}"${has ? "" : " hidden"}>Remove image</button>` : ""}
-      ${artSlot ? `<button class="btn sm" type="button" data-npc-portrait="migrate" data-portrait-mode="${mode}" data-portrait-id="${key}" hidden>Sync browser image</button><span class="muted" data-art-state></span>` : ""}
+      ${artSlot ? `<button class="btn sm" type="button" data-npc-portrait="migrate" data-portrait-mode="${mode}" data-portrait-id="${key}" hidden>Sync browser image</button>` : ""}
+      <span class="muted" data-art-state role="status">${n._portraitUrl ? "Draft image. Save NPC to keep it." : url ? "Linked image" : ""}</span>
     </div></div>`;
 }
 function discardNpcDraftImage(n) {
@@ -98,7 +99,7 @@ function drawNPCs() { $("#npcOut").innerHTML = `<div class="npc-grid">${npcs.map
     else if (b.dataset.npc === "copy") { try { await navigator.clipboard.writeText(npcText(n)); toast("NPC copied"); } catch { toast("Couldn't copy here"); } }
     else {
       const c = Store.get($("#npcCampaign").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
-      const saved = { id: uid("n"), name: n.name, role: `${n.race} ${n.occupation}`, attitude: { Wary: "Neutral" }[n.attitude] || n.attitude, notes: npcText(n).split("\n").slice(1).join("\n") };
+      const saved = { id: uid("n"), name: n.name, role: `${n.race} ${n.occupation}`, attitude: { Wary: "Neutral" }[n.attitude] || n.attitude, stat: n.stat, notes: npcText(n).split("\n").slice(1).join("\n") };
       b.disabled = true;
       if (n._portraitBlob) {
         const key = "npc-" + saved.id;
@@ -124,7 +125,7 @@ function drawNPCs() { $("#npcOut").innerHTML = `<div class="npc-grid">${npcs.map
    campaigns share a lib id (npcLibId); editing a copy here or in the Tracker updates the others (npcSync).
    NPCs in no campaign are kept in localStorage dmforge.npclib.v1 ("loose"). */
 const NPCLIB_KEY = "dmforge.npclib.v1";
-const NPC_SHARED = ["name", "role", "attitude", "place", "placeId", "notes", "img", "imgUrl"];
+const NPC_SHARED = ["name", "role", "stat", "attitude", "place", "placeId", "notes", "img", "imgUrl"];
 const NPC_ATT = ["Friendly", "Neutral", "Unknown", "Hostile", "Dead"];
 const NL = { q: "", camp: "", tab: "", attitude: "", selected: "", generating: false, stars: new Set() };
 const NL_NEW = "\u0001new";
@@ -204,7 +205,7 @@ function npcRosterCard(g, camps) {
       <span class="ru-roster-info npc-lib-name">
         <b class="ru-roster-name">${name}</b>
         <span class="ru-roster-class">${esc(n.role || "No role assigned")}</span>
-        <span class="ru-roster-meta">${esc([n.attitude || "Unknown", n.place].filter(Boolean).join(" · "))}</span>
+        <span class="ru-roster-meta">${esc([n.attitude || "Unknown", n.place, n.stat && "⚔ " + n.stat].filter(Boolean).join(" · "))}${npcCrBadge(n)}</span>
         <span class="ru-roster-campaign">${esc(campaigns.join(", ") || "Not in a campaign")}</span>
       </span>
     </button>
@@ -236,6 +237,7 @@ function npcProfile(g, camps) {
       const on = g.camps.includes(c.id);
       return `<label class="chip${on ? " on" : ""}"><input type="checkbox" data-nlc="${esc(c.id)}" ${on ? "checked" : ""}>${on ? "✓ " : ""}${esc(c.name)}</label>`;
     }).join("") || '<span class="muted">Create a campaign in the Campaign Tracker to link this NPC.</span>'}</div>
+    ${npcCombatHTML(g, camps)}
     <label>Notes<textarea data-nlf="notes" rows="8" placeholder="Voice, goals, secrets and story notes">${esc(n.notes || "")}</textarea></label>
     <div class="ru-roster-actions">
       <button class="btn ru-roster-control" type="button" data-nl="export">Save file</button>
@@ -243,6 +245,66 @@ function npcProfile(g, camps) {
       <button class="btn primary ru-roster-control" type="button" data-nl="done">Done</button>
     </div>
   </article>`;
+}
+/* ---- Combat: an NPC can carry a stat block (n.stat = its name), to be dropped into a fight like a villain ---- */
+function npcStatFind(name) {
+  if (!name) return null; bsLoad();
+  const mine = (BS.data.custom || []).find(m => m.n === name); if (mine) return { m: mine, ed: "custom" };
+  for (const ed of ["2024", "2014"]) { const m = monByName(BS.data[ed], name); if (m) return { m, ed }; }
+  return null;
+}
+function npcCrBadge(n) { const h = n.stat && npcStatFind(n.stat); return h ? ` <span class="tag" title="Challenge rating of its stat block">CR ${esc(crLabel(h.m.cr))}</span>` : ""; }
+function npcCombatHTML(g, camps) {
+  const n = g.n, hit = npcStatFind(n.stat); mbLoadLib();
+  const mine = MB.lib.map(f => f.name).filter(Boolean), people = Object.keys(STAT_CR);
+  const opt = v => `<option ${v === n.stat ? "selected" : ""}>${esc(v)}</option>`;
+  const extra = n.stat && !mine.includes(n.stat) && !people.includes(n.stat) ? opt(n.stat) : "";
+  const encs = [];
+  camps.filter(c => g.camps.includes(c.id)).forEach(c => (c.encounters || []).forEach(e => encs.push(`<option value="${esc(c.id + "|" + e.id)}">${esc(c.name)}: ${esc(e.name || "Encounter")}</option>`)));
+  const m = hit && hit.m, line = m ? `CR ${crLabel(m.cr)} · AC ${m.ac} · ${m.hp} HP${m.gestalt ? " · " + esc(m.gestalt) : ""}${hit.ed === "custom" ? " · yours" : ""}` : n.stat ? "Not found in the Monster Manual or My monsters; fights use a rough guess." : "No stat block yet.";
+  return `<div class="npc-combat"><h3>⚔ Combat</h3>
+    <div class="npc-fields"><label>Stat block<select data-nlf="stat"><option value="">None</option>${mine.length ? `<optgroup label="My monsters">${mine.map(opt).join("")}</optgroup>` : ""}<optgroup label="Person stat blocks">${people.map(opt).join("")}</optgroup>${extra}</select></label></div>
+    <p class="hint" data-npcstatline>${line}</p>
+    <div class="ru-roster-actions"><button class="btn ru-roster-control" type="button" data-nl="statedit">${hit && hit.ed === "custom" ? "Edit stat block" : n.stat ? "Customize a copy…" : "Build a stat block…"}</button>
+      <select data-nlenc aria-label="Encounter to add ${esc(n.name || "this NPC")} to"${encs.length ? "" : " disabled"}><option value="">${encs.length ? "Add to encounter…" : "No encounter in its campaigns"}</option>${encs.join("")}</select></div>
+    <p class="hint">Customize opens the monster builder with a copy of this stat block. Its Gestalt card gives the NPC class abilities. Saving there links it back here.</p></div>`;
+}
+function npcStatEdit(lib) {
+  const g = npcGroups().find(x => x.lib === lib); if (!g) return; const n = g.n, hit = npcStatFind(n.stat); mbLoadLib();
+  let f = hit && hit.ed === "custom" ? MB.lib.find(x => x.id === hit.m.key) : null;
+  if (!f) {
+    f = hit ? mbFromMonster(hit.m) : Object.assign(mbBlank(), { type: "humanoid", size: "medium", al: "any alignment", cr: 1, role: "soldier", ac: 12, acd: "", hdN: 4, hdD: 8, scores: [12, 12, 12, 10, 10, 10], lang: "Common", speed: { walk: 30, fly: "", swim: "", climb: "", burrow: "", hover: false }, senses: { dark: "", blind: "", tremor: "", true: "" } });
+    f.id = uid("mm"); delete f.key; f.name = n.name || f.name; f.gestalt = f.gestalt || { a: "", b: "", lv: 5, pool: "separate", picks: [] };
+    if (!f.cast) {
+      let c = scParse(f);
+      if (!c && hit && hit.ed === "2024") { /* the 2024 stat block casts by "At Will / 2 per Day"; its 2014 namesake has the class, level and slots */
+        const old = monByName(BS.data["2014"], hit.m.n), g = old && mbFromMonster(old); c = g && scParse(g);
+        if (c) f.actions = (f.actions || []).filter(a => !/^spellcasting$/i.test(a.n));
+      }
+      if (c) { f.cast = c; scWrite(f); }
+    }
+  }
+  location.hash = "monsters";
+  setTimeout(() => {
+    mbOpen(f); MB.npcLink = lib;
+    const r = $('input[name="monMode"][value="build"]'); r.checked = true; r.dispatchEvent(new Event("change")); window.scrollTo({ top: 0 });
+  }, 80);
+}
+function npcEncAdd(lib, val) {
+  const [cid, eid] = String(val).split("|"), c = Store.get(cid), e = c && (c.encounters || []).find(x => x.id === eid), g = npcGroups().find(x => x.lib === lib);
+  if (!e || !g) return; const n = g.n, hit = npcStatFind(n.stat);
+  if (!n.stat) { toast("Give this NPC a stat block first"); return; }
+  let stat = n.stat, cr = hit ? hit.m.cr : 1;
+  if (hit) {
+    const rules = normalizeSourceRules(c.sourceRules);
+    if (monsterReferenceOnly(hit.m)) { toast("Reference only. Complete and verify the stat block before adding it to a fight."); return; }
+    if (rules && ((hit.ed !== "custom" && hit.ed !== rules.edition) || !sourceAllowed(rules, hit.m.src, hit.ed === "custom"))) { toast("This stat block is outside the campaign's sourcebooks."); return; }
+    stat = addCampaignCreature(c, hit.m, hit.ed).name;
+  }
+  const rows = makeEnemies([{ name: n.name || stat, stat, cr, count: 1, boss: false }], c);
+  const same = e.enemies.filter(x => x.npc === lib).length; rows.forEach(r => { r.npc = lib; if (same) r.name = `${r.name} ${same + 1}`; });
+  e.enemies.push(...rows); Store.save(c);
+  toast(`${n.name || "NPC"} added to “${e.name || "encounter"}”`);
 }
 function npcAttitudes(extra) { return [...new Set([...NPC_ATT, "Wary", extra].filter(Boolean))]; }
 function npcLibListHTML(all, camps) {
@@ -377,24 +439,28 @@ function loadNpcLibraryPortraits(box) {
         if (!pic) { pic=document.createElement("img"); pic.className="ru-catalog-photo"; pic.alt=""; surface.prepend(pic); }
         pic.src=result.image; pic.removeAttribute("data-ru-npc-portrait");
         if (!label) return; // The gallery thumbnail has no editing controls.
-        label.textContent="Synced to your account";
+        label.textContent=ART_LOCATION.account;
         const change=surface.querySelector('[data-npc-portrait="choose"]'), remove=surface.querySelector('[data-npc-portrait="remove"]');
         change.textContent="Change image";
         const name=npcPortraitTarget("lib",id)?.name || "this NPC";
         change.setAttribute("aria-label","Change image for "+name); remove.hidden=false;
       } else if (result.version>0) {
-        surface.querySelector("[data-ru-npc-portrait]")?.remove();
+        const previous = surface.querySelector("[data-ru-npc-portrait]");
+        if (previous) { previous.remove(); if (label) label.textContent=""; }
       } else {
         const key=npcPortraitTarget("lib",id)?.img;
         if (migration && key && await MAPIMG.get(key) && surface.isConnected && AccountArt.scope()===owner) {
-          migration.hidden=false; label.textContent="Saved in this browser only";
+          migration.hidden=false;
         }
       }
     }).catch(()=>{});
   }
   for (const image of box.querySelectorAll("[data-ru-npc-portrait]")) {
     MAPIMG.get(image.dataset.ruNpcPortrait).then(blob => {
-      if (!blob || !image.isConnected || !image.hasAttribute("data-ru-npc-portrait") || npcLibraryPortraits.has(image)) return;
+      if (!image.isConnected || !image.hasAttribute("data-ru-npc-portrait") || npcLibraryPortraits.has(image)) return;
+      const label = image.closest(".ru-npc-portrait")?.querySelector("[data-art-state]");
+      if (!blob) { if (label) label.textContent="Image not available in this browser"; return; }
+      if (label) label.textContent=ART_LOCATION.browser;
       const url = URL.createObjectURL(blob);
       npcLibraryPortraits.set(image, url);
       image.src = url;
@@ -453,7 +519,8 @@ function npcRosterBack() {
       a.download = (n.name || "NPC") + ".txt";
       a.href = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    } else if (b.dataset.nl === "done") npcRosterBack();
+    } else if (b.dataset.nl === "statedit") npcStatEdit(lib);
+    else if (b.dataset.nl === "done") npcRosterBack();
     else if (b.dataset.nl === "del") npcLibDelete(lib);
   });
   box.addEventListener("click", e => { const t = e.target.closest("[data-nltab]"); if (!t) return; NL.tab = t.dataset.nltab; renderNpcLib(true); const nb = box.querySelector(`[data-nltab="${CSS.escape(NL.tab)}"]`); if (nb) nb.focus(); });
@@ -468,9 +535,11 @@ function npcRosterBack() {
       const sel = box.querySelector(`[data-lib="${CSS.escape(lib)}"] [data-nlmove]`); if (sel) sel.focus();
       return;
     }
+    if (t.hasAttribute("data-nlenc")) { if (t.value) npcEncAdd(row.dataset.lib, t.value); t.value = ""; return; }
     if (t.dataset.nlc) { npcLibToggle(row.dataset.lib, t.dataset.nlc, t.checked); renderNpcLib(true); const cb = box.querySelector(`[data-lib="${CSS.escape(row.dataset.lib)}"] [data-nlc="${CSS.escape(t.dataset.nlc)}"]`); if (cb) cb.focus(); return; }
     if (t.dataset.nlf) {
       npcLibEdit(row.dataset.lib, t.dataset.nlf, t.value);
+      if (t.dataset.nlf === "stat") { const lib = row.dataset.lib; renderNpcLib(true); $(`[data-lib="${CSS.escape(lib)}"] [data-nlf="stat"]`, box)?.focus(); return; }
       if (t.dataset.nlf === "name") $(".npc-lib-name b", row).textContent = t.value || "Unnamed NPC";
     }
   });
@@ -481,18 +550,24 @@ function npcRosterBack() {
 })();
 
 /* ======================= World (places, nested) =======================
-   W.places = [{id, name, type, parent, desc, sections?, tags?, imgUrl?, mwId?}] in localStorage dmforge.world.v1, shared by every campaign.
+   W.places = [{id, name, type, parent, desc, sections?, tags?, imgUrl?, mwId?, world?}] in localStorage dmforge.world.v1, shared by the campaigns of its world (06d-worlds.js).
    A campaign has a place when its Lore has an entry {type:"place", wpId}; worldAdopt() links Lore places (making World places
    for new ones) and turns NPCs' place names into placeId. Edits flow World -> Lore with wpSyncOut, and Lore -> World on Lore save. */
 const WORLD_KEY = "dmforge.world.v1";
 const WP_TYPES = { region: ["🗺️", "Region"], city: ["🏰", "City"], town: ["🏘️", "Town"], village: ["🛖", "Village"], district: ["🏙️", "District"], building: ["🏛️", "Building"], tavern: ["🍺", "Tavern or inn"], shop: ["🛒", "Shop"], temple: ["⛪", "Temple"], dungeon: ["💀", "Dungeon"], wilderness: ["🌲", "Wilderness"], landmark: ["🗿", "Landmark"], other: ["📍", "Place"] };
 const WP_LORE = ["name", "desc", "sections", "tags", "imgUrl"];
-const W = { places: [], sel: null, open: new Set(), q: "", loaded: false, dirty: false, view: "type", camp: "", openT: new Set(), mode: "place", build: null };
+const W = { places: [], worlds: [], cur: "world", curSet: false, nw: null, sel: null, open: new Set(), q: "", loaded: false, dirty: false, view: "type", camp: "", openT: new Set(), mode: "place", build: null };
 const WP_PLURAL = { region: "Regions", city: "Cities", town: "Towns", village: "Villages", district: "Districts", building: "Buildings", tavern: "Taverns & inns", shop: "Shops", temple: "Temples", dungeon: "Dungeons", wilderness: "Wilderness", landmark: "Landmarks", other: "Other places" };
-function worldLoad() { try { const d = JSON.parse(localStorage.getItem(WORLD_KEY) || "null"); W.places = d && Array.isArray(d.places) ? d.places.filter(p => p && p.id && p.name) : []; W.atlas = d && d.atlas && d.atlas.seed ? d.atlas : null; } catch { W.places = []; W.atlas = null; } W.loaded = true; }
+/* the doc's places list also holds the worlds (type "world", 06d-worlds.js), so account sync merges them one by one; W.worlds keeps them apart */
+function worldLoad() {
+  try { const d = JSON.parse(localStorage.getItem(WORLD_KEY) || "null"), all = d && Array.isArray(d.places) ? d.places.filter(p => p && p.id && p.name) : []; W.worlds = all.filter(wdIs); W.places = all.filter(p => !wdIs(p)); W.atlas = d && d.atlas && d.atlas.seed ? d.atlas : null; }
+  catch { W.places = []; W.worlds = []; W.atlas = null; }
+  W.loaded = true;
+}
 function worldSave() {
   try {
-    localStorage.setItem(WORLD_KEY, JSON.stringify(W.atlas ? { places: W.places, atlas: W.atlas } : { places: W.places }));
+    const places = [...W.worlds, ...W.places];
+    localStorage.setItem(WORLD_KEY, JSON.stringify(W.atlas ? { places, atlas: W.atlas } : { places }));
   } catch {
     toast("Couldn't save: this browser's storage is full");
     return false;
@@ -520,23 +595,34 @@ const wpIcon = p => (WP_TYPES[p && p.type] || WP_TYPES.other)[0];
 function wpPath(p) { const out = []; let x = p, k = 0; while (x && k++ < 30) { out.unshift(x); x = wp(x.parent); } return out; }
 const wpPathText = p => wpPath(p).map(x => x.name).join(" › ");
 const wpKids = id => (id ? W.places.filter(p => p.parent === id) : W.places.filter(p => !p.parent || !wp(p.parent))).sort((a, b) => a.name.localeCompare(b.name));
+const wpRoots = wid => wpKids(null).filter(p => wpWorld(p) === wdId(wid)); /* the top-level places of one world */
 function wpUnder(id) { const out = new Set([id]); let grew = true; while (grew) { grew = false; for (const p of W.places) if (p.parent && out.has(p.parent) && !out.has(p.id)) { out.add(p.id); grew = true; } } return out; }
-function wpNew(o) { if (!W.loaded) worldLoad(); const p = { id: uid("wp"), name: "New place", type: "other", parent: null, desc: "", ...o }; W.places.push(p); W.dirty = true; return p; }
+function wpNew(o) {
+  if (!W.loaded) worldLoad();
+  const p = { id: uid("wp"), name: "New place", type: "other", parent: null, desc: "", ...o };
+  p.world = p.parent && wp(p.parent) ? wpWorld(wp(p.parent)) : wdId(p.world || wdCur()); /* a new place joins its parent's world, or the world being shown */
+  W.places.push(p); W.dirty = true; return p;
+}
 const WP_GUESS = [[/\b(kingdom|realm|empire|region|province|duchy|barony|continent|isles?|lands)\b/, "region"], [/\b(city|capital|metropolis)\b/, "city"], [/\btown\b/, "town"], [/\b(village|hamlet)\b/, "village"], [/\b(district|quarter|ward|slums|docks)\b/, "district"],
   [/\b(tavern|inn|alehouse|pub)\b/, "tavern"], [/\b(shop|store|market|smithy|emporium)\b/, "shop"], [/\b(temple|shrine|church|cathedral|monastery|abbey|chapel)\b/, "temple"], [/\b(dungeon|crypt|tomb|catacombs?|lair|caves?|caverns?|mines?|ruins?|vault)\b/, "dungeon"],
   [/\b(forest|woods?|swamp|marsh|mountains?|hills|desert|plains|river|lake|sea|coast|valley|wastes?)\b/, "wilderness"], [/\b(tower|keep|castle|fort|fortress|manor|hall|guildhall|guild|palace|academy)\b/, "building"], [/\b(statue|monument|bridge|gate|standing stones?|well)\b/, "landmark"]];
 function wpGuessType(...texts) { for (const t of texts) { const s = String(t || "").toLowerCase(); for (const [re, k] of WP_GUESS) if (re.test(s)) return k; } return "other"; }
 const WP_CHILD = { region: "city", city: "district", town: "building", village: "building", district: "building" };
 /* <option>s for every place, as an indented tree; value "" = none, NL_NEW = make a new one */
-function wpOptionsHTML(cur, noneLabel, skip) {
+/* only: a world id, to list that world's places alone (the place now chosen is kept at the end if it's elsewhere). Without it,
+   several worlds are listed in groups. */
+function wpOptionsHTML(cur, noneLabel, skip, only) {
   if (!W.loaded) worldLoad();
-  const out = [], walk = (id, d) => wpKids(id).forEach(p => { if (skip && skip.has(p.id)) return; out.push(`<option value="${esc(p.id)}" ${p.id === cur ? "selected" : ""}>${"\u00a0\u00a0\u00a0".repeat(d)}${wpIcon(p)} ${esc(p.name)}</option>`); walk(p.id, d + 1); });
-  walk(null, 0);
+  const opt = (p, d) => `<option value="${esc(p.id)}" ${p.id === cur ? "selected" : ""}>${"\u00a0\u00a0\u00a0".repeat(d)}${wpIcon(p)} ${esc(p.name)}</option>`;
+  const out = [], walk = (id, d) => (d ? wpKids(id) : walk.roots).forEach(p => { if (skip && skip.has(p.id)) return; out.push(opt(p, d)); walk(p.id, d + 1); });
+  if (only) { walk.roots = wpRoots(only); walk(null, 0); const c = cur && wp(cur); if (c && wpWorld(c) !== wdId(only) && !(skip && skip.has(c.id))) out.push(opt(c, 0)); }
+  else if (W.worlds.some(w => w.id !== WD_MAIN)) wdList().forEach(w => { const at = out.length; walk.roots = wpRoots(w); walk(null, 0); if (out.length > at) { out.splice(at, 0, `<optgroup label="${esc(wdName(w))}">`); out.push("</optgroup>"); } });
+  else { walk.roots = wpKids(null); walk(null, 0); }
   return `<option value="" ${cur && wp(cur) ? "" : "selected"}>${cur && wp(cur) ? "No place" : noneLabel}</option>${out.join("")}${noneLabel === "(top level)" ? "" : `<option value="${NL_NEW}">＋ New place…</option>`}`;
 }
 /* a value from a place <select>: a place, "" (none) or NL_NEW (asks for a name). null = cancelled */
-function wpPick(v, who) {
-  if (v === NL_NEW) { const a = prompt(`New place${who ? ` for ${who}` : ""} (a city, town, tavern, dungeon…). You can fill it in on the World tab.`, ""); const name = a === null ? "" : a.trim().slice(0, 80); if (!name) return null; const p = wpNew({ name, type: wpGuessType(name) }); worldSave(); return p; }
+function wpPick(v, who, world) {
+  if (v === NL_NEW) { const a = prompt(`New place${who ? ` for ${who}` : ""} (a city, town, tavern, dungeon…). You can fill it in on the World tab.`, ""); const name = a === null ? "" : a.trim().slice(0, 80); if (!name) return null; const dirty = W.dirty, p = wpNew({ name, type: wpGuessType(name), ...(world ? { world } : {}) }); if (!worldSave()) { W.places = W.places.filter(x => x !== p); W.dirty = dirty; return null; } return p; }
   return v ? wp(v) : "";
 }
 /* the place tabs above an NPC list (NPC tab and the Tracker): one per place NPCs are in; a place's tab includes the places inside it */
@@ -562,7 +648,7 @@ function wpNestGuess() {
   const pool = W.places.filter(x => core(x.name).length >= 3);
   for (const a of todo) {
     a.nestTried = true; W.dirty = true;
-    const ra = WP_SIZE[a.type] ?? 3, fits = b => b.id !== a.id && !wpUnder(a.id).has(b.id) && ((WP_SIZE[b.type] ?? 3) < ra || (a.type === "other" && b.type !== "other"));
+    const aw = wpWorld(a), ra = WP_SIZE[a.type] ?? 3, fits = b => b.id !== a.id && wpWorld(b) === aw && !wpUnder(a.id).has(b.id) && ((WP_SIZE[b.type] ?? 3) < ra || (a.type === "other" && b.type !== "other"));
     const named = (text, re) => pool.filter(b => fits(b) && new RegExp(re(esc2(core(b.name))), "i").test(text));
     const tags = (a.tags || []).join(" | ");
     const secs = (a.sections || []).filter(x => /location|region|located|part of|parent|within|where|area/i.test(x.t || "")).map(x => String(x.x || "").split("\n")[0]).join(" | ");
@@ -580,7 +666,8 @@ function npcPlaceFix(n, c) {
   const name = String(n.place || "").trim().toLowerCase();
   if (!name) { if (n.placeId) { delete n.placeId; return true; } return false; }
   let p = c && (c.lore || []).map(l => l.wpId && wp(l.wpId)).find(x => x && x.name.toLowerCase() === name);
-  p = p || W.places.find(x => x.name.toLowerCase() === name) || wpNew({ name: String(n.place).trim().slice(0, 80), type: wpGuessType(n.place) });
+  const wid = c ? campWorld(c) : null, named = W.places.filter(x => x.name.toLowerCase() === name); /* a campaign's NPCs only match places in its own world */
+  p = p || named.find(x => wpWorld(x) === (wid || WD_MAIN)) || (!c && named[0]) || wpNew({ name: String(n.place).trim().slice(0, 80), type: wpGuessType(n.place), ...(wid ? { world: wid } : {}) });
   n.placeId = p.id; n.place = p.name; return true;
 }
 function worldAdopt() {
@@ -590,8 +677,8 @@ function worldAdopt() {
     for (const l of c.lore || []) {
       if (l.type !== "place") { if (l.wpId) { delete l.wpId; ch = true; } continue; }
       let p = l.wpId && wp(l.wpId);
-      if (!p) p = (l.mwId && W.places.find(x => x.mwId === l.mwId)) || W.places.find(x => x.name.toLowerCase() === String(l.name || "").trim().toLowerCase());
-      if (!p) p = wpNew({ ...(l.wpId ? { id: l.wpId } : {}), name: String(l.name || "Untitled").slice(0, 120), type: wpGuessType((l.tags || []).filter(t => !/\s/.test(String(t).trim())).join(" "), l.name, String(l.desc || "").slice(0, 300)), desc: l.desc || "", sections: JSON.parse(JSON.stringify(l.sections || [])), tags: (l.tags || []).slice(), ...(l.imgUrl ? { imgUrl: l.imgUrl } : {}), ...(l.mwId ? { mwId: l.mwId } : {}) });
+      if (!p) { const named = W.places.filter(x => x.name.toLowerCase() === String(l.name || "").trim().toLowerCase()); p = (l.mwId && W.places.find(x => x.mwId === l.mwId)) || named.find(x => wpWorld(x) === campWorld(c)); } /* a same-name place in another world is a different place */
+      if (!p) p = wpNew({ ...(l.wpId ? { id: l.wpId } : {}), world: campWorld(c), name: String(l.name || "Untitled").slice(0, 120), type: wpGuessType((l.tags || []).filter(t => !/\s/.test(String(t).trim())).join(" "), l.name, String(l.desc || "").slice(0, 300)), desc: l.desc || "", sections: JSON.parse(JSON.stringify(l.sections || [])), tags: (l.tags || []).slice(), ...(l.imgUrl ? { imgUrl: l.imgUrl } : {}), ...(l.mwId ? { mwId: l.mwId } : {}) });
       if (l.wpId !== p.id) { l.wpId = p.id; ch = true; }
     }
     for (const n of c.npcs || []) if (npcPlaceFix(n, c)) ch = true;
@@ -617,20 +704,26 @@ function wpSetCamp(p, c, on) {
   c.lore = c.lore || [];
   if (on) { if (!c.lore.some(l => l.wpId === p.id)) c.lore.unshift({ id: uid("lo"), name: p.name, type: "place", tags: (p.tags || []).slice(), desc: p.desc || "", sections: JSON.parse(JSON.stringify(p.sections || [])), ...(p.imgUrl ? { imgUrl: p.imgUrl } : {}), wpId: p.id }); }
   else c.lore = c.lore.filter(l => l.wpId !== p.id);
-  Store.save(c);
+  return Store.save(c);
 }
 async function wpDelete(p) {
   const kids = W.places.filter(x => x.parent === p.id), up = wp(p.parent), npcN = npcGroups().filter(g => g.n.placeId === p.id).length, camps = wpCamps(p.id);
   const msg = [`Delete “${p.name}”?`, kids.length ? `The ${kids.length} place${kids.length === 1 ? "" : "s"} inside it move up to ${up ? up.name : "the top level"}.` : "", npcN ? `Its ${npcN} NPC${npcN === 1 ? "" : "s"} move to ${up ? up.name : "no place"}.` : "", camps.length ? `It's also taken out of the Lore of ${camps.map(c => c.name).join(", ")}.` : ""].filter(Boolean).join(" ");
   if (!(await confirmBox("Delete place?", msg, "Delete"))) return;
-  kids.forEach(x => { x.parent = p.parent || null; });
-  W.places = W.places.filter(x => x.id !== p.id); if (p.map && p.map.imgId) mapImgTidy(p.map.imgId);
+  const oldPlaces = W.places.slice(), oldParents = kids.map(x => [x, x.parent, x.world]), oldDirty = W.dirty, pw = wpWorld(p);
+  kids.forEach(x => { x.parent = p.parent || null; if (!x.parent) x.world = pw; }); /* children moved to the top stay in its world */
+  W.places = W.places.filter(x => x.id !== p.id);
+  if (!worldSave()) {
+    W.places = oldPlaces; oldParents.forEach(([child, parent, world]) => { child.parent = parent; if (world === undefined) delete child.world; else child.world = world; }); W.dirty = oldDirty;
+    renderWorld(); return;
+  }
+  if (p.map && p.map.imgId) mapImgTidy(p.map.imgId);
   if (p.atlas && p.atlas.img) MAPIMG.del(p.atlas.img).catch(() => { });
   if (HOST.show === "atlas" && HOST.atlas && HOST.atlas.id === p.id) { HOST.show = "map"; HOST.atlas = null; handoutUI(); hostSend(); } /* its map was on the TV */
   const move = n => { if (n.placeId !== p.id) return false; if (up) { n.placeId = up.id; n.place = up.name; } else { delete n.placeId; delete n.place; } return true; };
   for (const c of Store.list()) { let ch = false; (c.npcs || []).forEach(n => { if (move(n)) ch = true; }); const before = (c.lore || []).length; c.lore = (c.lore || []).filter(l => l.wpId !== p.id); if (ch || c.lore.length !== before) Store.save(c); }
   const L = npcLoose(); let lch = false; L.forEach(n => { if (move(n)) lch = true; }); if (lch) npcLooseSave(L);
-  worldSave(); W.sel = up ? up.id : null; renderWorld(); toast(`${p.name} deleted`);
+  W.sel = up ? up.id : null; renderWorld(); toast(`${p.name} deleted`);
 }
 /* the places a campaign has: ones in its Lore, and everything inside them */
 function wpCampSet(campId) {
@@ -639,9 +732,10 @@ function wpCampSet(campId) {
   return out;
 }
 function worldTreeHTML(counts) {
-  if (!W.places.length) return `<p class="muted" style="font-size:15px">No places yet. Press 🛠 World builder to make a city, inn, shop, temple or dungeon.</p>`;
+  const inW = wdPlaces(wdCur());
+  if (!inW.size) return `<p class="muted" style="font-size:15px">No places in ${esc(wdName(W.cur))} yet. Press 🛠 World builder to make a city, inn, shop, temple or dungeon.</p>`;
   const q = W.q.trim().toLowerCase(), cnt = id => counts[id] ? ` <span class="wcount" title="NPCs here and inside">${counts[id]}</span>` : "";
-  const inC = W.camp ? wpCampSet(W.camp) : null, keep = p => !inC || inC.has(p.id);
+  const inC = W.camp ? wpCampSet(W.camp) : null, keep = p => inW.has(p.id) && (!inC || inC.has(p.id));
   const btn = p => `<button type="button" class="wname${p.id === W.sel && W.mode === "place" ? " on" : ""}" data-w="sel" data-id="${esc(p.id)}"${p.id === W.sel ? ' aria-current="true"' : ""}>${npcUrlOk(p.imgUrl) ? `<img class="ru-catalog-photo" src="${esc(p.imgUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}<span class="wic" aria-hidden="true">${wpIcon(p)}</span>${esc(p.name)}${cnt(p.id)}</button>`;
   const path = p => p.parent && wp(p.parent) ? `<small class="muted wpath">${esc(wpPath(p).slice(0, -1).map(x => x.name).join(" › "))}</small>` : "";
   const none = `<p class="muted" style="font-size:15px">${W.camp ? "No places in this campaign yet. Tick it on a place's page, or build one with the campaign chosen." : "No places match."}</p>`;
@@ -654,14 +748,15 @@ function worldTreeHTML(counts) {
       return `<div class="wgroup"><button type="button" class="wgroup-h" data-w="tgroup" data-t="${t}" aria-expanded="${open}"><span class="wtog" aria-hidden="true">${open ? "▾" : "▸"}</span><span class="wic" aria-hidden="true">${WP_TYPES[t][0]}</span>${WP_PLURAL[t]}<span class="wcount">${L.length}</span></button>
         ${open ? `<div class="wgroup-b">${L.map(p => `<div class="wnode">${btn(p)}${path(p)}</div>`).join("")}</div>` : ""}</div>`; }).join("");
   }
-  const vis = inC ? new Set([...W.places.filter(keep)].flatMap(p => wpPath(p).map(x => x.id))) : null;
-  const walk = (id, d) => wpKids(id).filter(p => !vis || vis.has(p.id)).map(p => { const kids = wpKids(p.id).filter(k => !vis || vis.has(k.id)).length, open = W.open.has(p.id);
+  const vis = new Set([...W.places.filter(keep)].flatMap(p => wpPath(p).map(x => x.id)));
+  const walk = (id, d) => wpKids(id).filter(p => vis.has(p.id)).map(p => { const kids = wpKids(p.id).filter(k => vis.has(k.id)).length, open = W.open.has(p.id);
     return `<div class="wnode" style="--d:${d}">${kids ? `<button type="button" class="wtog" data-w="tog" data-id="${esc(p.id)}" aria-expanded="${open}" aria-label="${open ? "Close" : "Open"} ${esc(p.name)}">${open ? "▾" : "▸"}</button>` : `<span class="wtog" aria-hidden="true"></span>`}${btn(p)}</div>${kids && open ? walk(p.id, d + 1) : ""}`; }).join("");
   const html = walk(null, 0);
   return html ? `<div role="tree" aria-label="Places">${html}</div>` : none;
 }
 function worldPlaceHTML(p, groups) {
-  const t = WP_TYPES[p.type] || WP_TYPES.other, under = wpUnder(p.id), camps = Store.list(), inC = new Set(wpCamps(p.id).map(c => c.id));
+  const t = WP_TYPES[p.type] || WP_TYPES.other, under = wpUnder(p.id), pw = wpWorld(p), inC = new Set(wpCamps(p.id).map(c => c.id));
+  const camps = Store.list().filter(c => campWorld(c) === pw || inC.has(c.id)); /* campaigns set in this place's world, and any it's already in */
   const here = groups.filter(g => under.has(g.n.placeId)), kids = wpKids(p.id);
   const byPlace = {}; here.forEach(g => (byPlace[g.n.placeId] = byPlace[g.n.placeId] || []).push(g));
   const order = [p.id, ...[...under].filter(id => id !== p.id && byPlace[id]).sort((a, b) => wpPathText(wp(a)).localeCompare(wpPathText(wp(b))))];
@@ -673,9 +768,10 @@ function worldPlaceHTML(p, groups) {
     <input type="text" class="title-input" data-wf="name" value="${esc(p.name)}" aria-label="Place name" maxlength="120">
     <div class="row" style="gap:10px;flex-wrap:wrap">
       <div class="field" style="flex:1 1 180px"><label for="wpType">Type</label><select id="wpType" data-wf="type">${Object.entries(WP_TYPES).map(([k, [ic, l]]) => `<option value="${k}" ${k === p.type ? "selected" : ""}>${ic} ${l}</option>`).join("")}</select></div>
-      <div class="field" style="flex:2 1 220px"><label for="wpParent">Inside</label><select id="wpParent" data-wf="parent">${wpOptionsHTML(p.parent, "(top level)", under)}</select></div></div>
+      <div class="field" style="flex:2 1 220px"><label for="wpParent">Inside</label><select id="wpParent" data-wf="parent">${wpOptionsHTML(p.parent, "(top level)", under, pw)}</select></div>
+      ${!p.parent && wdList().length > 1 ? `<div class="field" style="flex:1 1 180px"><label for="wpWorld">World</label><select id="wpWorld" data-wf="world">${wdOptionsHTML(pw)}</select></div>` : ""}</div>
     ${ATLAS_PIN.has(p.type) || p.type === "region" ? `<label class="check"><input type="checkbox" data-wfound ${p.found ? "checked" : ""}><span>Found by the players: shown on the TV's maps</span></label>` : ""}
-    <div class="field"><label>In campaigns</label><div class="npc-camps">${camps.length ? camps.map(c => { const on = inC.has(c.id); return `<label class="chip${on ? " on" : ""}"><input type="checkbox" data-wc="${esc(c.id)}" ${on ? "checked" : ""}>${on ? "✓ " : ""}${esc(c.name)}</label>`; }).join("") : `<span class="muted" style="font-size:14px">Make a campaign in the Campaign Tracker to use this place in it.</span>`}</div>
+    <div class="field"><label>In campaigns</label><div class="npc-camps">${camps.length ? camps.map(c => { const on = inC.has(c.id); return `<label class="chip${on ? " on" : ""}"><input type="checkbox" data-wc="${esc(c.id)}" ${on ? "checked" : ""}>${on ? "✓ " : ""}${esc(c.name)}</label>`; }).join("") : `<span class="muted" style="font-size:14px">${Store.list().length ? `No campaign is set in ${esc(wdName(pw))}. Choose a campaign's world in the Campaign Tracker.` : "Make a campaign in the Campaign Tracker to use this place in it."}</span>`}</div>
       <p class="hint" style="margin:4px 0 0">A ticked campaign shows this place in its Lore tab. Changes made there or here show in both.</p></div>
     <div class="field"><label for="wpDesc">Description</label><textarea id="wpDesc" data-wf="desc" placeholder="What it's like, who runs it, what's going on…">${esc(p.desc || "")}</textarea></div>
     ${(p.sections || []).length ? `<div class="wsecs">${p.sections.map(x => `<div class="lore-sec"><h4>${esc(x.t || "")}${x.dm ? ` <span class="tag lore-dm" title="Only for you">🔒 DM only</span>` : ""}</h4>${mdHTML(x.x)}</div>`).join("")}<p class="hint">Edit these sections in a campaign's Lore tab.</p></div>` : ""}
@@ -701,26 +797,34 @@ function worldPlaceHTML(p, groups) {
 function renderWorld(treeOnly) {
   const side = $("#worldSide"), main = $("#worldMain"); if (!side || !main) return;
   worldAdopt();
+  if (!W.curSet) { W.curSet = true; const c = Store.get(activeId); if (c) wdSetCur(campWorld(c)); } /* start on the open campaign's world */
+  { const p = W.sel && wp(W.sel), q = W.mode === "atlas" && !atlasIsWorld(W.atlasId) && wp(W.atlasId); /* a place opened from elsewhere (search, a shop, the Tracker) shows its own world */
+    if (p) W.cur = wpWorld(p); else if (q) W.cur = wpWorld(q); }
+  wdSetCur(W.cur);
   if (W.sel && !wp(W.sel)) W.sel = null;
   if (W.camp && !Store.get(W.camp)) W.camp = "";
   if (W.sel) { wpPath(wp(W.sel)).slice(0, -1).forEach(x => W.open.add(x.id)); W.openT.add(WP_TYPES[wp(W.sel).type] ? wp(W.sel).type : "other"); }
   const groups = npcGroups(), counts = {};
   groups.forEach(g => { let x = wp(g.n.placeId), k = 0; while (x && k++ < 30) { counts[x.id] = (counts[x.id] || 0) + 1; x = wp(x.parent); } });
   if (!$("#worldTree")) side.innerHTML = `<div class="sec-h"><h3>World</h3><span class="sp"></span><button class="btn sm" type="button" data-w="new">+ Place</button></div>
+    <div class="field wworld-pick" style="margin-bottom:8px"><label for="worldPick">Which world</label><div class="row" style="gap:6px;flex-wrap:nowrap"><select id="worldPick" style="flex:1 1 auto;min-width:0"></select><button class="btn sm" type="button" data-w="wdnew" style="flex:0 0 auto" title="Generate another world, with its own map and places">+ New world</button></div></div>
     <button class="btn primary wide" type="button" data-w="build" style="margin-bottom:6px">🛠 World builder</button>
-    <button class="btn wide" type="button" data-at="world" style="margin-bottom:10px">🌍 World map</button>
+    <button class="btn wide" type="button" data-at="world" style="margin-bottom:10px">🌍 Map of <span id="worldMapName">the World</span></button>
     <select id="worldCamp" aria-label="Show places from" style="margin-bottom:8px"></select>
     <div class="seg wview" role="radiogroup" aria-label="Show places"><label class="opt"><input type="radio" name="wview" value="type"><span>By type</span></label><label class="opt"><input type="radio" name="wview" value="tree"><span>Map</span></label></div>
     <input type="search" id="worldQ" autocomplete="off" placeholder="Search places…" aria-label="Search places" style="margin:8px 0"><div id="worldTree" class="wtree"></div>
     <p class="hint" style="margin-top:10px"><b>By type</b> groups your cities, towns, inns and so on; click a group to open it. <b>Map</b> shows what's inside what. Places in your campaigns' Lore appear here by themselves.</p>`;
-  $("#worldCamp").innerHTML = `<option value="">All campaigns</option>${Store.list().map(c => `<option value="${esc(c.id)}" ${c.id === W.camp ? "selected" : ""}>${esc(c.name)}</option>`).join("")}`;
+  $("#worldPick").innerHTML = wdOptionsHTML(W.cur);
+  $("#worldMapName").textContent = wdName(W.cur);
+  $("#worldCamp").innerHTML = `<option value="">All campaigns</option>${Store.list().map(c => `<option value="${esc(c.id)}" ${c.id === W.camp ? "selected" : ""}>${esc(c.name)}${campWorld(c) === W.cur ? "" : ` (${esc(wdName(campWorld(c)))})`}</option>`).join("")}`;
   side.querySelectorAll('input[name="wview"]').forEach(r => { r.checked = r.value === W.view; });
   $("#worldTree").innerHTML = worldTreeHTML(counts);
   if (treeOnly) return;
   if (W.mode === "build") { main.innerHTML = wbHTML(); wbMapDraw(); return; }
   if (W.mode === "atlas") { main.innerHTML = atlasViewHTML(); atlasRender(); return; }
-  const p = wp(W.sel);
-  main.innerHTML = p ? worldPlaceHTML(p, groups) : `<div class="card empty"><h2>${W.places.length ? "Pick a place" : "Build your world"}</h2><p>${W.places.length ? "Choose a place on the left to see what's inside it and who lives there." : "Add regions, cities, towns, taverns and dungeons, put them inside each other, and file your NPCs under them. Places in your campaigns' Lore are added for you."}</p><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-w="build" style="flex:0 0 auto">🛠 World builder</button>${W.places.length ? "" : `<button class="btn" type="button" data-w="new" style="flex:0 0 auto">+ Add a place yourself</button>`}</div></div>`;
+  if (W.mode === "newworld") { main.innerHTML = wdNewHTML(); wdNewDraw(); return; }
+  const p = wp(W.sel), any = wdPlaces(W.cur).size;
+  main.innerHTML = p ? worldPlaceHTML(p, groups) : `<div class="card empty"><h2>${any ? "Pick a place" : "Build your world"}</h2><p>${any ? "Choose a place on the left to see what's inside it and who lives there." : "Add regions, cities, towns, taverns and dungeons, put them inside each other, and file your NPCs under them. Places in your campaigns' Lore are added for you."}</p><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-w="build" style="flex:0 0 auto">🛠 World builder</button>${any ? "" : `<button class="btn" type="button" data-w="new" style="flex:0 0 auto">+ Add a place yourself</button>`}</div></div>`;
   main.querySelectorAll("textarea").forEach(autoGrow);
   if (p && p.map) wpMapThumb(p);
   if (p && p.atlas && $("#atlasThumb")) { const m = p.atlas, cv = $("#atlasThumb"); atlasPinsFill(p.id); (m.img ? atlasPicture(m) : Promise.resolve(null)).then(pic => { if (cv.isConnected) atlasDraw(cv, m, { picture: m.img ? pic || atlasBlank(m) : null, pins: atlasPins(p.id, false), names: m.img ? [] : (m.names || []).filter(f => f.name), scale: .4 }); }); }
@@ -832,8 +936,9 @@ const WB = {
 /* the region builder's towns and kingdoms: drafts with _pin keys, and their spots in atlas.pins. Its own random streams, so
    changing the name doesn't move anything, and the same build seed always puts them in the same places. */
 const WB_REALM_N = [["The Kingdom of {B}", "kingdom"], ["The Duchy of {B}", "duchy"], ["The {A} March", "march"], ["The Free Lands of {B}", "free land"], ["The {A} Throne", "kingdom"], ["The Barony of {B}", "barony"]];
-function wbRegionPlaces(atlas, o) {
-  const T = atlasTerrain(atlas), rr = makeRng("wb-region", W.build.seed), nRealm = [2, 3, 4].includes(+o.realms) ? +o.realms : 0;
+/* seed: the build's seed (a new world passes its own); o.within names what the kingdoms are part of */
+function wbRegionPlaces(atlas, o, seed = W.build.seed) {
+  const T = atlasTerrain(atlas), rr = makeRng("wb-region", seed), nRealm = [2, 3, 4].includes(+o.realms) ? +o.realms : 0;
   const plan = ({ none: [], few: ["town", "village", "village"], many: ["city", "town", "town", "town", "village", "village", "village", "village"] }[o.towns || "few"] || []).slice();
   if (plan.length) while (plan.filter(t => t !== "village").length < nRealm) plan.push("town"); // each kingdom gets a seat
   const spots = [], cellAt = q => atlasCell(T, q), mid = i => ({ x: +(((i % T.W) + .5) / T.W).toFixed(5), y: +((Math.floor(i / T.W) + .5) / T.H).toFixed(5) });
@@ -843,10 +948,10 @@ function wbRegionPlaces(atlas, o) {
   for (let k = 0; k < nRealm; k++) { // spread out: each kingdom's heart as far from the others as the land allows
     const q = place((i, q2) => Math.min(1, ...realms.map(a => Math.hypot(a.spot.x - q2.x, a.spot.y - q2.y))) * 12 - (Math.abs(q2.x - .5) > .34 || Math.abs(q2.y - .5) > .36 ? 6 : 0), .2); if (!q) break; spots.push(q);
     const [t, kind] = WB_REALM_N[(k + rr.int(0, 5)) % WB_REALM_N.length];
-    realms.push({ spot: q, d: { name: uname(() => t.replace("{A}", rr.pick(ATLAS_NA)).replace("{B}", rr.pick(ATLAS_NB))), type: "region", desc: `A ${kind} within the region.`, sections: [], kids: [], npcs: [], _pin: "a" + k } });
+    realms.push({ spot: q, d: { name: uname(() => t.replace("{A}", rr.pick(ATLAS_NA)).replace("{B}", rr.pick(ATLAS_NB))), type: "region", desc: `A ${kind} within ${o.within || "the region"}.`, sections: [], kids: [], npcs: [], _pin: "a" + k } });
   }
   const towns = plan.map((type, i) => { const q = place(i2 => atlasLikes(type, T, i2), .1); if (!q) return null; spots.push(q);
-    const d = WB.settlement(makeRng("wb-town", W.build.seed, i), { size: type, name: uname(() => rr.pick(WB_A) + rr.pick(WB_B)), npcs: false, places: false });
+    const d = WB.settlement(makeRng("wb-town", seed, i), { size: type, name: uname(() => rr.pick(WB_A) + rr.pick(WB_B)), npcs: false, places: false });
     d._pin = "t" + i; return { spot: q, d }; }).filter(Boolean);
   [...realms, ...towns].forEach(x => { atlas.pins[x.d._pin] = x.spot; });
   if (!realms.length) return towns.map(x => x.d);
@@ -861,11 +966,35 @@ function wbRegionPins(d) {
 const WB_DEFAULTS = { settlement: { size: "town", terrain: "", npcs: true, places: true }, tavern: { quality: "", npcs: true }, shop: { type: "", size: "town", level: "", npcs: true, rar: [], amount: "normal", moodIx: "" }, temple: { domain: "", size: "town", npcs: true }, dungeon: { theme: "", level: "", map: true }, region: { shape: "coast", land: "balanced", climate: "temperate", towns: "few", realms: "0", names: {} } };
 /* The settlement size of the nearest village, town or city a place is in (or the place itself), or null. */
 function wpSettleSize(id) { const p = id && wp(id); if (!p) return null; const hit = wpPath(p).reverse().find(x => ["village", "town", "city"].includes(x.type)); return hit ? hit.type : null; }
-function wbStart(kind) { const prev = W.build; W.build = { kind, seed: newSeed(), o: { ...WB_DEFAULTS[kind], name: "" }, parent: prev ? prev.parent : (W.sel && wp(W.sel) ? W.sel : null), camp: prev ? prev.camp : W.camp }; }
+// Keep the generated IDs through failed or interrupted writes. The draft is
+// private to the current account and tab; opening World Builder resumes it.
+const wbPendingKey = () => "dmforge.worldBuilderPending.v1." + (Cloud.uid || "local");
+function wbRemember(pending) {
+  try {
+    if (pending) sessionStorage.setItem(wbPendingKey(), JSON.stringify(pending));
+    else sessionStorage.removeItem(wbPendingKey());
+  } catch { /* a live tab still retains its retry state */ }
+}
+function wbRecover() {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(wbPendingKey()) || "null");
+    return p && typeof p.placeId === "string" && Array.isArray(p.npcs) ? p : null;
+  } catch { return null; }
+}
+function wbStart(kind) { const prev = W.build; W.build = { owner:wbPendingKey(), kind, seed: newSeed(), o: { ...WB_DEFAULTS[kind], name: "" }, parent: prev ? prev.parent : (W.sel && wp(W.sel) ? W.sel : null), camp: prev ? prev.camp : W.camp }; }
 function wbMapDraw() { const cv = $("#wbMapCv"); if (!cv || !W.build) return; const d = wbDraft(); if (!d.atlas) return; atlasDraw(cv, d.atlas, { picture: null, pins: wbRegionPins(d), names: d.atlas.names.filter(f => f.name), title: d.name }); }
 const wbDraft = () => WB[W.build.kind](makeRng("wb", W.build.kind, W.build.seed), W.build.o);
 function wbCount(d) { let p = 0, n = 0; const walk = x => { p++; n += x.npcs.length; x.kids.forEach(walk); }; walk(d); return { p, n }; }
 function wbHTML() {
+  if (!W.build || W.build.owner !== wbPendingKey()) { wbStart("settlement"); W.build.pending = wbRecover(); }
+  if (W.build.pending) {
+    const b = W.build;
+    return `<div class="card"><h2>${esc(b.pending.name)}</h2>
+      <p role="status">${esc(b.busy ? "Saving and checking the related records…" : b.reason || "This place has a save to finish.")}</p>
+      <div class="row"><button class="btn primary" type="button" data-w="wbadd"${b.busy ? " disabled" : ""}>Retry save</button>
+      <button class="btn" type="button" data-w="wbforget"${b.busy ? " disabled" : ""}>Dismiss retry</button></div></div>`;
+  }
+
   const B = W.build, o = B.o, d = wbDraft(), cnt = wbCount(d), sel = (k, opts, any = "Any") => `<select data-wb="${k}" aria-label="${k}">${any ? `<option value="">${any}</option>` : ""}${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(o[k]) === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   const chk = (k, l) => `<label class="check"><input type="checkbox" data-wb="${k}" ${o[k] !== false ? "checked" : ""}> ${l}</label>`;
   const f = (l, h) => `<div class="field" style="flex:1 1 160px"><label>${l}</label>${h}</div>`;
@@ -886,7 +1015,7 @@ function wbHTML() {
     <div class="sec-h"><h3>🛠 World builder</h3></div>
     <div class="wb-kinds" role="tablist" aria-label="What to build">${Object.entries(WB_KINDS).map(([k, [ic, l]]) => `<button type="button" role="tab" class="chip${k === B.kind ? " on" : ""}" aria-selected="${k === B.kind}" data-w="wbkind" data-k="${k}">${ic} ${l}</button>`).join("")}</div>
     <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px">${f("Name", `<input type="text" data-wb="name" value="${esc(o.name)}" placeholder="Leave empty for a random name" maxlength="80">`)}${opts}</div>
-    <div class="row" style="gap:10px;flex-wrap:wrap">${f("Inside", `<select data-wb="parent">${wpOptionsHTML(B.parent, "(top level)", null).replace(/<option value="\u0001new">[^<]*<\/option>/, "")}</select>`)}${f("Add to campaign", `<select data-wb="camp"><option value="">None (just the World)</option>${Store.list().map(c => `<option value="${esc(c.id)}" ${c.id === B.camp ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>`)}</div>
+    <div class="row" style="gap:10px;flex-wrap:wrap">${f("Inside", `<select data-wb="parent">${wpOptionsHTML(B.parent, "(top level)", null, W.cur).replace(/<option value="\u0001new">[^<]*<\/option>/, "")}</select>`)}${f("Add to campaign", `<select data-wb="camp"><option value="">None (just the World)</option>${Store.list().filter(c => campWorld(c) === wdCur() || c.id === B.camp).map(c => `<option value="${esc(c.id)}" ${c.id === B.camp ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>`)}</div>
     <div class="wb-checks">${checks}</div>
     <div class="wb-out">
       <h2 class="gen-title">${wpIcon({ type: d.type })} ${esc(d.name)}</h2>
@@ -901,22 +1030,62 @@ function wbHTML() {
     <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="muted" style="font-size:14px;align-self:center;flex:1 1 200px">Adds ${cnt.p} place${cnt.p === 1 ? "" : "s"}${cnt.n ? ` and ${cnt.n} NPC${cnt.n === 1 ? "" : "s"}` : ""}.</span><button class="btn" type="button" data-w="wbroll" style="flex:0 0 auto">🎲 Roll again</button><button class="btn primary" type="button" data-w="wbadd" style="flex:0 0 auto">✓ Add to World</button></div>
   </div>`;
 }
-function wbCommit() {
-  const B = W.build; if (!B) return null; const d = wbDraft(), camp = B.camp && Store.get(B.camp), looseL = npcLoose(), pinIds = {};
+function wbStage() {
+  const B = W.build; if (!B) return null; const d = wbDraft(), npcs = [], pinIds = {};
+  const originalCount = W.places.length, wasDirty = W.dirty;
   const make = (x, parent) => {
     const p = wpNew({ name: x.name.slice(0, 120), type: x.type, parent: parent || null, desc: x.desc, sections: x.sections.map(s2 => ({ ...s2 })), ...(x.shop ? { shop: x.shopFull || x.shop } : {}), ...(x.atlas ? { atlas: JSON.parse(JSON.stringify(x.atlas)) } : {}), ...(x.map ? { map: { ...x.map, id: uid("m"), saved: Date.now() } } : {}) });
     x.npcs.forEach(n => { const id = uid("n"), rec = { id, lib: "nl-" + id, name: n.name, role: `${n.race} ${n.occupation}`, attitude: { Wary: "Neutral" }[n.attitude] || n.attitude, notes: npcText(n).split("\n").slice(1).join("\n"), placeId: p.id, place: p.name };
-      if (camp) { camp.npcs = camp.npcs || []; camp.npcs.push(rec); } else looseL.push(rec); });
+      npcs.push(rec); });
     x.kids.forEach(k => make(k, p.id));
     if (x._pin) pinIds[x._pin] = p.id;
     return p;
   };
   const top = make(d, B.parent && wp(B.parent) ? B.parent : null);
   if (top.atlas) { const pins = {}; Object.entries(top.atlas.pins || {}).forEach(([k, q]) => { if (pinIds[k]) pins[pinIds[k]] = q; }); top.atlas.pins = pins; } // draft keys -> the new places' ids
-  worldSave(); npcLooseSave(looseL);
-  if (camp) wpSetCamp(top, camp, true);
-  B.seed = newSeed(); B.o.name = ""; if (B.o.names) B.o.names = {};
-  return top;
+  if (!worldSave()) {
+    W.places.length = originalCount;
+    W.dirty = wasDirty;
+    return null;
+  }
+  const pending = { placeId:top.id, name:top.name, campId:B.camp || null, npcs };
+  W.build.pending = pending;
+  wbRemember(pending);
+  return pending;
+}
+async function wbFinish(pending) {
+  const owner = wbPendingKey();
+  const top = wp(pending.placeId);
+  if (!top) return { pending:true, reason:"The place is not available on this device. Restore or sync it before retrying." };
+  const ids = ["world"];
+  if (pending.campId) {
+    const camp = Store.get(pending.campId);
+    if (!camp) return { pending:true, reason:"The selected campaign is not available. Reopen it before retrying." };
+    // Stable NPC and place IDs make repeated saves safe, including a write
+    // that reached the account but whose response never reached this tab.
+    const known = new Set((camp.npcs || []).map(n => n.id));
+    const next = { ...camp, npcs:[...(camp.npcs || []), ...pending.npcs.filter(n => !known.has(n.id))], lore:[...(camp.lore || [])] };
+    if (wpSetCamp(top, next, true) === false || !await Store.flush(next.id)) {
+      return { pending:true, reason:"The place is saved here, but its campaign NPCs and Lore link could not be saved." };
+    }
+    ids.push(next.id);
+  } else if (pending.npcs.length) {
+    const local = npcLoose(), known = new Set(local.map(n => n.id));
+    if (!npcLooseSave([...local, ...pending.npcs.filter(n => !known.has(n.id))])) {
+      return { pending:true, reason:"The place is saved here, but its NPCs could not be saved." };
+    }
+    ids.push("npclib");
+  }
+  if (wbPendingKey() !== owner || (Cloud.on && !await Cloud.flushDocs(ids))) {
+    return { pending:true, reason:"The World or campaign changes are still waiting for account confirmation." };
+  }
+  if (pending.campId) {
+    const saved = Store.get(pending.campId);
+    if (!saved?.lore?.some(l => l.wpId === top.id) || pending.npcs.some(n => !saved.npcs?.some(x => x.id === n.id))) {
+      return { pending:true, reason:"An account conflict left the NPCs or Lore link unsaved." };
+    }
+  }
+  return { top };
 }
 function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q = NL.attitude = ""; NL.generating = false; NL.selected = lib || ""; location.hash = "npc";
   setTimeout(() => { const r = lib && document.querySelector(`#npcLib [data-lib="${CSS.escape(lib)}"]`); if (r) { r.scrollIntoView({ block: "center" }); const i = r.querySelector('[data-nlf="name"]'); if (i) i.focus({ preventScroll: true }); } }, 60); }
@@ -943,7 +1112,11 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
     const a = b.dataset.w, p = wp(W.sel);
     if (a === "sel") { W.sel = b.dataset.id; W.mode = "place"; W.open.add(W.sel); renderWorld(); const h = $("#worldMain .title-input"); if (h && window.innerWidth <= 900) $("#worldMain").scrollIntoView({ block: "start" }); }
     else if (a === "tgroup") { const t = b.dataset.t; W.openT.has(t) ? W.openT.delete(t) : W.openT.add(t); renderWorld(true); const nb = $(`#worldTree [data-w="tgroup"][data-t="${t}"]`); if (nb) nb.focus(); }
-    else if (a === "build") { W.mode = "build"; if (!W.build) wbStart("settlement"); renderWorld(); const h = $("#worldMain h2"); if (h) $("#worldMain").scrollIntoView({ block: "nearest" }); }
+    else if (a === "build") {
+      W.mode = "build";
+      if (!W.build || W.build.owner !== wbPendingKey()) { wbStart("settlement"); W.build.pending = wbRecover(); }
+      renderWorld(); if ($("#worldMain h2")) $("#worldMain").scrollIntoView({ block:"nearest" });
+    }
     else if (a === "wbkind") { wbStart(b.dataset.k); renderWorld(); const nb = $(`#worldMain [data-w="wbkind"][data-k="${b.dataset.k}"]`); if (nb) nb.focus(); }
     else if (a === "wbroll") { W.build.seed = newSeed(); W.build.o.names = {}; renderWorld(); }
     else if (a === "preview3d") {
@@ -951,11 +1124,48 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
       if (d.atlas) atlasPreview3D(d.name, d.atlas, wbRegionPins(d));
       else if (d.map) dungeonPreview3D(generateDungeon(d.map), true);
     }
-    else if (a === "wbadd") { const top = wbCommit(); if (top) { W.mode = "place"; W.sel = top.id; W.openT.add(top.type); W.q = ""; const q = $("#worldQ"); if (q) q.value = ""; renderWorld(); toast(`${top.name} added to your World`); } }
+    else if (a === "wbforget") {
+      const build = W.build;
+      if (!build?.pending || build.busy || build.owner !== wbPendingKey()) return;
+      if (await confirmBox("Dismiss this retry?", "This only clears the retry reminder. It does not delete the World place or undo any saved records.", "Dismiss retry") && W.build === build && build.owner === wbPendingKey()) {
+        wbRemember(null); wbStart("settlement"); renderWorld();
+      }
+    }
+    else if (a === "wbadd") {
+      const build = W.build;
+      if (!build || build.busy || build.owner !== wbPendingKey()) return;
+      const pending = build.pending || wbStage();
+      if (!pending) return;
+      build.busy = true; renderWorld();
+      let result;
+      try { result = await wbFinish(pending); }
+      catch { result = { pending:true, reason:"The place is saved here, but its related changes are not confirmed." }; }
+      build.busy = false;
+      if (build.owner !== wbPendingKey()) return;
+      if (result.pending) {
+        build.reason = result.reason;
+        if (W.mode === "build" && W.build === build) renderWorld();
+        toast(result.reason);
+        return;
+      }
+      wbRemember(null);
+      if (W.build === build) {
+        build.pending = null; build.reason = ""; build.seed = newSeed(); build.o.name = "";
+        if (build.o.names) build.o.names = {};
+        if (W.mode === "build") {
+          W.mode = "place"; W.sel = result.top.id; W.openT.add(result.top.type); W.q = "";
+          const q = $("#worldQ"); if (q) q.value = "";
+          renderWorld();
+        }
+      }
+      toast(`${result.top.name} added to your World`);
+    }
     else if (a === "openshop" && p && p.shop) shopOpen(p);
     else if (a === "tog") { const id = b.dataset.id; W.open.has(id) ? W.open.delete(id) : W.open.add(id); renderWorld(true); const nb = $(`#worldTree [data-w="tog"][data-id="${CSS.escape(id)}"]`); if (nb) nb.focus(); }
     else if (a === "new" || (a === "child" && p)) {
-      const n = wpNew(a === "child" ? { parent: p.id, type: WP_CHILD[p.type] || "other" } : {}); worldSave(); W.mode = "place";
+      const dirty = W.dirty, n = wpNew(a === "child" ? { parent: p.id, type: WP_CHILD[p.type] || "other" } : {});
+      if (!worldSave()) { W.places = W.places.filter(x => x !== n); W.dirty = dirty; renderWorld(); return; }
+      W.mode = "place";
       if (a === "child") W.open.add(p.id); W.sel = n.id; W.q = ""; const q = $("#worldQ"); if (q) q.value = "";
       renderWorld(); const i = $("#worldMain .title-input"); if (i) { i.focus(); i.select(); }
     }
@@ -988,7 +1198,7 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
     const t = e.target;
     if (t.id === "worldQ") { W.q = t.value; renderWorld(true); return; }
     if (t.dataset.wbname && W.build) { const v = t.value.trim().slice(0, 60), n = { ...(W.build.o.names || {}) }; if (v) n[t.dataset.wbname] = v; else delete n[t.dataset.wbname]; W.build.o.names = n; wbMapDraw(); return; }
-    if (t.dataset.wb === "name") { W.build.o.name = t.value; return; }
+    if (t.dataset.wb === "name") { W.build.o.name = t.value; const d = wbDraft(), h = $("#worldMain .wbuild .wb-out .gen-title"); if (h) h.innerHTML = `${wpIcon({ type: d.type })} ${esc(d.name)}`; wbMapDraw(); return; } /* the heading follows the typed name (QA 2026-12-17) */
     const p = wp(W.sel); if (!p || !t.dataset.wf || t.tagName === "SELECT") return;
     const k = t.dataset.wf; p[k] = k === "name" ? t.value.slice(0, 120) : t.value; if (k === "imgUrl" && !p.imgUrl) delete p.imgUrl;
     if (t.tagName === "TEXTAREA") autoGrow(t);
@@ -996,7 +1206,9 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
   });
   view.addEventListener("change", e => {
     const t = e.target;
-    if (t.id === "worldCamp") { W.camp = t.value; renderWorld(true); return; }
+    if (t.id === "worldCamp") { W.camp = t.value; const c = Store.get(t.value), was = W.cur; if (c) wdSetCur(campWorld(c)); renderWorld(W.cur === was); return; }
+    if (t.id === "worldPick") { wdSetCur(t.value); renderWorld(); return; }
+    if (t.dataset.nw) { wdNewSet(t.dataset.nw, t.value); return; }
     if (t.name === "wview") { W.view = t.value; renderWorld(true); return; }
     if (t.dataset.wbrar) { const o = W.build.o; if (t.dataset.wbrar === "auto") o.rar = []; else { const v = +t.dataset.wbrar, set = new Set(o.rar || []); t.checked ? set.add(v) : set.delete(v); o.rar = [...set].sort((a, b) => a - b); } renderWorld(); const f = $(`#worldMain [data-wbrar="${t.dataset.wbrar}"]`); if (f) f.focus(); return; }
     if (t.dataset.wb === "parent" && (W.build.kind === "shop" || W.build.kind === "temple")) { const sz = wpSettleSize(t.value); if (sz) W.build.o.size = sz; }
@@ -1006,11 +1218,21 @@ function worldGoNpc(lib, placeId) { NL.tab = placeId || ""; NL.camp = ""; NL.q =
     if (t.dataset.wc) { const c = Store.get(t.dataset.wc); if (c) { wpSetCamp(p, c, t.checked); toast(t.checked ? `${p.name} added to “${c.name}” Lore` : `${p.name} taken out of “${c.name}”`); } renderWorld(); const cb = $(`#worldMain [data-wc="${CSS.escape(t.dataset.wc)}"]`); if (cb) cb.focus(); return; }
     if (t.hasAttribute("data-w-move")) { if (t.value) { npcLibSet(t.value, { placeId: p.id, place: p.name }); toast(`Moved to ${p.name}`); renderWorld(); } return; }
     const k = t.dataset.wf; if (!k) return;
+    const previous = { ...p }, moved = k === "world" ? [...wpUnder(p.id)].map(wp).filter(Boolean).map(x => [x, x.world]) : [];
     if (k === "type") p.type = WP_TYPES[t.value] ? t.value : "other";
-    else if (k === "parent") p.parent = t.value && !wpUnder(p.id).has(t.value) ? t.value : null;
+    else if (k === "parent") { const was = wpWorld(p); p.parent = t.value && !wpUnder(p.id).has(t.value) ? t.value : null; if (!p.parent) p.world = was; } /* to the top level: it stays in its world */
+    else if (k === "world") { const to = wdId(t.value); moved.forEach(([x]) => { x.world = to; }); } /* a top-level place moves to another world with everything inside it */
     else if (k === "name") p.name = t.value.trim().slice(0, 120) || "Unnamed place";
     else if (k === "imgUrl") { const u = t.value.trim(); if (u && !npcUrlOk(u)) { toast("Use a picture link that starts with https://"); return; } if (u) p.imgUrl = u; else delete p.imgUrl; }
-    worldSave(); wpSyncOut(p);
+    if (!worldSave()) {
+      Object.keys(p).forEach(key => { if (!(key in previous)) delete p[key]; });
+      Object.assign(p, previous);
+      moved.forEach(([x, w]) => { if (w === undefined) delete x.world; else x.world = w; });
+      renderWorld();
+      return;
+    }
+    if (k === "world") { wdSetCur(p.world); W.sel = p.id; renderWorld(); toast(`${p.name} moved to ${wdName(p.world)}`); const f = $("#wpWorld"); if (f) f.focus(); return; }
+    wpSyncOut(p);
     if (k === "desc") return;
     renderWorld(k === "name"); if (k !== "name") { const f = $(`#worldMain [data-wf="${k}"]`); if (f) f.focus(); }
   });

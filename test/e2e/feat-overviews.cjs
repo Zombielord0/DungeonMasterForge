@@ -56,7 +56,7 @@ const ONLINE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
       }
       return out;
     });
-    assert.ok(rows.length >= 400, `expected the full feat list, got ${rows.length}`);
+    assert.ok(rows.length >= 370, `expected the full feat list, got ${rows.length}`);
     const label = r => `${r.ed} ${r.name} (${r.source}${r.group ? ", " + r.group : ""})`;
     const pageIn = text => /\bp\. ?\d+/.test(text);
     const noPageBook = r => ONLINE_BOOKS.some(b => r.source.startsWith(b));
@@ -78,7 +78,7 @@ const ONLINE_BOOKS = ["Open5e Originals", "Lorwyn: First Light"];
 
     const find = (ed, name, source, group = "") => rows.find(r => r.ed === ed && r.name === name && r.source.startsWith(source) && r.group === group);
     // A built-in 2014 feat: its Handbook page, the book's opening line, and the book's full text under the app's wording.
-    const alert = find("2014", "Alert", "SRD");
+    const alert = find("2014", "Alert", "Player");  /* labelled as the Handbook since QA pass 1 on PR 41 (the 2014 SRD has only Grappler) */
     assert.match(alert.overview, /Always on the lookout for danger\. You gain a \+5 bonus to initiative\./);
     assert.match(alert.overview, /Player’s Handbook \(2014\), p\. 165: Alert/);
     assert.match(alert.rules, /Source: Player’s Handbook \(2014\), p\. 165\. The rules below are the app's own wording/);

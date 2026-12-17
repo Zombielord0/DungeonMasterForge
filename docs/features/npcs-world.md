@@ -38,7 +38,7 @@ Moved here from `CLAUDE.md` on 2026-11-17, unchanged except that `public/index.h
 
 ## World tab (2026-11-17)
 
-- **Data:** `W.places = [{id, name, type, parent, desc, sections?, tags?, imgUrl?, mwId?}]` in localStorage `dmforge.world.v1` (`worldLoad`/`worldSave`, in `BACKUP_KEYS`). It's shared by every campaign. Types and icons are in `WP_TYPES`; `wpGuessType(...texts)` guesses one (tags first, then name, then description).
+- **Data:** `W.places = [{id, name, type, parent, desc, sections?, tags?, imgUrl?, mwId?}]` in localStorage `dmforge.world.v1` (`worldLoad`/`worldSave`, in `BACKUP_KEYS`). Every campaign that uses the same world shares it. Since 2026-12-16 a DM can keep several worlds (top-level places carry `world`, campaigns carry `worldId`; see Several worlds in `world-maps.md`). Types and icons are in `WP_TYPES`; `wpGuessType(...texts)` guesses one (tags first, then name, then description).
   - Helpers: `wp(id)`, `wpPath`/`wpPathText`, `wpKids(id)` (a place whose parent is missing counts as top level), `wpUnder(id)` (itself plus everything inside), `wpNew`.
 - **Lore link:** a campaign has a place when its Lore has `{type:"place", wpId}`.
   - `worldAdopt()` links Lore places to World places (by `wpId`, then `mwId`, then name; otherwise it makes one), and turns NPC `place` names into `placeId` (`npcPlaceFix`). It runs after `Store.init`, on the NPC and World tabs, in the Tracker's NPCs tab, after Lore saves and after both kinds of campaign import.
@@ -71,3 +71,9 @@ Moved here from `CLAUDE.md` on 2026-11-17, unchanged except that `public/index.h
   - A place with `p.shop` shows "🛒 Open the shop" (`[data-w="openshop"]` → `shopOpen(p)`; see Shops in `dm-tools.md`).
 - **Campaign files:** `campExtras(c)` adds `world`: the places the campaign uses, plus their ancestors. `campExtrasAdopt` merges them by id or name and remaps parents.
 - **Tests:** `npm run test:world` (`test/e2e/world.cjs`).
+
+## NPC stat blocks (2026-12-17)
+
+An NPC (`n.stat`, shared across campaigns through `NPC_SHARED`) names a stat block: a Person stat block (`STAT_CR`), a Monster Manual creature or one of My monsters. The NPC profile's **Combat** box (`npcCombatHTML`) picks it, shows CR/AC/HP, and has **Add to encounter** (`npcEncAdd`: `addCampaignCreature` then `makeEnemies`, same checks as `bsAdd`) and **Customize a copy / Edit stat block** (`npcStatEdit`). That opens the monster builder with a copy named after the NPC and its Gestalt card on (the class option); `MB.npcLink` makes `mbStore` write the saved monster's name back to the NPC. Check: `npm run test:npcstat`.
+
+The monster builder's **Spellcasting card** (`10c1-caster-card.js`, `#mbCaster`, `f.cast = { cls, lv, picks }`) gives a stat block spells by level: `scSlots` (full, half and Warlock pact slots), `scList` (SRD spells of the class), `scDefaults`, `scWrite` (rewrites the trait marked `cx`), `scParse` (reads a Mage or Priest trait back; a 2024 stat block that casts "At Will / per Day" takes its 2014 namesake's class and level). The NPC list shows `npcCrBadge`, and a foe added from an NPC carries `npc` (its lib id) and shows an NPC chip in the fight window (`data-fnpc`).

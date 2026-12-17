@@ -28,9 +28,9 @@ const assert=require("node:assert/strict");
         const q=s=>document.querySelector(s), main=q("#rosterMain");
         const native={attacks:q("#sec-attacks"),vitals:q("[data-table-vitals]"),setup:q('[data-table-more="setup"]')};
         const before=(a,b)=>!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
-        const head=q(".ru-sheet-summary-content"), y=el=>Math.round(el.getBoundingClientRect().top);
-        return {before:before(native.attacks,native.vitals)&&before(native.vitals,native.setup),
-          sameRow:Math.abs(y(head.querySelector(".ru-sheet-head"))-y(head.querySelector(".ru-sheet-vitals")))<32,
+        const head=q(".ru-sheet-summary-content"), mid=el=>{const r=el.getBoundingClientRect();return Math.round(r.top+r.height/2);};
+        return {before:before(native.vitals,native.attacks)&&native.vitals.contains(native.setup)&&native.vitals.contains(q("#ruSheetSummary"))&&native.vitals.contains(q(".ru-sheet-jumps")),
+          sameRow:Math.abs(mid(head.querySelector(".ru-sheet-head"))-mid(head.querySelector(".ru-sheet-vitals")))<32,
           complete:!!main.querySelector('#sec-conditions')&&!!main.querySelector('#sec-gear')&&!!main.querySelector('[data-progression="class"]')&&!!main.querySelector('[data-progression="species"]')};
       });
       assert.ok(playFirst.before&&playFirst.complete,JSON.stringify(playFirst));
@@ -59,7 +59,7 @@ const assert=require("node:assert/strict");
       });
       assert.ok(narrowFeature,"long feature label should wrap inside a narrow section");
       const buttonStyles=await page.locator("#ruSheetSummary").evaluate(el=>{
-        const controls=[...el.querySelectorAll("button:not(.ru-portrait-trigger)"),
+        const controls=[...el.querySelectorAll("button:not(.ru-portrait-trigger):not([data-ru-edit]):not([data-ru-initiative])"),
           ...document.querySelectorAll("#rosterMain :is(button.btn,a.btn,button.roll-b),#ruRosterBack,#forgeBox>summary")].filter(n=>n.getClientRects().length);
         return controls.map(n=>{
           const css=getComputedStyle(n);
@@ -69,10 +69,13 @@ const assert=require("node:assert/strict");
       });
       assert.ok(buttonStyles.length>5);
       assert.deepEqual(buttonStyles.filter(([,ok])=>!ok),[]);
+      assert.ok(await page.locator("#rosterMain .sheet-head #ruSheetSummary").evaluate(el=>{const cs=getComputedStyle(el);return cs.boxShadow==="none"&&cs.borderTopWidth==="0px"&&getComputedStyle(el,"::after").content==="none";}),"the overview draws no box inside the header card");
+      /* The HP, AC and Roll initiative plates are buttons but keep the square antique frame (owner, 2026-12-16). */
+      assert.ok(await page.locator("#ruSheetSummary :is([data-ru-edit],[data-ru-initiative])").evaluateAll(ns=>ns.length===3&&ns.every(n=>parseFloat(getComputedStyle(n).borderTopLeftRadius)<=6&&getComputedStyle(n,"::after").content!=="none")));
       assert.ok(await page.locator("#ruSheetSummary").evaluate(el=>getComputedStyle(el,"::after").borderImageSource.includes("ru-home-antique-frame")));
       console.log("PASS",ed,"fresh reload has thin rounded buttons inside the framed header");
       const outer=await page.evaluate(()=>{
-        const marks=["[data-table-abilities]","#sec-attacks","[data-table-vitals]","[data-table-readiness]",'[data-table-more="setup"]'];
+        const marks=["[data-table-abilities]","#sec-attacks","[data-table-vitals]","[data-table-readiness]"];
         return marks.map(s=>{
           const panel=document.querySelector("#rosterMain "+s);
           const frame=panel&&getComputedStyle(panel,"::after");
@@ -95,8 +98,24 @@ const assert=require("node:assert/strict");
       await initiative.click();
       assert.equal(await page.evaluate(()=>rosterCur().rollLog[0].label),"Initiative");
       console.log("PASS",ed,width,"Hit Dice buttons fit and the Initiative tile rolls");
+      // The approved mockup: six tiles under the scores, the details row, and name/HP/AC behind the pencil.
+      const vis=sel=>page.locator(sel).evaluateAll(els=>els.filter(e=>e.getClientRects().length).map(e=>e.textContent.trim()));
+      assert.deepEqual((await vis("#rosterMain .sheet-head #sec-hp > .vit > span:last-child")).map(t=>t.replace(/ \(.*/,"")),["Temp HP","Speed","Proficiency","Passive Perception","Hit dice","Size"]);
+      assert.equal(await page.locator('#rosterMain [data-rf="hpCur"]').isVisible(),false);
+      assert.equal(await page.locator("#rosterMain .sheet-head .portrait-box").isVisible(),false);
+      assert.equal(await page.locator("#rosterMain .sheet-head .rc-sub").count(),1);
+      await page.locator('#ruSheetSummary [data-ru-edit="hp"]').click();
+      assert.ok(await page.locator('#rosterMain [data-rf="hpCur"]').evaluate(el=>document.activeElement===el));
+      assert.ok(await page.locator('#rosterMain [data-rf="name"]').isVisible()&&await page.locator('#rosterMain [data-rf="ac"]').isVisible());
+      await page.locator("#ruSheetSummary .ru-sheet-edit").click();
+      assert.equal(await page.locator('#rosterMain [data-rf="name"]').isVisible(),false);
+      const fonts=await page.evaluate(()=>{const f=s=>[...document.querySelectorAll("#rosterMain .sheet-head "+s)].filter(e=>e.getClientRects().length).map(e=>getComputedStyle(e).fontFamily);
+        return {nums:[".ab-in",".ab .roll-b",".vit input",".vit:not(.vit-size) b",'.rc-grid input[type=number]'].flatMap(f),labels:[".ab .n",".vit > span"].flatMap(f)};});
+      assert.ok(fonts.nums.length>10&&fonts.nums.every(x=>x.startsWith('"Libre Baskerville"')),JSON.stringify(fonts.nums));
+      assert.ok(fonts.labels.length>10&&fonts.labels.every(x=>x.startsWith('"Libre Baskerville"')),JSON.stringify(fonts.labels));
+      console.log("PASS",ed,width,"header matches the mockup; the pencil and HP plate open name, HP and AC");
       for(const [label,sel] of Object.entries(jumps)){
-        const button=page.locator("#ruSheetSummary .ru-sheet-jumps").getByRole("button",{name:label,exact:true});
+        const button=page.locator("#rosterMain [data-ru-head-foot] .ru-sheet-jumps").getByRole("button",{name:label,exact:true});
         try {
           await page.evaluate(()=>window.scrollTo(0,0));
           await button.click({timeout:3000});
@@ -112,13 +131,13 @@ const assert=require("node:assert/strict");
         } catch(err) {fails++;console.error("FAIL",ed,label,err.message);}
       }
       await page.evaluate(()=>window.scrollTo(0,0));
-      await page.locator("#ruSheetSummary").getByRole("button",{name:"Short rest",exact:true}).click({timeout:3000});
+      await page.locator("#rosterMain [data-ru-head-foot]").getByRole("button",{name:/Short rest/}).click({timeout:3000});
       const short=page.locator("#actModal.open");
       if(await short.isVisible()&&/short rest/i.test(await short.innerText()))console.log("PASS",ed,"header short rest opens native choices");
       else {fails++;console.error("FAIL",ed,"header short rest did not open native choices");}
       if(await short.isVisible())await short.locator("[data-actclose]").first().click();
       await page.evaluate(()=>window.scrollTo(0,0));
-      const rest=page.locator("#ruSheetSummary").getByRole("button",{name:"Long rest",exact:true});
+      const rest=page.locator("#rosterMain [data-ru-head-foot]").getByRole("button",{name:/Long rest/});
       const before=await page.evaluate(()=>({current:rosterCur().hpCur,max:rosterCur().hp}));
       await rest.click({timeout:3000});
       const healed=await page.evaluate(()=>rosterCur().hpCur);

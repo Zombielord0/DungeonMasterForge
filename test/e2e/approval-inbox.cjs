@@ -60,16 +60,19 @@ const ROOT=path.join(__dirname,"../.."),PORT=8936,URL=`http://localhost:${PORT}/
     await dm.click("#newsBtn");
     const panel=dm.locator("#approvalInbox");
     await panel.getByText("2 pending",{exact:true}).waitFor();
-    const preference=dm.locator("#approvalEmailMode");
-    await preference.locator('option[value="off"]:checked').waitFor({state:"attached"});
-    await preference.selectOption("daily");
-    await panel.getByText("Email preference saved. Delivery is not enabled yet.",{exact:true}).waitFor();
+    const unavailable="Email delivery is not available. Homebrew approval alerts appear here.";
+    await panel.getByText(unavailable,{exact:true}).waitFor();
+    assert.equal(await panel.locator("#approvalEmailMode").count(),0);
+    assert.deepEqual((await api(dm,"me/approval-preferences")).data,{emailMode:"off",emailDelivery:false});
+    // A previously saved preference must not be surfaced as working delivery.
+    assert.equal((await api(dm,"me/approval-preferences","PUT",{emailMode:"daily"})).status,200);
     const next=await ctx(390);await login(next,"keeper@example.com");
     await next.click("#newsBtn");
-    await next.locator('#approvalEmailMode option[value="daily"]:checked').waitFor({state:"attached"});
-    assert.equal((await api(next,"me/approval-preferences")).data.emailDelivery,false);
+    await next.locator("#approvalInbox").getByText(unavailable,{exact:true}).waitFor();
+    assert.equal(await next.locator("#approvalEmailMode").count(),0);
+    assert.deepEqual((await api(next,"me/approval-preferences")).data,{emailMode:"daily",emailDelivery:false});
     assert.ok(await next.locator("#approvalInbox").evaluate(x=>x.getBoundingClientRect().width<=innerWidth));
-    console.log("PASS email defaults off, preference follows the account, no email delivery");
+    console.log("PASS unavailable email controls stay hidden, preferences are retained, and in-app approvals remain accessible");
     await dm.locator("#newsClose").click();await dm.click("#newsBtn");
     await panel.getByText("2 pending",{exact:true}).waitFor();
     await panel.getByRole("button",{name:/Paper Lantern/}).click();

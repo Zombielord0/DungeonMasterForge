@@ -36,8 +36,13 @@ test("references with no fixed CR: name matches only, never scaling spirits", ()
 });
 test("census: every legacy monster reference with a challenge rating has a stand-in, and every stand-in exists", () => {
   const rows = joinStandIns(refs, pool).filter(r => r.kind === "Monster");
-  assert.equal(rows.length, 1008);
-  const withCR = rows.filter(r => refCR(Object.fromEntries(r.details)["Challenge rating"]) !== null);
+  assert.equal(rows.length, 1136);
+  const withCR = rows.filter(r => r.src !== "mm-2014" && refCR(Object.fromEntries(r.details)["Challenge rating"]) !== null);
+  /* owner, 2026-12-16: the 2014 Monster Manual's 128 are book references with their numbers and no stand-in */
+  const mm = rows.filter(r => r.src === "mm-2014");
+  assert.equal(mm.length, 128);
+  assert.deepEqual(mm.filter(r => r.standIn).map(r => r.name), []);
+  assert.deepEqual(mm.filter(r => !Object.fromEntries(r.details)["Armor class"] || !Object.fromEntries(r.details)["Actions"]).map(r => r.name), []);
   assert.deepEqual(withCR.filter(r => !r.standIn).map(r => r.name), []);
   const known = new Set(pool.map(m => m.n + "|" + (m.src || "")));
   assert.deepEqual(rows.filter(r => r.standIn && !known.has(r.standIn.n + "|" + (r.standIn.src || ""))).map(r => r.name), []);
@@ -56,9 +61,9 @@ test("own-words descriptions: a reprint's text covers the older book, a typo sto
   assert.equal(joinMonsterNotes([{ kind: "Monster", name: "Giff", src: "vgm", sum: "Kept." }], { vgm: { Giff: "New." } })[0].sum, "Kept.");
   assert.throws(() => joinMonsterNotes(rows, { vgm: { Giffy: "Typo." } }), /no vgm monster reference named Giffy/);
 });
-test("census: all 1,008 legacy monster references have a short description", () => {
+test("census: all 1,136 legacy monster references have a short description", () => {
   const rows = joinMonsterNotes(joinSummaries(refs, data("reference-summaries.json")), data("reference-monster-notes.json")).filter(r => r.kind === "Monster");
-  assert.equal(rows.length, 1008);
+  assert.equal(rows.length, 1136);
   assert.deepEqual(rows.filter(r => !r.sum).map(r => r.src + ":" + r.name), []);
   /* short: one or two sentences, never a pasted block */
   assert.deepEqual(rows.filter(r => r.sum.length > 400).map(r => r.name), []);

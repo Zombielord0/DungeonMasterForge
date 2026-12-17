@@ -17,6 +17,7 @@ const art = { namespace:"test", blobs: {
   async get(key) { return files.get(key) ?? null; },
   async delete(key) { files.delete(key); },
 }};
+const live = pulseFrom(memoryStore()); /* the live table's introductions */
 const apiLog = [];
 
 http.createServer(async (req, res) => {
@@ -28,7 +29,7 @@ http.createServer(async (req, res) => {
     const m = /fake_uid=([^;]+)/.exec(req.headers.cookie || "");
     const user = m ? JSON.parse(decodeURIComponent(m[1])) : null;
     const chunks = []; for await (const c of req) chunks.push(c);
-    const r = await handle(new Request("http://x" + req.url, { method: req.method, headers: req.headers, body: chunks.length ? Buffer.concat(chunks) : undefined }), user, pool, pulse, art);
+    const r = await handle(new Request("http://x" + req.url, { method: req.method, headers: req.headers, body: chunks.length ? Buffer.concat(chunks) : undefined }), user, pool, pulse, art, live);
     res.writeHead(r.status, { "content-type": "application/json" }); res.end(await r.text()); return;
   }
   const file = url.pathname === "/portal.js" ? bundle : "public" + (url.pathname === "/" ? "/index.html" : url.pathname);

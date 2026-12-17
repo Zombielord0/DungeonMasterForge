@@ -61,9 +61,11 @@ test("spell, AC and armor rules match the book", () => {
   assert.match(text(find("2024", "Winged Boots")), /4 charges[\s\S]*expend 1 charge, gaining a Fly Speed of 30 feet for 1 hour/);
   assert.equal(ctx.itemRuleOf({}, find("2024", "Winged Boots")).fly, undefined, "2024 boots fly only on a charge");
 });
-test("book items, custom items and reference rows never get a rule", () => {
+test("book items get only their ability-score rule; custom items and reference rows never get a rule", () => {
   const amulet = find("2014", "Amulet of Health");
-  assert.equal(ctx.itemRuleOf({}, { ...amulet, src: "dmg" }), null);
+  /* QA 2026-12-17: a book-printed score item sets its score; its other rules (AC, spell bonuses...) still need the core row */
+  assert.equal(JSON.stringify(ctx.itemRuleOf({}, { ...amulet, src: "dmg" })), JSON.stringify({ set: { con: 19 } }));
+  assert.equal(ctx.itemRuleOf({}, { ...find("2014", "Staff of Power"), src: "dmg" }), null);
   assert.equal(ctx.itemRuleOf({}, { ...amulet, kind: "custom" }), null);
   assert.equal(ctx.itemRuleOf({}, { ...amulet, referenceOnly: true }), null);
 });

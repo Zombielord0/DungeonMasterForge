@@ -17,10 +17,11 @@ const OFFLINE_KEY = "dmforge.offline";
 const CAMP_KEY = "dmforge.campaign";
 const PRIVATE_KEY = "dmforge.privateCharacters.";
 const PRIVATE_DOC = "pc-private.";
+const PRIVATE_RECOVERY = "dmforge.privateSaveRecovery.v1.";
 const LAST_KEY = "dmforge.lastCampaign."; // + user id: the campaign and role from last visit
 const OFFERED_KEY = "dmforge.uploadOffered.";
-const ALL_VIEWS = ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "requests"];
-const PLAYER_VIEWS = ["home", "character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "requests"];
+const ALL_VIEWS = ["home", "generate", "npc", "world", "monsters", "character", "roster", "compendium", "spells", "feats", "items", "map", "tracker", "homebrew", "journal", "live", "requests"];
+const PLAYER_VIEWS = ["home", "character", "roster", "compendium", "spells", "feats", "items", "homebrew", "journal", "whispers", "live", "requests"];
 
 const S = {
   user: null, campaigns: [], camp: null, campaignDefaults: null, homeGuest: false,
@@ -32,6 +33,7 @@ const S = {
   charactersLoaded: false, changingParty: false, partyRevision: 0,
   members: [], activity: [], renderPending: false,
   privateMode: false, privateSaved: new Map(), privateTimer: null, privateTask: null, privateBusy: false, privateFailed:false,
+  privateConflicts: new Map(), privateConfirmedAt:0, switchingCampaign:false,
   chat: { msgs: [], open: null, drafts: {}, stopped: true, stick: false },
   shared: {},          // what the DM shares: { journal: {data, updatedAt}, turns: {data, updatedAt} }
   sharedLoaded: false, // whether that has arrived since the campaign opened (until then its Gestalt rules aren't known)
@@ -77,7 +79,8 @@ const Portal = window.Portal = {
   /* the campaign's Gestalt rules (Phase 10): the DM's Tracker campaign, or what the DM shared */
   /* null while a player's page hasn't heard the rules yet: the server, which checks every save, decides meanwhile */
   gestaltRules: () => isDM() ? Store.get(trackerId())?.gestaltRules : S.sharedLoaded ? S.shared.journal?.data?.gestaltRules : null,
-  rolled: (c, e) => shareRoll(c, e),
+  rolled: (c, e, o) => shareRoll(c, e, o),
+  admin: () => !!S.admin,                      // the Administrative tab (23-admin.js); the server checks every call again
   api: (path, opts) => api(path, opts),        // the Requests tab (20-requests.js) talks to the server through this
   signedIn: () => !!S.user,
   artworkOwner: () => S.user?.id ?? null,
@@ -100,14 +103,7 @@ const Portal = window.Portal = {
       else location.hash="#homebrew";
       return true;
     }
-    if (pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return false; }
-    if (!await Portal.flushForReload() || !await Store.flushForReload() || (Cloud.on && !await Cloud.flushForReload())) {
-      toast("Save your changes before switching campaigns.");return false;
-    }
-    if (S.user?.id!==owner) return false;
-    try { sessionStorage.setItem(APPROVAL_TARGET,JSON.stringify(target)); } catch {}
-    localStorage.removeItem(PRIVATE_KEY + owner);localStorage.setItem(CAMP_KEY,choice.id);
-    history.replaceState(history.state,"","#homebrew");location.reload();return true;
+    return switchSavedCampaign(choice.id, { destination:"#homebrew", approval:target });
   },
   approvalSelection: () => {
     if (!approvalSelected) try { approvalSelected=JSON.parse(sessionStorage.getItem(APPROVAL_TARGET) || "null"); } catch {}
@@ -118,6 +114,12 @@ const Portal = window.Portal = {
     approvalSelected=null;
     try { sessionStorage.removeItem(APPROVAL_TARGET); } catch {}
   },
+  userId: () => (S.user && S.user.id) || null,
+  campId: () => (S.camp && S.camp.id) || null,
+  ownerOf: id => (S.owners.get(id) || {}).id || null,
+  liveRelay: false,    /* the live table: the DM's browser passes the change counter on, so this page doesn't ask */
+  pulseFromLive: p => pulseFromLive(p),
+  pulseNow: () => pulseNow(),
   idleNow: () => { lastInput = 0; },   /* test:pulse: pretend nobody has touched the page for a while */
   myName: () => (S.camp && S.camp.displayName) || (S.user && S.user.name) || "",
   /* the home page (src/app/22-home.js): who is signed in, the open campaign and the others, and its buttons */
@@ -127,13 +129,7 @@ const Portal = window.Portal = {
     privateMode: S.privateMode,
     campaigns: S.campaigns.map(c => ({ id: c.id, name: c.name, role: c.role, displayName: c.displayName || "" })),
   } : null,
-  switchCampaign: async id => {
-    if (!S.user || !S.campaigns.some(c => c.id === id) || (S.camp && S.camp.id === id && !S.privateMode)) return;
-    if (S.privateMode && pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return; }
-    if (!await Portal.flushForReload()) { toast("Save your changes before switching campaigns."); return; }
-    localStorage.removeItem(PRIVATE_KEY + S.user.id);
-    localStorage.setItem(CAMP_KEY, id); location.hash = "#home"; location.reload();
-  },
+  switchCampaign: id => switchSavedCampaign(id, { destination:"#home" }),
   newCampaign: () => { if (S.user) showSetup("", "create"); else showSignIn("up"); },
   joinCampaign: () => { if (S.user) showSetup("", "join"); else showSignIn("up"); },
   signIn: () => showSignIn(),
@@ -210,7 +206,7 @@ function showEntryChoice() {
     <p class="muted">Sign in to use your account and campaigns, or continue with data saved in this browser.</p></div>
     <button class="btn primary wide" type="button" data-g="in">Sign in</button>
     <div class="gate-foot ru-gate-offline"><button class="linkish" type="button" data-g="offline">Use without an account</button>
-      <small class="muted">Local play cannot join a shared campaign.</small></div>
+      <small class="muted">Local play saves data in this browser. Shared campaigns require an account.</small></div>
     <div class="gate-links"><button class="linkish" type="button" data-g="home">Back to Home</button></div>`);
   g.querySelector(".gate-box").onclick = e => {
     const b = e.target.closest("[data-g]");
@@ -405,8 +401,8 @@ async function dropSession() {
   try { await logout(); } catch { }
   for (const n of ["nf_jwt", "nf_refresh"]) document.cookie = `${n}=; path=/; secure; samesite=lax; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
   try { localStorage.removeItem("gotrue.user"); } catch { }
-  clearTimeout(S.privateTimer); if (S.privateMode) currentPC = null; S.privateMode = false; S.privateSaved.clear();
-  S.user = null; S.camp = null; S.campaigns = []; S.campaignDefaults = null;
+  clearTimeout(S.privateTimer); if (S.privateMode) currentPC = null; S.privateMode = false; S.privateSaved.clear(); S.privateConflicts.clear(); S.privateConfirmedAt = 0;
+  S.user = null; S.camp = null; S.campaigns = []; S.campaignDefaults = null; S.admin = false;
   refreshCampaignCreationFields();
   Portal.cloud = false;
   if (typeof Cloud !== "undefined") Cloud.release(false); // the browser's own Tracker comes back (unless changes are still waiting to upload)
@@ -438,6 +434,30 @@ async function signOut() {
   try { await logout(); } catch { }
   localStorage.removeItem(CAMP_KEY);
   location.hash = ""; location.reload();
+}
+
+/* Home, Account, and an approval link all reload the same account surface.
+   Flush the sheets and private DM data before changing the saved campaign. */
+async function switchSavedCampaign(id, { destination, approval } = {}) {
+  const owner = S.user?.id;
+  if (!owner || S.switchingCampaign || !S.campaigns.some(c => c.id === id) || (S.camp?.id === id && !S.privateMode)) return false;
+  if (pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return false; }
+  S.switchingCampaign = true;
+  try {
+    if (!await Portal.flushForReload() || !await Store.flushForReload() || (Cloud.on && !await Cloud.flushForReload())) {
+      toast("Save your changes before switching campaigns."); return false;
+    }
+    if (S.user?.id !== owner || !S.campaigns.some(c => c.id === id)) return false;
+    localStorage.setItem(CAMP_KEY, id);
+    localStorage.removeItem(PRIVATE_KEY + owner);
+    if (approval) try { sessionStorage.setItem(APPROVAL_TARGET, JSON.stringify(approval)); } catch {}
+    if (destination) history.replaceState(history.state, "", destination);
+    location.reload();
+    return true;
+  } catch {
+    toast("Couldn't switch campaigns. Your changes are still open here.");
+    return false;
+  } finally { S.switchingCampaign = false; }
 }
 
 /* ------------------------------------------------------------ account button in the header */
@@ -478,6 +498,7 @@ function openAccount() {
     ${others.length ? `<div class="gate-sec"><h3>Switch campaign</h3>${others.map(c =>
       `<button class="camp-item" type="button" data-sw="${esc(c.id)}"><b>${esc(c.name)}</b><small>${c.role === "dm" ? "DM" : "Player"}</small></button>`).join("")}</div>` : ""}
     <div class="gate-links"><button class="linkish" type="button" data-g="private">Private characters</button>
+      ${S.privateMode && S.privateConflicts.size ? '<button class="linkish" type="button" data-g="private-conflict">Review private save conflict</button>' : ""}
       <button class="linkish" type="button" data-g="appearance" aria-haspopup="dialog">Appearance &amp; Layout</button>
       <button class="linkish" type="button" data-g="setup">Join or start another campaign</button>
       <button class="linkish" type="button" data-g="out">Sign out</button>
@@ -501,15 +522,11 @@ function openAccount() {
   };
   g.querySelector(".gate-box").onclick = async e => {
     const sw = e.target.closest("[data-sw]");
-    if (sw) {
-      if (S.privateMode && pcIsDraft(currentPC)) { toast("Save or discard the draft before switching campaigns."); return; }
-      if (!await Portal.flushForReload()) { toast("Save your changes before switching campaigns."); return; }
-      localStorage.removeItem(PRIVATE_KEY + S.user.id);
-      localStorage.setItem(CAMP_KEY, sw.dataset.sw); location.reload(); return;
-    }
+    if (sw) { await switchSavedCampaign(sw.dataset.sw); return; }
     const k = e.target.closest("[data-g]"); if (!k) return;
     if (k.dataset.g === "out") signOut();
     else if (k.dataset.g === "private") await openPrivateCharacters();
+    else if (k.dataset.g === "private-conflict") reviewPrivateConflict();
     else if (k.dataset.g === "setup") showSetup();
     else if (k.dataset.g === "appearance") openAccountAppearance(g, k);
     else closeGate();
@@ -520,13 +537,14 @@ function openAccount() {
 function applyMode(camp, { openRoster = false } = {}) {
   if (FIGHT.sheet) fightClose();
   const player = camp && camp.role === "player";
-  Portal.views = !camp ? null : player ? PLAYER_VIEWS : [...ALL_VIEWS, "party", "dm-settings"];
+  if (typeof liveBanner === "function") liveBanner(false); /* the entry check shows it again for the campaign now open */
+  Portal.views = !camp ? null : (player ? PLAYER_VIEWS : [...ALL_VIEWS, "party", "dm-settings"]).concat(S.admin ? ["admin"] : []);
   Portal.home = "home";
   document.body.classList.toggle("portal-player", !!player);
   document.body.classList.toggle("portal-dm", !!camp && !player);
   $$("nav a[data-view]").forEach(a => {
     const v = a.dataset.view;
-    a.hidden = Portal.views ? !Portal.views.includes(v) : (v === "party" || v === "whispers" || v === "journal" || (v === "dm-settings" && S.privateMode));
+    a.hidden = Portal.views ? !Portal.views.includes(v) || (v === "live" && !player) : (v === "party" || v === "whispers" || v === "journal" || v === "live" || (v === "admin" && !S.admin) || (v === "dm-settings" && S.privateMode));
   });
   route();
   if (openRoster) window.ruOpenCharacterRoster?.();
@@ -548,7 +566,7 @@ async function enter() {
       <div class="gate-links"><button class="linkish" type="button" data-g="retry">Try again</button>
         <button class="linkish" type="button" data-g="in">Sign in with another account</button></div>
       <div class="gate-foot"><button class="linkish" type="button" data-g="offline">Use without an account</button>
-        <small class="muted">Local play saves data in this browser.</small></div>`);
+        <small class="muted">Local play saves data in this browser. Shared campaigns require an account.</small></div>`);
     g.querySelector(".gate-box").onclick = async e => {
       const k = e.target.closest("[data-g]"); if (!k) return;
       if (k.dataset.g === "retry") location.reload();
@@ -563,6 +581,7 @@ async function enter() {
   localStorage.removeItem(OFFLINE_KEY);
   S.campaigns = me.data.campaigns;
   S.campaignDefaults = me.data.campaignDefaults;
+  S.admin = !!me.data.admin;
   refreshCampaignCreationFields();
   if (!S.user.name && me.data.user.name) S.user.name = me.data.user.name;
   const want = localStorage.getItem(CAMP_KEY);
@@ -586,7 +605,7 @@ async function enter() {
   localStorage.setItem(CAMP_KEY, S.camp.id);
   try { localStorage.setItem(LAST_KEY + S.user.id, JSON.stringify(S.camp)); } catch { }
   closeGate(); unhide();
-  clearTimeout(S.privateTimer); S.privateMode = false; S.privateSaved.clear();
+  clearTimeout(S.privateTimer); S.privateMode = false; S.privateSaved.clear(); S.privateConflicts.clear(); S.privateConfirmedAt = 0;
   await startDocs();
   await startCloud({ openRoster: entry?.view === "roster" });
 }
@@ -620,21 +639,125 @@ async function openPrivateCharacters({ navigate = true, openRoster = false } = {
     if (wasCampaign) hbSet([]); // shared campaign options do not follow a player into their private area
     S.privateSaved = new Map(docs.map(d => [d.data.id, { version:d.version, json:sameJSON(d.data) }]));
     PCS.roster = docs.map(d => pcEnsure(incoming(d).data));
+    S.privateConfirmedAt = Math.max(0, ...docs.map(d => Date.parse(d.updatedAt) || 0));
+    S.privateConflicts = readPrivateRecovery();
+    for (const conflict of S.privateConflicts.values()) putLocalPrivate(conflict.id, conflict.data);
     currentPC = null; RC.id = null;
     localStorage.setItem(PRIVATE_KEY + S.user.id, "1");
     closeGate(); unhide(); rosterAfterLoad(); applyMode(null, { openRoster }); acctButton(); rerender(true);
     if (navigate) location.hash = "#roster";
-    setBadgeText("✓ Private characters", true);
+    privateSaveBadge();
+    if (S.privateConflicts.size && !$("#gate.open")) reviewPrivateConflict();
   } catch (e) {
     if (!S.privateMode && !Portal.cloud) showSetup();
     toast(e.message || "Couldn't load private characters.");
   } finally { S.privateBusy = false; }
 }
 
+/* A private version conflict is a local draft, never a blind overwrite.
+   Recovery is account-scoped and tab-local so two open tabs cannot overwrite
+   each other's edits. It survives reloads in the same tab. */
+function readPrivateRecovery() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(PRIVATE_RECOVERY + S.user.id) || "[]");
+    return new Map(saved.filter(x => x?.id && (x.data === null || x.data?.id === x.id)).map(x => [x.id, x]));
+  } catch { return new Map(); }
+}
+function writePrivateRecovery() {
+  try {
+    const key = PRIVATE_RECOVERY + S.user.id;
+    if (S.privateConflicts.size) sessionStorage.setItem(key, JSON.stringify([...S.privateConflicts.values()]));
+    else sessionStorage.removeItem(key);
+    return true;
+  } catch { return false; }
+}
+function privateSaveBadge(status) {
+  if (status) setBadgeText(status, false);
+  else if (S.privateConflicts.size) setBadgeText("Private save conflict", false);
+  else if (S.privateConfirmedAt) setBadgeText("✓ Private save " + clock(S.privateConfirmedAt), true);
+  else setBadgeText("✓ Private characters", true);
+}
+function putLocalPrivate(id, data) {
+  const idx = PCS.roster.findIndex(c => c.id === id);
+  const selected = RC.id === id, c = data && pcEnsure(incoming({ data }).data);
+  if (idx >= 0) PCS.roster.splice(idx, 1, ...(c ? [c] : []));
+  else if (c) PCS.roster.push(c);
+  if (selected && !c) RC.id = null;
+}
+function privateConflict(id, data, name) {
+  const old = S.privateConflicts.get(id);
+  S.privateConflicts.set(id, { id, data, name, copyId:old?.copyId || uid("pc") });
+  if (!writePrivateRecovery()) toast("Browser recovery is unavailable. Keep this tab open until you resolve the private save conflict.");
+}
+function reviewPrivateConflict() {
+  const conflict = S.privateConflicts.values().next().value;
+  if (!S.privateMode || !S.user || !conflict) return;
+  const owner = S.user.id;
+  const g = gate(`
+    <div class="gate-sec">
+      <h3>Review private save conflict</h3>
+      <p>Another browser saved <b>${esc(conflict.name || "this character")}</b> before this browser could ${conflict.data ? "save its edits" : "delete it"}.</p>
+      <p class="muted">${conflict.data ? "Save your edits as a separate private copy, or load the account version and discard your local edits." : "The account version is newer. Keep it, or open the sheet and choose Delete again to delete the current version."}</p>
+      <p class="gate-err" role="alert" hidden></p>
+      ${conflict.data ? '<button class="btn primary wide" type="button" data-pcr="copy">Save my edits as a copy</button>' : ""}
+      <button class="btn wide" type="button" data-pcr="account">Load account version</button>
+      <button class="linkish" type="button" data-pcr="later">Review later</button>
+    </div>`);
+  g.querySelector("button[data-pcr]").focus({ preventScroll:true });
+  g.querySelector(".gate-sec").onclick = async e => {
+    const button = e.target.closest("[data-pcr]"); if (!button || !S.privateMode || S.user?.id !== owner) return;
+    if (button.dataset.pcr === "later") { closeGate(); return; }
+    busy(g, true); gateError(g, "");
+    try {
+      // Refresh the current account document before making a choice. A known
+      // copy id makes retry safe if the server completed it but the reply failed.
+      const r = await api("me/docs?scope=private-characters");
+      if (!r.ok) throw Error("Couldn't check the account version. Try again.");
+      if (!S.privateMode || S.user?.id !== owner) return;
+      const id = conflict.id, remote = r.data.docs.find(d => d.id === PRIVATE_DOC + id && d.data?.id === id);
+      let copy = null;
+      if (button.dataset.pcr === "copy") {
+        const priorCopy = r.data.docs.find(d => d.id === PRIVATE_DOC + conflict.copyId && d.data?.id === conflict.copyId);
+        if (priorCopy) copy = priorCopy;
+        else {
+          const latest = PCS.roster.find(c => c.id === id) || conflict.data;
+          const data = { ...JSON.parse(sameJSON(latest)), id:conflict.copyId };
+          const saved = await api("me/docs/" + PRIVATE_DOC + data.id, {method:"PUT",body:{data,baseVersion:0}});
+          if (!saved.ok) throw Error(saved.data.error || "Couldn't create the private copy. Try again.");
+          copy = { data, version:saved.data.version };
+        }
+      }
+      if (!S.privateMode || S.user?.id !== owner) return;
+      if (remote) S.privateSaved.set(id, {version:remote.version,json:sameJSON(remote.data)});
+      else S.privateSaved.delete(id);
+      putLocalPrivate(id, remote?.data || null);
+      if (copy) {
+        S.privateSaved.set(copy.data.id, {version:copy.version,json:sameJSON(copy.data)});
+        putLocalPrivate(copy.data.id, copy.data);
+        RC.id = copy.data.id;
+        S.privateConfirmedAt = Date.now();
+      }
+      S.privateConflicts.delete(id); writePrivateRecovery(); S.privateFailed = false;
+      closeGate(); rerender(true); privateSaveBadge();
+      toast(copy ? "Your edits are saved in a separate private character." : "Loaded the account character.");
+      if (S.privateConflicts.size) reviewPrivateConflict(); else queuePrivateSave();
+    } catch (err) { gateError(g, err.message || "Couldn't resolve the private save."); }
+    finally { busy(g, false); }
+  };
+}
 function queuePrivateSave() {
   clearTimeout(S.privateTimer);
+  if (S.privateConflicts.size) {
+    for (const old of S.privateConflicts.values()) {
+      const live = PCS.roster.find(c => c.id === old.id && !pcIsDraft(c));
+      old.data = live ? JSON.parse(sameJSON(live)) : null;
+    }
+    writePrivateRecovery();
+  }
+  privateSaveBadge(S.privateConflicts.size ? undefined : "Private changes pending");
   S.privateTimer = setTimeout(() => { S.privateTimer = null; flushPrivate(); }, 550);
 }
+
 async function flushPrivate() {
   if (!S.privateMode || !S.user) return true;
   clearTimeout(S.privateTimer); S.privateTimer = null;
@@ -649,26 +772,39 @@ async function flushPrivate() {
         if (!c?.id || pcIsDraft(c)) continue;
         ids.add(c.id);
         const json = sameJSON(c), last = S.privateSaved.get(c.id);
-        if (last?.json === json) continue;
+        if (last?.json === json || S.privateConflicts.has(c.id)) continue;
         const r = await api("me/docs/" + PRIVATE_DOC + encodeURIComponent(c.id), {
           method:"PUT", body:{ data:JSON.parse(json), baseVersion:last?.version ?? 0 },
         });
         if (!S.privateMode || S.user?.id !== userId) return false;
+        if (r.status === 409) {
+          const live = PCS.roster.find(x => x?.id === c.id);
+          privateConflict(c.id, live ? JSON.parse(sameJSON(live)) : null, c.name);
+          continue;
+        }
         if (!r.ok) throw Error(r.data.error || "Couldn't save the private character.");
         S.privateSaved.set(c.id,{version:r.data.version,json});
+        S.privateConfirmedAt = Date.now();
       }
-      for (const [id,last] of S.privateSaved) if (!ids.has(id)) {
+      for (const [id,last] of S.privateSaved) if (!ids.has(id) && !S.privateConflicts.has(id)) {
         const r = await api("me/docs/" + PRIVATE_DOC + encodeURIComponent(id), {method:"DELETE",body:{baseVersion:last.version}});
         if (!S.privateMode || S.user?.id !== userId) return false;
+        if (r.status === 409) {
+          const live = PCS.roster.find(x => x?.id === id);
+          privateConflict(id, live ? JSON.parse(sameJSON(live)) : null, live?.name || JSON.parse(last.json).name);
+          continue;
+        }
         if (!r.ok) throw Error(r.data.error || "Couldn't delete the private character.");
         S.privateSaved.delete(id);
+        S.privateConfirmedAt = Date.now();
       }
-      S.privateFailed = false;
-      setBadgeText("✓ Private characters",true);
-      return true;
+      S.privateFailed = S.privateConflicts.size > 0;
+      privateSaveBadge(S.privateTimer && !S.privateFailed ? "Private changes pending" : undefined);
+      if (S.privateFailed && !$("#gate.open")) reviewPrivateConflict();
+      return !S.privateFailed;
     } catch(e) {
       S.privateFailed = true;
-      setBadgeText("Private changes not saved");
+      privateSaveBadge("Private changes not saved");
       toast(e.message || "Couldn't save private characters.");
       return false;
     }
@@ -678,7 +814,7 @@ async function flushPrivate() {
 }
 
 window.addEventListener("beforeunload", e => {
-  if (S.privateMode && (S.privateTimer || S.privateTask || S.privateFailed)) {
+  if (S.privateMode && (S.privateTimer || S.privateTask || S.privateFailed || S.privateConflicts.size)) {
     e.preventDefault(); e.returnValue = "";
   }
 });
@@ -688,7 +824,7 @@ function ownsShareableSheet(c) {
 }
 function privateActions(c) {
   if (!ownsShareableSheet(c)) return "";
-  return `<div class="pc-actions"><button class="btn sm${S.privateMode?" primary":""}" type="button" data-private-share>Add to campaign by code</button>
+  return `<div class="pc-actions">${S.privateMode && S.privateConflicts.size ? '<button class="btn sm" type="button" data-private-conflict>Review private save conflict</button>' : ""}<button class="btn sm${S.privateMode?" primary":""}" type="button" data-private-share>Add to campaign by code</button>
     ${S.privateMode?"":'<button class="btn sm" type="button" data-private-copy>Save a private copy</button>'}</div>`;
 }
 async function savePrivateCopy(c) {
@@ -725,8 +861,9 @@ function showJoinByCode(c) {
   };
 }
 document.addEventListener("click",async e => {
-  const button = e.target.closest("[data-private-share],[data-private-copy]");
+  const button = e.target.closest("[data-private-share],[data-private-copy],[data-private-conflict]");
   if (!button) return;
+  if (button.hasAttribute("data-private-conflict")) { reviewPrivateConflict(); return; }
   const c = rosterCur();
   if (!ownsShareableSheet(c)) return;
   if (button.hasAttribute("data-private-share")) { showJoinByCode(c); return; }
@@ -829,6 +966,7 @@ async function startCloud({ openRoster = false } = {}) {
   S.synced.clear(); S.owners.clear(); S.party.clear(); S.withdrawn.clear(); S.since = null;
   setBadgeText("Loading characters…");
   applyMode(S.camp, { openRoster });
+  if (S.camp.role === "player" && typeof liveOnPulse === "function") liveOnPulse(); /* a DM who went live before this page opened */
   hbSet([]); // this browser's own homebrew stays out of the campaign
   S.hbReqs = []; hbReqAlert();
   const baseline = await pulseRead(); /* before the first loads, so a change made meanwhile is fetched on the first check */
@@ -873,11 +1011,12 @@ async function startCloud({ openRoster = false } = {}) {
    seconds and fetches only what changed. Tabs in one browser share the last answer, and nothing is asked while the page
    is hidden or nobody has touched it for 10 minutes (a player's page keeps going while the DM shows the turn order). */
 const PULSE_MS = 4000, PULSE_IDLE_MS = 60000, PULSE_SHARE_MS = 3000, PULSE_FULL_MS = 300000, PULSE_FALLBACK_MS = 30000, IDLE_MS = 600000;
+const PULSE_RELAY_MS = 15000; /* a player on the live table asks for itself again when the DM's browser hasn't passed a counter on for this long */
 const PULSE_KEY = "dmforge.pulse."; /* + campaign id: the last answer, shared by this browser's tabs (not in backups) */
 let lastInput = Date.now();
 /* idle: nobody has touched the page for 10 minutes. An idle page still checks the counter (which never wakes the database),
    once a minute instead of every 4 seconds, so a phone left on the table still sees a fight start (code review, 2026-11-29) */
-const pulseIdle = () => Date.now() - lastInput > IDLE_MS && !(!isDM() && S.shared && S.shared.turns);
+const pulseIdle = () => Date.now() - lastInput > IDLE_MS && !(!isDM() && S.shared && S.shared.turns) && !(isDM() && window.liveHosting && window.liveHosting());
 ["pointerdown", "keydown", "touchstart", "wheel", "scroll"].forEach(ev => addEventListener(ev, () => {
   const was = pulseIdle(); lastInput = Date.now(); if (was) pulseNow();
 }, { passive: true, capture: true }));
@@ -893,10 +1032,11 @@ async function pulseRead() {
 }
 /* what each topic of the counter fetches; each returns false when it didn't get through, so it's asked again */
 const PULSE_LOAD = {
-  chars: async () => { const ok = await poll(); return (isDM() && location.hash === "#party" ? await loadParty() : true) && ok; },
+  chars: async () => { const ok = await poll(),linked=Store.get(trackerId()),active=linked?.encounters?.some(e=>e.status==="Active"); return (isDM() && (location.hash === "#party"||active||(typeof liveHosting === "function" && liveHosting())) ? await loadParty() : true) && ok; },
   chat: () => loadChat(),
   hb: () => loadHomebrew(),
   shared: () => isDM() ? true : loadShared(),
+  live: async () => { if (typeof liveOnPulse === "function") await liveOnPulse(); return true; },
   members: () => isDM() ? loadParty() : poll(), /* a removed player finds out from the characters reply */
 };
 /* runs the given topics' loaders; returns the topics that didn't get through */
@@ -916,6 +1056,37 @@ function pulseNow() {
   if (P.busy) { P.again = true; return; }
   clearTimeout(P.timer); pulseTick();
 }
+/* compares a counter answer with what this page has seen and loads what changed (p is null when the read failed) */
+async function pulseApply(P, p) {
+  const all = Object.keys(PULSE_LOAD);
+  if (!p) { if (++P.fails >= 3 && Date.now() - P.full > PULSE_FALLBACK_MS) { P.full = Date.now(); await pulseLoad(P, all); } return; } /* no counter: a slow full refresh */
+  P.fails = 0;
+  const t = p.t || {}, seen = P.seen || {};
+  let topics = all.filter(k => t[k] !== seen[k]);
+  /* the safety net, a first check with no baseline, or v changing with no topic (shouldn't happen now; harmless) */
+  if (!P.seen || Date.now() - P.full > PULSE_FULL_MS || (p.v !== P.v && !topics.length)) { topics = all; P.full = Date.now(); }
+  const failed = topics.length ? await pulseLoad(P, topics) : [];
+  if (!P.stopped) {
+    P.v = p.v; P.seen = { ...t };
+    failed.forEach(k => { P.seen[k] = seen[k] === t[k] ? undefined : seen[k]; }); /* not got through: ask again next time */
+  }
+}
+/* the live table (2026-12-09): the DM's browser hands a connected player the counter it just read. p is checked here, since it
+   crossed a connection: { v, t: { topic: value } } (the counter's values are short text codes; numbers are accepted too). Runs one at a time with the page's own checks. */
+async function pulseFromLive(p) {
+  const P = S.pulse;
+  if (!P || P.stopped || !Portal.liveRelay || isDM() || !Portal.cloud || !S.camp) return;
+  if (!p || typeof p !== "object" || !(typeof p.v === "string" || typeof p.v === "number") || !p.t || typeof p.t !== "object" || Array.isArray(p.t)) return;
+  const t = {}; for (const k of Object.keys(PULSE_LOAD)) if (typeof p.t[k] === "string" || typeof p.t[k] === "number") t[k] = p.t[k];
+  P.relayAt = Date.now();
+  if (P.busy) { P.relayed = { v: p.v, t }; return; }
+  P.busy = true;
+  try {
+    let q = { v: p.v, t };
+    while (q && !P.stopped) { P.relayed = null; await pulseApply(P, q); q = P.relayed; }
+  } catch (e) { console.error(e); }
+  finally { P.busy = false; }
+}
 async function pulseTick() {
   const P = S.pulse; if (!P || P.stopped) return;
   P.busy = true;
@@ -923,26 +1094,19 @@ async function pulseTick() {
   try {
     if (Portal.cloud && S.camp && isDM()) await publishShared(); /* sends only when the Journal or turns changed */
     if (Portal.cloud && S.camp && !document.hidden && !P.stopped) {
-      const p = await pulseRead();
+      /* a player on the live table is told by the DM's browser instead (Portal.liveRelay, pulseFromLive) */
+      const relayed = Portal.liveRelay && !isDM() && Date.now() - (P.relayAt || 0) < PULSE_RELAY_MS; /* a DM page that went quiet (hidden tab) stops counting */
+      const p = relayed ? undefined : await pulseRead();
       if (P.stopped) return;
-      const all = Object.keys(PULSE_LOAD);
-      if (!p) { if (++P.fails >= 3 && Date.now() - P.full > PULSE_FALLBACK_MS) { P.full = Date.now(); await pulseLoad(P, all); } } /* no counter: a slow full refresh */
-      else {
-        P.fails = 0;
-        const t = p.t || {}, seen = P.seen || {};
-        let topics = all.filter(k => t[k] !== seen[k]);
-        /* the safety net, a first check with no baseline, or v changing with no topic (shouldn't happen now; harmless) */
-        if (!P.seen || Date.now() - P.full > PULSE_FULL_MS || (p.v !== P.v && !topics.length)) { topics = all; P.full = Date.now(); }
-        const failed = topics.length ? await pulseLoad(P, topics) : [];
-        if (!P.stopped) {
-          P.v = p.v; P.seen = { ...t };
-          failed.forEach(k => { P.seen[k] = seen[k] === t[k] ? undefined : seen[k]; }); /* not got through: ask again next time */
-        }
+      if (p !== undefined) {
+        await pulseApply(P, p);
+        if (isDM() && typeof window.liveOnDmPulse === "function") window.liveOnDmPulse(p); /* the live table tells its players */
       }
     }
   } catch (e) { console.error(e); }
   finally { P.busy = false; }
   if (P.stopped) return;
+  if (P.relayed && Portal.liveRelay) { const r = P.relayed; P.relayed = null; pulseFromLive(r); }
   if (P.again) { P.again = false; return pulseTick(); }
   P.timer = setTimeout(pulseTick, idle ? PULSE_IDLE_MS : PULSE_MS);
 }
@@ -1306,9 +1470,21 @@ async function loadParty() {
   if (!isDM()) return true;
   const [m, a] = await Promise.all([api(campPath("members")), api(campPath("activity"))]);
   if (m.ok) S.members = m.data;
-  if (a.ok) S.activity = a.data;
+  if (a.ok) { S.activity = a.data; syncPartyInitiativeRolls(a.data); }
   renderParty();
+  if (typeof liveRefresh === "function") liveRefresh(); /* the live table: heroes' sheets (their condition markers) go out in new scenes */
   return m.ok && a.ok;
+}
+
+function syncPartyInitiativeRolls(activity) {
+  const campaignId=trackerId();
+  if(!campaignId||typeof combatSetPlayerInitiative!=="function")return;
+  for(const row of [...(activity||[])].reverse()){
+    const match=/^🎲\s*Initiative:\s*(-?\d+)(?:\D|$)/.exec(String(row.summary||""));
+    if(!match)continue;
+    const pc=PCS.roster.find(x=>x.id===row.characterId);
+    if(pc)combatSetPlayerInitiative(pc,Number(match[1]),{campaignId,at:row.at});
+  }
 }
 
 function partyCard(c) {
@@ -1531,6 +1707,11 @@ function publishShared(rulesTracker = null) {
       const r = text ? await api(path, { method: "PUT", body: { data } }) : await api(path, { method: "DELETE" });
       ok = ok && r.ok;
       if (r.ok && inCampaign()) published[id] = text;
+      if (r.status === 413 && S.tooBigWarned !== campaignId + id) { /* players would silently keep an old (or empty) copy */
+        S.tooBigWarned = campaignId + id;
+        toast(id === "journal" ? "The players' Journal is too large to send, so players won't see changes. Shorten or remove some long session recaps, shared Lore or handout pictures." : "The turn order is too large to send to the players.");
+      }
+      if (r.ok && S.tooBigWarned === campaignId + id) S.tooBigWarned = null;
     }
     return ok && inCampaign() && trackerId() === tid;
   };
@@ -1587,7 +1768,9 @@ function renderJournal() {
 function renderTurnBar() {
   const bar = $("#turnBar"); if (!bar) return;
   const T = !isDM() && S.shared.turns && S.shared.turns.data;
-  if (!T || !(T.rows || []).length) { bar.hidden = true; bar.innerHTML = ""; return; }
+  /* a fight the DM left on "Show players" and never ended stops showing after 6 hours */
+  const at = Date.parse(S.shared.turns?.updatedAt || ""), stale = Number.isFinite(at) && Date.now() - at > 6 * 3600e3;
+  if (!T || stale || !(T.rows || []).length) { bar.hidden = true; bar.innerHTML = ""; return; }
   const mine = new Set(PCS.roster.filter(c => S.party.has(c.id)).map(c => String(c.name || "").toLowerCase()));
   const i = T.rows.findIndex(r => r.cur), cur = T.rows[i], next = i >= 0 ? T.rows[(i + 1) % T.rows.length] : null;
   const you = cur && !cur.foe && mine.has(String(cur.name).toLowerCase());
@@ -1598,13 +1781,17 @@ function renderTurnBar() {
   bar.innerHTML = `<details ${wasOpen ? "open" : ""}><summary>⚔ ${esc(T.name || "Fight")}${+T.round > 0 ? ` · Round ${+T.round}` : ""}${you ? ` · <b>Your turn!</b>` : cur ? ` · Now: <b>${esc(cur.name)}</b>${next && next !== cur ? ` · Next: ${esc(next.name)}` : ""}` : " · Rolling initiative…"}</summary>
     <div class="tb-list">${T.rows.map(chip).join("")}</div></details>`;
 }
-/* a player's roll, shared with the DM's activity feed when they've ticked "Share my rolls with the DM" */
-function shareRoll(c, e) {
-  if (!Portal.cloud || isDM() || localStorage.getItem("dmforge.shareRolls") !== "1" || !c || !S.party.has(c.id) || !e) return;
+/* a player's roll, shared with the DM's activity feed when they've ticked "Share my rolls with the DM and the live table",
+   or when it comes from the live table's dice button (o.share: a roll at the table is public); also over their token on the table */
+function shareRoll(c, e, o) {
+  const share = (o && o.share === true) || localStorage.getItem("dmforge.shareRolls") === "1";
+  if (!Portal.cloud || isDM() || !share || !c || !S.party.has(c.id) || !e) return;
   const mode = e.mode === "adv" ? " (advantage)" : e.mode === "dis" ? " (disadvantage)" : "";
   const extra = e.crit ? " · critical hit!" : e.fumble ? " · natural 1" : e.nat20 ? " · natural 20" : "";
   const text = `${e.label}: ${e.total}${mode}${extra}`;
-  api(campPath("rolls"), { method: "POST", body: { characterId: c.id, text } }).catch(() => { });
+  /* the live table's bubble only once the roll is really posted (api() resolves with ok:false when the server refuses) */
+  api(campPath("rolls"), { method: "POST", body: { characterId: c.id, text } })
+    .then(r => { if (r && r.ok && typeof liveRollOut === "function") liveRollOut(c.id, text); }).catch(() => { });
 }
 
 /* ------------------------------------------------------------ chat (DM <-> each player, and the players' party chat) */
@@ -1783,6 +1970,11 @@ function renderWhispers() {
 
 /* ------------------------------------------------------------ boot */
 (async function boot() {
+  if (window.ruDemoActive === true) {
+    document.documentElement.classList.remove("gate-home");
+    unhide();
+    return;
+  }
   S.homeGuest = localStorage.getItem(OFFLINE_KEY) !== "1";
   applyMode(null);
   let cb = null;

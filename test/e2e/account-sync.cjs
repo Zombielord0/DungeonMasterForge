@@ -80,8 +80,9 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await B.evaluate(id => { const c = Store.get(id); c.notes = "from B"; Store.save(c); }, cid);
     await B.waitForTimeout(800); await saved(B);
     await A.evaluate(id => { const c = Store.get(id); c.notes = "from A"; Store.save(c); }, cid);
-    await A.waitForSelector("#modal.open", { timeout: 10000 }).catch(() => {});
-    check("the second device is asked which version to keep", /changed on another device/.test(await A.textContent("#modalTitle").catch(() => "")));
+    const conflict = A.locator("#modal.open #modalTitle").filter({hasText:"changed on another device"});
+    await conflict.waitFor({timeout:20000});
+    check("the second device is asked which version to keep", await conflict.isVisible());
     await A.click("#modalYes"); await saved(A);
     d = await docs(A);
     check("'Keep this device's' saves A's version", d.docs.find(x => x.id === cid).data.notes === "from A");
@@ -94,6 +95,43 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const names = (d.docs.find(x => x.id === "world").data.places || []).map(p => p.name);
     check("places added on two devices at once are both kept", names.includes("Alpha Keep") && names.includes("Beta Fen"), names.join(", "));
 
+    // A deletion and an unrelated edit from a stale device must both arrive.
+    // Use the same four cloud document shapes (including custom item object and arrays).
+    await A.evaluate(() => {
+      for (const [id, def] of Object.entries(CLOUD_LISTS)) {
+        const here = Cloud.local(id);
+        const record = (key,name) => id === "items" ? {...ciRecord({...ciNew(),n:name}),id:key} :
+          id === "mymonsters" ? {...mbBlank(),id:key,name} : id === "world"
+            ? {id:key,name,type:"town",parent:null,desc:""} : {id:key,lib:key,name,role:"Scout"};
+        Cloud.setLocal(id, def.make([...def.items(here), record("qa-delete","Delete"), record("qa-edit","Edit")], here));
+        Cloud.touch(id);
+      }
+    });
+    await saved(A);
+    await B.reload(); await ready(B); await saved(B);
+    await A.evaluate(() => {
+      for (const [id, def] of Object.entries(CLOUD_LISTS)) {
+        const here = Cloud.local(id);
+        Cloud.setLocal(id, def.make(def.items(here).filter(x => x.id !== "qa-delete"), here));
+        Cloud.touch(id);
+      }
+    });
+    await saved(A);
+    await B.evaluate(() => {
+      for (const [id, def] of Object.entries(CLOUD_LISTS)) {
+        const here = Cloud.local(id);
+        Cloud.setLocal(id, def.make(def.items(here).map(x => x.id === "qa-edit" ? {...x,[id === "items" ? "n" : "name"]:"Edited on B"} : x), here));
+        Cloud.touch(id);
+      }
+    });
+    await saved(B);
+    d = await docs(B);
+    for (const id of ["world","npclib","items","mymonsters"]) {
+      const data = d.docs.find(x => x.id === id).data;
+      const entries = data.places || data.list || data;
+      check(`stale browser preserves both the ${id} deletion and independent edit`, !entries.some(x => x.id === "qa-delete") && entries.some(x => x.id === "qa-edit" && (x.n || x.name) === "Edited on B"));
+    }
+
     // 7. a campaign deleted on B disappears from A on its next visit
     await B.evaluate(() => { const c = blankCampaign("Scratch"); Store.save(c); });
     await B.waitForTimeout(800); await saved(B);
@@ -103,8 +141,21 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await A.reload(); await ready(A); await saved(A);
     check("a campaign deleted on B is gone from A", !(await camps(A)).includes("Scratch"), (await camps(A)).join(", "));
 
-    // 8. the connection drops: changes stay on the device and upload later
+    // 8. The connection drops. Pin a real stale revision after the list tests
+    // above reload B; do not depend on its campaign revision from step 5.
     await B.route("**/api/me/docs**", r => r.abort());
+    const beforeOffline = "A saved while B was offline";
+    const pinned = await A.evaluate(async ({id, notes}) => {
+      const {docs} = await (await fetch("/api/me/docs")).json();
+      const row = docs.find(d => d.id === id);
+      const reply = await fetch("/api/me/docs/" + id, {
+        method:"PUT", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({data:{...row.data,notes},baseVersion:row.version}),
+      });
+      return reply.status;
+    }, {id:cid, notes:beforeOffline});
+    check("A's later version is confirmed before B edits offline", pinned === 200 &&
+      (await docs(A)).docs.find(x=>x.id===cid)?.data.notes===beforeOffline, String(pinned));
     await B.evaluate(() => { const c = Store.list().find(c => c.name === "Home Game: Act II"); c.quests = [{ id: "q1", name: "Find the bell", status: "Active" }]; Store.save(c); });
     await B.waitForTimeout(3500);
     check("offline: the change is kept on the device", await B.evaluate(() => Object.keys(Cloud.meta.dirty).length === 1));
@@ -114,10 +165,10 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await B.unroute("**/api/me/docs**");
     await B.reload(); await ready(B); await saved(B);
     d = await docs(B);
-    // B went offline with a copy older than A's last save (step 5), so its change is kept as a copy, not written over A's
+    // B's cached revision is older than the account's, so its edit is kept as a copy.
     const copy = d.docs.find(x => x.data && x.data.name === "Home Game: Act II (copy from this device)");
     check("back online: a change made on an out-of-date copy uploads as a copy", !!copy && (copy.data.quests || []).length === 1, d.docs.map(x => x.data && x.data.name).join(", "));
-    check("…and the other device's version is left as it was", d.docs.find(x => x.id === cid).data.notes === "from A" && !(d.docs.find(x => x.id === cid).data.quests || []).length);
+    check("…and the other device's version is left as it was", d.docs.find(x => x.id === cid).data.notes === beforeOffline && !(d.docs.find(x => x.id === cid).data.quests || []).length);
     // an up-to-date device offline: its change simply uploads
     await B.route("**/api/me/docs**", r => r.abort());
     await B.evaluate(id => { const c = Store.get(id); c.loot = [{ id: "l1", name: "Silver bell" }]; Store.save(c); }, cid);
@@ -188,11 +239,81 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("the DM sees only the single selected party copy", party.length===1 && party[0].data.name==="Private Lantern" && party[0].inParty);
     check("the share keeps both originals intact and the player in private mode", (await privateDocs(P)).length===2 && await P.evaluate(() => Portal.privateMode()));
     check("campaign copy uses a different id from its private original", party[0].id!==beforePrivate.find(d=>d.data.name==="Private Lantern").data.id);
+    // 12. Separate signed-in browsers edit the same private sheet.
+    const Q = await mk("Q");
+    await signIn(Q, "ava@example.com");
+    await Q.waitForFunction(() => window.Portal?.cloud && Portal.campName()==="Velmor");
+    await Q.click("#acctBtn"); await Q.click('#gate [data-g="private"]');
+    await Q.waitForFunction(() => Portal.privateMode() && PCS.roster.length===2);
+    const originalId = beforePrivate.find(d=>d.data.name==="Private Lantern").data.id;
+    const setPrivateName = (page, name) => page.evaluate(({ id, name }) => {
+      const c = PCS.roster.find(c => c.id === id);
+      c.name = name; pcPersist();
+      return document.querySelector("#storeBadge").textContent;
+    }, {id:originalId, name});
+    const pendingBadge = await setPrivateName(Q, "Lantern from the first browser");
+    check("private edits show pending before the account confirms", /pending/.test(pendingBadge));
+    const firstSaved = await Q.evaluate(() => Portal.flushForReload());
+    check("private save announces account confirmation time", firstSaved && /Private save.*[0-9]/.test(await Q.textContent("#storeBadge"))
+      && (await privateDocs(Q)).some(d=>d.data.id===originalId && d.data.name==="Lantern from the first browser"));
+    await setPrivateName(P, "Lantern from the second browser");
+    await P.evaluate(() => Portal.flushForReload());
+    await P.locator("#gate.open [data-pcr=copy]").waitFor();
+    check("the second browser is offered recovery rather than overwriting the account", (await privateDocs(P)).find(d=>d.data.id===originalId).data.name==="Lantern from the first browser");
+    await P.click("#gate [data-pcr=later]");
+    P.once("dialog", dialog => dialog.accept()); // beforeunload warns until the recovery is resolved
+    await P.reload(); await ready(P);
+    await P.locator("#gate.open [data-pcr=copy]").waitFor();
+    check("reload keeps the unsaved private version available", await P.evaluate(id => PCS.roster.find(c=>c.id===id)?.name === "Lantern from the second browser", originalId));
+    await P.click("#gate [data-pcr=copy]");
+    await P.locator("#gate:not(.open)").waitFor({state:"attached"});
+    const recovered = await privateDocs(P);
+    check("save as copy keeps both private versions", recovered.find(d=>d.data.id===originalId)?.data.name==="Lantern from the first browser" && recovered.some(d=>d.data.id!==originalId&&d.data.name==="Lantern from the second browser") && recovered.length===3);
+    await setPrivateName(Q, "Lantern newest account version"); await Q.evaluate(() => Portal.flushForReload());
+    await setPrivateName(P, "Lantern edits to discard");
+    await P.evaluate(() => Portal.flushForReload());
+    await P.locator("#gate.open [data-pcr=account]").waitFor();
+    await P.click("#gate [data-pcr=account]"); await P.locator("#gate:not(.open)").waitFor({state:"attached"});
+    check("load account version clears stale edits and returns to a working save path", await P.evaluate(id => PCS.roster.find(c=>c.id===id)?.name === "Lantern newest account version", originalId) && await P.evaluate(() => Portal.flushForReload()));
     await P.click("#acctBtn");
     await P.locator('#gate [data-sw]').filter({hasText:"Moon Keep"}).click();
     await P.waitForFunction(() => window.Portal?.cloud && Portal.campName()==="Moon Keep" && PCS.roster.some(c=>c.name==="Private Lantern"));
     check("switching into the campaign shows the shared copy, not the other private sheet",
       await P.evaluate(() => !Portal.privateMode() && PCS.roster.length===1 && PCS.roster[0].name==="Private Lantern"));
+
+    // 13. Home's campaign switch cannot race an in-flight Tracker save.
+    await B.reload(); await ready(B);
+    await B.waitForFunction(() => window.Portal?.cloud && Portal.campName() === "Velmor" && !!Store.get(Portal.linkedTrackerId()));
+    const pendingId = await B.evaluate(() => Portal.linkedTrackerId());
+    let release, entered;
+    const hold = new Promise(r => { release = r; }), sawUpload = new Promise(r => { entered = r; });
+    const upload = "**/api/me/docs/" + pendingId;
+    await B.route(upload, async route => { entered(); await hold; await route.continue(); });
+    await B.evaluate(() => {
+      const c = Store.get(Portal.linkedTrackerId()); c.notes = "Flushed before Home campaign switch"; Store.save(c);
+    });
+    await B.locator("#homeMain .home-sw summary").click();
+    await B.locator("#homeMain .home-mi").filter({hasText:"Moon Keep"}).click();
+    await Promise.race([sawUpload, new Promise((_, reject) => setTimeout(() => reject(Error("Home did not start the pending Tracker upload")), 8000))]);
+    check("Home waits for the Tracker upload before switching", await B.evaluate(() => Portal.campName()==="Velmor" && document.readyState==="complete"));
+    release();
+    await B.waitForFunction(() => window.Portal?.cloud && Portal.campName()==="Moon Keep" && !!Store.get(Portal.linkedTrackerId()));
+    check("Tracker notes survive the Home campaign switch", (await docs(B)).docs.find(d=>d.id===pendingId)?.data.notes==="Flushed before Home campaign switch");
+    await B.unroute(upload);
+
+    const blockedId = await B.evaluate(() => Portal.linkedTrackerId());
+    const blocked = "**/api/me/docs/" + blockedId;
+    await B.route(blocked, route => route.fulfill({status:503,json:{error:"Test network save refused"}}));
+    await B.evaluate(() => {
+      const c = Store.get(Portal.linkedTrackerId()); c.notes = "Keep my pending notes"; Store.save(c);
+    });
+    await B.click("#acctBtn");
+    await B.locator('#gate [data-sw]').filter({hasText:"Velmor"}).click();
+    await B.waitForFunction(() => document.body.textContent.includes("Save your changes before switching campaigns."));
+    check("Account switch stays put on network failure and preserves pending notes", await B.evaluate(id => Portal.campName()==="Moon Keep" && Store.get(id).notes==="Keep my pending notes", blockedId));
+    await B.unroute(blocked);
+    await B.evaluate(() => Cloud.flushForReload());
+
 
   } finally {
     check("no page errors", errs.length === 0, errs.join(" | "));

@@ -150,12 +150,12 @@ function renderCampList() {
   const list = Store.list();
   $("#campList").innerHTML = list.length ? list.map(c => {
     const done = (c.chapters || []).filter(x => x.done).length, tot = (c.chapters || []).length;
-    return `<button class="camp-item ${c.id === activeId ? "on" : ""}" data-camp="${c.id}"><b>${esc(c.name)}</b><small>Lv ${c.currentLevel || 1} · ${(c.sessions || []).length} sessions${tot ? ` · ${Math.round(done / tot * 100)}%` : ""}</small></button>`;
+    return `<button class="camp-item ${c.id === activeId ? "on" : ""}" data-camp="${c.id}"><b>${esc(c.name || "Untitled campaign")}</b><small>Lv ${c.currentLevel || 1} · ${(c.sessions || []).length} sessions${tot ? ` · ${Math.round(done / tot * 100)}%` : ""}</small></button>`;
   }).join("") : `<p class="muted" style="font-size:15px">No campaigns yet. Build one in Adventure, or start blank.</p>`;
   $$(".campSelect").forEach(sel => {
     const keep = sel.value;
     const choices = sel.dataset.excludeCamp ? list.filter(c => c.id !== sel.dataset.excludeCamp) : list;
-    sel.innerHTML = choices.length ? choices.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("") : `<option value="">No campaigns yet</option>`;
+    sel.innerHTML = choices.length ? choices.map(c => `<option value="${c.id}">${esc(c.name || "Untitled campaign")}</option>`).join("") : `<option value="">No campaigns yet</option>`;
     if (choices.some(c => c.id === keep)) sel.value = keep; else if (activeId && choices.some(c => c.id === activeId)) sel.value = activeId;
     if (sel.id === "mapCampaign" && sel.value !== keep) mapCampaignChanged();
   });
@@ -194,6 +194,7 @@ function renderTrackerMain() {
       <div class="camp-title-actions"><button class="btn sm" id="exportCamp">Export campaign</button><button class="btn sm danger" id="delCamp">Delete</button></div></div>
     <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap">
       <div style="flex:0 0 auto" class="row"><label class="lbl" for="campPartyLevel" style="margin:0">Party level</label><input id="campPartyLevel" type="number" min="1" max="20" data-field="currentLevel" value="${c.currentLevel || 1}" style="width:70px"></div>
+      ${!window.Portal?.views || Portal.views.includes("world") ? `<div style="flex:1 1 220px;min-width:0;flex-wrap:nowrap" class="row camp-world"><label class="lbl" for="campWorld" style="margin:0">World</label><select id="campWorld" data-field="worldId" style="flex:1 1 auto;min-width:120px;max-width:260px">${wdOptionsHTML(campWorld(c))}</select><button class="btn sm" type="button" data-campworld="1" title="Open this world's map on the World tab">🌍 Open</button></div>` : ""}
       <div style="flex:1;min-width:200px"><div class="row" style="justify-content:space-between;font-size:14px" ><span class="muted">Story progress</span><span><b id="pctTxt">${pct}%</b> <span class="muted">(${done}/${tot} ${c.gen && c.gen.outline.kind === "oneshot" ? "scenes" : "chapters"})</span></span></div><div class="progress"><div id="pctBar" style="width:${pct}%"></div></div></div>
     </div>
     <div class="stats"><span><b>${c.sessions.length}</b> sessions played</span><span><b>${active}</b> active quests</span><span><b>${c.party.length}</b> heroes</span><span><b>${c.npcs.length}</b> NPCs</span></div>
@@ -311,7 +312,7 @@ function renderSub(c) {
   if (subTab === "calendar") return calHTML(c);
   if (subTab === "overview") {
     return `<div class="sec-h"><h3>${c.gen && c.gen.outline.kind === "oneshot" ? "Scenes" : "Chapters"}</h3><span class="sp"></span><button class="btn sm" data-add="chapters">+ Add</button></div>
-      ${c.chapters.length ? c.chapters.map(ch => `<div class="chapter ${ch.done ? "done" : ""}"><input type="checkbox" data-list="chapters" data-id="${ch.id}" data-key="done" ${ch.done ? "checked" : ""} aria-label="Completed"><div class="body"><input type="text" class="ch-title" data-list="chapters" data-id="${ch.id}" data-key="title" value="${esc(ch.title)}" placeholder="Chapter title" style="font-weight:600"><textarea data-list="chapters" data-id="${ch.id}" data-key="note" placeholder="Notes for this chapter" class="ch-note" style="min-height:90px;margin-top:6px">${esc(ch.note)}</textarea><button class="btn sm" type="button" data-goenc="${ch.id}" style="margin-top:6px">⚔ Encounters (${(c.encounters || []).filter(x => x.chId === ch.id).length})</button></div><button class="icon-btn" data-del="chapters" data-id="${ch.id}" title="Remove">✕</button></div>`).join("") : `<p class="muted">Add chapters or story beats and tick them off as the party completes them.</p>`}
+      ${c.chapters.length ? c.chapters.map(ch => `<div class="chapter ${ch.done ? "done" : ""}"><input type="checkbox" data-list="chapters" data-id="${ch.id}" data-key="done" ${ch.done ? "checked" : ""} aria-label="Completed"><div class="body"><input type="text" class="ch-title" data-list="chapters" data-id="${ch.id}" data-key="title" value="${esc(ch.title)}" placeholder="Chapter title" style="font-weight:600"><textarea data-list="chapters" data-id="${ch.id}" data-key="note" placeholder="Notes for this chapter" class="ch-note" style="min-height:90px;margin-top:6px">${esc(ch.note)}</textarea><button class="btn sm" type="button" data-goenc="${ch.id}" style="margin-top:6px">⚔ Encounters (${(c.encounters || []).filter(x => x.chId === ch.id).length})</button>${chapterOutlineHTML(ch)}</div><button class="icon-btn" data-del="chapters" data-id="${ch.id}" title="Remove">✕</button></div>`).join("") : `<p class="muted">Add chapters or story beats and tick them off as the party completes them.</p>`}
       ${c.gen ? `<p class="hint">The adventure is available in the Overview.</p>` : ""}`;
   }
   if (subTab === "notes") {
@@ -330,7 +331,7 @@ function renderSub(c) {
     (items.length ? items.map(it => `<div class="item${subTab === "npcs" ? " npc-row" : ""}">` + (subTab === "npcs" ? npcPicHTML(it) + `<div class="npc-body">` : "") + (() => {
       const [first, ...rest] = L.fields; const inline = rest.filter(f => f[1] !== "textarea"), areas = rest.filter(f => f[1] === "textarea");
       return `<div class="item-h">${fieldHTML(subTab, it, first)}${subTab === "loot" ? lootGiveHTML(c, it) : ""}${["npcs", "loot"].includes(subTab) ? sessionQueueButton(subTab, it) : ""}<button class="icon-btn" data-del="${subTab}" data-id="${it.id}" title="Delete">✕</button></div>
-        ${inline.length ? `<div class="row" style="margin-top:6px">${inline.map(f => fieldHTML(subTab, it, f)).join("")}${subTab === "npcs" ? `<select class="npc-move" data-npcplace="${esc(it.id)}" aria-label="Place for ${esc(it.name || "this NPC")}" title="Place">${wpOptionsHTML(it.placeId, "📍 Place…")}</select>` : ""}</div>` : ""}
+        ${inline.length ? `<div class="row" style="margin-top:6px">${inline.map(f => fieldHTML(subTab, it, f)).join("")}${subTab === "npcs" ? `<select class="npc-move" data-npcplace="${esc(it.id)}" aria-label="Place for ${esc(it.name || "this NPC")}" title="Place">${wpOptionsHTML(it.placeId, "📍 Place…", null, campWorld(c))}</select>` : ""}</div>` : ""}
         ${areas.map(f => fieldHTML(subTab, it, f)).join("")}`;
     })() + (subTab === "npcs" ? `</div>` : "") + `</div>`).join("") : `<p class="muted">Nothing here yet.</p>`);
 }
@@ -344,6 +345,14 @@ document.addEventListener("change", e => {
   const t = e.target; if (!t.dataset || !t.dataset.lootgive || !t.value) return;
   const camp = Store.get(activeId), it = camp && (camp.loot || []).find(x => x.id === t.dataset.lootgive), p = standardPCById(t.value);
   if (!it || !p || !camp.party?.some(entry => entry.pcId === p.id)) return;
+  /* a hoard's coins go into the purse, once (QA 2026-12-17) */
+  if (it.coins && typeof it.coins === "object") {
+    if (it.givenTo) { toast(`These coins were already given to ${it.givenTo}.`); renderTracker(); return; }
+    p.coins = p.coins || { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 };
+    ["cp", "sp", "ep", "gp", "pp"].forEach(k => { const n = Math.max(0, Math.floor(+it.coins[k] || 0)); if (n) p.coins[k] = (+p.coins[k] || 0) + n; });
+    it.holder = p.name; it.givenTo = p.name; Store.save(camp); pcPersist();
+    toast(`${it.item || "Coins"} added to ${p.name}'s purse`); renderTracker(); return;
+  }
   itLoad(); const ref = (it.ref && itFind(it.ref)) || [...itCustomList(), ...IT.data[edOf(p)]].find(x => x.n.toLowerCase() === String(it.item || "").toLowerCase());
   p.inv = p.inv || [];
   /* only plain gear stacks: a magic item keeps its own row, so its charges, attunement and base weapon stay its own (C7 QA-11) */
@@ -471,9 +480,10 @@ $("#importFile").addEventListener("change", async e => {
     const { extras, pictures, portalCampaignId, ...camp } = c;
     const base = blankCampaign(); const merged = { ...base, ...camp, id: uid("c") };
     ["chapters", "encounters", "sessions", "party", "npcs", "lore", "quests", "loot", "maps"].forEach(k => { if (!Array.isArray(merged[k])) merged[k] = []; });
+    campListsClean(merged);
     const restored = await restoreCampaignPictures(merged, pictures);
     Store.save(merged); activeId = merged.id; renderTracker();
-    const got = await campExtrasAdopt(extras); worldAdopt();
+    const got = await campExtrasAdopt(extras); worldAdopt(); renderTracker(); /* its World box shows the world the file brought */
     if (restored) got.push(`${restored} uploaded picture${restored === 1 ? "" : "s"}`);
     toast(got.length ? `Campaign imported, with ${got.join(", ")}` : "Campaign imported");
   } catch { toast("That file isn't a Forge campaign export"); }
@@ -483,8 +493,9 @@ $("#importFile").addEventListener("change", async e => {
 function campExtras(c) {
   const ids = new Set([...(c ? c.lore || [] : []).map(l => l.wpId), ...(c ? c.npcs || [] : []).map(n => n.placeId)].filter(id => id && wp(id)));
   [...ids].forEach(id => wpPath(wp(id)).forEach(x => ids.add(x.id)));
-  const world = W.places.filter(p => ids.has(p.id));
-  return { items: IT.custom.map(({ hay, hayD, ...x }) => x), homebrew: HB.list.slice(), monsters: MB.lib.slice(), world, ...(W.atlas && world.some(p => p.type === "region" && !p.parent) ? { worldMap: W.atlas } : {}) };
+  const world = W.places.filter(p => ids.has(p.id)), wid = campWorld(c), wmap = atlasOf(wid), named = wid !== WD_MAIN || wdRec(WD_MAIN);
+  /* the campaign's world travels with it: its name (worldDef) and its map, when the campaign has a place on it */
+  return { items: IT.custom.map(({ hay, hayD, ...x }) => x), homebrew: HB.list.slice(), monsters: MB.lib.slice(), world, ...(named ? { worldDef: { id: wid, name: wdName(wid) } } : {}), ...(wmap && world.some(p => !p.parent && (p.type === "region" || ATLAS_PIN.has(p.type))) ? { worldMap: wmap } : {}) };
 }
 function campaignPictureRefs(c) {
   const refs = [];
@@ -567,25 +578,33 @@ async function campExtrasAdopt(ex) {
   });
   if (nm && mbSaveLib()) { bsCustomRefresh(); if (MB.f) mbRenderLib(); out.push(plural(nm, "custom monster")); }
   // World places (with their parents): same id or same name counts as having it
-  if (Array.isArray(ex.world) && ex.world.length) {
-    if (!W.loaded) worldLoad();
+  if (!W.loaded) worldLoad();
+  const exPlaces = Array.isArray(ex.world) ? ex.world : [];
+  if (exPlaces.length || ex.worldDef) {
     const map = {}, add = [];
-    ex.world.forEach(x => { if (!x || !x.id || !x.name) return; const had = wp(x.id) || W.places.find(y => lc(y.name) === lc(x.name)); if (had) map[x.id] = had.id; else { add.push({ ...x }); map[x.id] = x.id; } });
+    const def = ex.worldDef && typeof ex.worldDef.id === "string" && /^wd-[\w-]{1,40}$/.test(ex.worldDef.id) ? ex.worldDef : null;
+    const into = def ? def.id : WD_MAIN, have = into === WD_MAIN || !!wdRec(into), sameWorld = y => have && wpWorld(y) === into; /* a same-name place only counts in the world the campaign uses (none yet in a world this browser lacks) */
+    exPlaces.forEach(x => { if (!x || !x.id || !x.name || wdIs(x)) return; const had = wp(x.id) || W.places.find(y => lc(y.name) === lc(x.name) && sameWorld(y)); if (had) map[x.id] = had.id; else { add.push({ ...x }); map[x.id] = x.id; } });
     const repin = a => a && a.pins ? { ...a, pins: Object.fromEntries(Object.entries(a.pins).map(([k, v]) => [map[k] || k, v])) } : a; // pins follow places that matched by name
     add.forEach(x => { x.parent = x.parent ? map[x.parent] || null : null; if (x.atlas) x.atlas = repin(x.atlas); W.places.push(x); });
-    const wmap = !W.atlas && ex.worldMap && ex.worldMap.seed;
+    /* the campaign's own world (worldDef): a world this browser doesn't have is made, with the file's map */
+    const newWorld = def && !wdRec(def.id) ? { id: def.id, type: "world", name: String(def.name || "").trim().slice(0, 80) || "Imported world", ...(ex.worldMap && ex.worldMap.seed ? { atlas: (({ img, imgW, imgH, ...m }) => m)(repin(ex.worldMap)) } : {}) } : null;
+    if (newWorld) { W.worlds.push(newWorld); out.push(`the world “${newWorld.name}”`); }
+    const wmap = !def && !W.atlas && ex.worldMap && ex.worldMap.seed;
     if (wmap) { W.atlas = repin(ex.worldMap); out.push("the World map"); }
-    if (add.length || wmap) { worldSave(); if (add.length) out.push(plural(add.length, "World place")); }
+    if (add.length || wmap || newWorld) { worldSave(); if (add.length) out.push(plural(add.length, "World place")); }
   }
   return out;
 }
 const campMain = $("#campMain");
 const TN = { tab: "" }; /* the Tracker NPCs tab's place tab */
+/* the campaign's world: 🌍 Open shows that world's map on the World tab */
+campMain.addEventListener("click", e => { if (!e.target.closest("[data-campworld]")) return; const c = curCamp(); if (!c) return; W.curSet = true; wdSetCur(campWorld(c)); W.camp = ""; W.mode = "atlas"; W.atlasId = W.cur; location.hash = "world"; });
 campMain.addEventListener("click", e => { const t = e.target.closest("[data-tntab]"); if (!t) return; TN.tab = t.dataset.tntab; renderTracker(); const nb = campMain.querySelector(`[data-tntab="${CSS.escape(TN.tab)}"]`); if (nb) nb.focus(); });
 campMain.addEventListener("change", e => {
   const t = e.target; if (!t.dataset || !t.dataset.npcplace) return;
   const c = curCamp(), n = c && (c.npcs || []).find(x => x.id === t.dataset.npcplace); if (!n) return;
-  const pl = wpPick(t.value, n.name); if (pl === null) { renderTracker(); return; }
+  const pl = wpPick(t.value, n.name, campWorld(c)); if (pl === null) { renderTracker(); return; }
   if (pl) { n.placeId = pl.id; n.place = pl.name; } else { delete n.placeId; delete n.place; }
   Store.save(c); npcSync(n); renderTracker(); toast(pl ? `${n.name || "NPC"} moved to ${pl.name}` : `${n.name || "NPC"} has no place now`);
   const sel = campMain.querySelector(`[data-npcplace="${CSS.escape(n.id)}"]`); if (sel) sel.focus();
@@ -769,6 +788,7 @@ function recapMake(c) {
   const quests = (c.quests || []).filter(q => (q.status === "Completed" || q.status === "Failed") && q.recappedAs !== q.status);
   const loot = (c.loot || []).filter(l => l.givenTo && !l.recapped);
   const chapters = (c.chapters || []).filter(ch => ch.done && !ch.recapped);
+  const beats = outlineAll(c).filter(x => x.n.done && !x.n.recapped && x.n.title);
   const log = cal ? cal.log.filter(e => (e.at || 0) > since).slice().reverse() : [];
   const foes = e => { const n = {}; e.enemies.forEach(m => { n[m.stat] = (n[m.stat] || 0) + 1; }); return Object.entries(n).map(([k, v]) => v > 1 ? `${v} × ${k}` : k).join(", ") || "no enemies listed"; };
   const out = [], from = c.recapDay || 1;
@@ -776,12 +796,12 @@ function recapMake(c) {
   const sec = (title, lines) => { if (lines.length) out.push("", title, ...lines.map(l => "• " + l)); };
   sec("Fights", fights.map(e => { const M = encMath(c, e); return `${e.name}: ${foes(e)}${e.xpAwarded && M.raw ? ` (${M.raw.toLocaleString()} XP shared by the party)` : ""}`; }));
   sec("Quests", quests.map(q => `${q.status === "Completed" ? "Completed" : "Failed"}: ${q.title}${q.giver ? ` (for ${q.giver})` : ""}`));
-  sec("Story", chapters.map(ch => `Finished ${ch.title}`));
+  sec("Story", [...chapters.map(ch => `Finished ${ch.title}`), ...beats.map(({ n, ch }) => `${outlineKind(n.kind)[2]} done: ${n.title}${ch.title ? ` (${ch.title})` : ""}`)]);
   sec("Loot", loot.map(l => `${l.givenTo} took ${l.item}${l.value ? ` (${l.value})` : ""}`));
   sec("Along the way", log.map(e => `Day ${e.day}, ${calTime(e.min)}: ${e.text}`));
   return {
-    text: out.join("\n"), empty: !(fights.length || quests.length || loot.length || chapters.length || log.length),
-    mark() { fights.forEach(e => e.recapped = true); quests.forEach(q => q.recappedAs = q.status); loot.forEach(l => l.recapped = true); chapters.forEach(ch => ch.recapped = true); c.recapAt = Date.now(); if (cal) c.recapDay = cal.day; }
+    text: out.join("\n"), empty: !(fights.length || quests.length || loot.length || chapters.length || beats.length || log.length),
+    mark() { fights.forEach(e => e.recapped = true); quests.forEach(q => q.recappedAs = q.status); loot.forEach(l => l.recapped = true); chapters.forEach(ch => ch.recapped = true); beats.forEach(x => x.n.recapped = true); c.recapAt = Date.now(); if (cal) c.recapDay = cal.day; }
   };
 }
 function recapWrite(c) {
@@ -1009,6 +1029,8 @@ function onEdit(e) {
   }
 }
 campMain.addEventListener("input", onEdit);
+/* leaving the Party level box shows the level actually kept (1 to 20), not what was typed */
+campMain.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.field === "currentLevel") { const c = curCamp(); if (c) t.value = c.currentLevel; } });
 campMain.addEventListener("click", e => {
   const button = e.target.closest("#campNameToggle");
   if (!button) return;
@@ -1293,7 +1315,7 @@ function randHTML() {
     <button class="btn sm primary" type="button" id="randRoll" style="flex:0 0 auto">Roll</button><span class="muted" style="font-size:14px">Monsters that live there, sized for your party's level. It's added below.</span></div></div>`;
 }
 function newEncounter(chId, name, level, groups, extra = {}, c) {
-  return Object.assign({ id: uid("e"), chId, name, status: "Planned", level, enemies: makeEnemies(groups, c), round: 0, turn: null, pcInit: {}, notes: "" }, extra);
+  return Object.assign({ id: uid("e"), chId, name, status: "Planned", level, enemies: makeEnemies(groups, c), round: 0, turn: null, pcInit: {}, startedAt: 0, notes: "" }, extra);
 }
 function partySize(c) { return (c.gen && c.gen.settings && c.gen.settings.party) || (c.party || []).length || 4; }
 /* opts.classic: the 2014 multiplied total even in a 2024 campaign (the Gestalt rating needs it; C6 review fix) */
@@ -1382,7 +1404,7 @@ function encOrder(c, e) {
   /* allies that roll their own initiative (familiars, animated dead, 2014 conjured groups; C6.3) take their own place */
   const ownTurn = m => m.summoned?.ownInit && encounterCreaturePresent(m, e, c);
   const rows = e.enemies.filter(m => (!encounterAlly(m) || ownTurn(m)) && m.init !== "" && m.init !== null).map(m => ({ key: m.id, name: m.name, init: +m.init, foe: true, ...(encounterAlly(m) ? { ally: true } : {}), down: m.hp <= 0, dex: foeInit(m.stat, c, m.statEdition, m.statRef) }));
-  (c.party || []).forEach(p => { const v = e.pcInit && e.pcInit[p.id]; if (v !== undefined && v !== "") rows.push({ key: p.id, name: p.name || "Hero", init: +v, foe: false, down: false, dex: 99 }); });
+  (c.party || []).forEach(p => { const v = e.pcInit && e.pcInit[p.id]; if (v !== undefined && v !== "") { const pc=p.pcId?partyPCById(p.pcId):null; rows.push({ key: p.id, name: pc?.name || p.name || "Hero", init: +v, foe: false, down: false, dex: Number.isFinite(+pc?.mods?.dex)?+pc.mods.dex:0 }); } });
   rows.sort((a, b) => b.init - a.init || b.dex - a.dex);
   const allies=e.enemies.filter(m=>encounterAlly(m)&&encounterCreaturePresent(m,e,c));
   return rows.flatMap(row=>row.foe?[row]:[row,...allies.filter(m=>encounterAllyOwner(m)===row.key&&!m.summoned?.duringOwner&&!m.summoned?.ownInit)
@@ -1407,15 +1429,24 @@ function encounterCatalog(c) {
   if (!rules) return null;
   return new Map(dmData("monsterData")[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false)).map(m => [m.n, m]));
 }
-function encCard(c, e) {
-  const M = encMath(c, e), order = encOrder(c, e);
-  const hpPct = m => Math.max(0, Math.min(100, Math.round(m.hp / (m.max || 1) * 100)));
+const openEncs = new Set(), closedEncs = new Set();
+/* one shared, searchable list of every monster the campaign's rules allow, plus its own creatures */
+function encMonsterList(c) {
   const catalog = encounterCatalog(c);
   const opts = MON.map(m => m[0]).concat(VSTAT.map(v => v[0])).filter((n, i, a) => a.indexOf(n) === i && (!catalog || catalog.has(n)) && !(c.bestiary||[]).some(b=>b.name===n&&!campaignBestiaryEntryAllowed(c,b))).sort((a, b) => monCR(a) - monCR(b) || a.localeCompare(b));
   const mine = (c.bestiary || []).filter(b => campaignBestiaryEntryAllowed(c, b));
+  return `<datalist id="encMonList">${mine.map(b => `<option value="${esc(b.name)}" label="Campaign creature · CR ${crLabel(b.cr)}"></option>`).join("")}${opts.map(n => `<option value="${esc(n)}" label="CR ${crLabel(monCR(n))}"></option>`).join("")}</datalist>`;
+}
+function encCard(c, e) {
+  const M = encMath(c, e), order = encOrder(c, e);
+  const hpPct = m => Math.max(0, Math.min(100, Math.round(m.hp / (m.max || 1) * 100)));
+  const total = (c.encounters || []).length, open = openEncs.has(e.id) || (!closedEncs.has(e.id) && (e.status === "Active" || total <= 1));
   const guide = encGuide(c, e);
   const fighting = e.status === "Active" && (e.round || 0) > 0 && e.enemies.some(m => m.init !== "" && m.init !== null);
-  return `<div class="encard ${e.status === "Done" ? "done" : ""} ${e.status === "Active" ? "live" : ""}" id="enc-${e.id}">
+  const foes = e.enemies.filter(m => !encounterAlly(m)).length;
+  return `<div class="encard ${e.status === "Done" ? "done" : ""} ${e.status === "Active" ? "live" : ""} ${open ? "open" : ""}" id="enc-${e.id}">
+    <div class="enc-row" data-enc-toggle="${esc(e.id)}" role="button" tabindex="0" aria-expanded="${open}"><span class="enc-chev" aria-hidden="true">▶</span><span class="enc-rname">${esc(e.name || "Untitled encounter")}</span><span class="enc-meta"><span class="r ${M.rating}">${M.rating}</span></span><span class="muted enc-rsum">${foes} ${foes === 1 ? "foe" : "foes"} · ${M.raw.toLocaleString()} XP</span><span class="enc-rstatus">${esc(e.status)}${e.status === "Active" && e.round ? ` · R${esc(e.round)}` : ""}</span><button class="btn sm primary" type="button" data-fopen="${esc(e.id)}" title="Open this fight full screen: turn order, conditions, saves and concentration">▶ Run</button></div>
+    <div class="enc-body" ${open ? "" : "hidden"}>
     <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">
       <input type="text" data-ef="name" data-eid="${e.id}" value="${esc(e.name)}" style="flex:1;min-width:220px;font-weight:600" aria-label="Encounter name">
       <select data-ef="status" data-eid="${e.id}" style="width:auto;flex:0 0 auto" aria-label="Status">${["Planned", "Active", "Done"].map(s => `<option ${e.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
@@ -1431,10 +1462,11 @@ function encCard(c, e) {
         </select></label>` : ""}
       ${(c.maps || []).some(m => m.id === e.mapId) ? `<button class="btn sm" type="button" data-openmap="${esc(e.mapId)}">Open encounter map</button>` : ""}
       <button class="btn sm primary" type="button" data-fopen="${esc(e.id)}" title="Open this fight full screen: turn order, conditions, saves and concentration">▶ Run fight</button>
+      <button class="btn sm" type="button" data-ea="complete" data-eid="${e.id}" title="Finish the fight: mark it Done and offer to award its XP">✔ Complete combat</button>
       <button class="btn sm ${fighting ? "" : "primary"}" data-ea="roll" data-eid="${e.id}">🎲 Roll enemy initiative</button>
       <label class="chk-inline" title="One initiative roll for each kind of monster, so all the goblins act together"><input type="checkbox" data-ef="groupInit" data-eid="${e.id}" ${e.groupInit ? "checked" : ""}> Group by monster</label>
       <button class="btn sm ${fighting ? "primary" : ""}" data-ea="next" data-eid="${e.id}" ${order.length ? "" : "disabled"}>Next turn ▶</button>
-      ${combatHistory(e).some(row => !row.undone) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">Undo combat action</button>` : ""}
+      ${combatUndoAvailable(e) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">Undo combat action</button>` : ""}
       <button class="btn sm" data-ea="reset" data-eid="${e.id}">Reset</button>
       <button class="btn sm" data-ea="tv" data-eid="${e.id}" title="Show the turn order on the player screen (TV). Monsters show as Bloodied or Down, never their HP.">${(HOST.enc?.eid === e.id || ruDisplayIs("fight","eid",e.id)) ? "📺 Off TV" : "📺 Show on TV"}</button>
       ${window.Portal?.linkedTrackerId?.() === c.id ? `<button class="btn sm" data-ea="players" data-eid="${e.id}" title="Show the turn order on your players' phones. Monsters show as Bloodied or Down, never their HP.">${playersFight(c.id, e.id) ? "📱 Off players' phones" : "📱 Show players"}</button>` : ""}
@@ -1454,10 +1486,11 @@ function encCard(c, e) {
         <td><button class="icon-btn" data-ea="delMon" data-eid="${e.id}" data-mid="${m.id}" title="Remove">✕</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No enemies yet. Add some below.</td></tr>`}
     </tbody></table>
     ${(c.party || []).length ? `<div class="pc-init"><span class="muted" style="font-size:14px">Hero initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${e.id}" data-pid="${p.id}" value="${e.pcInit && e.pcInit[p.id] !== undefined ? e.pcInit[p.id] : ""}" style="width:56px"></label>`).join("")}</div>` : `<p class="hint" style="margin:6px 0 0">Add heroes on the Party tab to track their initiative here too.</p>`}
-    <div class="row add-foe"><select data-addsel="${e.id}" aria-label="Monster">${mine.length ? `<optgroup label="Campaign creatures">${mine.map(b => `<option value="${esc(b.name)}">${esc(b.name)} (CR ${crLabel(b.cr)})</option>`).join("")}</optgroup><optgroup label="Monster list">` : ""}${opts.map(n => `<option value="${esc(n)}">${esc(n)} (CR ${crLabel(monCR(n))})</option>`).join("")}${mine.length ? "</optgroup>" : ""}</select><input type="number" min="1" max="20" value="1" data-addn="${e.id}" style="width:70px;flex:0 0 70px" aria-label="Count"><button class="btn sm" data-ea="addMon" data-eid="${e.id}">+ Add enemy</button></div>
+    <div class="row add-foe"><input type="search" list="encMonList" data-addsel="${e.id}" placeholder="Search every monster to add… (try “gob” or “dragon”)" autocomplete="off" aria-label="Search monsters to add" style="flex:1;min-width:200px"><input type="number" min="1" max="20" value="1" data-addn="${e.id}" style="width:70px;flex:0 0 70px" aria-label="Count"><button class="btn sm" data-ea="addMon" data-eid="${e.id}">+ Add enemy</button></div>
     <details class="brief guide" data-guide="${e.id}" ${openGuides.has(e.id) ? "open" : ""}><summary>How to run this encounter</summary><div>${guide.map(([h, b]) => Array.isArray(b) ? `<p><b>${h}:</b></p><ul class="plain tac">${b.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p><b>${h}:</b> ${esc(b)}</p>`).join("")}</div></details>
     ${e.treasure ? `<div class="enc-treasure">💰 <b>Treasure</b> (on the Loot tab): ${esc(e.treasure).replace(/\n/g, "<br>")}</div>` : ""}
     <textarea data-ef="notes" data-eid="${e.id}" placeholder="Encounter notes: what happened, loot dropped, who fled…" style="min-height:44px;margin-top:8px">${esc(e.notes)}</textarea>
+    </div>
   </div>`;
 }
 /* the party during play: AC, hit points, conditions, concentration, passive Perception, with damage and healing */
@@ -1485,11 +1518,13 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-openpc]"); if (o) { RC.id = o.dataset.openpc; location.hash = "roster"; renderRosterTab(); return; }
   const g = e.target.closest("[data-pg]"); if (!g) return;
   const inp = (g.closest("#fightWin") || document).querySelector(`[data-pgamt="${CSS.escape(g.dataset.pc)}"]`), v = Math.abs(parseInt(inp && inp.value) || 0); if (!v) { if (inp) inp.focus(); return; }
+  const campaign=curCamp(),inFight=!!g.closest("#fightWin");
+  const pc=PCS.roster.find(x=>x.id===g.dataset.pc);
+  const encounter=campaign&&(inFight?findEnc(campaign,FIGHT.eid):combatManualPCEncounter(campaign,pc));
   const damageType=g.dataset.pg==="damage"?(g.closest(".fight-row")?.querySelector("[data-fpcdamage-type]")?.value||""):"";
-  const campaign=g.closest("#fightWin")&&g.dataset.pg==="damage"?curCamp():null;
-  const encounter=campaign&&findEnc(campaign,FIGHT.eid);
-  const pc=encounter&&PCS.roster.find(x=>x.id===g.dataset.pc);
-  toast(encounter?combatApplyPCDamage(campaign,encounter,pc,v,{damageType}):actApply("pc:" + g.dataset.pc, v, g.dataset.pg,{damageType})); renderTracker();
+  const message=encounter&&pc?(g.dataset.pg==="damage"?combatApplyPCDamage(campaign,encounter,pc,v,{damageType}):combatApplyPCHeal(campaign,encounter,pc,v)):
+    actApply("pc:" + g.dataset.pc, v, g.dataset.pg,{damageType});
+  toast(message); renderTracker();
 });
 function encounterTemplatesHTML(c) {
   const templates = Array.isArray(c.encounterTemplates) ? c.encounterTemplates : [];
@@ -1541,14 +1576,14 @@ function renderEncounters(c) {
       <div class="sec-h"><h3>${ch ? `${esc(c.gen && c.gen.outline.kind === "oneshot" ? "Scene" : "Chapter")} ${i + 1}: ${esc(ch.title || "Untitled")}` : "Other encounters"}</h3><span class="sp"></span>${ch ? `<button class="btn sm" data-ea="addEnc" data-ch="${ch.id}">+ Add encounter</button>` : ""}</div>
       ${list.length ? list.map(e => encCard(c, e)).join("") : `<p class="muted" style="margin:0 0 6px">No encounters planned for this ${ch ? "chapter" : "campaign"} yet.</p>`}</div>`;
   let h = `<div class="ru-encounter-intro"><span class="ru-encounter-icon" aria-hidden="true"></span><div><h2>Encounters</h2><p>Plan encounters, track initiative, and run combat.</p></div></div>`
-    + encounterWorkspace(c) + encounterTemplatesHTML(c) + partyGlanceHTML(c) + randHTML() + `<p class="hint" style="margin-top:0">Each chapter's fights with enemy stats, HP and initiative tracking, and notes on how to run them. Roll initiative, enter damage, then press Next turn to step through the round.</p>`;
+    + encounterWorkspace(c) + encMonsterList(c) + encounterTemplatesHTML(c) + partyGlanceHTML(c) + randHTML() + `<p class="hint" style="margin-top:0">Each chapter's fights with enemy stats, HP and initiative tracking, and notes on how to run them. Roll initiative, enter damage, then press Next turn to step through the round.</p>`;
   h += c.chapters.map((ch, i) => group(ch, encs.filter(e => e.chId === ch.id), i)).join("");
   const orphans = encs.filter(e => !chIds.has(e.chId));
   if (orphans.length || !c.chapters.length) h += group(null, orphans, 0) + (c.chapters.length ? "" : `<button class="btn sm" data-ea="addEnc" data-ch="">+ Add encounter</button>`);
   return h;
 }
 const COMBAT_FIELDS = ["hp", "init", "cond", "conds", "conc", "fungal", "summoned", "legendaryResistanceUsed", "econ"];
-const ENCOUNTER_STATE_FIELDS = ["status", "round", "turn", "pcInit", "prompts", "casts", "bossKit", "shadarBlessingEnds", "pcEcon"];
+const ENCOUNTER_STATE_FIELDS = ["status", "round", "turn", "pcInit", "startedAt", "prompts", "casts", "bossKit", "shadarBlessingEnds", "pcEcon"];
 const combatCopy = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
 function combatSnapshot(e) {
   return {
@@ -1558,6 +1593,9 @@ function combatSnapshot(e) {
 }
 function combatHistory(e) {
   return Array.isArray(e.combatHistory) ? e.combatHistory.filter(row => row && typeof row.label === "string" && Array.isArray(row.changes)) : [];
+}
+function combatUndoAvailable(e) {
+  return combatHistory(e).some(row => !row.undone && row.undoable !== false);
 }
 // Scoped to encounter actions, not general sheet undo.
 const COMBAT_PC_DAMAGE_FIELDS=["hpCur","hpTemp","death","condAuto","arcaneWard","active","starryFormUntil","samuraiDeathTurn","wowNoseReady","wowShiftInitiative","wowZandalariPending","wowFuryTurn","wowGravePending","wowVisage","lflShape","rthwBiteBonus","rthwEerieToken","rthwPounceTurn","tomeCamouflage","tomeRestfulSporesUsed","tomeIntegratedArms","tomeHunger","revelationTurn","speciesFormUntil","ravenQueenBlessing","eladrinSeasonSwap","speciesSunlight","subCompanions","inv","used","luckyNext"];
@@ -1650,6 +1688,55 @@ function combatRecord(e, before, label, concentrationBefore=null, campaign=null)
   const concentration=concentrationBefore&&campaign?combatConcentrationDelta(concentrationBefore,combatConcentrationSnapshot(campaign,e,concentrationBefore.damageTarget)):null;
   if (changes.length||concentration) e.combatHistory = [{ label, changes, ...(concentration?{concentration}:{}) }, ...combatHistory(e)].slice(0, 25);
 }
+function combatRecordNote(e, label) {
+  e.combatHistory = [{ label, changes: [], undoable: false }, ...combatHistory(e)].slice(0, 25);
+}
+function combatManualPCEncounter(c,pc) {
+  if(!c||!pc||(c.party||[]).every(pt=>pt.pcId!==pc.id))return null;
+  const active=(c.encounters||[]).filter(enc=>enc.status==="Active");
+  const fighting=typeof FIGHT!=="undefined"&&FIGHT.eid?active.find(enc=>enc.id===FIGHT.eid):null;
+  return fighting||active[0]||null;
+}
+function combatManualPCBefore(pc) {
+  const c=curCamp();
+  const e=combatManualPCEncounter(c,pc);
+  return e?[{campaign:c,encounter:e,before:combatSnapshot(e),concentrationBefore:combatConcentrationSnapshot(c,e,pc.id)}]:[];
+}
+function combatManualPCRecord(pc, snapshots, label) {
+  for(const item of snapshots||[]){
+    const {campaign:c,encounter:e,before,concentrationBefore}=item;
+    if(!c||!e||(c.party||[]).every(pt=>pt.pcId!==pc.id)||(c.encounters||[]).every(enc=>enc.id!==e.id))continue;
+    fightSync(c,e);
+    combatRecord(e,before,label,concentrationBefore,c);
+    Store.save(c);renderTracker();rerenderEnc(c,e);
+  }
+}
+function combatManualPCNote(pc,label) {
+  for(const {campaign:c,encounter:e} of combatManualPCBefore(pc)){
+    combatRecordNote(e,label);Store.save(c);renderTracker();rerenderEnc(c,e);
+  }
+}
+function combatSetPlayerInitiative(pc,total,{campaignId=null,at=null}={}) {
+  if(!pc||!Number.isSafeInteger(total))return false;
+  const campaigns=campaignId?[Store.get(campaignId)].filter(Boolean):[curCamp()].filter(Boolean);
+  let applied=false;
+  for(const c of campaigns){
+    const pt=(c.party||[]).find(x=>x.pcId===pc.id);if(!pt)continue;
+    const active=(c.encounters||[]).filter(x=>x.status==="Active").sort((a,b)=>(b.startedAt||0)-(a.startedAt||0));
+    const e=typeof FIGHT!=="undefined"&&FIGHT.eid?active.find(x=>x.id===FIGHT.eid)||active[0]:active[0];
+    if(!e)continue;
+    const rolledAt=at==null?null:(typeof at==="number"?at:Date.parse(at));
+    if(rolledAt!==null&&(!Number.isFinite(rolledAt)||!e.startedAt||rolledAt<e.startedAt))continue;
+    if(+e.pcInit?.[pt.id]===total)continue;
+    const before=combatSnapshot(e);e.pcInit=e.pcInit||{};e.pcInit[pt.id]=total;
+    const priorHistory=combatHistory(e),justStarted=(e.round||0)===1&&priorHistory[0]?.label==="Rolled enemy initiative";
+    if(justStarted){const order=encOrder(c,e).filter(x=>!x.down);if(order.length)e.turn=order[0].key;}
+    combatRecord(e,before,`${pc.name}: initiative ${total}`);
+    Store.save(c);rerenderEnc(c,e);if(typeof FIGHT!=="undefined"&&FIGHT.eid===e.id)fightRender();
+    applied=true;
+  }
+  return applied;
+}
 // Record the entire DM damage transaction, including any linked effects removed by fightSync.
 function combatApplyPCDamage(c,e,pc,amount,options={}){
   if(!pc||!(c.party||[]).some(pt=>pt.pcId===pc.id))return "That character is not in this campaign.";
@@ -1660,9 +1747,18 @@ function combatApplyPCDamage(c,e,pc,amount,options={}){
   Store.save(c);
   return message;
 }
+function combatApplyPCHeal(c,e,pc,amount){
+  if(!pc||!(c.party||[]).some(pt=>pt.pcId===pc.id))return "That character is not in this campaign.";
+  const before=combatSnapshot(e),concentrationBefore=combatConcentrationSnapshot(c,e,pc.id),hpBefore=+pc.hpCur||0;
+  const message=actApply("pc:"+pc.id,amount,"heal");
+  fightSync(c,e);
+  combatRecord(e,before,`${pc.name} regained ${Math.max(0,(+pc.hpCur||0)-hpBefore)} HP`,concentrationBefore,c);
+  Store.save(c);
+  return message;
+}
 
 function combatUndo(c, e) {
-  const action = combatHistory(e).find(row => !row.undone);
+  const action = combatHistory(e).find(row => !row.undone && row.undoable !== false);
   if (!action) return;
   const snap = combatSnapshot(e);
   const valid = action.changes.every(({ id, key, after }) => {
@@ -1701,6 +1797,7 @@ const encPending = new Set();
 function rerenderEnc(c, e) {
   // Deferred so a focused input being replaced (which fires blur/change) can't re-enter mid-update.
   if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); // keep the TV's turn order current
+  if (typeof liveRefresh === "function") liveRefresh(); /* the live table: a new turn, a fight started or ended, or an undo can clear unpinned spell areas */
   if (encPending.has(e.id)) return; encPending.add(e.id);
   setTimeout(() => { encPending.delete(e.id); const el = document.getElementById("enc-" + e.id); const cc = curCamp(); const ee = cc && findEnc(cc, e.id); if (el && ee) { el.outerHTML = encCard(cc, ee); refreshEncounterWorkspace(cc); } fightBarSync(); if (FIGHT.eid === e.id) fightRender(); }, 0);
 }
@@ -1739,14 +1836,32 @@ $("#fightBar").addEventListener("click", ev => {
       const i = o.findIndex(x => x.key === e.turn), prevTurn = e.turn, prevRound = e.round || 0;
       if (i === -1) e.turn = o[0].key; else if (i + 1 >= o.length) { e.turn = o[0].key; e.round = (e.round || 1) + 1; } else e.turn = o[i + 1].key;
       fightOnTurn(c, e, prevTurn, prevRound);
-      combatRecord(e, before, `Advanced turn · Round ${e.round}`); Store.save(c); if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); fightBarSync(); return;
+      combatRecord(e, before, `Advanced turn · Round ${e.round}`); Store.save(c); if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); fightBarSync();
+      if (typeof liveRefresh === "function") liveRefresh(); /* the live table: a new turn clears unpinned spell areas */
+      return;
     }
     const b = cardFor(id).querySelector('[data-ea="next"]'); if (b) b.click();
   }
 });
 campMain.addEventListener("change", ev => { if (ev.target.id === "randEnv") RAND.env = ev.target.value; if (ev.target.id === "randDiff") RAND.diff = ev.target.value; });
 /* the encounter buttons (data-ea): on the Tracker, and in the fight window, which can sit over any tab (05b-fight.js) */
+/* split an encounter's XP between the party's saved characters (the 🏆 button and Complete combat) */
+async function encAwardXP(c, e, ask) {
+  const M = encMath(c, e), P = partyChars(c).filter(x => x.pc).map(x => x.pc); if (!P.length || !M.raw) return;
+  if (ask && e.xpAwarded && !(await confirmBox("Award XP again?", `${M.raw.toLocaleString()} XP from “${e.name}” was already split between the party. Award it again?`, "Award again"))) return;
+  const share = Math.floor(M.raw / P.length), ready = [];
+  P.forEach(pc => { pc.xp = (+pc.xp || 0) + share; const nx = xpNext(pc); if (nx !== null && pc.xp >= nx) ready.push(pc.name); });
+  e.xpAwarded = true; Store.save(c); pcPersist(); renderTracker();
+  toast(`${share.toLocaleString()} XP each to ${P.map(x => x.name).join(", ")}.${ready.length ? ` Ready to level up: ${ready.join(", ")}.` : ""}`);
+}
 async function encClick(ev) {
+  const tg = ev.target.closest("[data-enc-toggle]");
+  if (tg && !ev.target.closest("button, a, input, select")) {
+    const card = tg.closest(".encard"), id = tg.dataset.encToggle, now = !card.classList.contains("open");
+    card.classList.toggle("open", now); card.querySelector(".enc-body").hidden = !now; tg.setAttribute("aria-expanded", now);
+    if (now) { openEncs.add(id); closedEncs.delete(id); } else { openEncs.delete(id); closedEncs.add(id); }
+    return;
+  }
   const shortcut = ev.target.closest("[data-work-action]");
   if (shortcut) {
     const id = shortcut.closest("[data-work-enc]").dataset.workEnc;
@@ -1754,7 +1869,7 @@ async function encClick(ev) {
     if (!card) return;
     const action = shortcut.dataset.workAction;
     if (action === "fight") fightOpen(id);
-    else if (action === "creature") card.querySelector("[data-addsel]")?.focus();
+    else if (action === "creature") { openEncs.add(id); card.classList.add("open"); card.querySelector(".enc-body").hidden = false; card.querySelector("[data-addsel]")?.focus(); }
     else card.querySelector(`[data-ea="${action}"]`)?.click();
     return;
   }
@@ -1828,13 +1943,21 @@ async function encClick(ev) {
     return;
   }
   if (!e) return;
-  if (a === "xp") {
-    const M = encMath(c, e), P = partyChars(c).filter(x => x.pc).map(x => x.pc); if (!P.length || !M.raw) return;
-    if (e.xpAwarded && !(await confirmBox("Award XP again?", `${M.raw.toLocaleString()} XP from “${e.name}” was already split between the party. Award it again?`, "Award again"))) return;
-    const share = Math.floor(M.raw / P.length), ready = [];
-    P.forEach(pc => { pc.xp = (+pc.xp || 0) + share; const nx = xpNext(pc); if (nx !== null && pc.xp >= nx) ready.push(pc.name); });
-    e.xpAwarded = true; Store.save(c); pcPersist(); renderTracker();
-    toast(`${share.toLocaleString()} XP each to ${P.map(x => x.name).join(", ")}.${ready.length ? ` Ready to level up: ${ready.join(", ")}.` : ""}`);
+  if (a === "xp") { await encAwardXP(c, e, true); return; }
+  if (a === "complete") {
+    const M = encMath(c, e), P = partyChars(c).filter(x => x.pc), canXP = P.length && M.raw && !e.xpAwarded;
+    const msg = canXP ? `“${e.name}” will be marked Done, and ${M.raw.toLocaleString()} XP (${Math.floor(M.raw / P.length).toLocaleString()} each) will be split between ${P.length} ${P.length === 1 ? "hero" : "heroes"}.`
+      : `“${e.name}” will be marked Done.${e.xpAwarded ? " Its XP was already awarded." : ""}`;
+    if (!(await confirmBox("Complete combat?", msg, canXP ? "Complete and award XP" : "Complete combat", { tone: "primary" }))) return;
+    e.status = "Done"; e.turn = null;
+    if (canXP) await encAwardXP(c, e, false);
+    if (HOST.enc && HOST.enc.eid === e.id) { HOST.enc = null; hostSend(); }
+    if (ruDisplayIs("fight", "eid", e.id)) ruDisplayClose("fight");
+    if (playersFight(c.id, e.id)) playersFightSet(null);
+    Store.save(c);
+    if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) fightClose();
+    renderTracker(); toast(`“${e.name}” is complete.`);
+    if (typeof liveRefresh === "function") liveRefresh(); /* the live table: the fight is over, so its unpinned spell areas go */
     return;
   }
   if (a === "delEnc") {
@@ -1905,17 +2028,24 @@ async function encClick(ev) {
     } else m.hp=Math.min(m.max,m.hp+v);
   } else if (a === "delMon") { e.enemies = e.enemies.filter(x => x !== m); if (e.turn === b.dataset.mid) e.turn = null; refreshHostedTokens(); }
   else if (a === "addMon") {
-    const nm = document.querySelector(`[data-addsel="${e.id}"]`).value, n = clamp(parseInt(document.querySelector(`[data-addn="${e.id}"]`).value) || 1, 1, 20);
+    const typed = document.querySelector(`[data-addsel="${e.id}"]`).value.trim(), nm = [...document.querySelectorAll("#encMonList option")].map(o => o.value).find(v => v.toLowerCase() === typed.toLowerCase()) || typed, n = clamp(parseInt(document.querySelector(`[data-addn="${e.id}"]`).value) || 1, 1, 20);
     if (!nm) return;
     const catalog = encounterCatalog(c), entry = campaignCreature(c, nm);
     const stored = entry && campaignBestiaryEntryAllowed(c, entry) ? entry : null;
     const monster = catalog?.get(nm);
     if (entry && !stored) { toast("That saved creature is outside the current source or completeness rules. Choose a verified printing."); return; }
-    if (!stored && (catalog ? !monster : ![...MON, ...VSTAT].some(m => m[0] === nm))) return;
+    if (!stored && (catalog ? !monster : ![...MON, ...VSTAT].some(m => m[0] === nm))) { toast(`No monster called “${nm}”. Pick one from the search list.`); return; }
     const have = e.enemies.filter(x => x.stat === nm && !x.boss).length;
     const rows = makeEnemies([{ name: nm, stat: nm, cr: monster?.cr ?? monCR(nm), count: n, boss: false }], stored ? c : undefined);
     if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; row.statEdition = c.sourceRules.edition; row.statRef = bsPrintingRef(monster, row.statEdition); if(Number.isFinite(monster.xp))row.xp=monster.xp; });
     rows.forEach((r, k) => r.name = (have + n > 1) ? `${nm} ${have + k + 1}` : nm);
+    /* QA 2026-12-17: added after initiative was rolled, it rolls its own (or joins its group) so it gets a turn */
+    if (e.status === "Active" && e.enemies.some(x => x.init !== "" && x.init !== null)) {
+      const mate = e.groupInit && e.enemies.find(x => !x.boss && (x.stat || x.name) === nm && x.init !== "" && x.init !== null);
+      let groupRoll = mate ? mate.init : null;
+      rows.forEach(r => { if (e.groupInit && groupRoll !== null) { r.init = groupRoll; return; } r.init = 1 + Math.floor(Math.random() * 20) + foeInit(r.stat, c, r.statEdition, r.statRef); if (e.groupInit) groupRoll = r.init; });
+      toast(`${n > 1 ? n + " " + nm + "s join" : nm + " joins"} the turn order (initiative ${rows.map(r => r.init).join(", ")}).`);
+    }
     e.enemies.push(...rows);
   } else if (a === "roll") {
     /* re-rolling a fight already under way starts it again at round 1, so ask first (2026-11-24) */
@@ -1930,7 +2060,7 @@ async function encClick(ev) {
     });
     if (e.bossKit) { e.bossKit.state.pending=0; e.bossKit.state.resolved=0; e.bossKit.state.lastRound=0; e.bossKit.state.last=""; e.bossKit.state.rechargeRolls={}; e.bossKit.state.legendaryWindow=""; }
     rebaseCompanionActions(e,1,c);rebaseSummonExpiry(e,1);rebaseSummonActions(e,1);
-    e.round = 1; e.status = "Active"; const o = encOrder(c, e).filter(x => !x.down); e.turn = o.length ? o[0].key : null;
+    e.round = 1; e.status = "Active"; e.startedAt = Date.now(); const o = encOrder(c, e).filter(x => !x.down); e.turn = o.length ? o[0].key : null;
     fightOnTurn(c, e, null, 0); /* the first creature's start-of-turn saves */
   } else if (a === "next") {
     const o = encOrder(c, e).filter(x => !x.down); if (!o.length) return;
@@ -1939,7 +2069,7 @@ async function encClick(ev) {
     if (i === -1) { e.turn = o[0].key; e.round = e.round || 1; }
     else if (i + 1 >= o.length) { e.turn = o[0].key; e.round = (e.round || 1) + 1; }
     else e.turn = o[i + 1].key;
-    if (e.status === "Planned") e.status = "Active";
+    if (e.status === "Planned") { e.status = "Active"; if(!e.startedAt)e.startedAt=Date.now(); }
     fightOnTurn(c, e, prevTurn, prevRound); /* saves at the end and start of turns, conditions that end by themselves */
     if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) FIGHT.sel = null; /* the window follows whose turn it is */
   } else if (a === "reset") {
@@ -1950,7 +2080,7 @@ async function encClick(ev) {
       x.hp=encounterAlly(x)?0:x.max;x.init="";x.cond="";
       if(x.fungal)x.fungal.endRound=0;
       if(x.summoned)x.summoned.ended=true;
-    }); e.round = 0; e.turn = null; e.pcInit = {}; e.status = "Planned";
+    }); e.round = 0; e.turn = null; e.pcInit = {}; e.startedAt = 0; e.status = "Planned";
   }
   if (before) {
     const hpBefore = before.enemies.find(x => x.id === m?.id)?.hp;
@@ -1962,6 +2092,11 @@ async function encClick(ev) {
   Store.save(c); rerenderEnc(c, e);
 }
 campMain.addEventListener("click", encClick);
+campMain.addEventListener("keydown", ev => {
+  const row = ev.target.closest?.("[data-enc-toggle]");
+  if (row && ev.target === row && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); row.click(); return; }
+  if (ev.key === "Enter" && ev.target.matches?.("input[data-addsel]")) { ev.preventDefault(); ev.target.closest(".add-foe").querySelector('[data-ea="addMon"]').click(); }
+});
 function onEncField(ev, commit) {
   const t = ev.target;
   if (commit && t.matches("[data-work-select]")) {
@@ -1984,6 +2119,7 @@ function onEncField(ev, commit) {
   else if (f === "status") {
     if(t.value==="Active"&&e.enemies.some(m=>m.summoned?.companion&&!m.summoned.ended&&encounterCompanionLinkConflict(Store.list(),c,e,m,m.summoned))){t.value=e.status;toast("A companion is linked to another active encounter.");return;}
     e.status=t.value;
+    if(e.status==="Active"&&!e.startedAt)e.startedAt=Date.now();
     if(["Done","Complete","Completed"].includes(e.status))for(const m of e.enemies)if(m.summoned)m.summoned.ended=true;
   }
   else if (f === "map") e.mapId = (c.maps || []).find(m => m.id === t.value)?.id || "";

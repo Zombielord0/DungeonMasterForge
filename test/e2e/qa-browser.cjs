@@ -178,7 +178,7 @@ const server = http.createServer((req, res) => {
     const gid = await p.evaluate(() => {
       const c = curCamp(); c.encounters = c.encounters || [];
       c.encounters.push(newEncounter(null, "Group fight", 3, [{ name: "Goblin", stat: "Goblin", cr: 0.25, count: 3, boss: false }, { name: "Wolf", stat: "Wolf", cr: 0.25, count: 2, boss: false }]));
-      Store.save(c); subTab = "encounters"; renderTracker(); return c.encounters[c.encounters.length - 1].id;
+      Store.save(c); subTab = "encounters"; openEncs.add(c.encounters[c.encounters.length - 1].id); renderTracker(); return c.encounters[c.encounters.length - 1].id;
     });
     await p.check(`[data-ef="groupInit"][data-eid="${gid}"]`);
     await p.click(`[data-ea="roll"][data-eid="${gid}"]`); await p.waitForTimeout(200);

@@ -66,6 +66,15 @@ async function setMap(page, seed, theme = "crypt") {
     out.key = fogKey(d.params) === `gen|${d.params.seed}|crypt|medium|10`;
     return out;
   });
+  check("every cavern room can be reached from the entrance", await dm.evaluate(() => {
+    for (const [seed, size, rooms] of [["q0", "small", 10], ["q3", "small", 24], ["q1", "large", 10]]) {
+      const d = generateDungeon({ seed, theme: "cavern", size, rooms, level: 3, party: 4 }), { W, H, grid } = d;
+      const seen = new Uint8Array(grid.length), st = [d.rooms[0].cy * W + d.rooms[0].cx]; seen[st[0]] = 1;
+      while (st.length) { const k = st.pop(), x = k % W, y = (k / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const q = ny * W + nx; if (grid[q] && !seen[q]) { seen[q] = 1; st.push(q); } } }
+      if (d.rooms.some(o => !seen[o.cy * W + o.cx])) return false;
+    }
+    return true;
+  }));
   check("fog run-length encoding round-trips", t1.rle);
   check("new fog reveals the entrance room", t1.entrance);
   check("new fog hides the boss room", t1.bossHidden);

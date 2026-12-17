@@ -55,6 +55,13 @@ function ruDisplayOpen(kind, source, launcher = window) {
   if(kind==="dungeon")ruDungeonDisplayState();
   ruDisplaySync(kind, state);
 }
+/* the Player Display's dungeon picture: the player view, with no token the DM has hidden, and the live table's public spell areas */
+function ruDungeonCanvas() {
+  const canvas=document.createElement("canvas");
+  drawDungeon(canvas,currentMap,$("#mapGrid").checked,{player:true,fog:HOST.fog,found:HOST.found,numbers:HOST.numbers,scale:2,tokens:tokenPublic(),bossMarkers:bossMapMarkers(currentMap,hostEnc()?.e,true)});
+  livePublicOverlay(canvas,currentMap);
+  return canvas;
+}
 function ruDisplaySync(kind, state) {
   if (!state.ready || state.win.closed) return;
   const c = kind === "fight" ? Store.get(state.source.cid) : null;
@@ -63,7 +70,7 @@ function ruDisplaySync(kind, state) {
   const signature = kind === "world"
     ? JSON.stringify([state.source.id, a, a && atlasPins(state.source.id, true), a?.img && ATLAS_PICS.has(a.img)])
     : kind === "dungeon"
-      ? ruDungeonDisplayLive() && JSON.stringify([HOST.key,HOST.fog&&fogEncode(HOST.fog),[...HOST.found],HOST.numbers,$("#mapGrid").checked,tokenView(),hostEnc()?.e.bossKit])
+      ? ruDungeonDisplayLive() && JSON.stringify([HOST.key,HOST.fog&&fogEncode(HOST.fog),[...HOST.found],HOST.numbers,$("#mapGrid").checked,tokenPublic(),hostEnc()?.e.bossKit,JSON.stringify(liveAreasPublic()),JSON.stringify(liveBubblesPublic())])
       : JSON.stringify([e && tvInitRows(c, e, { conds: true }), e?.round, e?.bossKit]);
   if (signature === state.signature) return;
   state.signature = signature;
@@ -73,10 +80,7 @@ function ruDisplaySync(kind, state) {
     state.win.postMessage({ kind, ...data }, location.origin);
   };
   let canvas = kind === "world" ? atlasTvCanvas(state.source.id) : e ? tvInitBoard(tvInitRows(c, e, { conds: true }), e.round) : null;
-  if(kind === "dungeon" && ruDungeonDisplayLive()) {
-    canvas=document.createElement("canvas");
-    drawDungeon(canvas,currentMap,$("#mapGrid").checked,{player:true,fog:HOST.fog,found:HOST.found,numbers:HOST.numbers,scale:2,tokens:tokenView(),bossMarkers:bossMapMarkers(currentMap,hostEnc()?.e,true)});
-  }
+  if(kind === "dungeon" && ruDungeonDisplayLive()) canvas=ruDungeonCanvas();
   if (!canvas) { send({ t: "bye" }); return; }
   if (e) bossDrawClocks(canvas, e);
   canvas.toBlob(blob => { if (blob) send({ t: "frame", blob }); }, "image/png");
@@ -146,6 +150,9 @@ function ruDungeonConsole() {
     button("Close player display", () => {
       ruDisplayClose("dungeon"); state.render();
     },bar);
+    const liveButton = button("Go live for remote players", () => {
+      if (valid() && !LIVE.role && Portal.linkedTrackerId()) $("#liveGo").click();
+    },bar);
     const edit = add("div"); edit.className = "tools";
     const label = add("label", "Map tool ", edit), tool = add("select", "", label);
     for (const [value, text] of [["room","Room"],["brush","Brush"],["box","Box"],["secret","Secret door"],["token","Move token"],["ping","Ping"]]) add("option", text, tool).value = value;
@@ -166,7 +173,7 @@ function ruDungeonConsole() {
     const frame = add("div"); frame.className = "map";
     const cv = add("canvas","",frame); cv.setAttribute("aria-label","Dungeon map, DM view");
     const valid = () => state.source.map === currentMap && state.source.key === HOST.key;
-    const active = () => valid() && ruDungeonDisplayLive();
+    const active = () => valid() && (ruDungeonDisplayLive() || liveHostCurrent());
     function reveal(x,y,v) {
       const d = currentMap, tmp = new Uint8Array(d.W * d.H);
       fogRevealRoom(d,tmp,x,y); fogSnap(); tmp.forEach((on,i) => { if (on) HOST.fog[i] = v; }); fogChanged();
@@ -180,7 +187,11 @@ function ruDungeonConsole() {
     cv.addEventListener("pointerdown", ev => {
       if (!active() || ev.button !== 0) return;
       const d=currentMap, p=cell(ev), t=ev.shiftKey?"ping":tool.value,v=+mode.value;
-      if(t==="ping"){ruDungeonPing(p.fx,p.fy);return;}
+      if(t==="ping"){
+        ruDungeonPing(p.fx,p.fy);
+        if(liveHostCurrent())liveSendAll(()=>({t:"ping",x:p.fx,y:p.fy,by:"DM"}));
+        return;
+      }
       if(!p.inGrid)return;
       if(t==="room"){reveal(p.x,p.y,v);return;}
       if(t==="secret"){
@@ -217,7 +228,12 @@ function ruDungeonConsole() {
     state.render = () => {
       const ok=valid(), on=active(), d=state.source.map;
       text(h,(d.params.name || "Dungeon") + " · DM");
-      text(status,!ok ? "The map changed. Open Present to players again for the new dungeon." : on ? "Showing this dungeon on the player display." : "Open the player display to control the fog.");
+      const remote=liveHostCurrent(), local=ruDungeonDisplayLive();
+      liveButton.hidden=!window.Portal?.linkedTrackerId();
+      liveButton.disabled=!ok||remote||$("#liveGo").disabled;
+      text(status,!ok ? "The map changed. Open Present to players again for the new dungeon." :
+        remote ? (local ? "Live for remote players and on the local display." : "Live for remote players.") :
+        local ? "Showing this dungeon on the player display." : "Open a local player display or go live to control the fog.");
       [tool,mode,brush,toggleRoom,...fogButtons].forEach(b=>{b.disabled=!on;});
       rooms.disabled=!ok;
       frame.hidden=!ok;
@@ -267,7 +283,7 @@ function ruFightConsole(eid) {
       if(status.textContent!==msg)status.textContent=msg;
       next.disabled=!active||!e||!encOrder(c,e).length;
       roll.disabled=!active||!e;
-      undo.disabled=!active||!e||!combatHistory(e).some(r=>!r.undone);
+      undo.disabled=!active||!e||!combatUndoAvailable(e);
       const data=(who||[]).map(w=>[w.key,w.name,w.init??"—",w.pc?fightCharacterHP(w.pc):w.m?.hp??"—"]);
       const sig=JSON.stringify([data,key]);if(sig===last)return;last=sig;rows.replaceChildren();
       for(const [id,name,init,hp] of data){const row=add("tr","",rows);if(id===key)row.setAttribute("aria-current","step");add("th",name,row).scope="row";add("td",String(init),row);add("td",String(hp??"—"),row);}

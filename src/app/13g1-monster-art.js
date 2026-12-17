@@ -85,9 +85,9 @@ function mountEntityArt(dialog, title, identity, kind) {
   section.className = "compendium-monster-art";
   section.dataset.artKind = kind;
   section.setAttribute("aria-label", kind === "monster" ? "Personal monster artwork" : "Item artwork");
-  section.innerHTML = '<img alt="" hidden><div class="row"><button class="btn sm" type="button" disabled>Add image</button><button class="btn sm" type="button" hidden>Remove image</button><button class="btn sm" type="button" hidden>Sync browser image</button><span class="muted" data-art-location>Saved in this browser only</span></div><p class="hint" role="status"></p><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose monster image" hidden>';
+  section.innerHTML = '<img alt="" hidden><div class="row"><button class="btn sm" type="button" disabled>Add image</button><button class="btn sm" type="button" hidden>Remove image</button><button class="btn sm" type="button" hidden>Sync browser image</button><span class="muted" data-art-location role="status"></span></div><p class="hint" role="status"></p><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose monster image" hidden>';
   const cloudKey = kind === "monster" ? identity : JSON.stringify(identity);
-  const [add, remove, migrate] = $$("button", section), img = $("img", section), input = $("input", section), status = $("[role=status]", section);
+  const [add, remove, migrate] = $$("button", section), img = $("img", section), input = $("input", section), status = $("p[role=status]", section);
   if (kind !== "monster") input.setAttribute("aria-label", "Choose item image");
   img.alt = "Custom artwork for " + title;
   $(".character-reference-body", dialog).prepend(section);
@@ -106,8 +106,7 @@ function mountEntityArt(dialog, title, identity, kind) {
     const image = cloud?.version > 0 ? cloud.image : local;
     draw(image);
     migrate.hidden = !(owner && cloud?.version === 0 && compendiumArtValid(local));
-    locationLabel.textContent = cloud?.image ? "Synced to your account" :
-      image ? "Saved in this browser only" : owner ? "Private account artwork" : "Saved in this browser only";
+    locationLabel.textContent = img.hidden ? "" : cloud?.version > 0 ? ART_LOCATION.account : ART_LOCATION.browser;
   }
   async function edit(action, message) {
     if (busy || !current()) return;
@@ -133,11 +132,18 @@ function mountEntityArt(dialog, title, identity, kind) {
           if (!cloud) cloud = await AccountArt.get(kind,cloudKey,owner);
           cloud = await AccountArt.put(kind,cloudKey,data,cloud.version,owner);
         } catch (e) {
-          if (!cloud?.image) draw(local);
-          locationLabel.textContent = "New image saved in this browser only";
-          migrate.hidden = e.status === 501;
-          if (e.status === 501) { status.textContent = "Image saved in this browser."; return; }
-          throw e;
+          if (!current()) return;
+          // Do not claim the existing account image was replaced. Keep the
+          // current browser copy and only label it as such if it is displayed.
+          if (!compendiumArtValid(cloud?.image)) {
+            draw(local);
+            locationLabel.textContent = ART_LOCATION.browser;
+          }
+          migrate.hidden = !(cloud?.version === 0 && e.status !== 501);
+          status.textContent = e.status === 501
+            ? "Image saved in this browser. Account artwork sync is unavailable here."
+            : "New image kept in this browser only. It could not be synced. " + e.message;
+          return;
         }
       }
       if (!current()) return;
@@ -170,7 +176,10 @@ function mountEntityArt(dialog, title, identity, kind) {
     try {
       local = await compendiumArtIO("readonly", store => store.get(key));
       if (owner) cloud = await AccountArt.get(kind,cloudKey,owner);
-    } catch { if (current()) status.textContent = "Couldn't load all image storage. Try reopening this entry."; }
+    } catch (e) {
+      if (current()) status.textContent = e.status === 501 ? "Account artwork sync is unavailable here."
+        : "Couldn't load all image storage. Try reopening this entry.";
+    }
     if (!current()) return;
     show();
     add.disabled = false;
