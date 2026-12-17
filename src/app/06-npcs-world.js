@@ -275,6 +275,14 @@ function npcStatEdit(lib) {
   if (!f) {
     f = hit ? mbFromMonster(hit.m) : Object.assign(mbBlank(), { type: "humanoid", size: "medium", al: "any alignment", cr: 1, role: "soldier", ac: 12, acd: "", hdN: 4, hdD: 8, scores: [12, 12, 12, 10, 10, 10], lang: "Common", speed: { walk: 30, fly: "", swim: "", climb: "", burrow: "", hover: false }, senses: { dark: "", blind: "", tremor: "", true: "" } });
     f.id = uid("mm"); delete f.key; f.name = n.name || f.name; f.gestalt = f.gestalt || { a: "", b: "", lv: 5, pool: "separate", picks: [] };
+    if (!f.cast) {
+      let c = scParse(f);
+      if (!c && hit && hit.ed === "2024") { /* the 2024 stat block casts by "At Will / 2 per Day"; its 2014 namesake has the class, level and slots */
+        const old = monByName(BS.data["2014"], hit.m.n), g = old && mbFromMonster(old); c = g && scParse(g);
+        if (c) f.actions = (f.actions || []).filter(a => !/^spellcasting$/i.test(a.n));
+      }
+      if (c) { f.cast = c; scWrite(f); }
+    }
   }
   location.hash = "monsters";
   setTimeout(() => {
