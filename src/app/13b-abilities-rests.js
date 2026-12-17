@@ -2011,6 +2011,12 @@ const barbarianRageNotes = c => {
   if (sl("Path of the Ancestral Guardian") >= 3) out.push("Ancestral Protectors: the first creature you hit each turn has disadvantage attacking anyone but you until your next turn");
   return out;
 };
+const barbarianRageAtk = c => {
+  const sl = n => characterSubclassLevel(c, "Barbarian", n), bl = classFeatureLevel(c, "Barbarian"), out = [];
+  if (sl("Path of the Zealot") >= 3) out.push({ f: "weapon", extra: `+1d6+${Math.floor(bl / 2)} radiant or necrotic`, label: "Divine Fury (first hit each turn)" });
+  if (sl("Path of Hellfire") >= 3) out.push({ f: "weapon", extra: `+${bl >= 10 ? 2 : 1}d6 fire`, label: "Hellish Aspect (first hit each turn)" });
+  return out;
+};
 const barbarianRageRes = c => {
   const sl = n => characterSubclassLevel(c, "Barbarian", n), out = [];
   if (sl("Path of Hellfire") >= 3) out.push("fire");
@@ -3765,7 +3771,7 @@ const ACT = {
   "Nature’s Veil":{kind:"instant",use:c=>{c.conds={...(c.conds||{}),invisible:true};return "Invisible until the end of your next turn; remove the condition then."; }},
   "Telekinetic Shove": { kind: "instant", choices:[["toward","Confirm visible creature within 30 ft; pull"],["away","Confirm visible creature within 30 ft; push"]],use: (c,ch) => `Telekinetic Shove: Strength save DC ${8 + c.prof + c.mods[featCastingAbility(c, "Telekinetic")]}. On failure move 5 ft ${ch==="toward"?"toward":"away from"} you. Apply to the confirmed target at the table.` },
   // ---------- Barbarian
-  Rage: { kind: "toggle", block: c => edOf(c) === "2024" && wearingHeavyArmor(c) ? "You can't enter a Rage while wearing Heavy armor." : "", fx: c => wearingHeavyArmor(c) ? { notes: ["Heavy armor: Rage gives no damage bonus, resistance or Strength advantage while you wear it (you still can't cast spells or concentrate)"] } : ({ atk: [{ f: edOf(c)==="2024"?"strWeapon":"strMelee", dmg: rageDmg(c), label: `Rage +${rageDmg(c)}` }], res: ["bludgeoning", "piercing", "slashing", ...barbarianRageRes(c)], notes: ["Advantage on Strength checks and Strength saving throws", "You can't cast spells or concentrate while raging", ...barbarianRageNotes(c)] }),
+  Rage: { kind: "toggle", block: c => edOf(c) === "2024" && wearingHeavyArmor(c) ? "You can't enter a Rage while wearing Heavy armor." : "", fx: c => wearingHeavyArmor(c) ? { notes: ["Heavy armor: Rage gives no damage bonus, resistance or Strength advantage while you wear it (you still can't cast spells or concentrate)"] } : ({ atk: [{ f: edOf(c)==="2024"?"strWeapon":"strMelee", dmg: rageDmg(c), label: `Rage +${rageDmg(c)}` }, ...barbarianRageAtk(c)], res: ["bludgeoning", "piercing", "slashing", ...barbarianRageRes(c)], notes: ["Advantage on Strength checks and Strength saving throws", "You can't cast spells or concentrate while raging", ...barbarianRageNotes(c)] }),
     start: c => { const bl=characterSubclassLevel(c,"Barbarian","Path of the World Tree"),tree=bl>=3&&giveTemp(c,bl); if (c.conc) { toast(`Rage ends your concentration on ${c.conc.spell}.`); delete c.conc; } if (wearingHeavyArmor(c)) return `${c.name} rages, but heavy armor blocks every benefit of Rage until it comes off.`; return `${c.name} rages: +${rageDmg(c)} damage on Strength ${edOf(c) === "2024" ? "weapon and Unarmed Strike attacks" : "melee attacks"}, resistance to bludgeoning, piercing and slashing.${tree ? ` Vitality of the Tree: ${bl} temporary hit points.` : ""}`; } },
   "Reckless Attack": { kind: "toggle", fx: c => ({ atk: [{ f: edOf(c) === "2024" ? "strWeapon" : "strMelee", adv: "advantage (Reckless)" }], notes: ["Attacks against you have advantage until your next turn"] }), start: () => "Reckless Attack: advantage on your Strength attacks this turn; attacks against you have advantage until your next turn." },
   "Relentless Rage": { kind: "instant", noCost: true, use: c => {
@@ -3786,6 +3792,12 @@ const ACT = {
     if (l >= 10 && isActive(c, "Rage")) out.notes.push("Shielding Storm: allies you choose inside your aura share your Storm Soul resistance");
     if (l >= 14 && isActive(c, "Rage")) out.notes.push(ch === "desert" ? `Raging Storm (Desert): when a creature in your aura hits you, DEX save DC ${dc} or it takes ${Math.floor(l / 2)} fire damage` : ch === "sea" ? `Raging Storm (Sea): when you hit a creature in your aura, STR save DC ${dc} or it falls prone` : `Raging Storm (Tundra): when your aura activates, a creature you choose in it makes a STR save DC ${dc} or its speed becomes 0 until your next turn`);
     return out;
+  } },
+  Retaliation: { kind: "instant", noCost: true, use: c => {
+    const a = (c.attacks || []).find(x => x.melee !== false && !/unarmed/i.test(x.name)) || (c.attacks || [])[0];
+    if (!a) return "Retaliation: no melee attack on the sheet.";
+    const hit = rollDice("1d20"), tot = hit.total + (+a.hit || 0);
+    return `Retaliation (reaction): you took damage from a creature within 5 ft. Melee attack with ${a.name}: d20 ${hit.total} ${sgn(+a.hit || 0)} = ${tot}. Roll its damage from the attack list on a hit.`;
   } },
   Frenzy: { kind: "toggle", needs: "Rage", fx: c => edOf(c) === "2024" ? { notes: [`Frenzy: the first Reckless Strength hit each turn deals +${rageDmg(c)}d6`] } : { notes: ["Frenzy: one melee weapon attack as a bonus action each turn; one level of exhaustion when the rage ends"] } },
   "Totem Spirit": { kind: "persist", choices: [["bear", "Bear"], ["eagle", "Eagle"], ["wolf", "Wolf"]], fx: (c, ch) => !isActive(c, "Rage") ? {} : ch === "bear" ? { res: DMG_LIST.filter(d => d !== "psychic"), notes: ["Bear totem: resistance to all damage except psychic while raging"] } : ch === "eagle" ? { notes: ["Eagle totem: enemies have disadvantage on opportunity attacks against you; Dash as a bonus action"] } : { notes: ["Wolf totem: friends have advantage on melee attacks against enemies within 5 ft of you"] } },
