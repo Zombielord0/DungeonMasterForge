@@ -137,3 +137,76 @@ Object.assign(ACT,{
 Object.assign(SUB_ABL,{
  "Mystic Focus":{when:"No action / Short Rest"},"Mystic Fighting Style":{when:"With the Attack action"},"Focused Strike":{when:"With Stunning Strike"},"Improved Mystic Fighting Style":{when:"With Flurry of Blows"}
 });
+
+/* ---------- Tal'Dorei and Tome of Heroes ways (2014) ---------- */
+const kiNote=(name,text)=>({kind:"instant",use:()=>name+": "+text});
+const kiCost=(n,name,text)=>({kind:"instant",cost:n,use:()=>name+": "+text});
+Object.assign(ACT,{
+ /* Concordant Motion */
+ "Cooperative Ki":{kind:"instant",choices:[["flurry","Flurry of Blows: empower up to two allies (spend the Flurry ki on Ki / Monk's Focus)"],["dodge","Extra ki: with Patient Defense an ally Dodges (1 ki)"],["move","Extra ki: with Step of the Wind an ally moves (1 ki)"]],cost:(c,ch)=>ch==="flurry"?0:1,
+  use:(c,ch)=>ch==="flurry"?"Cooperative Ki: up to two visible allies within 30 ft instead of your two strikes: their next hit before your next turn adds "+rollMsg("damage","1d"+maDie(c)+sgn(c.mods.wis),"in its damage type")
+   :ch==="dodge"?"Cooperative Ki: Patient Defense; one visible ally within 30 ft can use its Reaction to Dodge.":"Cooperative Ki: Step of the Wind; one visible ally within 30 ft can use its Reaction to move half its speed without Opportunity Attacks."},
+ "Deflect Strike":{kind:"instant",cost:2,use:c=>{const r=rollDice("1d10"+sgn(c.mods.dex+clsLv(c,"Monk")));return "Deflect Strike (reaction): move up to half your speed toward the ally. If you end within 5 ft, reduce the damage by "+r.total+" ("+r.text+"); at 0 you may make an Unarmed Strike against the attacker.";}},
+ "Coordinated Maneuvers":kiNote("Coordinated Maneuvers","support up to "+"your proficiency bonus allies with Patient Defense or Step of the Wind (1 extra ki each); shared Flurry of Blows attacks are part of the same Bonus Action."),
+ "Concordant Mind":{kind:"instant",cost:5,use:()=>"Concordant Mind: each chosen ally within 30 ft gets all three Cooperative Ki benefits and can both move and Dodge with one Reaction. Once per long rest."},
+ /* Dragon (Tome of Heroes) */
+ "Draconic Onslaught":{kind:"instant",use:()=>roll("Draconic Onslaught","2d6","damage","Damage of your dragon affinity's type, on a hit after Step of the Wind")},
+ "Take Flight":{kind:"instant",cost:1,use:()=>"Take Flight: while you Dash, you fly at your walking speed until your turn ends. A creature hitting you with an Opportunity Attack while you fly takes 2d6 damage of your affinity's type."},
+ "Conquering Wyrm":{kind:"instant",cost:2,use:()=>roll("Conquering Wyrm","4d6","damage","Damage of your affinity's type, on each hit of your Unarmed Strike against creatures within 5 ft of your final position. Cannot share a round with Draconic Onslaught.")},
+ "Scales of the Wyrm":{kind:"toggle",cost:4,start:c=>{giveTemp(c,clsLv(c,"Monk"));return "Scales of the Wyrm active (4 ki): +2 AC, "+clsLv(c,"Monk")+" temporary HP, immune to Frightened for 10 minutes. You can then use a Reaction to negate damage of your affinity's type.";},fx:()=>({ac:[2,"Scales of the Wyrm"]})},
+ /* Humble Elephant */
+ "Slow to Anger":{kind:"instant",choices:[["half","Halve the damage from a hit"],["prone","Knock a missing attacker prone (STR save)"],["half+","Halve the damage, plus Martial Arts die (1 ki)"],["prone+","Knock prone, plus Martial Arts die (1 ki)"]],cost:(c,ch)=>ch.endsWith("+")?1:0,
+  use:(c,ch)=>"Slow to Anger (reaction, while using Patient Defense): "+(ch.startsWith("half")?"halve the damage from that hit.":"the attacker makes a Strength save, DC "+monkDC(c)+", or is knocked prone.")+(ch.endsWith("+")?" "+rollMsg("Extra damage","1d"+maDie(c)+sgn(c.mods.wis),"on your first melee weapon hit before your next turn ends"+(monkSubLv(c,"Way of the Humble Elephant")>=11?" (and every later melee weapon hit: Decisive in Wrath)":"")):"")},
+ "Unyielding Step":kiCost(1,"Unyielding Step","ignore difficult terrain for 1 minute or until Incapacitated (speed at least 15 ft). A grappler must move along or the grapple breaks; a Restrained condition breaks unless the restraint can move with you."),
+ "Decisive in Wrath":kiNote("Decisive in Wrath","paying the 1 ki for Slow to Anger adds its extra damage to every melee weapon hit before your next turn ends."),
+ "Thick Hide":{kind:"toggle",cost:5,fx:()=>({res:["bludgeoning","piercing","slashing"],notes:["Thick Hide: resistance to bludgeoning, piercing and slashing for 10 minutes."]})},
+ /* Still Waters */
+ "Turbulent Waters":{kind:"instant",choices:c=>[["gain","Gain a Turbulence die (reaction)"],...[...Array(Math.max(0,c.prof)).keys()].map(i=>[String(i+1),"Roll "+(i+1)+" stored dice on a hit"])],
+  use:(c,ch)=>{const have=+c.used.turbulence||0;
+   if(ch==="gain"){if(have>=c.prof)return "Turbulent Waters: you already hold "+have+" dice (limit "+c.prof+").";c.used.turbulence=have+1;return "Turbulent Waters: Turbulence die gained ("+(have+1)+"/"+c.prof+"). Lose all dice after 1 minute without attacking or being targeted.";}
+   const n=Math.min(+ch,have);if(!n)return "Turbulent Waters: no stored dice.";const faces=[...Array(n)].map(()=>1+Math.floor(Math.random()*maDie(c))),spent=faces.filter(x=>x<=2).length;
+   c.used.turbulence=have-spent;
+   return "Turbulent Waters: "+n+"d"+maDie(c)+" extra damage: ["+faces.join(", ")+"] = "+faces.reduce((a,b)=>a+b,0)+". Dice showing 1 or 2 are expended ("+spent+"); you now hold "+(have-spent)+".";}},
+ "Spreading Ripples":kiNote("Spreading Ripples","reaction when a friend within 10 ft is hit or fails a save: gain one Turbulence die (add it with Turbulent Waters). Using two or more dice on a hit lets a visible creature within 10 ft of the target take one die's damage; 1 ki affects any number of creatures."),
+ /* Tipsy Monkey */
+ "Sway and Strike":{kind:"instant",cost:1,use:c=>"Sway and Strike: make the Opportunity Attack without spending a Reaction. On a hit, the target makes a Strength save, DC "+monkDC(c)+", or is knocked prone."},
+ "Jester Style":kiNote("Jester Style","reaction to halve a visible attacker's weapon hit damage. Spend 1 ki (Monk ability) to turn a failed grapple escape into success."),
+ "Fortune Favors the Fool":{kind:"instant",choices:[["w","Weapon die 1d6"],["i","Improvised weapon 1d10"]],use:(c,ch)=>roll("Fortune Favors the Fool",ch==="i"?"1d10":"1d6","damage","Extra damage of the weapon's type on your next hit this turn, after a miss")},
+ "Stumbling Stance":kiNote("Stumbling Stance","while your speed is not 0, your reach is 5 ft more and you make Opportunity Attacks with advantage."),
+ /* Unerring Arrow */
+ "Flurry of Deflection":kiCost(1,"Flurry of Deflection","fire the caught missile from one of your bows; you also get "+"a number of extra Reactions equal to your proficiency bonus, only for Deflect Missiles."),
+ "Needle Eye of Insight":kiCost(1,"Needle Eye of Insight","with this bow attack your ranged attacks ignore half and three-quarters cover until your next turn starts."),
+ "Steel Rain Blossom":{kind:"instant",choices:[["0","Base (2 dice)"],["1","+1 ki (3 dice)"],["2","+2 ki (4 dice)"],["3","+3 ki (5 dice)"]],cost:(c,ch)=>+ch||0,use:(c,ch)=>roll("Steel Rain Blossom",(2+(+ch||0))+"d"+maDie(c),"damage","Piercing; creatures within 15 ft of the chosen point make a Dexterity save, DC "+monkDC(c)+", for half. Total cover passes automatically.")},
+ "Improbable Shot":{kind:"instant",choices:[["3","Bypass all cover (3 ki)"],["5","Strike a target on another plane (5 ki; once per long rest)"]],cost:(c,ch)=>+ch,use:(c,ch)=>ch==="3"?"Improbable Shot: bypass all cover for an in-range target you saw within the last minute.":"Improbable Shot: strike a target you saw within the last minute on a different plane or in an extradimensional space."},
+ /* Wildcat */
+ "Feline Reflexes":{kind:"instant",choices:[["free","Disadvantage on the next attack against you (free)"],["dodge","React and Dodge (2 ki)"]],cost:(c,ch)=>ch==="dodge"?2:0,use:(c,ch)=>ch==="dodge"?"Feline Reflexes: Dodge as a Reaction.":"Feline Reflexes: the next attack against you before your next turn starts has disadvantage."},
+ "Springing Pounce":{kind:"instant",choices:[["dmg","Extra damage"],["push","Strength save to resist a 10 ft push"]],cost:1,use:(c,ch)=>ch==="dmg"?roll("Springing Pounce","1d"+maDie(c)+sgn(c.mods.wis),"damage","Extra damage of the weapon's type after moving 10 ft toward the creature and hitting"):"Springing Pounce: the creature makes a Strength save, DC "+monkDC(c)+", or is pushed up to 10 ft (disadvantage if you Dashed with Step of the Wind)."},
+ "Improved Feline Reflexes":kiCost(3,"Improved Feline Reflexes","after passing a Dexterity save with no damage, move up to half your speed toward its source (free) and, if within 5 ft, make one Unarmed Strike against it."),
+ "Hundred Step Strike":kiNote("Hundred Step Strike","repeat Springing Pounce while your movement and attacks allow, paying 1 ki each time; Flurry of Blows hitting a different creature each time adds one free Springing Pounce attack."),
+ /* Cerulean Spirit */
+ "Extract Aspects":{kind:"instant",cost:1,use:c=>{const n=clsLv(c,"Monk")>=17?4:clsLv(c,"Monk")>=11?3:clsLv(c,"Monk")>=6?2:1;return "Extract Aspects: after two hits on one creature this round, it makes a Constitution save, DC "+monkDC(c)+". On a failure you learn "+n+" detail"+(n>1?"s":"")+" from: creature type, AC, senses, best or worst save modifier, vulnerabilities, resistances, immunities, condition immunities.";}},
+ "Mystical Erudition":kiCost(1,"Mystical Erudition","advantage on this Intelligence check using Arcana, History or Religion."),
+ "Extort Truth":{kind:"instant",cost:2,use:c=>"Extort Truth: forgo the damage of those hits. The creature makes a Charisma save, DC "+monkDC(c)+", or cannot deliberately lie for 1 minute (it can be evasive)."},
+ "Mind of Mercury":kiCost(1,"Mind of Mercury","gain an additional Reaction this round (up to your Intelligence modifier, at least 1), or advantage on an Intelligence (Investigation) check."),
+ "Preternatural Counter":kiNote("Preternatural Counter","when a creature misses you with an attack, make a melee attack against it as a Reaction."),
+ "Debilitating Barrage":{kind:"instant",cost:3,use:c=>"Debilitating Barrage: after three hits on one creature this round, it has disadvantage on attack rolls until your next turn ends and makes a Constitution save, DC "+monkDC(c)+". On a failure it becomes vulnerable to one damage type you choose for 1 minute or until it takes that damage once."}
+});
+const thirdWay=(n,when,uses)=>{SUB_ABL[n]=uses?{when,uses:"ki"}:{when};};
+[["Cooperative Ki","With Flurry of Blows / Patient Defense / Step of the Wind",1],["Deflect Strike","Reaction",1],["Coordinated Maneuvers","With Patient Defense or Step of the Wind"],["Concordant Mind","Action",1],
+ ["Draconic Onslaught","After Step of the Wind"],["Take Flight","With Dash",1],["Conquering Wyrm","With the Attack action",1],["Scales of the Wyrm","On your turn",1],
+ ["Slow to Anger","Reaction",1],["Unyielding Step","On your turn",1],["Decisive in Wrath","Passive"],["Thick Hide","Bonus action",1],
+ ["Turbulent Waters","Reaction / on hit"],["Spreading Ripples","Reaction"],
+ ["Sway and Strike","When an enemy provokes",1],["Jester Style","Reaction"],["Fortune Favors the Fool","After a miss"],["Stumbling Stance","Passive"],
+ ["Flurry of Deflection","With Deflect Missiles",1],["Needle Eye of Insight","With a bow attack",1],["Steel Rain Blossom","Action",1],["Improbable Shot","With Needle Eye of Insight",1],
+ ["Feline Reflexes","Reaction",1],["Springing Pounce","On hit",1],["Improved Feline Reflexes","After a Dexterity save",1],["Hundred Step Strike","With Springing Pounce"],
+ ["Extract Aspects","After two hits",1],["Mystical Erudition","On an Intelligence check",1],["Extort Truth","After two hits",1],["Mind of Mercury","Reaction",1],["Preternatural Counter","Reaction"],["Debilitating Barrage","After three hits",1]
+].forEach(([n,w,u])=>thirdWay(n,w,u));
+
+/* ---------- Warrior of the Elements (2024) ---------- */
+Object.assign(ACT,{
+ "Elemental Epitome":{kind:"toggle",noCost:true,needs:"Elemental Attunement",
+  choices:[["acid","Acid"],["cold","Cold"],["fire","Fire"],["lightning","Lightning"],["thunder","Thunder"]],
+  fx:(c,ch)=>({res:[ch||"fire"],notes:["Elemental Epitome: resistance to "+(ch||"fire")+" (change it at the start of each of your turns). Step of the Wind adds 20 ft to your Speed until the turn ends, and entering a space within 5 ft of a creature deals it one Martial Arts die ("+(ch||"fire")+" or your choice of Acid, Cold, Fire, Lightning, Thunder), once per creature per turn."]})},
+ "Manipulate Elements":{kind:"instant",use:()=>"Manipulate Elements: you know the Elementalism cantrip, using Wisdom as your spellcasting ability."}
+});
+Object.assign(SUB_ABL,{"Elemental Epitome":{when:"While Elemental Attunement is active"},"Manipulate Elements":{when:"Cantrip"}});

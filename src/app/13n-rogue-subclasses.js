@@ -158,6 +158,7 @@ Object.assign(ACT,{
 function rogueATOffSchoolWarning(c,s,ed){
  if(!s||s.l<1||rogueSubLv(c,"Arcane Trickster")<3)return "";
  if(["Enchantment","Illusion"].includes(s.s))return "";
+ if(pcCastClasses(c).some(k=>!k.third))return ""; /* another caster class could own the spell; its count would be mixed with ours */
  const lv=clsLv(c,"Rogue"),allowed=1+[8,14,20].filter(x=>lv>=x).length;
  const list=(typeof dmData==="function"?dmData("spellData")?.[ed]:null)||[];
  const school=n=>list.find(x=>x.n===n)?.s;

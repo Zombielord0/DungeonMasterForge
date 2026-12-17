@@ -381,3 +381,39 @@ function sorcererXPassives(c, F) {
     (r.notes || []).forEach(n => F.notes.push(n));
   }
 }
+
+/* ---------- Runechild: Essence Runes (charged / inert) ---------- */
+const runeMax = c => sorcX(c, "Runechild");
+const runeCharged = c => Math.max(0, Math.min(runeMax(c), +c.runesCharged || 0));
+Object.assign(SUB_ABL, {
+  "Essence Runes": { book: true, when: "Bonus action", text: c => "You have " + runeMax(c) + " Essence Runes (one per Sorcerer level); " + runeCharged(c) + " are charged now. Spend Sorcery Points to charge that many as a bonus action; charged runes power your Runechild features and go inert when used." }
+});
+Object.assign(ACT, {
+  "Essence Runes": {
+    kind: "instant", noCost: true,
+    choices: c => {
+      const inert = runeMax(c) - runeCharged(c), ch = runeCharged(c), out = [];
+      for (let n = 1; n <= Math.min(inert, 9); n++) out.push(["charge:" + n, "Charge " + n + " rune" + (n > 1 ? "s" : "") + " (" + n + " Sorcery Point" + (n > 1 ? "s" : "") + ")"]);
+      if (!out.length || ch === 0) out.push(["charge1free", "Charge 1 rune as an action (no Sorcery Points, none charged)"]);
+      for (let n = 1; n <= Math.min(ch, 9); n++) out.push(["spend:" + n, "Spend " + n + " charged rune" + (n > 1 ? "s" : "")]);
+      return out;
+    },
+    use: (c, ch) => {
+      const max = runeMax(c), cur = runeCharged(c), R = pcResources(c).find(r => r.key === "sorc"), [kind, v] = String(ch || "").split(":"), n = +v || 1;
+      c.used = c.used || {};
+      if (kind === "charge") {
+        if (cur + n > max) return "Only " + (max - cur) + " inert runes left.";
+        if (!R || resLeft(c, R) < n) return "Not enough Sorcery Points (" + n + " needed).";
+        c.used.sorc = (+c.used.sorc || 0) + n; c.runesCharged = cur + n;
+        return "Charged " + n + " rune" + (n > 1 ? "s" : "") + ": " + c.runesCharged + " of " + max + " charged.";
+      }
+      if (ch === "charge1free") {
+        const noSp = !R || resLeft(c, R) === 0;
+        if (cur > 0 || !noSp || cur >= max) return "Only allowed with no Sorcery Points and no charged runes.";
+        c.runesCharged = 1; return "Charged 1 rune as an action.";
+      }
+      if (kind === "spend") { if (n > cur) return "Only " + cur + " charged."; c.runesCharged = cur - n; return "Spent " + n + " charged rune" + (n > 1 ? "s" : "") + ": " + c.runesCharged + " of " + max + " charged."; }
+      return "Choose an option.";
+    }
+  }
+});

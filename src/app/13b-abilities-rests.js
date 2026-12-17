@@ -1236,6 +1236,7 @@ function pcResources(c) {
   }
   if(ed==="2024"&&clsLv(c,"Warlock")>=9)add("freeContactPatron","Contact Patron",1,"long");
   if (has("Font of Magic")) add("sorc", "Sorcery points", CLV("Sorcerer"), "long");
+  if (ed === "2014" && CLV("Ranger") >= 1 && c.optRanger) add("favoredFoe", "Favored Foe (Tasha's)", Math.max(1, c.prof), "long");
   if (has("Favored Enemy") && ed === "2024") add("hmark", "Free Hunter's Mark", CLV("Ranger") >= 17 ? 6 : CLV("Ranger") >= 13 ? 5 : CLV("Ranger") >= 9 ? 4 : CLV("Ranger") >= 5 ? 3 : 2, "long");
   if(ed==="2024"&&classFeatureLevel(c,"Cleric")>=10)add("divineIntervention","Divine Intervention",1,"long");
   if(clsLv(c,"Artificer")>=7)add("flashGenius","Flash of Genius",Math.max(1,m.int),ed==="2024"?(clsLv(c,"Artificer")>=20&&artificerAttunedCount(c)>0?"short":clsLv(c,"Artificer")>=14?"short1":"long"):"long");
@@ -1708,6 +1709,13 @@ function pcAbilities(c) {
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=10)add("Tireless","Magic action","Gain temporary HP (1d8 + Wisdom modifier, minimum 1). Short rests also reduce exhaustion by one.","rangerTireless");
   if(ed==="2024"&&classFeatureLevel(c,"Ranger")>=14)add("Nature’s Veil","Bonus action","Gain the Invisible condition through the end of your next turn. Track the condition duration manually.","rangerVeil");
   /* Ranger class features that act at the table (QA, 2026-12-17) */
+  if(ed==="2014"&&c.optRanger&&classFeatureLevel(c,"Ranger")>=1){
+    const rl=classFeatureLevel(c,"Ranger");
+    add("Favored Foe (Tasha's)","When you hit",`Optional replacement for Favored Enemy. Mark a creature you hit with an attack; it lasts 1 minute (concentration). The first hit on it each turn deals +${rl>=14?"1d8":rl>=6?"1d6":"1d4"} damage. Uses: ${Math.max(1,c.prof)} per Long Rest.`,"favoredFoe","Ranger (optional)");
+    add("Deft Explorer (Tasha's)","Passive","Optional replacement for Natural Explorer. Canny: Expertise in one skill you know, plus two languages. Level 6: +5 ft Speed. Level 10: temporary hit points after a rest. Level 14: Natural Veil.",null,"Ranger (optional)");
+    if(rl>=3)add("Primal Awareness (Tasha's)","Ritual","Optional replacement for Primeval Awareness. You always have Speak with Animals prepared (3), then Beast Sense (5), Speak with Plants (9), Locate Creature (13) and Commune with Nature (17). Cast each once per Long Rest without a slot.",null,"Ranger (optional)");
+    if(rl>=4)add("Martial Versatility (Tasha's)","When you gain an ASI","When you gain an Ability Score Improvement, you can replace a Fighting Style you know with another one the Ranger can learn.",null,"Ranger (optional)");
+  }
   if(ed==="2014"&&has("Primeval Awareness"))add("Primeval Awareness","Action","Spend a Ranger spell slot: for 1 minute per slot level, sense whether aberrations, celestials, dragons, elementals, fey, fiends or undead are within 1 mile (6 miles in your favored terrain). It shows neither where they are nor how many.");
   if(ed==="2014"&&has("Hide in Plain Sight"))add("Hide in Plain Sight","1 minute","Spend 1 minute camouflaging yourself against a solid surface at least as tall and wide as you: +10 to Stealth checks while you stay still and do not move or take actions. Moving or acting ends it.");
   if(ed==="2014"&&has("Vanish"))add("Vanish","Bonus action","Take the Hide action as a Bonus Action. You also can't be tracked by nonmagical means unless you choose to leave a trail.");
@@ -2038,6 +2046,16 @@ function rollDice(expr) {
 }
 const healSelf = (c, n) => { if(darakhulHungerBlocked(c))return 0; const before = +c.hpCur || 0, max = +c.hp || 0; c.hpCur = Math.min(max, before + n); pcHealed(c, before === 0); return c.hpCur - before; };
 const giveTemp = (c, n) => { if (n > (+c.hpTemp || 0)) { c.hpTemp = n; delete c.armorerFieldSuit; endSymbioticEntity(c); return true; } return false; };
+/* Bladesong needs no shield, and no armor (2014) or no Medium or Heavy armor (2024) */
+function bladesongBlock(c){
+  const ed=edOf(c),worn=(c.inv||[]).filter(i=>i.eq&&(+i.qty||0)>0).map(i=>eqArmorOf(i,ed)).filter(Boolean);
+  if(worn.some(a=>a.cat==="Shield"))return "You can't use Bladesong while wielding a shield.";
+  const body=worn.filter(a=>a.cat!=="Shield");
+  if(ed==="2014"?body.length:body.some(a=>/^(Medium|Heavy)/i.test(a.cat)))return ed==="2014"?"You can't use Bladesong while wearing armor.":"You can't use Bladesong while wearing Medium or Heavy armor.";
+  return "";
+}
+/* 2014 War Magic, Tactical Wit: add Intelligence to initiative */
+const tacticalWitInit = c => characterSubclassLevel(c, "Wizard", "War Magic") >= 2 ? c.mods.int : 0;
 const wearingArmor = c => (c.inv || []).some(i => i.eq && (+i.qty || 0) > 0 && (a => a && a.cat !== "Shield")(eqArmorOf(i, edOf(c))));
 const wearingHeavyArmor = c => (c.inv || []).some(i => i.eq && (+i.qty || 0) > 0 && (a => a && a.cat !== "Shield" && /^Heavy/i.test(a.cat))(eqArmorOf(i, edOf(c))));
 const isActive = (c, n) => !!(c.active || {})[n];
@@ -3813,6 +3831,10 @@ const ACT = {
   "Nature’s Veil":{kind:"instant",use:c=>{c.conds={...(c.conds||{}),invisible:true};return "Invisible until the end of your next turn; remove the condition then."; }},
   "Telekinetic Shove": { kind: "instant", choices:[["toward","Confirm visible creature within 30 ft; pull"],["away","Confirm visible creature within 30 ft; push"]],use: (c,ch) => `Telekinetic Shove: Strength save DC ${8 + c.prof + c.mods[featCastingAbility(c, "Telekinetic")]}. On failure move 5 ft ${ch==="toward"?"toward":"away from"} you. Apply to the confirmed target at the table.` },
   // ---------- Barbarian
+  /* Wizard (Bladesinging 2014, Bladesinger 2024): 1 minute; AC and Speed bonuses, notes for the checks (QA, Wizard batch 1) */
+  Bladesong: { kind: "toggle", block: c => bladesongBlock(c), fx: c => bladesongBlock(c) ? {} : ({ ac: [Math.max(1, c.mods.int), "Bladesong (INT)"], speed: [10, "Bladesong"],
+    notes: ["Bladesong: advantage on Dexterity (Acrobatics) checks; add " + sgn(Math.max(1, c.mods.int)) + " to Constitution saves to keep concentration; 1 minute, ends if you are incapacitated or put on disallowed armor or a shield."] }),
+    start: c => "Bladesong active: AC " + sgn(Math.max(1, c.mods.int)) + ", Speed +10 ft, advantage on Acrobatics, " + sgn(Math.max(1, c.mods.int)) + " to concentration saves." },
   Rage: { kind: "toggle", block: c => edOf(c) === "2024" && wearingHeavyArmor(c) ? "You can't enter a Rage while wearing Heavy armor." : "", fx: c => wearingHeavyArmor(c) ? { notes: ["Heavy armor: Rage gives no damage bonus, resistance or Strength advantage while you wear it (you still can't cast spells or concentrate)"] } : ({ atk: [{ f: edOf(c)==="2024"?"strWeapon":"strMelee", dmg: rageDmg(c), label: `Rage +${rageDmg(c)}` }, ...barbarianRageAtk(c)], res: ["bludgeoning", "piercing", "slashing", ...barbarianRageRes(c)], notes: ["Advantage on Strength checks and Strength saving throws", "You can't cast spells or concentrate while raging", ...barbarianRageNotes(c)] }),
     start: c => { const bl=characterSubclassLevel(c,"Barbarian","Path of the World Tree"),tree=bl>=3&&giveTemp(c,bl); if (c.conc) { toast(`Rage ends your concentration on ${c.conc.spell}.`); delete c.conc; } if (wearingHeavyArmor(c)) return `${c.name} rages, but heavy armor blocks every benefit of Rage until it comes off.`; return `${c.name} rages: +${rageDmg(c)} damage on Strength ${edOf(c) === "2024" ? "weapon and Unarmed Strike attacks" : "melee attacks"}, resistance to bludgeoning, piercing and slashing.${tree ? ` Vitality of the Tree: ${bl} temporary hit points.` : ""}`; } },
   "Reckless Attack": { kind: "toggle", fx: c => ({ atk: [{ f: edOf(c) === "2024" ? "strWeapon" : "strMelee", adv: "advantage (Reckless)" }], notes: ["Attacks against you have advantage until your next turn"] }), start: () => "Reckless Attack: advantage on your Strength attacks this turn; attacks against you have advantage until your next turn." },
