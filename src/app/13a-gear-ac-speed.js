@@ -374,7 +374,9 @@ function protItems(c, armored) {
 }
 /* 2014 Artificer 20, Soul of Artifice: +1 to every saving throw per magic item you are attuned to (the 2024 Soul of Artifice has no such bonus) */
 const soulOfArtificeSaves = c => edOf(c) === "2014" && !c.death?.dead && clsLv(c, "Artificer") >= 20 ? artificerAttunedCount(c) : 0;
-const itemSaveBonus = c => protItems(c, false).reduce((s, p) => s + p.save, 0) + soulOfArtificeSaves(c);
+/* Paladin Aura of Protection (level 6, both editions): the Paladin adds their Charisma modifier (minimum +1) to their own saves while conscious. */
+const auraOfProtectionSaves = c => classFeatureLevel(c, "Paladin") >= 6 && !c.death?.dead && !(c.hpCur <= 0) ? Math.max(1, (c.mods || {}).cha || 0) : 0;
+const itemSaveBonus = c => protItems(c, false).reduce((s, p) => s + p.save, 0) + soulOfArtificeSaves(c) + auraOfProtectionSaves(c);
 /* Clear, single-type passive resistances from complete catalog items follow the same equip/attunement lifecycle. */
 function itemResistanceTypes(c) {
   const out = new Set(), types = "acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder";
@@ -511,6 +513,8 @@ function pcWornArmor(c) {
   const body = worn.filter(x => x.a.cat !== "Shield").sort((a, b) => val(b) - val(a))[0], shield = worn.filter(x => x.a.cat === "Shield").sort((a, b) => val(b) - val(a))[0];
   return {body,shield,val,equipped,worn};
 }
+/* a worn shield fills the off-hand, so a ranged weapon carried beside a one-handed sword cannot be in the other hand (Dueling) */
+const shieldHeldForStyle = c => pcWornArmor(c).shield != null;
 function pcAC(c) {
   const ed=edOf(c),m=c.mods,{body,shield,val,equipped,worn}=pcWornArmor(c);
   const parts = [], warn = [], fx = c.fx || {}, T = armorTraining(c), F = pcFx(c);
@@ -808,7 +812,7 @@ function pcAttacks(c) {
   if (SB.crit < 20) out.forEach(a => { if (a.iid || a.unarmed) a.crit = SB.crit; });
   // fighting styles
   const melee = out.filter(a => a.iid && a.melee);
-  if (hasStyle(c, "Dueling") && melee.length === 1 && out.filter(a=>a.iid).length===1 && !melee[0].twoH) { melee[0].duel = 2; melee[0].tags.push("Dueling +2"); }
+  if (hasStyle(c, "Dueling") && melee.length === 1 && out.filter(a=>a.iid&&(a.melee||!shieldHeldForStyle(c))).length===1 && !melee[0].twoH) { melee[0].duel = 2; melee[0].tags.push("Dueling +2"); }
   if (hasStyle(c, "Archery")) out.filter(a => a.iid && !a.melee).forEach(a => { a.hit += 2; a.tags.push("Archery +2"); });
   if (hasStyle(c, "Thrown Weapon Fighting")) out.filter(a => a.thrown).forEach(a => { a.thrownB = 2; a.tags.push("Thrown Weapon Fighting +2"); });
   if (hasChoice(c, "Hunter's Prey", "colossus")) out.filter(a => a.iid).forEach(a => a.extra.push("1d8 vs wounded, once per turn"));
