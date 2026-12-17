@@ -142,7 +142,7 @@ function pcRecompute(c) {
   const IS = itemScores(c); if (Object.keys(IS.from).length) { c.itemScores = Object.fromEntries(Object.keys(IS.from).map(a => [a, IS.scores[a]])); c.itemScoreFrom = IS.from; } else { delete c.itemScores; delete c.itemScoreFrom; }
   itemHpApply(c);
   const m = {}; AB.forEach(a => m[a] = mod(effScore(c, a))); c.mods = m; const SB = subBonusOf(c);
-  c.init = m.dex + (c.initBonus ?? ((c.feats || []).some(f => !f.warlockLesson && f.f === "Feat: Alert") ? (edOf(c) === "2024" ? c.prof : 5) : 0)) + warlockLessonAlertBonus(c) + paladinInitBonus(c) + SB.init + (SB.athlete ? Math.ceil(c.prof / 2) : 0) + (clsLv(c,"Bard") >= 2 && edOf(c) === "2014" ? Math.floor(c.prof / 2) : 0) + rogueInitBonus(c);
+  c.init = m.dex + (c.initBonus ?? ((c.feats || []).some(f => !f.warlockLesson && f.f === "Feat: Alert") ? (edOf(c) === "2024" ? c.prof : 5) : 0)) + warlockLessonAlertBonus(c) + paladinInitBonus(c) + tacticalWitInit(c) + SB.init + (SB.athlete ? Math.ceil(c.prof / 2) : 0) + (clsLv(c,"Bard") >= 2 && edOf(c) === "2014" ? Math.floor(c.prof / 2) : 0) + rogueInitBonus(c);
   const jack = clsLv(c,"Bard")>=2;
   rogueSkillReset(c); applyCoreSkillChoices(c); rogueSkillGrants(c);
   const courtierBonus=xgeFighterLevel(c,"Samurai")>=7?m.wis:0;
@@ -303,7 +303,7 @@ function eqAttack(c, i, w) {
   const pact=isPactWeapon(c,i,w),normalAb=finesse||monk?(m.dex>m.str?"dex":"str"):ranged?"dex":"str";
   const battleReady=battleSmithLevel(c)>=3&&choiceOf(c,"Battle Ready Ability")[0]==="Intelligence"&&!itemRulesIncomplete(ref)&&(ref?.kind==="magic"||artificerInfusions(c).includes(i));
   const ab=pact&&edOf(c)==="2024"&&choiceOf(c,"Pact Weapon Ability")[0]==="Charisma"||isHexWarriorWeapon(c,i,w)?"cha":battleReady?"int":normalAb;
-  const infusion=artificerInfusionBonus(c,i,"weapon"), magic = inventoryEnhancement(i, ref, "weapon")+infusion, needsAtt = inventoryNeedsAttunement(i, ref) && !i.attuned, bonus = needsAtt ? 0 : magic;
+  const infusion=artificerInfusionBonus(c,i,"weapon"), improvedPact=pact&&edOf(c)==="2014"&&hasChoice(c,"Eldritch Invocations","improved")&&!inventoryEnhancement(i,ref,"weapon")&&!infusion?1:0, magic = inventoryEnhancement(i, ref, "weapon")+infusion+improvedPact, needsAtt = inventoryNeedsAttunement(i, ref) && !i.attuned, bonus = needsAtt ? 0 : magic;
   const prof = pact||eqProficient(c, w), mod = m[ab] + bonus, hit = m[ab] + (prof ? c.prof : 0) + bonus;
   const two = (dmgTxt.match(/two-handed (\d+d\d+)/) || [])[1];
   const chosenType=choiceOf(c,"Pact Weapon Damage")[0],type=pact&&edOf(c)==="2024"&&["Necrotic","Psychic","Radiant"].includes(chosenType)?chosenType.toLowerCase():IR.dmgType||dm[2];

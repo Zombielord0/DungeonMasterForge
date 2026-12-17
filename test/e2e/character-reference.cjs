@@ -2286,7 +2286,8 @@ const { chromium } = require("playwright");
     assert.ok(["invocation:depths","invocation:vigor","invocation:armor","invocation:shadows","invocation:leap"].every(k=>invocationLifecycleAudit.keys.includes(k)));
     assert.equal(invocationLifecycleAudit.max,1);assert.match(invocationLifecycleAudit.moves,/Breathe underwater/);
     assert.deepEqual([invocationLifecycleAudit.valid,invocationLifecycleAudit.removed,invocationLifecycleAudit.noFamiliar],[true,true,true]);
-    assert.ok(!invocationLifecycleAudit.oldKeys.includes("invocation:depths")&&!invocationLifecycleAudit.oldKeys.includes("invocation:shadows"));
+    /* Gift of the Depths is a 2014 Tasha's invocation too (2026-12-17); One with Shadows is still 2024 only */
+    assert.ok(invocationLifecycleAudit.oldKeys.includes("invocation:depths")&&!invocationLifecycleAudit.oldKeys.includes("invocation:shadows"));
     const subclassOwnerAudit=await page.evaluate(()=>{
       const make=(ed,cls,level,subclass,multi=[])=>pcEnsure(generateCharacter({seed:"SUBOWNER",ed,cls,level,subclass,race:"Human",bg:"Sage",multi}));
       const c=make("2024","Wizard",10,"Evoker",[{cls:"Fighter",lv:3,subclass:"Battle Master"}]);

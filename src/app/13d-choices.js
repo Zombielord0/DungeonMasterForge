@@ -15,10 +15,10 @@ const MANEUVERS = [
   ["trip", "Trip Attack", "Add the die to damage; a Large or smaller target makes a STR save or falls prone."]
 ];
 const INVOCATIONS = [
-  ["depths","Gift of the Depths","Breathe underwater, gain a Swim Speed equal to your Speed, and cast Water Breathing without a slot once per Long Rest.",5,"2024"],
-  ["investment","Investment of the Chain Master","When casting Find Familiar, choose Fly or Swim Speed 40 feet for the familiar. Command its Attack action as a Bonus Action; choose Necrotic or Radiant instead of its physical damage; its saves use your spell save DC; react to grant it Resistance to incoming damage.",5,"2024"],
+  ["depths","Gift of the Depths","Breathe underwater, gain a Swim Speed equal to your Speed, and cast Water Breathing without a slot once per Long Rest.",5],
+  ["investment","Investment of the Chain Master","When casting Find Familiar, choose Fly or Swim Speed 40 feet for the familiar. Command its Attack action as a Bonus Action; choose Necrotic or Radiant instead of its physical damage; its saves use your spell save DC; react to grant it Resistance to incoming damage.",5],
   ["mind","Eldritch Mind","Advantage on Constitution saves to maintain Concentration.",1,"2024"],
-  ["smite","Eldritch Smite","On a pact weapon hit, once per turn expend a Pact Magic slot for 1d8 plus 1d8 per slot level Force damage. May knock a Huge or smaller target Prone.",5,"2024"],
+  ["smite","Eldritch Smite","On a pact weapon hit, once per turn expend a Pact Magic slot for 1d8 plus 1d8 per slot level Force damage. May knock a Huge or smaller target Prone.",5],
   ["agonizing", "Agonizing Blast", "Add your Charisma modifier to the damage of each Eldritch Blast beam (applied when you cast it).", 1], ["armor", "Armor of Shadows", "Cast Mage Armor on yourself at will (use the Mage Armor toggle).", 1],
   ["beast", "Beast Speech", "Cast Speak with Animals at will.", 1, "2014"], ["beguile", "Beguiling Influence", "Proficiency in Deception and Persuasion.", 1, "2014"],
   ["devil", "Devil's Sight", "See normally in darkness, magical or not, to 120 ft.", 1], ["sight", "Eldritch Sight", "Cast Detect Magic at will.", 1],
@@ -35,7 +35,24 @@ const INVOCATIONS = [
   ["lifedrinker", "Lifedrinker", "Your pact weapon deals extra necrotic damage equal to your CHA modifier (2024: 1d6, and you can heal).", 12],
   ["chains", "Chains of Carceri", "Cast Hold Monster at will on celestials, fiends or elementals.", 15, "2014"], ["myriad", "Master of Myriad Forms", "Cast Alter Self at will.", 15],
   ["visions", "Visions of Distant Realms", "Cast Arcane Eye at will.", 15], ["witch", "Witch Sight", "See the true form of shapechangers and illusions within 30 ft.", 15],
-  ["devouring", "Devouring Blade", "Thirsting Blade gives three attacks.", 12, "2024"], ["gift", "Gift of the Protectors", "Allies whose names are in your Book of Shadows drop to 1 hit point instead of 0, once per long rest.", 9, "2024"],
+  ["devouring", "Devouring Blade", "Thirsting Blade gives three attacks.", 12], ["gift", "Gift of the Protectors", "Allies whose names are in your Book of Shadows drop to 1 hit point instead of 0, once per long rest.", 9],
+  /* Xanathar's and Tasha's invocations (2014 only) */
+  ["aspect","Aspect of the Moon","You no longer need to sleep and can't be forced to sleep by any means. You can finish a long rest doing light activity (reading, keeping watch) for 8 hours.",1,"2014"],
+  ["bondtal","Bond of the Talisman","Bonus action when the wearer of your talisman is within 30 ft, or the wearer takes the Bonus action, to teleport to within 30 ft of the other: a number of times equal to your proficiency bonus per long rest.",12,"2014"],
+  ["flies","Cloak of Flies","Bonus action: for 1 minute you are surrounded by buzzing flies within 5 ft; creatures that start there or enter take necrotic damage equal to your Charisma modifier (minimum 0). You have advantage on Intimidation and disadvantage on Persuasion while it lasts. Once per short rest.",5,"2014"],
+  ["ghostly","Ghostly Gaze","As an action, see through solid objects to 30 ft for up to 1 minute (concentration). Once per short rest.",7,"2014"],
+  ["everliving","Gift of the Ever-Living Ones","While your familiar is within 100 ft, any time you regain hit points from a die roll you regain the maximum number for the dice.",1,"2014"],
+  ["grasp","Grasp of Hadar","Once per turn when you hit a creature with Eldritch Blast, pull it in a straight line up to 10 ft closer to you.",1,"2014"],
+  ["improved","Improved Pact Weapon","Your pact weapon can also be a shortbow, longbow, light crossbow or heavy crossbow; you gain +1 to its attack and damage rolls if it isn't magical; you can use it as a spellcasting focus.",1,"2014"],
+  ["lance","Lance of Lethargy","Once per turn when you hit a creature with Eldritch Blast, reduce its speed by 10 ft until the end of your next turn.",1,"2014"],
+  ["maddening","Maddening Hex","As a bonus action, cause a psychic burst around a creature cursed by your Hex: it and each hostile creature within 5 ft of it take psychic damage equal to your Charisma modifier (minimum 1). Hex must be active.",5,"2014"],
+  ["protecttal","Protection of the Talisman","When the wearer of your talisman fails a saving throw, they can add 1d4 to the roll and possibly turn it into a success. Uses equal to your proficiency bonus per long rest.",7,"2014"],
+  ["rebuke","Rebuke of the Talisman","Reaction when a creature you can see within 30 ft damages the wearer of your talisman: it takes psychic damage equal to your Charisma modifier and you can push it up to 10 ft away.",1,"2014"],
+  ["relentless","Relentless Hex","Bonus action: teleport up to 30 ft to an unoccupied space you can see within 5 ft of a creature cursed by your Hex.",7,"2014"],
+  ["shroudshadow","Shroud of Shadow","Cast Invisibility on yourself at will, without a spell slot.",15,"2014"],
+  ["tomb","Tomb of Levistus","Reaction when you take damage: entomb yourself in ice, gaining 10 temporary hit points per Warlock level (which absorb the triggering damage), vulnerability to fire damage, speed 0 and incapacitated until the end of your next turn. Once per short rest.",5,"2014"],
+  ["trickster","Trickster's Escape","Cast Freedom of Movement once on yourself without a spell slot. Once per long rest.",7,"2014"],
+  ["undying","Undying Servitude","Cast Animate Dead without a spell slot. Once per long rest.",5,"2014"],
   /* missing from the lists until 2026-11-29 (request: "the eldritch invocations list seems to be missing entries") */
   ["book", "Book of Ancient Secrets", "Your Book of Shadows holds rituals: start with two 1st-level ritual spells from any class's list, cast them as rituals while holding the book, and copy in more rituals you find (spell level up to half your warlock level, rounded up).", 2, "2014"],
   ["voice", "Voice of the Chain Master", "Talk telepathically with your familiar and see or hear through its senses at any distance on the same plane, and speak in your own voice through it.", 2, "2014"],
@@ -223,7 +240,7 @@ const CHOICES = {
   "Circle Spells": { label: "Your land", n: c => c.subclass === "Circle of the Land" || (c.multi || []).some(x => x.subclass === "Circle of the Land") || (CharacterProgression.isGestalt(c) && characterSubclassLevel(c, "Druid", "Circle of the Land")) ? 1 : 0, opts: () => opt3(["Arctic", "Coast", "Desert", "Forest", "Grassland", "Mountain", "Swamp", "Underdark"]) },
   "Circle of the Land Spells": { label: "Your land (change after a long rest)", n: () => 1, opts: () => opt3(["Arid", "Polar", "Temperate", "Tropical"]) },
   "Dragon Ancestor": { label: "Dragon ancestor", n: () => 1, opts: () => DRAGONS.map(d => [d, `${d} (${DRAGON_ANCESTRY[d] ? DRAGON_ANCESTRY[d].type : ""})`, ""]) },
-  "Pact Boon": { label: "Pact boon", n: c => edOf(c) === "2014" && clsLv(c,"Warlock")>=3 ? 1 : 0, opts: () => opt3([["chain", "Pact of the Chain", "Find Familiar with special forms."], ["blade", "Pact of the Blade", "Conjure a pact weapon."], ["tome", "Pact of the Tome", "A Book of Shadows with three cantrips."]]) },
+  "Pact Boon": { label: "Pact boon", n: c => edOf(c) === "2014" && clsLv(c,"Warlock")>=3 ? 1 : 0, opts: () => opt3([["chain", "Pact of the Chain", "Find Familiar with special forms."], ["blade", "Pact of the Blade", "Conjure a pact weapon."], ["tome", "Pact of the Tome", "A Book of Shadows with three cantrips."], ["talisman", "Pact of the Talisman", "A talisman that lets its wearer add 1d4 to a failed ability check (Tasha's Cauldron of Everything, p. 70)."]]) },
   "Feat: Crafter": { label: "Fast Crafting tool proficiencies", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Crafter")?3:0, opts: () => opt3(Object.keys(CRAFTER_FAST_TABLE)) },
   "Feat: Musician": { label: "Instruments", n: c => edOf(c)==="2024"&&activeCharacterFeats(c).includes("Musician")?3:0, opts: () => opt3(INSTRUMENTS) }
 };
@@ -376,6 +393,9 @@ function invocationOptions(c){
 function invocationAffects(c,id,name){
   return edOf(c)==="2024"?hasChoice(c,"Eldritch Invocations",id+":"+name):name==="Eldritch Blast"&&hasChoice(c,"Eldritch Invocations",id);
 }
+/* 2014 pact-boon prerequisites and the invocations that need the Eldritch Blast cantrip */
+const PACT_NEED_2014={thirst:"blade",lifedrinker:"blade",chains:"chain",book:"tome",voice:"chain",smite:"blade",investment:"chain",devouring:"blade",gift:"tome",aspect:"tome",everliving:"chain",improved:"blade",bondtal:"talisman",protecttal:"talisman",rebuke:"talisman"};
+const EB_INVOCATIONS_2014=new Set(["agonizing","spear","repel","grasp","lance"]);
 const INVOCATION_REVISED_LEVEL={agonizing:2,devil:2,spear:2,vigor:2,mask:2,misty:2,repel:2,leap:2,ascend:5,twominds:5,myriad:5,lifedrinker:9,visions:9,grave:7};
 function invocationMinLevel(ed,row){return ed==="2024"?(INVOCATION_REVISED_LEVEL[row[0]]??row[3]):Math.max(2,row[3]);}
 function invocationEligible(c,id,seen=new Set()){
@@ -386,7 +406,7 @@ function invocationEligible(c,id,seen=new Set()){
   }
   if(ed==="2024"&&SPELL_INVOCATIONS.has(base)){if(!target.length||!invocationCantripEligible(c,base,target.join(":")))return false;}
   else if(target.length)return false;
-  if(ed==="2014"&&SPELL_INVOCATIONS.has(base)&&!knownWarlockCantrips(c).includes("Eldritch Blast"))return false;
+  if(ed==="2014"&&EB_INVOCATIONS_2014.has(base)&&!knownWarlockCantrips(c).includes("Eldritch Blast"))return false;
   if(!row||!level||(row[4]&&row[4]!==ed)||level<invocationMinLevel(ed,row)||seen.has(id))return false;
   // These legacy invocations are not revised SRD entries.
   if(ed==="2024"&&["sight","rune"].includes(id))return false;
@@ -395,11 +415,9 @@ function invocationEligible(c,id,seen=new Set()){
     const need={thirst:"blade",lifedrinker:"blade",devouring:"thirst",gift:"tome",smite:"blade",investment:"chain"}[base];
     if(need&&(!selected.includes(need)||!invocationEligible(c,need,new Set([...seen,id]))))return false;
   }else{
-    const boon=choiceOf(c,"Pact Boon")[0];
-    if(["thirst","lifedrinker"].includes(id)&&boon!=="blade")return false;
-    if(id==="chains"&&boon!=="chain")return false;
-    if(id==="book"&&boon!=="tome")return false;
-    if(id==="voice"&&boon!=="chain")return false;
+    const boon=choiceOf(c,"Pact Boon")[0],need2014=PACT_NEED_2014[id];
+    if(need2014&&boon!==need2014)return false;
+    if(id==="devouring"&&!invocationEligible(c,"thirst",new Set([...seen,id])))return false;
   }
   return true;
 }
@@ -419,7 +437,7 @@ function pactWeaponEligible(c,i,w){
     (ref.st||[]).some(([label])=>/^sentience$/i.test(label))||
     /(?:^|\n)\s*(?:\*\*)?sentience[.:]/i.test(ref.d||"")||
     /\bsentient\s+(?:magic(?:al)?\s+)?(?:weapon|\w*sword|axe|dagger|bow|spear|staff)\b/i.test(ref.d||"")))return false;
-  return /^(Simple|Martial) Melee Weapon/.test(w.cat)||ref?.kind==="magic";
+  return /^(Simple|Martial) Melee Weapon/.test(w.cat)||ref?.kind==="magic"||(ed==="2014"&&hasChoice(c,"Eldritch Invocations","improved")&&["Shortbow","Longbow","Light Crossbow","Heavy Crossbow","Crossbow, light","Crossbow, heavy"].includes(w.n));
 }
 function pactWeaponOptions(c){
   return (c.inv||[]).filter(i=>pactWeaponEligible(c,i)).map(i=>[i.id,i.n,"Record the bonded weapon; resolve conjuration, distance, attunement by other creatures and bond ending manually."]);
@@ -557,7 +575,7 @@ Object.assign(CHOICES, {
  "Lore Bonus Proficiencies":{label:"College of Lore skills",n:c=>characterSubclassLevel(c,"Bard","College of Lore")>=3?3:0,opts:c=>opt3((c.skills||[]).filter(s=>!s.p||s.loreGranted).map(s=>s.s))},
  "Magical Discoveries":{label:"Two additional prepared spells",n:c=>edOf(c)==="2024"&&characterSubclassLevel(c,"Bard","College of Lore")>=6?2:0,opts:c=>choiceSpellOptions(c,s=>s.l<=(FULL_SLOTS[clsLv(c,"Bard")]||[]).length&&["Cleric","Druid","Wizard"].some(k=>s.c.includes(k))&&!s.hb&&!s.ref&&!s.referenceOnly&&!s.rulesSummary&&!s.shadow)},
  "Elemental Affinity":{label:"Draconic damage affinity",n:c=>(draconicSorceryOwner(c)?.level||0)>=6?1:0,opts:()=>opt3(["acid","cold","fire","lightning","poison"].map(x=>[x,x.charAt(0).toUpperCase()+x.slice(1)]))},
-  "Chain Master Movement":{label:"Familiar movement",n:c=>edOf(c)==="2024"&&hasChoice(c,"Eldritch Invocations","investment")?1:0,opts:()=>opt3(["Fly 40 feet","Swim 40 feet"])},
+  "Chain Master Movement":{label:"Familiar movement",n:c=>hasChoice(c,"Eldritch Invocations","investment")?1:0,opts:()=>opt3(["Fly 40 feet","Swim 40 feet"])},
  "Strange Modifications":{label:"Reanimated Companion modifications",n:c=>reanimatorModCount(c),opts:c=>opt3(reanimatorModOptions(c))},
  "Replicate Magic Item":{label:"Known magic item plans (confirm generic eligibility)",n:c=>edOf(c)==="2024"?artificerPlanLimitsFor(c,"2024",clsLv(c,"Artificer")).known:0,opts:artificerPlanOptions},
  "Infuse Item":{label:"Known infusions and individual magic item variants",n:c=>artificerPlanLimitsFor(c,"2014",artificerInfusionLevel(c)).known,opts:artificerLegacyInfusionOptions},
@@ -630,7 +648,7 @@ for(const level of [6,7,8,9])CHOICES["Mystic Arcanum "+level]={
 };
 function wizardSpellChoicesHTML(c) {
   const choices = WIZARD_SPELL_CHOICES.map(({ choice }) => choiceHTML(c, choice)).join("");
-  return wizardBookHTML(c)+(choices ? `<p class="hint">Choose these spells from your spellbook.</p>${choices}`:"");
+  return wizardBookHTML(c)+(choices ? `<p class="hint">${wizardBookActive(c)?"Choose these spells from your spellbook.":"Until you track your spellbook, these lists show every Wizard spell of the right level. Track the spellbook above to choose only from the spells in it."}</p>${choices}`:"");
 }
 
 for(const cls of MASTERY_CLASSES)CHOICES[masteryKey(cls)]={label:cls+" weapon mastery",n:c=>CharacterProgression.isGestalt(c)?0:masteryLimit(edOf(c),cls,clsLv(c,cls)),opts:c=>masteryOptions(c,cls)};
@@ -706,16 +724,17 @@ function openThirdKnownSpells(c,subclass){
 }
 /* ---- Eldritch Invocations in a section of their own (request, 2026-11-29): the picker, the chosen ones with what they
    do, and the ones the character can't take yet with the reason ---- */
-const PACT_NAME = { blade: "Pact of the Blade", chain: "Pact of the Chain", tome: "Pact of the Tome" };
+const PACT_NAME = { talisman: "Pact of the Talisman", blade: "Pact of the Blade", chain: "Pact of the Chain", tome: "Pact of the Tome" };
 const hasInvocations = c => clsLv(c, "Warlock") > 0 && CHOICES["Eldritch Invocations"].n(c) > 0;
 function invocationWhyNot(c, row) {
   const ed = edOf(c), id = row[0], level = clsLv(c, "Warlock"), why = [];
   if ((row[4] && row[4] !== ed) || (ed === "2024" && ["sight", "rune"].includes(id))) return ""; /* not in these rules */
   const min = invocationMinLevel(ed, row); if (level < min) why.push("warlock level " + min);
   if (ed === "2014") {
-    const boon = choiceOf(c, "Pact Boon")[0], need = { thirst: "blade", lifedrinker: "blade", chains: "chain", book: "tome", voice: "chain" }[id];
+    const boon = choiceOf(c, "Pact Boon")[0], need = PACT_NEED_2014[id];
     if (need && boon !== need) why.push(PACT_NAME[need]);
-    if (SPELL_INVOCATIONS.has(id) && !knownWarlockCantrips(c).includes("Eldritch Blast")) why.push("the Eldritch Blast cantrip");
+    if (id === "devouring" && !choiceOf(c, "Eldritch Invocations").includes("thirst")) why.push("Thirsting Blade");
+    if (EB_INVOCATIONS_2014.has(id) && !knownWarlockCantrips(c).includes("Eldritch Blast")) why.push("the Eldritch Blast cantrip");
   } else {
     const need = { thirst: "blade", lifedrinker: "blade", devouring: "thirst", gift: "tome", smite: "blade", investment: "chain" }[id];
     if (need && !choiceOf(c, "Eldritch Invocations").includes(need)) why.push(INVOCATIONS.find(v => v[0] === need)[1]);
@@ -1369,6 +1388,9 @@ function characterReadiness(c) {
     }
     else for (const key of featSpellChoiceKeys(c, feat)) addChoice(feat, key);
   }
+  /* Wizard picks that otherwise sit unnoticed in Features (QA, Wizard batch 1) */
+  if (clsLv(c, "Wizard") >= 2 && edOf(c) === "2024" && CHOICES.Scholar) addChoice("Scholar", "Scholar");
+  for (const { choice, feature } of WIZARD_SPELL_CHOICES) if (CHOICES[choice].n(c) > 0) addChoice(feature, choice);
   return checks;
 }
 function readinessFollowUp(c) {
@@ -1449,6 +1471,7 @@ function pcRest(c, kind) {
   const back = [];
   if (kind === "short" || kind === "long") delete c.relentlessUses;
   delete c.wizardMemorizeReady;
+  if(kind==="long")delete c.overchannelUses;
   if(kind==="short"&&wizardMemorizeEligible(c))c.wizardMemorizeReady=true;
   if(kind==="long"&&c.artilleristCannons){delete c.artilleristCannons;back.push("Eldritch Cannons expired");}
   if(kind==="long"&&c.alchemistVials){delete c.alchemistVials;back.push("Experimental Elixirs expired");}
