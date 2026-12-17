@@ -1647,7 +1647,7 @@ function pcAbilities(c) {
   const dualChannel=CLV("Cleric")>=2&&CLV("Paladin")>=3;
   if(CLV("Cleric")>=2)add(dualChannel?"Channel Divinity (Cleric)":"Channel Divinity","Magic action",`Turn Undead: undead within 30 ft make a WIS save (DC ${wisDC}).${ed==="2024"?` Divine Spark: heal or deal radiant/necrotic damage, ${CLV("Cleric")>=18?4:CLV("Cleric")>=13?3:CLV("Cleric")>=7?2:1}d8 + ${m.wis}.`:""} Your domain adds more options.`,channelKey(c,"Cleric"));
   if(CLV("Paladin")>=3)add(dualChannel?"Channel Divinity (Paladin)":"Channel Divinity","Action",`Use an oath option${ed==="2024"?", Divine Sense"+(CLV("Paladin")>=9?" or Abjure Foes":""):""}.`,channelKey(c,"Paladin"));
-  if (has("Wild Shape")) add("Wild Shape", ed === "2024" ? "Bonus action" : "Action", (L => `Turn into a beast up to CR ${crText(L.cr)}${L.noFly && L.noSwim ? " (no flying or swimming)" : L.noFly ? " (no flying)" : ""} for ${Math.max(1, Math.floor(CLV("Druid") / 2))} hour${CLV("Druid") >= 4 ? "s" : ""}. Pick the beast, then Activate.`)(wildShapeLimit(c)), "wild");
+  if (has("Wild Shape")) add("Wild Shape", ed === "2024" || (druidSub(c) === "Circle of the Moon" && CLV("Druid") >= 2) ? "Bonus action" : "Action", (L => `Turn into a beast up to CR ${crText(L.cr)}${L.noFly && L.noSwim ? " (no flying or swimming)" : L.noFly ? " (no flying)" : ""} for ${Math.max(1, Math.floor(CLV("Druid") / 2))} hour${CLV("Druid") >= 4 ? "s" : ""}. Pick the beast, then Activate.`)(wildShapeLimit(c)), "wild");
   if (has("Second Wind")) add("Second Wind", "Bonus action", `Regain 1d10 + ${CLV("Fighter")} hit points.`, "wind");
   if (has("Action Surge")) add("Action Surge", "Free", ed==="2024"?"Take one additional action on your turn, except the Magic action.":"Take one additional action on your turn.", "surge");
   if (has("Indomitable")) add("Indomitable", "On a failed save", `Reroll a saving throw you failed${ed === "2024" ? `, adding +${CLV("Fighter")}` : ""}.`, "indom");
@@ -3794,7 +3794,8 @@ const ACT = {
       if(form==="archer")fx.attacks=[{name:"Luminous Arrow",hit:c.prof+wis,die,mod:wis,type:"radiant",ab:"wis",altNote:"Ranged spell attack, 60 ft. Use on activation or as a bonus action on a subsequent turn."}];
       if(form==="dragon"){
         if(level>=10)fx.fly=20;
-        fx.notes=[level>=10?"Dragon: fly 20 ft and hover.":"Dragon: low Intelligence and Wisdom checks and concentration saves use 10 on the d20."];
+        fx.notes=["Dragon: low Intelligence and Wisdom checks and concentration saves use 10 on the d20."];
+        if(level>=10)fx.notes.push("Dragon: fly 20 ft and hover.");
       }
       return fx;
     }},

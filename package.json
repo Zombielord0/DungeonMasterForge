@@ -11,6 +11,7 @@
     "test:c1-warcaster": "node tools/build.mjs --quiet && node test/e2e/c1-warcaster.cjs",
     "test:c1-progression": "node tools/build.mjs --quiet && node test/e2e/c1-generated-progression.cjs",
     "test:c1-artificer": "node tools/build.mjs --quiet && node test/e2e/c1-artificer.cjs",
+    "test:c1-druid": "node tools/build.mjs --quiet && node test/e2e/c1-druid.cjs",
     "test:companion-custom": "node tools/build.mjs --quiet && node test/e2e/companion-custom.cjs",
     "test:c1-multiclass": "node tools/build.mjs --quiet && node test/e2e/c1-multiclass.cjs",
     "test:c1-online-stored-spell": "node tools/build.mjs --quiet && node test/e2e/c1-online-stored-spell.cjs",
