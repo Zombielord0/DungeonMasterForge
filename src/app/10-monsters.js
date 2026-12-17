@@ -966,10 +966,14 @@ function mbCompile(f, id) {
   const avg = n ? Math.max(1, Math.floor(n * (die + 1) / 2) + conT) : 1;
   const sp = [`${mbNum(f.speed.walk) ?? 0} ft.`];
   ["burrow", "climb", "fly", "swim"].forEach(k => { if (mbNum(f.speed[k])) sp.push(`${k} ${f.speed[k]} ft.${k === "fly" && f.speed.hover ? " (hover)" : ""}`); });
-  const skills = Object.entries(f.skills).filter(([, l]) => l).map(([k, l]) => `${k} ${sgn(mods[MB_SKILLS[k]] + pb * l)}`);
+  /* "Edit a copy": a number the book printed is kept while the things it depends on (level, ability score, CR) are untouched */
+  const ov = f.ov || {}, sameIn = (o, ab) => o && o.cr === cr && o.score === clamp(+f.scores[ab] || 10, 1, 30);
+  const skills = Object.entries(f.skills).filter(([, l]) => l).map(([k, l]) => { const o = ov.skills && ov.skills[k]; return `${k} ${o && o.lvl === l && sameIn(o, MB_SKILLS[k]) ? o.val : sgn(mods[MB_SKILLS[k]] + pb * l)}`; });
+  (ov.extra || []).forEach(x => skills.push(x)); /* printed skills the builder has no chip for (an odd spelling, a note) */
   const perc = f.skills.Perception ? mods[4] + pb * f.skills.Perception : mods[4];
+  const percOv = ov.passive && ov.passive.lvl === (f.skills.Perception || 0) && sameIn(ov.passive, 4) ? ov.passive.val : null;
   const sen = [["blind", "blindsight"], ["dark", "darkvision"], ["tremor", "tremorsense"], ["true", "truesight"]].filter(([k]) => mbNum(f.senses[k])).map(([k, w]) => `${w} ${f.senses[k]} ft.`);
-  sen.push(`passive Perception ${10 + perc}`);
+  sen.push(`passive Perception ${percOv ?? 10 + perc}`);
   const L = k => (f[k] || []).filter(x => x.n.trim() || x.t.trim()).map(x => [x.n.trim() || MB_LISTS[k], x.t.trim()]);
   return {
     id: id || "custom-x", key: f.id, n: f.name.trim() || "Unnamed monster", cr, type: f.type, sub: f.sub.trim(), size: f.size, al: f.al.trim(),
@@ -994,8 +998,9 @@ function mbFromMonster(m) {
   ["fly", "swim", "climb", "burrow"].forEach(k => { const r = new RegExp(k + " (\\d+)").exec(m.speed || ""); if (r) f.speed[k] = +r[1]; });
   if(m.bossKit)f.bossKit=JSON.parse(JSON.stringify(m.bossKit));
   f.saves = MB_ABS.map((a, i) => (m.saves || []).some(s => s.startsWith(a + " ")) ? i : -1).filter(i => i >= 0);
-  const pb = bsPB(m.cr);
-  (m.skills || []).forEach(s => { const r = /^(.+) ([+-]\d+)$/.exec(s); if (!r || MB_SKILLS[r[1]] === undefined) return; const base = mod(m.scores[MB_SKILLS[r[1]]]); f.skills[r[1]] = +r[2] >= base + 2 * pb ? 2 : 1; });
+  const pb = bsPB(m.cr); f.ov = {};
+  (m.skills || []).forEach(s => { const r = /^(.+) ([+-]\d+)$/.exec(s); if (r) { const key = Object.keys(MB_SKILLS).find(k => k.toLowerCase() === r[1].toLowerCase()); if (key) r[1] = key; } if (!r || MB_SKILLS[r[1]] === undefined) { (f.ov.extra = f.ov.extra || []).push(s); return; } const base = mod(m.scores[MB_SKILLS[r[1]]]); const lvl = +r[2] >= base + 2 * pb ? 2 : 1; f.skills[r[1]] = lvl; (f.ov.skills = f.ov.skills || {})[r[1]] = { lvl, val: r[2], cr: m.cr, score: clamp(+m.scores[MB_SKILLS[r[1]]] || 10, 1, 30) }; });
+  const pp = /passive Perception (\d+)/.exec(m.senses || ""); if (pp) f.ov.passive = { val: +pp[1], lvl: f.skills.Perception || 0, cr: m.cr, score: clamp(+m.scores[4] || 10, 1, 30) };
   f.senses = { dark: "", blind: "", tremor: "", true: "" };
   [["dark", "darkvision"], ["blind", "blindsight"], ["tremor", "tremorsense"], ["true", "truesight"]].forEach(([k, w]) => { const r = new RegExp(w + " (\\d+)").exec(m.senses || ""); if (r) f.senses[k] = +r[1]; });
   Object.keys(MB_LISTS).filter(k => k !== "phases").forEach(k => f[k] = (m[k] || []).map((a,i) => Array.isArray(a)?({n:a[0],t:a[1]}):({n:"Lair action "+(i+1),t:String(a)})));

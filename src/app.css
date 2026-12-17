@@ -2426,6 +2426,8 @@ nav a[data-view=live]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .cc-box .cc-row{gap:10px;flex-wrap:wrap;align-items:flex-end}
 .cc-box .cc-row .field{flex:1 1 140px;min-width:0}
 .cc-box textarea{width:100%;box-sizing:border-box}
+.cc-box .field:not(.cc-score-grid .field){display:block}
+.cc-box .field input:not([type=file]):not([type=checkbox]),.cc-box .field select{display:block;width:100%;box-sizing:border-box}
 .cc-score-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .cc-score-grid input{width:100%;box-sizing:border-box}
 @media (max-width:560px){.cc-score-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
