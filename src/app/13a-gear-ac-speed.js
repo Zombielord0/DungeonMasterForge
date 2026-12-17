@@ -826,6 +826,8 @@ function pcAttacks(c) {
   }
   // Radiant Strikes is an attack rider, never a separate spell-slot cost.
   if(ed==="2024"&&clsLv(c,"Paladin")>=11)out.filter(a=>a.unarmed||(a.iid&&a.melee)).forEach(a=>a.extra.push("1d8 radiant (Radiant Strikes)"));
+  /* 2014 Improved Divine Smite (level 11): every melee weapon hit deals an extra 1d8 radiant; it does not apply to Unarmed Strikes. */
+  if(ed==="2014"&&clsLv(c,"Paladin")>=11)out.filter(a=>a.iid&&a.melee).forEach(a=>a.extra.push("1d8 radiant (Improved Divine Smite)"));
   if(ed==="2024"&&clsLv(c,"Death Knight")>=11)out.filter(a=>a.unarmed||(a.iid&&a.melee)).forEach(a=>a.extra.push("1d8 necrotic (Runic Strikes)"));
   // active abilities
   F.atk.forEach(x => out.filter(ATK_F[x.f] || ATK_F.all).forEach(a => { if (x.hit) a.hit += x.hit; if (x.dmg) a.dmgB += x.dmg; if (x.extra) a.extra.push(x.extra); if (x.adv) a.tags.push(x.adv); else if (x.label) a.tags.push(x.label); }));
