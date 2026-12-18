@@ -1055,7 +1055,8 @@ function tvInitRows(c, e, o = {}) {
   // Shared-turn companions are displayed with the owner without adding an initiative step.
   const rows=encOrder(c,e).flatMap(row=>row.foe?[row]:[row,...e.enemies.filter(m=>m.summoned?.duringOwner&&encounterAllyOwner(m)===row.key&&encounterCreaturePresent(m,e,c))
     .map(m=>({key:m.id,name:m.name,foe:true,ally:true,ownerTurn:row.key}))]);
-  return rows.map(row => {
+  /* an enemy the DM has hidden (m.hidden) is in nobody's turn order until revealed: not on the TV, players' phones or the live table */
+  return rows.filter(row => !(row.foe && e.enemies.find(x => x.id === row.key)?.hidden)).map(row => {
     const m = row.foe ? e.enemies.find(x => x.id === row.key) : null;
     const state = !m ? "" : m.hp <= 0 ? "Down" : m.hp <= m.max / 2 ? "Bloodied" : "";
     const alias = m && (HOST.tokens || []).find(t => t.foeId === m.id && typeof t.alias === "string"); /* a disguised foe keeps its disguise in the turn order too */
@@ -1177,7 +1178,9 @@ function tokFree(tx, ty) { // the nearest floor square to (tx,ty) without a toke
 function tokAdd(name, kind, room, source = {}) {
   const d = currentMap; if (!d || !name) return;
   const o = (room && d.rooms.find(r => r.num === room)) || d.rooms[0], [x, y] = o ? tokFree(o.cx, o.cy) : tokFree(d.W >> 1, d.H >> 1);
-  HOST.tokens.push({ id: uid("t"), name: tokName(String(name).slice(0, 36)), kind, x, y, campaignId: curCampForMap()?.id || null, ...source });
+  const tok = { id: uid("t"), name: tokName(String(name).slice(0, 36)), kind, x, y, campaignId: curCampForMap()?.id || null, ...source };
+  if (source.foeId && source.encounterId) { const enc = findEnc(curCampForMap(), source.encounterId); if (enc?.enemies.find(m => m.id === source.foeId)?.hidden) tok.hidden = true; } /* a hidden enemy's token starts hidden */
+  HOST.tokens.push(tok);
 }
 /* a name already on the map gets numbered: the first "Goblin" becomes "Goblin 1", the next is "Goblin 2" (2026-11-24) */
 const tokBase = n => String(n).replace(/ \d+$/, "");
@@ -1214,7 +1217,7 @@ $("#tokList").addEventListener("click", e => {
   const marks = e.target.closest("[data-tokmarks]");
   if (marks) { liveCondOpen(marks.dataset.tokmarks); return; }
   const hide = e.target.closest("[data-tokhide]");
-  if (hide) { const t = HOST.tokens.find(x => x.id === hide.dataset.tokhide); if (t) { if (t.hidden) delete t.hidden; else t.hidden = true; tokChanged(); } return; }
+  if (hide) { const t = HOST.tokens.find(x => x.id === hide.dataset.tokhide); if (t) { const on = !t.hidden; if (t.foeId && t.encounterId) { const c = curCampForMap(), enc = findEnc(c, t.encounterId), m = enc?.enemies.find(x => x.id === t.foeId); if (m) { foeHideApply(enc, [m], on); Store.save(c); if (typeof rerenderEnc === "function") rerenderEnc(c, enc); return; } } if (on) t.hidden = true; else delete t.hidden; tokChanged(); } return; }
   const real = e.target.closest("[data-tokreal]");
   if (real) { const t = HOST.tokens.find(x => x.id === real.dataset.tokreal); if (t) { delete t.alias; tokChanged(); } return; }
   const a = e.target.closest("[data-tokalias]"); if (!a) return;

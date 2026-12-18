@@ -1465,6 +1465,7 @@ function encCard(c, e) {
       <button class="btn sm" type="button" data-ea="complete" data-eid="${e.id}" title="Finish the fight: mark it Done and offer to award its XP">✔ Complete combat</button>
       <button class="btn sm ${fighting ? "" : "primary"}" data-ea="roll" data-eid="${e.id}">🎲 Roll enemy initiative</button>
       <label class="chk-inline" title="One initiative roll for each kind of monster, so all the goblins act together"><input type="checkbox" data-ef="groupInit" data-eid="${e.id}" ${e.groupInit ? "checked" : ""}> Group by monster</label>
+      ${foeHideBarHTML(e, c)}
       <button class="btn sm ${fighting ? "primary" : ""}" data-ea="next" data-eid="${e.id}" ${order.length ? "" : "disabled"}>Next turn ▶</button>
       ${combatUndoAvailable(e) ? `<button class="btn sm" type="button" data-ea="undo" data-eid="${esc(e.id)}">Undo combat action</button>` : ""}
       <button class="btn sm" data-ea="reset" data-eid="${e.id}">Reset</button>
@@ -1476,14 +1477,14 @@ function encCard(c, e) {
     ${order.length ? `<div class="init-strip">${order.map(o => `<span class="init-chip ${o.foe && !o.ally ? "foe" : "pc"} ${o.down ? "down" : ""} ${e.turn === o.key ? "cur" : ""}">${e.turn === o.key ? "▶ " : ""}${esc(o.name)} <b>${o.init}</b></span>`).join("")}</div>` : ""}
     ${combatHistoryHTML(e)}
     <table class="foes"><thead><tr><th>${e.enemies.some(m=>encounterAlly(m)&&encounterCreaturePresent(m,e,c))?"Creature":"Enemy"}</th><th>AC</th><th>HP</th><th>Damage / heal</th><th>Init</th><th>Conditions</th><th></th></tr></thead><tbody>
-      ${e.enemies.filter(m=>encounterCreaturePresent(m,e,c)).map(m => `<tr class="${m.hp <= 0 ? "down" : ""} ${e.turn === m.id ? "cur" : ""}">
-        <td><input type="text" data-ef="mname" data-eid="${e.id}" data-mid="${m.id}" value="${esc(m.name)}" aria-label="${encounterAlly(m)?"Ally":"Enemy"} name">${m.summoned?`<div class="k">Summoned ally · ${esc(m.summoned.spell)}</div>`:m.fungal?`<div class="k">Fungal Infestation ally</div>`:m.boss ? `<div class="k">${esc(m.stat)} stat block · CR ${crLabel(m.cr)}</div>` : `<div class="k">CR ${crLabel(m.cr)}</div>`}</td>
+      ${e.enemies.filter(m=>encounterCreaturePresent(m,e,c)).map(m => `<tr class="${m.hp <= 0 ? "down" : ""} ${e.turn === m.id ? "cur" : ""} ${m.hidden ? "foe-hidden" : ""}">
+        <td>${m.hidden ? '<div class="k foe-hid-tag">🙈 Hidden from players</div>' : ""}<input type="text" data-ef="mname" data-eid="${e.id}" data-mid="${m.id}" value="${esc(m.name)}" aria-label="${encounterAlly(m)?"Ally":"Enemy"} name">${m.summoned?`<div class="k">Summoned ally · ${esc(m.summoned.spell)}</div>`:m.fungal?`<div class="k">Fungal Infestation ally</div>`:m.boss ? `<div class="k">${esc(m.stat)} stat block · CR ${crLabel(m.cr)}</div>` : `<div class="k">CR ${crLabel(m.cr)}</div>`}</td>
         <td><b>${m.ac}</b></td>
         <td style="min-width:110px"><div class="row" style="gap:4px;align-items:center"><input type="number" data-ef="hp" data-eid="${e.id}" data-mid="${m.id}" value="${m.hp}" style="width:64px" aria-label="Current HP"><span class="muted">/ ${m.max}</span></div><div class="hpbar"><i style="width:${hpPct(m)}%;background:${hpPct(m) > 50 ? "var(--green)" : hpPct(m) > 0 ? "var(--gold)" : "var(--red)"}"></i></div></td>
         <td><div class="row" style="gap:4px"><input type="number" min="0" data-amt="${m.id}" placeholder="0" style="width:58px" aria-label="Amount"><button class="btn sm danger" data-ea="dmg" data-eid="${e.id}" data-mid="${m.id}" title="Apply damage">−</button><button class="btn sm" data-ea="heal" data-eid="${e.id}" data-mid="${m.id}" title="Heal">+</button></div></td>
         <td>${m.summoned?.duringOwner?"Owner’s turn":encounterAlly(m)&&!m.summoned?.ownInit?"After owner":`<input type="number" data-ef="init" data-eid="${e.id}" data-mid="${m.id}" value="${m.init}" style="width:56px" aria-label="Initiative">`}</td>
         <td>${(m.conds || []).length || m.conc ? `<div class="enc-conds">${m.conc ? `<span class="fight-chip conc">◎ ${esc(m.conc.spell)}</span>` : ""}${(m.conds || []).map(cd => `<span class="fight-chip">${esc(fightCondLabel(cd.k))}</span>`).join("")}</div>` : ""}<input type="text" data-ef="cond" data-eid="${e.id}" data-mid="${m.id}" value="${esc(m.cond)}" placeholder="prone, poisoned…" aria-label="Conditions"></td>
-        <td><button class="icon-btn" data-ea="delMon" data-eid="${e.id}" data-mid="${m.id}" title="Remove">✕</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No enemies yet. Add some below.</td></tr>`}
+        <td>${encounterAlly(m) ? "" : foeHideBtn(e, m)}<button class="icon-btn" data-ea="delMon" data-eid="${e.id}" data-mid="${m.id}" title="Remove">✕</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No enemies yet. Add some below.</td></tr>`}
     </tbody></table>
     ${(c.party || []).length ? `<div class="pc-init"><span class="muted" style="font-size:14px">Hero initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${e.id}" data-pid="${p.id}" value="${e.pcInit && e.pcInit[p.id] !== undefined ? e.pcInit[p.id] : ""}" style="width:56px"></label>`).join("")}</div>` : `<p class="hint" style="margin:6px 0 0">Add heroes on the Party tab to track their initiative here too.</p>`}
     <div class="row add-foe"><input type="search" list="encMonList" data-addsel="${e.id}" placeholder="Search every monster to add… (try “gob” or “dragon”)" autocomplete="off" aria-label="Search monsters to add" style="flex:1;min-width:200px"><input type="number" min="1" max="20" value="1" data-addn="${e.id}" style="width:70px;flex:0 0 70px" aria-label="Count"><button class="btn sm" data-ea="addMon" data-eid="${e.id}">+ Add enemy</button></div>
@@ -1793,6 +1794,24 @@ function combatHistoryHTML(e) {
     <ol class="plain">${rows.map(row => `<li>${esc(row.label)}${row.undone ? ' <span class="muted">· Undone</span>' : ""}</li>`).join("")}</ol>
   </details>`;
 }
+/* Hiding enemies (2026-12-18): m.hidden keeps an enemy out of the TV, players' phones and the live table (its map token is hidden too)
+   until the DM reveals it. The DM's own windows show everything, with a Hidden tag. */
+function foeHideApply(e, list, on) {
+  const ids = new Set(list.map(m => m.id));
+  list.forEach(m => { if (on) m.hidden = true; else delete m.hidden; });
+  (HOST.tokens || []).forEach(t => { if (t.foeId && t.encounterId === e.id && ids.has(t.foeId)) { if (on) t.hidden = true; else delete t.hidden; } });
+  if (typeof fogSaveLocal === "function") fogSaveLocal();
+  if (typeof refreshHostedTokens === "function") refreshHostedTokens();
+}
+function foeHideBtn(e, m) {
+  return `<button class="icon-btn foe-hide-btn" type="button" data-ea="hide" data-eid="${esc(e.id)}" data-mid="${esc(m.id)}" aria-pressed="${!!m.hidden}" title="${m.hidden ? "Hidden from players. Click to reveal." : "Visible to players. Click to hide."}" aria-label="${m.hidden ? "Reveal " : "Hide "}${esc(m.name)} ${m.hidden ? "to" : "from"} players">${m.hidden ? "🙈" : "👁"}</button>`;
+}
+function foeHideBarHTML(e, c) {
+  const foes = e.enemies.filter(m => !encounterAlly(m) && encounterCreaturePresent(m, e, c)), n = foes.filter(m => m.hidden).length, id = esc(e.id);
+  return `<button class="btn sm" type="button" data-ea="hideAll" data-eid="${id}" ${foes.length && n < foes.length ? "" : "disabled"} title="Hide every enemy from the TV, players' phones and the live table until you reveal them">🙈 Hide all enemies</button>`
+    + `<button class="btn sm" type="button" data-ea="revealAll" data-eid="${id}" ${n ? "" : "disabled"} title="Show every hidden enemy to the players">👁 Reveal all${n ? ` (${n} hidden)` : ""}</button>`
+    + `<label class="chk-inline" title="Enemies you add from now on start hidden from players"><input type="checkbox" data-ef="hideNew" data-eid="${id}" ${e.hideNew ? "checked" : ""}> Add new enemies hidden</label>`;
+}
 const encPending = new Set();
 function rerenderEnc(c, e) {
   // Deferred so a focused input being replaced (which fires blur/change) can't re-enter mid-update.
@@ -1965,6 +1984,13 @@ async function encClick(ev) {
     c.encounters = c.encounters.filter(x => x !== e); Store.save(c); refreshHostedTokens(); renderTracker(); return;
   }
   const m = e.enemies.find(x => x.id === b.dataset.mid);
+  if (a === "hide" || a === "hideAll" || a === "revealAll") {
+    if (Store.readOnly || window.Portal?.cloud && !Portal.isDM()) return;
+    const foes = e.enemies.filter(x => !encounterAlly(x) && encounterCreaturePresent(x, e, c));
+    if (a === "hide") { if (!m) return; foeHideApply(e, [m], !m.hidden); toast(m.hidden ? `${m.name} is hidden from players` : `${m.name} is revealed to players`); }
+    else { foeHideApply(e, foes, a === "hideAll"); toast(a === "hideAll" ? "All enemies hidden from players" : "All enemies revealed to players"); }
+    Store.save(c); rerenderEnc(c, e); return;
+  }
   let before = ["dmg", "heal", "roll", "next", "summonEnd"].includes(a) ? combatSnapshot(e) : null;
   const damageBefore=["dmg","heal"].includes(a)?combatConcentrationSnapshot(c,e,m?.summoned?.companion?m.summoned.pcId:null):null;
   if (a === "undo") { combatUndo(c, e); Store.save(c); rerenderEnc(c, e); return; }
@@ -2046,6 +2072,7 @@ async function encClick(ev) {
       rows.forEach(r => { if (e.groupInit && groupRoll !== null) { r.init = groupRoll; return; } r.init = 1 + Math.floor(Math.random() * 20) + foeInit(r.stat, c, r.statEdition, r.statRef); if (e.groupInit) groupRoll = r.init; });
       toast(`${n > 1 ? n + " " + nm + "s join" : nm + " joins"} the turn order (initiative ${rows.map(r => r.init).join(", ")}).`);
     }
+    if (e.hideNew) rows.forEach(r => r.hidden = true);
     e.enemies.push(...rows);
   } else if (a === "roll") {
     /* re-rolling a fight already under way starts it again at round 1, so ask first (2026-11-24) */
@@ -2115,6 +2142,7 @@ function onEncField(ev, commit) {
   const before = tracked ? combatSnapshot(e) : null;
   const companionBefore=f==="hp"&&m?.summoned?.companion?combatConcentrationSnapshot(c,e,m.summoned.pcId):null;
   if (f === "groupInit") e.groupInit = t.checked;
+  else if (f === "hideNew") e.hideNew = t.checked;
   else if (f === "name" || f === "notes") e[f] = t.value;
   else if (f === "status") {
     if(t.value==="Active"&&e.enemies.some(m=>m.summoned?.companion&&!m.summoned.ended&&encounterCompanionLinkConflict(Store.list(),c,e,m,m.summoned))){t.value=e.status;toast("A companion is linked to another active encounter.");return;}
