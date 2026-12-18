@@ -78,6 +78,17 @@ async function itemArtForCard(ed, item) {
   const local=await compendiumArtIO("readonly",store=>store.get(entityArtKey(scope,identity,"item"))).catch(()=>null);
   return compendiumArtValid(local) && compendiumArtScope()===scope ? local : null;
 }
+/* a monster's own Compendium picture, for its map tokens (2026-12-18): the account's copy when signed in, else this browser's, as the reader shows it */
+async function monsterArtFor(identity) {
+  const scope=compendiumArtScope(),owner=AccountArt.scope();
+  if(!identity || !scope)return null;
+  if(owner)try {
+    const result=await AccountArt.get("monster",identity,owner);
+    if(result.version>0)return compendiumArtValid(result.image)?result.image:null;
+  }catch{if(AccountArt.scope()!==owner)return null;}
+  const local=await compendiumArtIO("readonly",store=>store.get(entityArtKey(scope,identity,"monster"))).catch(()=>null);
+  return compendiumArtValid(local) && compendiumArtScope()===scope ? local : null;
+}
 function mountEntityArt(dialog, title, identity, kind) {
   const scope = compendiumArtScope();
   if (!scope || !identity) return dialog;
@@ -114,7 +125,7 @@ function mountEntityArt(dialog, title, identity, kind) {
     status.textContent = message;
     try { await action(); }
     catch (error) { if (current()) status.textContent = error.message || "Couldn't save that image."; }
-    finally { busy = add.disabled = remove.disabled = migrate.disabled = false; }
+    finally { busy = add.disabled = remove.disabled = migrate.disabled = false; if (kind === "monster" && typeof tokArtChanged === "function") tokArtChanged(); }
   }
   add.onclick = () => { if (current()) input.click(); };
   input.onchange = () => {

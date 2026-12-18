@@ -499,6 +499,28 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
         return Array.from(cv.getContext("2d").getImageData(Math.round(x * CS + CS / 2), Math.round(TOP + y * CS + CS / 2), 1, 1).data);
       }).catch(e => String(e));
       check("a token with a portrait draws the picture", Array.isArray(px) && px[0] > 200 && px[1] < 60 && px[2] < 60, JSON.stringify(px));
+      // 2026-12-18: a foe token uses the picture added to its monster in the Compendium, and a hero typed by name finds its sheet's portrait
+      const auto = await op.evaluate(async () => {
+        const pic = colour => { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const g = cv.getContext("2d"); g.fillStyle = colour; g.fillRect(0, 0, 64, 64); return cv.toDataURL("image/webp", .8); };
+        const blue = pic("#0000ff"), green = pic("#00ff00");
+        const c = curCampForMap(), ed = campaignEdition(c);
+        bsLoad(); const gob = BS.data[ed].find(m => !m.src && monByName(BS.data[ed], m.n) === m), ref = bsPrintingRef(gob, ed);
+        await compendiumArtIO("readwrite", s => s.put(blue, entityArtKey(compendiumArtScope(), ["printing", ref], "monster")));
+        c.encounters = c.encounters || []; c.encounters.push({ id: "encPic", name: "Pics", enemies: [{ id: "fPic", name: "Sneaky", stat: gob.n, statEdition: ed, statRef: ref }] }); Store.save(c);
+        const linked = { id: "tf1", name: "Sneaky", kind: "foe", x: 1, y: 1, campaignId: c.id, encounterId: "encPic", foeId: "fPic" };
+        const byName = { id: "tf2", name: gob.n + " 2", kind: "foe", x: 1, y: 1, campaignId: c.id };
+        const none = { id: "tf3", name: "Nobody Here", kind: "foe", x: 1, y: 1, campaignId: c.id };
+        tokPic(linked); tokPic(byName); tokPic(none);
+        await new Promise(r => setTimeout(r, 400));
+        const hero = pcEnsure(generateCharacter({ seed: "GRN", name: "Greta", cls: "Fighter", ed: "2024", level: 1 })); hero.portrait = green; PCS.roster.push(hero); pcPersist();
+        const typed = { id: "tp1", name: "Greta", kind: "pc", x: 1, y: 1, campaignId: c.id };
+        const before = tokPic(linked) === blue && tokPic(byName) === blue && tokPic(none) === null && tokPic(typed) === green;
+        await compendiumArtIO("readwrite", s => s.delete(entityArtKey(compendiumArtScope(), ["printing", ref], "monster"))); tokArtChanged();
+        await new Promise(r => setTimeout(r, 300));
+        return { before, after: tokPic(linked) === null };
+      }).catch(e => ({ err: String(e) }));
+      check("a foe token uses its monster's Compendium picture (by its fight's printing and by name); a hero typed by name uses its portrait", auto.before === true, JSON.stringify(auto));
+      check("removing the Compendium picture takes it off the token", auto.after === true, JSON.stringify(auto));
 
       // ---- each player's scene
       await op.goto(URL + "#map"); await op.waitForFunction(() => typeof renderMap === "function");

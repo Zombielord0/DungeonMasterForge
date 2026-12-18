@@ -480,7 +480,10 @@ function tokPic(t) {
   if (t.kind === "pc") {
     const p = t.partyId && c ? (c.party || []).find(x => x.id === t.partyId) : c ? (c.party || []).find(x => x.name === t.name || x.name === tokBase(t.name)) : null;
     const pc = p && p.pcId ? (typeof partyPCById === "function" ? partyPCById(p.pcId) : null) || PCS.roster.find(x => x.id === p.pcId) : null;
-    s = pc && pc.portrait;
+    /* a hero typed by name, or a party entry with no sheet linked: the one character in the roster with that name (2026-12-18) */
+    const named = pc || p && p.pcId ? null : PCS.roster.filter(x => x.name && (x.name === t.name || x.name === tokBase(t.name)));
+    const who = pc || (named && named.length === 1 ? named[0] : null);
+    s = who && ((typeof window.ruRosterPortraitURL === "function" && window.ruRosterPortraitURL(who)) || who.portrait);
   } else if (t.kind === "npc") {
     const n = c && (c.npcs || []).find(x => x.name === t.name || x.name === tokBase(t.name));
     if (n && n.img) {
@@ -492,12 +495,50 @@ function tokPic(t) {
     }
   } else if (t.kind === "foe") {
     if (!tokLibLoaded) { tokLibLoaded = true; if (!MB.lib.length) mbLoadLib(); }
-    const m = MB.lib.find(x => x.pic && (x.name === t.name || x.name === tokBase(t.name)));
+    const enemy = tokEnemy(t, c), stat = enemy && enemy.stat || tokBase(t.name);
+    const m = MB.lib.find(x => x.pic && (x.name === t.name || x.name === tokBase(t.name) || x.name === stat));
     s = (m && m.pic) || t.pic;
+    if (!picOk(s)) return tokMonsterArt(c, enemy, stat);
   }
   return picOk(s) ? s : null;
 }
-function tokRedraw() { if (currentMap) { drawMapDM(); if (HOST.on) hostSend(); } }
+/* the encounter foe behind a token, when it was added from a fight */
+function tokEnemy(t, c) {
+  const e = t.encounterId && c ? (c.encounters || []).find(x => x.id === t.encounterId) : null;
+  return e && t.foeId ? (e.enemies || []).find(x => x.id === t.foeId) || null : null;
+}
+/* the picture added to a monster in the Compendium or Monster Manual (13g1), for its foe tokens (2026-12-18).
+   Which monster: the foe's own printing (statRef), else a My monsters entry by name, else the campaign's rules' monster by name.
+   Read once per monster and kept in TOK_MONART (key: art scope + identity); the token draws its letters until it arrives. */
+const TOK_MONART = new Map();
+function tokMonsterIdentity(c, enemy, stat) {
+  if (enemy && typeof enemy.statRef === "string") return ["printing", enemy.statRef];
+  const own = MB.lib.find(x => x.name === stat); if (own && own.id) return ["custom", own.id];
+  if (typeof bsLoad !== "function" || !stat) return null;
+  bsLoad();
+  const ed = enemy && (enemy.statEdition === "2014" || enemy.statEdition === "2024") ? enemy.statEdition : c ? campaignEdition(c) : "2024";
+  const mon = monByName(BS.data[ed] || [], stat);
+  return mon ? ["printing", bsPrintingRef(mon, ed)] : null;
+}
+function tokMonsterArt(c, enemy, stat) {
+  if (typeof monsterArtFor !== "function") return null;
+  const scope = compendiumArtScope(); if (!scope) return null;
+  const id = tokMonsterIdentity(c, enemy, stat); if (!id) return null;
+  const key = JSON.stringify([scope, id]);
+  if (!TOK_MONART.has(key)) {
+    TOK_MONART.set(key, null);
+    if (TOK_MONART.size > 200) TOK_MONART.delete(TOK_MONART.keys().next().value);
+    monsterArtFor(id).then(u => { if (u && compendiumArtValid(u)) { TOK_MONART.set(key, u); tokRedraw(); } }).catch(() => {});
+  }
+  const u = TOK_MONART.get(key);
+  return u && compendiumArtValid(u) ? u : null;
+}
+function tokRedraw() {
+  if (currentMap) { drawMapDM(); if (HOST.on) hostSend(); }
+  if (typeof liveRefresh === "function" && LIVE.role === "dm" && liveOnLiveMap()) liveRefresh(); /* a picture that arrives late reaches the live table too */
+}
+/* a monster's Compendium picture was added, changed or removed: read it again for its tokens */
+function tokArtChanged() { TOK_MONART.clear(); tokRedraw(); }
 /* the loaded picture for a token, or null while it is still loading (the token draws its letters meanwhile) */
 function tokImage(t) {
   const u = tokPic(t); if (!u) return null;
