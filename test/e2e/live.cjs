@@ -29,7 +29,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const code = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].code);
     const plCtx = await mkCtx(), pl = await plCtx.newPage(); watch(pl, "pia");
     await signUp(pl, "Pia", "pia@example.com"); await pl.waitForSelector("#jCode");
-    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]");
+    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]"); await pl.click('#partyPick [data-pick="later"]');
     await pl.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
     const piaId = await pl.evaluate(async () => (await (await fetch("/api/me")).json()).user.id);
     await dm.waitForTimeout(2000);
@@ -101,7 +101,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     {
       const rexCtx = await mkCtx(), rex = await rexCtx.newPage(); watch(rex, "rex");
       await signUp(rex, "Rex", "rex@example.com"); await rex.waitForSelector("#jCode");
-      await rex.fill("#jCode", code); await rex.fill("#jName", "Rex"); await rex.click("#joinForm button[type=submit]");
+      await rex.fill("#jCode", code); await rex.fill("#jName", "Rex"); await rex.click("#joinForm button[type=submit]"); await rex.click('#partyPick [data-pick="later"]');
       await rex.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
       const rexId = await rex.evaluate(async () => (await (await fetch("/api/me")).json()).user.id);
       await dm.evaluate(() => liveHostStop());
@@ -310,7 +310,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     {
       const rexCtx2 = await mkCtx(), rex2 = await rexCtx2.newPage(); watch(rex2, "rex2");
       await signUp(rex2, "Rex", "rex2@example.com"); await rex2.waitForSelector("#jCode");
-      await rex2.fill("#jCode", code); await rex2.fill("#jName", "Rex"); await rex2.click("#joinForm button[type=submit]");
+      await rex2.fill("#jCode", code); await rex2.fill("#jName", "Rex"); await rex2.click("#joinForm button[type=submit]"); await rex2.click('#partyPick [data-pick="later"]');
       await rex2.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
       await pl2.waitForFunction(() => LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open", null, { timeout: 20000 }).catch(() => { });
       await pl2.evaluate(() => { location.hash = "#whispers"; });
@@ -336,7 +336,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       await phoneCtx.addInitScript(() => { window.__liveLog = []; const o = RTCPeerConnection.prototype.createDataChannel; RTCPeerConnection.prototype.createDataChannel = function (...a) { const dc = o.apply(this, a); dc.addEventListener("message", e => { if (typeof e.data === "string") window.__liveLog.push(e.data); }); return dc; }; });
       const pip = await phoneCtx.newPage(); watch(pip, "pip");
       await signUp(pip, "Pip", "pip@example.com"); await pip.waitForSelector("#jCode");
-      await pip.fill("#jCode", code); await pip.fill("#jName", "Pip"); await pip.click("#joinForm button[type=submit]");
+      await pip.fill("#jCode", code); await pip.fill("#jName", "Pip"); await pip.click("#joinForm button[type=submit]"); await pip.click('#partyPick [data-pick="later"]');
       await pip.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
       const pipId = await pip.evaluate(async () => (await (await fetch("/api/me")).json()).user.id);
       // the DM is still live on the second map: add Pip's token with a portrait, a hidden foe and a foe with a nasty name
