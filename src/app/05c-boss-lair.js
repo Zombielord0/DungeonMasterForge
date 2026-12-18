@@ -322,6 +322,7 @@ document.addEventListener("click",ev=>{
    No HP, rules text, DCs or hidden markers are included in player rendering. All map painting happens below fog. */
 function bossMapMarkers(d,e,player=false){
   const b=e?.bossKit;if(!b||!b.config.mapKey||b.config.mapKey!==fogKey(d.params))return [];
+  if(player&&bossOwner(e)?.hidden)return []; /* players see no lair markers while the boss is hidden */
   const s=b.state,out=[];
   const add=(v,state,kind)=>{if(v.x==null||v.y==null||v.x>=d.W||v.y>=d.H||player&&!v.visible)return;out.push({x:v.x,y:v.y,radius:kind==="hazard"?v.radius||0:0,label:player?(v.publicLabel||"Objective"):(v.name||"Objective"),state,kind});};
   for(const o of b.config.objects){const v=s.objects[o.id];if(v)add(o,v.hp===0?"destroyed":v.disabled?"disabled":"active","object");}
@@ -337,6 +338,7 @@ function bossDrawMarkers(g,marks){
 }
 function bossPublicClocks(e){
   const b=e?.bossKit;if(!b)return [];
+  if(bossOwner(e)?.hidden)return []; /* a hidden boss keeps its lair clocks hidden too (owner, 2026-12-18) */
   return b.config.clocks.filter(k=>k.visible).slice(0,6).map(k=>({label:k.publicLabel||"Objective",value:b.state.clocks[k.id].value,max:k.max,stopped:b.state.clocks[k.id].stopped}));
 }
 function bossDrawClocks(cv,e){

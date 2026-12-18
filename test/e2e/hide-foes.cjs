@@ -63,6 +63,14 @@ const server = http.createServer((req, res) => {
     m.hidden = true; const a = tokenPublic().length; delete m.hidden; return { a, b: tokenPublic().length };
   }, eid);
   check("a hidden enemy's token is never shown, even if it was saved on another map", other.a === 0 && other.b === 1);
+  // a hidden boss's lair clocks stay off the players' pictures
+  const clocks = await dm.evaluate(id => {
+    const e = findEnc(curCamp(), id), m = e.enemies[0];
+    e.bossKit = { config: { owner: m.id, clocks: [{ id: "k", visible: true, publicLabel: "Doom", max: 4 }] }, state: { clocks: { k: { value: 1, stopped: false } } } };
+    const shown = bossPublicClocks(e).length; m.hidden = true; const hid = bossPublicClocks(e).length; delete m.hidden; delete e.bossKit;
+    return { shown, hid };
+  }, eid);
+  check("a hidden boss's lair clocks are not shown to players", clocks.shown === 1 && clocks.hid === 0);
   // the fight window
   await dm.evaluate(id => { const c = curCamp(); findEnc(c, id).enemies.forEach(m => delete m.hidden); fightOpen(id); }, eid);
   await dm.waitForSelector("#fightWin .fight-row.foe");
