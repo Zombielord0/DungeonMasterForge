@@ -156,3 +156,7 @@ From a player's feature request ("Campaign Outline"): each chapter on the Tracke
 - At most `OUTLINE_MAX_DEPTH` (6) levels under a chapter. Removing an entry with a title, notes or entries under it asks first.
 - Done entries with a title join the next **session recap** under Story ("Side quest done: …"), flagged `recapped`; unticking clears the flag.
 - DM only: the outline never goes to the players' Journal, phones or the TV. The one way out is the recap: titles of done entries go into the recap text, which players see once it's saved unless the session is hidden from them (notes never do).
+
+## Hiding enemies (2026-12-18)
+
+An enemy can be hidden from players until the DM reveals it. `m.hidden` on the encounter's enemy; `e.hideNew` makes enemies added later start hidden. Buttons (`data-ea="hide" | "hideAll" | "revealAll"`, `foeHideBtn`, `foeHideBarHTML`) are in the Tracker's encounter and in the fight window; `foeHideApply(e, list, on)` sets the flag and hides or shows the enemies' tokens on the open map. `tvInitRows` leaves hidden enemies out, which covers the TV, players' phones, the presentation window and the live table's fight; `tokenView` marks a hidden enemy's token hidden on any map, so `tokenPublic` and `liveSceneFor` never send it. The DM sees everything, tagged "Hidden from players". Check: `test:hidefoes`. Not covered: the boss lair clocks on the TV still show for a hidden boss.

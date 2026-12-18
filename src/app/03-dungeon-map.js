@@ -1160,7 +1160,9 @@ function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for 
       ? (t.encounterId === f?.e.id && enemies.find(m => m.id === t.foeId))
       : enemies.find(m => m.name === t.name) || enemies.find(m => m.name === tokBase(t.name));
     const state = !foe ? "" : foe.hp <= 0 ? "Down" : foe.hp <= foe.max / 2 ? "Bloodied" : "";
-    return { ...t, state, marks: tokMarkNames(t, c, mf) };
+    /* a token of an enemy the DM hid stays hidden whichever map it is on (hiding only edits the open map's tokens) */
+    const hid = t.hidden || (t.kind === "foe" && t.foeId && t.encounterId && !!findEnc(c, t.encounterId)?.enemies.find(m => m.id === t.foeId)?.hidden);
+    return { ...t, state, hidden: hid ? true : undefined, marks: tokMarkNames(t, c, mf) };
   });
 }
 /* the tokens every player-facing picture may show (the TV, the Player Display): never one the DM has hidden */

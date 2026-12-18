@@ -56,6 +56,13 @@ const server = http.createServer((req, res) => {
     return { hid, shown: HOST.tokens[0].hidden === undefined };
   }, eid);
   check("hiding an enemy hides its map token, revealing shows it", hideSync.hid && hideSync.shown);
+  // a token saved on another map still stays hidden when its enemy is hidden
+  const other = await dm.evaluate(id => {
+    const c = curCamp(), e = findEnc(c, id), m = e.enemies[0];
+    HOST.tokens = [{ id: "t9", name: m.name, kind: "foe", x: 1, y: 1, campaignId: c.id, encounterId: e.id, foeId: m.id }];
+    m.hidden = true; const a = tokenPublic().length; delete m.hidden; return { a, b: tokenPublic().length };
+  }, eid);
+  check("a hidden enemy's token is never shown, even if it was saved on another map", other.a === 0 && other.b === 1);
   // the fight window
   await dm.evaluate(id => { const c = curCamp(); findEnc(c, id).enemies.forEach(m => delete m.hidden); fightOpen(id); }, eid);
   await dm.waitForSelector("#fightWin .fight-row.foe");
