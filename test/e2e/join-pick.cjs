@@ -69,6 +69,16 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await forge(ben, "Spare"); await ben.click('[data-draft="keep"]'); await ben.waitForFunction(() => Portal.flushForReload()); await ben.waitForTimeout(800);
     check("only the first saved character joins automatically", JSON.stringify(await party(dm, camp.id)) === '["Bramble","Lantern"]', JSON.stringify(await party(dm, camp.id)));
 
+    // 2b. Make a new character, then leave the campaign and come back: the next save doesn't join by itself
+    const dax = await mk("dax");
+    await signUp(dax, "Dax", "dax@example.com"); await join(dax, camp.code, "Dax");
+    await dax.waitForSelector("#partyPick", { timeout: 15000 }); await dax.click('#partyPick [data-pick="new"]');
+    await dax.click("#acctBtn"); await dax.click('#gate [data-g="private"]'); await dax.waitForFunction(() => Portal.privateMode());
+    await dax.click("#acctBtn"); await dax.click(`#gate [data-sw="${camp.id}"]`);
+    await dax.waitForTimeout(500); await ready(dax); await dax.waitForFunction(() => window.Portal?.cloud && Portal.campName() === "Velmor" && /Characters saved/.test(document.getElementById("storeBadge").textContent), null, { timeout: 15000 });
+    await forge(dax, "Wanderer"); await dax.click('[data-draft="keep"]'); await dax.waitForFunction(() => Portal.flushForReload()); await dax.waitForTimeout(800);
+    check("leaving the campaign cancels the automatic party join", !(await party(dm, camp.id)).includes("Wanderer"), JSON.stringify(await party(dm, camp.id)));
+
     // 3. Not now leaves the party alone, and signing in again doesn't ask again
     const cy = await mk("cy");
     await signUp(cy, "Cy", "cy@example.com"); await join(cy, camp.code, "Cy");

@@ -629,10 +629,11 @@ function partyPickLabel(c) {
 async function showPartyPick(pick) {
   const { campId, userId } = pick;
   const here = () => Portal.cloud && S.charactersLoaded && S.camp?.id === campId && S.user?.id === userId && !isDM();
-  if (!here() || $("#gate.open")) return;
+  const busyGate = () => { if (!$("#gate.open")) return false; toast("To bring a character to the party, open its sheet and choose Add to campaign by code, or make a new one."); return true; };
+  if (!here() || busyGate()) return;
   const mine = PCS.roster.filter(c => !pcIsDraft(c) && !S.party.has(c.id) && S.owners.get(c.id)?.id === userId);
   const r = await api("me/docs?scope=private-characters").catch(() => null);
-  if (!here() || $("#gate.open")) return;
+  if (!here() || busyGate()) return;
   const saved = r?.ok ? r.data.docs.filter(d => d.id.startsWith(PRIVATE_DOC) && d.data && d.data.id === d.id.slice(PRIVATE_DOC.length)).map(d => incoming(d).data) : [];
   const item = (c, attr) => `<button class="camp-item" type="button" ${attr}="${esc(c.id)}"><b>${esc(c.name || "Unnamed hero")}</b><small>${esc(partyPickLabel(c))}</small></button>`;
   const g = gate(`<div id="partyPick" class="gate-sec">
@@ -1186,7 +1187,7 @@ async function pulseTick() {
   P.timer = setTimeout(pulseTick, idle ? PULSE_IDLE_MS : PULSE_MS);
 }
 
-function stopLoops() { pulseStop(); stopChat(); cancelSheetSave(); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.sharedLoaded = false; S.published = {}; renderTurnBar(); }
+function stopLoops() { S.autoParty = null; /* "Make a new character" only counts in the campaign it was chosen in */ pulseStop(); stopChat(); cancelSheetSave(); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.sharedLoaded = false; S.published = {}; renderTurnBar(); }
 
 /* Every character from the database, yours too (a DM can edit your sheet): fix its numbers and rules edition before
    anything reads or remembers it (pcIncoming, in the app; lossless). Text stays as typed; the page guard and esc() keep
