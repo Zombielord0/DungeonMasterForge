@@ -1,0 +1,64 @@
+kind	edition	source	page	status	name	canonical-or-family-example
+gear	2014	AAG	56	unsupported-equipment-contract	Wasp Ship	-
+gear	2024	FRAiF	166	unsupported-equipment-contract	Whaleboat	-
+gear	2014	PHB	157	existing-catalog-or-reference	Wheat (PHB)	-
+gear	2014	AI	27	unsupported-equipment-contract	Whisper Jar	-
+gear	2024	WoW	104	unverified-source-identity	Wind Rider	-
+gear	2014	SCC	36	existing-catalog-or-reference	Witherbloom Trinket	-
+gear	2014	DMG	258	existing-catalog-or-reference	Wyvern Poison (DMG)	-
+gear	2014	ERLW	140	existing-catalog-or-reference	Xen'drik Trinket	-
+gear	2014	DMG	134	existing-catalog-or-reference	Yellow Sapphire (DMG)	-
+gear	2014	CoS	198	unsupported-equipment-contract	Yester Hill Axe	-
+gear	2024	WoW	104	unverified-source-identity	Zhevra	-
+gear	2014	DMG	134	existing-catalog-or-reference	Zircon (DMG)	-
+gear	2014	PHB	151	existing-catalog-or-reference	Arcane Focus (PHB)	-
+gear	2014	PHB	154	existing-catalog-or-reference	Artisan's Tools (PHB)	-
+gear	2024	ICC	71	unverified-source-identity	Ashen Bands of Courage	-
+gear	2024	ICC	71	unverified-source-identity	Ashen Bands of Destruction	-
+gear	2024	ICC	71	unverified-source-identity	Ashen Bands of Might	-
+gear	2024	ICC	72	unverified-source-identity	Ashen Bands of Vengeance	-
+gear	2024	ICC	72	unverified-source-identity	Ashen Bands of Wisdom	-
+gear	2024	AU	132	unverified-source-identity	Blade of the Guardian	-
+gear	2024	AU	127	unverified-source-identity	Blossom Rod	-
+gear	2024	AU	132	unverified-source-identity	Breastplate of the Tyrant	-
+gear	2014	FTD	27	existing-catalog-or-reference	Dragon Vessel	-
+gear	2014	FTD	25	existing-catalog-or-reference	Dragon's Wrath Weapon	-
+gear	2014	FTD	26	existing-catalog-or-reference	Dragon-Touched Focus	-
+gear	2014	PHB	151	existing-catalog-or-reference	Druidic Focus (PHB)	-
+gear	2014	VGM	81	existing-catalog-or-reference	Flensing Claws	-
+gear	2014	PHB	154	existing-catalog-or-reference	Gaming Set (PHB)	-
+gear	2024	XPHB	221	possible-truncated-title	Gaming Set (XPHB)	-
+gear	2014	ERLW	277	existing-catalog-or-reference	Glamerweave	-
+gear	2014	GGR	177	existing-catalog-or-reference	Guild Keyrune	-
+gear	2014	PHB	151	existing-catalog-or-reference	Holy Symbol (PHB)	-
+gear	2014	DMG	175	existing-catalog-or-reference	Horn of Valhalla (DMG)	-
+gear	2024	XDMG	270	unsupported-equipment-contract	Horn of Valhalla (XDMG)	-
+gear	2024	AU	127	unverified-source-identity	Idol of Good Fortunes	-
+gear	2014	DMG	176	existing-catalog-or-reference	Instrument of the Bards (DMG)	-
+gear	2024	XDMG	272	unsupported-equipment-contract	Instrument of the Bards (XDMG)	-
+gear	2024	AU	128	unverified-source-identity	Keyholes Dagger	-
+gear	2024	FRAiF	245	unsupported-equipment-contract	Mechanical Wonder	-
+gear	2014	PaBTSO	218	unsupported-equipment-contract	Mind Crystal	-
+gear	2024	FRHoF	132	archive-name-conflict	Musical Instrument (FRHoF)	-
+gear	2014	PHB	154	existing-catalog-or-reference	Musical Instrument (PHB)	-
+gear	2014	SCAG	124	existing-catalog-or-reference	Musical Instrument (SCAG)	-
+gear	2024	XPHB	221	archive-name-conflict	Musical Instrument (XPHB)	-
+gear	2024	AU	120	unverified-source-identity	Necklace of the Beastly Familiar	-
+gear	2014	DMG	187	existing-catalog-or-reference	Potion of Healing (*)	-
+gear	2014	TftYP	229	unsupported-equipment-contract	Potion of Mind Control	-
+gear	2024	WoW	111	unverified-source-identity	Potions of Mana	-
+gear	2024	WoW	111	unverified-source-identity	Potions of Rejuvenation	-
+gear	2014	BGG	114	existing-catalog-or-reference	Prehistoric Figurine of Wondrous Power	-
+gear	2024	XDMG	290	unsupported-equipment-contract	Quaal's Feather Token (XDMG)	-
+gear	2024	AU	133	unverified-source-identity	Rod of the Honed Mind	-
+gear	2014	BMT	37	unsupported-equipment-contract	Sage's Signet	-
+gear	2014	FTD	27	existing-catalog-or-reference	Scaled Ornament	-
+gear	2014	OotA	223	unsupported-equipment-contract	Spell Gem	-
+gear	2014	TCE	135	existing-catalog-or-reference	Spellwrought Tattoo	-
+gear	2024	AU	128	unverified-source-identity	Staff of Skulls	-
+gear	2024	WoW	113	unverified-source-identity	Troll's Blood Elixirs	-
+gear	2024	AU	133	unverified-source-identity	Wand of Celestial Prowess	-
+gear	2014	DMG	212	existing-catalog-or-reference	Wand of the War Mage (DMG)	-
+gear	2024	XDMG	322	unsupported-equipment-contract	Wand of the War Mage (XDMG)	-
+gear	2024	AU	129	unverified-source-identity	Wave-Swept Weapon	-
+gear	2024	XDMG	325	unsupported-equipment-contract	Wraps of Unarmed Power	-

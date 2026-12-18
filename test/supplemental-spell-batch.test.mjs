@@ -8,12 +8,12 @@ const batch = json("supplemental-spell-batch");
 const books = json("extra-books").books;
 const emptyCore = { "2014": [], "2024": [] };
 
-test("ten complete, source-tagged legacy spells append without rewriting existing slots", () => {
+test("twenty complete, source-tagged legacy spells append without rewriting existing slots", () => {
   const extra = [{ n: "Existing" }];
   const out = appendSupplementalSpellBatch(extra, json("spells"), batch, books);
   assert.equal(out[0], extra[0]);
   assert.equal(extra.length, 1);
-  assert.equal(out.length, 11);
+  assert.equal(out.length, 21);
   for (const row of out.slice(1)) {
     assert.equal(row.ed, "2014");
     assert.ok(row.full && row.manualEffects && books[row.src] && row.page > 0);
@@ -27,11 +27,24 @@ test("same-edition and previous cross-edition supplements cannot introduce ambig
   assert.throws(() => appendSupplementalSpellBatch([], { ...emptyCore, 2014: [equivalent] }, [sample], books), /already present/);
   assert.throws(() => appendSupplementalSpellBatch([{ ...equivalent, ed: undefined }], emptyCore, [sample], books), /already present/);
   assert.throws(() => appendSupplementalSpellBatch([], emptyCore, [sample, equivalent], books), /already present/);
+  assert.throws(() => appendSupplementalSpellBatch([{ n: "Other Canonical Spell", aliases: ["Jim’s Magic Missile (2014)"] }], emptyCore, [sample], books), /already present/);
   assert.equal(appendSupplementalSpellBatch([], { ...emptyCore, 2024: [equivalent] }, [sample], books).length, 1);
 });
 
 test("incomplete provenance or resolution metadata fails closed", () => {
   for (const patch of [{ page: 0 }, { ed: "2025" }, { src: "unknown-source" }, { d: "" }, { manualEffects: false }]) {
     assert.throws(() => appendSupplementalSpellBatch([], emptyCore, [{ ...batch[0], ...patch }], books), /invalid printing/);
+  }
+});
+
+
+test("dependent spells include complete, explicitly manual source appendices", () => {
+  const spell = name => batch.find(row => row.n === name);
+  assert.match(spell("Create Spelljamming Helm").d, /manual magic-item reference.*p\. 23/s);
+  assert.match(spell("Spirit of Death").d, /Reaper Spirit .*Hit Points 40 \+ 10.*Bonus Actions.*Haunt Creature/s);
+  assert.match(spell("Create Magen").d, /Demos Magen.*Galvan Magen.*Hypnos Magen.*Psychic Lash/s);
+  assert.doesNotMatch(spell("Spirit of Death").d, /summonSpellLevel/);
+  for (const [name, gp] of [["Gift of Gab", 2], ["Jim's Glowing Coin", 2], ["Jim's Magic Missile", 1]]) {
+    assert.match(spell(name).d, new RegExp(`Royalty component:.*${gp} gp.*manually`));
   }
 });

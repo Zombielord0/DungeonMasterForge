@@ -1,0 +1,25 @@
+{
+  "archiveSha256": "50d4b656b72dddc16d0381bf5e76b8cc97b1c2b40c3c3aed30a588a31b49dae3",
+  "counts": {
+    "magic": {
+      "existing-catalog-or-reference": 243,
+      "accepted": 437,
+      "unverified-source-identity": 39,
+      "canonical-srd-alias": 7,
+      "missing-or-inconsistent-page": 79,
+      "archive-name-conflict": 8,
+      "possible-truncated-title": 2,
+      "unsupported-magic-metadata": 10
+    },
+    "gear": {
+      "accepted": 294,
+      "existing-catalog-or-reference": 268,
+      "unsupported-equipment-contract": 84,
+      "unverified-source-identity": 49,
+      "possible-truncated-title": 16,
+      "archive-name-conflict": 6,
+      "missing-or-inconsistent-page": 1,
+      "incomplete-or-unsafe-text": 1
+    }
+  }
+}

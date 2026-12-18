@@ -96,7 +96,8 @@ const ROOT=path.join(__dirname,"../.."), PORT=8916, URL=`http://localhost:${PORT
     const cardPhoto=rosterCard(b).locator("img");
     await cardPhoto.waitFor();await cardPhoto.evaluate(el=>el.decode());
     await rosterCard(b).click();
-    await b.locator("#ruSheetSummary").getByRole("button",{name:"View character portrait",exact:true}).waitFor();
+    /* the phone (b) shows one portrait, in the strip joined to the header card (2026-12-17) */
+    await b.locator("#rosterMain .mobile-sheet-quick").getByRole("button",{name:"View character portrait",exact:true}).waitFor();
     await open(b,"npc");
     await npc(b).locator("img[data-photo-ready]").waitFor();
     await npc(b).locator("[data-nl=open]").click();

@@ -119,7 +119,7 @@ function rollState(c, kind, ab, o = {}) {
     if (ed === "2014" && n >= 1) S.dis.push("exhaustion");
     if (o.skill === "Stealth" && c.acStealthDis) S.dis.push("armor (Stealth)");
     if(kind==="check"&&ab==="dex"&&o.skill==="Stealth"&&c.armorerArcaneArmor&&armorerArcaneArmorActive(c,pcAC(c).bodyId,"Infiltrator"))S.adv.push("Infiltrator Arcane Armor");
-    if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
+    if (ab === "str" && isActive(c, "Rage") && !wearingHeavyArmor(c)) S.adv.push("Rage");
     if (kind === "check") for (const item of inventorySkillAdvantageSources(c, o.skill, ab, ed)) S.adv.push(`${item} (equipped)`);
   }
   if (kind === "save" && o.spellSave === true) for (const item of inventorySpellSaveAdvantageSources(c, ed)) S.adv.push(`${item} (equipped)`);
@@ -142,20 +142,21 @@ function rollState(c, kind, ab, o = {}) {
     for (const item of inventoryInitiativeAdvantageSources(c, ed)) S.adv.push(`${item} (equipped)`);
     if (c.subclass === "Champion" && ed === "2024" && c.level >= 3) S.adv.push("Remarkable Athlete");
     if (c.subclass === "Assassin" && ed === "2024" && c.level >= 3) S.adv.push("Assassinate");
+    rogueInitAdvantage(c, S);
   }
   { const LD = pcLoad(c); if (LD.variant && LD.lb > LD.heavy && ["str", "dex", "con"].includes(ab) && kind !== "init") S.dis.push("heavily encumbered"); }
   if (kind === "save") {
     if (sd) { const k = ["paralyzed", "petrified", "stunned", "unconscious"].find(on); if (k) S.fail = k; }
     if (ab === "dex" && on("restrained")) S.dis.push("restrained");
     if (ed === "2014" && n >= 3) S.dis.push("exhaustion");
-    if (ab === "str" && isActive(c, "Rage")) S.adv.push("Rage");
+    if (ab === "str" && isActive(c, "Rage") && !wearingHeavyArmor(c)) S.adv.push("Rage");
     if (o.conc && ab==="con" && featTaken(c, "War Caster")) S.adv.push("War Caster");
     if(o.conc&&ab==="con"&&hasChoice(c,"Eldritch Invocations","mind"))S.adv.push("Eldritch Mind");
     if(o.speciesSaveContext)S.adv.push(...speciesSaveSources(c,ab,o.speciesSaveContext));
     if(revisedEberronSpecies(c,"kalashtar")&&["wis","cha"].includes(ab))S.adv.push("Dual Mind");
   }
   if(kind==="check"&&o.escapeGrapple&&giantBuild(c))S.adv.push("Powerful Build");
-  if(ed==="2024"&&kind==="save"&&ab==="dex"&&classFeatureLevel(c,"Barbarian")>=2&&!COND_INCAP.some(on))S.adv.push("Danger Sense");
+  if(kind==="save"&&ab==="dex"&&classFeatureLevel(c,"Barbarian")>=2&&!COND_INCAP.some(on)&&(ed==="2024"||!on("blinded")&&!on("deafened")))S.adv.push("Danger Sense");
   if(kind==="save"&&ed==="2014"&&clsLv(c,"Artificer")>=20)S.pen+=artificerAttunedCount(c);
   if (ed === "2024" && n) S.pen = -2 * n;
   if(kind==="save"&&ed==="2024"&&["int","wis","cha"].includes(ab)&&c.traits?.includes("Gnomish Cunning"))
@@ -198,7 +199,7 @@ const rollShareHTML = () => window.Portal && Portal.cloud && !Portal.isDM() ? `<
 function skillCheckD20Floor(c,kind,skill,raw,proficient=false) {
   const level=clsLv(c,"Rogue"), qualifies=kind==="check"&&level>=(edOf(c)==="2024"?7:11)
     &&(proficient||(c.skills||[]).some(s=>s.s===skill&&(s.p||s.x)));
-  return qualifies?Math.max(10,raw):raw;
+  return rogueInsightFloor(c,kind,skill,qualifies?Math.max(10,raw):raw);
 }
 function revisedLuckyResource(c){
   return edOf(c)==="2024"&&featTaken(c,"Lucky")?pcResources(c).find(r=>r.key==="luckfeat"):null;
@@ -345,6 +346,13 @@ function rollDamage(c, label, a, crit, options={}) {
     const extra=rollDice("1d"+savage[1]);
     total+=extra.total;
     txt.push("Savage Attacks: "+extra.text);
+  }
+  /* 2014 Barbarian: Brutal Critical adds 1 weapon die at level 9, 2 at 13 and 3 at 17 on a melee weapon critical hit */
+  const bcl=crit&&edOf(c)==="2014"&&a.iid&&a.melee?classFeatureLevel(c,"Barbarian"):0,bcDice=bcl>=17?3:bcl>=13?2:bcl>=9?1:0,bcSides=String(a.dmg).match(/^\d*d(\d+)/)?.[1];
+  if(bcDice&&bcSides){
+    const extra=rollDice(bcDice+"d"+bcSides);
+    total+=extra.total;
+    txt.push("Brutal Critical: "+extra.text);
   }
   total = Math.max(0, total);
   rollLog(c, { label, total, note: `${crit ? "critical: dice doubled · " : ""}${txt.join(" · ")}`, dmg: true }, { die: +(String(a.dmg).match(/d(\d+)/) || [])[1] || 0 });
@@ -582,6 +590,9 @@ function spellPlan(sp) {
     || (sp.ref && String(sp.h || "").match(/\+(\d+d\d+)\b[^.]*?\bper (?:spell )?slot level above/i)); if (up) P.per = up[1];
   const many = d.match(/\b(three|two|four)\s+(?:glowing\s+|fiery\s+)?(darts|rays|beams|bolts)\b/i);
   if (many) { P.count = { two: 2, three: 3, four: 4 }[many[1].toLowerCase()]; if (/(one more|one additional|additional)\s+(dart|ray|beam|bolt)/i.test(h)) P.countPer = 1; }
+  /* "a melee spell attack against each of up to five creatures" (Steel Wind Strike): one attack roll and damage roll per target */
+  const eachTarget = d.match(/spell attack against each of up to (two|three|four|five|six)\b/i) || d.match(/choose up to (two|three|four|five|six) creatures[^.]*?make an? (?:melee|ranged) spell attack against each/i);
+  if (eachTarget && !many) P.count = { two: 2, three: 3, four: 4, five: 5, six: 6 }[eachTarget[1].toLowerCase()];
   const sv = (sp.sv || (d.match(/(strength|dexterity|constitution|intelligence|wisdom|charisma)\s+saving throw/i) || [])[1] || "").toLowerCase();
   P.save = AB_WORD[sv] || sv.slice(0, 3);
   P.half = /half as much damage|half damage|half (?:as much )?on (?:a )?success|halved on success/i.test(d);
@@ -594,6 +605,7 @@ function spellPlan(sp) {
 function spellTweak(c, sp, P) {
   if (P.manual) return P;
   if (sp.n === "Eldritch Blast") { const L = totalLv(c); P.count = 1 + (L >= 5) + (L >= 11) + (L >= 17); P.cantripTiers = false; }
+  if(sp.l===0&&P.dice&&!P.heal&&Array.isArray(sp.c)&&sp.c.includes("Cleric")&&clericPotentSpellcasting(c))P.flat+=c.mods.wis;
   if(sp.l===0&&P.dice&&!P.heal&&invocationAffects(c,"agonizing",sp.n))P.flat+=c.mods.cha;
   return P;
 }
@@ -744,6 +756,7 @@ function castOpts(c, sp, ed = edOf(c)) {
   }
   R.filter(r => /^slot\d$/.test(r.key) && +r.key.slice(4) >= sp.l).forEach(r => { const L = +r.key.slice(4), left = resLeft(c, r); opts.push([r.key, ordinal(L), `${left} left`, !left]); });
   const pact = R.find(r => r.key === "pact"); if (pact) { const L = +(pact.name.match(/level (\d)/) || [])[1]; if (L >= sp.l) opts.push(["pact", `Pact slot (${ordinal(L)})`, `${resLeft(c, pact)} left`, !resLeft(c, pact)]); }
+  const psionic=typeof sorcPsionicOption==="function"?sorcPsionicOption(c,sp,ed):null; if(psionic)opts.push(psionic);
   opts.push(...grants,...majestyCastOptions(c,sp,ed),...potentCastOptions(c,sp,ed));
   if (!manual&&sources.length&&sources.every(g=>g.kind==="species"&&g.book==="mpmm"&&g.name==="Genasi"))return ritualEligible?[...opts,ritual]:opts;
   if (ritualEligible) opts.push(ritual);
@@ -764,9 +777,9 @@ function castSlotLevel(c, sp, how, ed = edOf(c)) {
   if (how === "potentDragonmark") return potentSlotLevel(c);
   return spellPreparationSources(c,sp.n,ed,sp).find(g => g.free === how)?.castLevel || sp.l;
 }
-// Only apply the revised Life Domain modifier to parsed immediate healing.
+// Life Domain healing (Disciple of Life, Blessed Healer, Supreme Healing) applies to parsed immediate healing in both printings.
 function revisedLifeHealing(c,P,slot,how){
- const level=edOf(c)==="2024"?characterSubclassLevel(c,"Cleric","Life Domain"):0;
+ const level=characterSubclassLevel(c,"Cleric","Life Domain");
  if(!level||!P.heal||P.manual||!P.dice)return {bonus:0,maximum:false,blessed:0};
  const paid=(/^slot[1-9]$/.test(how)||how==="pact"||how==="potentDragonmark")&&slot>=1&&slot<=9;
  return {bonus:paid?2+slot:0,maximum:level>=17,blessed:paid&&level>=6?2+slot:0};
@@ -895,7 +908,7 @@ function castPreview(c, sp, how, ed = edOf(c), selected) {
   if(how==="freeContactPatron"&&sp.n==="Contact Other Plane")parts.push("Contact your patron; automatically succeed on the spell’s saving throw.");
   if (P.dice) parts.push(`${P.heal ? "heals" : "deals"} ${spellDice(c, sp, P, slot, K)}${P.type && !P.heal ? " " + P.type.toLowerCase() : ""}${count > 1 ? ` × ${count}` : ""}`);
   const life=revisedLifeHealing(c,P,slot,how);
-  if(life.bonus)parts.push("Disciple of Life +"+life.bonus+" HP on casting turn");
+  if(life.bonus)parts.push("Disciple of Life +"+life.bonus+(ed==="2024"?" HP on casting turn":" HP"));
   if(life.maximum)parts.push("Supreme Healing: maximum healing dice");
   else if(P.heal&&!P.manual&&P.dice&&revisedHealer(c))parts.push("Healer: reroll healing dice showing 1 once");
   if(P.heal&&!P.manual&&P.dice&&greaterMarkHealingFloor(c,sp,ed))parts.push("Improved Healing: minimum 3 per healing die");
@@ -903,6 +916,7 @@ function castPreview(c, sp, how, ed = edOf(c), selected) {
   if (sp.l && up && (P.per || P.countPer)) parts.push(`upcast +${up} level${up === 1 ? "" : "s"}`);
   if (sp.rulesSummary) parts.push("Resolve the spell’s effects using its sourcebook");
   if (sp.manualRoll || sp.manualEffects) parts.push("Resolve all rolls and effects manually using the complete spell rules");
+  parts.push(...warlockSpellRiders(c,sp,P,ed));
   if(sp.l===0&&invocationAffects(c,"spear",sp.n))parts.push(ed==="2024"?"Eldritch Spear: +"+30*clsLv(c,"Warlock")+" ft range":"Eldritch Spear: 300 ft range");
   if(sp.l===0&&invocationAffects(c,"repel",sp.n))parts.push(ed==="2024"?"Repelling Blast: push Large or smaller target up to 10 ft on hit":"Repelling Blast: push target up to 10 ft on hit");
   if(subclassCast)parts.push("No material component; optional one-minute non-concentration cast");
@@ -992,9 +1006,11 @@ function castDialog(c, ed, name, o = {}) {
     const first = opts.find(x => !x[3] && x[0]===o.prefer)||opts.find(x => !x[3] && (sp.l === 0 || /^slot\d$|^pact$/.test(x[0])));
     const unavailable = opts.some(x => x[2] === SUNLIGHT_CAST_UNAVAILABLE) ? "Move out of direct sunlight to cast with Duergar Magic."
       : "No cast available. Finish a rest to regain uses.";
-    cast = `<div class="cast-box"><div class="cast-h">${sp.l ? "Cast at level" : "Cast"}</div>
+    cast = `<div class="cast-box"><div class="cast-h">${sp.l ? "Cast at level" : "Cast"}</div>${druidBeastCastWarning(c) ? `<p class="hint" id="beastCastWarning" style="margin:0 0 8px">${esc(druidBeastCastWarning(c))}</p>` : ""}
       ${sp.l || opts.length>1 ? `<div class="cast-lvs" role="group" aria-label="${sp.l?"Cast at level":"Casting method"}">${opts.map(([v, l, sub, dis]) => `<button type="button" class="cast-lv" data-castlv="${esc(v)}" aria-pressed="${!!(first && first[0] === v)}" ${dis ? "disabled" : ""}><b>${esc(l)}</b><span>${esc(sub)}</span></button>`).join("")}</div>` : ""}
       ${subclassCast?`<label class="hint"><input type="checkbox" id="${subclassCast.control}"> ${subclassCast.feature}: cast without concentration (duration 1 minute)</label>`:""}
+      ${typeof sorcMetaHTML==="function"?sorcMetaHTML(c,sp,ed):""}
+      ${wizardOverchannelOK(c,sp,ed)?`<label class="hint"><input type="checkbox" id="castOverchannel"> Overchannel: deal maximum damage (${overchannelWarn(c,sp)})</label>`:""}
       ${arcaneWardLevel(c)&&!arcaneWardExists(c)&&String(sp.s).toLowerCase()==="abjuration"&&sp.l>0?`<label class="hint"><input type="checkbox" id="createArcaneWard" checked> Create Arcane Ward if this casting qualifies</label>`:""}
       <div id="castSourceGroup">${first?castSourceHTML(c,sp,first[0],ed):""}</div>
       <div id="expertDivinationChoice">${first?expertDivinationHTML(c,sp,first[0],ed):""}</div>
@@ -1045,10 +1061,46 @@ function castGo() {
   try { castGoRun(); }
   finally { if (JSON.stringify(c) !== before) { castUndoTake(c, before, spell); castUndoOffer(c); if (!$("#actModal.open") && location.hash === "#roster") renderRosterMain(); fxSpell(cast.school, cast.ed, cast.name); } }
 }
+/* Wizard school features that change one casting (Wizard QA, 2026-12-17). The sheet can't roll your damage, so they're reminders, and Overchannel's uses are counted. */
+const wizSub=(c,ed,n14,n24)=>characterSubclassLevel(c,"Wizard",ed==="2024"?n24:n14);
+const castBySlot=how=>/^slot\d$|^pact$/.test(how||"");
+function wizardOverchannelOK(c,sp,ed){
+  return !sp.hb&&+sp.l>=1&&+sp.l<=5&&wizSub(c,ed,"School of Evocation","Evoker")>=14&&/damage/i.test(String(sp.d||""));
+}
+function overchannelWarn(c,sp){
+  const n=+c.overchannelUses||0;
+  return n?"use number "+(n+1)+" since a long rest: you take "+(n+1)+"d12 necrotic damage per spell level, "+((n+1)*(+sp.l))+"d12 in all":"first use since a long rest: no ill effect";
+}
+function wizardCastNotes(c,sp,how,slot,ed){
+  const out=[];if(sp.hb)return out;
+  const school=String(sp.s||"").toLowerCase(),lv=+sp.l||0,viaSlot=castBySlot(how)||how==="free";
+  const sub=n=>wizSub(c,ed,n[0],n[1]);
+  const evo=sub(["School of Evocation","Evoker"]);
+  if(lv===0&&evo>=(ed==="2024"?3:6)&&/saving throw/i.test(String(sp.d||"")))out.push("Potent Cantrip: if the target succeeds on its save against this cantrip, it still takes half the damage (no other effect).");
+  const oc=$("#castOverchannel");
+  if(oc&&oc.checked&&wizardOverchannelOK(c,sp,ed)){
+    const n=+c.overchannelUses||0;c.overchannelUses=n+1;
+    out.push("Overchannel: this spell deals maximum damage. "+(n?"Take "+(n+1)+"d12 necrotic damage per spell level ("+((n+1)*lv)+"d12 in all) right after the cast; it ignores resistance and immunity.":"First use since a long rest, so no ill effect."));
+  }
+  if(viaSlot&&school==="abjuration"&&sub(["School of Abjuration","Abjurer"])>=10&&ed==="2014"&&/counterspell|dispel magic/i.test(sp.n))out.push("Improved Abjuration: add "+sgn(c.prof)+" (proficiency bonus) to the ability check for this spell.");
+  if(viaSlot&&school==="conjuration"&&lv>=1){
+    if(ed==="2014"&&sub(["School of Conjuration"])>=14)out.push("Durable Summons: creatures you summon or create with this spell gain 30 temporary hit points.");
+    if(ed==="2014"&&sub(["School of Conjuration"])>=10)out.push("Focused Conjuration: damage can't break your concentration on this spell.");
+  }
+  if(viaSlot&&school==="enchantment"&&lv>=1&&ed==="2014"){
+    if(sub(["School of Enchantment"])>=10)out.push("Split Enchantment: if this spell targets only one creature, you can target a second creature too.");
+    if(sub(["School of Enchantment"])>=14)out.push("Alter Memories: if this spell charmed a creature, one creature can be kept unaware it was charmed, and once before the spell ends you can use your action to make it forget 1 + CHA hours (INT save against your spell save DC).");
+  }
+  if(/^animate dead$/i.test(sp.n)&&ed==="2014"&&sub(["School of Necromancy"])>=6)out.push("Undead Thralls: target one extra corpse or pile of bones, your undead have extra hit points equal to your Wizard level, and add your proficiency bonus to their damage.");
+  if(school==="necromancy"&&lv>=1&&sub(["School of Necromancy"])>=2&&ed==="2014")out.push("Grim Harvest: once per turn, if this spell kills a creature that isn't a construct or undead, regain "+(3*lv)+" hit points (three times the spell's level, as it is a necromancy spell).");
+  if(/^(counterspell|dispel magic)$/i.test(sp.n)&&characterSubclassLevel(c,"Wizard","War Magic")>=6)out.push("Power Surge: if this succeeds in stopping or ending a spell, gain a stored surge (up to your INT modifier, minimum 1). Spend one when you hit a creature with a Wizard spell or cantrip to deal extra force damage equal to half your Wizard level.");
+  return out;
+}
 function castGoRun() {
   const c = ACTX.c;
   if (c.armorUntrained) { toast(ARMOR_CASTING_WARNING); return; }
   if (!ACTX.cast) return;
+  const beastWarn = druidBeastCastWarning(c); if (beastWarn) toast(beastWarn);
   const { ed, name, catalogKey } = ACTX.cast, sp = spellByCatalogKey(ed,catalogKey);
   if (spellCastBlocked(c, sp, ed)) { toast("Complete spell rules or DM approval are required before casting."); return; }
   const how = $("#castSlot").value, P = spellTweak(c, sp, spellPlan(sp)), R = pcResources(c), selected=$("#castSource")?.value;
@@ -1056,7 +1108,10 @@ function castGoRun() {
   const K=spellCaster(c,sp,how,ed,selected);
   if (!castOpts(c, sp, ed).some(o => o[0] === how && !o[3])) { toast("That cast is unavailable"); return; }
   c.used = c.used || {};
+  const meta=typeof sorcMetaRead==="function"?sorcMetaRead(c,sp,ed,P):null;
+  if(meta&&meta.err){toast(meta.err);return;}
   let slot = castSlotLevel(c, sp, how, ed);
+  if(how==="psionic"){const sr=R.find(x=>x.key==="sorc"),need=sp.l+(meta?meta.cost:0);if(!sr||resLeft(c,sr)<need){toast("Not enough Sorcery Points ("+need+" needed)");return;}}
   const supportLimit=spellSupportTargetLimit(sp,slot,ed),targetBoxes=supportLimit?$$("#castSupportTargets [data-cast-target]:checked"):[],supportTargets=targetBoxes.map(box=>box.dataset.castTarget);
   if(supportTargets.length){ /* optional: no ticks casts as before */
     const available=new Set((typeof actTargets==="function"?actTargets(c).pcs:[]).map(t=>t.id));
@@ -1072,6 +1127,9 @@ function castGoRun() {
   }
   const notes = [`${c.name} casts ${sp.n}${sp.l ? ` at level ${slot}` : ""}${how === "ritual" ? " as a ritual" : ""}.`];
   if(supportTargets.length){const names=supportTargets.map(id=>PCS.roster.find(pc=>"pc:"+pc.id===id)?.name).filter(Boolean);if(names.length)notes.push(`Targets: ${names.join(", ")}. Apply the spell’s effects to these party members.`);}
+  if(how==="psionic")c.used.sorc=(+c.used.sorc||0)+sp.l;
+  if(how==="psionic")notes.push("Psionic Sorcery: cast with "+sp.l+" Sorcery Points instead of a slot, with no verbal or somatic components.");
+  if(meta)notes.push(...sorcMetaCommit(c,meta));
   notes.push(...sourceCastNotes(K,sp),...spellSniperNotes(c,sp,ed));
   const greaterNote=greaterMarkCastNote(c,sp,how,ed);if(greaterNote)notes.push(greaterNote);
   const aberrantNote=recordAberrantCast(c,sp,K,ed);if(aberrantNote)notes.push(aberrantNote);
@@ -1099,6 +1157,17 @@ function castGoRun() {
   const temp = !K.restriction && selfSpellTempHP(sp, ed, slot, how);
   const tempNote = applySelfSpellTempHP(c, temp); if (tempNote) notes.push(tempNote);
   if (sp.n === "Heroism" && !sp.hb) notes.push("At the start of each chosen target’s turn, enter the spell's temporary HP on that target’s sheet. None is applied on cast.");
+  /* Wizard (QA batch 2): Mage Armor turns on its AC; Benign Transposition comes back after a conjuration; Evoker reminders */
+  if(sp.n==="Mage Armor"&&!sp.hb&&(/^slot\d$|^pact$/.test(how)||how==="free")){c.fx={...(c.fx||{}),mageArmor:true};pcACApply(c);notes.push("Mage Armor: AC 13 + DEX while you wear no armor (switched on under Spell effects; untick it if you cast this on someone else, or when it ends).");}
+  if(String(sp.s).toLowerCase()==="conjuration"&&+sp.l>=1&&characterSubclassLevel(c,"Wizard",ed==="2024"?"Conjurer":"School of Conjuration")>=6&&ed==="2014"&&(+(c.used||{})[subAblKey("Benign Transposition")]||0)>0){c.used[subAblKey("Benign Transposition")]=0;notes.push("Benign Transposition recharged by casting a conjuration spell.");}
+  if(String(sp.s).toLowerCase()==="evocation"){
+    const ev=characterSubclassLevel(c,"Wizard",ed==="2024"?"Evoker":"School of Evocation");
+    if(ev>=3&&ed==="2024"&&ev>=6||ev>=2&&ed==="2014"){
+      if(+sp.l>=1)notes.push("Sculpt Spells: choose up to "+(1+(+sp.l))+" creatures you can see; they automatically succeed on the save and take no damage on a success.");
+      if(ev>=10)notes.push("Empowered Evocation: add "+sgn(c.mods.int)+" to one damage roll of this spell.");
+    }
+  }
+  wizardCastNotes(c,sp,how,slot,ed).forEach(x=>notes.push(x));
   if(how==="invocation:armor"){c.fx={...(c.fx||{}),mageArmor:true};pcACApply(c);notes.push("Mage Armor effect active if unarmored; end manually when the spell expires.");}
   if(how==="freeContactPatron"&&sp.n==="Contact Other Plane")notes.push("Contact your patron; the spell’s saving throw automatically succeeds.");
   const subclassCast=summonSubclassCast(c,sp,ed);
@@ -1112,7 +1181,8 @@ function castGoRun() {
   rollLog(c, { label: `Cast ${sp.n}`, school: sp.s, total: sp.l ? `L${slot}` : "✦", note: how === "free" ? "no slot" : how === "ritual" ? "ritual" : "" });
   pcPersist();
   if(K.coldFireBlade){actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p>${esc(notes.join(" "))}</p><button class="btn" type="button" data-actclose>Close</button>`);return;}
-  const dice = spellDice(c, sp, P, slot, K), count = P.count + (P.countPer ? Math.max(0, slot - sp.l) : 0), type = P.type ? ` ${P.type.toLowerCase()}` : "";
+  const aff=sorcAffinityDice(c,P,spellDice(c, sp, P, slot, K)),dice=aff.dice; if(aff.note)notes.push(aff.note);
+  const count = P.count + (P.countPer ? Math.max(0, slot - sp.l) : 0), type = P.type ? ` ${P.type.toLowerCase()}` : "";
   const elemental=elementalAdeptTypes(c).includes(String(P.type||"").toLowerCase())&&!P.heal&&!spellManualResolution(sp);
   if(elemental)notes.push("Elemental Adept: treat 1s as 2 for this typed damage; ignore resistance to this type, not immunity. Confirm the target's damage modifiers manually.");
   const summoned = spellManualResolution(sp) ? "" : summonSpiritHTML(sp, ed, slot, K);
@@ -1145,11 +1215,11 @@ function castGoRun() {
       const a = rollD20(c, `${sp.n}${count > 1 ? ` ${i + 1}` : ""} attack`, K.atk, "attack", K.ab, K.innateSorcery?{tags:["advantage (Innate Sorcery)"]}:{});
       if (a.fail) { lines.push(`attack ${i + 1}: fails`); shots.push({amount:0,text:"attack fails"}); continue; }
       const expr=a.crit?dice.replace(/^(\d+)d/,(m,n)=>`${2*n}d`):dice,hit=elemental?elementalSpellRoll(c,expr,P.type):rollDice(expr);
-      lines.push(`${count > 1 ? `${sp.n === "Eldritch Blast" ? "beam" : /dart/i.test(sp.d) ? "dart" : "ray"} ${i + 1}: ` : ""}attack ${a.total}${a.crit ? " (critical)" : a.fumble ? " (natural 1, misses)" : ""}, damage ${hit.total}`);
+      lines.push(`${count > 1 ? `${sp.n === "Eldritch Blast" ? "beam" : sp.n === "Steel Wind Strike" ? "target" : /dart/i.test(sp.d) ? "dart" : "ray"} ${i + 1}: ` : ""}attack ${a.total}${a.crit ? " (critical)" : a.fumble ? " (natural 1, misses)" : ""}, damage ${hit.total}`);
       if (!a.fumble) tot += hit.total;
       shots.push({amount:a.fumble?0:hit.total,text:`attack ${a.total}${a.crit?" (critical)":a.fumble?" (natural 1)":""}`});
     }
-    if(count>1&&actShotsDialog(c,{title:sp.n,msg:`${notes.join(" ")} ${lines.join("; ")}.${sp.manualEffects?" "+sp.d:""}`,shots:shots,dtype:P.type||"",elemental,verb:/^Eldritch Blast$/i.test(sp.n)||lines.some(l=>/beam/.test(l))?"beam":"ray"}))return;
+    if(count>1&&actShotsDialog(c,{title:sp.n,msg:`${notes.join(" ")} ${lines.join("; ")}.${sp.manualEffects?" "+sp.d:""}`,shots:shots,dtype:P.type||"",elemental,verb:/^Eldritch Blast$/i.test(sp.n)||lines.some(l=>/beam/.test(l))?"beam":/^Steel Wind Strike$/i.test(sp.n)?"target":"ray"}))return;
     actResultDialog(c, { title: sp.n, msg: `${notes.join(" ")} ${lines.join("; ")}. Apply the damage of the attacks that hit (total if all hit: ${tot}).${sp.manualEffects ? " " + sp.d : ""}`, amount: tot, kind: "damage" });
     return;
   }

@@ -587,6 +587,23 @@ function subLabel(ed, race, sub) {
 }
 const raceLabel = c => subLabel(edOf(c), c.race, c.sub || (c.race === "Dragonborn" ? c.ancestry : null));
 const FEAT_DESC_2024 = {
+  "Bardic Inspiration":"As a Bonus Action, give another creature within 60 feet that can see or hear you a Bardic Inspiration die. Within the next hour, when it fails a D20 Test, it can roll the die and add the number to the d20, which can turn the failure into a success. A creature holds only one die at a time. Uses equal your Charisma modifier (minimum one), regained on a Long Rest (on a Short Rest too from level 5). The die is d6, d8 at level 5, d10 at 10 and d12 at 15.",
+  "Jack of All Trades":"Add half your Proficiency Bonus (rounded down) to any ability check that uses a skill you lack proficiency in and doesn't already use your Proficiency Bonus. Already counted in the skill numbers on this sheet. It doesn't apply to Initiative in the 2024 rules.",
+  "Font of Inspiration":"You regain all expended uses of Bardic Inspiration on a Short or Long Rest. You can also expend a spell slot (no action) to regain one use.",
+  Countercharm:"Reaction: when you or an ally within 30 feet fails a saving throw against an effect that causes the Charmed or Frightened condition, the creature can reroll the save with Advantage.",
+  "Magical Secrets":"Whenever you prepare spells, you can choose them from the Bard, Cleric, Druid and Wizard spell lists. Spells chosen this way count as Bard spells for you.",
+  "Superior Inspiration":"When you roll Initiative, you regain expended uses of Bardic Inspiration until you have two.",
+  "Slippery Mind":"Gain proficiency in Wisdom and Charisma saving throws.",
+  "Stroke of Luck":"If you fail a D20 Test (an attack roll, ability check or saving throw), turn the roll into a 20. Regain the use on a Short or Long Rest.",
+  "Elusive":"Attack rolls against you can't have Advantage unless you are Incapacitated.",
+  "Steady Aim":"If you have not moved this turn, take a Bonus Action to gain Advantage on your next attack roll this turn. Your Speed becomes 0 until the end of the turn.",
+  "Cunning Strike":"When you deal Sneak Attack damage, trade Sneak Attack dice for one effect (remove the dice before rolling). Save DC is 8 + Proficiency Bonus + Dexterity modifier. Poison (1d6, needs a Poisoner's Kit): failed CON save Poisons the target for 1 minute, repeating the save each turn. Trip (1d6): a Large or smaller target falls Prone on a failed DEX save. Withdraw (1d6): move up to half your Speed without provoking Opportunity Attacks.",
+  "Improved Cunning Strike":"Apply up to two Cunning Strike effects to the same Sneak Attack, paying the dice cost of each.",
+  "Devious Strikes":"Three more Cunning Strike options, same save DC: Daze (2d6, CON save: only a move, action or Bonus Action on its next turn), Knock Out (6d6, CON save: Unconscious for 1 minute or until it takes damage, repeating the save each turn), Obscure (3d6, DEX save: Blinded until the end of its next turn).",
+  "Feral Instinct":"You have Advantage on Initiative rolls.",
+  "Rage":"Enter Rage as a Bonus Action if you are not wearing Heavy armor. While raging, you resist Bludgeoning, Piercing, and Slashing damage, have Advantage on Strength checks and saves, and add Rage Damage when a weapon attack or Unarmed Strike using Strength deals damage. The bonus starts at +2, rises to +3 at level 9, and reaches +4 at level 16. During Rage you cannot cast spells or maintain Concentration. Rage runs through the end of your next turn. It ends early if you put on Heavy armor or become Incapacitated. On later turns, extend it through the end of the following turn by making an attack roll against an enemy, making an enemy attempt a save, or spending a Bonus Action specifically to extend Rage. Rage lasts up to 10 minutes. Uses start at 2 and increase to 3 at level 3, 4 at 6, 5 at 12, and 6 at 17. Recover one use on a Short Rest and all on a Long Rest. Persistent Rage changes duration and recovery at level 15.",
+  "Danger Sense":"You have Advantage on Dexterity saving throws while you are not Incapacitated.",
+  "Relentless Rage":"While raging, if you drop to 0 Hit Points without dying outright, you can make a Constitution save to have Hit Points equal to twice your Barbarian level instead. The DC starts at 10 and rises by 5 after each use. A Short or Long Rest resets it to 10.",
   "Primal Knowledge":"Gain one skill proficiency from the Barbarian class list. While raging, you may use Strength for Acrobatics, Intimidation, Perception, Stealth, and Survival checks (resolve substituted ability checks manually).",
   "Instinctive Pounce":"As part of the Bonus Action to enter Rage, move up to half your Speed.",
   "Brutal Strike":"When using Reckless Attack, you can give up its Advantage on one Strength-based attack on your turn, provided the roll does not have Disadvantage. On a hit, deal 1d10 extra damage of the attack’s type and choose Forceful Blow (push 15 feet and optionally move up to half Speed toward the target without provoking Opportunity Attacks) or Hamstring Blow (reduce its Speed by 15 feet until your next turn starts).",
@@ -859,6 +876,11 @@ function featDesc(f, c, feature) {
   const A = c && c.ancestry && DRAGON_ANCESTRY[c.ancestry];
   if (f === "Draconic Ancestry") return A ? `${c.ancestry} dragon: your breath weapon and resistance are ${A.type}.` : "Your dragon color sets your breath weapon and resistance.";
   if (f === "Breath Weapon") return edOf(c) === "2024" ? (A ? `Replace one attack: exhale ${A.type} in a 15 ft cone or 30 ft line (DEX save) — damage and DC under Attacks.` : "Replace one attack with a cone or line of energy; damage and DC under Attacks.") : A ? `Exhale ${A.type} in a ${A.shape} (${A.save} save) — damage and DC under Attacks.` : "Exhale destructive energy; damage and DC under Attacks.";
+  if (ed === "2024" && cls === "Barbarian" && !feature?.mc) {
+    if (f === "Weapon Mastery") return "Choose 2 kinds of Simple or Martial melee weapons you're proficient with to master (3 at level 4, 4 at level 10). You can use the mastery property of those weapons. After a Long Rest you can change one choice. The attack shows the chosen mastery; adjudicate its target effects manually.";
+    if (f === "Improved Brutal Strike" && +feature?.l >= 17) return "Brutal Strike's extra damage rises to 2d10, and you can apply two different Brutal Strike effects to the same hit.";
+    if (f === "Improved Brutal Strike") return "Brutal Strike gains two more effects: Staggering Blow (the target has Disadvantage on its next saving throw and can't make Opportunity Attacks until your next turn starts) and Sundering Blow (the next attack roll another creature makes against the target before your next turn gains a +5 bonus; bonuses from several Sundering Blows don't stack).";
+  }
   const sd = subFeatDesc(f, c, feature); if (sd) return sd;
   const td = hbTraitDesc(f, c); if (td) return td;
   const lineage = c && PC_RACES[edOf(c)]?.[c.race]?.subs?.[c.sub || c.ancestry];
@@ -884,7 +906,8 @@ function featuresListHTML(c, edit) {
 }
 function featLi(f, tag, c, edit, feature, move = "", key = "") {
   const d = featDesc(f, c, feature), full = subFeatDesc(f, c) || chosenSubclassFeature(f, c, feature) ? "" : FEAT_FULL[f];
-  const head = `<b>${esc(f)}</b> <span class="muted" style="font-size:13px">(${tag})</span>${d ? `<div class="ft-desc">${esc(d)}</div>` : ""}${edit ? featureChoiceHTML(c, f) : ""}`;
+  const shown = c?.subclass && String(f).endsWith(` (${c.subclass})`) ? String(f).slice(0, -(c.subclass.length + 3)) : f; /* the book names add "(College of X)" only to tell same-named features apart */
+  const head = `<b>${esc(shown)}</b> <span class="muted" style="font-size:13px">(${tag})</span>${d ? `<div class="ft-desc">${esc(d)}</div>` : ""}${edit ? featureChoiceHTML(c, f) : ""}`;
   const row = key ? ` data-orow="features" data-okey="${esc(key)}"` : "";
   return full ? `<li class="ft-li"${row}>${move}<details><summary title="Show the full description">${head}</summary><div class="ft-full">${esc(full)}</div>${conditionLinksHTML(edOf(c), full)}</details></li>` : `<li${row}>${move}<div class="ft-body">${head}</div></li>`;
 }
@@ -1035,6 +1058,86 @@ const SPECIES_REFERENCE_OVERVIEW_SOURCES = {
   ggr: ["Guildmasters’ Guide to Ravnica", "https://www.dndbeyond.com/sources/dnd/ggtr", RAVNICA_SPECIES_BOOK_OVERVIEWS],
   erlw: ["Eberron: Rising from the Last War", "https://www.dndbeyond.com/sources/dnd/erftlw", ORIGINAL_EBERRON_SPECIES_OVERVIEWS]
 };
+/* The archive’s confirmed Plane Shift printings and independently sourced Overview copy. */
+const ARCHIVE_SPECIES_BOOK_OVERVIEWS = {
+  "psk": {
+    "book": "Plane Shift: Kaladesh",
+    "url": "https://media.wizards.com/2017/downloads/magic/Plane-Shift_Kaladesh.pdf",
+    "rows": {
+      "Aetherborn": [
+        17,
+        "https://media.wizards.com/2017/downloads/magic/Plane-Shift_Kaladesh.pdf#page=17",
+        "On Kaladesh, refining aether can bring an already adult person into being. With no childhood and a very short life, many aetherborn make the most of the time they have through friendships, celebrations, and new experiences.",
+        "They take a humanoid shape but are unusually light for their size. Their substance gradually dissipates as they age."
+      ],
+      "Dwarf (Kaladesh)": [
+        19,
+        "https://media.wizards.com/2017/downloads/magic/Plane-Shift_Kaladesh.pdf#page=19",
+        "The dwarves of Kaladesh take pride in making and maintaining things that last, from workshop inventions to the intricate machinery beneath Ghirapur. Some put those skills to work for the Consulate, while others join the renegades.",
+        "They have compact, solid builds. Illustrations in this supplement show dwarves in work clothes and armor as well as among Kaladesh’s machines."
+      ],
+      "Vedalken": [
+        23,
+        "https://media.wizards.com/2017/downloads/magic/Plane-Shift_Kaladesh.pdf#page=24",
+        "Kaladesh’s vedalken are intensely interested in invention and inquiry. They see an imperfect design as a problem worth pursuing, and a conversation about their research can be part of solving it.",
+        "The supplement describes vedalken as taller and more slender than humans. The illustrations depict blue-skinned figures."
+      ]
+    }
+  },
+  "psa": {
+    "book": "Plane Shift: Amonkhet",
+    "url": "https://media.wizards.com/2017/downloads/magic/plane-shift_amonkhet.pdf",
+    "rows": {
+      "Khenra": [
+        17,
+        "https://media.wizards.com/2017/downloads/magic/plane-shift_amonkhet.pdf#page=18",
+        "Amonkhet’s khenra are closely associated with the city’s trials. Many are born with a twin; these pairs often share a bond that shapes their training, their place in their crop, and their lives beyond it.",
+        "They are lean, jackal-headed people with long muzzles, sharply pointed ears, and dark coats that vary from brown to nearly black."
+      ],
+      "Minotaur (Amonkhet)": [
+        19,
+        "https://media.wizards.com/2017/downloads/magic/plane-shift_amonkhet.pdf#page=20",
+        "Amonkhet’s minotaurs value directness and courage, and many seek distinction in the trials. Some see a special connection with the horned God-Pharaoh, while their daily practices may honor other gods.",
+        "This printing shows stocky, ram-headed people with heavy shoulders, curling horns, and shaggy manes. This is the Amonkhet printing, not Ravnica’s."
+      ],
+      "Naga": [
+        21,
+        "https://media.wizards.com/2017/downloads/magic/plane-shift_amonkhet.pdf#page=22",
+        "Amonkhet’s naga are snake-bodied people whose ideal of the Sweetest Harmony balances physical preparation with disciplined thought. Its followers can express that ideal through different kinds of training.",
+        "They have humanoid arms and torsos rising above long serpentine bodies. Their necks spread into a hood, and they can raise their upper bodies when moving."
+      ]
+    }
+  },
+  "psx": {
+    "book": "Plane Shift: Ixalan",
+    "url": "https://media.wizards.com/2018/downloads/magic/plane-shift_ixalan.pdf",
+    "rows": {
+      "Orc (Ixalan)": [
+        15,
+        "https://media.wizards.com/2018/downloads/magic/plane-shift_ixalan.pdf#page=15",
+        "The orcs of this setting have long been at odds with the Legion of Dusk. Some live on islands near Torrezon, while many have taken to sea with the Brazen Coalition.",
+        "They are tall and broad, with skin tones ranging from lighter brown and gray to nearly black. The book describes some wearing bands to emphasize the size of their arms and necks."
+      ],
+      "Siren": [
+        17,
+        "https://media.wizards.com/2018/downloads/magic/plane-shift_ixalan.pdf#page=17",
+        "Ixalan’s sirens live around the rocky shores and islands of the Stormwreck Sea. Their fascination with passing ships can lead them to tease crews, investigate wrecks, or even sign on as sailors.",
+        "They have light frames, feathered crests, and arms that extend into wings. Their clawed fingers remain nimble enough to handle tools and weapons."
+      ]
+    }
+  }
+};
+function archiveSpeciesBookOverview(ed, entry) {
+  if (ed !== "2014" || entry.kind !== "Species" || entry.archiveReference !== true ||
+      !Object.hasOwn(ARCHIVE_SPECIES_BOOK_OVERVIEWS, entry.src)) return null;
+  const {book, rows} = ARCHIVE_SPECIES_BOOK_OVERVIEWS[entry.src];
+  if (!Object.hasOwn(rows, entry.name)) return null;
+  const [page, source, intro, detail] = rows[entry.name];
+  if (entry.page !== page) return null;
+  return { intro, detailTitle: "Appearance", detail, source,
+    sourceLabel: book + ", p. " + page + ": " + entry.name };
+}
+
 function supplementalSpeciesBookOverview(ed, entry) {
   if (ed !== "2014" || entry.kind !== "Species" ||
       !Object.hasOwn(SPECIES_REFERENCE_OVERVIEW_SOURCES, entry.src)) return null;

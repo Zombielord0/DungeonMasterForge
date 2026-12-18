@@ -6,8 +6,9 @@
 const optionKey = row => [row.kind, ...(row.kind === "subclass" ? [row.cls] : []), row.name].join("|");
 const spellKey = row => row.n;
 
-function join(rows, byBook, keyOf, label) {
-  const used = new Set();
+/* `shared`: a used-key set kept by the caller, which then checks the unused keys itself (joinCorePages) */
+function join(rows, byBook, keyOf, label, shared) {
+  const used = shared || new Set();
   const out = rows.map(row => {
     const pages = Object.hasOwn(byBook, row.src) ? byBook[row.src] : null;
     const key = pages && keyOf(row);
@@ -18,7 +19,7 @@ function join(rows, byBook, keyOf, label) {
     used.add(row.src + "\u0000" + key);
     return { ...row, page };
   });
-  for (const [src, pages] of Object.entries(byBook)) {
+  if (!shared) for (const [src, pages] of Object.entries(byBook)) {
     for (const key of Object.keys(pages)) {
       if (!used.has(src + "\u0000" + key)) throw new Error(`data/extra-pages.json: no ${label} ${src} "${key}"`);
     }
@@ -28,3 +29,21 @@ function join(rows, byBook, keyOf, label) {
 
 export const joinOptionPages = (rows, pages) => join(rows, pages.options || {}, optionKey, "option");
 export const joinSpellPages = (rows, pages) => join(rows, pages.spells || {}, spellKey, "spell");
+
+// The Forge's own book rows (data/spells.json, items.json, monsters.json: { "2014": rows, "2024": rows }, items under
+// `.mi`) that had no page (2026-12-17): pages.core[kind] is { book code: { name: page } }, checked across both editions,
+// so a key that matches no row in either still stops the build.
+const CORE_LABEL = { spells: "spell", items: "magic item", monsters: "monster" };
+export function joinCorePages(data, pages, kind) {
+  const byBook = pages.core?.[kind] || {}, label = CORE_LABEL[kind];
+  const rowsOf = ed => kind === "items" ? data[ed].mi : data[ed];
+  const used = new Set(), out = {};
+  for (const ed of Object.keys(data)) {
+    const joined = join(rowsOf(ed), byBook, spellKey, label, used);
+    out[ed] = kind === "items" ? { ...data[ed], mi: joined } : joined;
+  }
+  for (const [src, names] of Object.entries(byBook)) {
+    for (const key of Object.keys(names)) if (!used.has(src + "\u0000" + key)) throw new Error(`data/extra-pages.json: no ${label} ${src} "${key}"`);
+  }
+  return out;
+}

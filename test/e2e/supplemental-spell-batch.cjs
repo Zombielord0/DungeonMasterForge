@@ -36,6 +36,21 @@ const server = http.createServer((req, res) => {
     assert.match(await detail.innerText(), /Astral Adventurer's Guide.*p\. 22/s);
     assert.match(await detail.innerText(), /At Higher Levels/);
     assert.doesNotMatch(await detail.innerText(), /Reference only/);
+    await q.fill("Spirit of Death");
+    await page.locator("#spList button").filter({ hasText: "Spirit of Death" }).click();
+    await detail.waitFor({ state: "visible" });
+    assert.match(await detail.innerText(), /Reaper Spirit \(manual stat-block reference\).*Haunt Creature/s);
+    assert.doesNotMatch(await detail.innerText(), /summonSpellLevel/);
+    await q.fill("Jim's Magic Missile");
+    await page.locator("#spList button").filter({ hasText: "Jim's Magic Missile" }).click();
+    await detail.waitFor({ state: "visible" });
+    assert.match(await detail.innerText(), /Royalty component:.*1 gp.*manually/s);
+    for (const name of ["Gift of Gab", "Jim's Glowing Coin"]) {
+      await q.fill(name);
+      await page.locator("#spList button").filter({ hasText: name }).click();
+      await detail.waitFor({ state: "visible" });
+      assert.match(await detail.innerText(), /Royalty component:.*2 gp.*manually/s, name);
+    }
     const allPrintings = require("../../data/supplemental-spell-batch.json");
     const result = await page.evaluate(names => {
       spLoad();
@@ -44,12 +59,12 @@ const server = http.createServer((req, res) => {
         const revised = SP.data["2024"].filter(row => row.n === name && !row.shadow);
         const s = legacy[0];
         return [legacy.length, revised.length, !!s && !spellRulesIncomplete(s) &&
-          spellManualResolution(s) && spellByCatalogKey("2014", spellCatalogKey(s)) === s];
+          spellManualResolution(s) && spellByCatalogKey("2014", spellCatalogKey(s)) === s && spellMatch1("2014", name)?.s === s];
       });
     }, allPrintings.map(x => x.n));
     assert.deepEqual(result, allPrintings.map(() => [1, 0, true]), "stable keys and manual resolution for each new printing");
     assert.deepEqual(errors, []);
-    console.log("PASS: Spells tab search and reader, 10 legacy-only native printings, stable keys, manual effects, zero page errors");
+    console.log("PASS: Spells tab search and reader, 20 legacy-only native printings, stable keys, manual effects, zero page errors");
   } finally {
     await browser?.close();
     server.close();

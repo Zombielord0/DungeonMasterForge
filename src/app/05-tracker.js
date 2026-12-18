@@ -312,7 +312,7 @@ function renderSub(c) {
   if (subTab === "calendar") return calHTML(c);
   if (subTab === "overview") {
     return `<div class="sec-h"><h3>${c.gen && c.gen.outline.kind === "oneshot" ? "Scenes" : "Chapters"}</h3><span class="sp"></span><button class="btn sm" data-add="chapters">+ Add</button></div>
-      ${c.chapters.length ? c.chapters.map(ch => `<div class="chapter ${ch.done ? "done" : ""}"><input type="checkbox" data-list="chapters" data-id="${ch.id}" data-key="done" ${ch.done ? "checked" : ""} aria-label="Completed"><div class="body"><input type="text" class="ch-title" data-list="chapters" data-id="${ch.id}" data-key="title" value="${esc(ch.title)}" placeholder="Chapter title" style="font-weight:600"><textarea data-list="chapters" data-id="${ch.id}" data-key="note" placeholder="Notes for this chapter" class="ch-note" style="min-height:90px;margin-top:6px">${esc(ch.note)}</textarea><button class="btn sm" type="button" data-goenc="${ch.id}" style="margin-top:6px">⚔ Encounters (${(c.encounters || []).filter(x => x.chId === ch.id).length})</button></div><button class="icon-btn" data-del="chapters" data-id="${ch.id}" title="Remove">✕</button></div>`).join("") : `<p class="muted">Add chapters or story beats and tick them off as the party completes them.</p>`}
+      ${c.chapters.length ? c.chapters.map(ch => `<div class="chapter ${ch.done ? "done" : ""}"><input type="checkbox" data-list="chapters" data-id="${ch.id}" data-key="done" ${ch.done ? "checked" : ""} aria-label="Completed"><div class="body"><input type="text" class="ch-title" data-list="chapters" data-id="${ch.id}" data-key="title" value="${esc(ch.title)}" placeholder="Chapter title" style="font-weight:600"><textarea data-list="chapters" data-id="${ch.id}" data-key="note" placeholder="Notes for this chapter" class="ch-note" style="min-height:90px;margin-top:6px">${esc(ch.note)}</textarea><button class="btn sm" type="button" data-goenc="${ch.id}" style="margin-top:6px">⚔ Encounters (${(c.encounters || []).filter(x => x.chId === ch.id).length})</button>${chapterOutlineHTML(ch)}</div><button class="icon-btn" data-del="chapters" data-id="${ch.id}" title="Remove">✕</button></div>`).join("") : `<p class="muted">Add chapters or story beats and tick them off as the party completes them.</p>`}
       ${c.gen ? `<p class="hint">The adventure is available in the Overview.</p>` : ""}`;
   }
   if (subTab === "notes") {
@@ -788,6 +788,7 @@ function recapMake(c) {
   const quests = (c.quests || []).filter(q => (q.status === "Completed" || q.status === "Failed") && q.recappedAs !== q.status);
   const loot = (c.loot || []).filter(l => l.givenTo && !l.recapped);
   const chapters = (c.chapters || []).filter(ch => ch.done && !ch.recapped);
+  const beats = outlineAll(c).filter(x => x.n.done && !x.n.recapped && x.n.title);
   const log = cal ? cal.log.filter(e => (e.at || 0) > since).slice().reverse() : [];
   const foes = e => { const n = {}; e.enemies.forEach(m => { n[m.stat] = (n[m.stat] || 0) + 1; }); return Object.entries(n).map(([k, v]) => v > 1 ? `${v} × ${k}` : k).join(", ") || "no enemies listed"; };
   const out = [], from = c.recapDay || 1;
@@ -795,12 +796,12 @@ function recapMake(c) {
   const sec = (title, lines) => { if (lines.length) out.push("", title, ...lines.map(l => "• " + l)); };
   sec("Fights", fights.map(e => { const M = encMath(c, e); return `${e.name}: ${foes(e)}${e.xpAwarded && M.raw ? ` (${M.raw.toLocaleString()} XP shared by the party)` : ""}`; }));
   sec("Quests", quests.map(q => `${q.status === "Completed" ? "Completed" : "Failed"}: ${q.title}${q.giver ? ` (for ${q.giver})` : ""}`));
-  sec("Story", chapters.map(ch => `Finished ${ch.title}`));
+  sec("Story", [...chapters.map(ch => `Finished ${ch.title}`), ...beats.map(({ n, ch }) => `${outlineKind(n.kind)[2]} done: ${n.title}${ch.title ? ` (${ch.title})` : ""}`)]);
   sec("Loot", loot.map(l => `${l.givenTo} took ${l.item}${l.value ? ` (${l.value})` : ""}`));
   sec("Along the way", log.map(e => `Day ${e.day}, ${calTime(e.min)}: ${e.text}`));
   return {
-    text: out.join("\n"), empty: !(fights.length || quests.length || loot.length || chapters.length || log.length),
-    mark() { fights.forEach(e => e.recapped = true); quests.forEach(q => q.recappedAs = q.status); loot.forEach(l => l.recapped = true); chapters.forEach(ch => ch.recapped = true); c.recapAt = Date.now(); if (cal) c.recapDay = cal.day; }
+    text: out.join("\n"), empty: !(fights.length || quests.length || loot.length || chapters.length || beats.length || log.length),
+    mark() { fights.forEach(e => e.recapped = true); quests.forEach(q => q.recappedAs = q.status); loot.forEach(l => l.recapped = true); chapters.forEach(ch => ch.recapped = true); beats.forEach(x => x.n.recapped = true); c.recapAt = Date.now(); if (cal) c.recapDay = cal.day; }
   };
 }
 function recapWrite(c) {
@@ -1168,6 +1169,7 @@ const MSTAT = {
   "Ancient red dragon": [22, 546, "28d20+252", 0, "40 ft, climb 40 ft, fly 80 ft", "Multiattack: Frightful Presence, Bite +17 (2d10+10 + 4d6 fire), 2 Claws +17 (2d6+10); Tail +17 (2d8+10); Fire Breath (Recharge 5–6): 90-ft cone, DC 24 Dex save, 26d6 fire", "Legendary Resistance (3/day); Legendary Actions (3); Lair Actions", "dragon"]
 };
 const ROLE_TAC = {
+  unclassified: "Use the selected printing’s stat block. No tactical role is assigned.",
   minion: "Fight in a mob: rush the nearest hero, gang up where possible, and break and run once half the group is down or their leader falls.",
   pack: "Hunt as a pack: surround one target (ideally an isolated or downed hero) to get advantage, flank, and drag prey away from the group. Retreat when the pack is cut in half.",
   skirmisher: "Hit and run: open from range or cover, focus the softest target (casters, healers), use mobility to avoid being pinned, and fall back to regroup instead of trading blows.",
@@ -1290,7 +1292,7 @@ function randRoll(c) {
   } else if (rules) {
     const raw = dmData("monsterData");
     const habitats = new Map(raw["2014"].filter(m => m.env?.length).map(m => [m.n, m.env]));
-    pool = raw[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false) && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0)
+    pool = raw[rules.edition].filter(m => !m.archiveMonster && !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false) && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0)
       .map(m => m.env?.length ? m : { ...m, env: habitats.get(m.n) || [] });
   }
   const diff = ed === "2024" ? ({ easy: "low", medium: "low", hard: "moderate", deadly: "high" }[RAND.diff] || RAND.diff) : ({ low: "medium", moderate: "hard", high: "deadly" }[RAND.diff] || RAND.diff);
@@ -1419,14 +1421,15 @@ function campaignBestiaryEntryAllowed(c, b) {
   // Old campaign copies may predate content-status metadata. A summary source
   // must resolve to an approved printing before it can be added again.
   const source=b.src||resolved?.src;
-  if(source&&dmBook(source)?.lic==="reference"&&!resolved?.recoveryId) return false;
+  const pinnedArchive=resolved?.archiveMonster && b.monsterRef===bsPrintingRef(resolved,b.ed);
+  if(source&&dmBook(source)?.lic==="reference"&&!resolved?.recoveryId&&!pinnedArchive) return false;
   if(b.monsterRef&&!resolved&&source&&extraMonstersReady) return false;
   return !rules || rules.edition===b.ed&&sourceAllowed(rules,source,false);
 }
 function encounterCatalog(c) {
   const rules = normalizeSourceRules(c.sourceRules);
   if (!rules) return null;
-  return new Map(dmData("monsterData")[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false)).map(m => [m.n, m]));
+  return new Map(dmData("monsterData")[rules.edition].filter(m => !m.archiveMonster && !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false)).map(m => [m.n, m]));
 }
 const openEncs = new Set(), closedEncs = new Set();
 /* one shared, searchable list of every monster the campaign's rules allow, plus its own creatures */

@@ -92,8 +92,9 @@ const { chromium } = require("playwright");
       why.disciplinePick = dRule ? JSON.stringify([dRule.n(m3), dRule.n(m11), dRule.opts(m11)]) : "no picker";
       m6.choices = { ...m6.choices, "Disciple of the Elements": ["Water Whip", "Gong of the Summit"] };
       const act = ACT["Disciple of the Elements"], chs = typeof act.choices === "function" ? act.choices(m6) : act.choices || [];
-      const whip = chs.length === 2 ? act.use(m6, "Water Whip") : null;
-      out.disciplineUse = chs.length === 2 && act.cost(m6, "Water Whip") === 2 && act.cost(m6, "Gong of the Summit") === 3
+      /* since 2026-12-17 each discipline has a base choice ("Name|0") plus upcast choices ("Name|1" = +1 ki) */
+      const base = chs.filter(([id]) => /\|0$/.test(id)), whip = base.length === 2 ? act.use(m6, "Water Whip") : null;
+      out.disciplineUse = base.length === 2 && chs.some(([id]) => id === "Water Whip|1") && act.cost(m6, "Water Whip|1") === 3 && act.cost(m6, "Water Whip") === 2 && act.cost(m6, "Gong of the Summit") === 3
         && /DEX/.test(whip?.msg || whip || "") && /3d10/.test(whip?.msg || "") && /Shatter/.test(String(act.use(m6, "Gong of the Summit")?.msg || act.use(m6, "Gong of the Summit")));
       why.disciplineUse = JSON.stringify([chs, whip]);
       // a 2024 character using the 2014 subclass still picks disciplines

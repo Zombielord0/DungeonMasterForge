@@ -30,6 +30,8 @@ const server = http.createServer((req, res) => {
   const extraMonsters = html.match(/name="forge-extra-monsters" content="([^"]+)"/)?.[1];
   check("the extra monster catalog is lazy", !!extraMonsters && !files.includes(extraMonsters) && !sw.includes(extraMonsters));
   const { legacySpells } = JSON.parse(fs.readFileSync(path.join(DATA, "spell-grants.json"), "utf8"));
+  const archiveItemRows = JSON.parse(fs.readFileSync(path.join(DATA, "archive-item-index.json"), "utf8"))
+    .flatMap(member => JSON.parse(fs.readFileSync(path.join(DATA, member), "utf8")));
   for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"], ["items", "itemData"]]) {
     const f = files.find(x => x.startsWith(`/assets/${name}.`)), js = f && fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), "utf8") : "";
     const w = {}; try { new Function("window", js)(w); } catch { }
@@ -129,6 +131,15 @@ const server = http.createServer((req, res) => {
       reviewed=anchorRevisedSrdMonsterNumericTables(anchorLegacySrdMonsters(reviewed));
       check("monster description overlays preserve exact edition and printing identities",identity(reviewed)===preserved);
       for(const ed of ["2014","2024"])reviewed[ed]=annotateMonsterContent(reviewed[ed],ed,sourceBooks);
+    }
+    /* 2026-12-17: the pages of data/extra-pages.json "core" */
+    {const {joinCorePages}=await import("../../tools/extra-pages.mjs");reviewed=joinCorePages(reviewed,JSON.parse(fs.readFileSync(path.join(DATA,"extra-pages.json"),"utf8")),name);}
+    if (name === "items") for (const ed of ["2014", "2024"]) {
+      const additions = archiveItemRows.filter(r => r.kind === "gear" && r.ed === ed).map(({kind,...row}) => row);
+      check(ed + " core gear contains only the expected archive additions",
+        additions.length === (ed === "2014" ? 120 : 174) &&
+        additions.every(row => row.src && row.page > 0 && row.gp === null && row.w === null));
+      reviewed[ed].eq = [...reviewed[ed].eq, ...additions];
     }
     const same = w.DMDATA && JSON.stringify(JSON.parse(w.DMDATA[key])) === JSON.stringify(reviewed);
     check(`${name}: public${f} matches source data with documented edition corrections and grants`, !!same);
@@ -339,6 +350,11 @@ const server = http.createServer((req, res) => {
   }));
   /* C5 (2026-12-08): the 2014 rules list the 15 SRD 5.1 conditions and the 98 headings of its rules chapters in the glossary */
   check("the 155 revised glossary definitions browse in 2024, and the 15 SRD 5.1 conditions plus 98 SRD 5.1 rules entries in 2014",glossaryAudit.revised===155&&glossaryAudit.legacy===113,JSON.stringify(glossaryAudit));
+  /* 2026-12-17: the Forge's own book spells, magic items and monsters with no recorded page get it from data/extra-pages.json "core" */
+  const corePages=await p.evaluate(async()=>{const out=[];for(const [type,n] of [["Spell","Mind Sliver"],["Item","Enspelled Armor"],["Monster","Felhound"]]){
+    const row=(await compendiumMatches({ed:"2024",type,query:n})).rows.find(x=>x.name===n);const b=document.createElement("button");document.body.append(b);
+    const d=await row.open(b);out.push(/Source:[^·]*, p\. \d+/.exec(d.textContent.replace(/\s+/g," "))?.[0]||"none");d.close();b.remove();}return out;});
+  check("book spells, magic items and monsters that had no page show it",/Player's Handbook \(2024\).*p\. 298$/.test(corePages[0])&&/p\. 258$/.test(corePages[1])&&/World of Warcraft.*p\. 228$/.test(corePages[2]),JSON.stringify(corePages));
   await p.locator("#compendiumType").selectOption("");
   await query.fill("Fireball");
   await p.locator("#compendiumEdition").selectOption("2014");

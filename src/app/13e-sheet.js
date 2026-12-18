@@ -274,7 +274,7 @@ function rosterHTML(c) {
       ${(c.extras || []).length ? `<ul class="plain" style="margin-top:10px">${c.extras.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     </div>
   </div>
-  <div class="sec" data-table-group="play" data-table-abilities><div class="sec-h"><h3>Abilities</h3><span class="sp"></span><span class="muted" data-table-desktop-help style="font-size:13px">Actions, reactions and boosts from your features · − spends a use, + gives one back</span></div><div id="rcAbl">${rcAbilitiesHTML(c)}</div></div>
+  <div class="sec" data-table-group="play" data-table-abilities><div class="sec-h"><h3>Abilities</h3>${edOf(c)==="2014"&&classFeatureLevel(c,"Ranger")>=1?`<label class="muted" style="font-size:13px;margin-left:10px"><input type="checkbox" data-opt-ranger${c.optRanger?" checked":""}> Tasha's optional Ranger features</label>`:""}<span class="sp"></span><span class="muted" data-table-desktop-help style="font-size:13px">Actions, reactions and boosts from your features · − spends a use, + gives one back</span></div><div id="rcAbl">${rcAbilitiesHTML(c)}</div></div>
   <div class="sec inventory-effects" id="sec-magic-items" data-table-group="gear"><div class="sec-h"><h3>Magic Item Abilities</h3></div><div id="rcItemFeatures">${inventoryEffectsHTML(c)}</div></div>
   ${c.spell ? `<div class="sec" id="sec-spells" data-table-group="spells"><div class="sec-h"><h3>Spells</h3><span class="sp"></span>${castUndoHTML(c)}<button class="btn sm" type="button" data-ra="prep">✦ Prepare spells</button></div>
     <div class="spell-top">${armorCastingWarningHTML(c)}<p style="margin:0 0 4px"><b>Spell save DC ${esc(c.spell.dc)}</b> · spell attack ${esc(sgn(c.spell.atk))} · ability ${AB_NAME[c.spell.ab]}${(c.spell.others || []).length ? ` <span class="muted">(${esc(c.spell.cls || c.cls)})</span>` : ""}</p>${(c.spell.others || []).map(o => `<p style="margin:0 0 4px"><b>${esc(o.cls)}: DC ${esc(o.dc)}</b> · spell attack ${esc(sgn(o.atk))} · ${AB_NAME[o.ab]}</p>`).join("")}
@@ -622,6 +622,7 @@ spFiltersSync();
     const t = e.target, c = rosterCur();
     if (t.name === "rollMode") { ROLL.mode = t.value; return; }
     if (!pcUsesStandardRules(c)) return;
+    if (t.hasAttribute && t.hasAttribute("data-opt-ranger")) { c.optRanger = t.checked ? true : undefined; pcPersist(); renderRosterMain(); return; }
     if(t.dataset.fungalHp){
       const zombie=(c.fungalZombies||[]).find(row=>row.id===t.dataset.fungalHp);
       if(zombie&&fungalZombiePresent(zombie)&&Number.isFinite(t.valueAsNumber)){
@@ -802,7 +803,7 @@ spFiltersSync();
     if (e.target.closest("[data-gbedit]")) { const g = rosterCur(); if (CharacterProgression.isGestalt(g)) gbEdit(g); return; }
     const c = rosterCur(); if (!pcUsesStandardRules(c)) return; const t = e.target;
     const sk = t.closest("[data-rsk]");
-    if (sk) { const s = c.skills[+sk.dataset.rsk]; if(s.primalGranted||s.scholarGranted||s.loreGranted||s.orderGranted||s.envoyGranted||s.envoyExpert||s.peaceGranted||s.glamourGranted||s.archerGranted||s.xgeTrainingGranted||s.repeatSkilledGranted||s.generalFeatProf||s.generalFeatExpert){toast("Change the feature choice in Features instead.");return;} if (s.x) { s.x = false; s.p = false; } else if (s.p) s.x = true; else s.p = true; pcRecompute(c); pcPersist(); renderRosterMain(); return; }
+    if (sk) { const s = c.skills[+sk.dataset.rsk]; if(s.primalGranted||s.scholarGranted||s.loreGranted||s.orderGranted||s.domainGranted||s.domainExpert||s.envoyGranted||s.envoyExpert||s.peaceGranted||s.glamourGranted||s.archerGranted||s.xgeTrainingGranted||s.repeatSkilledGranted||s.generalFeatProf||s.generalFeatExpert){toast("Change the feature choice in Features instead.");return;} if (s.x) { s.x = false; s.p = false; } else if (s.p) s.x = true; else s.p = true; pcRecompute(c); pcPersist(); renderRosterMain(); return; }
     const a = t.closest("[data-ra]");
     if (a) {
       const k = a.dataset.ra;

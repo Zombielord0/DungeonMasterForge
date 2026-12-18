@@ -1,12 +1,13 @@
 // New printings append after every existing recovery, alias and page pass.
 // If two sources now cover the same name and edition, stop and reconcile.
 const editions = ["2014", "2024"];
-const key = (ed, n) => ed + "\0" + n.normalize("NFKC").trim().toLowerCase().replace(/[‘’]/g, "'");
+// Mirror the app's name-only character-import normalization (impLetters).
+const key = (ed, n) => ed + "\0" + n.toLowerCase().replace(/\([^)]*\)/g, "").replace(/[^a-z]/g, "");
 export function appendSupplementalSpellBatch(extra, core, batch, books) {
   const existing = new Set();
   for (const ed of editions) {
     for (const row of [...core[ed], ...extra.filter(x => !x.ed || x.ed === ed)]) {
-      existing.add(key(ed, row.n));
+      for (const label of [row.n, ...(row.aliases || [])]) existing.add(key(ed, label));
     }
   }
   const additions = batch.map(row => {

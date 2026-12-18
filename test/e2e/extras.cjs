@@ -13,6 +13,11 @@ const server = http.createServer((req, res) => {
 });
 const data = n => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "data", n + ".json"), "utf8"));
 const { legacySpells } = data("spell-grants");
+const archiveSpells = data("supplemental-spell-batch");
+const archiveMonsterIndex = data("supplemental-monsters/index");
+const archiveMonsters = archiveMonsterIndex.shards.flatMap(name => data("supplemental-monsters/" + name.replace(/\.json$/, "")));
+const archiveOptionBooks = data("supplemental-option-references").books;
+const archiveItemBooks = data("archive-item-books");
 const SRD = { sp: data("spells"), mon: data("monsters"), it: data("items") };
 const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("extra-items"), opt: data("extra-options"), books: data("extra-books").books };
 
@@ -67,13 +72,25 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
     const ex = ed => SP.data[ed].filter(s => s.src && dmBook(s.src).lic !== "reference");
     const a = SP.data["2014"].find(s => s.n === "Abhorrent Apparition"), b = SP.data["2024"].find(s => s.n === "Abhorrent Apparition");
     return { c5: SP.data["2014"].filter(s => /^c5:spell:/.test(s.recoveryId || "")).length, refs14: SP.data["2014"].filter(s => s.ref).length, refs24: SP.data["2024"].filter(s => s.ref).length, n14: SP.data["2014"].length, n24: SP.data["2024"].length, x14: ex("2014").length, x24: ex("2024").length,
-      first: spFind("2014-0").n, a: a && { id: a.id, t: a.t, src: a.src, save: a.save }, b: b && { t: b.t },
+      prefix: Object.fromEntries(["2014", "2024"].map(ed => [ed, SP.data[ed].map(s => s.n)])),
+      archive: Object.fromEntries(["2014", "2024"].map(ed => [ed, SP.data[ed].map(s => [s.n, s.src, s.page, s.ref || false])])),
+      a: a && { id: a.id, t: a.t, src: a.src, save: a.save }, b: b && { t: b.t },
       sameObj: a === b, books: [...$("#spBook").options].map(o => o.value) };
   });
   const spellExtras = ed => X.sp.filter(s => !s.ed || s.ed === ed);
   check("spells: open-book bonus spells appear in their supported editions", sp.x14 === spellExtras("2014").length && sp.x24 === spellExtras("2024").length, JSON.stringify(sp));
   /* plus the book reference spells the build adds (2026-11-23), which are 2014-only */
-  check("spells: the SRD spells keep their places", sp.first === SRD.sp["2014"][0].n && sp.n14 === SRD.sp["2014"].length + legacySpells.length + spellExtras("2014").length + sp.refs14 + sp.c5 && sp.refs24 === 0, JSON.stringify([sp.n14, sp.refs14, sp.refs24, sp.c5])); /* + C5 book spells promoted to full rules (issue #34) */
+  const archiveCount = ed => archiveSpells.filter(s => s.ed === ed).length;
+  check("spells: both SRD spell lists keep all existing positions",
+    ["2014","2024"].every(ed => SRD.sp[ed].every((s, i) => sp.prefix[ed][i] === s.n)));
+  check("spells: total includes exactly the legacy extras, promoted book spells and this archive",
+    sp.n14 === SRD.sp["2014"].length + legacySpells.length + spellExtras("2014").length + sp.refs14 + sp.c5 + archiveCount("2014") &&
+    sp.refs24 === 0, JSON.stringify([sp.n14, sp.refs14, sp.refs24, sp.c5, archiveCount("2014")]));
+  check("spells: each archived printing exists once at its exact page in its own edition",
+    archiveSpells.every(s => ["2014", "2024"].every(ed => {
+      const rows = sp.archive[ed].filter(([name, src]) => name === s.n && src === s.src);
+      return ed === s.ed ? rows.length === 1 && rows[0][2] === s.page && !rows[0][3] : rows.length === 0;
+    })));
   check("spells: each edition has its own copy", sp.a && sp.b && !sp.sameObj);
   check("spells: 2014 and 2024 wording for casting time", sp.a.t === "1 action" && sp.b.t === "Action", JSON.stringify([sp.a, sp.b]));
   check("spells: saving throw is read", sp.a.save === "Wisdom", sp.a.save);
@@ -206,7 +223,10 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
     return { n14: BS.data["2014"].length, n24: BS.data["2024"].length, first: bsFind("2014-0").n, first24: bsFind("2024-0").n,
       books: [...$("#bsBook").options].map(o => o.value), tob2: f && f.n, envs: [...$("#bsEnv").options].length };
   });
-  check("monsters: extras join both editions", mon.n14 === SRD.mon["2014"].length + X.mon.length && mon.n24 === SRD.mon["2024"].length + X.mon.length, JSON.stringify(mon));
+  const archiveMonCount = ed => archiveMonsters.filter(m => m.ed === ed).length;
+  check("monsters: open-book extras join both editions, and archive monsters join only their printing edition",
+    mon.n14 === SRD.mon["2014"].length + X.mon.length + archiveMonCount("2014") &&
+    mon.n24 === SRD.mon["2024"].length + X.mon.length + archiveMonCount("2024"), JSON.stringify(mon));
   check("monsters: the SRD monsters keep their ids", mon.first === SRD.mon["2014"][0].n && mon.first24 === SRD.mon["2024"][0].n);
   check("monsters: Book filter lists the Tomes of Beasts", ["tob-2023", "tob2", "tob3", "ccdx", "bfrd", "srd"].every(b => mon.books.includes(b)), mon.books.join());
   await p.selectOption("#bsBook", "tob3"); await p.waitForTimeout(400);
@@ -263,7 +283,7 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
   // ---- credits page ----
   await p.goto(URL + "credits.html");
   const cr = await p.evaluate(() => ({ items: [...document.querySelectorAll("li")].map(li=>li.textContent.trim()), text: document.body.textContent }));
-  const expectedNotices = [...new Set(Object.values(X.books).map(b=>b.lic==="reference"
+  const expectedNotices = [...new Set(Object.values({...archiveItemBooks,...archiveOptionBooks,...X.books}).map(b=>b.lic==="reference"
     ? b.name+" by "+b.by+". Entry details"
     : b.name+" "+(b.authors ? "by "+b.authors+" · " : "")+b.by+(b.year ? ", "+b.year : "")+". "))];
   const missing = expectedNotices.filter(n=>cr.items.filter(i=>i.startsWith(n)).length!==1);

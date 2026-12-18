@@ -1504,6 +1504,10 @@ function syncGrantedSpells(c) {
         addChoice(selected,0,{...classSource,feature},()=>({known:true}),sp=>(sp.c||[]).includes(baseClassOf(cls)));
       }
     }
+    if(ed==="2014"&&baseClassOf(cls)==="Cleric"&&characterSubclassLevel(c,"Cleric","Nature Domain")>=1){
+      const key="Acolyte of Nature Cantrip",selected=choiceOf(c,key).filter(name=>CHOICES[key].opts(c).some(([id])=>id===name)).slice(0,1);
+      addChoice(selected,0,{kind:"subclass",name:"Nature Domain",cls:"Cleric",feature:"Acolyte of Nature"},()=>({}),sp=>(sp.c||[]).includes("Druid"));
+    }
     /* 2024 Blessed Warrior and Druidic Warrior: two cantrips that count as this class's spells */
     if(ed==="2024"&&styleAltChosen(c,baseClassOf(cls))){
       const [style,list]=STYLE_ALTS_2024[baseClassOf(cls)],key=style+" Cantrips";
@@ -1523,7 +1527,7 @@ function syncGrantedSpells(c) {
         addLegacyRitualBook("ancient",{...classSource,feature:"Book of Ancient Secrets"},()=>({innate:true,ritualOnly:true,known:true,ab:"cha",ritualBook:true}));
       }
       // At-will spells without self-target or special-use caveats. Others remain manual.
-      const atWill={mask:"Disguise Self",misty:"Silent Image",grave:"Speak with Dead",visions:"Arcane Eye",sight:"Detect Magic",beast:"Speak with Animals",myriad:"Alter Self",armor:"Mage Armor",vigor:"False Life",ascend:"Levitate",leap:"Jump",...(ed==="2024"?{shadows:"Invisibility"}:{})};
+      const atWill={mask:"Disguise Self",misty:"Silent Image",grave:"Speak with Dead",visions:"Arcane Eye",sight:"Detect Magic",beast:"Speak with Animals",myriad:"Alter Self",armor:"Mage Armor",vigor:"False Life",ascend:"Levitate",leap:"Jump",...(ed==="2014"?{shroudshadow:"Invisibility"}:{}),...(ed==="2024"?{shadows:"Invisibility"}:{})};
       if(hasChoice(c,"Eldritch Invocations","depths")){
         addFixedCore({1:["Water Breathing"]},lv,{...classSource,feature:"Gift of the Depths"},()=>({free:"invocation:depths",uses:1}));
       }
@@ -1668,6 +1672,16 @@ function syncGrantedSpells(c) {
       const eligible=new Set(CHOICES["Magical Discoveries"].opts(c).map(x=>x[0]));
       const chosen=[...new Set(choiceOf(c,"Magical Discoveries"))].filter(n=>eligible.has(n)).slice(0,2);
       add({6:chosen},lv,{...source,feature:"Magical Discoveries"});
+    }
+    if(ed==="2024"&&cls==="Bard"&&subclass==="College of the Moon"&&lv>=3){
+      const eligible=new Set(CHOICES["Primal Lore cantrip"].opts(c).map(x=>x[0]));
+      const chosen=[...new Set(choiceOf(c,"Primal Lore cantrip"))].filter(n=>eligible.has(n)).slice(0,1);
+      add({3:chosen},lv,{...source,feature:"Primal Lore"});
+    }
+    if(ed==="2014"&&cls==="Bard"&&subclass==="College of Lore"&&lv>=6){
+      const eligible=new Set(CHOICES["Additional Magical Secrets"].opts(c).map(x=>x[0]));
+      const chosen=[...new Set(choiceOf(c,"Additional Magical Secrets"))].filter(n=>eligible.has(n)).slice(0,2);
+      add({6:chosen},lv,{...source,feature:"Additional Magical Secrets"});
     }
     if(lv>=18&&draconicSorceryOwner(c)?.cls===cls){
       addBoundTrack({18:["Summon Dragon"]},lv,{...source,feature:"Dragon Companion"},()=>({free:"dragonCompanion",uses:1}));

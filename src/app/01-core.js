@@ -162,7 +162,9 @@ const monsterReferenceOnly = m => !!(m?.monsterContentStatus === "reference_only
    ("Mummy lord" → "Mummy Lord"; C6 QA-1, 2026-12-08). Extra-book and reference rows (src) only match exactly. */
 function monByName(pool, name) {
   if (!name || !Array.isArray(pool)) return null;
-  const exact = pool.find(x => x.n === name); if (exact) return exact;
+  // Archive printings require an explicit source-and-page selection. Old name-only
+  // saves, templates, and NPC conversions must not bind to one by catalog order.
+  const exact = pool.find(x => !x.archiveMonster && x.n === name); if (exact) return exact;
   const k = String(name).toLowerCase(), hits = pool.filter(x => !x.src && String(x.n).toLowerCase() === k);
   return hits.length === 1 ? hits[0] : null;
 }

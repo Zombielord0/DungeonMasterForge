@@ -76,6 +76,7 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <a href="#dm-settings" data-view="dm-settings">DM Settings</a>
     <a href="#homebrew" data-view="homebrew">Homebrew<span id="hbN" hidden></span></a>
     <a href="#requests" data-view="requests">Send feedback</a>
+    <a href="#admin" data-view="admin" hidden>Administrative</a>
     <a href="#party" data-view="party" hidden>Party<span id="partyN" hidden></span></a>
     <a href="#journal" data-view="journal" hidden>Journal</a>
     <a href="#whispers" data-view="whispers" hidden>Chat<span id="whisperN" hidden></span></a>
@@ -809,8 +810,8 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
           <div><label>Magic item type</label><select id="itMType"><option value="">Any</option></select></div>
           <div><label>Attunement</label><select id="itAtt"><option value="">Any</option><option value="1">Required</option><option value="0">Not required</option></select></div>
         </div>
-        <div class="field"><label for="itBook">Book</label><select id="itBook"><option value="">Any</option></select></div>
       </div>
+      <div class="field" id="itBookF"><label for="itBook">Book</label><select id="itBook"><option value="">Any</option></select></div>
       <div class="field row">
         <div><label>Max price (gp)</label><input type="number" id="itMax" min="0" placeholder="Any"></div>
         <div><label>Sort by</label><select id="itSort"><option value="name">Type &amp; name</option><option value="price">Price, low to high</option><option value="price-d">Price, high to low</option><option value="rarity">Rarity</option></select></div>
@@ -953,6 +954,14 @@ if (location.protocol !== "file:" && localStorage.getItem("dmforge.offline") !==
     <div class="card side" id="rqSide"></div>
     <div><div class="ru-view-picker" role="group" aria-label="Feedback view" data-ru-view-picker="list"></div><div id="rqMain"></div></div>
   </div>
+</section>
+<!-- ================= ADMINISTRATIVE (admins only) ================= -->
+<section class="view" id="view-admin" data-ru-workspace>
+  <div class="ru-collection-hero" data-room-art="library" aria-labelledby="ruTabTitle-admin">
+    <h1 id="ruTabTitle-admin">Administrative</h1>
+    <p>Look after Realms Unbound: other people's campaigns (read-only), feedback, and who else is an admin.</p>
+  </div>
+  <div id="adminMain"></div>
 </section>
 <!-- ================= HOMEBREW ================= -->
 <section class="view" id="view-homebrew">
