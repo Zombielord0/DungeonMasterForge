@@ -2476,3 +2476,10 @@ html.landing-only #storeBadge{display:none!important}
   .phone-table #view-roster.active #rosterMain #sheet-panel-play .sheet-head #ruSheetSummary .ru-sheet-head{display:block}
   .phone-table #view-roster.active #rosterMain #sheet-panel-play .sheet-head #ruSheetSummary .ru-sheet-identity-meta{margin:0}
 }
+
+/* the fight header's Controls toggle: only phones fold it (05b-fight.js) */
+.fight-top-toggle{display:none}
+@media(max-width:600px){
+  .fight-top-toggle{display:inline-flex}
+  #fightWin .fight-top.fight-top-slim .ru-fight-utility{display:none}
+}

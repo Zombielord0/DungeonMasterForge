@@ -160,3 +160,10 @@ From a player's feature request ("Campaign Outline"): each chapter on the Tracke
 ## Hiding enemies (2026-12-18)
 
 An enemy can be hidden from players until the DM reveals it. `m.hidden` on the encounter's enemy; `e.hideNew` makes enemies added later start hidden. Buttons (`data-ea="hide" | "hideAll" | "revealAll"`, `foeHideBtn`, `foeHideBarHTML`) are in the Tracker's encounter and in the fight window; `foeHideApply(e, list, on)` sets the flag and hides or shows the enemies' tokens on the open map. `tvInitRows` leaves hidden enemies out, which covers the TV, players' phones, the presentation window and the live table's fight; `tokenView` marks a hidden enemy's token hidden on any map, so `tokenPublic` and `liveSceneFor` never send it. The DM sees everything, tagged "Hidden from players". Check: `test:hidefoes`. A hidden boss's lair clocks and map markers are left off the players' pictures too (`bossPublicClocks`, `bossMapMarkers`).
+
+## Encounters QA additions (2026-12-19)
+
+- Actions (`encClick`, `data-ea`): `dupEnc` (Duplicate encounter, under More), `dupMon` (＋1), `prev` (Previous turn, `combatRecord` so Undo works), `partyLevel` (level from saved sheets), `revealOnTurn` (`m.revealOnTurn`, applied in `fightOnTurn`), `legres` and `legact` (`m.legLeft`, `fightLegendaryActionMax`, refilled in `fightOnTurn`).
+- Hide, reveal, `legLeft` and `revealOnTurn` are in `COMBAT_FIELDS`, so Undo covers them.
+- The open fight is remembered in `sessionStorage` `dmforge.fightOpen.v1` (`fightRemember`, `fightRestore`); this tab only, not in backups.
+- Every way of adding an enemy late goes through `encLateJoin` (initiative, group roll, hidden) and `encNumberBase` (numbering). Check: `npm run test:encqa`.

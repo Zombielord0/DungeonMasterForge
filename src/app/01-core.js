@@ -101,6 +101,8 @@ function bookPageHTML(src, page, kind, cls) {
 }
 /* the small tag on a list row, and the "Source" line in its details */
 const bookTag = x => { const b = dmBook(x && x.src); return b ? `<span class="tag book hide-sm" title="${esc(b.name)}">${esc(b.short)}</span>` : ""; };
+/* core spells with no book code come from the free SRD: 5.1 for the 2014 rules, 5.2 for the 2024 rules (the Spells chapter) */
+const srdSpellSource = ed => ed === "2024" ? "SRD 5.2, Spells chapter" : "SRD 5.1, Spells chapter";
 const bookLine = (x, kind) => { const b = dmBook(x && x.src); return b ? `<p class="hint book-line">Source: <i>${b.ed === "2024" && b.url && /^https:\/\//.test(b.url) ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>` : esc(b.name)}</i> (${esc(b.by)})${bookPageHTML(x.src, x.page, kind || x.kind, x.cls)}${x.srdSpell ? " · Full SRD 5.1 rules" : x.full ? " · Full rules text" : b.lic === "reference" ? (x.recoveryId ? " · Full rules in the Forge's own words" : " · Rules summary") : ", open content"}. <a href="/credits.html" target="_blank" rel="noopener">Credits and licences</a></p>` : ""; };
 /* The Book filter's choices for a list: Any, the SRD, then each extra book in it. Its values: "", "srd" or a book code. */
 function bookOptions(list) {

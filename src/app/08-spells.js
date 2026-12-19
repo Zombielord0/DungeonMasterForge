@@ -158,7 +158,7 @@ function spDetail(s, { edition = SP.ed, actions = true } = {}) {
     ${higher ? `<p><b><i>${edition === "2024" ? "Using a Higher-Level Spell Slot." : "At Higher Levels."}</i></b> ${spFormat(higher).replace(/^<p>|<\/p>$/g, "")}</p>` : ""}
     ${summonSpiritHTML(s, edition)}
     ${conditionLinksHTML(edition, s.d + " " + (higher || ""))}
-    ${bookLine(s)}
+    ${s.src || s.hb || s.ref ? bookLine(s) : `<p class="hint book-line">Source: <i>${esc(srdSpellSource(edition))}</i></p>`}
     ${actions ? `<div class="actions"><button class="btn sm" data-sp="copy" data-id="${s.id}">Copy spell</button><button class="btn sm" data-sp="fav" data-id="${s.id}">${favs.has(favKey(s)) ? "★ Remove favorite" : "☆ Add favorite"}</button>${spPrepBtn(s)}</div>` : ""}
   </div>`;
 }
@@ -189,9 +189,18 @@ function spShowingText() {
   if (n > 0) parts.push(`${n} filter${n > 1 ? "s" : ""}`);
   return parts.length ? `Showing ${parts.join(" · ")} · <a href="#spells" data-sp-clear>Clear</a>` : "";
 }
+/* the Class filter lists only the classes that have spells in the chosen edition (QA, 2026-12-19) */
+function spFillClasses() {
+  const sel = $("#spClass"), keep = sel.value, policy = currentSourceRules(), list = [...new Set(SP.data[SP.ed].filter(s => !s.pend && !s.shadow && (!policy?.strict || sourceAllowed(policy, s.src, s.hb))).flatMap(s => s.c))].sort();
+  const key = SP.ed + "|" + list.join("|"); if (sel.dataset.ed === key) return;
+  sel.dataset.ed = key;
+  sel.innerHTML = '<option value="">Any</option>' + list.map(v => `<option>${esc(v)}</option>`).join("");
+  sel.value = list.includes(keep) ? keep : "";
+}
 function renderSpells() {
   spLoad(); renderSpTargets(); SP.ed = lockCampaignEdition("spEd", SP.ed);
   $("#spShowing").innerHTML = spShowingText();
+  spFillClasses();
   spBrowser ||= catalogBrowser("sp", "spell", spRow,
     s => bookOverviewTabs(spellReaderOverview(SP.ed,s), spDetail(s), {first:true,rulesFirst:true}),
     () => '<div class="empty"><p>No spells match. Try clearing a filter.</p></div>');
