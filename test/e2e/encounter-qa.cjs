@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 }, serviceWorkers: "block" });
   await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
   const errs = [];
-  const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
+  const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message + " @ " + String(e.stack).split("\n").slice(1, 3).join(" ")));
   await p.goto(URL + "#tracker"); await p.waitForFunction(() => typeof hostStart === "function");
   await p.click("#newCamp"); await p.waitForTimeout(300);
   const eid = await p.evaluate(() => {
@@ -67,7 +67,38 @@ const server = http.createServer((req, res) => {
   const hn = await p.evaluate(id => { const c = curCamp(), e = findEnc(c, id); e.hideNew = true; const rows = makeEnemies([{ name: "Wolf", stat: "Wolf", cr: monCR("Wolf"), count: 1, boss: false }], c); encLateJoin(c, e, rows); return [rows[0].hidden === true, rows[0].init !== ""]; }, eid);
   check("encLateJoin hides new enemies and gives a turn to those joining late", hn[0] && hn[1]);
   // party size follows the real party
-  check("difficulty uses the real party size", await p.evaluate(() => { const c = curCamp(); c.gen = { settings: { party: 4 } }; c.party = [1, 2, 3, 4, 5, 6].map(i => ({ id: "x" + i })); return partySize(c) === 6; }));
+  check("difficulty uses the real party size", await p.evaluate(() => { const c = curCamp(); c.gen = { settings: { party: 4 } }; const old = c.party; c.party = [1, 2, 3, 4, 5, 6].map(i => ({ id: "x" + i })); const ok = partySize(c) === 6; c.party = old; delete c.gen; return ok; }));
+  // --- the missing features built after the QA pass ---
+  await p.evaluate(id => { const c = curCamp(), e = findEnc(c, id); e.enemies.forEach(m => { m.hp = m.max; delete m.hidden; }); e.status = "Active"; e.round = 2; const o = encOrder(c, e).filter(x => !x.down); e.turn = o[1].key; Store.save(c); fightOpen(id); }, eid);
+  await p.waitForSelector("#fightWin [data-ea=prev]");
+  const t0 = await p.evaluate(id => findEnc(curCamp(), id).turn, eid);
+  await p.click("#fightWin [data-ea=prev]"); await p.waitForTimeout(150);
+  const t1 = await p.evaluate(id => findEnc(curCamp(), id).turn, eid);
+  check("Previous turn goes back one creature", t1 !== t0);
+  await p.evaluate(id => { const c = curCamp(), e = findEnc(c, id), o = encOrder(c, e).filter(x => !x.down); e.turn = o[0].key; e.round = 1; Store.save(c); }, eid);
+  await p.click("#fightWin [data-ea=prev]"); await p.waitForTimeout(100);
+  check("Previous turn on the very first turn does nothing", await p.evaluate(id => findEnc(curCamp(), id).round === 1, eid));
+  const n0 = await p.evaluate(id => findEnc(curCamp(), id).enemies.length, eid);
+  const fid = await p.evaluate(id => findEnc(curCamp(), id).enemies.find(m => /Goblin/.test(m.name)).id, eid);
+  await p.evaluate(([id, mid]) => { const b = document.createElement("button"); b.dataset.ea = "dupMon"; b.dataset.eid = id; b.dataset.mid = mid; document.querySelector("#campMain").append(b); b.click(); b.remove(); }, [eid, fid]);
+  await p.waitForTimeout(200);
+  check("＋1 adds one more of that enemy with a new name", await p.evaluate(([id, n]) => { const e = findEnc(curCamp(), id); return e.enemies.length === n + 1 && new Set(e.enemies.map(m => m.name)).size === e.enemies.length; }, [eid, n0]));
+  await p.evaluate(id => { const b = document.createElement("button"); b.dataset.ea = "dupEnc"; b.dataset.eid = id; document.querySelector("#campMain").append(b); b.click(); b.remove(); }, eid);
+  await p.waitForTimeout(200);
+  check("Duplicate encounter makes a fresh planned copy", await p.evaluate(id => { const c = curCamp(), cp = c.encounters.find(x => /\(copy\)/.test(x.name)); const e = findEnc(c, id); return !!cp && cp.status === "Planned" && cp.enemies.length === e.enemies.length && cp.id !== e.id && cp.enemies.every(m => m.hp === m.max && m.id !== e.enemies[0].id); }, eid));
+  const lc = await p.evaluate(id => { const c = curCamp(), e = findEnc(c, id); const rows = makeEnemies([{ name: "Adult Red Dragon", stat: "Adult Red Dragon", cr: monCR("Adult Red Dragon"), count: 1, boss: false }], c); rows[0].init = 5; e.enemies.push(rows[0]); Store.save(c); fightRender(); return rows[0].id; }, eid);
+  await p.waitForTimeout(200);
+  check("a dragon shows Legendary Resistance and legendary action counters", await p.locator(`#fightWin [data-ea=legres][data-mid="${lc}"]`).count() === 1 && await p.locator(`#fightWin [data-ea=legact][data-mid="${lc}"]`).count() === 1);
+  await p.click(`#fightWin [data-ea=legact][data-mid="${lc}"]`); await p.waitForTimeout(150);
+  check("using a legendary action counts down", await p.evaluate(([id, mid]) => findEnc(curCamp(), id).enemies.find(m => m.id === mid).legLeft === 2, [eid, lc]));
+  await p.click(`#fightWin [data-ea=hide][data-mid="${lc}"]`); await p.waitForTimeout(150);
+  check("hiding is recorded so Undo can bring it back", await p.evaluate(([id, mid]) => { const c = curCamp(), e = findEnc(c, id); const h1 = e.enemies.find(m => m.id === mid).hidden; combatUndo(c, e); return h1 === true && !e.enemies.find(m => m.id === mid).hidden; }, [eid, lc]));
+  const rv = await p.evaluate(([id, mid]) => { const c = curCamp(), e = findEnc(c, id), m = e.enemies.find(x => x.id === mid); foeHideApply(e, [m], true); m.revealOnTurn = true; e.turn = m.id; fightOnTurn(c, e, null, 0); return [!!m.hidden, !!m.revealOnTurn, m.legLeft]; }, [eid, lc]);
+  check("a foe set to reveal on its turn is revealed, and its legendary actions refill", rv[0] === false && rv[1] === false && rv[2] === undefined, JSON.stringify(rv));
+  await p.evaluate(() => Store.save(curCamp())); await p.waitForTimeout(800);
+  await p.reload(); await p.waitForFunction(() => typeof hostStart === "function");
+  await p.waitForSelector("#fightWin", { timeout: 8000 }).catch(() => {});
+  check("the fight window reopens after a reload", await p.locator("#fightWin").count() === 1);
   check("no page errors", errs.length === 0, errs.join(" | "));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} FAILED` : "\nall passed"); process.exit(fails ? 1 : 0);
