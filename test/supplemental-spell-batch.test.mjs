@@ -48,3 +48,12 @@ test("dependent spells include complete, explicitly manual source appendices", (
     assert.match(spell(name).d, new RegExp(`Royalty component:.*${gp} gp.*manually`));
   }
 });
+
+test("royalty costs are shown in the components and the text", () => {
+  const cost = { "Gift of Gab": "2 gp", "Jim's Glowing Coin": "2 gp", "Jim's Magic Missile": "1 gp" };
+  for (const [n, gp] of Object.entries(cost)) {
+    const row = batch.find(r => r.n === n);
+    assert.ok(row.m.includes("royalty " + gp), n + " components");
+    assert.ok(row.d.includes("Royalty component (R): casting this spell costs " + gp), n + " text");
+  }
+});
