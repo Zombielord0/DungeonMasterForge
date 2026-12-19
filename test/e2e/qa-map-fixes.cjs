@@ -93,6 +93,39 @@ const server = http.createServer((req, res) => {
   const tu = await p.evaluate(() => { mapMode("run"); hostLoad(currentMap); HOST.tokens = [{ id: "tk1", name: "A", kind: "pc", x: 3, y: 3, size: 1 }]; HOST.undo = [];
     const t = HOST.tokens[0]; fogSnap(); t.x = 5; fogUndoNow(); return [t.x, t.y]; });
   check("undo puts a moved token back", tu.join() === "3,3", tu.join());
+  // blindness reaches the lighting cache; a 0/0 light is removed
+  const bc = await p.evaluate(() => {
+    mapMode("run"); hostLoad(currentMap); liveLightOf().on = true;
+    const d = currentMap, c = { x: 0, y: 0 }; let pos = null;
+    for (let y = 0; y < d.H && !pos; y++) for (let x = 0; x < d.W; x++) if (d.grid[y * d.W + x] > 0) { pos = [x, y]; break; }
+    HOST.tokens = [{ id: "bk1", name: "B", kind: "npc", campaignId: (curCampForMap() || {}).id || null, x: pos[0], y: pos[1], size: 1, light: { b: 15, d: 15 } }]; LIVE_LC = null;
+    const a = liveLightCompute(d), before = a.mask(HOST.tokens[0]).reduce((n, v) => n + v, 0);
+    HOST.tokens[0].conds = ["blinded"]; const b = liveLightCompute(d), after = b.mask(HOST.tokens[0]).reduce((n, v) => n + v, 0);
+    return [a !== b, before > 1, after];
+  });
+  check("a blinded token is seen with by the lighting cache at once", bc[0] && bc[1] && bc[2] === 1, bc.join());
+  const zl = await p.evaluate(() => {
+    HOST.tokens = [{ id: "bk2", name: "L", kind: "npc", campaignId: (curCampForMap() || {}).id || null, x: 1, y: 1, size: 1, light: { b: 15, d: 15 } }];
+    const box = document.getElementById("liveLightTokens"); box.innerHTML = '<input type="number" data-livelightb="bk2" value="0"><input type="number" data-livelightd="bk2" value="0">';
+    for (const i of box.querySelectorAll("input")) i.dispatchEvent(new Event("change", { bubbles: true }));
+    return HOST.tokens[0].light === undefined;
+  });
+  check("a custom light of 0 and 0 is removed", zl === true, String(zl));
+  // a plain click on a token makes no undo step; two same-named hand-placed foes share one turn marker
+  const pc = await p.evaluate(() => {
+    HOST.tokens = [{ id: "bk3", name: "C", kind: "pc", x: 2, y: 2, size: 1 }]; HOST.undo = [];
+    document.querySelector("input[name=fogTool][value=token]").checked = true;
+    const cv = $("#mapCanvas"), r = cv.getBoundingClientRect(), d = currentMap;
+    const ev = (t) => new PointerEvent(t, { bubbles: true, pointerId: 1, clientX: r.left + (2.5 * CS) / (d.W * CS) * r.width, clientY: r.top + (TOP + 2.5 * CS) / (d.H * CS + TOP) * r.height });
+    cv.dispatchEvent(ev("pointerdown")); const during = HOST.undo.length; cv.dispatchEvent(ev("pointerup"));
+    return [during, HOST.undo.length, HOST.tokDrag === null];
+  });
+  check("a plain click on a token adds no undo step", pc[0] === 0 && pc[1] === 0, pc.join());
+  const tn = await p.evaluate(() => {
+    const ft = { c: { party: [] }, e: { turn: "f1", enemies: [{ id: "f1", name: "Goblin" }] } };
+    return [liveTurnFoeName(ft), liveTurnFoeName({ ...ft, e: { turn: "f1", enemies: [{ id: "f1", name: "Goblin", hidden: true }] } })];
+  });
+  check("the turn marker follows a visible foe's name only", tn[0] === "goblin" && tn[1] === null, tn.join());
   check("no page errors", errs.length === 0, errs.join(" | "));
   await browser.close(); server.close(); process.exit(fails ? 1 : 0);
 })();
