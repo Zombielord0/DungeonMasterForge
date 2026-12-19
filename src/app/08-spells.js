@@ -63,8 +63,17 @@ const ARTIFICER_REFERENCE_PRINTINGS = new Map([
   ["flame arrows", "xge"], ["tiny servant", "xge"], ["elemental bane", "xge"],
   ["skill empowerment", "xge"], ["transmute rock", "xge"],
 ]);
+/* typos in the archived 2014 SRD text, corrected here because the archive itself must stay unchanged (QA, 2026-12-19) */
+const SPELL_TEXT_FIXES = [
+  ["Moonbeam", "h", "1dl0", "1d10"],
+  ["Shatter", "h", "for each level of higher spell slot 2.", "for each slot level above 2nd."],
+  ["Hold Monster", "d", "At the end of each round, the target can make", "At the end of each of its turns, the target can make"],
+];
+/* lower case, curly apostrophes and apostrophes dropped, so "hunters mark" finds Hunter's Mark and "althea's" finds Althea’s */
+const spNorm = t => String(t || "").toLowerCase().replace(/['’`]/g, "");
 function spPrep(s, ed, i) {
   s.id = ed + "-" + i;
+  if (ed === "2014" && !s.src && !s.ref) for (const [n, f, a, b] of SPELL_TEXT_FIXES) if (s.n === n && s[f] && s[f].includes(a)) s[f] = s[f].replace(a, b);
   const artificerSpells = ed === "2014" ? ARTIFICER_SPELLS : REVISED_ARTIFICER_SPELLS;
   const name = s.n.toLowerCase().replaceAll("’", "'");
   const source = ARTIFICER_REFERENCE_PRINTINGS.get(name);
@@ -80,8 +89,8 @@ function spPrep(s, ed, i) {
   if (s.sv) s.save = SAVE_ABBR[s.sv] || s.sv;
   else { const m = s.d.match(/(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i); s.save = m ? cap1(m[1].toLowerCase()) : ""; }
   if (!s.at && /(melee|ranged) spell attack/i.test(s.d)) s.at = /ranged spell attack/i.test(s.d) ? "ranged" : "melee";
-  s.hay = [s.n, ...(s.aliases || [])].join(" ").toLowerCase();
-  s.hayD = s.hay + " " + (s.d + " " + s.h).toLowerCase();
+  s.hay = spNorm([s.n, ...(s.aliases || [])].join(" "));
+  s.hayD = s.hay + " " + spNorm(s.d + " " + s.h);
   return s;
 }
 function spLoad() {
@@ -108,7 +117,7 @@ const favKey = s => SP.ed + ":" + s.n;
 function toggleFav(s) { const k = favKey(s); favs.has(k) ? favs.delete(k) : favs.add(k); try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch { } }
 
 function spFiltered() {
-  const q = $("#spQ").value.trim().toLowerCase(), inD = $("#spInDesc").checked;
+  const q = spNorm($("#spQ").value.trim()), inD = $("#spInDesc").checked;
   const cls = $("#spClass").value, sch = $("#spSchool").value, tm = $("#spTime").value, conc = $("#spConc").value;
   const dmg = $("#spDmg").value, sv = $("#spSave").value, book = $("#spBook").value, rit = $("#spRitual").checked, noM = $("#spNoM").checked, fav = $("#spFav").checked;
   const words = q.split(/\s+/).filter(Boolean);

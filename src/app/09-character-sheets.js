@@ -601,7 +601,7 @@ function renderPrepList(c = currentPC, pre = "pc") {
   const ed = $(`#${pre}PrepEd`).value, lv = $(`#${pre}PrepLv`).value, words = $(`#${pre}PrepQ`).value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const explicit=pcCastClasses(c),manual=explicit.filter(x=>!x.third?.id);
   const canBrowse=s=>!explicit.some(cls=>cls.third?.id)||manual.some(k=>spellClassListEligible(c,s,ed,k)&&(s.l===0?k.cantrips:s.l<=k.max));
-  const list = pcSpellPool(c, ed).filter(s => canBrowse(s)&&(!words.length || words.every(w => s.hay.includes(w))) && (lv === "" || s.l === +lv)).sort((a, b) => a.l - b.l || a.n.localeCompare(b.n));
+  const list = pcSpellPool(c, ed).filter(s => canBrowse(s)&&(!words.length || words.every(w => s.hay.includes(spNorm(w)))) && (lv === "" || s.l === +lv)).sort((a, b) => a.l - b.l || a.n.localeCompare(b.n));
   box.innerHTML = list.length ? list.slice(0, 150).map(s => {
     const on = isPrep(c,s.n,ed,s), locked=c.prepared.some(p=>p.src&&preparedMatchesSpell(p,s,ed));
     return `<div class="prep-row prep-spell-result"><div class="prep-spell-label">${prepSpellInfoButton(s)}

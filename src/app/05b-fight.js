@@ -480,7 +480,9 @@ function fightSpellInfo(name, ed, rules) {
   const text = String(s.d || ""), sv = String(s.sv || "").toLowerCase();
   const abName = /(strength|dexterity|constitution|intelligence|wisdom|charisma) saving throw/i.exec(text);
   const ab = FIGHT_ABS.some(([k]) => k === sv) ? sv : abName ? abName[1].slice(0, 3).toLowerCase() : "";
-  const cond = (CONDS.find(([k]) => new RegExp(`\\b${k}\\b`, "i").test(text)) || [""])[0];
+  /* a condition the spell inflicts: not one it is immune to, ends, removes or can't benefit from (QA, 2026-12-19) */
+  const inflicts = k => { const re = new RegExp(`\\b${k}\\b`, "ig"); let m; while ((m = re.exec(text))) { const before = text.slice(Math.max(0, m.index - 40), m.index); if (!/immun|\bend|remov|no longer|can't be|cannot be|benefit|\bnot\b/i.test(before)) return true; } return false; };
+  const cond = (CONDS.find(([k]) => inflicts(k)) || [""])[0];
   const ends = /end of each of its turns/i.test(text) ? "saveEnd" : /start of each of its turns/i.test(text) ? "saveStart" : cond ? "removed" : "removed";
   const du = String(s.du || "").toLowerCase(), n = parseInt(du.replace(/[^0-9]/g, "")) || 1;
   const rounds = /minute/.test(du) ? n * 10 : /round/.test(du) ? n : /hour/.test(du) ? n * 600 : 0;
@@ -937,7 +939,7 @@ document.addEventListener("change", e => {
     const ed = fightCasterEdition(c, caster);
     const info = fightSpellInfo($("#fcSpell").value, ed, normalizeSourceRules(c.sourceRules));
     if (info) {
-      if (info.ab) $("#fcAb").value = info.ab; if (info.cond) $("#fcCond").value = info.cond;
+      $("#fcAb").value = info.ab || ""; $("#fcCond").value = info.cond || "";
       $("#fcEnds").value = info.ends === "removed" && info.rounds ? "rounds" : info.ends; if (info.rounds) $("#fcRounds").value = info.rounds;
       $("#fcConc").checked = info.conc;
       const dc = fightCasterDC(c, en, casterKey); if (dc) $("#fcDC").value = dc;
