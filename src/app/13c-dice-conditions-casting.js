@@ -577,17 +577,21 @@ function spellRiderDamage(sp) {
 function spellPlan(sp) {
   const d = String(sp.d || ""), h = String(sp.h || "") + " " + d, P = { heal: false, dice: "", flat: 0, type: sp.dt || "", per: "", count: 1, countPer: 0, save: "", half: false, attack: sp.at || "", area: false, mod: false };
   if (spellManualResolution(sp)) return {...P,attack:"",manual:true};
-  const heal = d.match(/regains?\s+(?:a number of\s+)?hit points equal to\s+(\d+d\d+)(\s*(?:\+|plus)\s*your spellcasting ability modifier)?/i);
+  const heal = d.match(/regains?\s+(?:a number of\s+)?hit points equal to\s+(\d+d\d+)(\s*(?:\+|plus)\s*your spellcasting ability modifier)?/i)
+    || d.match(/(?:regains?|restor(?:es?|ing))\s+(?:up to\s+)?(\d+d\d+)(?:\s*(?:\+|plus)\s*\d+)?\s+hit points/i);
   if (heal) { P.heal = true; P.dice = heal[1]; P.mod = !!heal[2]; }
   else {
     let dm = d.match(/(\d+d\d+)(?:\s*\+\s*(\d+))?\s+([A-Za-z]+)\s+damage/i);
     /* book reference spells (the owner's summaries, 2026-11-23) write "3d8 fire to each creature": the first dice before a damage type */
     const typed = sp.ref && d.match(/(\d+d\d+)(?:\s*\+\s*(\d+))?\s+(acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder)\b/i);
     if (typed && (!dm || typed.index < dm.index)) dm = typed;
-    if (dm) { P.dice = dm[1]; P.flat = +(dm[2] || 0); if (!P.type) P.type = cap1(dm[3].toLowerCase()); }
+    if (!dm && !heal) { const plain = d.match(/\btakes?\s+(\d+d\d+)(?:\s*\+\s*(\d+))?\s+damage\b/i); if (plain) dm = [plain[0], plain[1], plain[2], P.type || ""]; }
+    if (dm) { P.dice = dm[1]; P.flat = +(dm[2] || 0); if (!P.type && dm[3]) P.type = cap1(dm[3].toLowerCase()); }
   }
-  const up = h.match(/(?:damage|healing)[^.]*?increases?\s+by\s+(\d+d\d+)\s+for each (?:spell )?slot level above/i)
-    || (sp.ref && String(sp.h || "").match(/\+(\d+d\d+)\b[^.]*?\bper (?:spell )?slot level above/i)); if (up) P.per = up[1];
+  const up = h.match(/(?:damage|healing)[^.]*?(?:increases?|rises?)\s+by\s+(\d+d\d+)\s+(?:for (?:each|every)|per)\s+(?:spell\s+)?(?:slot\s+)?level(?:\s+of\s+higher\s+spell\s+slot)?\s*(?:above|higher|beyond)?/i)
+    || h.match(/\+(\d+d\d+)\s+(?:for (?:each|every)|per)\s+(?:spell\s+)?slot level above/i)
+    || h.match(/(?:damage|healing)[^.]*?(?:increases?|rises?)\s+by\s+(\d+d\d+)\s+(?:for (?:each|every)|per)\s+(?:slot\s+)?level\b/i)
+    || (sp.ref && String(sp.h || "").match(/\+(\d+d\d+)\b[^.]*?\bper (?:spell )?slot level above/i)); if (up) P.per = up[1].replace(/^(\d+)d[lI]0$/, "$1d10");
   const many = d.match(/\b(three|two|four)\s+(?:glowing\s+|fiery\s+)?(darts|rays|beams|bolts)\b/i);
   if (many) { P.count = { two: 2, three: 3, four: 4 }[many[1].toLowerCase()]; if (/(one more|one additional|additional)\s+(dart|ray|beam|bolt)/i.test(h)) P.countPer = 1; }
   /* "a melee spell attack against each of up to five creatures" (Steel Wind Strike): one attack roll and damage roll per target */
@@ -598,7 +602,7 @@ function spellPlan(sp) {
   P.half = /half as much damage|half damage|half (?:as much )?on (?:a )?success|halved on success/i.test(d);
   if (!P.attack) { const at = d.match(/make an? (ranged|melee) spell attack/i); if (at) P.attack = at[1].toLowerCase(); }
   P.area = /\b\d+-foot[- ](?:radius|cone|cube|line|sphere|emanation|cylinder|square)|\beach creature\b/i.test(d);
-  P.cantripTiers = sp.l === 0 && /when you reach 5th level|cantrip upgrade|levels? 5 \(/i.test(d);
+  P.cantripTiers = sp.l === 0 && /when you reach 5th level|cantrip upgrade|levels? 5 \(|(?:add|adds) (?:\d+d\d+|one (?:more )?die|an? (?:extra |additional )?die) at (?:character )?levels? 5|(?:rises?|increases?) (?:to|by)[^.]*?(?:at|when you reach)\s+(?:character )?levels? 5/i.test(h);
   return P;
 }
 // the dice for a cast at this slot level (cantrips grow with character level)

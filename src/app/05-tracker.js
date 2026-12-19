@@ -1429,18 +1429,24 @@ function encounterCatalog(c) {
   if (!rules) return null;
   return new Map(dmData("monsterData")[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false)).map(m => [m.n, m]));
 }
+/* a campaign with no sourcebook rules (Open selection) can add any complete monster of its edition, not only the short built-in table (QA 2026-12-19) */
+function encOpenMonsters(c) {
+  let list = []; try { list = dmData("monsterData")[campaignEdition(c)] || []; } catch { list = []; }
+  return new Map(list.filter(m => !monsterReferenceOnly(m)).map(m => [m.n, m]));
+}
 const openEncs = new Set(), closedEncs = new Set();
 /* one shared, searchable list of every monster the campaign's rules allow, plus its own creatures */
 let encExtraKicked = false;
 function encMonsterList(c) {
-  const catalog = encounterCatalog(c);
+  const catalog = encounterCatalog(c), open = catalog ? null : encOpenMonsters(c);
   /* QA 2026-12-19: the extra books load in the background the first time the list is shown, then the list is rebuilt */
   if (!encExtraKicked && typeof extraMonstersReady !== "undefined" && !extraMonstersReady && typeof dmLoadExtraMonsters === "function") { encExtraKicked = true; dmLoadExtraMonsters().then(() => { const dl = document.getElementById("encMonList"), cc = curCamp(); if (dl && cc) dl.outerHTML = encMonsterList(cc); }).catch(() => { encExtraKicked = false; }); }
   /* QA 2026-12-19: every monster the campaign allows is offered (name, CR, type and book), not only the hand-written lists */
-  const catNames = catalog ? [...catalog.keys()] : [];
-  const opts = catNames.concat(MON.map(m => m[0]), VSTAT.map(v => v[0])).filter((n, i, a) => a.indexOf(n) === i && (!catalog || catalog.has(n)) && !(c.bestiary||[]).some(b=>b.name===n&&!campaignBestiaryEntryAllowed(c,b))).sort((a, b) => monCR(a) - monCR(b) || a.localeCompare(b));
+  const catNames = catalog ? [...catalog.keys()] : [...open.keys()]; /* no sourcebook rules: every complete monster of the edition */
+  const crOfN = n => open && open.has(n) ? (open.get(n).cr ?? 0) : monCR(n);
+  const opts = catNames.concat(MON.map(m => m[0]), VSTAT.map(v => v[0])).filter((n, i, a) => a.indexOf(n) === i && (!catalog || catalog.has(n)) && !(c.bestiary||[]).some(b=>b.name===n&&!campaignBestiaryEntryAllowed(c,b))).sort((a, b) => crOfN(a) - crOfN(b) || a.localeCompare(b));
   const mine = (c.bestiary || []).filter(b => campaignBestiaryEntryAllowed(c, b));
-  return `<datalist id="encMonList">${mine.map(b => `<option value="${esc(b.name)}" label="Campaign creature · CR ${crLabel(b.cr)}"></option>`).join("")}${opts.map(n => { const m = catalog?.get(n); return `<option value="${esc(n)}" label="CR ${crLabel(m ? m.cr : monCR(n))}${m && (m.t || m.type) ? " · " + esc(String(m.t || m.type).split(/[ ,(]/)[0]) : ""}${m && m.src && !/^(srd|mm|xmm)/i.test(m.src) ? " · " + esc(m.src) : ""}"></option>`; }).join("")}</datalist>`;
+  return `<datalist id="encMonList">${mine.map(b => `<option value="${esc(b.name)}" label="Campaign creature · CR ${crLabel(b.cr)}"></option>`).join("")}${opts.map(n => { const m = catalog ? catalog.get(n) : open.get(n); return `<option value="${esc(n)}" label="CR ${crLabel(m ? m.cr : monCR(n))}${m && (m.t || m.type) ? " · " + esc(String(m.t || m.type).split(/[ ,(]/)[0]) : ""}${m && m.src && !/^(srd|mm|xmm)/i.test(m.src) ? " · " + esc(m.src) : ""}"></option>`; }).join("")}</datalist>`;
 }
 function encCard(c, e) {
   const M = encMath(c, e), order = encOrder(c, e);
@@ -2103,18 +2109,18 @@ async function encClick(ev) {
     else { e.enemies = e.enemies.filter(x => x !== m); if (e.turn === b.dataset.mid) e.turn = null; }
     refreshHostedTokens(); }
   else if (a === "addMon") {
-    const typed = document.querySelector(`[data-addsel="${e.id}"]`).value.trim(), nm = [...document.querySelectorAll("#encMonList option")].map(o => o.value).find(v => v.toLowerCase() === typed.toLowerCase()) || typed, n = clamp(parseInt(document.querySelector(`[data-addn="${e.id}"]`).value) || 1, 1, 20);
+    const typed = document.querySelector(`[data-addsel="${e.id}"]`).value.trim(), nmsAll = [...document.querySelectorAll("#encMonList option")].map(o => o.value), tl = typed.toLowerCase(), pre = typed.length >= 2 ? nmsAll.filter(v => v.toLowerCase().startsWith(tl)) : [], nm = nmsAll.find(v => v.toLowerCase() === tl) || (pre.length === 1 ? pre[0] : typed), n = clamp(parseInt(document.querySelector(`[data-addn="${e.id}"]`).value) || 1, 1, 20);
     if (!nm) return;
     try { await dmLoadExtraMonsters(); } catch (_) { /* extra books unavailable: the core list still works */ }
     const catalog = encounterCatalog(c), entry = campaignCreature(c, nm);
     const stored = entry && campaignBestiaryEntryAllowed(c, entry) ? entry : null;
-    const monster = catalog?.get(nm);
+    const monster = catalog ? catalog.get(nm) : encOpenMonsters(c).get(nm);
     if (entry && !stored) { toast("That saved creature is outside the current source or completeness rules. Choose a verified printing."); return; }
-    if (!stored && (catalog ? !monster : ![...MON, ...VSTAT].some(m => m[0] === nm))) { toast(`No monster called “${nm}”. Pick one from the search list.`); return; }
+    if (!stored && (catalog ? !monster : !monster && ![...MON, ...VSTAT].some(m => m[0] === nm))) { toast(`No monster called “${nm}”. Pick one from the search list.`); return; }
     const same = e.enemies.filter(x => x.stat === nm && !x.boss), have = encNumberBase(same);
     if (same.length === 1 && same[0].name === nm) same[0].name = nm + " 1"; /* QA 2026-12-19: the first one becomes "1" when a second joins */
     const rows = makeEnemies([{ name: nm, stat: nm, cr: monster?.cr ?? monCR(nm), count: n, boss: false }], stored ? c : undefined);
-    if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; row.statEdition = c.sourceRules.edition; row.statRef = bsPrintingRef(monster, row.statEdition); if(Number.isFinite(monster.xp))row.xp=monster.xp; });
+    if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; row.statEdition = c.sourceRules?.edition || campaignEdition(c); row.statRef = bsPrintingRef(monster, row.statEdition); if(Number.isFinite(monster.xp))row.xp=monster.xp; });
     rows.forEach((r, k) => r.name = (have + n > 1 || same.length) ? `${nm} ${have + k + 1}` : nm);
     /* QA 2026-12-17: added after initiative was rolled, it rolls its own (or joins its group) so it gets a turn */
     if (e.status === "Active" && e.enemies.some(x => x.init !== "" && x.init !== null)) {

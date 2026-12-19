@@ -194,6 +194,7 @@ async function liveAnswer(o) {
 async function liveJoin() {
   if (LIVE.joining) return false;
   LIVE.joining = true;
+  const was = LIVE.why === "dropped"; /* a rejoin after a drop keeps "The DM left, waiting…" even when it fails */
   if (LIVE.why !== "dropped" && LIVE.why !== "removed") LIVE.why = "joining"; /* a rejoin after a drop keeps "The DM left, waiting…" */
   try {
     LIVE.selfLeave = true; try { liveLeave(); } finally { LIVE.selfLeave = false; } /* a clean start: not the player's own Leave */
@@ -226,10 +227,10 @@ async function liveJoin() {
     if (!sdp || Portal.campId()!==cid || LIVE.peers.get("dm")!==peer) { liveDrop("dm", peer); return false; }
     await pc.setRemoteDescription({ type: "answer", sdp });
     const ok = await Promise.race([opened, new Promise(r => setTimeout(() => r(false), 15000))]);
-    if (!ok) { liveDrop("dm", peer); return false; }
+    if (!ok) { if (!was) LIVE.why = "failed"; liveDrop("dm", peer); return false; }
     liveBanner(false); LIVE.auto = true; LIVE.why = null; liveRejoinStop(); /* from now on the table is rejoined by itself when the DM comes back */
     return true;
-  } catch (e) { console.error("live join", e); return false; }
+  } catch (e) { console.error("live join", e); if (LIVE.why === "joining" && !was) LIVE.why = "failed"; return false; }
   finally { LIVE.joining = false; if (LIVE.why === "joining") LIVE.why = null; }
 }
 /* the bounded rejoin after an unplanned drop: one schedule at a time, tries at LIVE_REJOIN_MS after the drop, each starting
