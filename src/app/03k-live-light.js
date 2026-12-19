@@ -14,6 +14,8 @@ function liveLightSettings(raw) {
   if (Array.isArray(raw.open)) o.open = raw.open.filter(k => /^\d{1,4},\d{1,4}$/.test(String(k))).slice(0, 400).map(String);
   return o;
 }
+/* blinded or unconscious: from the hero's sheet, or the token's own markers */
+function liveTokBlind(t) { const c = curCampForMap(), p = livePartyOf(t, c), pc = p && p.pcId ? partyPCById(p.pcId) : null, cd = (pc && pc.conds) || {}; return !!(cd.blinded || cd.unconscious) || (Array.isArray(t.conds) && t.conds.some(k => k === "blinded" || k === "unconscious")); }
 function liveLightOf() { if (!HOST.light) HOST.light = LIVE_LIGHT_DEFAULT(); return HOST.light; }
 function liveLightHasWalls(d) { return !!d && (d.kind !== "image" || (Array.isArray(d.walls) && d.walls.length > 0)); }
 function liveLightActive(d) { return !!d && liveLightOf().on && liveLightHasWalls(d); }
@@ -35,7 +37,7 @@ function liveLightCompute(d) {
   if (!liveLightActive(d)) return null;
   const L = liveLightOf(), toks = mapCampaignTokens();
   const sig = [HOST.key, [...HOST.found].sort().join(";"), L.open.join(";"), L.ambient, JSON.stringify(L.lights), d.W, d.H, (d.walls || []).length,
-    toks.map(t => [t.id, t.x, t.y, t.size || 1, t.light ? t.light.b + "/" + t.light.d : 0, t.dv === undefined ? "" : t.dv, t.hidden ? 1 : 0].join(",")).join("|")].join("#");
+    toks.map(t => [t.id, t.x, t.y, t.size || 1, t.light ? t.light.b + "/" + t.light.d : 0, t.dv === undefined ? "" : t.dv, t.hidden ? 1 : 0, liveTokBlind(t) ? 1 : 0].join(",")).join("|")].join("#");
   if (LIVE_LC && LIVE_LC.d === d && LIVE_LC.sig === sig && Date.now() - LIVE_LC.at < 1500) return LIVE_LC;
   const W = d.W, H = d.H, floor = liveFloorFn(d), idx = liveWallIndex(W, H, liveLightWalls(d)), levels = new Uint8Array(W * H).fill(LIVE_AMBIENT[L.ambient]);
   if (L.ambient !== "lit") {
@@ -45,8 +47,9 @@ function liveLightCompute(d) {
   const c = curCampForMap(), masks = new Map();
   const cc = { d, sig, at: Date.now(), W, H, idx, floor, levels, mask(t) {
     const k = String(t.id); let m = masks.get(k);
-    if (!m) { const p = livePartyOf(t, c), pc = p && p.pcId ? partyPCById(p.pcId) : null; const dv = Number.isFinite(+t.dv) && t.dv !== null && t.dv !== "" && t.dv !== undefined ? Math.max(0, +t.dv) : liveDarkvisionFt(pc && pc.traits);
-      masks.set(k, m = liveSightMask(idx, { x: t.x, y: t.y, size: t.size || 1, dv }, levels, floor)); }
+    if (!m) { const p = livePartyOf(t, c), pc = p && p.pcId ? partyPCById(p.pcId) : null; const dv = Number.isFinite(+t.dv) && t.dv !== null && t.dv !== "" && t.dv !== undefined ? Math.max(0, +t.dv) : liveSenseFt(pc && pc.traits);
+      const blind = liveTokBlind(t);
+      masks.set(k, m = liveSightMask(idx, { x: t.x, y: t.y, size: t.size || 1, dv, blind }, levels, floor)); }
     return m;
   } };
   return LIVE_LC = cc;
@@ -138,7 +141,7 @@ function liveLightUi() {
   if (pick.dataset.sig !== opts.join("")) { pick.innerHTML = opts.join(""); pick.dataset.sig = opts.join(""); }
   if (!toks.some(t => String(t.id) === LIVE_VIEW_AS)) LIVE_VIEW_AS = ""; pick.value = LIVE_VIEW_AS;
   const rows = toks.filter(t => t.kind !== "foe" || t.light).slice(0, 40).map(t => { const cur = t.light ? (LIVE_LIGHTS.find(l => l.b === t.light.b && l.d === t.light.d) || { key: "custom" }).key : "";
-    return `<label class="live-light-row"><span>${esc(t.name)}</span><select data-livelighttok="${esc(String(t.id))}" aria-label="Light carried by ${esc(t.name)}"><option value="">No light</option>${LIVE_LIGHTS.map(l => `<option value="${l.key}"${cur === l.key ? " selected" : ""}>${esc(l.name)} (${l.b}/${l.d})</option>`).join("")}${cur === "custom" ? `<option value="custom" selected>Custom (${t.light.b}/${t.light.d})</option>` : ""}</select></label>`; });
+    return `<label class="live-light-row"><span>${esc(t.name)}</span><select data-livelighttok="${esc(String(t.id))}" aria-label="Light carried by ${esc(t.name)}"><option value="">No light</option>${LIVE_LIGHTS.map(l => `<option value="${l.key}"${cur === l.key ? " selected" : ""}>${esc(l.name)} (${l.b}/${l.d})</option>`).join("")}<option value="custom"${cur === "custom" ? " selected" : ""}>Custom radius…</option></select>${cur === "custom" ? `<span class="live-light-custom"><input type="number" min="0" max="300" step="5" value="${+t.light.b || 0}" data-livelightb="${esc(String(t.id))}" aria-label="Bright light feet for ${esc(t.name)}"> / <input type="number" min="0" max="300" step="5" value="${+t.light.d || 0}" data-livelightd="${esc(String(t.id))}" aria-label="Dim light feet for ${esc(t.name)}"> ft</span>` : ""}</label>`; });
   $("#liveLightTokens").innerHTML = rows.join("");
 }
 function liveLightWire() {
@@ -159,8 +162,15 @@ function liveLightWire() {
   if (tk) tk.addEventListener("change", e => {
     const s = e.target.closest("select[data-livelighttok]"); if (!s) return;
     const t = HOST.tokens.find(x => String(x.id) === s.dataset.livelighttok); if (!t) return;
-    const k = liveLightByKey(s.value); if (k) t.light = k; else if (!s.value) delete t.light;
+    const k = liveLightByKey(s.value); if (k) t.light = k; else if (s.value === "custom") { if (!t.light || LIVE_LIGHTS.some(l => l.b === t.light.b && l.d === t.light.d)) t.light = { b: 15, d: 15 }; } else if (!s.value) delete t.light;
     LIVE_LC = null; tokChanged(); liveLightUi();
+  });
+  /* a token's own bright and dim radius, in feet (QA 2026-12-19) */
+  if (tk) tk.addEventListener("change", e => {
+    const i = e.target.closest("input[data-livelightb],input[data-livelightd]"); if (!i) return;
+    const id = i.dataset.livelightb ?? i.dataset.livelightd, t = HOST.tokens.find(x => String(x.id) === id); if (!t || !t.light) return;
+    const l = liveLightCleanFt({ b: i.dataset.livelightb !== undefined ? +i.value : t.light.b, d: i.dataset.livelightd !== undefined ? +i.value : t.light.d }); if (!l) { delete t.light; LIVE_LC = null; tokChanged(); liveLightUi(); return; } /* 0 and 0 means no light */
+    t.light = l; LIVE_LC = null; tokChanged();
   });
 }
 /* the TV's fog: the DM's, or with lighting on, the part of it the party's heroes have seen */

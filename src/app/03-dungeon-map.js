@@ -1013,8 +1013,10 @@ function fogKeyButtons() {
 }
 function hostLoad(d) {
   const key = fogKey(d.params); if (HOST.key === key && HOST.fog) return;
-  const saved = fogLoadLocal(key);
+  const saved = fogLoadLocal(key), hadParty = (HOST.tokens || []).some(t => t.kind === "pc");
   HOST.key = key; HOST.fog = saved ? saved.fog : fogNew(d); HOST.found = saved ? saved.found : new Set(); HOST.undo = []; HOST.tokens = saved && saved.tokens ? saved.tokens : []; HOST.light = saved ? saved.light : liveLightSettings(null); HOST.seen = saved ? saved.seen : {}; LIVE_LC = null; LIVE_VIEW_AS = ""; tokListRender();
+  /* QA 2026-12-19: a new map while the table is live: tell the DM the party isn't on it yet */
+  if (hadParty && typeof LIVE !== "undefined" && LIVE.role === "dm" && !HOST.tokens.some(t => t.kind === "pc") && ((curCampForMap() || {}).party || []).some(p => p.name)) toast("The party isn't on this new map yet. Press Add party tokens under Tokens to put them on it.");
   if (HOST.on) hostSend();
 }
 function hostStatus() {
@@ -1298,7 +1300,7 @@ function fogLoadLocal(key) {
   return { fog: fogDecode(e.f, currentMap.W * currentMap.H), found: new Set(e.s || []), tokens: (e.k || []).filter(t => t.x < currentMap.W && t.y < currentMap.H), light: liveLightSettings(e.l), seen: liveSeenDecode(e.v, currentMap.W * currentMap.H) };
 }
 function fogChanged() { fogSaveLocal(); drawMapDM(); hostSend(); if (typeof runSetupUi === "function") runSetupUi(); }
-function fogSnap() { HOST.undo.push({ f: HOST.fog.slice(), s: new Set(HOST.found) }); if (HOST.undo.length > 50) HOST.undo.shift(); }
+function fogSnap() { HOST.undo.push({ f: HOST.fog.slice(), s: new Set(HOST.found), k: (HOST.tokens || []).map(t => [t.id, t.x, t.y]) } /* token squares too, so a dragged token can be undone (QA 2026-12-19) */); if (HOST.undo.length > 50) HOST.undo.shift(); }
 // which map square is under the mouse; fx/fy are fractions of the whole picture (for pings)
 function canvasCell(e) {
   const cv = $("#mapCanvas"), d = currentMap; if (!d) return null;
@@ -1329,14 +1331,14 @@ $("#mapCanvas").addEventListener("pointerdown", e => {
     toast(HOST.found.has(k) ? "Secret door found: now shown on the TV" : "Secret door hidden again");
   } else if (t === "token") {
     const tk = mapCampaignTokens().find(k => k.x === c.x && k.y === c.y); if (!tk) { toast("Press on a token and drag it. Add tokens under Tokens below."); return; }
-    HOST.tokDrag = tk; e.target.setPointerCapture(e.pointerId);
+    HOST.tokDrag = tk; HOST.tokSnap = false; e.target.setPointerCapture(e.pointerId);
   } else {
     fogSnap(); fogDrag = { t, v, x: c.x, y: c.y, cx: c.x, cy: c.y }; e.target.setPointerCapture(e.pointerId);
     if (t === "brush") { fogPaint(HOST.fog, d, c.x, c.y, +$("#fogSize").value, v); fogChanged(); } else fogBoxPreview();
   }
 });
 $("#mapCanvas").addEventListener("pointermove", e => {
-  if (HOST.tokDrag) { const c = canvasCell(e), k = HOST.tokDrag; if (c && c.inGrid && (c.x !== k.x || c.y !== k.y) && !mapCampaignTokens().some(o => o !== k && o.x === c.x && o.y === c.y)) { k.x = c.x; k.y = c.y; drawMapDM(); } return; }
+  if (HOST.tokDrag) { const c = canvasCell(e), k = HOST.tokDrag; if (c && c.inGrid && (c.x !== k.x || c.y !== k.y) && !mapCampaignTokens().some(o => o !== k && o.x === c.x && o.y === c.y)) { if (!HOST.tokSnap) { HOST.tokSnap = true; const was = [k.x, k.y]; k.x = c.x; k.y = c.y; fogSnap(); HOST.undo[HOST.undo.length - 1].k = HOST.undo[HOST.undo.length - 1].k.map(r => r[0] === k.id ? [r[0], was[0], was[1]] : r); } k.x = c.x; k.y = c.y; drawMapDM(); } return; }
   if (!fogDrag) return; const c = canvasCell(e); if (!c) return;
   const x = Math.max(0, Math.min(currentMap.W - 1, c.x)), y = Math.max(0, Math.min(currentMap.H - 1, c.y));
   if (x === fogDrag.cx && y === fogDrag.cy) return; fogDrag.cx = x; fogDrag.cy = y;
@@ -1356,7 +1358,19 @@ function fogBoxPreview() {
 }
 $("#fogAll").addEventListener("click", () => { if (!HOST.fog) return; fogSnap(); HOST.fog.fill(1); fogChanged(); });
 $("#fogNone").addEventListener("click", () => { if (!HOST.fog) return; fogSnap(); HOST.fog.fill(0); fogChanged(); });
-$("#fogUndo").addEventListener("click", () => { const u = HOST.undo.pop(); if (!u) { toast("Nothing to undo"); return; } HOST.fog = u.f; HOST.found = u.s; fogChanged(); });
+function fogUndoNow() {
+  const u = HOST.undo.pop(); if (!u) { toast("Nothing to undo"); return; } HOST.fog = u.f; HOST.found = u.s;
+  for (const [id, x, y] of u.k || []) { const t = (HOST.tokens || []).find(o => o.id === id); if (t) { t.x = x; t.y = y; } }
+  fogChanged();
+}
+$("#fogUndo").addEventListener("click", fogUndoNow);
+/* Ctrl+Z in Run undoes the last fog or token change (QA 2026-12-19) */
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== "z" || typeof MAPMODE === "undefined" || MAPMODE.m !== "run" || e.defaultPrevented) return;
+  if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+  if (document.querySelector("#fightWin, #modal.open")) return;
+  e.preventDefault(); fogUndoNow();
+});
 $("#roomKey").addEventListener("click", e => {
   const b = e.target.closest("[data-fogroom]"); if (!b || !hostOn() || !currentMap) return;
   const d = currentMap, o = d.rooms.find(r => r.num === +b.dataset.fogroom); if (!o) return;

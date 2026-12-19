@@ -110,6 +110,7 @@ const server = http.createServer((req, res) => {
   check("Edit map turns a generated dungeon into a drawn map with the same rooms, floor, doors and furniture", after.kind === "drawn" && after.rooms === before.rooms && after.floor === before.floor && after.props === before.props && after.doors === before.doors, JSON.stringify({ before, after }));
   // the drawing survives a refresh
   await p.reload(); await p.waitForFunction(() => typeof medStart === "function"); await p.waitForTimeout(300);
+  await p.evaluate(() => mapMode("build"));
   check("after a refresh, Continue my last drawing is offered and brings it back", await p.evaluate(() => !$("#medResume").hidden));
   await p.click("#medResume"); await p.waitForTimeout(300);
   check("…and it's the same drawing", await p.evaluate(() => currentMap.kind === "drawn" && MED.on && currentMap.rooms.length > 5));

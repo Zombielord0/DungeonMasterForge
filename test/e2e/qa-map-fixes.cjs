@@ -68,6 +68,31 @@ const server = http.createServer((req, res) => {
     check("a map card can duplicate and delete", r[1] === 2 && r[2] === 1, JSON.stringify(r));
   } else console.log("SKIP saved-map checks (no campaign helper)");
   check("treasure icons are hidden on the player copy unless asked", await p.evaluate(() => $("#mapPlayerTreasure") && !$("#mapPlayerTreasure").checked && $("#liveBlackout") !== null));
+  // a drawn map's room can roll contents and a fight
+  await p.evaluate(() => { if (MED.on) medStop(); mapMode("build"); });
+  await p.selectOption("#mapSize", "small"); await p.click("#medNew"); await p.waitForTimeout(200);
+  const rolled = await p.evaluate(async () => {
+    medChange(r => { r.shapes.push({ op: "add", t: "poly", pts: [[2, 2], [8, 2], [8, 6], [2, 6]] }); r.rooms.push({ num: 1, cx: 5, cy: 4, type: "Hall", feature: "", content: [], marks: [], icons: [] }); });
+    const b = document.querySelector("[data-medroll]"); if (!b) return "no button";
+    let got = false; for (let k = 0; k < 12 && !got; k++) { b.click(); const r = currentMap.rec.rooms[0]; got = !!(r.content && r.content.length); }
+    return got;
+  });
+  check("a drawn map's room can roll its contents", rolled === true, String(rolled));
+  // Ctrl+Z in Run undoes a fog change
+  const undone = await p.evaluate(() => { mapMode("run"); hostLoad(currentMap); const before = HOST.fog.slice(); fogSnap(); HOST.fog.fill(1); document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true })); return HOST.fog.every((v, i) => v === before[i]); });
+  check("Ctrl+Z in Run undoes a fog change", undone);
+  // lighting: darkvision-like senses, blindness, custom light
+  const lt = await p.evaluate(() => [liveSenseFt(["Blindsight 30 ft"]), liveSenseFt(["Devil's Sight"]), liveSenseFt(["Darkvision 60 ft", "Truesight 120 ft"]), liveSenseFt([])]);
+  check("blindsight, truesight and Devil's Sight count as seeing in the dark", lt.join() === "30,120,120,0", lt.join());
+  const bl = await p.evaluate(() => {
+    const W = 8, H = 6, floor = () => true, open = liveWallIndex(W, H, []), lv = new Uint8Array(W * H).fill(2);
+    const sees = liveSightMask(open, { x: 2, y: 2, size: 1, dv: 0 }, lv, floor), blind = liveSightMask(open, { x: 2, y: 2, size: 1, dv: 0, blind: true }, lv, floor);
+    return [sees[2 * W + 6], blind[2 * W + 6], blind[2 * W + 2]];
+  });
+  check("a blinded hero sees only its own square", bl.join() === "1,0,1", bl.join());
+  const tu = await p.evaluate(() => { mapMode("run"); hostLoad(currentMap); HOST.tokens = [{ id: "tk1", name: "A", kind: "pc", x: 3, y: 3, size: 1 }]; HOST.undo = [];
+    const t = HOST.tokens[0]; fogSnap(); t.x = 5; fogUndoNow(); return [t.x, t.y]; });
+  check("undo puts a moved token back", tu.join() === "3,3", tu.join());
   check("no page errors", errs.length === 0, errs.join(" | "));
   await browser.close(); server.close(); process.exit(fails ? 1 : 0);
 })();

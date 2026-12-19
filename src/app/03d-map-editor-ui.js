@@ -19,7 +19,7 @@ function medShowMap() {
 }
 function medKey() {
   const d = currentMap; if (!d || d.kind !== "drawn") return;
-  $("#roomKey").innerHTML = d.rooms.length ? d.rooms.map((o, i) => `<div class="key-room"><span class="key-num">${+o.num}</span><b>${esc(o.type || "Room")}</b> <span class="muted">(${o.w * 5} × ${o.h * 5} ft)</span>${o.feature ? `<div>Features ${esc(o.feature)}.</div>` : ""}${(o.content || []).map(c => `<div>${esc(c)}</div>`).join("")}${o.enc ? encHTML(o.enc) + mapRunBtn(i) : ""}</div>`).join("")
+  $("#roomKey").innerHTML = d.rooms.length ? d.rooms.map((o, i) => `<div class="key-room"><span class="key-num">${+o.num}</span><b>${esc(o.type || "Room")}</b> <span class="muted">(${o.w * 5} × ${o.h * 5} ft)</span>${o.feature ? `<div>Features ${esc(o.feature)}.</div>` : ""}${(o.content || []).map(c => `<div>${esc(c)}</div>`).join("")}${o.enc ? encHTML(o.enc) + mapRunBtn(i) : ""}${MED.on ? `<div><button class="btn sm" type="button" data-medroll="${i}" title="Roll this room's contents, like the dungeon generator">🎲 Roll contents</button></div>` : ""}</div>`).join("")
     : `<p class="muted">No numbered rooms yet. Use <b>#</b> Room number to add Room Key entries.</p>`;
   fogKeyButtons();
 }
@@ -275,3 +275,12 @@ function medOverlay() {
     else if (e.key === "Enter" && MED.tool === "shape" && MED.poly.length >= 3) { e.preventDefault(); medPolyDone(); }
   });
 })();
+
+/* a drawn map's numbered room can roll contents and a fight, the way generated rooms do (QA 2026-12-19) */
+$("#roomKey").addEventListener("click", e => {
+  const b = e.target.closest("[data-medroll]"), d = currentMap; if (!b || !d || d.kind !== "drawn" || !MED.on) return;
+  const o = d.rooms[+b.dataset.medroll]; if (!o) return;
+  const tmp = { name: o.type || "", type: o.type || "" };
+  rollRoomContents(tmp, d.params.theme || "dungeon", +$("#mapLevel").value || d.params.level || 3, +$("#mapParty").value || d.params.party || 4);
+  medChange(r => { const ro = r.rooms.find(x => x.num === o.num); if (!ro) return; ro.content = tmp.content.slice(0, 8); if (tmp.enc) ro.enc = { text: tmp.enc.text, rating: tmp.enc.rating, adj: tmp.enc.adj }; else delete ro.enc; if (!ro.type) ro.type = tmp.type; });
+});
