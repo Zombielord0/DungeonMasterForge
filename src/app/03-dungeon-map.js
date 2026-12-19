@@ -1245,6 +1245,7 @@ $("#tokParty").addEventListener("click", () => {
 /* which fight "+ Fight" takes its monsters from (2026-12-19, owner: it shouldn't need the TV): the fight on the TV, else the
    map campaign's running fight (the latest started), else its one unfinished encounter; with several unfinished ones the DM picks */
 function tokFightPick(done) {
+  if (!currentMap) { toast("Open a map first."); return; }
   const c = curCampForMap(), tv = hostEnc();
   if (tv && (!c || tv.c.id === c.id)) { done(tv); return; }
   if (!c) { toast("Choose a campaign under Save to campaign, or put a fight on the TV."); return; }

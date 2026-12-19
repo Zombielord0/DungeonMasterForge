@@ -91,7 +91,12 @@ const server = http.createServer((req, res) => {
     const planB = newEncounter(null, "Wolf den", 3, [{ name: "Wolf", stat: "Wolf", cr: .25, count: 1, boss: false }]);
     c.encounters.push(planB); Store.save(c);
     $("#tokFight").click();
-    const dlg = document.querySelector("dialog.tok-fight-pick[open]"); out.asked = !!dlg;
+    let dlg = document.querySelector("dialog.tok-fight-pick[open]");
+    dlg?.querySelector('[data-tokfight=""]')?.click(); /* Cancel adds nothing */
+    out.cancel = !document.querySelector("dialog.tok-fight-pick[open]") && !tokenView().some(t => t.kind === "foe");
+    $("#tokFight").click();
+    dlg = document.querySelector("dialog.tok-fight-pick[open]"); out.asked = !!dlg;
+    out.styled = !!dlg && getComputedStyle(dlg).backgroundColor === "rgb(35, 23, 16)";
     dlg?.querySelector(`[data-tokfight="${planB.id}"]`)?.click();
     out.picked = tokenView().filter(t => t.kind === "foe").map(t => t.name).join();
     out.closed = !document.querySelector("dialog.tok-fight-pick[open]");
@@ -104,7 +109,7 @@ const server = http.createServer((req, res) => {
   });
   check("+ Fight without the TV adds the campaign's one planned fight", noTv.one === "Bandit 1,Bandit 2", JSON.stringify(noTv));
   check("a token from a fight that isn't on the TV shows its own Bloodied", noTv.bloodied === "Bloodied", JSON.stringify(noTv));
-  check("with several planned fights the DM picks one", noTv.asked && noTv.picked === "Wolf" && noTv.closed, JSON.stringify(noTv));
+  check("with several planned fights the DM picks one (Cancel adds nothing; the picker has the site's look)", noTv.cancel && noTv.styled && noTv.asked && noTv.picked === "Wolf" && noTv.closed, JSON.stringify(noTv));
   check("a running fight is used without asking", noTv.running === "Bandit 1,Bandit 2" && noTv.noDialog, JSON.stringify(noTv));
   // add one by hand, then remove it
   await p.fill("#tokName", "Old Tam"); await p.selectOption("#tokKind", "npc"); await p.click("#tokAdd");
