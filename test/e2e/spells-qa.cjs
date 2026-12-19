@@ -1,5 +1,4 @@
-// The compact Spells tab (owner, 2026-12-09): search, edition and levels on top, the rest under "More filters",
-// and a list that starts as one folded line until a level is picked, a search typed, a filter set or "Open all" pressed.
+// Spells QA fixes (2026-12-19): upcast and cantrip dice parsing, 2014 text typos, apostrophe-free search, fight-window spell autofill.
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
