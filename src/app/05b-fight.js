@@ -119,6 +119,12 @@ function fightLegendaryResistance(c,e,w){
   if(!Number.isSafeInteger(max)||max<1||max>20||!Number.isSafeInteger(used)||used<0||used>max)return null;
   return {max,left:max-used,boss:false};
 }
+/* QA 2026-12-19: legendary actions for any monster that has them (the boss kit keeps its own count) */
+function fightLegendaryActionMax(c,m){
+  const mon=fightMonster(m,c)?.mon;
+  if(!mon||monsterReferenceOnly(mon)||!(mon.legend||[]).length)return 0;
+  return Number.isInteger(mon.legN)&&mon.legN>=0?mon.legN:3;
+}
 function fightSpendLegendaryResistance(c,e,w){
   const pool=fightLegendaryResistance(c,e,w);
   if(!pool||pool.left<=0)return false;
@@ -226,6 +232,8 @@ function fightOnTurn(c, e, prevTurn, prevRound) {
   if (!e.turn) return; /* the same creature again (one left standing) counts as its turn ending, then starting */
   const key = id => e.enemies.some(m => m.id === id) ? "foe:" + id : "pc:" + id;
   const prev = prevTurn ? fightWho(c, e, key(prevTurn)) : null, cur = fightWho(c, e, key(e.turn)), notes = [];
+  if (cur && cur.t === "foe") { delete cur.m.legLeft; /* legendary actions come back */
+    if (cur.m.hidden && cur.m.revealOnTurn) { delete cur.m.revealOnTurn; foeHideApply(e, [cur.m], false); notes.push(`${cur.name} is revealed to players`); } }
   /* QA 2026-12-17: one waiting reminder per creature and condition, not a new copy each round */
   const ask = (w, cd, when) => (e.prompts = e.prompts || []).some(p => p.type === "save" && p.who === w.key && p.condId === cd.id) || e.prompts.push({ id: uid("fp"), type: "save", who: w.key, condId: cd.id, castId: cd.castId || null,
     text: `${w.name}, ${when} of turn: ${(cd.save || {}).ab ? cd.save.ab.toUpperCase() : "a"} save${(cd.save || {}).dc ? ` DC ${cd.save.dc}` : ""} to end ${fightCondLabel(cd.k)}${cd.src && (cd.src.spell || cd.src.name) ? ` (${[cd.src.spell, cd.src.name].filter(Boolean).join(" · ")})` : ""}` });
@@ -509,7 +517,11 @@ function fightCharacterHP(pc) {
 function fightRowHTML(c, e, w, turnKey) {
   const conds = fightCondList(e, w);
   let hp, max, ac, extra = "", conc = null;
-  if (w.t === "foe") { hp = w.m.hp; max = w.m.max; ac = w.m.ac; conc = w.m.conc && w.m.conc.spell; if(w.m.summoned?.companion)extra='<span class="fight-chip">Class companion</span>';else if(w.m.summoned)extra='<span class="fight-chip">Summoned ally</span>';else if(w.m.fungal)extra='<span class="fight-chip">Fungal Infestation ally</span>';else if(w.m.npc)extra=`<button type="button" class="fight-chip" data-fnpc="${esc(w.m.npc)}" title="Open this NPC">NPC ↗</button>`; }
+  if (w.t === "foe") { hp = w.m.hp; max = w.m.max; ac = w.m.ac; conc = w.m.conc && w.m.conc.spell; if(w.m.summoned?.companion)extra='<span class="fight-chip">Class companion</span>';else if(w.m.summoned)extra='<span class="fight-chip">Summoned ally</span>';else if(w.m.fungal)extra='<span class="fight-chip">Fungal Infestation ally</span>';else if(w.m.npc)extra=`<button type="button" class="fight-chip" data-fnpc="${esc(w.m.npc)}" title="Open this NPC">NPC ↗</button>`;
+    if(!w.m.summoned&&!w.m.fungal&&!(e.bossKit?.config?.owner===w.m.id)){
+      const lr=fightLegendaryResistance(c,e,w); if(lr)extra+=`<button type="button" class="fight-chip" data-ea="legres" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Spend one Legendary Resistance">Legendary Resistance ${lr.left}/${lr.max} −</button>`;
+      const la=fightLegendaryActionMax(c,w.m); if(la)extra+=`<button type="button" class="fight-chip" data-ea="legact" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Use one legendary action. They come back at the start of this creature's turn.">Legendary actions ${w.m.legLeft??la}/${la} −</button>`;
+    } }
   else if (w.pc) { max = +w.pc.hp || 0; hp = fightCharacterHP(w.pc); ac = w.pc.ac; conc = w.pc.conc && w.pc.conc.spell; const D = w.pc.death || {}; if (hp === 0) extra = `<span class="fight-chip down">${D.dead ? "Dead" : D.stable ? "Stable" : `Dying ${+D.s || 0}✓ ${+D.f || 0}✗`}</span>`; }
   const pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
   const quick = `<select data-fqk="${esc(w.key)}" aria-label="Add a condition to ${esc(w.name)}"><option value="">+ Condition</option>${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`;
@@ -520,7 +532,7 @@ function fightRowHTML(c, e, w, turnKey) {
     <div class="fight-main"><button type="button" class="fight-name" data-fsel="${esc(w.key)}" aria-controls="fightDetails" aria-pressed="${FIGHT.sel === w.key}">${esc(w.name)}</button>
       ${max ? `<div class="hpbar"><span style="width:${pct}%"></span></div>` : ""}
       <div class="fight-chips">${extra}${w.t === "foe" && w.m.hidden ? `<span class="fight-chip foe-hid-tag">🙈 Hidden from players</span>` : ""}${conc ? `<span class="fight-chip conc">◎ ${esc(conc)}</span>` : ""}${conds.map(cd => fightChip(e, w, cd)).join("")}${w.t === "foe" && w.m.cond ? `<span class="fight-chip note">${esc(w.m.cond)}<button type="button" class="fight-x" data-frm="note" data-fwho="${esc(w.key)}" aria-label="Clear the note">✕</button></span>` : ""}${quick}</div></div>
-    <div class="fight-side">${w.t === "foe" && !w.m.summoned && !w.m.fungal ? foeHideBtn(e, w.m) : ""}${ac !== undefined ? `AC ${esc(ac)}` : ""}${max ? ` · ${hp}/${max} HP` : w.t === "pc" ? "no saved sheet" : ""}${dmg}</div></div>`;
+    <div class="fight-side">${w.t === "foe" && !w.m.summoned && !w.m.fungal ? foeHideBtn(e, w.m) : ""}${w.t === "foe" && w.m.hidden && !w.m.summoned && !w.m.fungal ? `<button class="icon-btn" type="button" data-ea="revealOnTurn" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" aria-pressed="${!!w.m.revealOnTurn}" title="${w.m.revealOnTurn ? "Will be revealed when its turn comes. Click to cancel." : "Reveal it automatically when its turn comes"}">⏱${w.m.revealOnTurn ? " ✓" : ""}</button>` : ""}${ac !== undefined ? `AC ${esc(ac)}` : ""}${max ? ` · ${hp}/${max} HP` : w.t === "pc" ? "no saved sheet" : ""}${dmg}</div></div>`;
 }
 function fightCharacterHTML(pc) {
   const signed = value => value != null && value !== "" && Number.isFinite(+value) ? sgn(+value) : "—";
@@ -643,6 +655,7 @@ function fightRender({ keepAmounts = false } = {}) {
   box.innerHTML = `<div class="fight-top">
       <div class="ru-fight-title"><span class="ru-encounter-icon" aria-hidden="true"></span><div><span class="ru-fight-eyebrow">Encounters</span><h2>${esc(e.name)}</h2></div></div>
       <div class="ru-fight-turn"><span class="ru-fight-round">${e.round ? `Round <b>${e.round}</b>` : "Not started"}</span>
+        <button class="btn sm" type="button" data-ea="prev" data-eid="${esc(e.id)}" ${e.round ? "" : "disabled"} title="Go back one turn">◀ Previous turn</button>
         <button class="btn sm primary" type="button" data-ea="next" data-eid="${esc(e.id)}" ${encOrder(c, e).length ? "" : "disabled"}>Next turn ▶</button></div>
       <button class="btn sm ru-fight-resume" type="button" data-fmin="resume">Resume fight</button>
       <div class="ru-fight-utility" role="group" aria-label="Encounter controls">
@@ -696,6 +709,7 @@ function fightOpen(eid) {
   if (FIGHT.sheet) fightClose();
   if (FIGHT.eid === eid && FIGHT.minimized) { fightMinimize(false); return; }
   FIGHT.eid = eid; FIGHT.sel = null; FIGHT.formFor = null; FIGHT.minimized = false;
+  fightRemember();
   fightRender();
   /* Next turn is disabled before initiative is rolled, and a disabled button can't take focus (QA 2026-12-17) */
   const first = [...document.querySelectorAll("#fightWin [data-ea='next'], #fightWin [data-ea='roll'], #fightWin button, #fightWin input, #fightWin select")].find(b => !b.disabled && b.getClientRects().length);
@@ -732,9 +746,19 @@ function fightMinimize(minimized) {
   fightRender({ keepAmounts: true });
   $(minimized ? "#fightWin [data-fmin=resume]" : "#fightWin [data-fmin=minimize]")?.focus({ preventScroll: true });
 }
+/* QA 2026-12-19: the open fight comes back after a reload (this tab only) */
+function fightRemember() { try { const c = curCamp(); if (FIGHT.eid && c) sessionStorage.setItem("dmforge.fightOpen.v1", JSON.stringify({ cid: c.id, eid: FIGHT.eid })); else sessionStorage.removeItem("dmforge.fightOpen.v1"); } catch (_) {} }
+function fightRestore(tries = 0) {
+  let r = null; try { r = JSON.parse(sessionStorage.getItem("dmforge.fightOpen.v1") || "null"); } catch (_) {}
+  if (!r || FIGHT.eid) return;
+  const c = Store.get && Store.get(r.cid), e = c && findEnc(c, r.eid);
+  if (e && e.status !== "Done" && curCamp()?.id === c.id) { fightOpen(r.eid); return; }
+  if (tries < 20) setTimeout(() => fightRestore(tries + 1), 500); else { try { sessionStorage.removeItem("dmforge.fightOpen.v1"); } catch (_) {} }
+}
+window.addEventListener("load", () => setTimeout(() => fightRestore(0), 800));
 function fightClose() {
   FIGHT.area = null;
-  FIGHT.eid = null; FIGHT.sheet = null; FIGHT.minimized = false;
+  FIGHT.eid = null; FIGHT.sheet = null; FIGHT.minimized = false; fightRemember();
   $("#fightSheetReturn").hidden = true;
   $("#fightWin")?.remove();
   document.documentElement.classList.remove("fight-open", "fight-docked");
