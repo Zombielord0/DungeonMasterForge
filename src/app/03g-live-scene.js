@@ -94,6 +94,8 @@ function liveSceneFor(uid) {
     if (t.hidden && !mine) continue; /* hidden by the DM: never sent to anyone but the hero's own player (owner, 2026-12-16) */
     const here = (x, y) => fog[y * d.W + x] === 1 && (!lt || lt.lit[y * d.W + x] === 1);
     let seen = t.kind === "pc" || fog[t.y * d.W + t.x] === 1;
+    /* QA 2026-12-19: any revealed square of a big foe counts, the same rule lighting uses */
+    if (!seen && !lt) { const sz = t.size || 1; for (let j = 0; j < sz && !seen; j++) for (let i = 0; i < sz; i++) { if (t.x + i < d.W && t.y + j < d.H && fog[(t.y + j) * d.W + t.x + i] === 1) { seen = true; break; } } }
     /* with lighting on, a foe, NPC or object must stand on a square they see now, any square of its size */
     if (lt && t.kind !== "pc") { seen = false; const sz = t.size || 1; for (let j = 0; j < sz && !seen; j++) for (let i = 0; i < sz; i++) { if (t.x + i < d.W && t.y + j < d.H && here(t.x + i, t.y + j)) { seen = true; break; } } }
     if (!seen) continue;
@@ -231,7 +233,7 @@ function liveOnMove(uid, m) {
   if (liveFog(d)[y * d.W + x] !== 1) return no("blocked");
   if (d.grid && !(d.grid[y * d.W + x] > 0)) return no("blocked");
   /* a hidden token doesn't block: refusing the square would tell the player something is there */
-  if (mapCampaignTokens().some(o => o !== t && !o.hidden && o.x === x && o.y === y)) return no("blocked");
+  if (mapCampaignTokens().some(o => o !== t && !o.hidden && x >= o.x && x < o.x + (o.size || 1) && y >= o.y && y < o.y + (o.size || 1))) return no("blocked");
   const a = { x: t.x + .5, y: t.y + .5 }, b = { x: x + .5, y: y + .5 };
   if (mapVttWalls(d).some(w => liveSegCross(a, b, w[0], w[1]))) return no("blocked");
   if (x === t.x && y === t.y) return true;

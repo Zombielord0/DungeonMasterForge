@@ -2064,7 +2064,7 @@ async function encClick(ev) {
     const have = e.enemies.filter(x => x.stat === nm && !x.boss).length;
     const rows = makeEnemies([{ name: nm, stat: nm, cr: monster?.cr ?? monCR(nm), count: n, boss: false }], stored ? c : undefined);
     if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; row.statEdition = c.sourceRules.edition; row.statRef = bsPrintingRef(monster, row.statEdition); if(Number.isFinite(monster.xp))row.xp=monster.xp; });
-    rows.forEach((r, k) => r.name = (have + n > 1) ? `${nm} ${have + k + 1}` : nm);
+    const names = encFoeNames(e.enemies, nm, n); rows.forEach((r, k) => r.name = names[k]);
     /* QA 2026-12-17: added after initiative was rolled, it rolls its own (or joins its group) so it gets a turn */
     if (e.status === "Active" && e.enemies.some(x => x.init !== "" && x.init !== null)) {
       const mate = e.groupInit && e.enemies.find(x => !x.boss && (x.stat || x.name) === nm && x.init !== "" && x.init !== null);
@@ -2124,6 +2124,12 @@ campMain.addEventListener("keydown", ev => {
   if (row && ev.target === row && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); row.click(); return; }
   if (ev.key === "Enter" && ev.target.matches?.("input[data-addsel]")) { ev.preventDefault(); ev.target.closest(".add-foe").querySelector('[data-ea="addMon"]').click(); }
 });
+/* QA 2026-12-19: names for n new foes of one kind: numbered past the highest in use, so deleting Goblin 2 and adding one never makes a second Goblin 3 */
+function encFoeNames(enemies, nm, n) {
+  const re = new RegExp("^" + nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " (\\d+)$"), have = enemies.filter(x => x.stat === nm && !x.boss);
+  const top = Math.max(0, ...have.map(x => x.name === nm ? 1 : +((re.exec(x.name) || [])[1]) || 0));
+  return Array.from({ length: n }, (_, k) => (have.length + n > 1) ? `${nm} ${top + k + 1}` : nm);
+}
 function onEncField(ev, commit) {
   const t = ev.target;
   if (commit && t.matches("[data-work-select]")) {
