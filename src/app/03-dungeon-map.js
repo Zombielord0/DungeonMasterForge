@@ -1196,8 +1196,8 @@ function refreshHostedTokens() {
 function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for monsters, and their condition markers' names (marks)
   const f = (LIVE.role === "dm" && typeof liveTableFight === "function" && liveTableFight()) || hostEnc(), enemies = f?.e.enemies || [], c = curCampForMap(), mf = tokMarkFight(c); /* the live table's fight even when it isn't on the TV */
   return mapCampaignTokens().map(t => {
-    const foe = t.kind !== "foe" ? null : t.foeId
-      ? (t.encounterId === f?.e.id && enemies.find(m => m.id === t.foeId))
+    const foe = t.kind !== "foe" ? null : t.foeId /* a token from a fight that isn't on the TV follows its own fight (2026-12-19) */
+      ? (t.encounterId === f?.e.id ? enemies : (t.encounterId && c && findEnc(c, t.encounterId) || {}).enemies || []).find(m => m.id === t.foeId)
       : enemies.find(m => m.name === t.name) || enemies.find(m => m.name === tokBase(t.name));
     const state = !foe ? "" : foe.hp <= 0 ? "Down" : foe.hp <= foe.max / 2 ? "Bloodied" : "";
     return { ...t, state, marks: tokMarkNames(t, c, mf) };
@@ -1242,12 +1242,36 @@ $("#tokParty").addEventListener("click", () => {
   if (!add.length) { toast(party.length ? "The party's tokens are already on the map." : "Add heroes to this campaign's party first."); return; }
   add.forEach(p => tokAdd(p.name, "pc", null, { partyId: p.id })); tokChanged();
 });
-$("#tokFight").addEventListener("click", () => {
-  const f = hostEnc(); if (!f) { toast("Put a fight on the TV first: 📺 Show on TV in Encounters, or ⚔ Run this fight in the Room Key."); return; }
+/* which fight "+ Fight" takes its monsters from (2026-12-19, owner: it shouldn't need the TV): the fight on the TV, else the
+   map campaign's running fight (the latest started), else its one unfinished encounter; with several unfinished ones the DM picks */
+function tokFightPick(done) {
+  const c = curCampForMap(), tv = hostEnc();
+  if (tv && (!c || tv.c.id === c.id)) { done(tv); return; }
+  if (!c) { toast("Choose a campaign under Save to campaign, or put a fight on the TV."); return; }
+  const open = (c.encounters || []).filter(e => e && e.status !== "Done" && (e.enemies || []).length);
+  const live = open.filter(e => e.status === "Active").sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+  if (live.length) { done({ c, e: live[0] }); return; }
+  if (open.length === 1) { done({ c, e: open[0] }); return; }
+  if (!open.length) { toast("This campaign has no fight with monsters yet. Add one under Encounters in the Tracker."); return; }
+  const dlg = document.createElement("dialog"); dlg.className = "tok-fight-pick"; dlg.setAttribute("aria-labelledby", "tokFightPickH");
+  dlg.innerHTML = `<h3 id="tokFightPickH">Add which fight's monsters?</h3><div style="display:flex;flex-direction:column;gap:6px">${open.map(e => `<button class="btn" type="button" data-tokfight="${esc(e.id)}">${esc(e.name || "Encounter")} <span class="muted">(${e.enemies.length})</span></button>`).join("")}</div><div class="row" style="margin-top:10px"><button class="btn sm" type="button" data-tokfight="">Cancel</button></div>`;
+  dlg.addEventListener("click", ev => {
+    const b = ev.target.closest && ev.target.closest("[data-tokfight]"); if (!b) return;
+    const e = b.dataset.tokfight && findEnc(c, b.dataset.tokfight); dlg.close();
+    if (e) done({ c, e });
+  });
+  dlg.addEventListener("close", () => dlg.remove(), { once: true });
+  document.body.append(dlg); dlg.showModal();
+}
+$("#tokFight").addEventListener("click", () => tokFightPick(tokAddFight));
+function tokAddFight(f) {
+  if (!currentMap) return;
   const tokens = mapCampaignTokens();
   const add = f.e.enemies.filter(m => encounterCreaturePresent(m, f.e, f.c) && !tokens.some(t => t.kind === "foe" && (t.foeId ? t.foeId === m.id : t.name === m.name || tokBase(t.name) === m.name)));
+  if (!add.length) { toast("This fight's monsters are already on the map."); return; }
   add.forEach(m => tokAdd(m.name, "foe", f.e.room, { encounterId: f.e.id, foeId: m.id })); tokChanged();
-});
+  toast(`Added ${add.length} monster token${add.length === 1 ? "" : "s"} from ${f.e.name || "the fight"}.`);
+}
 $("#tokAdd").addEventListener("click", () => { const n = $("#tokName").value.trim(); if (!n) { toast("Type a name for the token"); return; } tokAdd(n, $("#tokKind").value); $("#tokName").value = ""; tokChanged(); });
 $("#tokList").addEventListener("click", e => {
   const del = e.target.closest("[data-tokdel]");

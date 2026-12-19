@@ -75,8 +75,37 @@ const server = http.createServer((req, res) => {
   await p.evaluate(() => { const c = curCampForMap() || curCamp(); const e = newEncounter(null, "Crypt guards", 3, [{ name: "Skeleton", stat: "Skeleton", cr: .25, count: 2, boss: false }]); c.encounters.push(e); Store.save(c); HOST.enc = { cid: c.id, eid: e.id }; e.enemies[1].hp = 0; });
   await frame(() => p.click("#tokFight"));
   const foes = await p.evaluate(() => tokenView().filter(t => t.kind === "foe").map(t => t.name + ":" + t.state));
-  check("+ Fight on TV adds the fight's monsters", foes.length === 2, foes.join());
+  check("+ Fight adds the monsters of the fight on the TV", foes.length === 2, foes.join());
   check("a monster at 0 HP shows as Down on its token", foes.includes("Skeleton 2:Down"), foes.join());
+  // 2026-12-19: + Fight works without the TV: the campaign's running fight, its one planned fight, or the DM's pick among several
+  const noTv = await p.evaluate(async () => {
+    const c = curCampForMap() || curCamp(), out = {};
+    const keep = HOST.tokens.filter(t => t.kind !== "foe"); HOST.tokens = keep.slice(); HOST.enc = null;
+    c.encounters = c.encounters.filter(e => e.name !== "Crypt guards");
+    const planA = newEncounter(null, "Bandit camp", 3, [{ name: "Bandit", stat: "Bandit", cr: .125, count: 2, boss: false }]);
+    c.encounters.push(planA); Store.save(c);
+    $("#tokFight").click();
+    out.one = tokenView().filter(t => t.kind === "foe").map(t => t.name).join();
+    planA.enemies[0].hp = 1; out.bloodied = tokenView().find(t => t.foeId === planA.enemies[0].id)?.state;
+    HOST.tokens = keep.slice();
+    const planB = newEncounter(null, "Wolf den", 3, [{ name: "Wolf", stat: "Wolf", cr: .25, count: 1, boss: false }]);
+    c.encounters.push(planB); Store.save(c);
+    $("#tokFight").click();
+    const dlg = document.querySelector("dialog.tok-fight-pick[open]"); out.asked = !!dlg;
+    dlg?.querySelector(`[data-tokfight="${planB.id}"]`)?.click();
+    out.picked = tokenView().filter(t => t.kind === "foe").map(t => t.name).join();
+    out.closed = !document.querySelector("dialog.tok-fight-pick[open]");
+    HOST.tokens = keep.slice();
+    planA.status = "Active"; planA.startedAt = Date.now(); Store.save(c);
+    $("#tokFight").click();
+    out.running = tokenView().filter(t => t.kind === "foe").map(t => t.name).join();
+    out.noDialog = !document.querySelector("dialog.tok-fight-pick[open]");
+    return out;
+  });
+  check("+ Fight without the TV adds the campaign's one planned fight", noTv.one === "Bandit 1,Bandit 2", JSON.stringify(noTv));
+  check("a token from a fight that isn't on the TV shows its own Bloodied", noTv.bloodied === "Bloodied", JSON.stringify(noTv));
+  check("with several planned fights the DM picks one", noTv.asked && noTv.picked === "Wolf" && noTv.closed, JSON.stringify(noTv));
+  check("a running fight is used without asking", noTv.running === "Bandit 1,Bandit 2" && noTv.noDialog, JSON.stringify(noTv));
   // add one by hand, then remove it
   await p.fill("#tokName", "Old Tam"); await p.selectOption("#tokKind", "npc"); await p.click("#tokAdd");
   check("a token can be added by name", await p.evaluate(() => HOST.tokens.some(t => t.name === "Old Tam" && t.kind === "npc")));
