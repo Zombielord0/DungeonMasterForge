@@ -8,3 +8,7 @@ Private sheets are a separately listed collection in the existing per-account st
 
 
 For DMs, choose the edition and character rules during campaign creation. When using 2024, Standard, Mixed, and Gestalt-only modes are available, with an optional allowed Gestalt variant. These rules are ready before the first player enters the code. To change Gestalt rules for an existing campaign, use the Tracker linked under Party → Campaign Tracker. A save there updates the server immediately and confirms success or offers a retry; a different local Tracker does not change that party.
+
+## Choosing a character when joining (2026-12-18)
+
+A player who joins a campaign by code for the first time is asked which character to bring (`showPartyPick` in `src/portal.js`). The `join` API answers `joined: true` only when the account wasn't a member before, so returning players, rejoins and the DM aren't asked. The window lists the player's own sheets already in that campaign but not in the party (they join with `changeParty`) and their private characters (copied in through `join-with-character`, the same route as **Add to campaign by code**). **Make a new character** opens the forge and sets `S.autoParty`; the next character saved there (`keepPC`, or an import's `importCommit`) joins the party through `Portal.draftSaved`, once, and only in that campaign. **Not now** changes nothing. Check: `npm run test:join-pick`. Browser checks that join a campaign press Not now straight after joining.

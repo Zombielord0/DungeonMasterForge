@@ -100,7 +100,7 @@ async function run() {
     await signUp(player, "Aldric");
     await player.fill("#jCode", code);
     await player.fill("#jName", "Aldric");
-    await player.click("#joinForm button[type=submit]");
+    await player.click("#joinForm button[type=submit]"); await player.click('#partyPick [data-pick="later"]');
     await cloudReady(player);
     // Phase 10: a Standard character first (it makes the DM's Tracker campaign), then the DM allows Gestalt characters
     await player.evaluate(() => { currentPC = pcEnsure(generateCharacter({ seed: "FND", name: "Pia", ed: "2024", cls: "Rogue" })); keepPC(); });

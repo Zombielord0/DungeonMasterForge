@@ -880,7 +880,7 @@ async function importCommit(D, c, { character = true } = {}) {
     else for (const x of D.homebrew) { let ok = false; try { ok = await hbPut({ ...x }); } catch { ok = false; } if (!ok) { toast(`Couldn't save the homebrew “${x.name}”, so the character wasn't imported`); return false; } }
   }
   if (!character) { hbPendSync(); return true; }
-  PCS.roster.unshift(c); RC.id = c.id; CB.on = false; forgeOpen(false); pcShow("sheet"); pcPersist(); hbPendSync(); renderRosterTab();
+  PCS.roster.unshift(c); RC.id = c.id; CB.on = false; forgeOpen(false); pcShow("sheet"); pcPersist(); hbPendSync(); renderRosterTab(); window.Portal?.draftSaved?.(c);
   return true;
 }
 function impCharOpen() { IMPC.file = null; document.getElementById("impCharFile").value = ""; impCharRefresh(); document.getElementById("impCharModal").classList.add("open"); const l = document.getElementById("impCharFile").closest("label"); l.focus(); requestAnimationFrame(() => { if (document.getElementById("impCharModal").classList.contains("open") && !document.getElementById("impCharModal").contains(document.activeElement)) l.focus(); }); /* again once the window is drawn */ }

@@ -55,7 +55,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     // 8. a player has no rename
     await dm.goto(URL + "#party"); await dm.waitForSelector(".join-code"); const code = (await dm.textContent(".join-code")).trim();
     const ava = await mk("ava"); await signUp(ava, "Ava", "ava@example.com"); await ava.waitForSelector("#joinForm");
-    await ava.fill("#jCode", code); await ava.click("#joinForm button[type=submit]"); await ava.waitForSelector("#gate:not(.open)", { state: "attached" }); await ava.waitForTimeout(500);
+    await ava.fill("#jCode", code); await ava.click("#joinForm button[type=submit]"); await ava.click('#partyPick [data-pick="later"]'); await ava.waitForSelector("#gate:not(.open)", { state: "attached" }); await ava.waitForTimeout(500);
     await ava.click("#acctBtn"); await ava.waitForSelector("#gate.open");
     check("a player's Account window has no rename", await ava.locator("#aRename").count() === 0 && /Velmor Reborn/.test(await ava.textContent("#gate")));
     // 9. Choose both rules up front, and make them available without asking the DM to publish.
@@ -75,7 +75,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await dm.waitForFunction(() => window.Portal?.sourceRules()?.edition === "2024" && Portal.gestaltRules()?.mode === "mixed" && Portal.gestaltRules()?.variants?.join() === "balanced");
     const code2 = (await dm.locator(".join-code").textContent()).trim();
     const ben = await mk("ben"); await signUp(ben, "Ben", "ben@example.com"); await ben.waitForSelector("#joinForm");
-    await ben.fill("#jCode", code2); await ben.click("#joinForm button[type=submit]");
+    await ben.fill("#jCode", code2); await ben.click("#joinForm button[type=submit]"); await ben.click('#partyPick [data-pick="later"]');
     await ben.waitForFunction(() => window.Portal?.sourceRules()?.edition === "2024" && Portal.gestaltRules()?.mode === "mixed" && Portal.gestaltRules()?.variants?.join() === "balanced");
     check("a player gets the chosen rules immediately after joining", true);
 

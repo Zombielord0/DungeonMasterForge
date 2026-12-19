@@ -21,7 +21,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     };
     const join = async (p, name, email, code) => {
       await signUp(p, name, email); await p.waitForSelector("#jCode");
-      await p.fill("#jCode", code); await p.fill("#jName", name); await p.click("#joinForm button[type=submit]");
+      await p.fill("#jCode", code); await p.fill("#jName", name); await p.click("#joinForm button[type=submit]"); await p.click('#partyPick [data-pick="later"]');
       await p.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
     };
     const cidOf = p => p.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].id);

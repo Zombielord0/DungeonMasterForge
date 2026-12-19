@@ -770,7 +770,8 @@ async function route(req, user, db) {
           "INSERT INTO members (campaign_id, user_id, email, display_name, role) VALUES ($1, $2, $3, $4, 'player')",
           [k.id, user.id, user.email, displayName]);
       }
-      return json({ id: k.id, name: k.name, role: ex.length ? ex[0].role : "player", displayName });
+      /* joined: this account wasn't in the campaign before, so the page offers to bring a character to the party */
+      return json({ id: k.id, name: k.name, role: ex.length ? ex[0].role : "player", displayName, joined: !ex.length });
     }
 
     if (a !== "campaigns" || !cid) throw new HttpError(404, "Not found");

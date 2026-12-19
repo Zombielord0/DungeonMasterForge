@@ -135,6 +135,7 @@ function keepPC() {
   if (!PCS.roster.some(x => x.id === c.id)) PCS.roster.unshift(c);
   currentPC = null; RC.id = c.id; forgeOpen(false); pcPersist(); renderRosterTab();
   toast(`${c.name} saved to your characters${party ? `. It can't join this campaign's party as it is: ${party}` : ""}`);
+  if (!party) window.Portal?.draftSaved?.(c); /* a new player's first character, made from the join prompt */
 }
 function addPCToCampaign(id, p = currentPC) {
   if (!p) { toast("Forge a character first"); return; }
