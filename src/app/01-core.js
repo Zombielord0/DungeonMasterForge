@@ -255,6 +255,8 @@ function buildEncounter(rng, level, party, diff, tags) {
     }
     if (!o) o = { base: MON[0], n: 1, leader: null, raw: 25, adj: 25 };
   }
+  /* QA 2026-12-19: the pick above assumes a party of 4 (so saved seeds keep their fights); the rating uses the real party's multiplier */
+  o.adj = o.raw * mult(o.n + (o.leader ? 1 : 0), party);
   const parts = []; if (o.leader) parts.push([o.leader, 1]); parts.push([o.base, o.n]);
   return { text: encText(parts), xp: o.raw, adj: Math.round(o.adj), rating: rateXP(o.adj, level, party), level, party };
 }
@@ -275,6 +277,7 @@ function buildClimax(rng, level, party, tags, villainName) {
       if (adj <= target * 1.3 && adj > best.adj) best = { m, n, adj };
     }
   }
+  if (best.m) best.adj = (vx + best.n * xpOf(best.m[1])) * mult(best.n + 1, party);
   const text = `${villainName} (use the ${v[0]} stat block, CR ${crLabel(v[1])})` + (best.m ? ` + ${best.n} × ${best.m[0]} (CR ${crLabel(best.m[1])})` : "");
   return { text, xp: vx + (best.m ? best.n * xpOf(best.m[1]) : 0), adj: Math.round(best.adj), rating: rateXP(best.adj, level, party), level, party, climax: true };
 }

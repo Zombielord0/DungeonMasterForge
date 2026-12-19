@@ -303,6 +303,8 @@ function npcEncAdd(lib, val) {
   }
   const rows = makeEnemies([{ name: n.name || stat, stat, cr, count: 1, boss: false }], c);
   const same = e.enemies.filter(x => x.npc === lib).length; rows.forEach(r => { r.npc = lib; if (same) r.name = `${r.name} ${same + 1}`; });
+  /* QA 2026-12-19: added to a fight already under way, it rolls initiative like "+ Add enemy" so it gets a turn */
+  if (e.status === "Active" && e.enemies.some(x => x.init !== "" && x.init !== null)) rows.forEach(r => { r.init = 1 + Math.floor(Math.random() * 20) + foeInit(r.stat, c, r.statEdition, r.statRef); });
   e.enemies.push(...rows); Store.save(c);
   toast(`${n.name || "NPC"} added to “${e.name || "encounter"}”`);
 }
