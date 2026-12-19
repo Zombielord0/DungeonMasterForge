@@ -788,9 +788,11 @@ function bsAdd(m, n) {
   const { name } = addCampaignCreature(c, m, ed);
   const e = (c.encounters || []).find(x => x.id === $("#bsEnc").value);
   if (e) {
-    const have = e.enemies.filter(x => x.stat === name && !x.boss).length;
+    const same = e.enemies.filter(x => x.stat === name && !x.boss), have = encNumberBase(same);
     const rows = makeEnemies([{ name, stat: name, cr: m.cr, count: n, boss: false }], c);
-    rows.forEach((r, k) => r.name = (have + n > 1) ? `${name} ${have + k + 1}` : name);
+    if (same.length === 1 && same[0].name === name) same[0].name = name + " 1";
+    rows.forEach((r, k) => r.name = (have + n > 1 || same.length) ? `${name} ${have + k + 1}` : name);
+    encLateJoin(c, e, rows);
     e.enemies.push(...rows);
   }
   Store.save(c);
