@@ -79,6 +79,8 @@ async function liveEncodePicture(cv) {
   return webp && webp.type === "image/webp" ? webp : as("image/jpeg"); /* a browser without WebP hands back PNG */
 }
 function liveFog(d) { return HOST.fog && HOST.fog.length === d.W * d.H && HOST.key === liveMapId(d) ? HOST.fog : new Uint8Array(d.W * d.H); }
+/* the name of the foe whose turn it is, for tokens placed by hand with no link to the fight (QA 2026-12-19) */
+function liveTurnFoeName(ft) { const k = liveFightTurnKey(ft), m = ft && ft.e && (ft.e.enemies || []).find(x => String(x.id) === k); return m ? String(m.name || "").trim().toLowerCase() : null; }
 function liveSceneFor(uid) {
   const d = currentMap, c = curCampForMap(); if (!d) return null;
   const ppg = liveMapPpg(d);
@@ -114,7 +116,7 @@ function liveSceneFor(uid) {
     /* the player's own hero: its character id, so their Status panel can change their own sheet */
     if (mine) tok.cid = String(p.pcId).slice(0, 64);
     /* stage 4: whose turn it is in the fight on the table */
-    if (turnKey && (t.kind === "pc" ? !!p && String(p.id) === turnKey : t.foeId !== undefined && String(t.foeId) === turnKey)) tok.turn = true;
+    if (turnKey && (t.kind === "pc" ? !!p && String(p.id) === turnKey : (t.foeId !== undefined ? String(t.foeId) === turnKey : liveTurnFoeName(ft) === String(t.name || "").trim().toLowerCase()))) tok.turn = true;
     /* the movement allowance, only on a hero this player can move: its speed and this turn's count, nothing else from the sheet */
     const al = canMove ? liveAllowance(t) : null;
     if (al) tok.move = { speed: al.speed, used: al.used, dash: al.dash, fight: al.fight };

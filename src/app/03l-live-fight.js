@@ -8,10 +8,12 @@ const LIVE_HANDOUT = { rev: 0, p: null, id: "" }; /* the picture being shown: it
    sent: that player's scene tokens, by id; tokens: every token on the DM's map. */
 function liveFightFor(uid, f, tokens, sent) {
   if (!f) return null;
-  const rows = [];
+  const rows = [], taken = new Set();
   for (const r of tvInitRows(f.c, f.e, { conds: true, keys: true })) {
     if (rows.length >= 40) break;
-    const key = r.key, own = tokens.find(t => r.foe || r.ally ? t.foeId === key : t.partyId === key);
+    const key = r.key; let own = tokens.find(t => r.foe || r.ally ? t.foeId === key : t.partyId === key);
+    /* QA 2026-12-19: a foe token placed by hand (no link to the fight) counts by its name, one token per foe */
+    if (!own && (r.foe || r.ally)) { own = tokens.find(t => t.foeId === undefined && !taken.has(t) && String(t.name || "").trim().toLowerCase() === String(r.name || "").trim().toLowerCase()); if (own) taken.add(own); }
     if (!r.foe && !r.ally) {
       /* a hero: a hidden hero's row only goes to the hero's own player (the token is in their scene) */
       if (own && own.hidden && !sent.has(String(own.id))) continue;
