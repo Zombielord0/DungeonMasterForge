@@ -111,7 +111,7 @@ function featOverview(ed, F, ref) {
 
 /* The Overview of a Feat book reference row. */
 function featReferenceOverview(entry) {
-  if (!entry.full || !entry.details?.length) return null;
+  if ((!entry.full && !entry.archiveReference) || !entry.details?.length) return null;
   const benefits = featBenefits({ rows: entry.details });
   const intro = featIntro(benefits);
   if (!intro) return null;

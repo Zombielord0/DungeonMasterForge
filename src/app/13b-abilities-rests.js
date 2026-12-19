@@ -2835,7 +2835,7 @@ function artificerInfusionLevel(c){return edOf(c)==="2014"?clsLv(c,"Artificer"):
 // The 2014 DMG reference links Quiver of Ehlonna to its SRD equivalent.
 const legacyReplicaPlanName=ref=>ref.n==="Efficient Quiver"?"Quiver of Ehlonna":ref.n;
 function legacyReplicaEligible(lv,ref){
- if(lv<2||ref?.ed!=="2014"||ref.kind!=="magic"||!ref.d?.trim()||itemRulesIncomplete(ref))return false;
+ if(lv<2||ref?.ed!=="2014"||ref.kind!=="magic"||ref.archiveManual||!ref.d?.trim()||itemRulesIncomplete(ref))return false;
  const name=legacyReplicaPlanName(ref).toLowerCase();
  return ref.r==="Common"&&!/\b(?:potion|scroll)\b/i.test(ref.type||ref.cat)
   ||Object.entries(LEGACY_REPLICA_TIERS).some(([min,names])=>lv>=+min&&names.some(entry=>entry.toLowerCase()===name));
@@ -2997,7 +2997,7 @@ function legacyRightTool(c,id){
 }
 
 function artificerPlanEligible(lv,x){
- if(lv<2||!x||x.kind!=="magic"||x.ed!=="2024"||!x.id?.startsWith("2024-")||!x.d?.trim()||x.referenceOnly||x.rulesSummary||x.pend||itemRulesIncomplete(x))return false;
+ if(lv<2||!x||x.kind!=="magic"||x.archiveManual||x.ed!=="2024"||!x.id?.startsWith("2024-")||!x.d?.trim()||x.referenceOnly||x.rulesSummary||x.pend||itemRulesIncomplete(x))return false;
  // Generic plans are filtered by catalog rarity/category and obvious curse metadata/text.
  // A DM must confirm remaining eligibility; absence of a curse field is not proof.
  return Object.entries(ARTIFICER_PLAN_TIERS).some(([min,names])=>lv>=+min&&names.includes(x.n))||artificerGenericPlanEligible(lv,x);
@@ -4692,7 +4692,7 @@ function beastFormLabel(m){return m.n+" (CR "+crText(m.cr)+") · "+(m.src?dmBook
 function beastFormRecord(id,pool){
   const ref=beastFormRef(id);if(!ref)return null;
   const ed=JSON.parse(ref)[0],matches=(pool[ed]||[]).filter(x=>(x.type==="beast"||drIsElemental(x))&&bsPrintingRef(x,ed)===ref);
-  return matches.length===1&&!monsterReferenceOnly(matches[0])?matches[0]:null;
+  return matches.length===1&&!matches[0].archiveMonster&&!monsterReferenceOnly(matches[0])?matches[0]:null;
 }
 function beastForm(id) {
   bsLoad(); const m=beastFormRecord(id,BS.data);if(!m)return null;

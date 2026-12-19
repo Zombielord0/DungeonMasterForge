@@ -552,7 +552,7 @@ function bsCampaignMatch(b, m, ed) {
 // Resolve a saved printing only if the identity is unambiguous; never substitute a same-name book.
 function bsSavedPrinting(b, pool, ed) {
   if (b.ed !== ed) return null;
-  const matches = pool.filter(m => (m.src || "") === (b.src || "") &&
+  const matches = pool.filter(m => (!m.archiveMonster || b.monsterRef) && (m.src || "") === (b.src || "") &&
     (b.monsterRef ? bsPrintingRef(m, ed) === b.monsterRef : bsLegacyNameMatches(b, m, ed)));
   return matches.length === 1 ? matches[0] : null;
 }
@@ -721,6 +721,7 @@ function bsSbHTML(m, ed) {
     : `<p><b>Legendary action uses:</b> ${m.legN || 3}${m.legLair ? ` (${m.legLair} in its lair)` : ""}. Immediately after another creature's turn, ${esc(the)} can expend a use to take one of the following actions. ${esc(cap1(the))} regains all expended uses at the start of each of its turns.</p>`;
   return `<div class="statblock">
     ${monsterReferenceOnly(m) ? `<p class="hint"><b>Reference only:</b> This entry contains incomplete or unapproved rules. Consult the exact source; not a complete playable stat block.</p>` : ""}
+    ${m.archiveMonster ? `<p class="hint">Archive printing. Resolve special effects at the table.</p>` : ""}
     <div class="sb-name">${esc(m.n)}</div>
     <div class="sb-sub">${esc(bsSub(m))}</div>
     ${bsDescription(m) ? `<p class="mb-desc">${bsFmt(bsDescription(m))}</p>` : ""}
@@ -758,7 +759,7 @@ function bsText(m, ed) {
   if (printed) L.push(`Printed stats: Black Flag Reference Document ${printed.version}, p. ${printed.page} · CC BY 4.0`);
   if (m.src) {
     const book = dmBook(m.src);
-    L.push(`Source: ${book.name}${m.page ? `, p. ${m.page}` : ""} · ${book.lic === "reference" ? "Rules summary" : book.lic === "cc-by-40" ? "CC BY 4.0" : "Open content"}`);
+    L.push(`Source: ${book.name}${m.page ? `, p. ${m.page}` : ""} · ${m.archiveMonster ? "Archive printing · special effects handled manually" : book.lic === "reference" ? "Rules summary" : book.lic === "cc-by-40" ? "CC BY 4.0" : "Open content"}`);
   } else if (ed !== "custom") L.push(`Source: ${ed === "2024" ? "SRD 5.2.1 (2024)" : "SRD 5.1 (2014)"}${m.srdRulesPage ? `, p. ${m.srdRulesPage}` : ""}, CC BY 4.0`);
   return L.join("\n");
 }
@@ -766,7 +767,7 @@ function bsEntry(m, ed, name) {
   const multi = (m.actions.find(a => a[0] === "Multiattack") || [, ""])[1];
   const atk = m.actions.filter(a => a[0] !== "Multiattack").slice(0, 3)
     .map(([n, t]) => { const s = t.replace(/[*_]/g, "").replace(/^(Melee|Ranged|Melee or Ranged) (Weapon |Spell )?Attack( Roll)?:\s*/i, ""); return `${n}: ${s.length > 150 ? s.slice(0, 147) + "…" : s}`; }).join(" ");
-  return { name, cr: m.cr, ed, src: m.src, srd: m.key || m.id, ...(Number.isFinite(m.xp)?{xp:m.xp}:{}), ...(m.monsterContentStatus?{monsterContentStatus:m.monsterContentStatus}:{}), ...(ed !== "custom" ? { monsterRef: bsPrintingRef(m, ed), monsterName: m.n } : {}), stat: [m.ac, m.hp, m.hd || "", m.init, m.speed, (multi ? multi.replace(/[*_]/g, "") + " " : "") + atk, (m.traits || []).map(t => t[0]).join("; ") || "None", m.role], text: bsText(m, ed), ...(ed === "custom" ? { statBlock: m } : {}), ...(m.bossKit?{bossKit:m.bossKit}:{}), ...(m.lair?.length?{lair:m.lair}:{}), ...(m.phases?.length?{phases:m.phases}:{}), legN:m.legN };
+  return { name, cr: m.cr, ed, src: m.src, srd: m.key || m.id, ...(Number.isFinite(m.xp)?{xp:m.xp}:{}), ...(m.monsterContentStatus?{monsterContentStatus:m.monsterContentStatus}:{}), ...(ed !== "custom" ? { monsterRef: bsPrintingRef(m, ed), monsterName: m.n } : {}), stat: [m.ac, m.hp, m.hd || "", m.init, m.speed, (multi ? multi.replace(/[*_]/g, "") + " " : "") + atk, (m.traits || []).map(t => t[0]).join("; ") || "None", m.archiveMonster ? "unclassified" : m.role], text: bsText(m, ed), ...(ed === "custom" ? { statBlock: m } : {}), ...(m.bossKit?{bossKit:m.bossKit}:{}), ...(m.lair?.length?{lair:m.lair}:{}), ...(m.phases?.length?{phases:m.phases}:{}), legN:m.legN };
 }
 function addCampaignCreature(c, m, ed) {
   c.bestiary = c.bestiary || [];
@@ -1265,7 +1266,7 @@ function renderCompList(c) {
   const kind = $("#rcCompKind").value, ed = $("#rcCompEd").value, all = $("#rcCompAll").checked;
   const rule = compRule(c, kind, ed), q = $("#rcCompQ").value.trim().toLowerCase();
   $("#rcCompRule").textContent = rule.text;
-  const list = (BS.data[ed] || []).filter(m => !monsterReferenceOnly(m) && (all ? m.type === "beast" : rule.test(m)) && (!q || m.n.toLowerCase().includes(q))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
+  const list = (BS.data[ed] || []).filter(m => !m.archiveMonster && !monsterReferenceOnly(m) && (all ? m.type === "beast" : rule.test(m)) && (!q || m.n.toLowerCase().includes(q))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
   const pool=BS.data[ed]||[], have=new Set((c.companions||[]).filter(x=>x.kind===kind&&x.ed===ed).map(x=>compResolve(x,pool)).filter(Boolean).map(m=>bsPrintingRef(m,ed)));
   box.innerHTML = list.length ? list.slice(0, 120).map(m => `<div class="prep-row"><details><summary><b>${esc(m.n)}</b> <span class="muted">CR ${crLabel(m.cr)} · ${esc(cap1(m.size))} · AC ${m.ac} · ${m.hp} HP · ${esc(m.speed)} · ${esc(m.src?dmBook(m.src).name:"SRD")}${m.page!=null?" · p. "+esc(m.page):""}</span></summary>${bsSbHTML(m, ed)}</details>
       <button type="button" class="btn sm ${have.has(bsPrintingRef(m,ed)) ? "" : "primary"}" data-cadd="${esc(m.n)}" data-comp-printing="${esc(bsPrintingRef(m,ed))}" style="flex:0 0 auto">${have.has(bsPrintingRef(m,ed)) ? "✓ Added" : "+ Add"}</button></div>`).join("")

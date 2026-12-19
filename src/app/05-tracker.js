@@ -1169,6 +1169,7 @@ const MSTAT = {
   "Ancient red dragon": [22, 546, "28d20+252", 0, "40 ft, climb 40 ft, fly 80 ft", "Multiattack: Frightful Presence, Bite +17 (2d10+10 + 4d6 fire), 2 Claws +17 (2d6+10); Tail +17 (2d8+10); Fire Breath (Recharge 5–6): 90-ft cone, DC 24 Dex save, 26d6 fire", "Legendary Resistance (3/day); Legendary Actions (3); Lair Actions", "dragon"]
 };
 const ROLE_TAC = {
+  unclassified: "Use the selected printing’s stat block. No tactical role is assigned.",
   minion: "Fight in a mob: rush the nearest hero, gang up where possible, and break and run once half the group is down or their leader falls.",
   pack: "Hunt as a pack: surround one target (ideally an isolated or downed hero) to get advantage, flank, and drag prey away from the group. Retreat when the pack is cut in half.",
   skirmisher: "Hit and run: open from range or cover, focus the softest target (casters, healers), use mobility to avoid being pinned, and fall back to regroup instead of trading blows.",
@@ -1291,7 +1292,7 @@ function randRoll(c) {
   } else if (rules) {
     const raw = dmData("monsterData");
     const habitats = new Map(raw["2014"].filter(m => m.env?.length).map(m => [m.n, m.env]));
-    pool = raw[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false) && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0)
+    pool = raw[rules.edition].filter(m => !m.archiveMonster && !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false) && CR_XP[m.cr] !== undefined && monsterXP(m)>0 && m.hp > 0)
       .map(m => m.env?.length ? m : { ...m, env: habitats.get(m.n) || [] });
   }
   const diff = ed === "2024" ? ({ easy: "low", medium: "low", hard: "moderate", deadly: "high" }[RAND.diff] || RAND.diff) : ({ low: "medium", moderate: "hard", high: "deadly" }[RAND.diff] || RAND.diff);
@@ -1420,14 +1421,15 @@ function campaignBestiaryEntryAllowed(c, b) {
   // Old campaign copies may predate content-status metadata. A summary source
   // must resolve to an approved printing before it can be added again.
   const source=b.src||resolved?.src;
-  if(source&&dmBook(source)?.lic==="reference"&&!resolved?.recoveryId) return false;
+  const pinnedArchive=resolved?.archiveMonster && b.monsterRef===bsPrintingRef(resolved,b.ed);
+  if(source&&dmBook(source)?.lic==="reference"&&!resolved?.recoveryId&&!pinnedArchive) return false;
   if(b.monsterRef&&!resolved&&source&&extraMonstersReady) return false;
   return !rules || rules.edition===b.ed&&sourceAllowed(rules,source,false);
 }
 function encounterCatalog(c) {
   const rules = normalizeSourceRules(c.sourceRules);
   if (!rules) return null;
-  return new Map(dmData("monsterData")[rules.edition].filter(m => !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false)).map(m => [m.n, m]));
+  return new Map(dmData("monsterData")[rules.edition].filter(m => !m.archiveMonster && !monsterReferenceOnly(m) && sourceAllowed(rules, m.src, false)).map(m => [m.n, m]));
 }
 const openEncs = new Set(), closedEncs = new Set();
 /* one shared, searchable list of every monster the campaign's rules allow, plus its own creatures */

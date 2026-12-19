@@ -21,6 +21,7 @@
 // The joined code is checked for syntax errors before anything is written, so a typo can't blank the page.
 // The app/*.js files are plain scripts that share one global scope, as when they were one <script>: functions and
 // top-level consts in one file can be used from any other. Order matters only for code that runs at start-up.
+import { integrateArchiveItems, mergeArchiveItemBooks } from "./archive-items.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -54,6 +55,9 @@ import { spellContentAudit } from "./spell-content-audit.mjs";
 import { itemContentAudit } from "./item-content-audit.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import { joinOptionPages, joinSpellPages, joinCorePages } from "./extra-pages.mjs";
+import { appendSupplementalOptionReferences, registerSupplementalOptionBooks } from "./supplemental-option-references.mjs";
+import { appendSupplementalSpellBatch } from "./supplemental-spell-batch.mjs";
+import { appendSupplementalMonsterBatch, readSupplementalMonsterBatch } from "./supplemental-monster-batch.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,addLegacySrdShields,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
 import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts,addSrdTrackedPoolContracts} from "./ref-srd-item-charges.mjs";
 import {buildRevisedGlossary} from "./ref-srd-2024-glossary.mjs";
@@ -119,7 +123,10 @@ function emitCatalog(name, key, data, source = name) {
 mkdirSync(at("public/assets/"), { recursive: true });
 const spellGrants = JSON.parse(read("data/spell-grants.json"));
 const bookReferences = JSON.parse(read("data/book-references.json"));
-const sourceBooks = JSON.parse(read("data/extra-books.json")).books;
+const optionArchive = JSON.parse(read("data/supplemental-option-references.json"));
+const baseExtraBooks = JSON.parse(read("data/extra-books.json"));
+const optionBooks = registerSupplementalOptionBooks(baseExtraBooks.books, optionArchive.books);
+const sourceBooks = mergeArchiveItemBooks(optionBooks, JSON.parse(read("data/archive-item-books.json")));
 const approvedRecovery = validateRecoveryManifest(JSON.parse(read("data/recovered-content.json")), sourceBooks);
 const srdSpellLinks = validateSrdSpellLinks(JSON.parse(read("data/reference-srd-spells.json")), bookReferences, JSON.parse(read("data/spells.json")));
 const rawItems = JSON.parse(read("data/items.json"));
@@ -146,6 +153,7 @@ const gemChargeItems = addSrdGemOfBrightnessChargeContracts(shootingStarRingItem
 const trackedPoolItems = addSrdTrackedPoolContracts(gemChargeItems);
 const correctedItems = applyRecoveredCoreItems(trackedPoolItems, approvedRecovery);
 const emittedCatalogs = {};
+let archiveMagic = [];
 for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"], ["items", "itemData"],
   ["extra-spells", "spellExtra"], ["extra-monsters", "monsterExtra"], ["extra-items", "itemExtra"], ["extra-options", "optionExtra"], ["extra-books", "bookData"], ["book-references", "bookReferences"],
   /* the book's full text of the playable classes and subclasses with no full book reference (2026-12-07), loaded when a
@@ -153,7 +161,21 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   ["subclass-text", "subclassText"]]) {
   // stored as text, so the app turns it into objects only when a tab needs it (dmData in src/app/01-core.js)
   let data = JSON.parse(read(`data/${name}.json`));
-  if (name === "items") data = correctedItems;
+  if (name === "items") {
+    const index = JSON.parse(read("data/archive-item-index.json"));
+    if (!Array.isArray(index) || !index.length || index.some(name => !/^archive-items-\d{2}\.json$/.test(name)))
+      throw new Error("Invalid archive item index");
+    const archiveRows = index.flatMap(member => JSON.parse(read("data/" + member)));
+    const existingExtras = applyRecoveredContent("extra-items", JSON.parse(read("data/extra-items.json")), approvedRecovery, bookReferences);
+    const itemAliasReview = JSON.parse(read("data/archive-item-known-aliases.json"));
+    const legacyItemAliases = JSON.parse(read("data/reference-srd-items.json"));
+    const archive = integrateArchiveItems(correctedItems, existingExtras, bookReferences, archiveRows, sourceBooks,
+      { "2014": { ...legacyItemAliases["dmg-2014"], ...legacyItemAliases["phb-2014"], ...itemAliasReview["2014"] },
+        "2024": itemAliasReview["2024"] });
+    data = archive.core;
+    archiveMagic = archive.magic;
+  }
+  if (name === "extra-books") data = { ...baseExtraBooks, books: sourceBooks };
   if (name === "monsters") {
     data=describeBookMonsters(describeSrdHumanoids(describeSrdFeyGiantDragonMonstrosities(describeSrdWorldCreatures(describeSrdFiendsAndUndead(describeSrdBeasts(enrichSrdMonsters(applyRecoveredCoreMonsters(data,approvedRecovery))))))));
     data=restoreRevisedSrdAttacks(data);
@@ -184,10 +206,13 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   if (["extra-spells", "extra-items", "extra-monsters", "extra-options"].includes(name)) {
     data = applyRecoveredContent(name, data, approvedRecovery, bookReferences);
     if(name==="extra-monsters")data=annotateMonsterContent(addBlackFlagPrintedStats(applySupplementalMonsterErrata(describeSupplementalMonsters(data))),null,sourceBooks);
+    if (name === "extra-monsters") data = appendSupplementalMonsterBatch(data, emittedCatalogs.monsters, readSupplementalMonsterBatch(read), sourceBooks, bookReferences, JSON.parse(read("data/reference-monster-notes.json")));
   }
+  if (name === "extra-items") data = [...data, ...archiveMagic];
   if (name === "extra-spells") data = appendExactSpellReferences(data, emittedCatalogs.spells, [], bookReferences, srdSpellLinks, sourceBooks, JSON.parse(read("data/reference-spell-text.json")).spells).data;
   /* pages for extra-book entries their source records none of (data/extra-pages.json, 2026-12-07) */
   if (name === "extra-spells") data = joinSpellPages(data, JSON.parse(read("data/extra-pages.json")));
+  if (name === "extra-spells") data = appendSupplementalSpellBatch(data, emittedCatalogs.spells, JSON.parse(read("data/supplemental-spell-batch.json")), sourceBooks);
   if (name === "extra-options") {
     data=recoverOpenSubclasses(data);
     validateRecoveredBackgroundDependencies(approvedRecovery, {...emittedCatalogs,"extra-options":data});
@@ -221,6 +246,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
     data = joinSrdItems(data, JSON.parse(read("data/reference-srd-items.json")), srdItems);
     data = verifyAndAnnotateLegacyItemLinks(data, correctedItems);
     data = [...data, ...revisedGlossary, ...legacyConditions, ...legacyRules];
+    data = appendSupplementalOptionReferences(data, optionArchive.references, sourceBooks, emittedCatalogs["extra-options"]);
     for (const ed of ["2014", "2024"]) {
       emitCatalog(`book-references-${ed}`, `bookReferences${ed}`, data.filter(row => (row.ed || "2014") === ed), name);
     }
@@ -240,9 +266,11 @@ writeFileSync(at("public/spell-content-audit.json"), JSON.stringify(spellContent
 writeFileSync(at("public/item-content-audit.json"), JSON.stringify(itemContentAudit(emittedCatalogs), null, 2));
 // the credits page for the extra books (each book's notice and licence, and the Open Game License text)
 {
-  const { books, ogl } = JSON.parse(read("data/extra-books.json"));
+  const { ogl } = baseExtraBooks;
+  const books = sourceBooks;
   const h = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const refs = Object.values(books).filter(b => b.lic === "reference");
+  const refs = [...new Map(Object.values(books).filter(b => b.lic === "reference")
+    .map(b => [JSON.stringify([b.name,b.by]),b])).values()];
   // Some source IDs are edition aliases for an identical attribution. Keep the IDs
   // for catalogue entries, but print only one copy of each exact source notice.
   const noticeKey = b => JSON.stringify([b.name, b.authors, b.by, b.year, b.lic, b.url]);
@@ -270,7 +298,7 @@ h1,h2{font-family:Cinzel,Georgia,serif}li{margin:6px 0}pre{white-space:pre-wrap;
 <h2>Extra books</h2>
 <p>The extra monsters, spells and magic items (marked with their book's name in the lists) come from these books, through the open-source <a href="https://github.com/open5e/open5e-api">Open5e</a> project. They were converted into Realms Unbound’s format. None of these publishers endorse Realms Unbound.</p>
 <ul>${L.map(b => `<li><b>${h(b.name)}</b> ${b.authors ? "by " + h(b.authors) + " · " : ""}${h(b.by)}${b.year ? ", " + h(b.year) : ""}. ${b.lic === "cc-by-40" ? `Licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.` : "Open Game Content under the Open Game License 1.0a (below)."}${link(b)}</li>`).join("\n")}</ul>
-${refs.length ? `<h2>Rules summaries</h2><ul>${refs.map(b => `<li><cite>${h(b.name)}</cite> by ${h(b.by)}. Entry details include printed page references where available.</li>`).join("")}</ul>` : ""}
+${refs.length ? `<h2>Original book sources</h2><ul>${refs.map(b => `<li><cite>${h(b.name)}</cite> by ${h(b.by)}. Entry details include printed page references where available.</li>`).join("")}</ul>` : ""}
 <h2>Open Game License</h2>
 <p><b>Designation of Open Game Content:</b> the rules text of the monsters, spells and magic items from ${ogls.map(b => h(b.name)).join(", ")} shown in Realms Unbound is Open Game Content. The Open Game Content from <cite>Tome of Heroes</cite> also includes the displayed open-licensed subclass rules and the Green Spirit and Spirit Usher companion reference summaries. Publisher-reserved material, including the book’s excluded options, protected setting and character references, and artwork, is outside this designation. <b>Outside this designation:</b> Product Identity and Realms Unbound’s own name, code, pictures and other text are not Open Game Content.</p>
 <pre>${h(ogl.trim())}

@@ -30,6 +30,8 @@ const server = http.createServer((req, res) => {
   const extraMonsters = html.match(/name="forge-extra-monsters" content="([^"]+)"/)?.[1];
   check("the extra monster catalog is lazy", !!extraMonsters && !files.includes(extraMonsters) && !sw.includes(extraMonsters));
   const { legacySpells } = JSON.parse(fs.readFileSync(path.join(DATA, "spell-grants.json"), "utf8"));
+  const archiveItemRows = JSON.parse(fs.readFileSync(path.join(DATA, "archive-item-index.json"), "utf8"))
+    .flatMap(member => JSON.parse(fs.readFileSync(path.join(DATA, member), "utf8")));
   for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"], ["items", "itemData"]]) {
     const f = files.find(x => x.startsWith(`/assets/${name}.`)), js = f && fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), "utf8") : "";
     const w = {}; try { new Function("window", js)(w); } catch { }
@@ -132,6 +134,13 @@ const server = http.createServer((req, res) => {
     }
     /* 2026-12-17: the pages of data/extra-pages.json "core" */
     {const {joinCorePages}=await import("../../tools/extra-pages.mjs");reviewed=joinCorePages(reviewed,JSON.parse(fs.readFileSync(path.join(DATA,"extra-pages.json"),"utf8")),name);}
+    if (name === "items") for (const ed of ["2014", "2024"]) {
+      const additions = archiveItemRows.filter(r => r.kind === "gear" && r.ed === ed).map(({kind,...row}) => row);
+      check(ed + " core gear contains only the expected archive additions",
+        additions.length === (ed === "2014" ? 120 : 174) &&
+        additions.every(row => row.src && row.page > 0 && row.gp === null && row.w === null));
+      reviewed[ed].eq = [...reviewed[ed].eq, ...additions];
+    }
     const same = w.DMDATA && JSON.stringify(JSON.parse(w.DMDATA[key])) === JSON.stringify(reviewed);
     check(`${name}: public${f} matches source data with documented edition corrections and grants`, !!same);
     check(`${name}: the file name's fingerprint matches its contents`, !!f && f.includes("." + crypto.createHash("sha256").update(js).digest("hex").slice(0, 10) + "."));

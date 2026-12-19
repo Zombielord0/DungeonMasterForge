@@ -195,7 +195,11 @@ function compendiumBookDetail(entry) {
     if (spell) return `${spell.ref && !spell.srdSpell ? '<p class="hint">A short summary. See the sourcebook for the full rules.</p>' : ""}${spDetail(spell, { edition: ed, actions: false })}`;
   }
   /* entry.full: the book's own rules text for every trait (species, 2026-12-07) */
-  const hint = entry.full ? "Reference only: the book's full rules for this entry. It isn't a choice in the character builder."
+  const hint = entry.archiveReference && entry.full
+    ? "Reference only: source-checked rules. Explanatory text may be paraphrased. This is not a choice in the character builder."
+    : entry.kind === "Feat" && entry.archiveReference
+    ? "Reference only: benefits and prerequisites from the supplied source extract. This is not a choice in the character builder."
+    : entry.full ? "Reference only: the book's full rules for this entry. It isn't a choice in the character builder."
     : entry.sum ? "A short summary. See the sourcebook for the full rules." : "Reference only. See the sourcebook for the full rules.";
   return `${bookLine(entry)}<p class="hint">${hint}</p>${summary}${details}${dynamicMonsterReferenceHTML(entry)}${compendiumStandInHTML(entry)}`;
 }
@@ -433,7 +437,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
           attunement && !/^(no|none|not required|—)$/i.test(attunement) ? "Requires attunement" : ""].filter(Boolean).join(" · ");
       }
       add(entry.kind, entry.name, entry.src, false,
-        button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry) ?? supplementalSpeciesBookOverview(ed, entry) ?? speciesReferenceLook(ed, entry)
+        button => reference(entry.name, compendiumBookDetail(entry), button, revisedGlossaryBookOverview(ed, entry) ?? archiveSpeciesBookOverview(ed, entry) ?? supplementalSpeciesBookOverview(ed, entry) ?? speciesReferenceLook(ed, entry)
           ?? (entry.kind === "Background" ? backgroundOverview(ed, entry.name, entry, entry.details) : entry.kind === "Feat" ? featReferenceOverview(entry)
             : entry.kind === "Subclass" ? subclassReferenceOverview(ed, entry) : entry.kind === "Class" ? classReferenceOverview(ed, entry) : null), false,
         entry.kind === "Monster" ? ["printing", bsPrintingRef({ n: entry.name, src: entry.src, page: entry.page }, ed)] : null, entry.kind === "Item" ? itemArtIdentity(ed,entry) : null), entry.srdGlossary ? "Rules glossary" : "Book reference", "", null, detail);

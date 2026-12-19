@@ -1058,6 +1058,86 @@ const SPECIES_REFERENCE_OVERVIEW_SOURCES = {
   ggr: ["Guildmasters’ Guide to Ravnica", "https://www.dndbeyond.com/sources/dnd/ggtr", RAVNICA_SPECIES_BOOK_OVERVIEWS],
   erlw: ["Eberron: Rising from the Last War", "https://www.dndbeyond.com/sources/dnd/erftlw", ORIGINAL_EBERRON_SPECIES_OVERVIEWS]
 };
+/* The archive’s confirmed Plane Shift printings and independently sourced Overview copy. */
+const ARCHIVE_SPECIES_BOOK_OVERVIEWS = {
+  "psk": {
+    "book": "Plane Shift: Kaladesh",
+    "url": "https://media.wizards.com/2017/downloads/magic/Plane-Shift_Kaladesh.pdf",
+    "rows": {
+      "Aetherborn": [
+        17,
+        "https://media.wizards.com/2017/downloads/magic/Plane-Shift_Kaladesh.pdf#page=17",
+        "On Kaladesh, refining aether can bring an already adult person into being. With no childhood and a very short life, many aetherborn make the most of the time they have through friendships, celebrations, and new experiences.",
+        "They take a humanoid shape but are unusually light for their size. Their substance gradually dissipates as they age."
+      ],
+      "Dwarf (Kaladesh)": [
+        19,
+        "https://media.wizards.com/2017/downloads/magic/Plane-Shift_Kaladesh.pdf#page=19",
+        "The dwarves of Kaladesh take pride in making and maintaining things that last, from workshop inventions to the intricate machinery beneath Ghirapur. Some put those skills to work for the Consulate, while others join the renegades.",
+        "They have compact, solid builds. Illustrations in this supplement show dwarves in work clothes and armor as well as among Kaladesh’s machines."
+      ],
+      "Vedalken": [
+        23,
+        "https://media.wizards.com/2017/downloads/magic/Plane-Shift_Kaladesh.pdf#page=24",
+        "Kaladesh’s vedalken are intensely interested in invention and inquiry. They see an imperfect design as a problem worth pursuing, and a conversation about their research can be part of solving it.",
+        "The supplement describes vedalken as taller and more slender than humans. The illustrations depict blue-skinned figures."
+      ]
+    }
+  },
+  "psa": {
+    "book": "Plane Shift: Amonkhet",
+    "url": "https://media.wizards.com/2017/downloads/magic/plane-shift_amonkhet.pdf",
+    "rows": {
+      "Khenra": [
+        17,
+        "https://media.wizards.com/2017/downloads/magic/plane-shift_amonkhet.pdf#page=18",
+        "Amonkhet’s khenra are closely associated with the city’s trials. Many are born with a twin; these pairs often share a bond that shapes their training, their place in their crop, and their lives beyond it.",
+        "They are lean, jackal-headed people with long muzzles, sharply pointed ears, and dark coats that vary from brown to nearly black."
+      ],
+      "Minotaur (Amonkhet)": [
+        19,
+        "https://media.wizards.com/2017/downloads/magic/plane-shift_amonkhet.pdf#page=20",
+        "Amonkhet’s minotaurs value directness and courage, and many seek distinction in the trials. Some see a special connection with the horned God-Pharaoh, while their daily practices may honor other gods.",
+        "This printing shows stocky, ram-headed people with heavy shoulders, curling horns, and shaggy manes. This is the Amonkhet printing, not Ravnica’s."
+      ],
+      "Naga": [
+        21,
+        "https://media.wizards.com/2017/downloads/magic/plane-shift_amonkhet.pdf#page=22",
+        "Amonkhet’s naga are snake-bodied people whose ideal of the Sweetest Harmony balances physical preparation with disciplined thought. Its followers can express that ideal through different kinds of training.",
+        "They have humanoid arms and torsos rising above long serpentine bodies. Their necks spread into a hood, and they can raise their upper bodies when moving."
+      ]
+    }
+  },
+  "psx": {
+    "book": "Plane Shift: Ixalan",
+    "url": "https://media.wizards.com/2018/downloads/magic/plane-shift_ixalan.pdf",
+    "rows": {
+      "Orc (Ixalan)": [
+        15,
+        "https://media.wizards.com/2018/downloads/magic/plane-shift_ixalan.pdf#page=15",
+        "The orcs of this setting have long been at odds with the Legion of Dusk. Some live on islands near Torrezon, while many have taken to sea with the Brazen Coalition.",
+        "They are tall and broad, with skin tones ranging from lighter brown and gray to nearly black. The book describes some wearing bands to emphasize the size of their arms and necks."
+      ],
+      "Siren": [
+        17,
+        "https://media.wizards.com/2018/downloads/magic/plane-shift_ixalan.pdf#page=17",
+        "Ixalan’s sirens live around the rocky shores and islands of the Stormwreck Sea. Their fascination with passing ships can lead them to tease crews, investigate wrecks, or even sign on as sailors.",
+        "They have light frames, feathered crests, and arms that extend into wings. Their clawed fingers remain nimble enough to handle tools and weapons."
+      ]
+    }
+  }
+};
+function archiveSpeciesBookOverview(ed, entry) {
+  if (ed !== "2014" || entry.kind !== "Species" || entry.archiveReference !== true ||
+      !Object.hasOwn(ARCHIVE_SPECIES_BOOK_OVERVIEWS, entry.src)) return null;
+  const {book, rows} = ARCHIVE_SPECIES_BOOK_OVERVIEWS[entry.src];
+  if (!Object.hasOwn(rows, entry.name)) return null;
+  const [page, source, intro, detail] = rows[entry.name];
+  if (entry.page !== page) return null;
+  return { intro, detailTitle: "Appearance", detail, source,
+    sourceLabel: book + ", p. " + page + ": " + entry.name };
+}
+
 function supplementalSpeciesBookOverview(ed, entry) {
   if (ed !== "2014" || entry.kind !== "Species" ||
       !Object.hasOwn(SPECIES_REFERENCE_OVERVIEW_SOURCES, entry.src)) return null;

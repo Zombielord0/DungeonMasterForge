@@ -19,6 +19,7 @@ function fmtGp(v) {
 }
 function magicPrice(m) {
   if (m.rk === 5) return { gp: null, text: "Priceless (artifact)" };
+  if (m.archiveManual) return { gp: null, text: "Not listed" };
   if (m.rk < 0) return { gp: null, text: "Varies by version" };
   let v = R_VALUE[m.rk]; if (m.cons) v /= 2;
   return { gp: v, text: fmtGp(v) + (m.base ? " + base item" : "") };
@@ -42,6 +43,7 @@ function itemAcquisitionAllowed(x) {
 }
 function itemRuleNotice(x) {
   if(itemRulesIncomplete(x))return "Reference only — complete rules are required before new acquisition or automatic magic effects.";
+  if(x?.archiveManual&&x.kind==="gear")return "Set any missing inventory weight and resolve item effects manually.";
   if(x?.manualEffects)return "Some or all special effects require manual resolution; consult the item rules.";
   return "";
 }
@@ -51,8 +53,8 @@ function itLoad() {
   IT.data = {};
   for (const ed of Object.keys(raw)) {
     const L = [];
-    raw[ed].eq.forEach((e, i) => L.push({ id: `${ed}-g${i}`, kind: "gear", magicRarity: e.r, n: e.n, cat: e.cat, g: e.g, c: e.c, gp: e.gp, w: e.w, st: e.st, d: e.d, packQty: e.packQty, weightBasis:e.weightBasis, contents:e.contents, rk: -2 }));
-    raw[ed].mi.forEach((m, i) => { const p = magicPrice(m); L.push({ id: m.k ? `${ed}-${m.k}` : `${ed}-m${i}`, src: m.src, page: m.page, kind: "magic", ed, recoveryId:m.recoveryId, rulesSource:m.rulesSource, rulesSourcePage:m.rulesSourcePage, rulesSourceLines:m.rulesSourceLines, manualEffects:m.manualEffects, referenceOnly:m.referenceOnly, rulesSummary:m.rulesSummary, attackBonus:m.attackBonus, damageBonus:m.damageBonus, armorBonus:m.armorBonus, maxCharges:m.maxCharges, chargeRecharge:m.chargeRecharge, chargeActions:m.chargeActions, chargeDailyCosts:m.chargeDailyCosts, chargeReactionActions:m.chargeReactionActions, chargeUseWhileCarried:m.chargeUseWhileCarried, spellChargeCosts:m.spellChargeCosts, spellSaveDC:m.spellSaveDC, lastChargeVanish:m.lastChargeVanish,lastChargeDestroy:m.lastChargeDestroy,chargeStart:m.chargeStart,chargeUnit:m.chargeUnit,lastChargeNonmagical:m.lastChargeNonmagical,lastChargeNonmagicalValue:m.lastChargeNonmagicalValue,lastChargeQuarterstaff:m.lastChargeQuarterstaff,lastChargePlusTwo:m.lastChargePlusTwo,lastChargeRecovery:m.lastChargeRecovery,chargeAbsorption:m.chargeAbsorption,lifetimeAbsorption:m.lifetimeAbsorption,dailyAbilities:m.dailyAbilities,chargeRetributiveStrike:m.chargeRetributiveStrike,chargeDailyAction:m.chargeDailyAction, n: m.n, cat: m.cat, type: m.type, r: m.r, rk: m.rk, att: m.att, cons: m.cons, base: m.base, c: p.text, gp: p.gp, st: [], d: m.d }); });
+    raw[ed].eq.forEach((e, i) => L.push({ id: e.k ? `${ed}-${e.k}` : `${ed}-g${i}`, kind: "gear", ...(e.archiveManual ? {ed,src:e.src,page:e.page,type:e.type,archiveManual:true,manualEffects:true,full:true} : {}), magicRarity: e.r, n: e.n, cat: e.cat, g: e.g, c: e.c, gp: e.gp, w: e.w, st: e.st, d: e.d, packQty: e.packQty, weightBasis:e.weightBasis, contents:e.contents, rk: -2 }));
+    raw[ed].mi.forEach((m, i) => { const p = magicPrice(m); L.push({ id: m.k ? `${ed}-${m.k}` : `${ed}-m${i}`, src: m.src, page: m.page, ...(m.archiveManual ? {archiveManual:true,full:true} : {}), kind: "magic", ed, recoveryId:m.recoveryId, rulesSource:m.rulesSource, rulesSourcePage:m.rulesSourcePage, rulesSourceLines:m.rulesSourceLines, manualEffects:m.manualEffects, referenceOnly:m.referenceOnly, rulesSummary:m.rulesSummary, attackBonus:m.attackBonus, damageBonus:m.damageBonus, armorBonus:m.armorBonus, maxCharges:m.maxCharges, chargeRecharge:m.chargeRecharge, chargeActions:m.chargeActions, chargeDailyCosts:m.chargeDailyCosts, chargeReactionActions:m.chargeReactionActions, chargeUseWhileCarried:m.chargeUseWhileCarried, spellChargeCosts:m.spellChargeCosts, spellSaveDC:m.spellSaveDC, lastChargeVanish:m.lastChargeVanish,lastChargeDestroy:m.lastChargeDestroy,chargeStart:m.chargeStart,chargeUnit:m.chargeUnit,lastChargeNonmagical:m.lastChargeNonmagical,lastChargeNonmagicalValue:m.lastChargeNonmagicalValue,lastChargeQuarterstaff:m.lastChargeQuarterstaff,lastChargePlusTwo:m.lastChargePlusTwo,lastChargeRecovery:m.lastChargeRecovery,chargeAbsorption:m.chargeAbsorption,lifetimeAbsorption:m.lifetimeAbsorption,dailyAbilities:m.dailyAbilities,chargeRetributiveStrike:m.chargeRetributiveStrike,chargeDailyAction:m.chargeDailyAction, n: m.n, cat: m.cat, type: m.type, r: m.r, rk: m.rk, att: m.att, cons: m.cons, base: m.base, c: p.text, gp: p.gp, st: [], d: m.d }); });
     L.forEach(x => { x.hay = x.n.toLowerCase(); x.hayD = (x.n + " " + x.cat + " " + (x.type || "") + " " + x.d).toLowerCase(); });
     IT.data[ed] = L;
   }
@@ -84,7 +86,7 @@ function itFiltered() {
   const words = $("#itQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean), inD = $("#itInDesc").checked;
   const grp = IT.mode === "magic" || IT.mode === "custom" ? "" : $("#itGroup").value;
   const mt = IT.mode === "gear" ? "" : $("#itMType").value, att = IT.mode === "gear" ? "" : $("#itAtt").value;
-  const rar = IT.mode === "gear" ? new Set() : IT.rar, max = parseFloat($("#itMax").value), book = IT.mode === "gear" || IT.mode === "custom" ? "" : $("#itBook").value;
+  const rar = IT.mode === "gear" ? new Set() : IT.rar, max = parseFloat($("#itMax").value), book = IT.mode === "custom" ? "" : $("#itBook").value;
   const base = IT.data[IT.ed];
   let list = IT.mode === "custom" ? itCustomList() : IT.mode === "gear" ? base.filter(x => x.kind === "gear") : IT.mode === "magic" ? base.filter(x => x.kind === "magic") : base.concat(itCustomList());
   const magicF = mt || rar.size || att;
@@ -120,11 +122,13 @@ function itStats(x) {
   if (x.packQty) st.push(["Sold in lots of", String(x.packQty)]);
   if (x.weightBasis) st.push(["Weight basis", x.weightBasis]);
   if (x.w) st.push(["Weight", x.w + " lb"]);
+  else if(x.archiveManual && x.kind==="gear") st.push(["Weight", "Not listed"]);
   return st;
 }
 function itPriceNote(x) {
   if (x.kind === "gear") return "";
   if (x.rk === 5) return "Artifacts are priceless and can't be bought.";
+  if (x.archiveManual) return "";
   if (x.rk < 0) return "This entry covers several versions of the item. Price each version by its own rarity: common 100 gp, uncommon 400 gp, rare 4,000 gp, very rare 40,000 gp, legendary 200,000 gp (halved for consumables).";
   const rar = RARITY[x.rk].toLowerCase();
   let s = `Price is the 2024 Dungeon Master's Guide value for ${/^[aeiou]/.test(rar) ? "an" : "a"} ${rar} item`;
@@ -186,7 +190,7 @@ function shopMake({ type, size, level, seed, ed, rar, amount, moodIx }) {
   const key = ["shop", seed, type, size, level, ed]; if (rarOn) key.push("r" + rar.join(".")); if (amtOn) key.push("a" + amount); if (moodOn) key.push("m" + (+moodIx));
   const S = SHOPS[type] || SHOPS.general, r = makeRng(...key), lv = clamp(level || 1, 1, 20), si = { village: 0, town: 1, city: 2 }[size] ?? 1;
   const maxRk = si === 0 ? 1 : si === 1 ? (lv >= 5 ? 2 : 1) : (lv >= 11 ? 3 : 2);
-  const all = IT.data[ed] || IT.data["2024"], priced = x => x.gp !== null && x.gp !== undefined && +x.gp > 0;
+  const all = (IT.data[ed] || IT.data["2024"]).filter(x => !x.archiveManual), priced = x => x.gp !== null && x.gp !== undefined && +x.gp > 0;
   const total = amtOn ? Math.max(1, Math.round(S.count[si] * SHOP_AMOUNT[amount])) : S.count[si];
   let nMagic = !S.magic ? 0 : S.magicShare ? Math.round(total * S.magicShare) : [0, r.int(0, 1), r.int(1, 3)][si];
   if (rarOn && S.magic) nMagic = Math.max(nMagic, 2);
@@ -296,6 +300,7 @@ function renderItems(reveal) {
   $("#itShopBtn").hidden = !!(window.Portal && Portal.views && !Portal.views.includes("world"));
   $("#itGearF").classList.toggle("hidden", IT.mode === "magic" || IT.mode === "custom");
   $("#itMagicF").classList.toggle("hidden", IT.mode === "gear");
+  $("#itBookF").classList.toggle("hidden", IT.mode === "custom");
   const list = itFiltered();
   if ($("#itSort").value === "name") {
     const key = x => x.kind === "gear" ? x.g : x.kind === "magic" ? "Magic: " + x.cat : "Your custom items";
@@ -331,6 +336,7 @@ function crafterPurchasePrice(c,x,canonical){
 }
 function itBuy(x, n = 1) {
   if(!itemAcquisitionAllowed(x))return false;
+  if (x.archiveManual || (x.id && itFind(x.id)?.archiveManual)) { toast("This book item has no verified shop price. Give it and handle payment manually."); return false; }
   const c = standardPCById($("#itTarget").value);
   if (!c) { toast("Save a character on the Characters tab first"); return; }
   const base = x.gp;
@@ -346,6 +352,7 @@ function itGive(x, quiet) {
   if(!itemAcquisitionAllowed(x))return false;
   const c = standardPCById($("#itTarget").value);
   if (!c) { toast("Save a character on the Characters tab first"); return; }
+  if (x.archiveManual && edOf(c)!==x.ed) { toast("Choose a character using this item’s rules edition."); return false; }
   c.inv = c.inv || [];
   const canonical=x.kind==="gear"&&x.id?itFind(x.id):null;
   const lot=x.kind==="gear"&&(canonical?.packQty||x.packQty)?canonical?.packQty||x.packQty:1, units=lot>1;
@@ -361,6 +368,7 @@ function itGive(x, quiet) {
 function itLoot(x) {
   if(!itemAcquisitionAllowed(x))return false;
   const c = Store.get($("#itCamp").value); if (!c) { toast("Create a campaign first (Campaign Tracker)"); return; }
+  if (x.archiveManual && campaignEdition(c)!==x.ed) { toast("Choose a campaign using this item’s rules edition."); return false; }
   c.loot = c.loot || [];
   c.loot.unshift({ id: uid("l"), item: x.n, ref: x.id, itemRules: inventoryRulesSnapshot(x), holder: "", value: x.c, notes: `${itTypeLine(x)}. ${String(x.d || "").replace(/\*\*/g, "").slice(0, 700)}` });
   Store.save(c); toast(`${x.n} added to “${c.name}” loot`);

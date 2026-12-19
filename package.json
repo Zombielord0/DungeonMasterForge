@@ -8,6 +8,7 @@
     "test": "node --test test/*.test.mjs",
     "test:all": "node tools/test-all.mjs",
     "test:warlock-qa": "node tools/build.mjs --quiet && node test/e2e/warlock-qa.cjs",
+    "test:archive": "node tools/build.mjs --quiet && node test/e2e/supplemental-spell-batch.cjs && node test/e2e/archive-items.cjs && node test/e2e/supplemental-monster-batch.cjs && node test/e2e/archive-feat-cleanup.cjs && node test/e2e/archive-species-cleanup.cjs",
     "test:c1-warlock-lessons": "node tools/build.mjs --quiet && node test/e2e/c1-warlock-lessons.cjs",
     "test:c1-warcaster": "node tools/build.mjs --quiet && node test/e2e/c1-warcaster.cjs",
     "test:c1-progression": "node tools/build.mjs --quiet && node test/e2e/c1-generated-progression.cjs",
