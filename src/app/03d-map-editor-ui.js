@@ -61,6 +61,7 @@ function medChange(fn) {
 function medApply() {
   const d = currentMap; drawnRefresh(d); if (MED.sel && !medSelObj()) MED.sel = null;
   medSaveDraft(); medKey(); drawMapDM(); if (HOST.on) hostSend(); medSelUI();
+  const u = $("#medUndo"), r = $("#medRedo"); if (u) u.disabled = !MED.undo.length; if (r) r.disabled = !MED.redo.length; /* QA 2026-12-19: the buttons followed only medUI */
 }
 function medUndo(back) {
   const d = currentMap, from = back ? MED.undo : MED.redo, to = back ? MED.redo : MED.undo; if (!d || !from.length) { toast(back ? "Nothing to undo" : "Nothing to redo"); return; }
