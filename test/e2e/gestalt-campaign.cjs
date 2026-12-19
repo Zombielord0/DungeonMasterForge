@@ -60,7 +60,7 @@ const gestalt = (id, variant = "balanced") => ({
     const code = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].code);
     const pl = await mk();
     await signUp(pl, "Pia", "pia@example.com"); await pl.waitForSelector("#jCode");
-    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]");
+    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]"); await pl.click('#partyPick [data-pick="later"]');
     await pl.waitForFunction(() => Portal.cloud && /Characters saved/.test(document.getElementById("storeBadge").textContent), null, { timeout: 15000 });
     await hook(pl);
     await pl.evaluate(() => { currentPC = pcEnsure(generateCharacter({ seed: "PIA", name: "Pia Wren", ed: "2024", cls: "Rogue" })); keepPC(); });
