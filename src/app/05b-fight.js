@@ -247,6 +247,7 @@ function fightOnTurn(c, e, prevTurn, prevRound) {
   companionActionsOnTurn(e,prevTurn);
   bossOnTurn(c,e,prevTurn,prevRound);
   if (notes.length) toast(notes.join(". ") + ".");
+  notes.filter(n => /recharge/i.test(n)).forEach(n => combatRecordNote(e, n)); /* the combat log keeps the recharge rolls too (QA 2026-12-19) */
 }
 /* damage to a foe that's concentrating */
 const FIGHT_DAMAGE_TYPES = ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"];
@@ -640,10 +641,11 @@ function fightRender({ keepAmounts = false } = {}) {
   const damageTypeKey=input=>input.dataset.fdamageType!==undefined?"foe:"+input.dataset.fdamageType:"pc:"+input.dataset.fpcdamageType;
   const damageTypeSelector="select[data-fdamage-type], select[data-fpcdamage-type]";
   const damageTypes = keepAmounts ? new Map($$(damageTypeSelector,box).map(input=>[damageTypeKey(input),input.value])) : null;
-  box.innerHTML = `<div class="fight-top">
+  const slim = rolled && matchMedia("(max-width:600px)").matches && FIGHT.slim !== false; /* phones: the controls start folded so the header isn't a third of the screen (QA 2026-12-19) */
+  box.innerHTML = `<div class="fight-top${slim ? " fight-top-slim" : ""}">
       <div class="ru-fight-title"><span class="ru-encounter-icon" aria-hidden="true"></span><div><span class="ru-fight-eyebrow">Encounters</span><h2>${esc(e.name)}</h2></div></div>
       <div class="ru-fight-turn"><span class="ru-fight-round">${e.round ? `Round <b>${e.round}</b>` : "Not started"}</span>
-        <button class="btn sm primary" type="button" data-ea="next" data-eid="${esc(e.id)}" ${encOrder(c, e).length ? "" : "disabled"}>Next turn ▶</button></div>
+        <button class="btn sm primary" type="button" data-ea="next" data-eid="${esc(e.id)}" ${encOrder(c, e).length ? "" : "disabled"}>Next turn ▶</button><button class="btn sm fight-top-toggle" type="button" data-ftop="toggle" aria-expanded="${slim ? "false" : "true"}">${slim ? "Controls ▾" : "Controls ▴"}</button></div>
       <button class="btn sm ru-fight-resume" type="button" data-fmin="resume">Resume fight</button>
       <div class="ru-fight-utility" role="group" aria-label="Encounter controls">
         ${foeHideBarHTML(e, c)}
@@ -786,6 +788,8 @@ document.addEventListener("click", e => {
   const open = e.target.closest("[data-fopen]"); if (open) { fightOpen(open.dataset.fopen); return; }
   const box = e.target.closest("#fightWin"); if (!box) return;
   const c = curCamp(), en = c && findEnc(c, FIGHT.eid); if (!en) return;
+  const ftop = e.target.closest("[data-ftop]");
+  if (ftop) { const t = $("#fightWin .fight-top"); if (t) { const slim = t.classList.toggle("fight-top-slim"); FIGHT.slim = slim; ftop.textContent = slim ? "Controls ▾" : "Controls ▴"; ftop.setAttribute("aria-expanded", String(!slim)); } return; }
   const minimize = e.target.closest("[data-fmin]");
   if (minimize) { fightMinimize(minimize.dataset.fmin === "minimize"); return; }
   if (e.target.closest("[data-fclose]")) { fightClose(); return; }

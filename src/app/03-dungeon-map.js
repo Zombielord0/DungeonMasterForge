@@ -704,7 +704,10 @@ $("#mapSave").addEventListener("click", () => {
   const id = $("#mapCampaign").value; const c = Store.get(id);
   if (!c || !currentMap) { toast("Create a campaign first"); return; }
   c.maps = c.maps || [];
-  c.maps.unshift(mapEntryNow(c));
+  const entry = mapEntryNow(c), same = c.maps.findIndex(x => x && fogKey(x) === fogKey(entry) && (x.name || "") === (entry.name || ""));
+  /* the same map saved again updates its entry (with the fog and tokens now) instead of piling up copies (QA 2026-12-19) */
+  if (same >= 0) { c.maps[same] = { ...entry, id: c.maps[same].id }; Store.save(c); toast(`Map updated in “${c.name}”`); if (activeId === id) renderTracker(); return; }
+  c.maps.unshift(entry);
   Store.save(c); toast(`Map saved to “${c.name}”`); if (activeId === id) renderTracker();
 });
 /* World places: which place the map on screen belongs to (set when it's opened from the World tab) */

@@ -190,6 +190,8 @@ async function liveAnswer(o) {
   await liveGathered(pc);
   if (LIVE.peers.get(o.uid) !== peer) return;
   await Portal.api(livePath("/answer"), { method: "PUT", body: { uid: o.uid, sdp: pc.localDescription.sdp } });
+  /* the DM hears about a player whose link never opens (free STUN can't cross every network), instead of silence (QA 2026-12-19) */
+  setTimeout(() => { if (LIVE.role === "dm" && LIVE.peers.get(o.uid) === peer && peer.state !== "open" && peer.state !== "closed" && typeof toast === "function") { toast(`${peer.name} couldn't connect to the table. Their network may block a direct link: Wi-Fi often works where phone data doesn't.`); liveDrop(o.uid, peer); } }, 25000);
 }
 async function liveJoin() {
   if (LIVE.joining) return false;

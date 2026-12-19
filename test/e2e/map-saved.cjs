@@ -32,6 +32,15 @@ const server = http.createServer((req, res) => {
   check("a saved map seeds the fog when this browser has none", r.first === "1a,");
   check("reopening a saved map keeps the fog and tokens left by play", r.keptFog === "0z," && r.keptTokens === 1, JSON.stringify(r));
   check("the map file export carries the tokens", r.exp.tokens && r.exp.tokens.length === 1 && r.exp.fog === "0z,", JSON.stringify(r.exp));
+  const sv = await p.evaluate(() => {
+    const c = blankCampaign("SaveTest"); Store.save(c); activeId = c.id; renderCampList();
+    location.hash = "map"; $("#mapSeed").value = "SAVE1"; renderMap(); selectMapCampaign(c.id);
+    if (!$("#mapCampaign").value) $("#mapCampaign").value = c.id; $("#mapSave").click(); $("#mapSave").click();
+    const one = (Store.get(c.id).maps || []).length, id0 = ((Store.get(c.id).maps || [])[0] || {}).id, dbg = [$("#mapCampaign").value, c.id, !!currentMap];
+    $("#mapSeed").value = "SAVE2"; renderMap(); $("#mapSave").click();
+    return { dbg, one, two: (Store.get(c.id).maps || []).length, same: Store.get(c.id).maps.some(m => m.id === id0) };
+  });
+  check("saving the same map twice updates it instead of adding a copy", sv.one === 1 && sv.two === 2 && sv.same, JSON.stringify(sv));
   check("no page errors", errs.length === 0, errs.join("; "));
   await browser.close(); server.close();
   console.log(fails ? `${fails} check(s) failed` : "All saved-map checks passed"); process.exit(fails ? 1 : 0);

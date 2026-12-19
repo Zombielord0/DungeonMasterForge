@@ -48,7 +48,7 @@ function mapMode(m) {
   if (m === "run" && !currentMap) renderMap();
   if (m === "run" && MED.on) medStop(); /* editing and running are separate: the editor's hidden tools must not stay live on the Run map */
   if (m === "run" && MAPMODE.m !== "run") MAPMODE.from = MAPMODE.m === "list" ? "list" : "build";
-  MAPMODE.m = m;
+  MAPMODE.m = m; if (!MAPMODE.autoSet) MAPMODE.auto = false; /* any choice but the first guess in mapEnter */
   v.classList.toggle("map-list", m === "list"); v.classList.toggle("map-build", m === "build"); v.classList.toggle("map-run", m === "run");
   document.documentElement.classList.toggle("map-running", m === "run");
   if (m === "list") mapLibRender();
@@ -72,7 +72,9 @@ function mapShowBuild() { if (MAPMODE.m !== "run") mapMode("build"); }
 function mapEnter() {
   const back = MAPMODE.backToRun; MAPMODE.backToRun = false;
   if (back && mapTableLive()) { mapMode("run"); return; } /* the table is still live: come back to its controls */
-  if (MAPMODE.m === null) mapMode(mapLibAll().length ? "list" : "build");
+  /* on a fresh load the campaigns may not be in yet: a first guess of Build moves to Your maps once saved maps appear (QA 2026-12-19) */
+  if (MAPMODE.m === null) { const has = mapLibAll().length > 0; MAPMODE.autoSet = true; try { mapMode(has ? "list" : "build"); } finally { MAPMODE.autoSet = false; } MAPMODE.auto = !has; }
+  else if (MAPMODE.auto && MAPMODE.m === "build" && mapLibAll().length) { MAPMODE.autoSet = true; try { mapMode("list"); } finally { MAPMODE.autoSet = false; } MAPMODE.auto = false; }
   else mapMode(MAPMODE.m === "run" ? "run" : MAPMODE.m);
 }
 function mapTableLive() { return (typeof LIVE !== "undefined" && LIVE.role === "dm") || (typeof hostLive === "function" && hostLive()); }

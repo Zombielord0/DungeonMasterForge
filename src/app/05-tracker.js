@@ -1879,10 +1879,10 @@ campMain.addEventListener("change", ev => { if (ev.target.id === "randEnv") RAND
 async function encAwardXP(c, e, ask) {
   const M = encMath(c, e), P = partyChars(c).filter(x => x.pc).map(x => x.pc); if (!P.length || !M.raw) return;
   if (ask && e.xpAwarded && !(await confirmBox("Award XP again?", `${M.raw.toLocaleString()} XP from “${e.name}” was already split between the party. Award it again?`, "Award again"))) return;
-  const share = Math.floor(M.raw / P.length), ready = [];
+  const heroes = Math.max(P.length, (c.party || []).length), share = Math.floor(M.raw / heroes), ready = []; /* split across every hero in the Party tab, not only those with a sheet (QA 2026-12-19) */
   P.forEach(pc => { pc.xp = (+pc.xp || 0) + share; const nx = xpNext(pc); if (nx !== null && pc.xp >= nx) ready.push(pc.name); });
   e.xpAwarded = true; Store.save(c); pcPersist(); renderTracker();
-  toast(`${share.toLocaleString()} XP each to ${P.map(x => x.name).join(", ")}.${ready.length ? ` Ready to level up: ${ready.join(", ")}.` : ""}`);
+  toast(`${share.toLocaleString()} XP each to ${P.map(x => x.name).join(", ")}${heroes > P.length ? ` (split ${heroes} ways; ${heroes - P.length} hero${heroes - P.length === 1 ? " has" : "es have"} no linked sheet)` : ""}.${ready.length ? ` Ready to level up: ${ready.join(", ")}.` : ""}`);
 }
 async function encClick(ev) {
   const tg = ev.target.closest("[data-enc-toggle]");
