@@ -2045,7 +2045,7 @@ async function encClick(ev) {
     return;
   }
   if (a === "dmg" || a === "heal") {
-    const inp = (b.closest("#fightWin") || document).querySelector(`[data-amt="${b.dataset.mid}"]`); const v = parseInt(inp && inp.value) || 0; /* QA 2026-12-19: a negative amount is ignored, not turned into the same amount */ if (!m || !v || !encounterCreaturePresent(m,e,c)) return;
+    const inp = (b.closest("#fightWin") || document).querySelector(`[data-amt="${b.dataset.mid}"]`); const v = parseInt(inp && inp.value) || 0; /* QA 2026-12-19: a negative amount is ignored, not turned into the same amount */ if (!m || v <= 0 || !encounterCreaturePresent(m,e,c)) return;
     if(a==="heal"&&m.summoned?.companion){
       if(!encounterCompanionHP(m,c,m.hp+v))return;
     }else if (a === "dmg") {
@@ -2222,7 +2222,10 @@ function journalFor(c) {
 /* QA 2026-12-19: shared by every way of adding a creature to an encounter */
 function encNumberBase(same) { return same.reduce((mx, x) => Math.max(mx, parseInt((String(x.name).match(/ (\d+)$/) || [])[1]) || 1), 0); }
 function encLateJoin(c, e, rows) {
-  if (e.status === "Active" && e.enemies.some(x => x.init !== "" && x.init !== null)) rows.forEach(r => { r.init = 1 + Math.floor(Math.random() * 20) + foeInit(r.stat, c, r.statEdition, r.statRef); });
+  if (e.status === "Active" && e.enemies.some(x => x.init !== "" && x.init !== null)) rows.forEach(r => {
+    const mate = e.groupInit && e.enemies.find(x => !x.boss && (x.stat || x.name) === r.stat && x.init !== "" && x.init !== null);
+    r.init = mate ? mate.init : 1 + Math.floor(Math.random() * 20) + foeInit(r.stat, c, r.statEdition, r.statRef);
+  });
   if (e.hideNew) rows.forEach(r => { r.hidden = true; });
 }
 function turnsNow() {

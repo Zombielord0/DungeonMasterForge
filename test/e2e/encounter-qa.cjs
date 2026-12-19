@@ -45,6 +45,8 @@ const server = http.createServer((req, res) => {
   const first = await p.evaluate(id => findEnc(curCamp(), id).enemies[0], eid);
   await p.fill(`#fightWin [data-amt="${first.id}"]`, "-5"); await p.click(`#fightWin [data-ea=dmg][data-mid="${first.id}"]`); await p.waitForTimeout(150);
   check("a negative damage amount does nothing", await p.evaluate(([id, mid]) => { const m = findEnc(curCamp(), id).enemies.find(x => x.id === mid); return m.hp === m.max; }, [eid, first.id]));
+  await p.fill(`#fightWin [data-amt="${first.id}"]`, "-5"); await p.click(`#fightWin [data-ea=heal][data-mid="${first.id}"]`); await p.waitForTimeout(150);
+  check("a negative heal amount does nothing", await p.evaluate(([id, mid]) => { const m = findEnc(curCamp(), id).enemies.find(x => x.id === mid); return m.hp === m.max; }, [eid, first.id]));
   // killing the foe whose turn it is: Next goes to the creature after it, not the top
   const order = await p.evaluate(id => { const c = curCamp(), e = findEnc(c, id); return encOrder(c, e).map(x => x.key); }, eid);
   const cur = await p.evaluate(id => findEnc(curCamp(), id).turn, eid), at = order.indexOf(cur);
