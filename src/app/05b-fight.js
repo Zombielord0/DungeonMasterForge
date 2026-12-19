@@ -731,7 +731,12 @@ function fightClose() {
 }
 function fightFocusDetails() {
   const details = $("#fightDetails");
-  if (matchMedia("(max-width:900px)").matches) details?.scrollIntoView({ block: "start" });
+  if (matchMedia("(max-width:900px)").matches && details) {
+    /* the sticky header (.fight-top) would cover the top of the panel: stop the scroll just below it (QA 2026-12-19) */
+    const top = document.querySelector("#fightWin .fight-top"), h = top ? top.getBoundingClientRect().height : 0;
+    details.style.scrollMarginTop = h ? Math.ceil(h) + 6 + "px" : "";
+    details.scrollIntoView({ block: "start" });
+  }
   details?.querySelector("h3")?.focus({ preventScroll: true });
 }
 function fightOpenSheet(c, pc) {

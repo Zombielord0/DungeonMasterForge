@@ -656,9 +656,9 @@ function mapOpenSaved(m, campaignId) {
   }
   mapShowBuild(); /* the tab's mode (03e-map-modes.js): a map opened from a card, the Tracker or the World shows in Build */
   if (m.kind === "image") return imgOpenSaved(m);
-  if (m.kind === "drawn") { medStop(); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens); medOpen(m); return; }
+  if (m.kind === "drawn") { medStop(); fogSeedFromSaved(m, fogKey(m)); medOpen(m); return; }
   setMapForm(m);
-  if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens);
+  fogSeedFromSaved(m, fogKey(m));
   HOST.key = null; location.hash = "map"; renderMap();
 }
 function setMapForm(p) { $("#mapStyle").value = MAP_STYLES[p.style] ? p.style : "parchment"; $("#mapName").value = p.name; $("#mapTheme").value = p.theme; $("#mapSize").value = p.size; $("#mapRooms").value = p.rooms; $("#mapLevel").value = p.level; $("#mapParty").value = p.party; $("#mapSeed").value = p.seed; }
@@ -858,11 +858,11 @@ async function imgOpenSaved(m) {
   let blob = null; try { blob = await MAPIMG.get(m.imgId); } catch { /* storage unavailable */ }
   if (!blob) { toast("This map's picture isn't on this computer. Use Import → Map file to load it."); return; }
   const loaded = await loadImageCanvas(blob), d = imageMapBuild(m, loaded.cv);
-  if (m.fog) fogStorePut(fogKey(imgRecord(d)), m.fog, m.found || [], m.tokens);
+  fogSeedFromSaved(m, fogKey(imgRecord(d)));
   imgUse(d);
 }
 // exporting
-function mapFogForExport(key) { if (HOST.fog && HOST.key === key) return { fog: fogEncode(HOST.fog), found: [...HOST.found] }; const e = fogStoreRead()[key]; return e ? { fog: e.f, found: e.s || [] } : {}; }
+function mapFogForExport(key) { if (HOST.fog && HOST.key === key) return { fog: fogEncode(HOST.fog), found: [...HOST.found], tokens: JSON.parse(JSON.stringify(HOST.tokens || [])) }; const e = fogStoreRead()[key]; return e ? { fog: e.f, found: e.s || [], tokens: e.k || [] } : {}; }
 $("#mapExportFile").addEventListener("click", async () => {
   const d = currentMap; if (!d) return;
   if (d.kind === "image") {
@@ -1259,6 +1259,8 @@ $("#hostStart").addEventListener("click", () => hostLive() ? hostStop() : hostSt
 /* ---- fog: kept on this computer while playing; goes into a campaign only on Save ---- */
 const FOG_LS = "dmforge.fog.v1", FOG_KEEP = 40;
 function fogStoreRead() { try { return JSON.parse(localStorage.getItem(FOG_LS) || "{}"); } catch { return {}; } }
+/* a saved map only seeds the fog when this browser has none for it: the fog kept while playing is newer than the copy made at Save (QA 2026-12-19) */
+function fogSeedFromSaved(m, key) { if (m.fog && !fogStoreRead()[key]) fogStorePut(key, m.fog, m.found || [], m.tokens); }
 function fogStorePut(key, fogStr, found, tokens, light, seen) {
   const all = fogStoreRead(); all[key] = { f: fogStr, s: found, k: tokens || [], t: Date.now() };
   if (light) all[key].l = light; if (seen && Object.keys(seen).length) all[key].v = seen; /* stage 3: lighting settings and what each player has seen */

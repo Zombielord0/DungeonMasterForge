@@ -413,6 +413,7 @@ function liveAreaMineUi() {
 const LIVE_WHY_TEXT = {
   joining: "Joining the table…", dropped: "The DM left, waiting…",
   off: "The DM's table has closed. You'll rejoin when the DM goes live again.",
+  failed: "Couldn't connect to the DM's table. This can happen on phone data or a strict network. Try Wi-Fi, then press Retry.",
   removed: "The DM removed you from this table.", replaced: "The table is open on your other screen."
 };
 function liveOverlay() {
