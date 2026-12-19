@@ -472,6 +472,12 @@ function fightCasterSpells(c, e, key) {
     return false;
   });
 }
+/* QA 2026-12-19: spells whose text names conditions that aren't what they cause (Heroism's immunity, Haste's lethargy…). cond "" = no condition of its own */
+const FIGHT_SPELL_CONDS = {
+  "sleep": { cond: "unconscious", ab: "", ends: "removed" }, "heroism": { cond: "" }, "faerie fire": { cond: "" }, "protection from evil and good": { cond: "" },
+  "calm emotions": { cond: "" }, "haste": { cond: "" }, "bless": { cond: "" }, "bane": { cond: "" }, "hold person": { cond: "paralyzed", ab: "wis", ends: "saveEnd" },
+  "hold monster": { cond: "paralyzed", ab: "wis", ends: "saveEnd" }, "tasha's hideous laughter": { cond: "incapacitated", ab: "wis", ends: "saveEnd" }
+};
 function fightSpellInfo(name, ed, rules) {
   name = String(name || "").trim().toLowerCase(); if (!name) return null;
   const matches = fightSpellCatalog(ed, rules).filter(x => x.n.toLowerCase() === name);
@@ -484,6 +490,8 @@ function fightSpellInfo(name, ed, rules) {
   const ends = /end of each of its turns/i.test(text) ? "saveEnd" : /start of each of its turns/i.test(text) ? "saveStart" : cond ? "removed" : "removed";
   const du = String(s.du || "").toLowerCase(), n = parseInt(du.replace(/[^0-9]/g, "")) || 1;
   const rounds = /minute/.test(du) ? n * 10 : /round/.test(du) ? n : /hour/.test(du) ? n * 600 : 0;
+  const fix = FIGHT_SPELL_CONDS[s.n.toLowerCase().replace(/’/g, "'")];
+  if (fix) return { n: s.n, ab: "ab" in fix ? fix.ab : ab, cond: fix.cond, noCond: !fix.cond, ends: fix.ends || (fix.cond ? ends : "removed"), conc: !!s.co, rounds };
   return { n: s.n, ab, cond, ends, conc: !!s.co, rounds };
 }
 
@@ -615,7 +623,7 @@ function fightRender({ keepAmounts = false } = {}) {
   const rolled = e.enemies.some(m => m.init !== "" && m.init !== null);
   /* QA 2026-12-17: once foes have rolled, a hero with no initiative still gets a box, or they'd never get a turn */
   const pcBlank = p => { const v = (e.pcInit || {})[p.id]; return v === undefined || v === null || v === ""; };
-  const initParty = (c.party || []).filter(p => !rolled || pcBlank(p));
+  const initParty = (c.party || []).slice(); /* QA 2026-12-19: every hero's box stays, so a mistyped initiative can be fixed */
   const notes = typeof e.notes === "string" ? e.notes.trim() : "";
   const prompts = e.prompts || [], p0 = prompts[0], saveSpec=p0&&fightSaveSpec(c,e,p0);
   const lr=p0&&["save","conc"].includes(p0.type)?fightLegendaryResistance(c,e,fightWho(c,e,p0.who)):null;
@@ -650,7 +658,7 @@ function fightRender({ keepAmounts = false } = {}) {
         <button class="btn sm" type="button" data-fmin="minimize" title="Return to the map or encounter without closing the fight">Minimize</button>
         <button class="btn sm" type="button" data-fclose="1">✕ Close</button>
       </div></div>
-    ${initParty.length ? `<div class="pc-init"><span class="muted">Heroes' initiative${rolled ? " (missing)" : ""}:</span>${initParty.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
+    ${initParty.length ? `<div class="pc-init"><span class="muted">Heroes' initiative${rolled && (c.party || []).some(pcBlank) ? " (some missing)" : ""}:</span>${initParty.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${esc(e.id)}" data-pid="${esc(p.id)}" value="${esc((e.pcInit || {})[p.id] ?? "")}"></label>`).join("")}</div>` : ""}
     ${p0 ? `<div class="fight-rem" role="status">⏳ <span>${esc(p0.text)}</span>${prompts.length > 1 ? `<span class="muted">(+${prompts.length - 1} more)</span>` : ""}<span class="sp"></span>
       ${saveSpec?`<select id="fightSaveMode" aria-label="Additional saving throw advantage or disadvantage"><option value="normal">No additional modifier</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select><button class="btn sm" type="button" data-froll="${esc(p0.id)}" ${p0.saveRoll?"disabled":""}>Roll save</button>${lucky?`<button class="btn sm" type="button" data-fresource="lucky" data-fpid="${esc(p0.id)}">Roll with Lucky (${resLeft(saveSpec.w.pc,lucky)} left)</button>`:""}${lucky14?`<button class="btn sm" type="button" data-fresource="lucky14" data-fpid="${esc(p0.id)}">Lucky: roll another d20 (${resLeft(saveSpec.w.pc,lucky14)} left)</button>`:""}${indom?`<button class="btn sm" type="button" data-fresource="indom" data-fpid="${esc(p0.id)}">Indomitable reroll (${resLeft(saveSpec.w.pc,indom)} left)</button>`:""}<span data-froll-result role="status">${p0.saveRoll?esc(p0.saveRoll.text)+". Confirm outcome.":""}</span>`:""}
 ${lr?`<button class="btn sm" type="button" data-fp="resist" data-fpid="${esc(p0.id)}" ${lr.left&&p0.saveRoll?.ok!==true?"":"disabled"} title="Confirm this save failed and expend one use to succeed instead">Failed → Legendary Resistance (${lr.left}/${lr.max})</button>`:""}
@@ -947,7 +955,7 @@ document.addEventListener("change", e => {
       $("#fcEnds").value = info.ends === "removed" && info.rounds ? "rounds" : info.ends; if (info.rounds) $("#fcRounds").value = info.rounds;
       $("#fcConc").checked = info.conc;
       const dc = fightCasterDC(c, en, casterKey); if (dc) $("#fcDC").value = dc;
-      $("#fcHint").textContent = `Filled in from ${info.n} (${ed})${caster ? ` and ${caster.name}` : ""}. Change anything before Add.`;
+      $("#fcHint").textContent = info.noCond ? `${info.n} has no condition of its own. The caster and duration are filled in; pick a condition only if you want a reminder.` : `Filled in from ${info.n} (${ed})${caster ? ` and ${caster.name}` : ""}. Change anything before Add.`;
     } else {
       $("#fcHint").textContent = $("#fcSpell").value.trim() ? `No unique complete spell found for ${ed}. Enter the effect manually.` : "";
     }
