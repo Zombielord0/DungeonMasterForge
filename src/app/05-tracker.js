@@ -2002,7 +2002,7 @@ async function encClick(ev) {
   /* Encounter QA 2026-12-19: new actions */
   if (a === "dupEnc" && e) {
     const copy = JSON.parse(JSON.stringify(e)), idMap = {};
-    copy.id = uid("e"); copy.name = (e.name || "Encounter") + " (copy)"; copy.status = "Planned"; copy.round = 0; copy.turn = null; copy.startedAt = 0; copy.pcInit = {}; copy.prompts = []; copy.casts = {}; copy.combatHistory = []; delete copy.xpAwarded; delete copy.recapped;
+    copy.id = uid("e"); copy.name = (e.name || "Encounter") + " (copy)"; copy.status = "Planned"; copy.round = 0; copy.turn = null; copy.startedAt = 0; copy.pcInit = {}; copy.prompts = []; copy.casts = {}; copy.combatHistory = []; delete copy.xpAwarded; delete copy.recapped; delete copy.allDownAsked;
     copy.enemies = copy.enemies.filter(x => !x.summoned && !x.fungal).map(x => { const nid = uid("m"); idMap[x.id] = nid; x.id = nid; x.hp = x.max; x.init = ""; x.cond = ""; delete x.conds; delete x.conc; delete x.legendaryResistanceUsed; delete x.econ; delete x.legLeft; return x; });
     if (copy.bossKit) { const k = bossFresh(bossConfig({ ...copy.bossKit.config, owner: idMap[copy.bossKit.config.owner] || "" })); copy.bossKit = k; }
     c.encounters.splice(c.encounters.indexOf(e) + 1, 0, copy); Store.save(c); renderTracker(); toast(`Copied “${e.name}”. The copy starts fresh.`);
