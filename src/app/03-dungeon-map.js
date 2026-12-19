@@ -605,10 +605,10 @@ function mapRunEncounter(i) {
   const groups = parseEncText(o.enc.text); if (!groups.length) { toast("Couldn't read the monsters in that fight."); return; }
   c.encounters = c.encounters || [];
   /* this room's fight again (not finished): reopen it rather than adding a copy (owner, 2026-11-25) */
-  const name = `${d.params.name} · Room ${o.num}: ${o.type || o.name || "Room"}`;
-  let e = c.encounters.find(x => x.kind === "map" && x.room === o.num && x.name === name && x.status !== "Done"), added = false;
+  const name = `${d.params.name} · Room ${o.num}: ${o.type || o.name || "Room"}`, mapSeedKey = String(d.params.seed ?? d.params.id ?? ""); /* QA 2026-12-19: two maps with one name no longer share a room fight */
+  let e = c.encounters.find(x => x.kind === "map" && x.room === o.num && x.name === name && x.status !== "Done" && (!x.mapSeed || x.mapSeed === mapSeedKey)), added = false;
   if (!e) {
-    e = newEncounter(null, name, d.params.level || c.currentLevel || 1, groups, { kind: "map", room: o.num, notes: `From the map “${d.params.name}”, room ${o.num}.` }, c);
+    e = newEncounter(null, name, d.params.level || c.currentLevel || 1, groups, { kind: "map", room: o.num, mapSeed: mapSeedKey, notes: `From the map “${d.params.name}”, room ${o.num}.` }, c);
     c.encounters.push(e); added = true;
   }
   /* started straight away: the monsters' initiative rolled, round 1, so the turn order is filled in */
@@ -1163,7 +1163,9 @@ function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for 
       : enemies.find(m => m.name === t.name) || enemies.find(m => m.name === tokBase(t.name));
     const state = !foe ? "" : foe.hp <= 0 ? "Down" : foe.hp <= foe.max / 2 ? "Bloodied" : "";
     /* a token of an enemy the DM hid stays hidden whichever map it is on (hiding only edits the open map's tokens) */
-    const hid = t.hidden || (t.kind === "foe" && t.foeId && t.encounterId && !!findEnc(c, t.encounterId)?.enemies.find(m => m.id === t.foeId)?.hidden);
+    /* QA 2026-12-19: a token hidden only because its enemy was hidden follows that enemy, so revealing the enemy on another map shows it here; a token with no link follows the enemy of the same name */
+    const link = t.kind === "foe" && t.foeId && t.encounterId ? findEnc(c, t.encounterId)?.enemies.find(m => m.id === t.foeId) : null;
+    const hid = (t.hidden && !(t.hiddenByFoe && link && !link.hidden)) || !!link?.hidden || !!foe?.hidden;
     return { ...t, state, hidden: hid ? true : undefined, marks: tokMarkNames(t, c, mf) };
   });
 }

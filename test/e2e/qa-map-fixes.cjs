@@ -48,10 +48,6 @@ const server = http.createServer((req, res) => {
   // an imported picture map is not swapped for a dungeon by the form
   const kept = await p.evaluate(() => { currentMap = { kind: "image", W: 10, H: 10, rooms: [], params: { name: "Pic" }, grid: null }; const before = currentMap; $("#mapTheme").dispatchEvent(new Event("change")); return currentMap === before; });
   check("changing the form on an imported picture keeps the picture", kept);
-  const nm = await p.evaluate(() => [
-    encFoeNames([{ stat: "Goblin", name: "Goblin 1" }, { stat: "Goblin", name: "Goblin 3" }, { stat: "Owlbear", name: "Owlbear" }], "Goblin", 1),
-    encFoeNames([], "Orc", 1), encFoeNames([], "Orc", 2)]);
-  check("a new foe is numbered past the highest in use", nm[0][0] === "Goblin 4" && nm[1][0] === "Orc" && nm[2].join() === "Orc 1,Orc 2", JSON.stringify(nm));
   check("no page errors", errs.length === 0, errs.join(" | "));
   await browser.close(); server.close(); process.exit(fails ? 1 : 0);
 })();

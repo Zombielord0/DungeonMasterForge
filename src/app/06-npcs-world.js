@@ -292,19 +292,20 @@ function npcStatEdit(lib) {
 }
 function npcEncAdd(lib, val) {
   const [cid, eid] = String(val).split("|"), c = Store.get(cid), e = c && (c.encounters || []).find(x => x.id === eid), g = npcGroups().find(x => x.lib === lib);
-  if (!e || !g) return; const n = g.n, hit = npcStatFind(n.stat);
+  if (!e || !g) return; const n = g.n; let hit = npcStatFind(n.stat);
   if (!n.stat) { toast("Give this NPC a stat block first"); return; }
   let stat = n.stat, cr = hit ? hit.m.cr : 1;
   if (hit) {
     const rules = normalizeSourceRules(c.sourceRules);
+    /* QA 2026-12-19: a 2014 person stat block (Veteran) in a 2024 campaign uses its 2024 printing (Warrior Veteran) */
+    if (rules && hit.ed === "2014" && rules.edition === "2024" && typeof renamed2024 === "function") { const nn = renamed2024(n.stat); const alt = nn && monByName(BS.data["2024"], nn); if (alt) { hit = { m: alt, ed: "2024" }; cr = alt.cr; } }
     if (monsterReferenceOnly(hit.m)) { toast("Reference only. Complete and verify the stat block before adding it to a fight."); return; }
     if (rules && ((hit.ed !== "custom" && hit.ed !== rules.edition) || !sourceAllowed(rules, hit.m.src, hit.ed === "custom"))) { toast("This stat block is outside the campaign's sourcebooks."); return; }
     stat = addCampaignCreature(c, hit.m, hit.ed).name;
   }
   const rows = makeEnemies([{ name: n.name || stat, stat, cr, count: 1, boss: false }], c);
   const same = e.enemies.filter(x => x.npc === lib).length; rows.forEach(r => { r.npc = lib; if (same) r.name = `${r.name} ${same + 1}`; });
-  /* QA 2026-12-19: added to a fight already under way, it rolls initiative like "+ Add enemy" so it gets a turn */
-  if (e.status === "Active" && e.enemies.some(x => x.init !== "" && x.init !== null)) rows.forEach(r => { r.init = 1 + Math.floor(Math.random() * 20) + foeInit(r.stat, c, r.statEdition, r.statRef); });
+  encLateJoin(c, e, rows);
   e.enemies.push(...rows); Store.save(c);
   toast(`${n.name || "NPC"} added to “${e.name || "encounter"}”`);
 }

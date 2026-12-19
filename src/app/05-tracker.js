@@ -1317,7 +1317,7 @@ function randHTML() {
 function newEncounter(chId, name, level, groups, extra = {}, c) {
   return Object.assign({ id: uid("e"), chId, name, status: "Planned", level, enemies: makeEnemies(groups, c), round: 0, turn: null, pcInit: {}, startedAt: 0, notes: "" }, extra);
 }
-function partySize(c) { return (c.gen && c.gen.settings && c.gen.settings.party) || (c.party || []).length || 4; }
+function partySize(c) { return (c.party || []).length || (c.gen && c.gen.settings && c.gen.settings.party) || 4; } /* QA 2026-12-19: the real party list wins over the size chosen at generation */
 /* opts.classic: the 2014 multiplied total even in a 2024 campaign (the Gestalt rating needs it; C6 review fix) */
 function encMath(c, e, opts = {}) {
   const enemies=e.enemies.filter(m=>!encounterAlly(m));
@@ -1431,11 +1431,16 @@ function encounterCatalog(c) {
 }
 const openEncs = new Set(), closedEncs = new Set();
 /* one shared, searchable list of every monster the campaign's rules allow, plus its own creatures */
+let encExtraKicked = false;
 function encMonsterList(c) {
   const catalog = encounterCatalog(c);
-  const opts = MON.map(m => m[0]).concat(VSTAT.map(v => v[0])).filter((n, i, a) => a.indexOf(n) === i && (!catalog || catalog.has(n)) && !(c.bestiary||[]).some(b=>b.name===n&&!campaignBestiaryEntryAllowed(c,b))).sort((a, b) => monCR(a) - monCR(b) || a.localeCompare(b));
+  /* QA 2026-12-19: the extra books load in the background the first time the list is shown, then the list is rebuilt */
+  if (!encExtraKicked && typeof extraMonstersReady !== "undefined" && !extraMonstersReady && typeof dmLoadExtraMonsters === "function") { encExtraKicked = true; dmLoadExtraMonsters().then(() => { const dl = document.getElementById("encMonList"), cc = curCamp(); if (dl && cc) dl.outerHTML = encMonsterList(cc); }).catch(() => { encExtraKicked = false; }); }
+  /* QA 2026-12-19: every monster the campaign allows is offered (name, CR, type and book), not only the hand-written lists */
+  const catNames = catalog ? [...catalog.keys()] : [];
+  const opts = catNames.concat(MON.map(m => m[0]), VSTAT.map(v => v[0])).filter((n, i, a) => a.indexOf(n) === i && (!catalog || catalog.has(n)) && !(c.bestiary||[]).some(b=>b.name===n&&!campaignBestiaryEntryAllowed(c,b))).sort((a, b) => monCR(a) - monCR(b) || a.localeCompare(b));
   const mine = (c.bestiary || []).filter(b => campaignBestiaryEntryAllowed(c, b));
-  return `<datalist id="encMonList">${mine.map(b => `<option value="${esc(b.name)}" label="Campaign creature · CR ${crLabel(b.cr)}"></option>`).join("")}${opts.map(n => `<option value="${esc(n)}" label="CR ${crLabel(monCR(n))}"></option>`).join("")}</datalist>`;
+  return `<datalist id="encMonList">${mine.map(b => `<option value="${esc(b.name)}" label="Campaign creature · CR ${crLabel(b.cr)}"></option>`).join("")}${opts.map(n => { const m = catalog?.get(n); return `<option value="${esc(n)}" label="CR ${crLabel(m ? m.cr : monCR(n))}${m && (m.t || m.type) ? " · " + esc(String(m.t || m.type).split(/[ ,(]/)[0]) : ""}${m && m.src && !/^(srd|mm|xmm)/i.test(m.src) ? " · " + esc(m.src) : ""}"></option>`; }).join("")}</datalist>`;
 }
 function encCard(c, e) {
   const M = encMath(c, e), order = encOrder(c, e);
@@ -1487,7 +1492,7 @@ function encCard(c, e) {
         <td>${encounterAlly(m) ? "" : foeHideBtn(e, m)}<button class="icon-btn" data-ea="delMon" data-eid="${e.id}" data-mid="${m.id}" title="Remove">✕</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No enemies yet. Add some below.</td></tr>`}
     </tbody></table>
     ${(c.party || []).length ? `<div class="pc-init"><span class="muted" style="font-size:14px">Hero initiative:</span>${c.party.map(p => `<label>${esc(p.name || "Hero")} <input type="number" data-ef="pcinit" data-eid="${e.id}" data-pid="${p.id}" value="${e.pcInit && e.pcInit[p.id] !== undefined ? e.pcInit[p.id] : ""}" style="width:56px"></label>`).join("")}</div>` : `<p class="hint" style="margin:6px 0 0">Add heroes on the Party tab to track their initiative here too.</p>`}
-    <div class="row add-foe"><input type="search" list="encMonList" data-addsel="${e.id}" placeholder="Search every monster to add… (try “gob” or “dragon”)" autocomplete="off" aria-label="Search monsters to add" style="flex:1;min-width:200px"><input type="number" min="1" max="20" value="1" data-addn="${e.id}" style="width:70px;flex:0 0 70px" aria-label="Count"><button class="btn sm" data-ea="addMon" data-eid="${e.id}">+ Add enemy</button></div>
+    <div class="row add-foe"><input type="search" list="encMonList" data-addsel="${e.id}" placeholder="Search every monster to add… (try a name, a type like “undead”, or a CR)" autocomplete="off" aria-label="Search monsters to add" style="flex:1;min-width:200px"><input type="number" min="1" max="20" value="1" data-addn="${e.id}" style="width:70px;flex:0 0 70px" aria-label="Count"><button class="btn sm" data-ea="addMon" data-eid="${e.id}">+ Add enemy</button></div>
     <details class="brief guide" data-guide="${e.id}" ${openGuides.has(e.id) ? "open" : ""}><summary>How to run this encounter</summary><div>${guide.map(([h, b]) => Array.isArray(b) ? `<p><b>${h}:</b></p><ul class="plain tac">${b.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p><b>${h}:</b> ${esc(b)}</p>`).join("")}</div></details>
     ${e.treasure ? `<div class="enc-treasure">💰 <b>Treasure</b> (on the Loot tab): ${esc(e.treasure).replace(/\n/g, "<br>")}</div>` : ""}
     <textarea data-ef="notes" data-eid="${e.id}" placeholder="Encounter notes: what happened, loot dropped, who fled…" style="min-height:44px;margin-top:8px">${esc(e.notes)}</textarea>
@@ -1799,7 +1804,7 @@ function combatHistoryHTML(e) {
 function foeHideApply(e, list, on) {
   const ids = new Set(list.map(m => m.id));
   list.forEach(m => { if (on) m.hidden = true; else delete m.hidden; });
-  (HOST.tokens || []).forEach(t => { if (t.foeId && t.encounterId === e.id && ids.has(t.foeId)) { if (on) t.hidden = true; else delete t.hidden; } });
+  (HOST.tokens || []).forEach(t => { if (t.foeId && t.encounterId === e.id && ids.has(t.foeId)) { if (on) { t.hidden = true; t.hiddenByFoe = true; } else { delete t.hidden; delete t.hiddenByFoe; } } });
   if (typeof fogSaveLocal === "function") fogSaveLocal();
   if (typeof refreshHostedTokens === "function") refreshHostedTokens();
 }
@@ -1906,12 +1911,12 @@ async function encClick(ev) {
   const a = b.dataset.ea, e = findEnc(c, b.dataset.eid);
   if (a === "saveTemplate" && e) {
     const templates = Array.isArray(c.encounterTemplates) ? c.encounterTemplates : [];
-    const { name, level, mapId, notes, kind, pcInit, enemies } = e;
+    const { name, level, mapId, notes, kind, pcInit, enemies } = e; /* QA 2026-12-19: hiding settings travel with the template */
     c.encounterTemplates = [...templates, {
-      id: uid("template"), name: name || "Encounter", level, mapId, notes, kind,
+      id: uid("template"), name: name || "Encounter", level, mapId, notes, kind, ...(e.groupInit ? { groupInit: true } : {}), ...(e.hideNew ? { hideNew: true } : {}),
       ...(e.bossKit ? {bossConfig:{...e.bossKit.config,owner:""},bossOwnerIndex:enemies.findIndex(m=>m.id===e.bossKit.config.owner)} : {}),
       pcInit: { ...pcInit },
-      enemies: enemies.filter(m=>!encounterAlly(m)).map(({ name, stat, cr, ac, max, init, boss, statEdition, statRef, xp }) => ({ name, stat, cr, ac, max, init, boss, statEdition, statRef, xp }))
+      enemies: enemies.filter(m=>!encounterAlly(m)).map(({ name, stat, cr, ac, max, init, boss, statEdition, statRef, xp, hidden }) => ({ name, stat, cr, ac, max, init, boss, statEdition, statRef, xp, ...(hidden ? { hidden: true } : {}) }))
     }];
     Store.save(c); renderTracker(); toast("Encounter template saved");
     return;
@@ -1926,13 +1931,13 @@ async function encClick(ev) {
       return;
     }
     const fight = newEncounter(null, template.name, template.level, [], {
-      status: "Active", notes: template.notes || "", kind: template.kind, mapId: template.mapId,
+      status: "Active", notes: template.notes || "", kind: template.kind, mapId: template.mapId, ...(template.groupInit ? { groupInit: true } : {}), ...(template.hideNew ? { hideNew: true } : {}),
       pcInit: { ...template.pcInit },
       enemies: (Array.isArray(template.enemies) ? template.enemies : []).filter(Boolean).map(m => {
         const max = Math.max(1, Number(m.max) || 1);
         return { id: uid("m"), name: String(m.name || "Enemy"), stat: String(m.stat || ""),
           cr: Number(m.cr) || 0, ac: Number(m.ac) || 10, max, hp: max,
-          init: m.init === "" || !Number.isFinite(Number(m.init)) ? "" : Number(m.init), cond: "", boss: !!m.boss,
+          init: m.init === "" || !Number.isFinite(Number(m.init)) ? "" : Number(m.init), cond: "", boss: !!m.boss, ...(m.hidden ? { hidden: true } : {}),
           ...(["2014", "2024"].includes(m.statEdition) ? { statEdition: m.statEdition } : {}),
           ...(typeof m.statRef === "string" ? { statRef: m.statRef } : {}), ...(Number.isFinite(m.xp)&&m.xp>=0?{xp:m.xp}:{}) };
       })
@@ -2040,7 +2045,7 @@ async function encClick(ev) {
     return;
   }
   if (a === "dmg" || a === "heal") {
-    const inp = (b.closest("#fightWin") || document).querySelector(`[data-amt="${b.dataset.mid}"]`); const v = Math.abs(parseInt(inp && inp.value) || 0); if (!m || !v || !encounterCreaturePresent(m,e,c)) return;
+    const inp = (b.closest("#fightWin") || document).querySelector(`[data-amt="${b.dataset.mid}"]`); const v = parseInt(inp && inp.value) || 0; /* QA 2026-12-19: a negative amount is ignored, not turned into the same amount */ if (!m || v <= 0 || !encounterCreaturePresent(m,e,c)) return;
     if(a==="heal"&&m.summoned?.companion){
       if(!encounterCompanionHP(m,c,m.hp+v))return;
     }else if (a === "dmg") {
@@ -2052,19 +2057,25 @@ async function encClick(ev) {
       if(amount!==v)toast(m.name+" takes "+amount+" "+type+" damage after defenses ("+v+" before).");
       if(m.hp===0)toast(`${m.name} is down${m.fungal?". Check Undead Fortitude if the damage qualifies.":""}`);
     } else m.hp=Math.min(m.max,m.hp+v);
-  } else if (a === "delMon") { e.enemies = e.enemies.filter(x => x !== m); if (e.turn === b.dataset.mid) e.turn = null; refreshHostedTokens(); }
+  } else if (a === "delMon") {
+    /* QA 2026-12-19: removing the creature whose turn it is hands the turn to the next one in order */
+    if (e.turn === b.dataset.mid && e.status === "Active") { const all = encOrder(c, e), at = all.findIndex(x => x.key === e.turn), nxt = all.slice(at + 1).find(x => !x.down && x.key !== e.turn); e.enemies = e.enemies.filter(x => x !== m); e.turn = nxt ? nxt.key : null; if (!nxt) { const o2 = encOrder(c, e).filter(x => !x.down); if (o2.length) { e.turn = o2[0].key; e.round = (e.round || 1) + 1; } } }
+    else { e.enemies = e.enemies.filter(x => x !== m); if (e.turn === b.dataset.mid) e.turn = null; }
+    refreshHostedTokens(); }
   else if (a === "addMon") {
     const typed = document.querySelector(`[data-addsel="${e.id}"]`).value.trim(), nm = [...document.querySelectorAll("#encMonList option")].map(o => o.value).find(v => v.toLowerCase() === typed.toLowerCase()) || typed, n = clamp(parseInt(document.querySelector(`[data-addn="${e.id}"]`).value) || 1, 1, 20);
     if (!nm) return;
+    try { await dmLoadExtraMonsters(); } catch (_) { /* extra books unavailable: the core list still works */ }
     const catalog = encounterCatalog(c), entry = campaignCreature(c, nm);
     const stored = entry && campaignBestiaryEntryAllowed(c, entry) ? entry : null;
     const monster = catalog?.get(nm);
     if (entry && !stored) { toast("That saved creature is outside the current source or completeness rules. Choose a verified printing."); return; }
     if (!stored && (catalog ? !monster : ![...MON, ...VSTAT].some(m => m[0] === nm))) { toast(`No monster called “${nm}”. Pick one from the search list.`); return; }
-    const have = e.enemies.filter(x => x.stat === nm && !x.boss).length;
+    const same = e.enemies.filter(x => x.stat === nm && !x.boss), have = encNumberBase(same);
+    if (same.length === 1 && same[0].name === nm) same[0].name = nm + " 1"; /* QA 2026-12-19: the first one becomes "1" when a second joins */
     const rows = makeEnemies([{ name: nm, stat: nm, cr: monster?.cr ?? monCR(nm), count: n, boss: false }], stored ? c : undefined);
     if (monster && !stored) rows.forEach(row => { row.ac = monster.ac; row.hp = row.max = monster.hp; row.statEdition = c.sourceRules.edition; row.statRef = bsPrintingRef(monster, row.statEdition); if(Number.isFinite(monster.xp))row.xp=monster.xp; });
-    const names = encFoeNames(e.enemies, nm, n); rows.forEach((r, k) => r.name = names[k]);
+    rows.forEach((r, k) => r.name = (have + n > 1 || same.length) ? `${nm} ${have + k + 1}` : nm);
     /* QA 2026-12-17: added after initiative was rolled, it rolls its own (or joins its group) so it gets a turn */
     if (e.status === "Active" && e.enemies.some(x => x.init !== "" && x.init !== null)) {
       const mate = e.groupInit && e.enemies.find(x => !x.boss && (x.stat || x.name) === nm && x.init !== "" && x.init !== null);
@@ -2093,7 +2104,13 @@ async function encClick(ev) {
     const o = encOrder(c, e).filter(x => !x.down); if (!o.length) return;
     if (bossGate(c,e)) { combatRecord(e,before,"Lair initiative"); Store.save(c); rerenderEnc(c,e); fightOpen(e.id); return; }
     let i = o.findIndex(x => x.key === e.turn); const prevTurn = e.turn, prevRound = e.round || 0;
-    if (i === -1) { e.turn = o[0].key; e.round = e.round || 1; }
+    /* QA 2026-12-19: when the creature whose turn it is has just dropped or been removed, carry on from where it stood in the full order, not from the top */
+    if (i === -1 && e.turn) {
+      const all = encOrder(c, e), at = all.findIndex(x => x.key === e.turn);
+      if (at !== -1) { const nxt = all.slice(at + 1).find(x => !x.down); if (nxt) { e.turn = nxt.key; i = -2; } else { e.turn = o[0].key; e.round = (e.round || 1) + 1; i = -2; } }
+    }
+    if (i === -2) { /* already moved on */ }
+    else if (i === -1) { e.turn = o[0].key; e.round = e.round || 1; }
     else if (i + 1 >= o.length) { e.turn = o[0].key; e.round = (e.round || 1) + 1; }
     else e.turn = o[i + 1].key;
     if (e.status === "Planned") { e.status = "Active"; if(!e.startedAt)e.startedAt=Date.now(); }
@@ -2124,12 +2141,6 @@ campMain.addEventListener("keydown", ev => {
   if (row && ev.target === row && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); row.click(); return; }
   if (ev.key === "Enter" && ev.target.matches?.("input[data-addsel]")) { ev.preventDefault(); ev.target.closest(".add-foe").querySelector('[data-ea="addMon"]').click(); }
 });
-/* QA 2026-12-19: names for n new foes of one kind: numbered past the highest in use, so deleting Goblin 2 and adding one never makes a second Goblin 3 */
-function encFoeNames(enemies, nm, n) {
-  const re = new RegExp("^" + nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " (\\d+)$"), have = enemies.filter(x => x.stat === nm && !x.boss);
-  const top = Math.max(0, ...have.map(x => x.name === nm ? 1 : +((re.exec(x.name) || [])[1]) || 0));
-  return Array.from({ length: n }, (_, k) => (have.length + n > 1) ? `${nm} ${top + k + 1}` : nm);
-}
 function onEncField(ev, commit) {
   const t = ev.target;
   if (commit && t.matches("[data-work-select]")) {
@@ -2163,7 +2174,7 @@ function onEncField(ev, commit) {
     if (f === "mname") m.name = t.value;
     else if (f === "cond") m.cond = t.value;
     else if (f === "init") m.init = t.value === "" ? "" : +t.value;
-    else if (f === "hp") {if(m.summoned&&!encounterCreaturePresent(m,e,c)){t.value=m.hp;return;}if(m.summoned?.companion){if(!encounterCompanionHP(m,c,Number(t.value)))return;}else m.hp = clamp(parseInt(t.value) || 0, 0, encounterAlly(m)?m.max:9999);}
+    else if (f === "hp") {if(m.summoned&&!encounterCreaturePresent(m,e,c)){t.value=m.hp;return;}if(m.summoned?.companion){if(!encounterCompanionHP(m,c,Number(t.value)))return;}else m.hp = clamp(parseInt(t.value) || 0, 0, m.max);}
   }
   if (before) {
     const hero = (c.party || []).find(p => p.id === t.dataset.pid);
@@ -2208,10 +2219,19 @@ function journalFor(c) {
       sections: (x.sections || []).filter(z => !z.dm).map(z => ({ t: z.t || "", x: z.x || "" })) })),
   };
 }
+/* QA 2026-12-19: shared by every way of adding a creature to an encounter */
+function encNumberBase(same) { return same.reduce((mx, x) => Math.max(mx, parseInt((String(x.name).match(/ (\d+)$/) || [])[1]) || 1), 0); }
+function encLateJoin(c, e, rows) {
+  if (e.status === "Active" && e.enemies.some(x => x.init !== "" && x.init !== null)) rows.forEach(r => {
+    const mate = e.groupInit && e.enemies.find(x => !x.boss && (x.stat || x.name) === r.stat && x.init !== "" && x.init !== null);
+    r.init = mate ? mate.init : 1 + Math.floor(Math.random() * 20) + foeInit(r.stat, c, r.statEdition, r.statRef);
+  });
+  if (e.hideNew) rows.forEach(r => { r.hidden = true; });
+}
 function turnsNow() {
   const f = playersFightGet(), c = f && Store.get(f.cid), e = c && findEnc(c, f.eid);
   if (!e || e.status === "Done") return null;
-  return { name: e.name || "Fight", round: e.round || 0, rows: tvInitRows(c, e) };
+  return { name: (e.enemies||[]).some(x => x.hidden) ? "Fight" : (e.name || "Fight"), round: e.round || 0, rows: tvInitRows(c, e) };
 }
 /* the empty Tracker's "Start a blank campaign": stays on the section picked from the side menu */
 $("#campMain").addEventListener("change", e => {
