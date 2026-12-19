@@ -413,14 +413,17 @@ function liveAreaMineUi() {
 const LIVE_WHY_TEXT = {
   joining: "Joining the table…", dropped: "The DM left, waiting…",
   off: "The DM's table has closed. You'll rejoin when the DM goes live again.",
+  failed: "Couldn't connect to the DM's table. This can happen on phone data or a strict network. Try Wi-Fi, then press Retry.",
   removed: "The DM removed you from this table.", replaced: "The table is open on your other screen."
 };
 function liveOverlay() {
   const o = document.getElementById("livePaused"), tx = document.getElementById("livePausedText"), b = document.getElementById("liveRetry"); if (!o) return;
   const p = LIVE.peers.get("dm"), conn = !!(p && p.state === "open" && LIVE.role === "player");
   const rc = document.getElementById("liveConn"); if (rc) rc.hidden = !(conn && p.unsteady);
-  o.hidden = conn;
-  if (conn) return;
+  const dark = conn && LIVEV.dark; /* the DM's Blackout */
+  o.hidden = conn && !dark;
+  if (conn && !dark) return;
+  if (dark) { tx.textContent = "The DM has paused the table."; b.hidden = true; return; }
   const dm = !!(Portal.isDM && Portal.isDM()), why = dm ? null : LIVE.why || (LIVE.joining ? "joining" : null);
   const text = dm ? "This is the players' view." : LIVE_WHY_TEXT[why] || (LIVEV.had ? "The DM's table is paused." : "The DM isn't live yet.");
   if (why === "dropped") { /* the last dots pulse (still with reduced motion) */
@@ -481,10 +484,11 @@ liveOn("scene", m => {
   liveHud(); liveTurnsUi(); liveHandoutUi(); liveRedraw();
 });
 liveOn("map", m => { if (LIVE.role === "player" && m && typeof m.id === "string" && LIVEV.mapImgId !== m.id) { LIVEV.mapImg = null; } });
+liveOn("dark", m => { if (LIVE.role !== "player" || !m) return; LIVEV.dark = m.on === true; liveOverlay(); });
 liveOn("blob", async m => {
   if (LIVE.role !== "player" || !m || !m.blob) return;
   let bmp; try { bmp = await createImageBitmap(m.blob); } catch { return; }
-  if (String(m.id).startsWith("handout:")) { LIVEV.handoutImg = bmp; LIVEV.handoutId = String(m.id).slice(8); liveHandoutUi(); return; }
+  if (String(m.id).startsWith("handout:")) { LIVEV.handoutImg = bmp; LIVEV.handoutId = String(m.id).slice(8); liveHandoutUi(); if (location.hash !== "#live") toast("The DM sent a handout. Open the Live table to read it."); return; }
   if (String(m.id).startsWith("map:")) { LIVEV.mapImg = bmp; LIVEV.mapImgId = String(m.id).slice(4); }
   else { LIVEV.pics.set(String(m.id), bmp); while (LIVEV.pics.size > LIVE_PIC_MAXN) LIVEV.pics.delete(LIVEV.pics.keys().next().value); }
   liveRedraw();
@@ -652,13 +656,13 @@ $("#liveMove").addEventListener("click", () => { LIVEV.mode = "move"; LIVEV.area
 $("#livePing").addEventListener("click", () => { LIVEV.mode = "ping"; LIVEV.areaDraft = null; liveRulerEnd(); liveHud(); liveRedraw(); });
 $("#liveMeasure").addEventListener("click", () => { LIVEV.mode = "measure"; LIVEV.drag = null; LIVEV.areaDraft = null; liveHud(); liveRedraw(); });
 $("#liveDash").addEventListener("click", () => { const t = liveDashToken(); if (t && LIVE.role === "player") liveSend("dm", { t: "dash", id: t.id }); });
-$("#liveStatusBtn").addEventListener("click", () => { LIVEV.statusOpen = !LIVEV.statusOpen; liveStatusUi(); });
+$("#liveStatusBtn").addEventListener("click", () => { LIVEV.statusOpen = !LIVEV.statusOpen; if (LIVEV.statusOpen) { LIVEV.dice.open = false; liveDiceUi(); } liveStatusUi(); });
 $("#liveStatusPanel").addEventListener("click", e => {
   const h = e.target.closest("[data-live-status-tok]"), k = e.target.closest("[data-live-cond]");
   if (h) { LIVEV.statusId = h.dataset.liveStatusTok; liveStatusUi(); }
   else if (k) { liveStatusToggle(k.dataset.liveCond); document.querySelector(`#liveStatusPanel [data-live-cond="${CSS.escape(k.dataset.liveCond)}"]`)?.focus(); }
 });
-$("#liveDice").addEventListener("click", () => { if (!liveStatusToks().length) return; LIVEV.dice.open = !LIVEV.dice.open; liveDiceUi(); });
+$("#liveDice").addEventListener("click", () => { if (!liveStatusToks().length) return; LIVEV.dice.open = !LIVEV.dice.open; if (LIVEV.dice.open) { LIVEV.statusOpen = false; liveStatusUi(); } liveDiceUi(); });
 $("#liveDicePanel").addEventListener("click", e => {
   const st = LIVEV.dice, die = e.target.closest("[data-live-die]"), stp = e.target.closest("[data-live-dstep]"), md = e.target.closest("[data-live-dmode]"), who = e.target.closest("[data-live-dice-who]");
   if (e.target.closest("#liveDiceRoll")) { liveDiceRoll(); return; }

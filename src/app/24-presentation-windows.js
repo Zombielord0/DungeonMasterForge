@@ -70,7 +70,7 @@ function ruDisplaySync(kind, state) {
   const signature = kind === "world"
     ? JSON.stringify([state.source.id, a, a && atlasPins(state.source.id, true), a?.img && ATLAS_PICS.has(a.img)])
     : kind === "dungeon"
-      ? ruDungeonDisplayLive() && JSON.stringify([HOST.key,HOST.fog&&fogEncode(HOST.fog),[...HOST.found],HOST.numbers,$("#mapGrid").checked,tokenPublic(),hostEnc()?.e.bossKit,JSON.stringify(liveAreasPublic()),JSON.stringify(liveBubblesPublic())])
+      ? ruDungeonDisplayLive() && JSON.stringify([HOST.key,HOST.fog&&fogEncode(HOST.fog),[...HOST.found],HOST.numbers,$("#mapGrid").checked,tokenPublic(),hostEnc()?.e.bossKit,JSON.stringify(liveAreasPublic()),JSON.stringify(liveBubblesPublic()),JSON.stringify(bossMapMarkers(currentMap,hostEnc()?.e,true))])
       : JSON.stringify([e && tvInitRows(c, e, { conds: true }), e?.round, e?.bossKit]);
   if (signature === state.signature) return;
   state.signature = signature;

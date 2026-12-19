@@ -577,17 +577,25 @@ function spellRiderDamage(sp) {
 function spellPlan(sp) {
   const d = String(sp.d || ""), h = String(sp.h || "") + " " + d, P = { heal: false, dice: "", flat: 0, type: sp.dt || "", per: "", count: 1, countPer: 0, save: "", half: false, attack: sp.at || "", area: false, mod: false };
   if (spellManualResolution(sp)) return {...P,attack:"",manual:true};
-  const heal = d.match(/regains?\s+(?:a number of\s+)?hit points equal to\s+(\d+d\d+)(\s*(?:\+|plus)\s*your spellcasting ability modifier)?/i);
+  const heal = d.match(/regains?\s+(?:a number of\s+)?hit points equal to\s+(\d+d\d+)(\s*(?:\+|plus)\s*your spellcasting ability modifier)?/i)
+    || d.match(/(?:regains?|restor(?:es?|ing))\s+(?:up to\s+)?(\d+d\d+)(?:\s*(?:\+|plus)\s*\d+)?\s+hit points/i);
   if (heal) { P.heal = true; P.dice = heal[1]; P.mod = !!heal[2]; }
   else {
     let dm = d.match(/(\d+d\d+)(?:\s*\+\s*(\d+))?\s+([A-Za-z]+)\s+damage/i);
     /* book reference spells (the owner's summaries, 2026-11-23) write "3d8 fire to each creature": the first dice before a damage type */
     const typed = sp.ref && d.match(/(\d+d\d+)(?:\s*\+\s*(\d+))?\s+(acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder)\b/i);
     if (typed && (!dm || typed.index < dm.index)) dm = typed;
-    if (dm) { P.dice = dm[1]; P.flat = +(dm[2] || 0); if (!P.type) P.type = cap1(dm[3].toLowerCase()); }
+    if (!dm && !heal) { const plain = d.match(/\btakes?\s+(\d+d\d+)(?:\s*\+\s*(\d+))?\s+damage\b/i); if (plain) dm = [plain[0], plain[1], plain[2], P.type || ""]; }
+    if (dm) { P.dice = dm[1]; P.flat = +(dm[2] || 0); if (!P.type && dm[3]) P.type = cap1(dm[3].toLowerCase()); }
   }
-  const up = h.match(/(?:damage|healing)[^.]*?increases?\s+by\s+(\d+d\d+)\s+for each (?:spell )?slot level above/i)
-    || (sp.ref && String(sp.h || "").match(/\+(\d+d\d+)\b[^.]*?\bper (?:spell )?slot level above/i)); if (up) P.per = up[1];
+  const up = h.match(/(?:damage|healing)[^.]*?(?:increases?|rises?)\s+by\s+(\d+d\d+)\s+(?:for (?:each|every)|per)\s+(?:spell\s+)?(?:slot\s+)?level(?:\s+of\s+higher\s+spell\s+slot)?\s*(?:above|higher|beyond)?/i)
+    || h.match(/\+(\d+d\d+)\s+(?:for (?:each|every)|per)\s+(?:spell\s+)?slot level above/i)
+    || h.match(/(?:damage|healing)[^.]*?(?:increases?|rises?)\s+by\s+(\d+d\d+)\s+(?:for (?:each|every)|per)\s+(?:slot\s+)?level\b/i)
+    || (sp.ref && String(sp.h || "").match(/\+(\d+d\d+)\b[^.]*?\bper (?:spell )?slot level above/i)); if (up) P.per = up[1].replace(/^(\d+)d[lI]0$/, "$1d10");
+  /* "increases by 1d8 for every two slot levels above the 2nd": one extra die per two levels */
+  if (!P.per) { const two = h.match(/(?:damage|healing)[^.]*?(?:increases?|rises?)\s+by\s+(\d+d\d+)\s+for every two\s+(?:spell\s+)?slot levels?/i); if (two) { P.per = two[1]; P.perStep = 2; } }
+  /* flat healing ("restoring 70 Hit Points", +10 per slot level above): shown as a number to apply by hand */
+  if (!P.dice && !P.heal) { const fh = d.match(/\b(?:regains?|restor(?:es?|ing)|heals?)\s+(?:up to\s+)?(\d+)\s+hit points/i); if (fh) { P.flatHeal = +fh[1]; const fp = h.match(/(?:healing|amount of healing)[^.]*?increases?\s+by\s+(\d+)\s+for each (?:spell )?slot level above/i); if (fp) P.flatHealPer = +fp[1]; } }
   const many = d.match(/\b(three|two|four)\s+(?:glowing\s+|fiery\s+)?(darts|rays|beams|bolts)\b/i);
   if (many) { P.count = { two: 2, three: 3, four: 4 }[many[1].toLowerCase()]; if (/(one more|one additional|additional)\s+(dart|ray|beam|bolt)/i.test(h)) P.countPer = 1; }
   /* "a melee spell attack against each of up to five creatures" (Steel Wind Strike): one attack roll and damage roll per target */
@@ -598,7 +606,7 @@ function spellPlan(sp) {
   P.half = /half as much damage|half damage|half (?:as much )?on (?:a )?success|halved on success/i.test(d);
   if (!P.attack) { const at = d.match(/make an? (ranged|melee) spell attack/i); if (at) P.attack = at[1].toLowerCase(); }
   P.area = /\b\d+-foot[- ](?:radius|cone|cube|line|sphere|emanation|cylinder|square)|\beach creature\b/i.test(d);
-  P.cantripTiers = sp.l === 0 && /when you reach 5th level|cantrip upgrade|levels? 5 \(/i.test(d);
+  P.cantripTiers = sp.l === 0 && /when you reach 5th level|cantrip upgrade|levels? 5 \(|(?:add|adds) (?:\d+d\d+|one (?:more )?die|an? (?:extra |additional )?die) at (?:character )?levels? 5|(?:rises?|increases?) (?:to|by)[^.]*?(?:at|when you reach)\s+(?:character )?levels? 5/i.test(h);
   return P;
 }
 // the dice for a cast at this slot level (cantrips grow with character level)
@@ -613,7 +621,7 @@ function spellDice(c, sp, P, slot, caster = spellCaster(c, sp)) {
   if (!P.dice) return "";
   const [n, f] = P.dice.split("d").map(Number), lvl = totalLv(c), tier = P.cantripTiers ? 1 + (lvl >= 5) + (lvl >= 11) + (lvl >= 17) : 1;
   let count = n * tier, face = f;
-  if (P.per && slot > sp.l) { const [pn, pf] = P.per.split("d").map(Number); if (pf === face) count += pn * (slot - sp.l); }
+  if (P.per && slot > sp.l) { const [pn, pf] = P.per.split("d").map(Number); if (pf === face) count += pn * Math.floor((slot - sp.l) / (P.perStep || 1)); }
   const flat = P.flat + (P.heal && P.mod ? c.mods[caster.ab] : 0);
   return `${count}d${face}${flat ? sgn(flat) : ""}`;
 }
@@ -729,6 +737,10 @@ function majestyCast(c,how){
  return "Mantle of Majesty: bonus-action Command, no slot; confirm this turn's Bonus Action.";
 }
 const SUNLIGHT_CAST_UNAVAILABLE = "Unavailable in direct sunlight";
+/* " · 9d6 fire" under a slot button when the spell's dice grow with the slot (cantrips and flat spells show nothing) */
+function castDiceHint(c, sp, L) {
+  try { const P = spellTweak(c, sp, spellPlan(sp)); if (P.manual || !P.dice || !P.per) return ""; return ` · ${spellDice(c, sp, P, L)}${P.type && !P.heal ? " " + P.type.toLowerCase() : ""}`; } catch { return ""; }
+}
 function castOpts(c, sp, ed = edOf(c)) {
   if (spellCastBlocked(c, sp, ed)) return [];
   const R = pcResources(c), opts = [];
@@ -754,7 +766,7 @@ function castOpts(c, sp, ed = edOf(c)) {
     if (ritualEligible) grants.push(ritual);
     return grants;
   }
-  R.filter(r => /^slot\d$/.test(r.key) && +r.key.slice(4) >= sp.l).forEach(r => { const L = +r.key.slice(4), left = resLeft(c, r); opts.push([r.key, ordinal(L), `${left} left`, !left]); });
+  R.filter(r => /^slot\d$/.test(r.key) && +r.key.slice(4) >= sp.l).forEach(r => { const L = +r.key.slice(4), left = resLeft(c, r); opts.push([r.key, ordinal(L), `${left} left${castDiceHint(c, sp, L)}`, !left]); });
   const pact = R.find(r => r.key === "pact"); if (pact) { const L = +(pact.name.match(/level (\d)/) || [])[1]; if (L >= sp.l) opts.push(["pact", `Pact slot (${ordinal(L)})`, `${resLeft(c, pact)} left`, !resLeft(c, pact)]); }
   const psionic=typeof sorcPsionicOption==="function"?sorcPsionicOption(c,sp,ed):null; if(psionic)opts.push(psionic);
   opts.push(...grants,...majestyCastOptions(c,sp,ed),...potentCastOptions(c,sp,ed));
@@ -907,6 +919,8 @@ function castPreview(c, sp, how, ed = edOf(c), selected) {
   if (sp.n === "Heroism" && !sp.hb) parts.push("Temporary HP starts on each target’s turn, not on cast.");
   if(how==="freeContactPatron"&&sp.n==="Contact Other Plane")parts.push("Contact your patron; automatically succeed on the spell’s saving throw.");
   if (P.dice) parts.push(`${P.heal ? "heals" : "deals"} ${spellDice(c, sp, P, slot, K)}${P.type && !P.heal ? " " + P.type.toLowerCase() : ""}${count > 1 ? ` × ${count}` : ""}`);
+  if (P.flatHeal && !P.manual) parts.push(`heals ${P.flatHeal + (P.flatHealPer || 0) * up} HP (apply by hand)`);
+  if (!P.dice && !P.flatHeal && !P.manual && !sp.rulesSummary && /\d+d\d+\s+(?:[A-Za-z]+\s+)?damage|(?:regains?|restor\w+)\s+\d*d?\d+\s+hit points/i.test(String(sp.d || ""))) parts.push("dice not read automatically: roll from the spell text");
   const life=revisedLifeHealing(c,P,slot,how);
   if(life.bonus)parts.push("Disciple of Life +"+life.bonus+(ed==="2024"?" HP on casting turn":" HP"));
   if(life.maximum)parts.push("Supreme Healing: maximum healing dice");
@@ -1022,7 +1036,7 @@ function castDialog(c, ed, name, o = {}) {
   const limits = sources.filter(source=>source.restriction)
     .map(source=>`${source.name} grant: ${source.restriction}.`);
   const preparation = sources.length ? `<p class="hint">${grantedSpellStatus(sp.l, sources)} · ${esc(sources.map(spellGrantLabel).join(" / "))}</p>${limits.length?`<p class="hint">${esc(limits.join(" "))}</p>`:""}` : "";
-  actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p class="hint">${esc(sp.hb?"Homebrew":sp.src?dmBook(sp.src).name:"SRD "+ed)}</p>${preparation}${rules}${ccSpellHTML(c,sp,ed)}${cast}`);
+  actDialog(`<h3 id="actTitle">${esc(sp.n)}</h3><p class="hint">${esc(sp.hb?"Homebrew":sp.src?dmBook(sp.src).name:srdSpellSource(ed))}</p>${preparation}${rules}${ccSpellHTML(c,sp,ed)}${cast}`);
   const m = $("#actBox"); if (m) m.classList.add("spell-box");
   castSupportTargetsUpdate();
 }

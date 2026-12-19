@@ -24,8 +24,8 @@ const server = http.createServer((req, res) => {
   // a screen point for a spot on the map, in squares
   const at = (X, Y) => p.evaluate(([X, Y]) => { const r = $("#mapCanvas").getBoundingClientRect(), d = currentMap; return { x: r.left + X / d.W * r.width, y: r.top + (TOP + Y * CS) / (d.H * CS + TOP) * r.height }; }, [X, Y]);
   const settle = async () => { await p.evaluate(async () => { $("#mapWrap").scrollIntoView({ block: "start" }); let last = "", same = 0; for (let k = 0; k < 60 && same < 5; k++) { await new Promise(r => requestAnimationFrame(r)); const t = $("#mapCanvas").getBoundingClientRect().top.toFixed(1); same = t === last ? same + 1 : 0; last = t; } }); };
-  const drag = async (a, b) => { const A = await at(...a), B = await at(...b); await p.mouse.move(A.x, A.y); await p.mouse.down(); await p.mouse.move((A.x + B.x) / 2, (A.y + B.y) / 2, { steps: 3 }); await p.mouse.move(B.x, B.y, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(120); };
-  const click = async (X, Y) => { const A = await at(X, Y); await p.mouse.click(A.x, A.y); await p.waitForTimeout(100); };
+  const drag = async (a, b) => { await settle(); const A = await at(...a), B = await at(...b); await p.mouse.move(A.x, A.y); await p.mouse.down(); await p.mouse.move((A.x + B.x) / 2, (A.y + B.y) / 2, { steps: 3 }); await p.mouse.move(B.x, B.y, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(120); };
+  const click = async (X, Y) => { await settle(); const A = await at(X, Y); await p.mouse.click(A.x, A.y); await p.waitForTimeout(100); };
   const tool = async t => { await p.click(`[data-medtool="${t}"]`); await p.waitForTimeout(60); };
   const rec = () => p.evaluate(() => JSON.parse(JSON.stringify(currentMap.rec)));
 
@@ -110,6 +110,7 @@ const server = http.createServer((req, res) => {
   check("Edit map turns a generated dungeon into a drawn map with the same rooms, floor, doors and furniture", after.kind === "drawn" && after.rooms === before.rooms && after.floor === before.floor && after.props === before.props && after.doors === before.doors, JSON.stringify({ before, after }));
   // the drawing survives a refresh
   await p.reload(); await p.waitForFunction(() => typeof medStart === "function"); await p.waitForTimeout(300);
+  await p.evaluate(() => mapMode("build"));
   check("after a refresh, Continue my last drawing is offered and brings it back", await p.evaluate(() => !$("#medResume").hidden));
   await p.click("#medResume"); await p.waitForTimeout(300);
   check("…and it's the same drawing", await p.evaluate(() => currentMap.kind === "drawn" && MED.on && currentMap.rooms.length > 5));

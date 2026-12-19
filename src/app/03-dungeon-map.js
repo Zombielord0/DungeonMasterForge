@@ -424,10 +424,15 @@ function mapDrawDoors(g, d, st, player, found) {
     if (dr.kind === "locked") { g.fillStyle = st.ink; g.beginPath(); g.arc(ex, ey, 2.2, 0, 7); g.fill(); }
   });
 }
+/* QA 2026-12-19: the last generated map's settings, so a refresh brings the same dungeon back (a device choice, not in backups) */
+const MAP_LAST_LS = "dmforge.maplast.v1";
+function mapRestoreLast() { try { const p = JSON.parse(localStorage.getItem(MAP_LAST_LS) || "null"); if (p && p.seed && ["small", "medium", "large"].includes(p.size)) setMapForm(p); } catch { /* start fresh */ } }
+let MAP_HIDE_TREASURE = false;
 function mapDrawIcons(g, d, st, player) {
   const ink = st.dark ? "#e7d9b8" : st.ink;
   d.rooms.forEach(o => (o.icons || []).forEach(ic => {
     if (player && (ic.m === "trap" || ic.m === "down")) return;
+    if (player && MAP_HIDE_TREASURE && ic.m === "chest") return; /* the player copy's "Include treasure icons" box, off by default */
     const X = ic.x * CS, Y = ic.y * CS;
     if (ic.m === "up" || ic.m === "down") {
       g.strokeStyle = ink; g.lineWidth = 1.4; g.beginPath();
@@ -605,10 +610,10 @@ function mapRunEncounter(i) {
   const groups = parseEncText(o.enc.text); if (!groups.length) { toast("Couldn't read the monsters in that fight."); return; }
   c.encounters = c.encounters || [];
   /* this room's fight again (not finished): reopen it rather than adding a copy (owner, 2026-11-25) */
-  const name = `${d.params.name} · Room ${o.num}: ${o.type || o.name || "Room"}`;
-  let e = c.encounters.find(x => x.kind === "map" && x.room === o.num && x.name === name && x.status !== "Done"), added = false;
+  const name = `${d.params.name} · Room ${o.num}: ${o.type || o.name || "Room"}`, mapSeedKey = String(d.params.seed ?? d.params.id ?? ""); /* QA 2026-12-19: two maps with one name no longer share a room fight */
+  let e = c.encounters.find(x => x.kind === "map" && x.room === o.num && x.name === name && x.status !== "Done" && (!x.mapSeed || x.mapSeed === mapSeedKey)), added = false;
   if (!e) {
-    e = newEncounter(null, name, d.params.level || c.currentLevel || 1, groups, { kind: "map", room: o.num, notes: `From the map “${d.params.name}”, room ${o.num}.` }, c);
+    e = newEncounter(null, name, d.params.level || c.currentLevel || 1, groups, { kind: "map", room: o.num, mapSeed: mapSeedKey, notes: `From the map “${d.params.name}”, room ${o.num}.` }, c);
     c.encounters.push(e); added = true;
   }
   /* started straight away: the monsters' initiative rolled, round 1, so the turn order is filled in */
@@ -656,9 +661,9 @@ function mapOpenSaved(m, campaignId) {
   }
   mapShowBuild(); /* the tab's mode (03e-map-modes.js): a map opened from a card, the Tracker or the World shows in Build */
   if (m.kind === "image") return imgOpenSaved(m);
-  if (m.kind === "drawn") { medStop(); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens); medOpen(m); return; }
+  if (m.kind === "drawn") { medStop(); fogSeedFromSaved(m, fogKey(m)); medOpen(m); return; }
   setMapForm(m);
-  if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens);
+  fogSeedFromSaved(m, fogKey(m));
   HOST.key = null; location.hash = "map"; renderMap();
 }
 function setMapForm(p) { $("#mapStyle").value = MAP_STYLES[p.style] ? p.style : "parchment"; $("#mapName").value = p.name; $("#mapTheme").value = p.theme; $("#mapSize").value = p.size; $("#mapRooms").value = p.rooms; $("#mapLevel").value = p.level; $("#mapParty").value = p.party; $("#mapSeed").value = p.seed; }
@@ -668,6 +673,7 @@ function renderMap() {
   const p = readMapForm();
   const cap = { small: 10, medium: 16, large: 24 }[p.size];
   currentMap = generateDungeon({ ...p, rooms: Math.min(p.rooms, cap) });
+  try { localStorage.setItem(MAP_LAST_LS, JSON.stringify(p)); } catch { /* full: only the refresh memory is lost */ }
   hostLoad(currentMap); drawMapDM(); if (HOST.on) hostSend();
   $("#roomKey").innerHTML = roomKeyHTML(currentMap) + (currentMap.rooms.length < p.rooms ? `<p class="hint">Only ${currentMap.rooms.length} rooms fit on this map size. Try a larger size.</p>` : ""); fogKeyButtons();
 }
@@ -675,19 +681,22 @@ $("#mapForm").addEventListener("submit", e => { e.preventDefault(); $("#mapSeed"
 ["#mapTheme", "#mapStyle", "#mapSize", "#mapRooms", "#mapLevel", "#mapParty", "#mapGrid"].forEach(id => $(id).addEventListener("change", () => {
   // on an imported map, the grid lines and party settings just redraw; any other setting means "make me a dungeon"
   if (currentMap && currentMap.kind === "drawn") { medFormChange(id); return; } // a drawn map keeps its drawing
-  if (currentMap && currentMap.kind === "image" && ["#mapGrid", "#mapLevel", "#mapParty"].includes(id)) { drawMapDM(); if (HOST.on) hostSend(); } else renderMap();
+  if (currentMap && currentMap.kind === "image") { /* QA 2026-12-19: never swap an imported picture for a random dungeon by accident */
+    if (["#mapGrid", "#mapLevel", "#mapParty"].includes(id)) { drawMapDM(); if (HOST.on) hostSend(); } else toast("An imported picture keeps its own look and size. Press Generate Dungeon for a new dungeon.");
+  } else renderMap();
 }));
-$("#mapName").addEventListener("change", () => currentMap && currentMap.kind === "drawn" ? medFormChange("#mapName") : renderMap()); $("#mapSeed").addEventListener("change", () => { if (!currentMap || currentMap.kind !== "drawn") renderMap(); });
+$("#mapName").addEventListener("change", () => currentMap && currentMap.kind === "drawn" ? medFormChange("#mapName") : currentMap && currentMap.kind === "image" ? toast("Rename an imported picture in its own Name box.") : renderMap()); $("#mapSeed").addEventListener("change", () => { if (!currentMap || (currentMap.kind !== "drawn" && currentMap.kind !== "image")) renderMap(); });
 $("#mapCopyKey").addEventListener("click", async () => { if (!currentMap) return; try { await navigator.clipboard.writeText(currentMap.kind === "image" ? imgKeyText(currentMap) : currentMap.kind === "drawn" ? medKeyText(currentMap) : roomKeyText(currentMap)); toast("Room key copied"); } catch { toast("Couldn't copy here — select the key text instead"); } });
 $("#mapDownload").addEventListener("click", () => {
   if (!currentMap) return;
   const cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { scale: 2 });
   cv.toBlob(blob => saveFile(mapFileName() + ".png", blob), "image/png");
 });
-function mapFileName() { return currentMap.params.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "dungeon"; }
+function mapFileName() { return currentMap.params.name.replace(/[^\p{L}\p{N}_\- ]+/gu, "").trim().replace(/\s+/g, "-") || "dungeon"; }
 $("#mapDownloadPlayer").addEventListener("click", () => {
   if (!currentMap) return;
-  const cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, numbers: true, scale: 2 });
+  const cv = document.createElement("canvas"); MAP_HIDE_TREASURE = !$("#mapPlayerTreasure").checked;
+  try { drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, numbers: true, scale: 2 }); } finally { MAP_HIDE_TREASURE = false; }
   cv.toBlob(blob => saveFile(mapFileName() + "-players.png", blob), "image/png");
 });
 /* the map on screen as a saved entry (generated: its settings; imported: imgRecord, no picture), with its fog and tokens */
@@ -702,7 +711,10 @@ $("#mapSave").addEventListener("click", () => {
   const id = $("#mapCampaign").value; const c = Store.get(id);
   if (!c || !currentMap) { toast("Create a campaign first"); return; }
   c.maps = c.maps || [];
-  c.maps.unshift(mapEntryNow(c));
+  const entry = mapEntryNow(c), same = c.maps.findIndex(x => x && fogKey(x) === fogKey(entry) && (x.name || "") === (entry.name || ""));
+  /* the same map saved again updates its entry (with the fog and tokens now) instead of piling up copies (QA 2026-12-19) */
+  if (same >= 0) { c.maps[same] = { ...entry, id: c.maps[same].id }; Store.save(c); toast(`Map updated in “${c.name}”`); if (activeId === id) renderTracker(); return; }
+  c.maps.unshift(entry);
   Store.save(c); toast(`Map saved to “${c.name}”`); if (activeId === id) renderTracker();
 });
 /* World places: which place the map on screen belongs to (set when it's opened from the World tab) */
@@ -850,7 +862,11 @@ $("#mapImportFile").addEventListener("change", async e => {
     if (m.fog) fogStorePut(fogKey(imgRecord(d)), m.fog, m.found || [], m.tokens);
     imgUse(d, `“${d.params.name}” loaded.`); return;
   }
-  if (m.kind === "drawn") { medStop(); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens); medOpen(m, `“${m.name}” loaded.`); return; }
+  if (m.kind === "drawn") {
+    for (const [k, url] of Object.entries(j.propPics && typeof j.propPics === "object" ? j.propPics : {})) { if (!/^prop-[\w-]+$/.test(k) || typeof url !== "string" || !url.startsWith("data:image/")) continue; try { const r = await loadImageCanvas(url); MED_PICS.set(k, r.cv); await MAPIMG.put(k, await canvasBlob(r.cv)); } catch { /* that picture stays an empty box */ } }
+    medStop(); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens); medOpen(m, `“${m.name}” loaded.`); return;
+  }
+  if (!["small", "medium", "large"].includes(m.size) || typeof m.theme !== "string") { toast("That map file is missing its size or theme, so it can't be opened."); return; } /* QA 2026-12-19 */
   setMapForm(m); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens);
   mapShowBuild(); HOST.key = null; location.hash = "map"; renderMap(); toast(`“${m.name}” loaded.`);
 });
@@ -858,17 +874,21 @@ async function imgOpenSaved(m) {
   let blob = null; try { blob = await MAPIMG.get(m.imgId); } catch { /* storage unavailable */ }
   if (!blob) { toast("This map's picture isn't on this computer. Use Import → Map file to load it."); return; }
   const loaded = await loadImageCanvas(blob), d = imageMapBuild(m, loaded.cv);
-  if (m.fog) fogStorePut(fogKey(imgRecord(d)), m.fog, m.found || [], m.tokens);
+  fogSeedFromSaved(m, fogKey(imgRecord(d)));
   imgUse(d);
 }
 // exporting
-function mapFogForExport(key) { if (HOST.fog && HOST.key === key) return { fog: fogEncode(HOST.fog), found: [...HOST.found] }; const e = fogStoreRead()[key]; return e ? { fog: e.f, found: e.s || [] } : {}; }
+function mapFogForExport(key) { if (HOST.fog && HOST.key === key) return { fog: fogEncode(HOST.fog), found: [...HOST.found], tokens: JSON.parse(JSON.stringify(HOST.tokens || [])) }; const e = fogStoreRead()[key]; return e ? { fog: e.f, found: e.s || [], tokens: e.k || [] } : {}; }
 $("#mapExportFile").addEventListener("click", async () => {
   const d = currentMap; if (!d) return;
   if (d.kind === "image") {
     const rec = imgRecord(d), image = await new Promise(res => { const r = new FileReader(); canvasBlob(d.img).then(b => { r.onload = () => res(r.result); r.readAsDataURL(b); }); });
     saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...rec, ...mapFogForExport(fogKey(rec)) }, image }));
-  } else if (d.kind === "drawn") { const rec = drawnRecord(d); saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...rec, ...mapFogForExport(fogKey(rec)) } })); }
+  } else if (d.kind === "drawn") {
+    const rec = drawnRecord(d), propPics = {}; /* QA 2026-12-19: uploaded furniture pictures travel with the file */
+    for (const k of new Set((rec.props || []).filter(p => p.k === "img").map(p => p.img))) { const cv = MED_PICS.get(k); if (cv) propPics[k] = cv.toDataURL("image/png"); }
+    saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...rec, ...mapFogForExport(fogKey(rec)) }, propPics }));
+  }
   else saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...d.params, ...mapFogForExport(fogKey(d.params)) } }));
   toast("Map file downloaded.");
 });
@@ -993,8 +1013,10 @@ function fogKeyButtons() {
 }
 function hostLoad(d) {
   const key = fogKey(d.params); if (HOST.key === key && HOST.fog) return;
-  const saved = fogLoadLocal(key);
+  const saved = fogLoadLocal(key), hadParty = (HOST.tokens || []).some(t => t.kind === "pc");
   HOST.key = key; HOST.fog = saved ? saved.fog : fogNew(d); HOST.found = saved ? saved.found : new Set(); HOST.undo = []; HOST.tokens = saved && saved.tokens ? saved.tokens : []; HOST.light = saved ? saved.light : liveLightSettings(null); HOST.seen = saved ? saved.seen : {}; LIVE_LC = null; LIVE_VIEW_AS = ""; tokListRender();
+  /* QA 2026-12-19: a new map while the table is live: tell the DM the party isn't on it yet */
+  if (hadParty && typeof LIVE !== "undefined" && LIVE.role === "dm" && !HOST.tokens.some(t => t.kind === "pc") && ((curCampForMap() || {}).party || []).some(p => p.name)) toast("The party isn't on this new map yet. Press Add party tokens under Tokens to put them on it.");
   if (HOST.on) hostSend();
 }
 function hostStatus() {
@@ -1055,7 +1077,8 @@ function tvInitRows(c, e, o = {}) {
   // Shared-turn companions are displayed with the owner without adding an initiative step.
   const rows=encOrder(c,e).flatMap(row=>row.foe?[row]:[row,...e.enemies.filter(m=>m.summoned?.duringOwner&&encounterAllyOwner(m)===row.key&&encounterCreaturePresent(m,e,c))
     .map(m=>({key:m.id,name:m.name,foe:true,ally:true,ownerTurn:row.key}))]);
-  return rows.map(row => {
+  /* an enemy the DM has hidden (m.hidden) is in nobody's turn order until revealed: not on the TV, players' phones or the live table */
+  return rows.filter(row => !(row.foe && e.enemies.find(x => x.id === row.key)?.hidden)).map(row => {
     const m = row.foe ? e.enemies.find(x => x.id === row.key) : null;
     const state = !m ? "" : m.hp <= 0 ? "Down" : m.hp <= m.max / 2 ? "Bloodied" : "";
     const alias = m && (HOST.tokens || []).find(t => t.foeId === m.id && typeof t.alias === "string"); /* a disguised foe keeps its disguise in the turn order too */
@@ -1117,6 +1140,9 @@ function handoutWriting(title, text) {
   const wrap = f => { meas.font = `italic ${f}px 'Crimson Pro', Georgia, serif`; const out = []; String(text).split(/\n/).forEach(par => { let line = ""; par.split(/\s+/).forEach(w => { const t = line ? line + " " + w : w; if (meas.measureText(t).width > W - 2 * M && line) { out.push(line); line = w; } else line = t; }); out.push(line); }); return out; };
   let fs = 60, lines = wrap(fs);
   while (fs > 22 && top + lines.length * fs * 1.4 > MAXH - M) { fs -= 2; lines = wrap(fs); }
+  /* QA 2026-12-19: a letter too long for one screen is cut at the last line that fits, and the DM is told */
+  const fit = Math.max(1, Math.floor((MAXH - M - top) / (fs * 1.4)));
+  if (lines.length > fit) { lines = lines.slice(0, fit); lines[fit - 1] = lines[fit - 1].replace(/\s*\S*$/, "") + " …"; toast("That handout is too long for one screen, so it was cut off. Split it into two handouts."); }
   const H = Math.max(900, Math.min(MAXH, Math.round(top + lines.length * fs * 1.4 + M)));
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
   g.fillStyle = "#e9dcbd"; g.fillRect(0, 0, W, H);
@@ -1159,7 +1185,11 @@ function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for 
       ? (t.encounterId === f?.e.id && enemies.find(m => m.id === t.foeId))
       : enemies.find(m => m.name === t.name) || enemies.find(m => m.name === tokBase(t.name));
     const state = !foe ? "" : foe.hp <= 0 ? "Down" : foe.hp <= foe.max / 2 ? "Bloodied" : "";
-    return { ...t, state, marks: tokMarkNames(t, c, mf) };
+    /* a token of an enemy the DM hid stays hidden whichever map it is on (hiding only edits the open map's tokens) */
+    /* QA 2026-12-19: a token hidden only because its enemy was hidden follows that enemy, so revealing the enemy on another map shows it here; a token with no link follows the enemy of the same name */
+    const link = t.kind === "foe" && t.foeId && t.encounterId ? findEnc(c, t.encounterId)?.enemies.find(m => m.id === t.foeId) : null;
+    const hid = (t.hidden && !(t.hiddenByFoe && link && !link.hidden)) || !!link?.hidden || !!foe?.hidden;
+    return { ...t, state, hidden: hid ? true : undefined, marks: tokMarkNames(t, c, mf) };
   });
 }
 /* the tokens every player-facing picture may show (the TV, the Player Display): never one the DM has hidden */
@@ -1177,7 +1207,9 @@ function tokFree(tx, ty) { // the nearest floor square to (tx,ty) without a toke
 function tokAdd(name, kind, room, source = {}) {
   const d = currentMap; if (!d || !name) return;
   const o = (room && d.rooms.find(r => r.num === room)) || d.rooms[0], [x, y] = o ? tokFree(o.cx, o.cy) : tokFree(d.W >> 1, d.H >> 1);
-  HOST.tokens.push({ id: uid("t"), name: tokName(String(name).slice(0, 36)), kind, x, y, campaignId: curCampForMap()?.id || null, ...source });
+  const tok = { id: uid("t"), name: tokName(String(name).slice(0, 36)), kind, x, y, campaignId: curCampForMap()?.id || null, ...source };
+  if (source.foeId && source.encounterId) { const enc = findEnc(curCampForMap(), source.encounterId); if (enc?.enemies.find(m => m.id === source.foeId)?.hidden) tok.hidden = true; } /* a hidden enemy's token starts hidden */
+  HOST.tokens.push(tok);
 }
 /* a name already on the map gets numbered: the first "Goblin" becomes "Goblin 1", the next is "Goblin 2" (2026-11-24) */
 const tokBase = n => String(n).replace(/ \d+$/, "");
@@ -1214,7 +1246,7 @@ $("#tokList").addEventListener("click", e => {
   const marks = e.target.closest("[data-tokmarks]");
   if (marks) { liveCondOpen(marks.dataset.tokmarks); return; }
   const hide = e.target.closest("[data-tokhide]");
-  if (hide) { const t = HOST.tokens.find(x => x.id === hide.dataset.tokhide); if (t) { if (t.hidden) delete t.hidden; else t.hidden = true; tokChanged(); } return; }
+  if (hide) { const t = HOST.tokens.find(x => x.id === hide.dataset.tokhide); if (t) { const on = !t.hidden; if (t.foeId && t.encounterId) { const c = curCampForMap(), enc = findEnc(c, t.encounterId), m = enc?.enemies.find(x => x.id === t.foeId); if (m) { foeHideApply(enc, [m], on); Store.save(c); if (typeof rerenderEnc === "function") rerenderEnc(c, enc); return; } } if (on) t.hidden = true; else delete t.hidden; tokChanged(); } return; }
   const real = e.target.closest("[data-tokreal]");
   if (real) { const t = HOST.tokens.find(x => x.id === real.dataset.tokreal); if (t) { delete t.alias; tokChanged(); } return; }
   const a = e.target.closest("[data-tokalias]"); if (!a) return;
@@ -1254,6 +1286,8 @@ $("#hostStart").addEventListener("click", () => hostLive() ? hostStop() : hostSt
 /* ---- fog: kept on this computer while playing; goes into a campaign only on Save ---- */
 const FOG_LS = "dmforge.fog.v1", FOG_KEEP = 40;
 function fogStoreRead() { try { return JSON.parse(localStorage.getItem(FOG_LS) || "{}"); } catch { return {}; } }
+/* a saved map only seeds the fog when this browser has none for it: the fog kept while playing is newer than the copy made at Save (QA 2026-12-19) */
+function fogSeedFromSaved(m, key) { if (m.fog && !fogStoreRead()[key]) fogStorePut(key, m.fog, m.found || [], m.tokens); }
 function fogStorePut(key, fogStr, found, tokens, light, seen) {
   const all = fogStoreRead(); all[key] = { f: fogStr, s: found, k: tokens || [], t: Date.now() };
   if (light) all[key].l = light; if (seen && Object.keys(seen).length) all[key].v = seen; /* stage 3: lighting settings and what each player has seen */
@@ -1266,7 +1300,7 @@ function fogLoadLocal(key) {
   return { fog: fogDecode(e.f, currentMap.W * currentMap.H), found: new Set(e.s || []), tokens: (e.k || []).filter(t => t.x < currentMap.W && t.y < currentMap.H), light: liveLightSettings(e.l), seen: liveSeenDecode(e.v, currentMap.W * currentMap.H) };
 }
 function fogChanged() { fogSaveLocal(); drawMapDM(); hostSend(); if (typeof runSetupUi === "function") runSetupUi(); }
-function fogSnap() { HOST.undo.push({ f: HOST.fog.slice(), s: new Set(HOST.found) }); if (HOST.undo.length > 50) HOST.undo.shift(); }
+function fogSnap() { HOST.undo.push({ f: HOST.fog.slice(), s: new Set(HOST.found), k: (HOST.tokens || []).map(t => [t.id, t.x, t.y]) } /* token squares too, so a dragged token can be undone (QA 2026-12-19) */); if (HOST.undo.length > 50) HOST.undo.shift(); }
 // which map square is under the mouse; fx/fy are fractions of the whole picture (for pings)
 function canvasCell(e) {
   const cv = $("#mapCanvas"), d = currentMap; if (!d) return null;
@@ -1297,14 +1331,14 @@ $("#mapCanvas").addEventListener("pointerdown", e => {
     toast(HOST.found.has(k) ? "Secret door found: now shown on the TV" : "Secret door hidden again");
   } else if (t === "token") {
     const tk = mapCampaignTokens().find(k => k.x === c.x && k.y === c.y); if (!tk) { toast("Press on a token and drag it. Add tokens under Tokens below."); return; }
-    HOST.tokDrag = tk; e.target.setPointerCapture(e.pointerId);
+    HOST.tokDrag = tk; HOST.tokSnap = false; e.target.setPointerCapture(e.pointerId);
   } else {
     fogSnap(); fogDrag = { t, v, x: c.x, y: c.y, cx: c.x, cy: c.y }; e.target.setPointerCapture(e.pointerId);
     if (t === "brush") { fogPaint(HOST.fog, d, c.x, c.y, +$("#fogSize").value, v); fogChanged(); } else fogBoxPreview();
   }
 });
 $("#mapCanvas").addEventListener("pointermove", e => {
-  if (HOST.tokDrag) { const c = canvasCell(e), k = HOST.tokDrag; if (c && c.inGrid && (c.x !== k.x || c.y !== k.y) && !mapCampaignTokens().some(o => o !== k && o.x === c.x && o.y === c.y)) { k.x = c.x; k.y = c.y; drawMapDM(); } return; }
+  if (HOST.tokDrag) { const c = canvasCell(e), k = HOST.tokDrag; if (c && c.inGrid && (c.x !== k.x || c.y !== k.y) && !mapCampaignTokens().some(o => o !== k && o.x === c.x && o.y === c.y)) { if (!HOST.tokSnap) { HOST.tokSnap = true; const was = [k.x, k.y]; k.x = c.x; k.y = c.y; fogSnap(); HOST.undo[HOST.undo.length - 1].k = HOST.undo[HOST.undo.length - 1].k.map(r => r[0] === k.id ? [r[0], was[0], was[1]] : r); } k.x = c.x; k.y = c.y; drawMapDM(); } return; }
   if (!fogDrag) return; const c = canvasCell(e); if (!c) return;
   const x = Math.max(0, Math.min(currentMap.W - 1, c.x)), y = Math.max(0, Math.min(currentMap.H - 1, c.y));
   if (x === fogDrag.cx && y === fogDrag.cy) return; fogDrag.cx = x; fogDrag.cy = y;
@@ -1324,7 +1358,19 @@ function fogBoxPreview() {
 }
 $("#fogAll").addEventListener("click", () => { if (!HOST.fog) return; fogSnap(); HOST.fog.fill(1); fogChanged(); });
 $("#fogNone").addEventListener("click", () => { if (!HOST.fog) return; fogSnap(); HOST.fog.fill(0); fogChanged(); });
-$("#fogUndo").addEventListener("click", () => { const u = HOST.undo.pop(); if (!u) { toast("Nothing to undo"); return; } HOST.fog = u.f; HOST.found = u.s; fogChanged(); });
+function fogUndoNow() {
+  const u = HOST.undo.pop(); if (!u) { toast("Nothing to undo"); return; } HOST.fog = u.f; HOST.found = u.s;
+  for (const [id, x, y] of u.k || []) { const t = (HOST.tokens || []).find(o => o.id === id); if (t) { t.x = x; t.y = y; } }
+  fogChanged();
+}
+$("#fogUndo").addEventListener("click", fogUndoNow);
+/* Ctrl+Z in Run undoes the last fog or token change (QA 2026-12-19) */
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== "z" || typeof MAPMODE === "undefined" || MAPMODE.m !== "run" || e.defaultPrevented) return;
+  if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+  if (document.querySelector("#fightWin, #modal.open")) return;
+  e.preventDefault(); fogUndoNow();
+});
 $("#roomKey").addEventListener("click", e => {
   const b = e.target.closest("[data-fogroom]"); if (!b || !hostOn() || !currentMap) return;
   const d = currentMap, o = d.rooms.find(r => r.num === +b.dataset.fogroom); if (!o) return;
