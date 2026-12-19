@@ -40,6 +40,8 @@ const S = {
   published: {},       // DM: the JSON last sent for each, so only changes are sent
   shareTask: null,     // serialize explicit saves with background publication
   hbReqs: [],          // homebrew waiting for the DM: a player's own, or (DM) everyone's
+  partyPick: null,     // just joined as a player: { campId, userId, code, displayName } until the campaign has loaded
+  autoParty: null,     // "Make a new character" was chosen: { campId, userId }; the next saved character joins the party
 };
 
 const Portal = window.Portal = {
@@ -67,6 +69,7 @@ const Portal = window.Portal = {
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
   publishCampaignRules: tracker => publishShared(tracker),
   inParty: partyIncludes, changeParty,
+  draftSaved: c => partyPickSaved(c),
   /* C8.4: may this page change a sheet (fight damage, area effects)? The DM: party sheets and their own; a player: their own.
      A sheet the server hasn't heard of yet is this person's own. The server checks every save again. */
   canChangeSheet: id => {
@@ -375,6 +378,8 @@ function showSetup(note = "", mode = "") {
     if (S.privateMode && (pcIsDraft(currentPC) || !await flushPrivate())) { gateError(g,"Save your private changes first."); busy(e.target,false); return; }
     const r = await api("join", { method: "POST", body: { code: $("#jCode").value, displayName: $("#jName").value } });
     if (!r.ok) { gateError(g, r.data.error || "Couldn't join just now"); busy(e.target, false); return; }
+    /* a first-time player is asked which character to bring once the campaign has loaded (showPartyPick) */
+    S.partyPick = r.data.joined && r.data.role === "player" ? { campId: r.data.id, userId: S.user.id, code: $("#jCode").value, displayName: r.data.displayName } : null;
     localStorage.removeItem(PRIVATE_KEY + S.user.id); localStorage.removeItem(LATER_KEY + S.user.id); localStorage.setItem(CAMP_KEY, r.data.id); await enter();
   };
   const dmForm = g.querySelector("#dmForm");
@@ -608,6 +613,77 @@ async function enter() {
   clearTimeout(S.privateTimer); S.privateMode = false; S.privateSaved.clear(); S.privateConflicts.clear(); S.privateConfirmedAt = 0;
   await startDocs();
   await startCloud({ openRoster: entry?.view === "roster" });
+  const pick = S.partyPick; S.partyPick = null;
+  if (pick) await showPartyPick(pick);
+}
+
+/* ------------------------------------------------------------ a new player's first character
+   Right after a player joins a campaign for the first time: bring a character from their roster (a sheet of theirs already
+   in this campaign, or a copy of a private character), or make a new one, which joins the party once it's saved. */
+function partyPickLabel(c) {
+  try { if (CharacterProgression.isGestalt(c) || (c.multi || []).length) return classLine(c); } catch { }
+  let race = c.race || "";
+  try { race = speciesName(edOf(c), c.race) || race; } catch { }
+  return `Lv ${Number(c.level) || 1} ${race} ${c.cls || ""}`.replace(/\s+/g, " ").trim();
+}
+async function showPartyPick(pick) {
+  const { campId, userId } = pick;
+  const here = () => Portal.cloud && S.charactersLoaded && S.camp?.id === campId && S.user?.id === userId && !isDM();
+  const busyGate = () => { if (!$("#gate.open")) return false; toast("To bring a character to the party, open its sheet and choose Add to campaign by code, or make a new one."); return true; };
+  if (!here() || busyGate()) return;
+  const mine = PCS.roster.filter(c => !pcIsDraft(c) && !S.party.has(c.id) && S.owners.get(c.id)?.id === userId);
+  const r = await api("me/docs?scope=private-characters").catch(() => null);
+  if (!here() || busyGate()) return;
+  const saved = r?.ok ? r.data.docs.filter(d => d.id.startsWith(PRIVATE_DOC) && d.data && d.data.id === d.id.slice(PRIVATE_DOC.length)).map(d => incoming(d).data) : [];
+  const item = (c, attr) => `<button class="camp-item" type="button" ${attr}="${esc(c.id)}"><b>${esc(c.name || "Unnamed hero")}</b><small>${esc(partyPickLabel(c))}</small></button>`;
+  const g = gate(`<div id="partyPick" class="gate-sec">
+    <h3>Bring a hero to ${esc(S.camp.name)}</h3>
+    <p class="muted">Choose a character from your roster, or make a new one. Either way it joins the party straight away.</p>
+    ${mine.length ? `<h4>Your characters in this campaign</h4>${mine.map(c => item(c, "data-pick-sheet")).join("")}` : ""}
+    ${saved.length ? `<h4>Your private characters</h4>${saved.map(c => item(c, "data-pick-private")).join("")}
+      <small class="muted">A private character joins as a separate copy. The original stays in your private characters.</small>` : ""}
+    ${r?.ok ? "" : `<p class="muted">Your private characters couldn't be loaded just now. You can add one later from its sheet with Add to campaign by code.</p>`}
+    <p class="gate-err" role="alert" hidden></p>
+    <div class="gate-links"><button class="btn primary" type="button" data-pick="new">⚒ Make a new character</button>
+      <button class="linkish" type="button" data-pick="later">Not now</button></div>
+  </div>`);
+  const box = g.querySelector("#partyPick");
+  const done = id => { closeGate(); if (id) RC.id = id; rerender(true); location.hash = "#roster"; };
+  box.onclick = async e => {
+    const b = e.target.closest("button"); if (!b || b.disabled || !box.isConnected) return;
+    if (b.dataset.pick === "later") { closeGate(); return; }
+    if (b.dataset.pick === "new") {
+      S.autoParty = { campId, userId };
+      closeGate(); location.hash = "#character";
+      toast(`Forge or build your hero, then press Save character: they'll join the party in “${S.camp.name}”.`);
+      return;
+    }
+    gateError(g, ""); busy(box, true);
+    try {
+      if (!here()) throw Error("Open the campaign again to add a character.");
+      if (b.hasAttribute("data-pick-sheet")) {
+        const c = PCS.roster.find(x => x.id === b.dataset.pickSheet);
+        if (!c || !await changeParty(c, true)) throw Error("Couldn't add that character to the party.");
+        done(c.id); return;
+      }
+      const res = await api("join-with-character", { method: "POST", body: { characterId: b.dataset.pickPrivate, code: pick.code, displayName: pick.displayName || Portal.myName() } });
+      if (!here()) return;
+      if (!res.ok) throw Error(res.data.error || "Couldn't add that character.");
+      await poll();
+      if (!here()) return;
+      const name = saved.find(x => x.id === b.dataset.pickPrivate)?.name || "Your character";
+      done(PCS.roster.some(x => x.id === res.data.characterId) ? res.data.characterId : null);
+      toast(`${name} joined the party in “${S.camp.name}”. The original stays in your private characters.`);
+    } catch (err) { if (box.isConnected) gateError(g, err.message || "Couldn't add that character."); }
+    finally { if (box.isConnected) busy(box, false); }
+  };
+}
+/* A character saved after "Make a new character" joins the party of the campaign it was made for (keepPC, import) */
+function partyPickSaved(c) {
+  const a = S.autoParty;
+  if (!a || !Portal.cloud || S.camp?.id !== a.campId || S.user?.id !== a.userId || isDM() || !PCS.roster.includes(c)) return;
+  S.autoParty = null;
+  changeParty(c, true);
 }
 
 /* ------------------------------------------------------------ the DM's own saved data
@@ -1111,7 +1187,7 @@ async function pulseTick() {
   P.timer = setTimeout(pulseTick, idle ? PULSE_IDLE_MS : PULSE_MS);
 }
 
-function stopLoops() { pulseStop(); stopChat(); cancelSheetSave(); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.sharedLoaded = false; S.published = {}; renderTurnBar(); }
+function stopLoops() { S.autoParty = null; /* "Make a new character" only counts in the campaign it was chosen in */ pulseStop(); stopChat(); cancelSheetSave(); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.sharedLoaded = false; S.published = {}; renderTurnBar(); }
 
 /* Every character from the database, yours too (a DM can edit your sheet): fix its numbers and rules edition before
    anything reads or remembers it (pcIncoming, in the app; lossless). Text stays as typed; the page guard and esc() keep

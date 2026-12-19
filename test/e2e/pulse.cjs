@@ -30,7 +30,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const dmId = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).user.id);
     const plCtx = await mkCtx(), pl = await plCtx.newPage(); watch(pl, "pia");
     await signUp(pl, "Pia", "pia@example.com"); await pl.waitForSelector("#jCode");
-    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]");
+    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]"); await pl.click('#partyPick [data-pick="later"]');
     await pl.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
     const cid = await pl.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].id);
     await dm.waitForTimeout(6000); // let the first checks after joining settle
