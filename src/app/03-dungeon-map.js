@@ -424,10 +424,15 @@ function mapDrawDoors(g, d, st, player, found) {
     if (dr.kind === "locked") { g.fillStyle = st.ink; g.beginPath(); g.arc(ex, ey, 2.2, 0, 7); g.fill(); }
   });
 }
+/* QA 2026-12-19: the last generated map's settings, so a refresh brings the same dungeon back (a device choice, not in backups) */
+const MAP_LAST_LS = "dmforge.maplast.v1";
+function mapRestoreLast() { try { const p = JSON.parse(localStorage.getItem(MAP_LAST_LS) || "null"); if (p && p.seed && ["small", "medium", "large"].includes(p.size)) setMapForm(p); } catch { /* start fresh */ } }
+let MAP_HIDE_TREASURE = false;
 function mapDrawIcons(g, d, st, player) {
   const ink = st.dark ? "#e7d9b8" : st.ink;
   d.rooms.forEach(o => (o.icons || []).forEach(ic => {
     if (player && (ic.m === "trap" || ic.m === "down")) return;
+    if (player && MAP_HIDE_TREASURE && ic.m === "chest") return; /* the player copy's "Include treasure icons" box, off by default */
     const X = ic.x * CS, Y = ic.y * CS;
     if (ic.m === "up" || ic.m === "down") {
       g.strokeStyle = ink; g.lineWidth = 1.4; g.beginPath();
@@ -668,6 +673,7 @@ function renderMap() {
   const p = readMapForm();
   const cap = { small: 10, medium: 16, large: 24 }[p.size];
   currentMap = generateDungeon({ ...p, rooms: Math.min(p.rooms, cap) });
+  try { localStorage.setItem(MAP_LAST_LS, JSON.stringify(p)); } catch { /* full: only the refresh memory is lost */ }
   hostLoad(currentMap); drawMapDM(); if (HOST.on) hostSend();
   $("#roomKey").innerHTML = roomKeyHTML(currentMap) + (currentMap.rooms.length < p.rooms ? `<p class="hint">Only ${currentMap.rooms.length} rooms fit on this map size. Try a larger size.</p>` : ""); fogKeyButtons();
 }
@@ -689,7 +695,8 @@ $("#mapDownload").addEventListener("click", () => {
 function mapFileName() { return currentMap.params.name.replace(/[^\p{L}\p{N}_\- ]+/gu, "").trim().replace(/\s+/g, "-") || "dungeon"; }
 $("#mapDownloadPlayer").addEventListener("click", () => {
   if (!currentMap) return;
-  const cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, numbers: true, scale: 2 });
+  const cv = document.createElement("canvas"); MAP_HIDE_TREASURE = !$("#mapPlayerTreasure").checked;
+  try { drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, numbers: true, scale: 2 }); } finally { MAP_HIDE_TREASURE = false; }
   cv.toBlob(blob => saveFile(mapFileName() + "-players.png", blob), "image/png");
 });
 /* the map on screen as a saved entry (generated: its settings; imported: imgRecord, no picture), with its fog and tokens */
@@ -704,8 +711,10 @@ $("#mapSave").addEventListener("click", () => {
   const id = $("#mapCampaign").value; const c = Store.get(id);
   if (!c || !currentMap) { toast("Create a campaign first"); return; }
   c.maps = c.maps || [];
-  c.maps.unshift(mapEntryNow(c));
-  Store.save(c); toast(`Map saved to “${c.name}”`); if (activeId === id) renderTracker();
+  const ent = mapEntryNow(c), same = c.maps.findIndex(x => { try { return fogKey(x) === fogKey(ent); } catch { return false; } });
+  /* QA 2026-12-19: saving the same map again updates it instead of adding a copy */
+  if (same >= 0) c.maps[same] = { ...ent, id: c.maps[same].id }; else c.maps.unshift(ent);
+  Store.save(c); toast(same >= 0 ? `Map updated in “${c.name}”` : `Map saved to “${c.name}”`); if (activeId === id) renderTracker();
 });
 /* World places: which place the map on screen belongs to (set when it's opened from the World tab) */
 const MAPLINK = { place: null };
@@ -852,7 +861,11 @@ $("#mapImportFile").addEventListener("change", async e => {
     if (m.fog) fogStorePut(fogKey(imgRecord(d)), m.fog, m.found || [], m.tokens);
     imgUse(d, `“${d.params.name}” loaded.`); return;
   }
-  if (m.kind === "drawn") { medStop(); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens); medOpen(m, `“${m.name}” loaded.`); return; }
+  if (m.kind === "drawn") {
+    for (const [k, url] of Object.entries(j.propPics && typeof j.propPics === "object" ? j.propPics : {})) { if (!/^prop-[\w-]+$/.test(k) || typeof url !== "string" || !url.startsWith("data:image/")) continue; try { const r = await loadImageCanvas(url); MED_PICS.set(k, r.cv); await MAPIMG.put(k, await canvasBlob(r.cv)); } catch { /* that picture stays an empty box */ } }
+    medStop(); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens); medOpen(m, `“${m.name}” loaded.`); return;
+  }
+  if (!["small", "medium", "large"].includes(m.size) || typeof m.theme !== "string") { toast("That map file is missing its size or theme, so it can't be opened."); return; } /* QA 2026-12-19 */
   setMapForm(m); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens);
   mapShowBuild(); HOST.key = null; location.hash = "map"; renderMap(); toast(`“${m.name}” loaded.`);
 });
@@ -870,7 +883,11 @@ $("#mapExportFile").addEventListener("click", async () => {
   if (d.kind === "image") {
     const rec = imgRecord(d), image = await new Promise(res => { const r = new FileReader(); canvasBlob(d.img).then(b => { r.onload = () => res(r.result); r.readAsDataURL(b); }); });
     saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...rec, ...mapFogForExport(fogKey(rec)) }, image }));
-  } else if (d.kind === "drawn") { const rec = drawnRecord(d); saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...rec, ...mapFogForExport(fogKey(rec)) } })); }
+  } else if (d.kind === "drawn") {
+    const rec = drawnRecord(d), propPics = {}; /* QA 2026-12-19: uploaded furniture pictures travel with the file */
+    for (const k of new Set((rec.props || []).filter(p => p.k === "img").map(p => p.img))) { const cv = MED_PICS.get(k); if (cv) propPics[k] = cv.toDataURL("image/png"); }
+    saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...rec, ...mapFogForExport(fogKey(rec)) }, propPics }));
+  }
   else saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...d.params, ...mapFogForExport(fogKey(d.params)) } }));
   toast("Map file downloaded.");
 });
@@ -1120,6 +1137,9 @@ function handoutWriting(title, text) {
   const wrap = f => { meas.font = `italic ${f}px 'Crimson Pro', Georgia, serif`; const out = []; String(text).split(/\n/).forEach(par => { let line = ""; par.split(/\s+/).forEach(w => { const t = line ? line + " " + w : w; if (meas.measureText(t).width > W - 2 * M && line) { out.push(line); line = w; } else line = t; }); out.push(line); }); return out; };
   let fs = 60, lines = wrap(fs);
   while (fs > 22 && top + lines.length * fs * 1.4 > MAXH - M) { fs -= 2; lines = wrap(fs); }
+  /* QA 2026-12-19: a letter too long for one screen is cut at the last line that fits, and the DM is told */
+  const fit = Math.max(1, Math.floor((MAXH - M - top) / (fs * 1.4)));
+  if (lines.length > fit) { lines = lines.slice(0, fit); lines[fit - 1] = lines[fit - 1].replace(/\s*\S*$/, "") + " …"; toast("That handout is too long for one screen, so it was cut off. Split it into two handouts."); }
   const H = Math.max(900, Math.min(MAXH, Math.round(top + lines.length * fs * 1.4 + M)));
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
   g.fillStyle = "#e9dcbd"; g.fillRect(0, 0, W, H);

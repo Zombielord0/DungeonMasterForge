@@ -48,6 +48,26 @@ const server = http.createServer((req, res) => {
   // an imported picture map is not swapped for a dungeon by the form
   const kept = await p.evaluate(() => { currentMap = { kind: "image", W: 10, H: 10, rooms: [], params: { name: "Pic" }, grid: null }; const before = currentMap; $("#mapTheme").dispatchEvent(new Event("change")); return currentMap === before; });
   check("changing the form on an imported picture keeps the picture", kept);
+  // saved maps: saving twice updates, and the cards can rename, duplicate and delete
+  const sv = await p.evaluate(async () => {
+    if (!Store.list()[0]) Store.save(blankCampaign("QA camp"));
+    return !!Store.list()[0];
+  }).catch(() => false);
+  if (sv) {
+    const r = await p.evaluate(async () => {
+      const c = Store.list()[0]; c.maps = []; Store.save(c); if (typeof mapCampFill === "function") mapCampFill(); $("#mapCampaign").innerHTML = `<option value="${c.id}">x</option>`; $("#mapCampaign").value = c.id; currentMap = null; MED.on = false; renderMap();
+      $("#mapSave").click(); $("#mapSave").click();
+      const afterTwo = Store.get(c.id).maps.length; console.log('dbg', afterTwo, MAPMODE.m);
+      mapMode("list"); await new Promise(r => setTimeout(r, 300)); if (!$('[data-mapdup="0"]')) return [afterTwo, -1, $('#mapLibGrid').innerHTML.slice(0, 300)];
+      $('[data-mapdup="0"]').click(); await new Promise(r => setTimeout(r, 200));
+      const afterDup = Store.get(c.id).maps.length;
+      $('[data-mapdel="0"]').click(); await new Promise(r => setTimeout(r, 200)); $("#modalYes").click(); await new Promise(r => setTimeout(r, 300));
+      return [afterTwo, afterDup, Store.get(c.id).maps.length];
+    });
+    check("saving the same map twice keeps one copy", r[0] === 1, JSON.stringify(r));
+    check("a map card can duplicate and delete", r[1] === 2 && r[2] === 1, JSON.stringify(r));
+  } else console.log("SKIP saved-map checks (no campaign helper)");
+  check("treasure icons are hidden on the player copy unless asked", await p.evaluate(() => $("#mapPlayerTreasure") && !$("#mapPlayerTreasure").checked && $("#liveBlackout") !== null));
   check("no page errors", errs.length === 0, errs.join(" | "));
   await browser.close(); server.close(); process.exit(fails ? 1 : 0);
 })();

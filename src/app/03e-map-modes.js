@@ -37,7 +37,7 @@ function mapLibRender() {
   mapLibUrls.forEach(u => URL.revokeObjectURL(u)); mapLibUrls = [];
   $("#mapLibGrid").innerHTML = list.map((x, i) => `<div class="card map-card"><div class="map-thumb" data-mapthumb="${i}"></div><h3>${esc(x.m.name || "Untitled map")}</h3>
       <p class="muted">${esc(mapKindText(x.m))}<br>${esc(x.where)}</p>
-      <div class="row"><button class="btn sm" type="button" data-mapedit="${i}">✏ Edit</button><button class="btn sm primary" type="button" data-maprun="${i}">▶ Run</button></div></div>`).join("")
+      <div class="row"><button class="btn sm" type="button" data-mapedit="${i}">✏ Edit</button><button class="btn sm primary" type="button" data-maprun="${i}">▶ Run</button></div>${x.from.startsWith("c:") ? `<div class="row"><button class="btn sm" type="button" data-maprename="${i}">Rename</button><button class="btn sm" type="button" data-mapdup="${i}">Duplicate</button><button class="btn sm danger" type="button" data-mapdel="${i}">Delete</button></div>` : ""}</div>`).join("")
     + `<button type="button" class="card map-card map-card-new" id="mapLibNew2"><span aria-hidden="true">＋</span>Generate or draw a new map</button>`
     + (list.length ? "" : `<p class="muted map-lib-empty">No saved maps here yet. Make one, then use <b>Save to campaign</b> or <b>Save to a World place</b>.</p>`);
   list.forEach((x, i) => { const box = $(`[data-mapthumb="${i}"]`); mapThumbInto(box, x.m, () => MAPMODE.lib === list).then(u => { if (u) mapLibUrls.push(u); }); });
@@ -79,6 +79,16 @@ function mapTableLive() { return (typeof LIVE !== "undefined" && LIVE.role === "
 function mapLeave() { if (MAPMODE.m === "run") { MAPMODE.backToRun = mapTableLive(); mapMode(MAPMODE.from); } }
 
 $("#mapLibGrid").addEventListener("click", async e => {
+  /* QA 2026-12-19: rename, duplicate and delete a campaign's saved map right on its card */
+  const mg = e.target.closest("[data-maprename],[data-mapdup],[data-mapdel]");
+  if (mg) {
+    const i = +(mg.dataset.maprename ?? mg.dataset.mapdup ?? mg.dataset.mapdel), x = MAPMODE.lib && MAPMODE.lib[i], c = x && Store.get(x.from.slice(2)); if (!x || !c) return;
+    if (mg.dataset.maprename !== undefined) { const v = prompt("Rename this map", x.m.name || ""); if (v === null || !v.trim()) return; x.m.name = v.trim().slice(0, 80); Store.save(c); }
+    else if (mg.dataset.mapdup !== undefined) { const at = c.maps.indexOf(x.m); c.maps.splice(at + 1, 0, { ...JSON.parse(JSON.stringify(x.m)), id: uid("m"), name: (x.m.name || "Untitled map") + " copy", saved: Date.now() }); Store.save(c); }
+    else if (await confirmBox("Delete this map?", `“${x.m.name || "Untitled map"}” will be removed from “${c.name}”.`)) { c.maps = c.maps.filter(m => m !== x.m); if (typeof mapImgTidy === "function") mapImgTidy(x.m.imgId); Store.save(c); }
+    else return;
+    mapLibRender(); return;
+  }
   const ed = e.target.closest("[data-mapedit]"), run = e.target.closest("[data-maprun]");
   if (e.target.closest("#mapLibNew2")) { $("#mapLibNew").click(); return; }
   const x = MAPMODE.lib && MAPMODE.lib[(ed || run || {}).dataset?.mapedit ?? (run && run.dataset.maprun)];

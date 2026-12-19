@@ -168,7 +168,7 @@ async function liveRun() {
       liveBubblesSweep(); /* another map: its dice bubbles go */
       for (const uid of [...LIVE.peers.keys()]) await liveSyncPeer(uid);
     } while (liveAgain);
-  } catch (e) { console.error("live refresh", e); }
+  } catch (e) { console.error("live refresh", e); if (Date.now() - (LIVE.failSaid || 0) > 20000) { LIVE.failSaid = Date.now(); toast("Couldn't update the players' view just now. Try again, or end and restart Go live if it keeps happening."); } } /* QA 2026-12-19 */
   liveRunning = false;
 }
 function livePicKey(d, fog) { return liveMapId(d) + "|" + livePicId(fogEncode(fog || liveFog(d))) + "|" + [...HOST.found].sort().join(";"); }
@@ -178,8 +178,11 @@ function liveDataBlob(url) {
 }
 async function liveSyncPeer(uid) {
   const p = LIVE.peers.get(uid), d = currentMap; if (!p || p.state !== "open" || !d || !liveHostCurrent()) return;
-  const sc = liveSceneFor(uid); if (!sc) return;
   let st = LIVE_SENT.get(uid); if (!st) LIVE_SENT.set(uid, st = { scene: "", pic: "", picMap: "", pics: new Set() });
+  /* QA 2026-12-19: Blackout pauses the table: nothing about the map is sent while it is on */
+  if (!!LIVE.blackout !== !!st.dark) { st.dark = !!LIVE.blackout; liveSend(uid, { t: "dark", on: st.dark }); if (!st.dark) st.scene = ""; }
+  if (LIVE.blackout) return;
+  const sc = liveSceneFor(uid); if (!sc) return;
   const pf = LIVE_FOGS.get(uid) || liveFog(d), key = livePicKey(d, pf), json = JSON.stringify(sc);
   let mapPic = null;
   /* a new map (or a new player) gets its picture at once; a fog change on the same map waits for the fog to settle */
@@ -682,7 +685,7 @@ function liveUi() {
   const on = LIVE.role === "dm", can = !!(window.Portal && Portal.linkedTrackerId && Portal.linkedTrackerId());
   box.hidden = false; /* always shown in Run mode: Go live explains what is missing */
   if (typeof hostTools === "function") { hostTools(); if (currentMap) drawMapDM(); }
-  $("#liveGo").hidden = on; $("#liveEnd").hidden = !on; $("#liveLock").hidden = !on; $("#liveEnforce").hidden = !on;
+  $("#liveGo").hidden = on; $("#liveEnd").hidden = !on; $("#liveLock").hidden = !on; $("#liveBlackout").hidden = !on; $("#liveBlackout").textContent = LIVE.blackout ? "End blackout" : "Blackout"; $("#liveBlackout").setAttribute("aria-pressed", String(!!LIVE.blackout)); $("#liveEnforce").hidden = !on;
   $("#liveEnforce").setAttribute("aria-pressed", String(!!LIVE.enforce)); $("#liveEnforce").classList.toggle("primary", !!LIVE.enforce);
   $("#liveLock").textContent = LIVE.locked ? "Unlock player movement" : "Lock player movement"; $("#liveLock").setAttribute("aria-pressed", String(!!LIVE.locked));
   const n = [...LIVE.peers.values()].filter(p => p.state === "open").length;
@@ -785,7 +788,7 @@ $("#liveGo").addEventListener("click", async () => {
     if (!curCampForMap()) selectMapCampaign(linked);
     if (curCampForMap()?.id !== linked) throw new Error("Switch to this map’s campaign before going live.");
     hostLoad(currentMap);
-    LIVE_SENT.clear(); LIVE.locked = false; liveMoveReset();
+    LIVE_SENT.clear(); LIVE.locked = false; LIVE.blackout = false; liveMoveReset();
     await liveHostStart();
     if (window.matchMedia && matchMedia("(pointer: coarse)").matches && innerWidth < 700) toast("Hosting from a phone works, but the table stops if this screen sleeps. A laptop is steadier.");
     else toast("You're live. Players can join the table.");
@@ -794,6 +797,7 @@ $("#liveGo").addEventListener("click", async () => {
 });
 $("#liveEnd").addEventListener("click", async () => { await liveHostStop(); LIVE_SENT.clear(); liveUi(); toast("The live table has ended."); });
 $("#liveLock").addEventListener("click", () => { LIVE.locked = !LIVE.locked; liveUi(); liveRefresh(); });
+$("#liveBlackout").addEventListener("click", () => { LIVE.blackout = !LIVE.blackout; liveUi(); liveRefresh(); });
 $("#liveEnforce").addEventListener("click", () => { LIVE.enforce = !LIVE.enforce; liveUi(); liveRefresh(); });
 /* players on the table don't ask the change counter: after each of the DM page's own reads, every connected player is handed
    the counter just read (portal.js calls this; a failed read passes null and sends nothing). Hosting also counts as active. */
