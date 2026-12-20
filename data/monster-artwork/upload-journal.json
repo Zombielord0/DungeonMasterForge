@@ -632,6 +632,13 @@
       "assetKey": "art/blood-witch-6e2afb38cf4c.webp",
       "sha256": "9168953ffc8193bec05c0d33d3cb930077c554a0411b9ae9e63a38f600291f8b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blood Zombie",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blood-zombie-676c70b93758.webp",
+      "sha256": "18315f0d18a446599ccf4eec6cb0b95c40f0667a8744353d483e13a03f357e4a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
