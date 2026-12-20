@@ -1673,7 +1673,9 @@
     "key": "brass greatwyrm",
     "name": "Brass Greatwyrm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Brass Greatwyrm. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/brass-greatwyrm-a272d4098fa3.webp",
+    "sha256": "390a5227b58b14113f308d503f7c91a21ea7b93ed77b11375c2be864688c528d"
   },
   {
     "key": "brazen gorgon",
