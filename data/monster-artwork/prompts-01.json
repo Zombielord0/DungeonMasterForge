@@ -257,7 +257,9 @@
     "key": "adult cave dragon",
     "name": "Adult Cave Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Adult Cave Dragon, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/adult-cave-dragon-49cda88479c1.webp",
+    "sha256": "64b222aa7a89f57452d9937f809b2f91b59b69bdfb0308dacc482f35fcb73236"
   },
   {
     "key": "adult copper dragon",
