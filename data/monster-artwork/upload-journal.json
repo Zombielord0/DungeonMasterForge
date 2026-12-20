@@ -324,6 +324,13 @@
       "assetKey": "art/arcamag-287f85ed8db7.webp",
       "sha256": "5abf3420c2dfdb89db7fd678ae47d4532f35f971530405e4a56a094b60414e8a",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Arcanaloth",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/arcanaloth-40d8e75bb914.webp",
+      "sha256": "4ec95b16d96cdf727e47e27d4fa76b7f65dee1428ea02b8dc06c74ec36ec22d8",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
