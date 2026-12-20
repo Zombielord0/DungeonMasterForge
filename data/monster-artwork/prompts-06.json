@@ -3,7 +3,9 @@
     "key": "giant ant",
     "name": "Giant Ant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Ant, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-ant-7387f11363ce.webp",
+    "sha256": "09c46556bbd2e03bea66fe6d329f612787241b471fde5f8d21f8c6fb8f233f38"
   },
   {
     "key": "giant ant queen",
