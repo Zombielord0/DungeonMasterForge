@@ -268,6 +268,13 @@
       "assetKey": "art/aphasian-abomination-5976fe4f89a3.webp",
       "sha256": "5cdb7e8d5f07ef47ee6521ec79575ed7129f577b556cb6d65191cbd3078becfd",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Aphemia",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/aphemia-dd5d3ba08e6e.webp",
+      "sha256": "7d7438b3663a6cb33f3af33c9badb25bec204b9bef6cd4d64cfa4c12766e0d64",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
