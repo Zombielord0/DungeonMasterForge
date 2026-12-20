@@ -219,6 +219,13 @@
       "assetKey": "art/clockwork-tiger-49e34099e5ab.webp",
       "sha256": "7ea94666a2ae40d6d91919318a6ca709d4032780ee48f284e33d9c3398b2204b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Watchman",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-watchman-17a59c9109c7.webp",
+      "sha256": "0bbc1c28f5021f507ab0746634b747f20d2bed43a2fd93622a08161486de13a3",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
