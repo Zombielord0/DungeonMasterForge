@@ -562,6 +562,13 @@
       "assetKey": "art/crab-duffel-5283cc86e09f.webp",
       "sha256": "7fee6b03a3fca6548dbab8801ecd1f41fa37874588a42c27bdc91ca36efa2f0d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crab, Giant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crab-giant-e42472d805d0.webp",
+      "sha256": "8385b8d63c8c06ab4fea8be16b19c94c7b1a130db672afd702706edb74f653aa",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
