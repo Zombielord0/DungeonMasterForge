@@ -1,0 +1,18 @@
+{
+  "updatedAt": "2026-12-20T08:51:28.973Z",
+  "entries": [
+    {
+      "name": "Ape, Giant",
+      "status": "pending-approval",
+      "reason": "Automatic review rejected write twice for suspected source identity mismatch. Separate source hashes and visual inspection confirmed distinct images. Await explicit approval before write."
+    },
+    {
+      "name": "Astral Snapper",
+      "status": "generation-blocked",
+      "reason": "Image provider safety system rejected generation. Leave pending for authorized review."
+    }
+  ],
+  "verification": {
+    "reason": "Preview #50 /art public reads return 503; SDK readback succeeded for journaled assets. Retry public checksum verification before marking verified."
+  }
+}
