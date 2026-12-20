@@ -121,6 +121,13 @@
       "assetKey": "art/clockwork-conductor-37bd12422569.webp",
       "sha256": "43eea284ec6b010a2c750f32153869fc8786af15fd5f71dc71ca5032f8a33d01",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Hound",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-hound-4d4a46686d19.webp",
+      "sha256": "e5e4f5cdae938a0dc4f8d410642711f33b8f4fcc2e09862c6634188cd68eb8dd",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
