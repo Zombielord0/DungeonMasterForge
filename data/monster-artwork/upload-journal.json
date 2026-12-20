@@ -226,6 +226,13 @@
       "assetKey": "art/clockwork-watchman-17a59c9109c7.webp",
       "sha256": "0bbc1c28f5021f507ab0746634b747f20d2bed43a2fd93622a08161486de13a3",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Weaving Spider",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-weaving-spider-1952778eb7f3.webp",
+      "sha256": "6bf03ea8c69d18a324c61e436405af0f076d8657a273125e18f9a1ca93e952d5",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
