@@ -240,6 +240,13 @@
       "assetKey": "art/devil-shark-af9c5916e1bc.webp",
       "sha256": "4f5930f4c87f7a00440a4a2524618db8b811a8d6376e0ecb4d5051efa8395643",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Devil, Devilflame Juggler",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/devil-devilflame-juggler-dafae7c26b06.webp",
+      "sha256": "b24b9caf08ef521a065e13e01fb3352140518df578212fde22f5d2af482a449e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
