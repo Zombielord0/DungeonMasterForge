@@ -842,6 +842,13 @@
       "assetKey": "art/cultist-of-demogorgon-e44b530af099.webp",
       "sha256": "d9b1800e9a15f089b80dc8c6013efcc19abd52f5c430951cf575e33d8ff6c30a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cultist of Myrkul",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cultist-of-myrkul-588fbde0fa87.webp",
+      "sha256": "a9f035258d01f55f63c03cff5aae58aa13bfff703895eb4c80f286aafa78d5e9",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
