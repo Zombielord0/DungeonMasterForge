@@ -717,6 +717,13 @@
       "assetKey": "art/ancient-light-dragon-ad009892c82d.webp",
       "sha256": "4ad98f272b5422506d5e13ab85cb276cba13b0d3753caf1af5bc07df4baa3689",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Mandriano",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-mandriano-aca17e0aae75.webp",
+      "sha256": "ca25a7f1f29405f7cc56dcf417f03d73fd08500b3f8ae42cd4f67f5089ebd571",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
