@@ -590,6 +590,13 @@
       "assetKey": "art/blood-flurry-832cac400320.webp",
       "sha256": "40d5ebccb2f2a9b7054e76d7978ce6c5c0b94a18dc618d5863db9cbce0c48f67",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blood Giant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blood-giant-e03d712cf84e.webp",
+      "sha256": "4b1fd109d7a9b4c6cd8231e22af45268db7b45fa8d94b4ad70cb72ade42b5f98",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
