@@ -163,6 +163,13 @@
       "assetKey": "art/bearfolk-a7717dec059a.webp",
       "sha256": "d281ac7e2590afc53b62047f956997917aecb771f32a7406c660d779266b4777",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bearfolk Chieftain",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bearfolk-chieftain-98426990bab6.webp",
+      "sha256": "268cc08fc30d135e8d3a7e109fa726115678a9488646b3c2b0e29338291f045e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
