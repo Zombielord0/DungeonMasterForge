@@ -674,6 +674,13 @@
       "assetKey": "art/avatar-of-shoth-6dc4759be2ac.webp",
       "sha256": "95641167a13416443a8dca2b12c4e1dd172a68ce6d3a8824d8b53ec1587cdf99",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Avestruzii",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/avestruzii-33d86bd75a81.webp",
+      "sha256": "0465587bcbda527124e5e7b6ba82ed09b09be78d40828fae7d5caf7ea04b6d00",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
