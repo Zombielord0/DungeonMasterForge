@@ -1907,7 +1907,9 @@
     "key": "dawnfly",
     "name": "Dawnfly",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dawnfly, creature type beast, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dawnfly-e546022addfe.webp",
+    "sha256": "1455e1f9a404d6fabf76b7b78852267a049fd01cfb2b4143cc21f1f93f6e217c"
   },
   {
     "key": "dawnfly, desolation nymph",
