@@ -765,6 +765,13 @@
       "assetKey": "art/azi-dahaka-38b69451c5b3.webp",
       "sha256": "4ea9a72a560b8cf3d47709c5a3983b2bba9a8a79843b7e67185bae6ce92890ab",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Aziza",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/aziza-3bce2b02f28a.webp",
+      "sha256": "3c03e627919d5609d70952e8a72f16a2cf10b692f8ae9143d440ea46cd663f65",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
