@@ -268,6 +268,13 @@
       "assetKey": "art/devil-maelstrom-a5b31709d74a.webp",
       "sha256": "197992fe07b1fd1a19471ac23ef7e1805c15ac8cd880028c5c9411e5103e11da",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Devil, Moldering",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/devil-moldering-af770c37df13.webp",
+      "sha256": "0bc78a8f09ce925d3f7054836aaac815dfcaf09d58cb32e8de61ca7959e3825d",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
