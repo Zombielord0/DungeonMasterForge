@@ -427,25 +427,33 @@
     "key": "evoker archmage",
     "name": "Evoker Archmage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Evoker Archmage, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/evoker-archmage-0630161346ee.webp",
+    "sha256": "1da6ff67adc82650d322e9d42f1758b87c8d6b369dfa04b0a14c13266d9701d0"
   },
   {
     "key": "evoker wizard",
     "name": "Evoker Wizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Evoker Wizard. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/evoker-wizard-8b107aa1787f.webp",
+    "sha256": "297dfe7e8ef4dfcf4d1102a0c13f9f027cad18170734f59cd063e6a1dbdbfed0"
   },
   {
     "key": "execrable shrub",
     "name": "Execrable Shrub",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Execrable Shrub, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/execrable-shrub-feaa306acf4f.webp",
+    "sha256": "c9c566395045939ab5bd9c45b9c3132d17bd61e70ec149c6c85e4dcb7e39a211"
   },
   {
     "key": "expeditious messenger",
     "name": "Expeditious Messenger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Expeditious Messenger. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/expeditious-messenger-844e8359adf4.webp",
+    "sha256": "0f0a6b6545b5dcb9d7b26a7d91c14118324526f0f8de8368b1e3b4ccbe65eac5"
   },
   {
     "key": "exploding toad",
