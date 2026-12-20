@@ -659,7 +659,9 @@
     "key": "chronalmental",
     "name": "Chronalmental",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Chronalmental, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/chronalmental-061e54fedd36.webp",
+    "sha256": "9ac17bcc645d9ee26ad165edf395f1e5bc0fd97158aa46f455b5e809ea716b36"
   },
   {
     "key": "chronomatic enhancer",
