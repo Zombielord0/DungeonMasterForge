@@ -723,6 +723,13 @@
       "assetKey": "art/chelicerae-d7eaa0968103.webp",
       "sha256": "ad07943cd71e6f784efd6bd2d8a8def6979281294322323d3b2177be76e26288",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Chemosit",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/chemosit-54cf7fe86da4.webp",
+      "sha256": "69316c0a41417323135a14992be789a53b327f62680cfc25eb3590893145c295",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
