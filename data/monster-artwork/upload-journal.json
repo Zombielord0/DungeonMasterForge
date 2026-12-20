@@ -471,6 +471,13 @@
       "assetKey": "art/black-patch-a24c666dbb5f.webp",
       "sha256": "50847b1d0b1bdfd6bc08d32e6e27b62ace37c4973616648abaccb8f7bf2d2adc",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Pudding",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-pudding-91fc4ac31fb9.webp",
+      "sha256": "1e66e896e16ead5fdc76dfc6dbae55e1991ab0483bc7037d96f05e36f9845deb",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
