@@ -1827,7 +1827,9 @@
     "key": "dardew",
     "name": "Dardew",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dardew, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dardew-367d12114eff.webp",
+    "sha256": "477e593a6b43af7c6c11f365e1b4ec47f3947a3cb26c953addcfa5313cd5a2fa"
   },
   {
     "key": "dark eye",
