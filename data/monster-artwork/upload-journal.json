@@ -569,6 +569,13 @@
       "assetKey": "art/blood-barnacle-9ffde6e3b161.webp",
       "sha256": "e866a10df0edccce68a2bd694ac05db98b3af2145390a52d1d4350ba1cac28db",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blood Drinker Vampire",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blood-drinker-vampire-d24beb8b2074.webp",
+      "sha256": "2c8edef04eba1070368c6b1a9da54efa893ed2cab0f496c87aae7f2c37ea407a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
