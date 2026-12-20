@@ -873,25 +873,33 @@
     "key": "fire elemental",
     "name": "Fire Elemental",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fire Elemental, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fire-elemental-21f915a243f9.webp",
+    "sha256": "21ce367287167a05a43499574d8506ca71a95d109ad1ff7517084f697e9cebc0"
   },
   {
     "key": "fire elemental myrmidon",
     "name": "Fire Elemental Myrmidon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fire Elemental Myrmidon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fire-elemental-myrmidon-0f95e7b1e472.webp",
+    "sha256": "740b0c941645a5b66576433f25f39aab4c6821193d4b7bf9ffec98c587283dc0"
   },
   {
     "key": "fire giant",
     "name": "Fire Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fire Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fire-giant-cc6c0fec103d.webp",
+    "sha256": "459bd2f687fb52f177d894dc1685a792d2a2686f0eae5f155caf6c19289bb367"
   },
   {
     "key": "fire giant dreadnought",
     "name": "Fire Giant Dreadnought",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fire Giant Dreadnought. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fire-giant-dreadnought-a46a70c703c7.webp",
+    "sha256": "ebeb5a82b4bc9eed6c899e8d8fbba3403f8284c79b99c57e5d7ff8c193795743"
   },
   {
     "key": "fire giant forgecaller",
