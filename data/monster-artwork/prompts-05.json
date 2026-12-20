@@ -675,25 +675,33 @@
     "key": "fel imp",
     "name": "Fel Imp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fel Imp, creature type fiend, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fel-imp-f28b562c85c9.webp",
+    "sha256": "d8d95e260a0f01aeaa62ef05fd33a3bddeba44391fa86273c11d90d143eb62be"
   },
   {
     "key": "felguard",
     "name": "Felguard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Felguard, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/felguard-13d5e6e2ffad.webp",
+    "sha256": "be4bab24000049e0ef2beb44c12b25f61e70009937c25490ef4a1a5f949932b7"
   },
   {
     "key": "felhound",
     "name": "Felhound",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Felhound, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/felhound-80e5a154b004.webp",
+    "sha256": "aa058bd0d47ea86d6a389202c820ead1014b787bee70f29922bb0457183aa107"
   },
   {
     "key": "felid dragon",
     "name": "Felid Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Felid Dragon, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/felid-dragon-eb931dbcb796.webp",
+    "sha256": "a89223919190ecd36b981d58afb05d8fec41225715183e4b7e78b32f260a1c8e"
   },
   {
     "key": "felidar",
