@@ -213,6 +213,13 @@
       "assetKey": "art/ahuizotl-b658cf1a3c3f.webp",
       "sha256": "716af89240369c3026f529818cb7693eb965451105aab105311fff1c9bd38081",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Air Elemental",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/air-elemental-49cfe1457d95.webp",
+      "sha256": "1178a6e8840dd5424e1861efdf82faa73616d6757409b7bfc4634e44eac0268f",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
