@@ -415,6 +415,13 @@
       "assetKey": "art/black-crier-f0741b437070.webp",
       "sha256": "f921eae691a26c94cc51321383473ea7d893e4f5273238f67cd21d006f48653c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Dragon Wyrmling",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-dragon-wyrmling-5ccc23ff0264.webp",
+      "sha256": "ff7af81cc427bd666626f51538c8df5395961a32910aed66088a87cc28046580",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
