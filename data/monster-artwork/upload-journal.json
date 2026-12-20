@@ -107,6 +107,13 @@
       "assetKey": "art/brownie-beastrider-4941cbc0ad80.webp",
       "sha256": "d584c13574b1f341ec35da185fb2d1aac1ec03f437384b20eccbf027054a0829",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Brownie Mystic",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/brownie-mystic-c5c128b05d70.webp",
+      "sha256": "c7d1c2552ce5f6b5eb20ddecf3109c97e403571384b9d8befdd0cd8ea3a25b24",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
