@@ -93,7 +93,7 @@ let code = '"use strict";\n' + progressionScript + "\n" + conditionScript + "\n"
 for (const f of parts) {
   const text = read(`src/app/${f}`), start = code.split("\n").length;
   where.push([start, f]);
-  code += `\n/* ======== src/app/${f} ======== */\n` + text;
+  code += `\n/*! ======== src/app/${f} ======== */\n` + text;
 }
 try { new vm.Script(code, { filename: "app.js" }); } catch (e) {
   const line = +((e.stack || "").match(/app\.js:(\d+)/) || [])[1];
@@ -305,8 +305,10 @@ css += portraitDefaultIds.map(id => `.ru-painted-portrait[data-species-portrait=
 for (const [src, built] of Object.entries(pics)) css = css.split(src).join(built);
 const unknown = css.match(/\/assets\/backdrop-[\w-]+\.webp/);
 if (unknown) throw new Error(`src/app.css names ${unknown[0]}, but there's no src/backdrop/${unknown[0].slice(8).replace("backdrop-", "corridor-")}`);
-emit("app", "css", css);
-emit("app", "js", code);
+/* Whitespace and syntax shrinking only (no renaming: the app's files share one global scope). Set RU_NO_MINIFY=1 to read the built code. */
+const shrink = !process.env.RU_NO_MINIFY;
+emit("app", "css", shrink ? transformSync(css, { loader: "css", minify: true }).code : css);
+emit("app", "js", shrink ? transformSync(code, { minifyWhitespace: true, minifySyntax: true, target: "es2020" }).code : code);
 const mapPreviewBundle = buildSync({
   absWorkingDir: fileURLToPath(root), entryPoints: ["src/map-preview.mjs"], bundle: true,
   format: "esm", target: "es2020", minify: true, write: false,

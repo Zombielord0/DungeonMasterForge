@@ -199,7 +199,7 @@ const server = http.createServer((req, res) => {
   const js = appJs ? fs.readFileSync(path.join(ROOT, appJs), "utf8") : "", css = appCss ? fs.readFileSync(path.join(ROOT, appCss), "utf8") : "";
   const srcFiles = fs.readdirSync(path.join(SRC, "app")).filter(f => f.endsWith(".js")).sort();
   let pos = 0, inOrder = true;
-  for (const f of srcFiles) { const i = js.indexOf(fs.readFileSync(path.join(SRC, "app", f), "utf8"), pos); if (i < 0) inOrder = false; else pos = i; }
+  for (const f of srcFiles) { const i = js.indexOf("/*! ======== src/app/" + f + " ======== */", pos); if (i < 0) inOrder = false; else pos = i; }
   check(`app code: has every src/app file, in order (${srcFiles.length} files)`, !!js && inOrder);
   // background pictures: src/backdrop/corridor-<name>.webp -> /assets/backdrop-<name>.<fingerprint>.webp, named in the styling
   const pics = fs.readdirSync(path.join(SRC, "backdrop")).filter(f => f.endsWith(".webp"));
@@ -224,7 +224,7 @@ const server = http.createServer((req, res) => {
     check(`${name}: built from src/theme/${f}, fingerprint matches its bytes`, !!b && fs.readFileSync(path.join(ROOT, "assets", b)).equals(fs.readFileSync(path.join(SRC, "theme", f))), b || "missing");
     if (b) srcCss = srcCss.split(`/assets/${name}${ext}`).join(`/assets/${b}`);
   }
-  check("app styling: matches src/app.css and src/theme-ru.css, with the pictures' built names", !!css && css === srcCss);
+  check("app styling: matches src/app.css and src/theme-ru.css, with the pictures' built names", !!css && css === require("esbuild").transformSync(srcCss, { loader: "css", minify: true }).code);
   check("app styling: every picture it names is fingerprinted", !!css && !/\/assets\/backdrop-[\w-]+\.webp/.test(css));
   const installWebp = [...sw.matchAll(/"([^"]+\.webp)"/g)].map(([,url]) => url);
   check("only the offline wordmark is preloaded; room artwork stays on demand",
