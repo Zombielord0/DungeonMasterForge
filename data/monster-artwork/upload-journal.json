@@ -597,6 +597,13 @@
       "assetKey": "art/cradle-of-the-fire-scion-bb4917806101.webp",
       "sha256": "4973ccd17f3ddc2392377715f203f3c609ca3630321222897c64952ce7381ffc",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cradle of the Frost Scion",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cradle-of-the-frost-scion-d5a09eea6905.webp",
+      "sha256": "ff61cc1fe9885211b506e24de8d1ffadbee8cc610734a85a62883a26da7e79c0",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
