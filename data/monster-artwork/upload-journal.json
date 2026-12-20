@@ -723,6 +723,13 @@
       "assetKey": "art/draft-horse-ffa5625ce684.webp",
       "sha256": "3f044a423c16e7c11552b23e4d3bd8b492402568cf8524561333b7468290b32b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dragon Blessed",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dragon-blessed-8e0650706050.webp",
+      "sha256": "645108c283383a57e29e9dcf5b7f1d5e4d109691195aea3b44bd20b8b8237353",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
