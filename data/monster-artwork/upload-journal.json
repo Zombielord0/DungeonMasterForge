@@ -863,6 +863,13 @@
       "assetKey": "art/bone-naga-spirit-119bb96af4c6.webp",
       "sha256": "b7341e70a6e26e6f44943e672a7b3b998deab19b6d951a6f816af58e3abc518d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bone Swarm",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bone-swarm-3cde2c7f318d.webp",
+      "sha256": "36aeb5896f34efb1fa1e6f35bdc0c769b58805c4ae23f14e5a0b505da44308c6",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
