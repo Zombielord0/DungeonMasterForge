@@ -527,6 +527,13 @@
       "assetKey": "art/dogmole-juggernaut-6fb7820b7e86.webp",
       "sha256": "9b4851a32244bfd4d49e7e619e287d6a8497d5963703f621d75684cb4ae6a331",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dokkaebi",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dokkaebi-9d45ec870ce9.webp",
+      "sha256": "b6a1b2c9fe9cf106b327fc74abcb726e5757d3e431ebaf54e6ce05335e7f465a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
