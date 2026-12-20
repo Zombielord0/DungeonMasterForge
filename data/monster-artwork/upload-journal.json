@@ -898,6 +898,13 @@
       "assetKey": "art/boneshard-wraith-43f16eabb107.webp",
       "sha256": "e508b85dd991266829e27109dc89744ca2afd2586b8ccd8872230875b7fe448d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bonespitter",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bonespitter-c3cf88e08257.webp",
+      "sha256": "70e64ee9e93960798ca63a428315f6f140db4d4a55061044940950492595498f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
