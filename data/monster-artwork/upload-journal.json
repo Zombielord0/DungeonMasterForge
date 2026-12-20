@@ -695,6 +695,13 @@
       "assetKey": "art/chaos-raptor-37c2935062d4.webp",
       "sha256": "10662f0a95f79a198ae1f163ca7dd61eba2e2354372d84f66464cdb31ca0e736",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Chaos-Spawn Goblin",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/chaos-spawn-goblin-55d4523e172b.webp",
+      "sha256": "e45874474413851ab1024395ccd2285fc7b215876daa218228ae08ba672d7335",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
