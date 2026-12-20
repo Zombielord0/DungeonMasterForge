@@ -19,7 +19,9 @@
     "key": "elder oblex",
     "name": "Elder Oblex",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elder Oblex. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elder-oblex-8982e1c3d48e.webp",
+    "sha256": "d1aa2f0b2a379e1d46ecd30ecf59aa885f71449422e7778adaa01b9395669c3a"
   },
   {
     "key": "elder shadow drake",
