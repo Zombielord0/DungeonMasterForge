@@ -1669,19 +1669,25 @@
     "key": "garlicle",
     "name": "Garlicle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Garlicle, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/garlicle-ee380c06526f.webp",
+    "sha256": "3a297e96428bc23511216d702ac9906e530d8a89bceb0946b6d341049a3e87bd"
   },
   {
     "key": "garmvvolf",
     "name": "Garmvvolf",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Garmvvolf, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/garmvvolf-b32007118d39.webp",
+    "sha256": "9fffedb1c31649b3cb2a530754315b984080bac0287dc98a44a3a82b150a8392"
   },
   {
     "key": "garra",
     "name": "Garra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Garra. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/garra-1081ef2d61d0.webp",
+    "sha256": "e1098bfc0cba6aadef7dd331b33d060e2f6b16f93f65dfecf4e6a4f4ced06adc"
   },
   {
     "key": "garroter crab",
