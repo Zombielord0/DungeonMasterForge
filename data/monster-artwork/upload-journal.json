@@ -639,6 +639,13 @@
       "assetKey": "art/chain-devil-02bd5cf9408e.webp",
       "sha256": "05d37904f9a83108588199c0b5cb1e8801aad0e016d6b9cb20fe6155bd0c8926",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Chained Angel",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/chained-angel-f3f5eae19619.webp",
+      "sha256": "938a7c49bd3ba8c85e35b0970054a50cbbd24aad821f73ac1fcf29793dc65375",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
