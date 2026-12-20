@@ -2,5 +2,13 @@
   "schema": 1,
   "store": "monster-artwork-v1",
   "preview": 50,
-  "entries": []
+  "entries": [
+    {
+      "name": "Dead Three Scion",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dead-three-scion-8cddab51e994.webp",
+      "sha256": "fc1c64023d3b1a67a62c5f32d38d5840ac16411373d05eac07eb4b8ac64b86bb",
+      "reason": "SDK readback passed; public verification pending"
+    }
+  ]
 }
