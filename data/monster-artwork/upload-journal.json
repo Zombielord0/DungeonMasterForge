@@ -569,6 +569,13 @@
       "assetKey": "art/cave-mimic-eb7cd5b7e8c1.webp",
       "sha256": "28654d6a3d9dc5885e55f4079dec58a9add220211250527a42739b4494b64e1e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cave Sovereign",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cave-sovereign-a090619aa6c6.webp",
+      "sha256": "fd53e89318027d6d01061a1cf1ef1f85e649b95f08f3caac422658d195e46a14",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
