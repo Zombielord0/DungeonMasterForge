@@ -422,6 +422,13 @@
       "assetKey": "art/copper-greatwyrm-67cf87720d8e.webp",
       "sha256": "b00ca4d17d6a613db919ee6ed1516be6ffdaa54b401ea4db0c2837db24e62fda",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Copperkill Slime",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/copperkill-slime-a96649b02502.webp",
+      "sha256": "db4af2f075aaa2fc172d3a0e3b53ef5962d8826ed4fc2ac52043306140525404",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
