@@ -149,6 +149,13 @@
       "assetKey": "art/animated-rug-of-smothering-1ae05ae055f9.webp",
       "sha256": "470341aa8b3a772eb6cb82faa7bdad308e4e42b2a159b21fd9429aa5a29c97bd",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Aniwye",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/aniwye-57598a681714.webp",
+      "sha256": "2132a5a30fd865327ec519cd10b83447dbda5c1e947bfe839ef4237af34b2c22",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
