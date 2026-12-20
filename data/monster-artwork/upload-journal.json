@@ -184,6 +184,13 @@
       "assetKey": "art/clockwork-scorpion-239b52124c71.webp",
       "sha256": "4175b2db44d659469763701725e2478d0fd9cdd7ffc0f353cc015c0120756a66",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Servant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-servant-6d5c5b984e1f.webp",
+      "sha256": "3bcd1728b0b5891dacb9ad471a5b9213f30ddfe15cdb761aaffb5544e159b4f1",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
