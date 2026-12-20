@@ -225,8 +225,13 @@ function compendiumStandInHTML(entry) {
     <p class="hint">Not the book's monster. The closest free stat block by creature type, challenge rating and size, to use in a fight. Find it under this name in the Monster Manual.</p>
     <div data-standin-body>${compendiumStandInBody(s)}</div></section>`;
 }
+/* A fraction or version like 1/4 or 5.1 stays one word, so "cr 1/4" can't match CR 14 and "1" can't match "SRD 5.1" (QA, 2026-12-20). */
 const compendiumText = value => value.normalize("NFKD").toLowerCase()
-  .replace(/[\p{M}'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  .replace(/(\d)[\/.](\d)/g, "$1\u2044$2")
+  .replace(/[\p{M}'’]/gu, "").replace(/[^\p{L}\p{N}\u2044]+/gu, " ").trim();
+/* Does a search word match the label? Words made only of digits must match a whole word ("1" is not in "14");
+   other words match anywhere in a word, so "fire ball" still finds Fireball. */
+const compendiumWordHit = (label, word) => /^[\d\u2044]+$/.test(word) ? (" " + label + " ").includes(" " + word + " ") : label.includes(word);
 
 // Exact source-bound alternate index labels, not separate printings.
 function compendiumSpeciesReferenceName(src, name) {
@@ -295,11 +300,13 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     if (group !== "Book reference") playable.add(entryKey);
     const source = sourceName || (src ? dmBook(src).name : homebrew ? "Homebrew" : ed === "2024" ? "SRD 5.2" : "SRD 5.1");
     if (query) {
-      const label = compendiumText([name, group, kind, source].join(" "));
-      if (!words.every(word => label.includes(word))) return;
+      /* the book's short code too: "phb", "dmg", "xge" (QA, 2026-12-20) */
+      const label = compendiumText([name, group, kind, source, src ? dmBook(src).short : ""].join(" "));
+      if (!words.every(word => compendiumWordHit(label, word))) return;
     }
     const normalizedName = query ? compendiumText(name) : "";
-    const rank = !query ? 0 : normalizedName === query ? 2 : Number(normalizedName.startsWith(query));
+    const squashed = normalizedName.replace(/ /g, "");
+    const rank = !query ? 0 : normalizedName === query || squashed === query.replace(/ /g, "") ? 2 : Number(normalizedName.startsWith(query));
     matches.push({ kind, name, source, group, open, ed, rank, detail });
   };
   const reference = (name, body, trigger, overview = null, rulesFirst = false, monsterIdentity = null, itemIdentity = null) => {
@@ -326,7 +333,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
     /* incomplete book items say so in the list, as monsters do (issue #34, item 5, 2026-12-02) */
     for (const item of [...IT.data[ed], ...itCustomList()]) {
       const detail = type === "Item" ? [item.cat, item.kind !== "gear" ? rarName(item) : item.magicRarity, item.att ? "Requires attunement" : ""].filter(Boolean).join(" · ") : "";
-      add("Item", item.n, item.src, item.kind === "custom", b => reference(item.n, itDetail(item, false), b,
+      add("Item", item.n, item.src, item.kind === "custom", b => reference(item.n, itDetail(item, false) + (item.src || item.kind === "custom" ? "" : `<p class="hint">Source: ${ed === "2024" ? "SRD 5.2" : "SRD 5.1"}</p>`), b, /* free-rules items name their source, as spells do (QA, 2026-12-20) */
         revisedEquipmentBookOverview(ed, item), false, null, itemArtIdentity(ed,item)), itemRulesIncomplete(item) ? "Reference only" : "", "", null, detail);
     }
   }
