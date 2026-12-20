@@ -44,6 +44,13 @@
       "assetKey": "art/clawfoot-4806ea02e8a9.webp",
       "sha256": "cf25b7b288688c2d8100564439e2e17c4e4f52a471f47c8b45990faf3a7dcf8e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clay Golem",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clay-golem-48b052f44a12.webp",
+      "sha256": "ef29d6c7ccf5fc4ad4160910d0305f443d7d748cd5c7620d0b7ab19bc876b1df",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
