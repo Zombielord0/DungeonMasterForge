@@ -1453,19 +1453,25 @@
     "key": "frost giant everlasting one",
     "name": "Frost Giant Everlasting One",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frost Giant Everlasting One. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frost-giant-everlasting-one-d5b4f6e45236.webp",
+    "sha256": "19bbb088211bcaacfa82591656cb8288638cd90ac2b2a7b7fec280dcddfb0b3a"
   },
   {
     "key": "frost giant ice shaper",
     "name": "Frost Giant Ice Shaper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frost Giant Ice Shaper. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frost-giant-ice-shaper-bdfe875b35a9.webp",
+    "sha256": "90690f5ab635adb6f45b8c768bcae1f3f4326911f339719e2aa6dd3dd1a461b4"
   },
   {
     "key": "frost giant of evil water",
     "name": "Frost Giant of Evil Water",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frost Giant of Evil Water. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frost-giant-of-evil-water-8bfcaa644320.webp",
+    "sha256": "00791316589847f1da9eaded89311cc0809be173a95c96c3c0069433667417c6"
   },
   {
     "key": "frost mole",
