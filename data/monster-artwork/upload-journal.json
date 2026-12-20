@@ -65,6 +65,13 @@
       "assetKey": "art/adult-mithral-dragon-48078c83d04f.webp",
       "sha256": "37efd6a31303b4d2a051b4eb65a9e0824ff6d1579b783e069a3bd48ce1e34a1f",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult Moonstone Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-moonstone-dragon-3de705c687f0.webp",
+      "sha256": "f5a8aa86b044bf42f9634bc636c4e0aba2ae2a6171114e33912c035d9efa0b4f",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
