@@ -1853,25 +1853,33 @@
     "key": "echo of demogorgon",
     "name": "Echo of Demogorgon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Echo of Demogorgon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/echo-of-demogorgon-046b44f2301c.webp",
+    "sha256": "816b8f86471f5f07239aea66420b6376cd300afdc8bbd60db476fa3be52d1f6d"
   },
   {
     "key": "ecstatic bloom",
     "name": "Ecstatic Bloom",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ecstatic Bloom, creature type celestial, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ecstatic-bloom-0e9f939f11fb.webp",
+    "sha256": "2e78885d672ecdd0e9e05e59c88b2c77e22718d5b4c1619b6c33338ce8cdb041"
   },
   {
     "key": "edimmu",
     "name": "Edimmu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Edimmu, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/edimmu-c6e52c060cab.webp",
+    "sha256": "a99a01a76c44a1447f104348801c934502155fe1a622b5a240fc7bec3815ae41"
   },
   {
     "key": "edjet",
     "name": "Edjet",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Edjet, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/edjet-ae7bb0a59de2.webp",
+    "sha256": "4622284afc08c15db8739bd7dc2253b7078453eef21c5805da2641cfd8ad9d74"
   },
   {
     "key": "edjet initiate",
