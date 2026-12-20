@@ -745,6 +745,13 @@
       "assetKey": "art/ancient-of-war-fcfe463c2f62.webp",
       "sha256": "ed5afae3d1ceac14f07066f91292bffd4bd96446aa003560291bf5ea0f2fdc26",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Red Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-red-dragon-5648a7a588fa.webp",
+      "sha256": "292ff771730de1c0e86232b87a2cc1043ad446ce3e37b7d542236b41ad3ffbf3",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
