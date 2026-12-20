@@ -520,6 +520,13 @@
       "assetKey": "art/ash-phoenix-2a90c90d001a.webp",
       "sha256": "d47020757f17c01e578b2467a00476e164fc943202fad477aba1fd5f6f43d773",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ashen Custodian",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ashen-custodian-812ec28ebeb3.webp",
+      "sha256": "63a0eaa3a50a35e1c256ed5d7addc9467ea4144fc6bfbf3a95eece2ed68225bb",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
