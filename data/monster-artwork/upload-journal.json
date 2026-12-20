@@ -492,6 +492,13 @@
       "assetKey": "art/corrupted-pixie-783fcf9c3cd4.webp",
       "sha256": "a48d1972535eb6f137b6f8deeee6f23ec668b1c574f22cd8c333cdab58120b9c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Corrupted Rat",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/corrupted-rat-f841c27fa46e.webp",
+      "sha256": "0dbba90d167752140919944cc312a0a9f0f0930d6379346b165a38c3b67b011e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
