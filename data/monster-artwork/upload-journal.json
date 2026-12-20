@@ -366,6 +366,13 @@
       "assetKey": "art/arch-hag-c69e13c49ff9.webp",
       "sha256": "65cd21091621ce1d0a2a3260608f07bb8fe614b686bda143d8f9c89921620317",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Archaeopteryx",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/archaeopteryx-86a51a163356.webp",
+      "sha256": "d81cff79737cd37e31de2e1bb70ad49928b5faa6a29a4bdb2b7658e15397548e",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
