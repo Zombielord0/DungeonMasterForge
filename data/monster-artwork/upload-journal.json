@@ -542,6 +542,13 @@
       "assetKey": "art/amber-ooze-688353105643.webp",
       "sha256": "337fd14aa4d8aa43d87a5befc50738511059c192bc60c835c57a9026a9007529",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ambush Hag",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ambush-hag-bb6bb85ac3d9.webp",
+      "sha256": "4814f345e138f5bab64978522d67f43ab59c1808ac90f58517e756c7ce5fca11",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
