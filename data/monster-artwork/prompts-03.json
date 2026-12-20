@@ -1967,7 +1967,9 @@
     "key": "death giant shrouded one",
     "name": "Death Giant Shrouded One",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Giant Shrouded One. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-giant-shrouded-one-b317d294d1b1.webp",
+    "sha256": "0b8148764293c53a166025d934563052f36509c96aedde14f9c88303a612409f"
   },
   {
     "key": "death kiss",
