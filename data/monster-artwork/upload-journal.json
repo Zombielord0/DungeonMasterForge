@@ -275,6 +275,13 @@
       "assetKey": "art/aphemia-dd5d3ba08e6e.webp",
       "sha256": "7d7438b3663a6cb33f3af33c9badb25bec204b9bef6cd4d64cfa4c12766e0d64",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Arachnocrat",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/arachnocrat-58342d6d6ea0.webp",
+      "sha256": "1b3b6148fa8e7e33009ed89ee9ed8c4dcb11763600b17a4f9d1d5d9032660b6d",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
