@@ -43,7 +43,9 @@
     "key": "death worm",
     "name": "Death Worm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Worm, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-worm-5d69f2e26438.webp",
+    "sha256": "2ed256ef415ea021a9d9a130018a4d2a2a68fe297aeb4e1188eb72bcd542e1f3"
   },
   {
     "key": "death's head",
