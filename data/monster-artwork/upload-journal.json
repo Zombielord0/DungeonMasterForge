@@ -254,6 +254,13 @@
       "assetKey": "art/cackler-bf7e46097a5e.webp",
       "sha256": "94818d4827c8a2dafff196d252c884e83f6807634184fc7a2d643a295c8ff88e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cackling Skeleton",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cackling-skeleton-ccabf7924d3f.webp",
+      "sha256": "e9ed24950c382dfd20131a3ef81b88971540e5f7dfb85a761f3bd502f0e40d01",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
