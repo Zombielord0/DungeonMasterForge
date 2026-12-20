@@ -46,10 +46,20 @@ const { chromium } = require("playwright");
       PCS.roster.push(c);
       Object.assign(item, { c: "40,000 gp", gp: 40000, rk: 3, r: "Very Rare" });
       updateCustomItemCopies(item);
-      return { lower, value: c.inv[0].value };
+      /* QA4-2: wrong-edition purchase warns */
+      const g14 = IT.data["2014"].find(x => x.n === "Bag of Holding"); const msgs = [];
+      const oldToast = window.toast; window.toast = m => msgs.push(String(m));
+      const sel = document.getElementById("itTarget") || Object.assign(document.body.appendChild(document.createElement("select")), { id: "itTarget" });
+      sel.innerHTML = `<option value="${c.id}">x</option>`; sel.value = c.id;
+      itGive(g14); window.toast = oldToast;
+      /* QA4-3: the Gestalt search finds custom items */
+      IT.custom.push(item); const found = gbItemResults("qa").includes("Ring of Qa"); IT.custom.pop();
+      return { lower, value: c.inv[0].value, warn: msgs.some(m => /2014 item/.test(m)), found };
     });
     assert.equal(r.lower, 0, "QA3-2: no lowercase sentence start in random item backstories");
     assert.equal(r.value, "40,000 gp", "QA3-3: carried copies follow a custom item's new price");
+    assert.equal(r.warn, true, "QA4-2: a 2014 item given to a 2024 character says it loses its rules");
+    assert.equal(r.found, true, "QA4-3: Gestalt item search lists custom items");
     assert.deepEqual(errors, []);
     console.log("item-qa2 ok");
   } finally {
