@@ -1717,19 +1717,25 @@
     "key": "gaunt one",
     "name": "Gaunt One",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gaunt One, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gaunt-one-ee3cf83b5df1.webp",
+    "sha256": "f82531d7534218849687d7dda977b78a3fb1dae4c3dfdd7b89076185a9faf355"
   },
   {
     "key": "gauth",
     "name": "Gauth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gauth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gauth-4a1c3fce5651.webp",
+    "sha256": "a2ea196115efcea41439387d68740f4e2815903eca2002d47a62c0460c2ee918"
   },
   {
     "key": "gazer",
     "name": "Gazer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gazer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gazer-b18a6f4c4ca8.webp",
+    "sha256": "ecb31dd6588e42f632dd782f95408eed9603816b4938a021c579e8439ca31c0f"
   },
   {
     "key": "gbahali",
