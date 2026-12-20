@@ -884,6 +884,13 @@
       "assetKey": "art/boneless-239f741925ea.webp",
       "sha256": "0086bf60eea627832252e3de9c464d87002a4c95155d3c2cf16771b516cbe185",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bonepowder Ghoul",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bonepowder-ghoul-9eb096a32eaa.webp",
+      "sha256": "9f3f516c224739b0d89816470491059aae5b289728f2810890b0fc9e90c55760",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
