@@ -394,6 +394,13 @@
       "assetKey": "art/dinosaur-thundercall-hadrosaur-197e7c034ef0.webp",
       "sha256": "8cafe6fcf47cb7fccdaaace80aed14627fd3be315c94d80817d1934769c1d126",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Diomedian Horse",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/diomedian-horse-8d1a165ff502.webp",
+      "sha256": "d1f64a96934567ce4555992c79b7eb8a5c98fbf27768b9d94e456d758958efe9",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
