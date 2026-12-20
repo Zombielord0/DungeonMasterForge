@@ -667,6 +667,13 @@
       "assetKey": "art/crimson-shambler-ab5b69b2cacb.webp",
       "sha256": "72666fb9861954eb5560bb4d3c9b0185042f36e309864206468cfd71f726f84f",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crinaea",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crinaea-44d98f063ea7.webp",
+      "sha256": "72ffeb818c50071025d8867a46a6b444080b3c73eb21c31cb1a0f94e3d1ff22a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
