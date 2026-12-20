@@ -744,6 +744,13 @@
       "assetKey": "art/crystallite-463b071cca6f.webp",
       "sha256": "a062739faa7c3b741e930c4f63472805245c4e61bacfbb71a969305163aa80e9",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cthulhu",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cthulhu-e254d0f94850.webp",
+      "sha256": "84e277a6821a069d661990d6619efb75894323beda69664ee5da8c3ba0966f51",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
