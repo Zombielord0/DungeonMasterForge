@@ -205,6 +205,13 @@
       "assetKey": "art/derro-fetal-savant-2068108cc00e.webp",
       "sha256": "00fdb17aea599f90ec97df898ee06b0f075279e4690ba5bb5b835e114aea81b4",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Derro Guard",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/derro-guard-32fee21faee6.webp",
+      "sha256": "fdeae990b671b4c6991ad9c78ff692c42711c90f2da762157595a5dac585ab80",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
