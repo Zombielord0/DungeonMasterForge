@@ -707,25 +707,33 @@
     "key": "felidar",
     "name": "Felidar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Felidar. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/felidar-588914c8f635.webp",
+    "sha256": "9628ea22b23fcc2e2bf1f1ea48dcd5f52c04fae1a5ca280b1b5f80eee19c112d"
   },
   {
     "key": "fellforged",
     "name": "Fellforged",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fellforged, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fellforged-669ff507ea1e.webp",
+    "sha256": "4d6cf7ae0381bf102e637dc085a040ca97cae021d452e891b03758319584ff94"
   },
   {
     "key": "felsworn satyr",
     "name": "Felsworn Satyr",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Felsworn Satyr, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/felsworn-satyr-ca14b43fecee.webp",
+    "sha256": "f514d827fd256160855aa21685ed42ce83102ac6729516153281dfe46c951453"
   },
   {
     "key": "female steeder",
     "name": "Female Steeder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Female Steeder. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/female-steeder-928de45b1add.webp",
+    "sha256": "3099924e41a61c133f4e390dcf2a42adad10740dab1623bcca70190cb0409059"
   },
   {
     "key": "fennec fox",
