@@ -681,6 +681,13 @@
       "assetKey": "art/draconian-mage-08d1b0c1b270.webp",
       "sha256": "0d60808d3865292417cedc8666d793ff2f0319666ac1a651aece273c80a0cc3c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Draconian Mastermind",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/draconian-mastermind-7d5cd096006a.webp",
+      "sha256": "804f948124ea75dbd9025ac10fb94c48eb25abceb4511c9b9dbe892d935cac90",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
