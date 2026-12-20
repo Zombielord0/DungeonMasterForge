@@ -163,6 +163,13 @@
       "assetKey": "art/ankheg-82e6c191495a.webp",
       "sha256": "a1c25f90519f8e300635d2879e2d1c47eb23b197d9c6375b509ffaa279b621d0",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ankhtepot",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ankhtepot-78d659f97bde.webp",
+      "sha256": "8f8515221ecc95e2b09b596191306a77851c1b439a27f15d57f728f210960d73",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
