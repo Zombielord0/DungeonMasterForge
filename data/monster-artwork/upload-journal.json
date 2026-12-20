@@ -555,6 +555,13 @@
       "assetKey": "art/dolphin-ebca8d26fa97.webp",
       "sha256": "c0679880d8c1d2a7fa450b2dddf5c47357becb753181e4fac7a3b65aebd5a4fb",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dolphin Delighter",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dolphin-delighter-bb7c5fc4bf92.webp",
+      "sha256": "1537fa29fcaa1461effedb3e35e96bd24d305133084bc617210cb2619aac4d4d",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
