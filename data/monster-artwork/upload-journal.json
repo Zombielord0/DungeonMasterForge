@@ -268,6 +268,13 @@
       "assetKey": "art/cloudhoof-assassin-e2bdb1007419.webp",
       "sha256": "b03383c7c9f31474ca23ea641024da27037752dbf1106a958efa5167cf95f8db",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clurichaun",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clurichaun-b639760f27a2.webp",
+      "sha256": "0e4927dbf972843cd74d8ece0198dd2fbecdf74582c5e22c6b00eb17593a236f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
