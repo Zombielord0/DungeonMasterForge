@@ -1333,19 +1333,25 @@
     "key": "forgotten regent",
     "name": "Forgotten Regent",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Forgotten Regent, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/forgotten-regent-9f238d3ec6ea.webp",
+    "sha256": "8a02f0fdb9a06b26e45f7c96d0ba1a8b84a7b5ec88aa1feaf72bd22686ce5ff1"
   },
   {
     "key": "foxfire ooze",
     "name": "Foxfire Ooze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Foxfire Ooze, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/foxfire-ooze-aa9dbb97d558.webp",
+    "sha256": "735956446097ce96d14396150253bd0d6ed8e57fe49fc7b9742fd41af831bff5"
   },
   {
     "key": "foxin",
     "name": "Foxin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Foxin, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/foxin-cf59d8dc3e5d.webp",
+    "sha256": "9bd1dee834c1d3989164c99e5e0bf53e4a4309f4a8aa759122b4f8ff103f23c2"
   },
   {
     "key": "fractal golem",
