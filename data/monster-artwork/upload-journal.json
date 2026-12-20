@@ -93,6 +93,13 @@
       "assetKey": "art/bat-giant-6e25cf307ea7.webp",
       "sha256": "bdd4a1917801de8b492f1f004a8e2cb0eb113d65fc2c662e9f472c10bfc72a23",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bat, Swarm of Bats",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bat-swarm-of-bats-e184ddf79d09.webp",
+      "sha256": "748517f189bee0ddbc2a5d5d667db378b353fe4ec2e0c7ef4df9692f44686019",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
