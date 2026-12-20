@@ -765,6 +765,13 @@
       "assetKey": "art/cueyatl-moon-priest-e2d9c97d8da1.webp",
       "sha256": "2a5ccb5657a62c8f1f8fb4e49154317cc95093ec4b3922c2885b80ce6ca771bb",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cueyatl Sea Priest",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cueyatl-sea-priest-c7459834fa4d.webp",
+      "sha256": "8b83791f2f625d944042ebb51a105f1d8336e19ef90e6cafdfa37986ccac284e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
