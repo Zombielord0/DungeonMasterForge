@@ -702,6 +702,13 @@
       "assetKey": "art/avulzor-65252d44600e.webp",
       "sha256": "cbc97141a5237726521abd29f0d93cf76030d38060d7a7357c7e21af8ffd9893",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Awakened Shrub",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/awakened-shrub-4981f58c65cb.webp",
+      "sha256": "8a76dc32c9148fb9619d10996717bbfd865b961ad6d2521867b4ba27432b1af4",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
