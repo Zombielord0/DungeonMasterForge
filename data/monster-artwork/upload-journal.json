@@ -240,6 +240,13 @@
       "assetKey": "art/burrowling-d5310018d99d.webp",
       "sha256": "9473810d9d3ce1e5510efad2662bf538bc8e00814288848d0473dfa78301cf0c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Butatsch",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/butatsch-59e5da4e7577.webp",
+      "sha256": "82ff6cde7067d33bd2b8185e0a3475db5dc39a8c42956fff008f567565b665a5",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
