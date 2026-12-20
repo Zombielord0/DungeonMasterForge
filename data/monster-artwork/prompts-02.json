@@ -1601,7 +1601,9 @@
     "key": "boromar smuggler",
     "name": "Boromar Smuggler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Boromar Smuggler, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/boromar-smuggler-38e53f8dd4a9.webp",
+    "sha256": "b960b2dd1248c382005320966cc0e5acc5949efdd90f6d81a4f232013e48cf46"
   },
   {
     "key": "boromar underboss",
