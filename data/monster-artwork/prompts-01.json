@@ -35,13 +35,17 @@
     "key": "aarakocra skirmisher",
     "name": "Aarakocra Skirmisher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aarakocra Skirmisher, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aarakocra-skirmisher-144226e10fee.webp",
+    "sha256": "54f444a735dee11300e2353e3b7ce911ed5b339a109fa751de529b4b62e530e1"
   },
   {
     "key": "aatxe",
     "name": "Aatxe",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aatxe, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aatxe-fcf3774bedff.webp",
+    "sha256": "585904689ed097895c94d05d647f202f4c999890db36a59be378c0b65263ac75"
   },
   {
     "key": "abaasy",
