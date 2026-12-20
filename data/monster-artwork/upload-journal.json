@@ -786,6 +786,13 @@
       "assetKey": "art/baba-yagas-horsemen-95b414d08dc3.webp",
       "sha256": "6f58fc184b99995bcc3e0b954ef72101070b773c6d366822a0e46273850bace1",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Baba Yaga's Horsemen, Black Night",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/baba-yagas-horsemen-black-night-c93f2f94f993.webp",
+      "sha256": "ac77a822b8ca4407c4153a6f6d7d7b2b07dfea6ea1ab0d93d16446b2c2232002",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
