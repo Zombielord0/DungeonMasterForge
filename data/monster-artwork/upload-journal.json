@@ -457,6 +457,13 @@
       "assetKey": "art/black-guard-drake-60ed88a414db.webp",
       "sha256": "ace52abca8e29e76bcd3ed9001f1b85e02498238ac23da5154390562437f7e1e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Knight Commander",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-knight-commander-ad9af1cb6b9a.webp",
+      "sha256": "31611ecb8e17dbdaba9e91b5fd722749c1a5bc19b17c87f6449a89971ddb0311",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
