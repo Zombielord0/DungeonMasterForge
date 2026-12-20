@@ -198,6 +198,13 @@
       "assetKey": "art/beast-of-malar-a588f910d72d.webp",
       "sha256": "7d044821ab51333c020de796fffed35b2611a11467c64a0d6d3ad7396d881ef8",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Beast of the Land",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/beast-of-the-land-fa025016e49c.webp",
+      "sha256": "582a4e37a4ff275ec6ca62039944f8eadd786bdfd6a6218129cc5c3f7a71c88c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
