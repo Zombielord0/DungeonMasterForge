@@ -562,6 +562,13 @@
       "assetKey": "art/blob-of-annihilation-9ba271e98002.webp",
       "sha256": "74ab2d6a40ec13509a700b76dd88ae3cd0e76bf99db1c7560fab8217d702edff",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blood Barnacle",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blood-barnacle-9ffde6e3b161.webp",
+      "sha256": "e866a10df0edccce68a2bd694ac05db98b3af2145390a52d1d4350ba1cac28db",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
