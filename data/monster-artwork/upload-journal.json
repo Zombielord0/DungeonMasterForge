@@ -408,6 +408,13 @@
       "assetKey": "art/archmage-40e34956c924.webp",
       "sha256": "96f29e0aa4126c3ceba6594aa66f243f9ae3ee76c6bf0b44f5118e226ce458b8",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Archon of Falling Stars",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/archon-of-falling-stars-6362ae4c9cc4.webp",
+      "sha256": "65e9342ccc704e542c4fa9264b7882d084e6ec8f2e314fbbeff325921137a89c",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
