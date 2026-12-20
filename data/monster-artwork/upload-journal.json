@@ -359,6 +359,13 @@
       "assetKey": "art/arcanist-doan-61284434e869.webp",
       "sha256": "0503e0547ad316549484d9e91c22a5d92a7891ad106a80d130fc08631dbbff55",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Arch-hag",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/arch-hag-c69e13c49ff9.webp",
+      "sha256": "65cd21091621ce1d0a2a3260608f07bb8fe614b686bda143d8f9c89921620317",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
