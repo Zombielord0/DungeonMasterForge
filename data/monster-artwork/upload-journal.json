@@ -667,6 +667,13 @@
       "assetKey": "art/bloodsapper-1a766e418326.webp",
       "sha256": "0a69d7e3a905345aaadb83e2d3dae1078dc12c30cc00631125d24f762dff06d4",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bloodstone Sentinel",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bloodstone-sentinel-5023910ed69a.webp",
+      "sha256": "33e01db12e85e5c17bcee0abb9c246e7e15e4405f521f1836111f426d5d87699",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
