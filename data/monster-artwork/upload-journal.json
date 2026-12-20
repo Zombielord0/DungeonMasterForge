@@ -387,6 +387,13 @@
       "assetKey": "art/biomancer-52a275b5ed97.webp",
       "sha256": "8f75f3d8946d5d0e5f509a6850e153b70219b77995e5c4e455d6f29edd68d603",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Birgemon Seal",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/birgemon-seal-5949cea91ed4.webp",
+      "sha256": "ea76d606619466ab577c94fd492662c525191b9793b0da5c70bdf3d945ea1f5e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
