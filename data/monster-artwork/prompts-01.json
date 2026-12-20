@@ -183,25 +183,33 @@
     "key": "acid ant",
     "name": "Acid Ant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Acid Ant, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/acid-ant-906fc2f7b623.webp",
+    "sha256": "ab7181b15dd1a256ed255e3e6623b6147294a9b0fb12625018e8101dfc2d6510"
   },
   {
     "key": "acolyte",
     "name": "Acolyte",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Acolyte, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/acolyte-e14137c7ebdc.webp",
+    "sha256": "4b8c340241c1d0ac5a4eb585641b8d773ff44567b2a42ce259150ef490235d8c"
   },
   {
     "key": "adult amethyst dragon",
     "name": "Adult Amethyst Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Adult Amethyst Dragon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/adult-amethyst-dragon-d75a83a639a9.webp",
+    "sha256": "8c92dfa80d8a8335071d3a5136bb21043a24784b3391c2636e64ed2ce7318357"
   },
   {
     "key": "adult black dragon",
     "name": "Adult Black Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Adult Black Dragon, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/adult-black-dragon-ded9a9d864bd.webp",
+    "sha256": "58362c2253af9a6b6b50bee811f6f9a5dc9c38c406d247b3c5bd633a6856d162"
   },
   {
     "key": "adult blue dracolich",
