@@ -940,6 +940,13 @@
       "assetKey": "art/dancing-item-eed4505ca49d.webp",
       "sha256": "428a8e79718188f9990a6e80b4d13dc69eb688be13465fdfbb3244f2aad5c081",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dao",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dao-a50d3ac0d166.webp",
+      "sha256": "67b5dcd127b1ce3ca225be2c106c80b00e7d5e6447b2d3e2c63c7585e5dccbf9",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
