@@ -870,6 +870,13 @@
       "assetKey": "art/cyclops-ec4c02ed9015.webp",
       "sha256": "5a0bbcfb4b709d21821c554382abb8555c6ed891e67b7523efa1becc0d112324",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cyclops Oracle",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cyclops-oracle-3329e26f09ed.webp",
+      "sha256": "a18b1395d86d8d58db58975373787d4d68774f62ef374579ecefe373151c191d",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
