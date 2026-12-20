@@ -835,19 +835,25 @@
     "key": "fiendish spirit",
     "name": "Fiendish Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fiendish Spirit. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fiendish-spirit-5ff8867e6eee.webp",
+    "sha256": "d9bf6a430bb52b727963bb736abbb45a65fa65c1896d672c0085f46f69bfbfc6"
   },
   {
     "key": "fierstjerren",
     "name": "Fierstjerren",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fierstjerren, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fierstjerren-3b2e1fa9b9b3.webp",
+    "sha256": "ba7241799c87096f48c3c17a4a624161f6bc6e2e5deda59b0ea126496d172e42"
   },
   {
     "key": "firbolg primeval warden",
     "name": "Firbolg Primeval Warden",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Firbolg Primeval Warden. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/firbolg-primeval-warden-8e7cf052e201.webp",
+    "sha256": "aa6d56e2d39925a249b52bf4d9a4a001af6e41a09c4075aad298dd313d8fcf3f"
   },
   {
     "key": "firbolg wanderer",
@@ -859,7 +865,9 @@
     "key": "fire dancer swarm",
     "name": "Fire Dancer Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fire Dancer Swarm, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fire-dancer-swarm-29c9b3cbae3f.webp",
+    "sha256": "e1e0360102b8f2599ec8057244a461294ca4f7cd7eb2193f96ea9a316b6a0c34"
   },
   {
     "key": "fire elemental",
