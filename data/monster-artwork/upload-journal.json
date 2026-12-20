@@ -506,6 +506,13 @@
       "assetKey": "art/asanbosam-94bcc2adba7f.webp",
       "sha256": "28885003600bb2f205eeaec3c8ae6df80f436b88f27938793c9fd94090c8158d",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ash Drake",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ash-drake-84933554a876.webp",
+      "sha256": "eb0a055a91ed2255fa9d7182121ba97c7ce97d4c23bf75c6bc5f6065de232fb7",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
