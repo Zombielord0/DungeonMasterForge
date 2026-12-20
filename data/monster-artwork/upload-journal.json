@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "store": "monster-artwork-v1",
+  "preview": 50,
+  "entries": [
+    {
+      "name": "Acid Ant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/acid-ant-906fc2f7b623.webp",
+      "sha256": "ab7181b15dd1a256ed255e3e6623b6147294a9b0fb12625018e8101dfc2d6510"
+    },
+    {
+      "name": "Acolyte",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/acolyte-e14137c7ebdc.webp",
+      "sha256": "4b8c340241c1d0ac5a4eb585641b8d773ff44567b2a42ce259150ef490235d8c"
+    }
+  ]
+}
