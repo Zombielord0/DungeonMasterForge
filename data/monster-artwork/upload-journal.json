@@ -794,6 +794,13 @@
       "assetKey": "art/ancient-titan-5d49bdcd27a8.webp",
       "sha256": "d900559269b86f9a931b24f68167c18a6710d50c1e42328ed2636d759b53868a",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Topaz Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-topaz-dragon-59d2311a8f9d.webp",
+      "sha256": "288cd2f9dbb91e40ed73767df31058f559d01675f75e549844a8bd9afb73c8ed",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
