@@ -371,7 +371,9 @@
     "key": "balor",
     "name": "Balor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Balor, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/balor-7c84a6a08004.webp",
+    "sha256": "be0b5caef3c3ce361a6d7d0072425d18ed40563f9f3de2db3259049d52e267d3"
   },
   {
     "key": "banderhobb",
