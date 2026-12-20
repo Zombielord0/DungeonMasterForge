@@ -1725,25 +1725,33 @@
     "key": "dwarf, firecracker",
     "name": "Dwarf, Firecracker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dwarf, Firecracker, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dwarf-firecracker-2277227be5be.webp",
+    "sha256": "a7a5ac123e6c6a264a3be11066b7498887122c1243fb76d640d00b2f93441cac"
   },
   {
     "key": "dwarf, pike guard",
     "name": "Dwarf, Pike Guard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dwarf, Pike Guard, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dwarf-pike-guard-68e11077f0de.webp",
+    "sha256": "d17c195c3a627a5e5dd7bc6008b953bd89405c7e8adc50373bafb02f14727dc8"
   },
   {
     "key": "dwarf, pike guard captain",
     "name": "Dwarf, Pike Guard Captain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dwarf, Pike Guard Captain, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dwarf-pike-guard-captain-107529c5e862.webp",
+    "sha256": "50efb47e03f3b31a4ae68074b6066a878b7693083d99f6f3adf284296231edfd"
   },
   {
     "key": "dwarven ringmage",
     "name": "Dwarven Ringmage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dwarven Ringmage, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dwarven-ringmage-89df8a83c51c.webp",
+    "sha256": "edc35ccf7e9a43a3f5e6a2c35b8b78e638d4ffd28055aac560cb91bf6d8d8beb"
   },
   {
     "key": "dybbuk",
