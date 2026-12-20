@@ -1275,7 +1275,9 @@
     "key": "angel, haladron",
     "name": "Angel, Haladron",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Angel, Haladron, creature type celestial, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/angel-haladron-7ba05f92e8bd.webp",
+    "sha256": "2067a98666df3872f74f197258385bb68bc7f8cfb9b14730380dc80668a26f7c"
   },
   {
     "key": "angel, kalkydra",
