@@ -142,6 +142,13 @@
       "assetKey": "art/bear-brown-0e4916cea4b6.webp",
       "sha256": "f2b42c4fa370138cfe57f4079cf0fb4afe5ff843263bb86ac82d5595aa5f098c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bear, Polar",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bear-polar-9d4cee7e6bb8.webp",
+      "sha256": "8e74e1740fbe2f4b057eaa8ead74b663cf42a8a9880221e9fb15abee2989d6a6",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
