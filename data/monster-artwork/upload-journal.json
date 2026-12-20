@@ -668,6 +668,13 @@
       "assetKey": "art/ancient-deep-dragon-f0d92619d693.webp",
       "sha256": "4d9d7f82cf4ecd7888361c710c941d7a24d652ebbc6e5595ad65dfd3b503befa",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Dragon Turtle",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-dragon-turtle-847ff43a66ed.webp",
+      "sha256": "b0f641bc8e933c8abb91aacb6a444ca6ee6468f11a3bf9dcd49e31a91b9027c0",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
