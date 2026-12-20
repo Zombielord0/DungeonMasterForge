@@ -16,6 +16,13 @@
       "assetKey": "art/deathweaver-3045786ad91b.webp",
       "sha256": "33d19ddb520d17dd9841e692891762c8cee71a8b2d9ed41c00e17e8bad1134ab",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Deathwisp",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/deathwisp-05ddec7a2507.webp",
+      "sha256": "3b89c5640093ee71f74716c834ba090737e5489b205b612107bfdfd46e61a4d9",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
