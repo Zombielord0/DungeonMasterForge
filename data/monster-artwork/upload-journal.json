@@ -345,6 +345,13 @@
       "assetKey": "art/cannith-artificer-5bf0f73df4c0.webp",
       "sha256": "97d820260450c73db7e290c54ba1c5b0eddccf7f4679e24966061bb2b4a5e99c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Canoloth",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/canoloth-781948b7dc6c.webp",
+      "sha256": "71ccee349ace311637c49207b77533ded036a42f8f305fd9edd7e5a0ebb5eb43",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
