@@ -527,6 +527,13 @@
       "assetKey": "art/cave-dragon-wyrmling-6c44fa85fe9e.webp",
       "sha256": "06f4c9c3bb0f1e45a4e3f586d3aa7d2014a075e18f77dda1f861cb8de381d1d1",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cave Drake",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cave-drake-3478523cf886.webp",
+      "sha256": "0c5f772689cd1789eb9ed1e4583ee3eaf811a7336a7fc9a99c4209da6a107bd7",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
