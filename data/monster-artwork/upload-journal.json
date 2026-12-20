@@ -583,6 +583,13 @@
       "assetKey": "art/crab-samurai-201e1cc4bda7.webp",
       "sha256": "ea2f5f9a4a330291df8e4ccf14459031e39523ec41246254bf076d38997fde41",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cradle of the Cloud Scion",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cradle-of-the-cloud-scion-69be6bea2505.webp",
+      "sha256": "27786d8189c689494f2eb48bb5f4f9274496d0371137080ebfc2185075467fb8",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
