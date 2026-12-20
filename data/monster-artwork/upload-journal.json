@@ -513,6 +513,13 @@
       "assetKey": "art/djinni-e935d9e76aa9.webp",
       "sha256": "b6325ba907419a1e1ac6536c3271f8662f2e61b5a0a6c1269fb191082d5d36ca",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dogmole",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dogmole-447efe20916e.webp",
+      "sha256": "b148ce746eb86af7329817742680e661f5986394184158e02237dd6d8504a21f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
