@@ -863,6 +863,13 @@
       "assetKey": "art/curate-8dbc9a1c110d.webp",
       "sha256": "d864ce3d612da038d3584842229923264e7867b70bed2c36493374381200adfd",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cyclops",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cyclops-ec4c02ed9015.webp",
+      "sha256": "5a0bbcfb4b709d21821c554382abb8555c6ed891e67b7523efa1becc0d112324",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
