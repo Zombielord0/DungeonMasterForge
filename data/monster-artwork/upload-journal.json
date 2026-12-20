@@ -142,6 +142,13 @@
       "assetKey": "art/clockwork-iron-cobra-8c5aff5f5135.webp",
       "sha256": "16bf2a288e118c89ae90e34150dbc4bae30d72d679ddacab959b2ea195ab08b4",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Leech",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-leech-c9de8d3d9764.webp",
+      "sha256": "0b82fe7438f3c81e4f1fbccfbe98f014400ebd0c7c8881c226413093f1d3007f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
