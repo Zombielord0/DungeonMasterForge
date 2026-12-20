@@ -667,6 +667,13 @@
       "assetKey": "art/avatar-of-death-323c3316290d.webp",
       "sha256": "68e776402ee3fba33876f9e6b4be9740ca50f380237b1a4136405bdb6e3adb0e",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Avatar of Shoth",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/avatar-of-shoth-6dc4759be2ac.webp",
+      "sha256": "95641167a13416443a8dca2b12c4e1dd172a68ce6d3a8824d8b53ec1587cdf99",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
