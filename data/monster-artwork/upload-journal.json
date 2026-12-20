@@ -577,6 +577,13 @@
       "assetKey": "art/amnizu-2becd41ea71f.webp",
       "sha256": "06f5a9cd0d49ac5c303bc9f822e3c565b64e7a8dbfa15f378ef3059acfa43047",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Amphibolt",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/amphibolt-9d9700a39ede.webp",
+      "sha256": "76cb7a0d5c2725ff53c95667a69e124ddcf56efd81f1b2e6e51a9033dd15d397",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
