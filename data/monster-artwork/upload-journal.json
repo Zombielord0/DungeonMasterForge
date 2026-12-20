@@ -639,6 +639,13 @@
       "assetKey": "art/crawling-claw-bfceec6ec1da.webp",
       "sha256": "dd4bf86e7609a2bba3b2761b08c062ab8b698e9ec3ab3efc8368edcc30044b57",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crimson Drake",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crimson-drake-fecfde2fa3a3.webp",
+      "sha256": "6984369b06e78ac4371d2dd3e46b30397a119320a592cc209aa5a3b23ffa010d",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
