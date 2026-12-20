@@ -1661,25 +1661,33 @@
     "key": "duskthorn dryad",
     "name": "Duskthorn Dryad",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duskthorn Dryad, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duskthorn-dryad-fe410737f22f.webp",
+    "sha256": "540e13f096444d358275e605bb00f0454daa57dd7e0baa7eba5a4a356c84ab1b"
   },
   {
     "key": "dust goblin",
     "name": "Dust Goblin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dust Goblin, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dust-goblin-cc8abb51c988.webp",
+    "sha256": "66f30ecdbfac1a9a296605d5ed5e0cfdcd719ce592e021de709eabfbc255e0d9"
   },
   {
     "key": "dust goblin chieftain",
     "name": "Dust Goblin Chieftain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dust Goblin Chieftain, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dust-goblin-chieftain-fa1a70f718ff.webp",
+    "sha256": "fffe12f2341ad8e16adb74ff5cb3a12f79d591690c3aea15a822b3105ff9c603"
   },
   {
     "key": "dust grazer",
     "name": "Dust Grazer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dust Grazer, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dust-grazer-908e8874d059.webp",
+    "sha256": "6e3ec3ee9c22c861b15fe39b3215ff04f39a4fe71ae1c97e68484f82e2654b7c"
   },
   {
     "key": "dust hulk",
