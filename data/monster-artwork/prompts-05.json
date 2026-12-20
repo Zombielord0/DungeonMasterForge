@@ -1957,19 +1957,25 @@
     "key": "ghoul, imperial",
     "name": "Ghoul, Imperial",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghoul, Imperial, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghoul-imperial-6f08ee0d3ad4.webp",
+    "sha256": "2c11b8b50625642896fb371dcd2c3d385009e083f5dcb77a68e81d0fdf155079"
   },
   {
     "key": "ghoul, iron",
     "name": "Ghoul, Iron",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghoul, Iron, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghoul-iron-928bfbc68b79.webp",
+    "sha256": "ba315af4afa626863088d245057414be413dda06f04c019e9add8438fee47ba2"
   },
   {
     "key": "ghoulsteed",
     "name": "Ghoulsteed",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghoulsteed, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghoulsteed-6fdad3287fb4.webp",
+    "sha256": "5766133c85daafa9e0b0016103ca6ec73cded745c6b23e8c99c6e02b66d30808"
   },
   {
     "key": "ghul",
