@@ -436,6 +436,13 @@
       "assetKey": "art/archon-ursan-8e59100fcf49.webp",
       "sha256": "47e8a760275758471f7e97c082f8235b51a31a399291d11df36f5104e5b504d6",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Archon, Word",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/archon-word-e6c284d6cb38.webp",
+      "sha256": "236753c15cd20e4721bfab65605983df1ddcfe733b3bdb850d13f8cad64989bf",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
