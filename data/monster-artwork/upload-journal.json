@@ -639,6 +639,13 @@
       "assetKey": "art/blood-zombie-676c70b93758.webp",
       "sha256": "18315f0d18a446599ccf4eec6cb0b95c40f0667a8744353d483e13a03f357e4a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blood-Toll Harpy",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blood-toll-harpy-c8c70d8c4ec6.webp",
+      "sha256": "52356f7327cde0b894da4cdff177691d7c14e3d221914507270f53a4e864a90f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
