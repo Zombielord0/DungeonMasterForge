@@ -261,6 +261,13 @@
       "assetKey": "art/cackling-skeleton-ccabf7924d3f.webp",
       "sha256": "e9ed24950c382dfd20131a3ef81b88971540e5f7dfb85a761f3bd502f0e40d01",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cactid",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cactid-4b4909942711.webp",
+      "sha256": "77217dcdd43ae06d50121d9e02bbb7ed95ea8018fbd323a16db2285aafd9c66c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
