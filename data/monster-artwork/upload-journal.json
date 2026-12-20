@@ -653,6 +653,13 @@
       "assetKey": "art/bloodfray-giant-f547c4573013.webp",
       "sha256": "13e15518cdca20e104dbf9a7cc97f3cf532c5689a5261e3c8abde23e94e412d9",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bloodmage Thalnos",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bloodmage-thalnos-03a2917e9314.webp",
+      "sha256": "f0d1c3c0301b0c567ae9815c9645d6b05f991bfe60ff78001b3323110c82f432",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
