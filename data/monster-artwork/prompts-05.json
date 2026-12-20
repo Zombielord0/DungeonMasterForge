@@ -1909,19 +1909,25 @@
     "key": "ghost knight templar",
     "name": "Ghost Knight Templar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghost Knight Templar, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghost-knight-templar-051431ca3afe.webp",
+    "sha256": "b45281e60b05c7e0270c76484217db7b156894a23b1f2913e89b40bb09e21d9d"
   },
   {
     "key": "ghostblade eidolon",
     "name": "Ghostblade Eidolon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghostblade Eidolon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghostblade-eidolon-583f0ee971ac.webp",
+    "sha256": "e6cb72ae5e39eb54af6d95d9972a585244cb2d19688134e245d8d5a8026c8f8f"
   },
   {
     "key": "ghostwalk spider",
     "name": "Ghostwalk Spider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghostwalk Spider, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghostwalk-spider-6b6c6c14615e.webp",
+    "sha256": "c1d66768bb45f86dc2e81da335e8b356fb96caf774db257330acc3db67c6e230"
   },
   {
     "key": "ghoul",
