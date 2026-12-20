@@ -310,6 +310,13 @@
       "assetKey": "art/arborcyte-d9a5296e2cfd.webp",
       "sha256": "f451a52c2a493eed258c6da17dc2217837f320323e3ff3da9e2b7f2173ab4c00",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Arboreal Grappler",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/arboreal-grappler-35e4ec624a63.webp",
+      "sha256": "9deada8a7dec19d8e8966f67ba1493dc00cb28a0d7ad65c69260aab113663a2a",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
