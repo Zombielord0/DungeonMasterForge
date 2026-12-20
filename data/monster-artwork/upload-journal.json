@@ -394,6 +394,13 @@
       "assetKey": "art/archelon-fdb72d65643c.webp",
       "sha256": "48f87487bd7fe0154947955e35d1f0962b70a6e5303bc49dd0e2e2efdead4e64",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Archer",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/archer-6410883eef62.webp",
+      "sha256": "b3a9a821455813758fa18ea611c99178e9b29cb1b767dac06682609f8bcdcb50",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
