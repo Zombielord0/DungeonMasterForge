@@ -702,6 +702,13 @@
       "assetKey": "art/blue-dragonflight-dragon-be54fd0f06b2.webp",
       "sha256": "2b93ac3805d4ee7008985ed68d079b3b8b69a011527985179a89750b514e93df",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blue Dragonflight Drake",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blue-dragonflight-drake-d48a83a18126.webp",
+      "sha256": "e9c121b78484ddd7407e1df41f128a4ca9a92f6cbf9598108246f5cbeb55c75f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
