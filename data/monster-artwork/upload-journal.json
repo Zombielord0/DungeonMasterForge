@@ -324,6 +324,13 @@
       "assetKey": "art/berberoka-29d12d1bf43a.webp",
       "sha256": "23915b63c7e09e18a52e3b01eb49313b0f732fe29f08bddf40efd041250043bc",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bereginyas",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bereginyas-f335e26243e3.webp",
+      "sha256": "34ae24cbc5034337dd1486a507e495cff189f0e71f101c7c75532f8a62484cb8",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
