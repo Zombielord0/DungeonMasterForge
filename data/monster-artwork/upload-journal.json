@@ -954,6 +954,13 @@
       "assetKey": "art/booyahg-slave-of-the-fiend-8181e3bedfca.webp",
       "sha256": "455bdd8b7a7b592986b9c0090b21cc5a0319be7962c2709af802ce862df48860",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Booyahg Slave of the Great Old One",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/booyahg-slave-of-the-great-old-one-acd9781fada7.webp",
+      "sha256": "f0b9af06b296cef9c362aafd4d4eb5aa1bc9b4b235f7a514cf91a91ba54363e9",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
