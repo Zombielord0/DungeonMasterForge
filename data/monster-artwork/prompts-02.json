@@ -1641,7 +1641,9 @@
     "key": "brain coral",
     "name": "Brain Coral",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Brain Coral, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/brain-coral-7f4c9828d5ad.webp",
+    "sha256": "cf18068a1604d5e5612ad3054114c36ac7719de153f238340ec66de87b4c0dd8"
   },
   {
     "key": "brain hood",
