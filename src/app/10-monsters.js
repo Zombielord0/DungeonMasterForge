@@ -510,7 +510,19 @@ function bsLoad() {
   for (const ed of Object.keys(BS.data)) BS.data[ed].forEach((m, i) => bsPrepareMonster(m, ed, i));
   bsCustomRefresh();
 }
+/* QA (2026-12-20): a broken alignment from the book text ("Titan)") and mixed capitals are tidied once when a monster loads */
+function bsTidyAlignment(al) {
+  let s = String(al || "").replace(/\s+/g, " ").trim();
+  if (/^[^(]*\)$/.test(s)) return ""; /* the tail of a type tag ("Titan)"), not an alignment */
+  s = s.toLowerCase();
+  if (s === "any") s = "any alignment";
+  else if (s === "non-lawful") s = "any non-lawful alignment";
+  else if (s === "any good" || s === "any evil" || s === "any non-good") s += " alignment";
+  s = s.replace(/\)\s+(?=[a-z])/g, ") or ");
+  return s;
+}
 function bsPrepareMonster(m, ed, i) {
+  m.al = bsTidyAlignment(m.al);
   m.id = ed + "-" + i;
   m.cast = [...m.traits, ...m.actions].some(([n]) => /spellcasting/i.test(n));
   m.blob = [...m.traits, ...m.actions, ...(m.bonus || []), ...(m.reacts || []), ...(m.legend || [])].map(x => x.join(" ")).concat(m.desc || "",bsPrintedGear(m,ed)).join(" ").toLowerCase();
@@ -1005,7 +1017,7 @@ function mbFromMonster(m) {
   if (m.init !== undefined && m.init !== null && m.init !== "" && Number.isFinite(+m.init)) f.ov.init = { val: +m.init, cr: m.cr, score: clamp(+m.scores[1] || 10, 1, 30) };
   const pp = /passive Perception (\d+)/.exec(m.senses || ""); if (pp) f.ov.passive = { val: +pp[1], lvl: f.skills.Perception || 0, cr: m.cr, score: clamp(+m.scores[4] || 10, 1, 30) };
   f.senses = { dark: "", blind: "", tremor: "", true: "" };
-  [["dark", "darkvision"], ["blind", "blindsight"], ["tremor", "tremorsense"], ["true", "truesight"]].forEach(([k, w]) => { const r = new RegExp(w + " (\\d+)").exec(m.senses || ""); if (r) f.senses[k] = +r[1]; });
+  [["dark", "darkvision"], ["blind", "blindsight"], ["tremor", "tremorsense"], ["true", "truesight"]].forEach(([k, w]) => { const r = new RegExp(w + " (\\d+)", "i").exec(m.senses || ""); if (r) f.senses[k] = +r[1]; });
   Object.keys(MB_LISTS).filter(k => k !== "phases").forEach(k => f[k] = (m[k] || []).map((a,i) => Array.isArray(a)?({n:a[0],t:a[1]}):({n:"Lair action "+(i+1),t:String(a)})));
   /* boss phases are { name, hp, text } on a stat block (code review, Phase 14) */
   f.phases = (Array.isArray(m.phases) ? m.phases : []).filter(p => p && typeof p === "object").map(p => ({ n: String(p.name || ""), t: String(p.text || ""), hp: Math.max(1, Math.round(+p.hp || 1)) }));
@@ -1063,10 +1075,17 @@ function mbStore() {
   if (!MB.f.name.trim()) { toast("Give your monster a name first"); $("#mbName").focus(); return false; }
   const raw=$("#mbBossKit")?.value.trim();
   try { if(raw)MB.f.bossKit=bossConfig({...JSON.parse(raw),owner:""}); else delete MB.f.bossKit; } catch(err){toast("Boss kit: "+err.message);return false;}
+  /* QA 2026-12-20: an NPC's stat block is found by name, so two NPCs called "Guard" (or an NPC called "Mage") must not share one: the copy gets a free name */
+  if (MB.npcLink && typeof npcStatFind === "function") {
+    const nm = MB.f.name.trim(), hit = npcStatFind(nm);
+    if (hit && !(hit.ed === "custom" && hit.m.key === MB.f.id)) { let k = 2; while (npcStatFind(`${nm} ${k}`)) k++; MB.f.name = `${nm} ${k}`; const inp = $("#mbName"); if (inp) inp.value = MB.f.name; toast(`“${nm}” is already a stat block, so this copy is named “${MB.f.name}”.`); }
+  }
   const i = MB.lib.findIndex(x => x.id === MB.f.id), copy = JSON.parse(JSON.stringify(MB.f));
   delete copy.needsStats; delete MB.f.needsStats; /* saved from the builder: the DM has looked at its numbers */
+  const was = i >= 0 ? MB.lib[i].name : "";
   if (i >= 0) MB.lib[i] = copy; else MB.lib.unshift(copy);
   if (!mbSaveLib()) return false;
+  if (was && typeof npcStatRenamed === "function") npcStatRenamed(was, MB.f.name.trim());
   bsCustomRefresh(); mbRenderLib();
   if (MB.npcLink && typeof npcLibSet === "function") { npcLibSet(MB.npcLink, { stat: MB.f.name.trim() }); toast(`Saved, and linked to its NPC (${MB.f.name.trim()}). Open the NPC tab to add it to a fight.`); }
   return true;

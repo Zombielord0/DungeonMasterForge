@@ -33,6 +33,7 @@
     "dev": "node tools/build.mjs --quiet && esbuild src/portal.js --bundle --format=esm --alias:@netlify/identity=./test/e2e/fake-identity.js --outfile=.dev/portal-test.js --log-level=warning && node test/e2e/server.mjs .dev/portal-test.js 8899",
     "test:map": "node tools/build.mjs --quiet && node test/e2e/map-fog.cjs",
     "test:backup": "node tools/build.mjs --quiet && node test/e2e/backup.cjs",
+    "test:sheet-qa": "node tools/build.mjs --quiet && node test/e2e/sheet-qa.cjs",
     "test:encqa": "node tools/build.mjs --quiet && node test/e2e/encounter-qa.cjs",
     "test:hidefoes": "node tools/build.mjs --quiet && node test/e2e/hide-foes.cjs",
     "test:tv": "node tools/build.mjs --quiet && node test/e2e/tv.cjs",
@@ -90,6 +91,7 @@
     "test:lore": "node tools/build.mjs --quiet && node test/e2e/lore.cjs",
     "test:mythweaver": "node tools/build.mjs --quiet && node test/e2e/mythweaver.cjs",
     "test:campextras": "node tools/build.mjs --quiet && node test/e2e/camp-extras.cjs",
+    "test:npcqa": "node tools/build.mjs --quiet && node test/e2e/npc-qa.cjs",
     "test:npcstat": "node tools/build.mjs --quiet && node test/e2e/npc-stat.cjs",
     "test:npclib": "node tools/build.mjs --quiet && node test/e2e/npc-lib.cjs",
     "test:world": "node tools/build.mjs --quiet && node test/e2e/world.cjs",
@@ -115,6 +117,7 @@
     "test:presentation-windows": "node tools/build.mjs --quiet && node test/e2e/presentation-windows.cjs",
     "test:maplayout": "node tools/build.mjs --quiet && node test/e2e/map-layout.cjs",
     "test:mbuild": "node tools/build.mjs --quiet && node test/e2e/monster-builder.cjs",
+    "test:monsterqa": "node tools/build.mjs --quiet && node test/e2e/monster-qa.cjs",
     "test:c6-monsters": "node tools/build.mjs --quiet && node test/e2e/c6-monsters.cjs",
     "test:sidebar": "node tools/build.mjs --quiet && node test/e2e/sidebar.cjs && node test/e2e/sidebar-portal.cjs",
     "test:hbclass": "node tools/build.mjs --quiet && node test/e2e/homebrew-class.cjs",
@@ -136,6 +139,7 @@
     "test:home": "node tools/build.mjs --quiet && node test/e2e/home.cjs && node test/e2e/home-account.cjs && node test/e2e/sheet-header-controls.cjs",
     "test:backdrop": "node tools/build.mjs --quiet && node test/e2e/backdrop.cjs",
     "test:spells": "node tools/build.mjs --quiet && node test/e2e/spells-compact.cjs",
+    "test:compendium-qa": "node tools/build.mjs --quiet && node test/e2e/compendium-qa.cjs",
     "test:spells-qa": "node tools/build.mjs --quiet && node test/e2e/spells-qa.cjs",
     "test:extras": "node tools/build.mjs --quiet && node test/e2e/extras.cjs",
     "test:lorwyn-species": "node tools/build.mjs --quiet && node test/e2e/lorwyn-species.cjs",
@@ -153,7 +157,8 @@
     "test:qabrowser": "node tools/build.mjs --quiet && node test/e2e/qa-browser.cjs",
     "test:c5-spells": "node tools/build.mjs --quiet && node test/e2e/c5-spells.cjs",
     "test:c7-items": "node tools/build.mjs --quiet && node test/e2e/c7-items.cjs",
-    "test:item-qa": "node tools/build.mjs --quiet && node test/e2e/item-qa.cjs"
+    "test:item-qa": "node tools/build.mjs --quiet && node test/e2e/item-qa.cjs",
+    "test:item-qa2": "node tools/build.mjs --quiet && node test/e2e/item-qa2.cjs"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12",

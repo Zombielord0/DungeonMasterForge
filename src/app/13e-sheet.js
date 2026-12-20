@@ -690,12 +690,17 @@ spFiltersSync();
     else if (t.dataset.choice) { if (t.value) { const k = t.dataset.choice,S=featRepeatChoiceRule(c,k)||CHOICES[k]; if(k===REVISED_HIGH_ELF_CANTRIP||k==="Fey Gift Cantrip"||!S||!S.opts(c).some(([id])=>id===t.value)||choiceOf(c,k).includes(t.value)||choiceOf(c,k).filter(id=>S.opts(c).some(([x])=>x===id)).length>=S.n(c))return; c.choices = { ...(c.choices || {}) }; c.choices[k] = [...choiceOf(c, k), t.value]; syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); const f = $(`[data-choice="${CSS.escape(k)}"]`, main); if (f) f.focus(); } }
     else if (t.dataset.mi) { if (t.value) { const k = "Feat: Magic Initiate"; c.choices = { ...(c.choices || {}) }; let L = choiceOf(c, k); if (t.dataset.mi === "list") L = [`list:${t.value}`]; else L = [...L, `${t.dataset.mi}:${t.value}`]; c.choices[k] = [...new Set(L)]; syncGrantedSpells(c); pcRecompute(c); pcPersist(); renderRosterMain(); } }
     else if (t.dataset.concset !== undefined) { const v = t.value.trim().slice(0, 60); if (v) { concStart(c, v); pcPersist(); renderRosterMain(); } }
+    else if (t.dataset.rf === "hp") { /* QA 2026-12-20: max HP of 4 or -8 was kept as typed, leaving "10 / 4" in the header */
+      const max = Math.max(1, Math.trunc(+t.value) || 1); t.value = max; c.hp = max;
+      if ((+c.hpCur || 0) > max) { c.hpCur = max; const cur = main.querySelector('[data-rf="hpCur"]'); if (cur) cur.value = max; }
+      pcPersist(); renderRosterMain();
+    }
     else if (t.dataset.rf === "hpCur" || t.hasAttribute("data-quick-hp")) {
       const quick = t.hasAttribute("data-quick-hp");
       if (quick && !Number.isFinite(t.valueAsNumber)) { t.value = c.hpCur; return; }
       const prev = quick ? +(c.hpCur || 0) : t.dataset.prev === undefined || t.dataset.prev === "" ? null : +t.dataset.prev;
-      const now = quick ? clamp(Math.trunc(t.valueAsNumber), 0, +c.hp || 0) : +t.value || 0;
-      if (quick) c.hpCur = now;
+      const now = quick ? clamp(Math.trunc(t.valueAsNumber), 0, +c.hp || 0) : clamp(Math.trunc(+t.value || 0), 0, +c.hp || 0);
+      if (quick) c.hpCur = now; else { c.hpCur = now; t.value = now; /* QA 2026-12-20: the header's Current HP box took 999 or -5 as typed */ }
       t.dataset.prev = t.value;
       const combatBefore=sheetCombatBefore.get(t)||[];sheetCombatBefore.delete(t);
       commitSheetHP(c, prev, now,combatBefore);
@@ -712,7 +717,7 @@ spFiltersSync();
     if (t.dataset.rf) {
       const k = t.dataset.rf, v = t.value;
       if (k.startsWith("hd.")) { c.hookDetail = c.hookDetail || { story: "", questions: [], use: "" }; const f = k.slice(3); c.hookDetail[f] = f === "questions" ? v.split("\n").map(x => x.trim()).filter(Boolean) : v; }
-      else if (["hp", "hpCur", "hpTemp", "ac", "speed", "xp"].includes(k)) { if(k==="hpTemp"&&(!+v||+v>+c.hpTemp))delete c.armorerFieldSuit; c[k] = v === "" ? "" : +v; if(k==="hpTemp"&&!+v)endSymbioticEntity(c); if (k === "ac") { c.acManual = v !== "" && +v !== c.acAuto; const l = $("#rcACLine"); if (l) l.innerHTML = rcACLine(c); } if (k === "speed") { c.speedManual = v !== "" && +v !== c.speedAuto; const l = $("#rcSpeedLine"); if (l) l.innerHTML = rcSpeedLine(c); } }
+      else if (["hp", "hpCur", "hpTemp", "ac", "speed", "xp"].includes(k)) { if(k==="hpTemp"&&(!+v||+v>+c.hpTemp))delete c.armorerFieldSuit; c[k] = v === "" ? "" : (k==="hpTemp"?Math.max(0,+v):k==="hpCur"?Math.max(0,+v):+v); if(k==="hpTemp"&&!+v)endSymbioticEntity(c); if (k === "ac") { c.acManual = v !== "" && +v !== c.acAuto; const l = $("#rcACLine"); if (l) l.innerHTML = rcACLine(c); } if (k === "speed") { c.speedManual = v !== "" && +v !== c.speedAuto; const l = $("#rcSpeedLine"); if (l) l.innerHTML = rcSpeedLine(c); } }
       else c[k] = v;
       const vital = $(`[data-quick-vital="${CSS.escape(k)}"]`, main);
       if (vital) vital.textContent = c[k] || 0;
@@ -732,7 +737,8 @@ spFiltersSync();
       if(f==="attuned"&&t.checked){const issue=inventoryAttunementIssue(c,inventoryCatalogItem(i,edOf(c)));if(issue){t.checked=false;toast(issue);return;}}
       if(f==="attuned"&&t.checked&&!i.attuned&&artificerAttunedCount(c)>=artificerAttunementLimit(c)){t.checked=false;toast("Attunement limit reached.");return;}
       if(f==="attuned"&&t.checked){const note=inventoryAttunementNote(c,inventoryCatalogItem(i,edOf(c)));if(note)toast(note);}
-      i[f] = f === "attuned" || f === "eq" ? t.checked : f === "qty" ? Math.max(0, +t.value || 0) : t.value;
+      i[f] = f === "attuned" || f === "eq" ? t.checked : f === "qty" ? clamp(Math.trunc(+t.value || 0), 0, 99999) : t.value;
+      if (f === "qty") t.value = i.qty; /* QA 2026-12-20: 999999999999 and 2.5 were kept; Gestalt already capped at 99,999 whole items */
       c.attacks = pcAttacks(c); pcACApply(c); pcPersist();
       if (f === "attuned" || f === "eq") renderRosterMain();
       else {

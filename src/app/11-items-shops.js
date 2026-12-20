@@ -329,6 +329,12 @@ function crafterPurchasePrice(c,x,canonical){
   const eligible=edOf(c)==="2024"&&featTaken(c,"Crafter")&&x.kind==="gear"&&canonical?.kind==="gear"&&canonical.id===x.id;
   return eligible?Math.round(price*80)/100:price;
 }
+
+/* QA4-2: say so when an item from the other rules edition goes to a character, because it keeps no rules there */
+function itEditionWarn(c, x) {
+  const m = /^(20(?:14|24))-/.exec(x && x.id || "");
+  if (m && m[1] !== edOf(c)) toast(`${x.n} is a ${m[1]} item and ${c.name} uses the ${edOf(c)} rules, so it is kept as a note without its rules. Find the ${edOf(c)} version in the Items tab.`);
+}
 function itBuy(x, n = 1) {
   if(!itemAcquisitionAllowed(x))return false;
   const c = standardPCById($("#itTarget").value);
@@ -340,6 +346,7 @@ function itBuy(x, n = 1) {
   const total = Math.round(price * n * 100) / 100, what = n > 1 ? `${n} × ${x.n}` : x.n;
   if (!payCoins(c, total)) { toast(`${c.name} can't afford ${what} (${fmtGp(total)}${discount}); they have ${coinText(c)}.`); return; }
   for (let k = 0; k < n; k++) itGive(x, true);
+  itEditionWarn(c, x);
   toast(`${c.name} bought ${what} for ${fmtGp(total)}${discount} and has ${coinText(c)} left.`); return true;
 }
 function itGive(x, quiet) {
@@ -356,7 +363,7 @@ function itGive(x, quiet) {
   if (ex) ex.qty = (+ex.qty || 0) + lot;
   else c.inv.push({ id: uid("i"), ref: x.id, itemRules: inventoryRulesSnapshot(x), n: x.n, qty: lot, w: lotWeight/lot, ...(units?{ammunitionUnits:true}:{}), att: !!x.att, attuned: false, value: units?x.c+" per "+lot:x.c, note: x.kind === "gear" ? "" : `${rarName(x)} ${String(x.cat).toLowerCase()}` });
   if (charged && !ex) itemChargeStartFull(c.inv[c.inv.length - 1], (x.id ? itFind(x.id) : null) || x); /* a new charged item starts full (IDEA-2) */
-  pcPersist(); if (!quiet) toast(`${x.n} given to ${c.name}`); return true;
+  pcPersist(); if (!quiet) toast(`${x.n} given to ${c.name}`); if (!quiet) itEditionWarn(c, x); return true;
 }
 function itLoot(x) {
   if(!itemAcquisitionAllowed(x))return false;
@@ -585,7 +592,7 @@ function riName(d, keys) {
 function riFlavor(d) {
   const m = rPick(RI_MAKERS);
   const lead = d.type === "Potion" ? rPick(["The liquid inside swirls slowly on its own.", "It is thick and shimmering, like molten pearl.", "Tiny bubbles rise endlessly through it, even when it sits still.", "It smells of crushed mint and lightning."]) : d.type === "Scroll" ? rPick(["The vellum is singed at the edges and smells of ozone.", "The ink glows faintly when the scroll is unrolled.", "The script rearranges itself to match the reader's native tongue."]) : rPick(RI_LOOK);
-  return `${lead} ${rPick(RI_LORE).replace("{m}", m)}`;
+  return `${lead} ${cap1(rPick(RI_LORE).replace("{m}", m))}`;
 }
 function ciRandom(target) {
   let want = target === "" || target === undefined || target === null ? rWeighted(RI_RAR) : clamp(+target, 0, 4);
