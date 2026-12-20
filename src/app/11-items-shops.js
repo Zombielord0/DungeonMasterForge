@@ -585,7 +585,7 @@ function riName(d, keys) {
 function riFlavor(d) {
   const m = rPick(RI_MAKERS);
   const lead = d.type === "Potion" ? rPick(["The liquid inside swirls slowly on its own.", "It is thick and shimmering, like molten pearl.", "Tiny bubbles rise endlessly through it, even when it sits still.", "It smells of crushed mint and lightning."]) : d.type === "Scroll" ? rPick(["The vellum is singed at the edges and smells of ozone.", "The ink glows faintly when the scroll is unrolled.", "The script rearranges itself to match the reader's native tongue."]) : rPick(RI_LOOK);
-  return `${lead} ${rPick(RI_LORE).replace("{m}", m)}`;
+  return `${lead} ${cap1(rPick(RI_LORE).replace("{m}", m))}`;
 }
 function ciRandom(target) {
   let want = target === "" || target === undefined || target === null ? rWeighted(RI_RAR) : clamp(+target, 0, 4);
