@@ -2483,3 +2483,12 @@ html.landing-only #storeBadge{display:none!important}
   .fight-top-toggle{display:inline-flex}
   #fightWin .fight-top.fight-top-slim .ru-fight-utility{display:none}
 }
+
+/* QA sheet (2026-12-20): a Gestalt header's long description ("Fighter / Wizard • Champion / Evoker • Gestalt (Balanced)") was squeezed into one-word-per-line beside the HP, AC and Initiative plates on laptops. The plates sit under the name until the card is really wide. */
+@container (min-width:565px){
+  #view-roster.active #ruSheetSummary[data-ru-gestalt] .ru-sheet-summary-content{grid-template-columns:minmax(0,1fr);gap:12px}
+  #view-roster.active #ruSheetSummary[data-ru-gestalt] .ru-sheet-vitals{margin-top:0}
+}
+@container (min-width:1000px){
+  #view-roster.active #ruSheetSummary[data-ru-gestalt] .ru-sheet-summary-content{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+}
