@@ -51,6 +51,13 @@
       "assetKey": "art/baron-silverlaine-f83be75d2aae.webp",
       "sha256": "fed52ad930326c40fefa07533ab570c8688b1057ad02640e289d3b0728d4d1c3",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Barong",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/barong-f5a27d1625d0.webp",
+      "sha256": "3d88f3d1ad77e8d2bc3e4360a6144c38efb6a331610c2b46effc59fab4c6fda3",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
