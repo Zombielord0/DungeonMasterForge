@@ -1899,7 +1899,9 @@
     "key": "dau",
     "name": "Dau",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dau, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dau-049563660e63.webp",
+    "sha256": "041c2913cfaff4a01575394a5503d295d406055071d4c5c48189e2aec546c6ce"
   },
   {
     "key": "dawnfly",
