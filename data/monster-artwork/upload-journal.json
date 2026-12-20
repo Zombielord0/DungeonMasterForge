@@ -359,6 +359,13 @@
       "assetKey": "art/conclave-dryad-ad387cd7174b.webp",
       "sha256": "e562e50009e6fd7d7afaa73ed8320f4efbe2c4f4a939a42b67b560a352da3a7c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Conjoined Queen",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/conjoined-queen-aca6b1d6c4b3.webp",
+      "sha256": "27f527796cbe27a6e7833b9026a9804f314bc49abe0a3c8596eaef888e7408fd",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
