@@ -247,6 +247,13 @@
       "assetKey": "art/devil-devilflame-juggler-dafae7c26b06.webp",
       "sha256": "b24b9caf08ef521a065e13e01fb3352140518df578212fde22f5d2af482a449e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Devil, Infernal Tutor",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/devil-infernal-tutor-0af78f530f28.webp",
+      "sha256": "f2e9f43e836aa846dbb27c5d3f676e9c06d9cbaa3658d618b2eae2dba4930e3f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
