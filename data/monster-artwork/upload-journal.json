@@ -303,6 +303,13 @@
       "assetKey": "art/arbeyach-fa42a6f38c4f.webp",
       "sha256": "6864acd12366ceff67a5a96319c76ecb58e179809b0d152cff7c4a6810c8e78e",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Arborcyte",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/arborcyte-d9a5296e2cfd.webp",
+      "sha256": "f451a52c2a493eed258c6da17dc2217837f320323e3ff3da9e2b7f2173ab4c00",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
