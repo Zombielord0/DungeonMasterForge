@@ -443,6 +443,13 @@
       "assetKey": "art/corpse-flower-419350ee54dd.webp",
       "sha256": "e5e03e71a620944529478d8c47bf94fae01dcb762bdd003f4e26a7d5073c399e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Corpse Mound",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/corpse-mound-77d32cfe025c.webp",
+      "sha256": "6d00d82fb3e60c425ecfe7b89689eeb4c8e1664033389abf70bafda0787d7a26",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
