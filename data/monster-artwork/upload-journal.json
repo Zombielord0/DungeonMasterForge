@@ -926,6 +926,13 @@
       "assetKey": "art/daeodon-420fc0662058.webp",
       "sha256": "0ef5befdde7331e7b175a2e7420100e7dbefe99dda54eebadb748e772121b7d6",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dancing Foliage",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dancing-foliage-005e6b76cc18.webp",
+      "sha256": "03a70a0ca3c82f203838a52474b4c60323d4a4fe7364b7d565fd3c277c304f07",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
