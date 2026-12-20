@@ -380,6 +380,13 @@
       "assetKey": "art/caretaker-weevil-1dc4a3eb17f0.webp",
       "sha256": "00ff3be381b7dba7c052a38e1541ba513baaf4723711d0d1a31eb01fb4f3222c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Carnivorous Ship",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/carnivorous-ship-6562b9dd215f.webp",
+      "sha256": "f6be9cd0bb98bdb1d99e0697918e6603c7a09e0fd28de31de984067053961c4a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
