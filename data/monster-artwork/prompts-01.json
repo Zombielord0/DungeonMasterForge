@@ -1211,7 +1211,9 @@
     "key": "ancient white dragon",
     "name": "Ancient White Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ancient White Dragon, creature type dragon, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ancient-white-dragon-cac91c901059.webp",
+    "sha256": "dc5af59ce1f19970339b8e9e8c84a9850134b6fa7509e940638073d152683519"
   },
   {
     "key": "ancient wind dragon",
