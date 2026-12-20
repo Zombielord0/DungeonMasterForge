@@ -478,6 +478,13 @@
       "assetKey": "art/armanite-865c099b7a78.webp",
       "sha256": "358b4bc8935ee8f1867d77f49dbd463f7409773fca85d272f8ff438f4a9b0019",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Armory Golem",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/armory-golem-0d24f7879bd5.webp",
+      "sha256": "398e26f845e4aeebe9e954df0cd8019cf29f70afb6e465878b42362a193081a4",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
