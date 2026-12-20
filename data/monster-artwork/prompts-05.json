@@ -371,25 +371,33 @@
     "key": "erina tussler",
     "name": "Erina Tussler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Erina Tussler, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/erina-tussler-a156b7f035a4.webp",
+    "sha256": "d5db4bcfaaf8b8152fd840f7de5fb2182c6a0f44f9dee9b746fbd06aae14091e"
   },
   {
     "key": "erinyes",
     "name": "Erinyes",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Erinyes, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/erinyes-8f95712c9983.webp",
+    "sha256": "fd981ec8dc93b288d805d41c04215019e7976df1b8f21a0d6abfc7e262627e36"
   },
   {
     "key": "ettercap",
     "name": "Ettercap",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ettercap, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ettercap-086ae5b0769a.webp",
+    "sha256": "bc53bb0d13f95d483796fc09516aa2a66cd3c6bdf4da0a43f1cf6c95841190f5"
   },
   {
     "key": "ettin",
     "name": "Ettin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ettin, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ettin-76c6957332a0.webp",
+    "sha256": "73f00b74b3c391b2bc2eaa8a3a8e24553289efc29b7c73361d5e976488919eba"
   },
   {
     "key": "ettin ceremorph",
