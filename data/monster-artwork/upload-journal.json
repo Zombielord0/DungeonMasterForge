@@ -485,6 +485,13 @@
       "assetKey": "art/cats-of-ulthar-72c75fcfdffc.webp",
       "sha256": "9afaff41687d80f3c25444092a7e1746b5deefde8ee8cdcddb5d6c6b7a480b81",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Catscratch",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/catscratch-d159e67d774f.webp",
+      "sha256": "61baf5b0d472964b429cf7b3dc9d71a7aaadd935e7c21a1b85f8b00edcc81e83",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
