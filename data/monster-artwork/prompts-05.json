@@ -1045,37 +1045,49 @@
     "key": "flame-scourged scion",
     "name": "Flame-Scourged Scion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flame-Scourged Scion, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flame-scourged-scion-dd1d87c8377c.webp",
+    "sha256": "ff34b4f70d874a5fbbc1eb51061d3c6df9f8e0995ee5c46c297c2d99ada60cee"
   },
   {
     "key": "flameskull",
     "name": "Flameskull",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flameskull, creature type undead, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flameskull-4283fb1f304e.webp",
+    "sha256": "92814791f14f413cc7cfe8c66400a549814a66c3418c4aaebba80f8eadfba9c0"
   },
   {
     "key": "flaming skeleton",
     "name": "Flaming Skeleton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flaming Skeleton, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flaming-skeleton-8fa4fc3f6570.webp",
+    "sha256": "b2c3ab7966064f9a32ce459e4b8efe2fab8c75255c4f3e5a7f76f82b940a75c1"
   },
   {
     "key": "flayed wraith",
     "name": "Flayed Wraith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flayed Wraith, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flayed-wraith-3bbfd1662178.webp",
+    "sha256": "99962e334619abf4c55a1bf1dc698e33d3ab2d809274ddfb2bb8616d0221ad4e"
   },
   {
     "key": "fleecemane lion",
     "name": "Fleecemane Lion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fleecemane Lion. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fleecemane-lion-4906a4c16683.webp",
+    "sha256": "21e89acbb22caad3c598116d77459c6817d72774cc71a0fa1f3ad6192d0b60c6"
   },
   {
     "key": "flesh colossus",
     "name": "Flesh Colossus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flesh Colossus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flesh-colossus-76d508764a9c.webp",
+    "sha256": "6059f323160bf2ea817f64fffebacbc47ffb4fc4160630dff0374dd5d3294476"
   },
   {
     "key": "flesh golem",
