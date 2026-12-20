@@ -405,7 +405,9 @@
     "key": "chernomoi",
     "name": "Chernomoi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Chernomoi, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/chernomoi-77923d2fa300.webp",
+    "sha256": "a2e1a2cddecc5ee466e7c36f07de612194a52bddecd41e92c4f6658b96ede6fc"
   },
   {
     "key": "cherufe",
