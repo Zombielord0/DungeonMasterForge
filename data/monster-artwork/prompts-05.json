@@ -459,25 +459,33 @@
     "key": "exploding toad",
     "name": "Exploding Toad",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Exploding Toad, creature type monstrosity, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/exploding-toad-ea0d96aa7ee9.webp",
+    "sha256": "7b96551f71e83aecfc8b67078e3b63f66e5add574fdf3db3e506891dacf8bd15"
   },
   {
     "key": "eye golem",
     "name": "Eye Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eye Golem, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eye-golem-335eb44515cc.webp",
+    "sha256": "e0b60800b6cd86988bbd1db3cb6c28c18832454d00752bba68a2658b6a67210b"
   },
   {
     "key": "eye of the gods",
     "name": "Eye of the Gods",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eye of the Gods, creature type celestial, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eye-of-the-gods-f4a25fdbbf33.webp",
+    "sha256": "bbde0ceb693e62d2b1deaf35ee6e13f0cfd0f50924d0b0a9160ed64b1db07398"
   },
   {
     "key": "eyedrake",
     "name": "Eyedrake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eyedrake. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eyedrake-87c87887d2d7.webp",
+    "sha256": "e2d987a7392bcb512a292ebc6d14c499c7034a2487eb2d88b8fcfc750885d4be"
   },
   {
     "key": "ez d'avenir",
