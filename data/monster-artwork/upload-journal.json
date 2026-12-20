@@ -548,6 +548,13 @@
       "assetKey": "art/asp-vine-888edb906285.webp",
       "sha256": "d92a36cff7a7a0fbbb92436f8eddf48ca305ae2853ee7bba707241fa79c4f41f",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Aspect of Bahamut",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/aspect-of-bahamut-de206e254f0d.webp",
+      "sha256": "bb73f5241326d61bb8d4ad92b2c5e8737ea0ddecce24f87127b7ba91f5233390",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
