@@ -555,7 +555,9 @@
     "key": "chieftain",
     "name": "Chieftain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Chieftain, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/chieftain-5846b671a284.webp",
+    "sha256": "e7e2ebf36685f04c91fb6d5c44f2612aff59e32cf6ebcee686e0b9271354b997"
   },
   {
     "key": "child of the briar",
