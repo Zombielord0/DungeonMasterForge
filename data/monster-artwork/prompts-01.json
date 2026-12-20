@@ -151,13 +151,17 @@
     "key": "abomination",
     "name": "Abomination",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Abomination, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/abomination-3cbee6547417.webp",
+    "sha256": "1697f8049f3a8365598934a7e459e4cd6e5a120723d40661a4e56e2a96822dd5"
   },
   {
     "key": "abveku",
     "name": "Abveku",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Abveku, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/abveku-d34b2524dcd2.webp",
+    "sha256": "51b37a6f4be216dea528a78b19dafd9a49e314927106040facfa8b1dfb8cac1a"
   },
   {
     "key": "abyssal wretch",
