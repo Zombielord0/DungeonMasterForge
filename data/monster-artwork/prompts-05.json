@@ -1429,19 +1429,25 @@
     "key": "froghemoth",
     "name": "Froghemoth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Froghemoth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/froghemoth-fb0989c77a66.webp",
+    "sha256": "13d35b64357f47bdbc48f067d0ec7c1609b44e805c1035459ebeee05e6002970"
   },
   {
     "key": "frontline medic",
     "name": "Frontline Medic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frontline Medic. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frontline-medic-3c80aca50385.webp",
+    "sha256": "0b69b14e1e4f9da10ddb0d31f2bc8ee3a56668720d3450747a24e404e965f7f8"
   },
   {
     "key": "frost giant",
     "name": "Frost Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frost Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frost-giant-db5f012b4c7b.webp",
+    "sha256": "229b3e1bafbb111fc9b7efd79b3663706517485767a546f6f3cf331194246c2c"
   },
   {
     "key": "frost giant everlasting one",
