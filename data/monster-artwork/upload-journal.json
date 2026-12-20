@@ -79,6 +79,13 @@
       "assetKey": "art/bastet-temple-cat-40995d4da0a2.webp",
       "sha256": "d84c4fd15a458b7739500fe5835a4b483e50440d06232c4b51b04a9e10387289",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bat",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bat-a52b886ff199.webp",
+      "sha256": "6ae66876384ddca7bfabebd9888cbc81ea23bbdbec3406f6ed2e26edb8b599bc",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
