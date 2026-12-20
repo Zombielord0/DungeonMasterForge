@@ -1835,7 +1835,9 @@
     "key": "dark eye",
     "name": "Dark Eye",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dark Eye, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dark-eye-711a49a20275.webp",
+    "sha256": "839c3b5d790e8f7664b27112167eb708311c14068da6dad142e01bdca53f8532"
   },
   {
     "key": "dark father",
