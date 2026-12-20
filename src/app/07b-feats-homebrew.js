@@ -271,6 +271,21 @@ function featFeatureRequirement(c,name){
 /* "Can cast spells": spell slots; under 2014 rules ("the ability to cast at least one spell", PHB) also a spell from a feat
    or species (owner, 2026-12-08). The 2024 feats need the Spellcasting or Pact Magic feature. */
 const canCastSpell = c => !!c.spell || edOf(c) === "2014" && (c.prepared || []).some(s => (s.sources || []).some(x => x && (x.kind === "feat" || x.kind === "species")));
+/* Tome of Heroes feats whose prerequisite is printed as plain words: the clear ones are checked (QA, 2026-12-20);
+   the vaguer ones (cold climate, ranged weapon, misty step) stay as the book's text only. */
+function featBookTextBlock(text,c,scores){
+  const ab={Wisdom:"wis",Charisma:"cha"},m=/^(Wisdom|Charisma) 13 or higher and the (Ki|Sorcery Points) class feature$/.exec(text);
+  if(m){
+    if((+scores[ab[m[1]]]||0)<13)return "Requires "+text;
+    const has=m[2]==="Ki"?clsLv(c,"Monk")>=2:clsLv(c,"Sorcerer")>=2;
+    return has?"":"Requires "+text;
+  }
+  const prof=n=>(c.skills||[]).some(s=>s.s===n&&s.p);
+  if(/^Proficiency in one of the following skills: Arcana, History, or Nature$/.test(text))return ["Arcana","History","Nature"].some(prof)?"":"Requires "+text;
+  if(text==="Proficiency in the Animal Handling skill")return prof("Animal Handling")?"":"Requires "+text;
+  if(text==="A Small or smaller race")return ["Tiny","Small"].includes(characterSpeciesSize(c))?"":"Requires "+text;
+  return "";
+}
 function featBlock(F, c, scores, lv) {
   if (F[4] === "f") return "Choose this through a Fighting Style class feature";
   if(F[4]==="d"&&F[6]==="efota"&&pcFeatNames(c).some(n=>n!==F[0]&&featInfo("2024",n)?.[4]==="d"&&featInfo("2024",n)?.[6]==="efota"))return "Cannot have another Dragonmark feat";
@@ -296,6 +311,7 @@ function featBlock(F, c, scores, lv) {
     return F[7].some(passes) ? "" : "Requires " + featReqText(F);
   }
   const req = F[2]; if (!req) return "";
+  if(req[0]==="@"&&F[6]==="toh"){const bad=featBookTextBlock(req.slice(1),c,scores);if(bad)return bad;}
   if(req[0]==="@"){const kind=({"@Light armor training":"light","@Medium armor training":"medium","@Heavy armor training":"heavy","@Shield training":"shield"})[req];return kind&&!armorTraining(c).has(kind)?"Requires "+req.slice(1):"";}
   const ok = req.split("|").some(t => t === "cast" ? canCastSpell(c) : t === "lv19" ? lv >= 19 : (scores[t.slice(0, 3)] || 0) >= +t.slice(3));
   if (ok) return "";
