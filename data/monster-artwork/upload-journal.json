@@ -198,6 +198,13 @@
       "assetKey": "art/bull-ed3662bcb9ca.webp",
       "sha256": "7469ad4c07797acd2efd5333185f8073b9bf6be70f187ad27834d4afd5e0cd4c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bullywug",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bullywug-0816cfd16b5e.webp",
+      "sha256": "21f1c4b8d3d3e6809ae0bb81b1277ffada5e65a8729f28c31ac1d5049af33b65",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
