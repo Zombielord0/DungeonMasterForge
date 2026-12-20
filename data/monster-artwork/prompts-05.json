@@ -803,25 +803,33 @@
     "key": "fey spirit",
     "name": "Fey Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fey Spirit. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fey-spirit-d31eec44f8a5.webp",
+    "sha256": "7cd6618570fab1fa2bda657dbc3d5416013f53eec182a2e7cb5b8b713acb3d60"
   },
   {
     "key": "feyward tree",
     "name": "Feyward Tree",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Feyward Tree, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/feyward-tree-36785344a488.webp",
+    "sha256": "6d560cf3a7e7c07c67e67c48d955727bfa208c8c0e0565a5d97da9bdb2761025"
   },
   {
     "key": "fidele angel",
     "name": "Fidele Angel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fidele Angel, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fidele-angel-f8a28db4fb89.webp",
+    "sha256": "0ce470c0df02b04d8eb93175963054a903826630f597bc07389a4ca349b6bbf4"
   },
   {
     "key": "fiend cultist",
     "name": "Fiend Cultist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fiend Cultist, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fiend-cultist-146933f30dce.webp",
+    "sha256": "d2f1ee55660fb16c7ee6a910b575bf25f817120458ee55ea3409957a5b24938b"
   },
   {
     "key": "fiendish spirit",
