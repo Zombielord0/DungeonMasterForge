@@ -688,6 +688,13 @@
       "assetKey": "art/blue-abishai-bd7ea3886546.webp",
       "sha256": "91840f2a550aaab2b17546b714718a0c6c3bc4fe62f3e569524f1900bb8c8f01",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blue Dragon Wyrmling",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blue-dragon-wyrmling-e6aa10aa8b22.webp",
+      "sha256": "63e2fabe38e45df862dd36e6a0568525af309dc5adc32dd81e1ca141f8d61692",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
