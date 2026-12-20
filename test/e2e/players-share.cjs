@@ -266,6 +266,8 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await pl.reload(); await pl.waitForFunction(() => Portal.cloud && PCS.roster.length > 0, null, { timeout: 15000 });
     check("the player's own copy keeps their text exactly", await pl.evaluate(() => /She said "hi"/.test(PCS.roster[0].notes || "")), await pl.evaluate(() => PCS.roster[0].notes));
 
+    /* the Tracker's Sourcebooks screen now saves a hard lock; the party-join part below wants an open campaign */
+    await dm.evaluate(async () => { const c = Store.get(Portal.linkedTrackerId()); c.sourceRules = null; Store.save(c); await Portal.publishCampaignRules(c.id); });
     await save(pl, "Pia's backup", "Cleric");
     await dm.goto(URL + "#party");
     check("an additional player character stays out of an established party", !(await visibleToDM(dm)).includes("Pia's backup"));
