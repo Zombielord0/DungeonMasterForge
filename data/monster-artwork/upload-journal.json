@@ -254,6 +254,13 @@
       "assetKey": "art/devil-infernal-tutor-0af78f530f28.webp",
       "sha256": "f2e9f43e836aa846dbb27c5d3f676e9c06d9cbaa3658d618b2eae2dba4930e3f",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Devil, Infernal Tutor, Lesser",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/devil-infernal-tutor-lesser-ce5f10aaf545.webp",
+      "sha256": "f6d75c945d0e153887293ca93528b55d849556ab9792a093e25a61f95c9d709c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
