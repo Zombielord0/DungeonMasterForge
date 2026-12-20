@@ -1657,7 +1657,9 @@
     "key": "brain in a jar",
     "name": "Brain in a Jar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Brain in a Jar, creature type undead, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/brain-in-a-jar-bfa55ab52544.webp",
+    "sha256": "434b5d578daba7b50bb23e3ec79d5c13f7335f3699624bc97ff2d1dcf6ed0ad6"
   },
   {
     "key": "brass dragon wyrmling",
