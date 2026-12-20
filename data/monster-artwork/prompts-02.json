@@ -411,7 +411,9 @@
     "key": "bandit deceiver",
     "name": "Bandit Deceiver",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Bandit Deceiver, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/bandit-deceiver-005640ef9a23.webp",
+    "sha256": "965b53b75ef09d07e321738bca07837b1ecd696cf2cdf4bc5e3dff7bb208e2ff"
   },
   {
     "key": "bandit lord",
