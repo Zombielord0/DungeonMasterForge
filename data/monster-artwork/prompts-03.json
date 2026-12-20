@@ -651,7 +651,9 @@
     "key": "chroma lizard",
     "name": "Chroma Lizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Chroma Lizard, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/chroma-lizard-5e8b5591ab4d.webp",
+    "sha256": "1390d21a4c20840f0edf5d3603dba30a917b94ae78529af92a37afa0819e1013"
   },
   {
     "key": "chronalmental",
