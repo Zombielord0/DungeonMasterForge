@@ -2,6 +2,10 @@
 
 These are project notes for the next chat (human or Claude). They cover what the app is, how it's built, the rules the owner has set, and where to find the notes on each feature. The user-facing guide is `README.md`.
 
+## Monster artwork hosting and uploads
+
+Read [the verified hosting and upload handoff](docs/features/monster-artwork-hosting.md) before continuing the artwork queue. It identifies the existing Netlify store and Preview #50, authenticated SDK upload procedure, public image URLs, checksum verification and GitHub checkpoints. Keep credentials out of the repository. Do not deploy or merge for artwork uploads.
+
 ## Ground rules from the owner
 
 - **When a change ships, add an entry to the top of `NEWS` in `src/app/18-news.js`** with a new `id`, in plain words for players and DMs. That's what lights up the bell for everyone.
