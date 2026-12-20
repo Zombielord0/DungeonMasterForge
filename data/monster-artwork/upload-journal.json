@@ -163,6 +163,13 @@
       "assetKey": "art/demon-leech-8935a90be983.webp",
       "sha256": "768e5da315b2aa4a6594d89ae1d0e95214c53f82f1ca1a8eddf064d2a451ce59",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Demon, Maha",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/demon-maha-38ef3799907b.webp",
+      "sha256": "4b1141954f9f20576f6123eae82d92e1d132a0ecf8b123a75fa5ef5fe497082c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
