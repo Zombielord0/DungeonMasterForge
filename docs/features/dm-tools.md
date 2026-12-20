@@ -167,3 +167,12 @@ An enemy can be hidden from players until the DM reveals it. `m.hidden` on the e
 - Hide, reveal, `legLeft` and `revealOnTurn` are in `COMBAT_FIELDS`, so Undo covers them.
 - The open fight is remembered in `sessionStorage` `dmforge.fightOpen.v1` (`fightRemember`, `fightRestore`); this tab only, not in backups.
 - Every way of adding an enemy late goes through `encLateJoin` (initiative, group roll, hidden) and `encNumberBase` (numbering). Check: `npm run test:encqa`.
+
+## Items QA follow-up (2026-12-20)
+
+- **Gestalt heroes get items.** `itemRoster()` and `itemPCById()` (`09-character-sheets.js`) list every saved sheet, Standard or Gestalt; the Items tab (`renderItTargets`, `itGive`, `itBuy`), shops, hoards (`hoardGive`) and the Tracker's Loot "Give to…" use them. Both kinds keep `c.inv` and `c.coins`.
+- **Custom items that cast a spell** get a charge contract from `ciSpellContract` (`maxCharges`, `chargeRecharge`, `spellChargeCosts`, `spellSaveDC`), carried in `inventoryRulesSnapshot`. The spell name must match a known spell; scrolls and single-use items get none.
+- **Magic item weights** are filled in at load by `itMagicWeight` (`11-items-shops.js`): "weighs N pounds" in the item's text, else the Player's Handbook weight of a wand (1), rod (2), staff (4) or potion (½ lb). Never invented for anything else.
+- **Selling back** (`invSellGp`, `invSell`): the 🪙 button on a sheet row pays half the row's value into the purse and removes one.
+- **Custom builder** has Weight and Price (gp) boxes (`d.w`, `d.price`).
+- Check: `npm run test:item-qa3`.

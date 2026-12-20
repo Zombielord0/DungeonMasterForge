@@ -817,7 +817,7 @@ document.addEventListener("click", e => {
   const minimize = e.target.closest("[data-fmin]");
   if (minimize) { fightMinimize(minimize.dataset.fmin === "minimize"); return; }
   if (e.target.closest("[data-fclose]")) { fightClose(); return; }
-  const npcGo = e.target.closest("[data-fnpc]"); if (npcGo) { fightClose(); worldGoNpc(npcGo.dataset.fnpc); return; }
+  const npcGo = e.target.closest("[data-fnpc]"); if (npcGo) { if (typeof npcGroups === "function" && !npcGroups().some(g => g.lib === npcGo.dataset.fnpc)) { toast("That NPC has been deleted"); return; } fightClose(); worldGoNpc(npcGo.dataset.fnpc); return; }
   const sel = e.target.closest("[data-fsel]"); if (sel) { FIGHT.sel = sel.dataset.fsel; fightRender(); fightFocusDetails(); return; }
   if (e.target.closest("[data-fsheet]")) {
     const w = fightWho(c, en, FIGHT.sel);

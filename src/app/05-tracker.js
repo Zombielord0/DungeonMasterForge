@@ -337,13 +337,13 @@ function renderSub(c) {
 }
 // Hand campaign loot to a member with a saved sheet.
 function lootGiveHTML(camp, it) {
-  const inParty = new Set((camp.party || []).map(p => p.pcId).filter(Boolean)), L = standardRoster().filter(p => inParty.has(p.id));
+  const inParty = new Set((camp.party || []).map(p => p.pcId).filter(Boolean)), L = itemRoster().filter(p => inParty.has(p.id));
   if (!L.length) return "";
   return `<select class="loot-give" data-lootgive="${esc(it.id)}" aria-label="Give ${esc(it.item || "item")} to a character"><option value="">${it.givenTo ? `Given to ${esc(it.givenTo)}` : "Give to…"}</option>${L.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>`;
 }
 document.addEventListener("change", e => {
   const t = e.target; if (!t.dataset || !t.dataset.lootgive || !t.value) return;
-  const camp = Store.get(activeId), it = camp && (camp.loot || []).find(x => x.id === t.dataset.lootgive), p = standardPCById(t.value);
+  const camp = Store.get(activeId), it = camp && (camp.loot || []).find(x => x.id === t.dataset.lootgive), p = itemPCById(t.value);
   if (!it || !p || !camp.party?.some(entry => entry.pcId === p.id)) return;
   /* a hoard's coins go into the purse, once (QA 2026-12-17) */
   if (it.coins && typeof it.coins === "object") {
