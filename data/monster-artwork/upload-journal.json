@@ -276,6 +276,13 @@
       "assetKey": "art/akyishigal-4f1580afd1dd.webp",
       "sha256": "43a2bbcae011a9f2d1a44d19f3222e698a51f225bfe576713eb13afb14ac9fba",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Al-Aeshma Genie",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/al-aeshma-genie-137593a5df79.webp",
+      "sha256": "edbef7a31c7fbbf799c29d83332b2c2d03be850584f2bd8a6a9486b4bae2a54a",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
