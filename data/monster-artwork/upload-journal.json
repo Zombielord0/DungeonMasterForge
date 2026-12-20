@@ -436,6 +436,13 @@
       "assetKey": "art/black-dragonflight-drake-a5286500d7e9.webp",
       "sha256": "080aa3f38df589b635d89d81d19b9db1c2a0d2eabd5359308b6d4d1fa17cb580",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Dragonflight Whelp",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-dragonflight-whelp-1a181ba53ddb.webp",
+      "sha256": "08addcf13da45dd1c7e137e3a7af0f3e6bb30310b2c46bfc6e80d45022a112fb",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
