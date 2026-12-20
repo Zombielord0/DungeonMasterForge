@@ -100,6 +100,13 @@
       "assetKey": "art/clockwork-beetle-3f66339d0e76.webp",
       "sha256": "1c4fc2c79b27f94962abea7f7a205a75643b8c5e8a910603b442942a516dcbc6",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Beetle Swarm",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-beetle-swarm-a8057fb29688.webp",
+      "sha256": "38a507a0a196a8ef658ef343c60a8ea347c6aef1e4eaa330866040a0a631eb3f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
