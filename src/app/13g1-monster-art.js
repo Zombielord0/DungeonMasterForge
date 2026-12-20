@@ -118,8 +118,10 @@ function mountEntityArt(dialog, title, identity, kind, siteName = null) {
   const [add, remove, migrate] = $$("button", section), img = $("img", section), input = $("input", section), status = $("p[role=status]", section);
   if (kind !== "monster") input.setAttribute("aria-label", "Choose item image");
   img.alt = "Custom artwork for " + title;
-  $(".character-reference-body", dialog).prepend(section);
-  const current = () => section.isConnected && dialog.open && compendiumArtScope() === scope;
+  /* dialog: the Compendium's reader window, or a Monster Manual row's open detail (2026-12-20) */
+  const inWindow = dialog.matches("dialog");
+  (inWindow ? $(".character-reference-body", dialog) : dialog).prepend(section);
+  const current = () => section.isConnected && (!inWindow || dialog.open) && compendiumArtScope() === scope;
   const forget = () => { img.removeAttribute("src"); img.hidden = true; delete section.dataset.artSource; };
   function draw(value) {
     if (!current()) return;

@@ -75,6 +75,32 @@ const server = http.createServer((req, res) => {
     check("the list of pictures is fetched once per visit (page load), not per monster", before === 2 && calls.index === 2, `${before} then ${calls.index}`);
     check("only monsters that have a picture are requested", calls.art.length > 0 && calls.art.every(u => u.includes("owlbear")), calls.art.join(", "));
     await close(p);
+
+    // The Monster Manual tab's list: an opened row shows the same picture and buttons; Expand all loads none.
+    await p.evaluate(() => { location.hash = "monsters"; });
+    await p.locator('label.opt:has(input[name="monMode"][value="srd"])').click();
+    await p.locator('label.opt:has(input[name="bsEd"][value="2024"])').click();
+    await p.locator("#bsQ").fill("Owlbear");
+    const row = p.locator('#bsList .sp-row').filter({ has: p.locator(".sp-name", { hasText: /^Owlbear$/ }) }).first();
+    await row.locator(".sp-head").click();
+    const rowArt = p.locator("#bsList .sp-row.open .compendium-monster-art").first();
+    await rowArt.getByRole("button", { name: "Use my own image", exact: true }).waitFor();
+    check("an opened Monster Manual row shows the painted picture", /owlbear-a3574eed1c6b$/.test(await rowArt.locator("img").getAttribute("src") || "") && await rowArt.locator("img").isVisible());
+    await rowArt.locator("input").setInputFiles({ name: "mine.png", mimeType: "image/png", buffer: await own(p) });
+    await rowArt.getByText("Image saved.", { exact: true }).waitFor();
+    check("the DM's own picture replaces it in the row", /^data:image\//.test(await rowArt.locator("img").getAttribute("src") || "") && await rowArt.getByRole("button", { name: "Replace image", exact: true }).isVisible());
+    await p.evaluate(() => { location.hash = "compendium"; });
+    await choose(p, "Owlbear");
+    check("the row's own picture is the same one the Compendium entry shows", /^data:image\//.test(await src(p) || ""));
+    await close(p);
+    await p.evaluate(() => { location.hash = "monsters"; });
+    await row.locator(".sp-head").click(); /* close it */
+    await p.locator("#bsQ").fill("bear");
+    await p.waitForTimeout(300);
+    await p.locator("#bsExpand").click();
+    await p.locator("#bsList .sp-row.open").first().waitFor();
+    await p.waitForTimeout(300);
+    check("Expand all doesn't load a picture for every monster", await p.locator("#bsList .compendium-monster-art").count() === 0);
     await ctx.close();
 
     const off = await page({ index: false });

@@ -64,6 +64,10 @@ The existing deployment target for integration is Deploy Preview #50 (branch `li
   entry's name the same way the store does (`siteMonsterArtName` = `normalizeMonsterName`). A monster without a picture makes no request.
 - The DM's own picture (browser or account, unchanged) always wins: the button reads **Use my own image**, then **Replace image**;
   **Remove image** removes only theirs and the painted one comes back. The DM's own monsters (`["custom", key]`) never get one.
+- **The Monster Manual tab** (`#monsters` → Monster Manual, rows opened in place by `bsRow`) shows the same box at the top of each
+  row the DM opens (`bsArt` in `10-monsters.js`, same identity as the Compendium, so a DM's own picture shows in both). Rows opened
+  by **Expand all** get no box, so one click can't load every monster's picture. `mountEntityArt` takes a row's detail as well as
+  the reader window (2026-12-20; the first version covered only the Compendium, and the owner saw no pictures in the Monster Manual).
 - Same-named monsters from different books share one picture (the store is keyed by name).
 - Not yet: map tokens (`monsterArtFor`) and Live table pictures still use only the DM's own picture.
 - Check: `npm run test:monster-site-art` (the store faked with `page.route`); `test/monster-art.test.mjs` for the endpoints.
