@@ -478,6 +478,13 @@
       "assetKey": "art/corrin-delmaco-129b684fdf98.webp",
       "sha256": "6128703315e26c40fa79e1ef16fd9674e76b6c72d4e170019d08cdf8245dd637",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Corrupted Chieftain",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/corrupted-chieftain-2979d7827a4a.webp",
+      "sha256": "471bc9745772b25473409ea597d6ef4fe650ff1cf1c70cf78f86235fe497c322",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
