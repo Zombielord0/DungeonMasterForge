@@ -429,6 +429,13 @@
       "assetKey": "art/dire-pangolin-d6e800e71e3d.webp",
       "sha256": "f0b4ed071dd3b28f2321901fedb595cecc7977d8e0b9f489b8bc10ce075b8717",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dire Troll",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dire-troll-661a155be3c0.webp",
+      "sha256": "e56fd6c03afb51499e14665a9df3a9bdc988fa820249ae78b3002b737c073768",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
