@@ -1165,19 +1165,25 @@
     "key": "flizzlebin",
     "name": "Flizzlebin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flizzlebin, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flizzlebin-b898f3d12d4a.webp",
+    "sha256": "6ab81d6ac71ed19d0f7ebf1f54f6b985e67ecc982454bce5404fe9d45d0c57b7"
   },
   {
     "key": "flumph",
     "name": "Flumph",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flumph, creature type aberration, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flumph-274c29f3ea49.webp",
+    "sha256": "e1af11d95b48b1b0ba1366f95eba5a1ef91f1e066ed9d87b465d717fabddd651"
   },
   {
     "key": "flutterflesh",
     "name": "Flutterflesh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flutterflesh, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flutterflesh-ee45a6255014.webp",
+    "sha256": "2cc583ac66b42b4c1a2e5cddbd753c19d314031c0c94e6def49a7a2c9b12ce8e"
   },
   {
     "key": "flux blastseeker",
