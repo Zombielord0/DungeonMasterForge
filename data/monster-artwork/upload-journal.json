@@ -254,6 +254,13 @@
       "assetKey": "art/beheaded-vengeful-spirit-4e9f37b66e46.webp",
       "sha256": "0dc14b1cbee9a9c8fb54e25061b3949312004f76b021c0d6c0074e70451f8f18",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Behir",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/behir-a46d3f8d14c0.webp",
+      "sha256": "55394330fb0490ea86b6184d1ba15955ad48c9af4700dcd493eeeb127b16c8e1",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
