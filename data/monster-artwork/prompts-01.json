@@ -249,7 +249,9 @@
     "key": "adult bronze dragon",
     "name": "Adult Bronze Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Adult Bronze Dragon, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/adult-bronze-dragon-f3bf6a8aec13.webp",
+    "sha256": "cfa6781ed371f09e67a5a91f2fdc2a95adcc20dd74cafe0779d8aae480dabbeb"
   },
   {
     "key": "adult cave dragon",
