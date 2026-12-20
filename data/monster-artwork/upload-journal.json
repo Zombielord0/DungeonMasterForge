@@ -310,6 +310,13 @@
       "assetKey": "art/cogwork-archivist-80f0c0ec993c.webp",
       "sha256": "8982ee73581e8c446b3ea2517e2c6ce19b3f2fb514dbc2daff5ded031cb16cef",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Colláis",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/collais-dd85004e960f.webp",
+      "sha256": "cfd1ca8beadf4272e432e086d25c2349c4277793f34b7929691eb0fcbb360178",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
