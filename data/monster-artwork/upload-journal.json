@@ -100,6 +100,13 @@
       "assetKey": "art/adult-rime-worm-5a6ee2877889.webp",
       "sha256": "0f9bb314db94b783e6ed78d89c17672556df4ca1a3548dae9376531da974c0b7",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult Sapphire Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-sapphire-dragon-e928d549cdf8.webp",
+      "sha256": "9498d50b2f49f917d26f523d42476c27dd2404672e00ba11df54d0deff9aae33",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
