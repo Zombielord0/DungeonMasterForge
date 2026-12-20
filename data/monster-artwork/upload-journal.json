@@ -135,6 +135,13 @@
       "assetKey": "art/animated-object-tiny-880214556ee8.webp",
       "sha256": "2217b0fbcf1c03e91057404385320468f3e6fd22db1c11cd610dd2b86002aaba",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Animated Offal",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/animated-offal-7efc5b98a09b.webp",
+      "sha256": "bfe937384ab62384b855134171311605deee62ed267a1162f4763270c6a08166",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
