@@ -1251,7 +1251,9 @@
     "key": "angatra",
     "name": "Angatra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Angatra, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/angatra-a9e45d2b7690.webp",
+    "sha256": "5f7a87ab6f73ae7adaa9b104c6c70e2c20e83cf2313bb24f3211416541297f95"
   },
   {
     "key": "angel of judgment",
