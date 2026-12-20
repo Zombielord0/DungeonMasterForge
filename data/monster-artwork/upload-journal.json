@@ -23,6 +23,13 @@
       "assetKey": "art/citrullus-43950fcfc406.webp",
       "sha256": "19a2952637321c0fa382abdbb362e56c122831c46dd907f9267c4255e6d68f62",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "City Watch Captain",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/city-watch-captain-a5ecaca423c1.webp",
+      "sha256": "f26ef67b0bd4c073fbecaeaf3b201a3c805f9d5b8887eec54ea1f68b54caedeb",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
