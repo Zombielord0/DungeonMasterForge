@@ -682,6 +682,13 @@
       "assetKey": "art/ancient-emerald-dragon-6bb78d0789b9.webp",
       "sha256": "a2a206cfa5c8c14b93446e35050cdfaf66711ff52b1deefb2d2307c68969080e",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Flame Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-flame-dragon-374d7cce1eb7.webp",
+      "sha256": "a276d3d0aca0fc506c802b5ad0fe415d9eef8a4f675e88740f12993825b56375",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
