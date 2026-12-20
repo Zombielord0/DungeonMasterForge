@@ -1299,7 +1299,9 @@
     "key": "angel, psychopomp",
     "name": "Angel, Psychopomp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Angel, Psychopomp, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/angel-psychopomp-0acbe476dcc0.webp",
+    "sha256": "1870bca3cd8d694031f779d2744843babd86385fbbd56694bb1104557d413c6f"
   },
   {
     "key": "angel, shrouded",
