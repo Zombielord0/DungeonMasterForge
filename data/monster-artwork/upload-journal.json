@@ -528,6 +528,13 @@
       "assetKey": "art/altisaur-e2f7c26164a6.webp",
       "sha256": "74a632bde51e3ca3606c7e71a619e50c9d13a09e46a757bafa731b76d95b3270",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alzzin the Wildshaper",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alzzin-the-wildshaper-e3cba2446656.webp",
+      "sha256": "34ee3f68685d6e4b84b7acd576163298ec2faa4170b1657359118078f82a9b59",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
