@@ -1645,19 +1645,25 @@
     "key": "gargantua",
     "name": "Gargantua",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gargantua. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gargantua-32a1be7a4526.webp",
+    "sha256": "d079d7bf94cde73a63b677ec6186ba8004adf4a4fdfce97562fccd024d309088"
   },
   {
     "key": "gargoctopus",
     "name": "Gargoctopus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gargoctopus, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gargoctopus-efb06705a11a.webp",
+    "sha256": "0b6aa9ad04b8f015763c31229daed5bf0ee45e7842a4a3c7faaed94eb2364613"
   },
   {
     "key": "gargoyle",
     "name": "Gargoyle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gargoyle, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gargoyle-021b8cac5de2.webp",
+    "sha256": "30daf3e2fbeca344eba7c0afec0d2ace7ccc297ff050290faa032ae82143a282"
   },
   {
     "key": "garlicle",
