@@ -569,6 +569,13 @@
       "assetKey": "art/domestic-wonder-583567fb782b.webp",
       "sha256": "fb46c6b2cd7bf414461a75b36348c8127ba2c3600cb8f029dfe30c2a074e965b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Domovoi",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/domovoi-a1e4ab048107.webp",
+      "sha256": "e92fa3901fe4ae09284cd8f8bd0da4d840d44b6e4223741ab32097ccf49d11e3",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
