@@ -206,6 +206,13 @@
       "assetKey": "art/ahu-nixta-mechanon-3bab32960e6e.webp",
       "sha256": "91ec6fedbfc6d8651d55dd6656eb929ee88e810351b5250b93519ec6620e7030",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ahuizotl",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ahuizotl-b658cf1a3c3f.webp",
+      "sha256": "716af89240369c3026f529818cb7693eb965451105aab105311fff1c9bd38081",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
