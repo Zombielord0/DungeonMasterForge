@@ -478,6 +478,13 @@
       "assetKey": "art/black-pudding-91fc4ac31fb9.webp",
       "sha256": "1e66e896e16ead5fdc76dfc6dbae55e1991ab0483bc7037d96f05e36f9845deb",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Shuck",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-shuck-4e9c65f8737d.webp",
+      "sha256": "5b0d41137c9c3f8b486eb565c36fcc30a69a73c83b3c0b6dfc61564bfbc21f79",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
