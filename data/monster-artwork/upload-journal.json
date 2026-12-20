@@ -44,6 +44,13 @@
       "sha256": "c84488eacaa062b970b3b22f7da662edb8b5df999928ecd7fc944eb729b89763",
       "status": "stored-awaiting-public",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Animated Armor",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/animated-armor-bd7a23cf6bb6.webp",
+      "sha256": "d86e013bb733006b88bf19de1bef2d111de6a3f2c72b11edb14f00ab77658acc",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
