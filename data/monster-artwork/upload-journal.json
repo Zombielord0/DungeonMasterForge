@@ -135,6 +135,13 @@
       "assetKey": "art/bear-black-73675fae8e57.webp",
       "sha256": "4dfc74e9a1b1195033c1e84063a463a70c36f2a8b21c4689a9c37d69b39d79ef",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bear, Brown",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bear-brown-0e4916cea4b6.webp",
+      "sha256": "f2b42c4fa370138cfe57f4079cf0fb4afe5ff843263bb86ac82d5595aa5f098c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
