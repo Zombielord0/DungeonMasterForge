@@ -576,6 +576,13 @@
       "assetKey": "art/crab-razorback-24fae7cb20d1.webp",
       "sha256": "681dd0d143cefb25df3339b1c727aaf2af2d7e2d0858c1099a0c6c37fd7b0a36",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crab, Samurai",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crab-samurai-201e1cc4bda7.webp",
+      "sha256": "ea2f5f9a4a330291df8e4ccf14459031e39523ec41246254bf076d38997fde41",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
