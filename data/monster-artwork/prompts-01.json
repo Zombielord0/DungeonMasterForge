@@ -215,7 +215,9 @@
     "key": "adult blue dracolich",
     "name": "Adult Blue Dracolich",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Adult Blue Dracolich. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/adult-blue-dracolich-0b827da9f1d1.webp",
+    "sha256": "58362c2253af9a6b6b50bee811f6f9a5dc9c38c406d247b3c5bd633a6856d162"
   },
   {
     "key": "adult blue dragon",
