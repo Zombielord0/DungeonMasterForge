@@ -660,6 +660,13 @@
       "assetKey": "art/chameleon-hydra-f94c676a69bd.webp",
       "sha256": "bb6404a8caa286e4f7577789b307ef5f86c9cc11b421d6993c0e11297a8cf414",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Champion",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/champion-9d5097b8a32f.webp",
+      "sha256": "0d2475260a4733bafa24ba54161db0ee7d40b1bfe3dc430ec77072d9712cae2b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
