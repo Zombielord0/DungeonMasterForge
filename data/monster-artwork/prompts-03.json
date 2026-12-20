@@ -635,7 +635,9 @@
     "key": "choldrith",
     "name": "Choldrith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Choldrith. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/choldrith-4332c02de2fe.webp",
+    "sha256": "c9a0846383862855ec3f3f126add168c6cccc4486918b317978119abad37d329"
   },
   {
     "key": "chort devil",
