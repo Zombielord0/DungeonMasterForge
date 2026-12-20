@@ -898,6 +898,13 @@
       "assetKey": "art/daask-bruiser-50810a1f1d63.webp",
       "sha256": "0ebf4a5d52bc4276852f52395094381aa54ed2376f64ddfc6d1bae2dd63ff2b5",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Daask Raider",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/daask-raider-137c90e48141.webp",
+      "sha256": "ebe247e70af2321e265ebb151e0c413e2326c1adffb824ce3e4ed850f83b4c53",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
