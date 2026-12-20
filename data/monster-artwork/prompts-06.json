@@ -153,31 +153,41 @@
     "key": "giant flea",
     "name": "Giant Flea",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Flea, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-flea-914149b8191d.webp",
+    "sha256": "047b4718b2b9813c1dc6b2f61c7abc3994f8a096f91d0c72bc4301dc0bc9083a"
   },
   {
     "key": "giant flea swarm",
     "name": "Giant Flea Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Flea Swarm, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-flea-swarm-f5b8c5115a38.webp",
+    "sha256": "6943ef0b0c87f15a9cc4dbc1fcc092689aa0dd7081bf894c3c96c1cb4190369f"
   },
   {
     "key": "giant fly",
     "name": "Giant Fly",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Fly, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-fly-255335fa2715.webp",
+    "sha256": "0d932bbdc9f46f9d14960b10a7051708c6baae5653a895c8a154d5477b1094ee"
   },
   {
     "key": "giant frilled lizard",
     "name": "Giant Frilled Lizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Frilled Lizard, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-frilled-lizard-cc7a0462b5ce.webp",
+    "sha256": "b4f1a9a37fdf5518066b091047bd4f655736ab9eb48b85a79aa5d3a279a26618"
   },
   {
     "key": "giant frog",
     "name": "Giant Frog",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Frog, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-frog-1ade6beb4e73.webp",
+    "sha256": "9f711924ab4344b7790eaa57c970b75928ca8fd40e48818483aaaf32a37dfe59"
   },
   {
     "key": "giant goat",
