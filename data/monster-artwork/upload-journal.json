@@ -9,6 +9,13 @@
       "assetKey": "art/deathsworn-elf-9a4370d55283.webp",
       "sha256": "142d64f6e23de655a07404c1bf89e854feb29c11cf63e94c33026b4acf51ff09",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Deathweaver",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/deathweaver-3045786ad91b.webp",
+      "sha256": "33d19ddb520d17dd9841e692891762c8cee71a8b2d9ed41c00e17e8bad1134ab",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
