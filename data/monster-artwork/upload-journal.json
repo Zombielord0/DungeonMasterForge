@@ -234,6 +234,13 @@
       "assetKey": "art/akaasit-49295a6558a1.webp",
       "sha256": "da4ecc0e7ce433ed95509b867eb2ec895606e382bc68b8364aa7ade88c01be36",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Akanka",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/akanka-99047738636a.webp",
+      "sha256": "ab55486f988e9ad669437c77389f6aad15010761f63b4f47a3b9f6973f705d1d",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
