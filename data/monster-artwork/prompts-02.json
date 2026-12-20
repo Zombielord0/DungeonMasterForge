@@ -419,7 +419,9 @@
     "key": "bandit lord",
     "name": "Bandit Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Bandit Lord, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/bandit-lord-53a8a4a6d67d.webp",
+    "sha256": "19750cd2f90d1244d9e12156e26cbee3e9362df177b8d28a94eb649dec9cb7b4"
   },
   {
     "key": "bannik",
