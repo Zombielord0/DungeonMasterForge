@@ -367,6 +367,13 @@
       "assetKey": "art/alehouse-drake-82f36d73fde1.webp",
       "sha256": "fa1a2d4ed1a7e70c8f5f00dd75b4a83c19cd51f5c7d715abe92ea5c6a225b487",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Algorith",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/algorith-51a183d6e9bd.webp",
+      "sha256": "24e4c47da03cea725672472e2e858f3ba44cd927a065e922efbb0487184c414c",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
