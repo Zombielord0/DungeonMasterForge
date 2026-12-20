@@ -1629,25 +1629,33 @@
     "key": "dullahan",
     "name": "Dullahan",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dullahan, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dullahan-db44442a3249.webp",
+    "sha256": "e2d5cf58499f5dcda2dbcb7809951f13c1b4ca22da49a951e3e334a9998f7f25"
   },
   {
     "key": "dune mimic",
     "name": "Dune Mimic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dune Mimic, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dune-mimic-8ee93c4e09b4.webp",
+    "sha256": "ef4579bcb736f06916ca63c952686f31716b694cc8726936a9dfc59653a9a21b"
   },
   {
     "key": "duodrone",
     "name": "Duodrone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duodrone. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duodrone-29d3e1ee60b6.webp",
+    "sha256": "78e986bd4bb335458d1727d7165fd4cb1d3e59a81acf192ae5a930aaab0a1944"
   },
   {
     "key": "dusk hag",
     "name": "Dusk Hag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dusk Hag. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dusk-hag-d80683a24227.webp",
+    "sha256": "beb4ecee9b94dd4192783a9769328139d64605c3bf0a1e06aec4ba3413c62df9"
   },
   {
     "key": "duskthorn dryad",
