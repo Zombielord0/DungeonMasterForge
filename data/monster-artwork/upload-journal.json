@@ -471,6 +471,13 @@
       "assetKey": "art/arisen-sarrukh-ca41c7c0e635.webp",
       "sha256": "dfc321f19444970e4c059f16be0028cab664c3d9b904a14cb6469ad9b654f29c",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Armanite",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/armanite-865c099b7a78.webp",
+      "sha256": "358b4bc8935ee8f1867d77f49dbd463f7409773fca85d272f8ff438f4a9b0019",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
