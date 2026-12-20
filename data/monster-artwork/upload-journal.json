@@ -429,6 +429,13 @@
       "assetKey": "art/black-dragonflight-dragon-84c5a80fdb88.webp",
       "sha256": "a7e2bf510a80bf38c131f2651b23cb81003726e328180eb7567f8c974205f461",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Dragonflight Drake",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-dragonflight-drake-a5286500d7e9.webp",
+      "sha256": "080aa3f38df589b635d89d81d19b9db1c2a0d2eabd5359308b6d4d1fa17cb580",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
