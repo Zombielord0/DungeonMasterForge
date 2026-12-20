@@ -41,25 +41,33 @@
     "key": "giant badger",
     "name": "Giant Badger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Badger, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-badger-e0efe8728058.webp",
+    "sha256": "2560230a0e22b47e133fdcb090870d36f8f5a7cbdcb38cdbf52b762ac63f526c"
   },
   {
     "key": "giant bat",
     "name": "Giant Bat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Bat, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-bat-4e112d08a24d.webp",
+    "sha256": "ce069adc9efe5c909f131a5bccb1ef6a8736cab073e5b5bef77ed3ec40740329"
   },
   {
     "key": "giant boar",
     "name": "Giant Boar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Boar, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-boar-f4a926371143.webp",
+    "sha256": "624959634d5ae57f3bcf1c4fcdc6952e1ce142518dec5a0b4cd3ac92baf485f1"
   },
   {
     "key": "giant bombardier beetle",
     "name": "Giant Bombardier Beetle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Bombardier Beetle, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-bombardier-beetle-cc53890838f4.webp",
+    "sha256": "70a62dc53c6128d6e4118185d8307a39a7a0c6705ac21110551269ec77bd6bbb"
   },
   {
     "key": "giant canary",
