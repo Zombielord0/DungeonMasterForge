@@ -821,6 +821,13 @@
       "assetKey": "art/baboon-3b8d25e1c45a.webp",
       "sha256": "ac9ea52b0b50720ab032b11a6867a4d773b82ec816a0550ac178f118c2405f29",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Backup Holler Spider",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/backup-holler-spider-81bd57079b42.webp",
+      "sha256": "56be647fdc41bba64e31a65229097eb2911800da59ae68f8536e41c4b6536bc8",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
