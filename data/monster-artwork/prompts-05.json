@@ -1477,19 +1477,25 @@
     "key": "frost mole",
     "name": "Frost Mole",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frost Mole, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frost-mole-b5a8b9a56b89.webp",
+    "sha256": "378d01dff537c10c53148ad78c746afb588cf1b550b2324490819b732841adbb"
   },
   {
     "key": "frost salamander",
     "name": "Frost Salamander",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frost Salamander. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frost-salamander-a94ceaf65c76.webp",
+    "sha256": "b5263c98181ad46323b35495b83a5fc826910ab040f4020702a339757af5cb2c"
   },
   {
     "key": "frostjack",
     "name": "Frostjack",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frostjack, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frostjack-c06b2af1913a.webp",
+    "sha256": "84ca847dfcffd5c6f5b53fad7361b75d1f2934efe25b4f9a2b0dbb2f03724267"
   },
   {
     "key": "frostmourn",
