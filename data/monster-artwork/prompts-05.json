@@ -905,37 +905,49 @@
     "key": "fire giant forgecaller",
     "name": "Fire Giant Forgecaller",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fire Giant Forgecaller. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fire-giant-forgecaller-ee413011f1d3.webp",
+    "sha256": "c7fd465ad6acca56d89c501414439a409f3700f7402d1abe67949334bf215b82"
   },
   {
     "key": "fire giant of evil fire",
     "name": "Fire Giant of Evil Fire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fire Giant of Evil Fire. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fire-giant-of-evil-fire-8f7deb8964ea.webp",
+    "sha256": "8c63e1f90ae5a263009302bd1136dc76ddd0a00fdd2a60e91766b864211abe93"
   },
   {
     "key": "fire hellion",
     "name": "Fire Hellion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fire Hellion. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fire-hellion-0570a440287e.webp",
+    "sha256": "ef29aba8bb3c538da485c30e550cc597238673ed27257407851f6a61da085c1e"
   },
   {
     "key": "fire imp",
     "name": "Fire Imp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fire Imp, creature type fiend, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fire-imp-228bbae3cacf.webp",
+    "sha256": "c67fdeb1d047a640534f966c23d785b8366f79f625865bdca7f55da1b8bae1cb"
   },
   {
     "key": "fire snake",
     "name": "Fire Snake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fire Snake. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fire-snake-6a7e9ada6ac2.webp",
+    "sha256": "184fb2fb2e01e2c4209317bbd8ab3166a18780377e682d5842611a7b8b3c6602"
   },
   {
     "key": "fire-infused water elemental",
     "name": "Fire-Infused Water Elemental",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fire-Infused Water Elemental, creature type elemental, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fire-infused-water-elemental-010803134a10.webp",
+    "sha256": "1ac94e5caf7b1d8196a229276e0bf9a664dd0a13045dafb32a70d3e88089a2a9"
   },
   {
     "key": "firebird",
