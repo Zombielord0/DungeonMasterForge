@@ -135,13 +135,17 @@
     "key": "abominable beauty",
     "name": "Abominable Beauty",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Abominable Beauty, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/abominable-beauty-d2a702214f49.webp",
+    "sha256": "29b8b1511ab8e99363d0e8f2c67e44fc5a1e960236c9de71588c626050479bb4"
   },
   {
     "key": "abominable yeti",
     "name": "Abominable Yeti",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Abominable Yeti, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/abominable-yeti-f4b6380fb30f.webp",
+    "sha256": "3122666130cf11198314f9941e2afa8e7d54d4377419dd753ca338baddba3"
   },
   {
     "key": "abomination",
