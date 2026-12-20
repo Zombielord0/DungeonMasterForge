@@ -1227,7 +1227,9 @@
     "key": "andrenjinyi",
     "name": "Andrenjinyi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Andrenjinyi, creature type celestial, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/andrenjinyi-63ee7a1d6485.webp",
+    "sha256": "fcbdb1312ef779c4131911a1f7bdad4c792c6fc681909d50214b712e6fd75fe4"
   },
   {
     "key": "androsphinx",
