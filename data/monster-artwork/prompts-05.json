@@ -243,25 +243,33 @@
     "key": "emerald order cult leader",
     "name": "Emerald Order Cult Leader",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Emerald Order Cult Leader, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/emerald-order-cult-leader-b516b45ed4f9.webp",
+    "sha256": "1051c4b756645397d8e4bdfea84b589d118d8a8172159654e85b84f58e3d4889"
   },
   {
     "key": "emperor's hyena",
     "name": "Emperor's Hyena",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Emperor's Hyena, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/emperors-hyena-7f4dba880b75.webp",
+    "sha256": "e20cc80c60a6679a73ca2a985c1f07071545964b696f2b8681f77310aa5e423d"
   },
   {
     "key": "empty cloak",
     "name": "Empty Cloak",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Empty Cloak, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/empty-cloak-138823436452.webp",
+    "sha256": "73da13f6445b436ac5fc09c600be562ad33ae01dc86ca1085d3b26e50b7e5645"
   },
   {
     "key": "empusa",
     "name": "Empusa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Empusa, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/empusa-b2291e1357a5.webp",
+    "sha256": "e151e8c1f60915a019d9c7915ac151ae7b92f01711a27a32089554e960e70299"
   },
   {
     "key": "empyrean",
