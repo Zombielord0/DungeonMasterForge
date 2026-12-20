@@ -177,6 +177,13 @@
       "assetKey": "art/ankou-soul-herald-7892f9ad3fae.webp",
       "sha256": "074f50602cde6e8b7b9d633cfb4f7571adc12deaf197fcb9f01779fc68b8f50e",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ankou Soul Seeker",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ankou-soul-seeker-c157f44233c0.webp",
+      "sha256": "65bc731efddf7f34189e9091f8fbdfa13ce683abbf8863a0cfd632a1e389e1c0",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
