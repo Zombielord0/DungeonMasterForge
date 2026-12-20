@@ -303,6 +303,13 @@
       "assetKey": "art/cockatrice-regent-63be3c452037.webp",
       "sha256": "150a098a03275250e210300028120061c6716e44934cb5575f14d939455b16b8",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cogwork Archivist",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cogwork-archivist-80f0c0ec993c.webp",
+      "sha256": "8982ee73581e8c446b3ea2517e2c6ce19b3f2fb514dbc2daff5ded031cb16cef",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
