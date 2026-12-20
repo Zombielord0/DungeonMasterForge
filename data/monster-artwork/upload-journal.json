@@ -352,6 +352,13 @@
       "assetKey": "art/arcane-scavenger-d71767a1b943.webp",
       "sha256": "e5d484f4c8b3e98032b448c4b2ecf5c4ef9d8b3e47f21c2e17398b720fa3f309",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Arcanist Doan",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/arcanist-doan-61284434e869.webp",
+      "sha256": "0503e0547ad316549484d9e91c22a5d92a7891ad106a80d130fc08631dbbff55",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
