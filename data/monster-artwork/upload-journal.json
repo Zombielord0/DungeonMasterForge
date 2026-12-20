@@ -150,6 +150,13 @@
       "assetKey": "art/adult-wasteland-dragon-0ad112773add.webp",
       "sha256": "af9a57ff51cf9d89185f41f0b090edb27c4c9c616c6666ccdf8f687797c240b4",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult White Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-white-dragon-3c8d037d6a22.webp",
+      "sha256": "6c0323a2170af34a5e7f192a21e78a845e12d265d4bae04b8267b2642ac8dcb7",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
