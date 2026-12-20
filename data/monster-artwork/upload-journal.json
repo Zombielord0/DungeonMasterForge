@@ -51,6 +51,13 @@
       "assetKey": "art/clay-golem-48b052f44a12.webp",
       "sha256": "ef29d6c7ccf5fc4ad4160910d0305f443d7d748cd5c7620d0b7ab19bc876b1df",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Climbing Vine",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/climbing-vine-bfa3e4f59871.webp",
+      "sha256": "22b4de4f65666a16e717dfeb9cd78c595a81f2b5e617688cb10bcf8bdebc511d",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
