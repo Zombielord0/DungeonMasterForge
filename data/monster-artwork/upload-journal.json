@@ -366,6 +366,13 @@
       "assetKey": "art/conjoined-queen-aca6b1d6c4b3.webp",
       "sha256": "27f527796cbe27a6e7833b9026a9804f314bc49abe0a3c8596eaef888e7408fd",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Conjurer",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/conjurer-8cf7cbcf9167.webp",
+      "sha256": "9298620d81bbd1f26e11436abe6db7fd7e8b6ae5ff91c1d5c8cf09d8ac98c48c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
