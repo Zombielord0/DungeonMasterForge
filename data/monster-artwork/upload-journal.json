@@ -317,6 +317,13 @@
       "assetKey": "art/collais-dd85004e960f.webp",
       "sha256": "cfd1ca8beadf4272e432e086d25c2349c4277793f34b7929691eb0fcbb360178",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Colossus",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/colossus-9b4f7158c345.webp",
+      "sha256": "98d63115074049739f55f29e1cdedcb51f9151eda232988878e2d867f5b70721",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
