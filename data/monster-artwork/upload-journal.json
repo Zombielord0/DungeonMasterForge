@@ -689,6 +689,13 @@
       "assetKey": "art/ancient-flame-dragon-374d7cce1eb7.webp",
       "sha256": "a276d3d0aca0fc506c802b5ad0fe415d9eef8a4f675e88740f12993825b56375",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Gold Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-gold-dragon-9e2181316e2c.webp",
+      "sha256": "830f64e1cc9b8b7b04f555921e33698ea1b8455639d26c84dc750b49865cc7e7",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
