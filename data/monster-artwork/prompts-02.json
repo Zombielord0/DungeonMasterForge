@@ -1625,7 +1625,9 @@
     "key": "brachyura shambler",
     "name": "Brachyura Shambler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Brachyura Shambler, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/brachyura-shambler-3f5b51bb87b6.webp",
+    "sha256": "33a028029c4df5e88cfd85aa20f72cae1699fe1da5d86e960a3793b3e8a12794"
   },
   {
     "key": "brackish trudge",
