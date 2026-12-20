@@ -1843,7 +1843,9 @@
     "key": "dark father",
     "name": "Dark Father",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dark Father, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dark-father-798bfe72af97.webp",
+    "sha256": "1d07708458a028d9e4cc0c3419734740da40deaa90cbdefc6837ace292717b80"
   },
   {
     "key": "dark servant",
