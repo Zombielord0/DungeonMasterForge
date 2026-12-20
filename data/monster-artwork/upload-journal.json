@@ -535,6 +535,13 @@
       "assetKey": "art/alzzin-the-wildshaper-e3cba2446656.webp",
       "sha256": "34ee3f68685d6e4b84b7acd576163298ec2faa4170b1657359118078f82a9b59",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Amber Ooze",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/amber-ooze-688353105643.webp",
+      "sha256": "337fd14aa4d8aa43d87a5befc50738511059c192bc60c835c57a9026a9007529",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
