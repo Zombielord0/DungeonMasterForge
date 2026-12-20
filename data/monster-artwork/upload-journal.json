@@ -9,6 +9,13 @@
       "assetKey": "art/barbed-devil-b3f0ea3b4d01.webp",
       "sha256": "ef871fe26fd5ba7677a2eecc60a8bde6474742c516b771e8464c023e66ec6f74",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bard",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bard-4f247f2d5ea7.webp",
+      "sha256": "3f0613f2088015f7712220212bf08e026fde7f1e1364d26678db6a7c8e1c6ae3",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
