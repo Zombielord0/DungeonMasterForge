@@ -513,6 +513,13 @@
       "assetKey": "art/bleakheart-9d200c568f98.webp",
       "sha256": "879da42500f297eba53f790d388999245035c4edfe4d5071ffa16b50fec060e6",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blemmyes",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blemmyes-04b5269ab79a.webp",
+      "sha256": "74a0f5ae602b4064ee5a0e514a1feb7a6a5413594dc1643407875d488c0a5c6c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
