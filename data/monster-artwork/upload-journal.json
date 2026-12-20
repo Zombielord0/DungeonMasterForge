@@ -240,6 +240,13 @@
       "assetKey": "art/befouled-weird-6104e1e6870b.webp",
       "sha256": "10367ff1eb425e72244a67b07e9094e9779d7247179392e445476ef531979f12",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Beggar Ghoul",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/beggar-ghoul-d8be42651744.webp",
+      "sha256": "e413add40b32f6e03c28dd43f2666d011feb1260b64570ba32347effbda90182",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
