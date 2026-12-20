@@ -435,7 +435,9 @@
     "key": "banshee",
     "name": "Banshee",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Banshee, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/banshee-08fd58323c2c.webp",
+    "sha256": "e724296cacef69dfc782134e431cf79b62dfc1330fd407af4123296ae45a25a1"
   },
   {
     "key": "baphomet",
