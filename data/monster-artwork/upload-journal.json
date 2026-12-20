@@ -919,6 +919,13 @@
       "assetKey": "art/daemogoth-titan-ea51a0851e6a.webp",
       "sha256": "bbebb8af8dd377f6ff5dd051710f8c48e723eca1dcfa1ab57c7326c987c57654",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Daeodon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/daeodon-420fc0662058.webp",
+      "sha256": "0ef5befdde7331e7b175a2e7420100e7dbefe99dda54eebadb748e772121b7d6",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
