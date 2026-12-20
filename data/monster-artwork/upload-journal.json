@@ -541,6 +541,13 @@
       "assetKey": "art/blistercoil-weird-afe53698cf2c.webp",
       "sha256": "376daece8a665142c6feec859062535340267cb7735a7a084e076529105f7840",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bloatblossom",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bloatblossom-ac9f4ca83d17.webp",
+      "sha256": "6c61c5c6a2bae1ac533a240d51c986dd3bc4708d7edbcc2ca6ba811e51ddb152",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
