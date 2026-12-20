@@ -521,6 +521,13 @@
       "assetKey": "art/altar-flame-golem-63352fa69fe5.webp",
       "sha256": "7070555901d205abb40a73863c1bd5172bdbc663adc1a3a2dd00b0580844fe7e",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Altisaur",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/altisaur-e2f7c26164a6.webp",
+      "sha256": "74a632bde51e3ca3606c7e71a619e50c9d13a09e46a757bafa731b76d95b3270",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
