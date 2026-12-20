@@ -73,31 +73,41 @@
     "key": "giant canary",
     "name": "Giant Canary",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Canary. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-canary-29c2a8c6245c.webp",
+    "sha256": "82c37697e981b158a62c07cd1c4a7a270ce423273b2c9bd703e2437ab56c48fd"
   },
   {
     "key": "giant centipede",
     "name": "Giant Centipede",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Centipede, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-centipede-a850a58b9cb3.webp",
+    "sha256": "6d1fa4e37b79f8765415745d4bc61d1f0f4675c986fb05ccd0023eef801b609a"
   },
   {
     "key": "giant child",
     "name": "Giant Child",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Child. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-child-22c3f5b38707.webp",
+    "sha256": "aeb2645d8215c42ce70271fc9cdf8bf86d9ebb486c65d469aca8e4015efa12da"
   },
   {
     "key": "giant constrictor snake",
     "name": "Giant Constrictor Snake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Constrictor Snake, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-constrictor-snake-8a39745be41b.webp",
+    "sha256": "38664bc9760d9c130c189949aad1c8382bb9a15d1215a066d682df7947e2edd1"
   },
   {
     "key": "giant corrupted rat",
     "name": "Giant Corrupted Rat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Corrupted Rat, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-corrupted-rat-da550537ce0f.webp",
+    "sha256": "aa4000d5a08d75f76f0f5c050fdb152ed36d3ae3b5ab50b63c53950c2225b508"
   },
   {
     "key": "giant crab",
