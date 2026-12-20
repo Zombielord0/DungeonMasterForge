@@ -779,6 +779,13 @@
       "assetKey": "art/cueyatl-warchief-364123d83e29.webp",
       "sha256": "b4e47655500757636487232a4b62fd0be92daa7fa6d488533e0f2fd6a1d1343f",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cueyatl Warrior",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cueyatl-warrior-993004e2b7fa.webp",
+      "sha256": "366b6fd584e72a1948b1226a7de6e1afd62bc11a4d18c14836675284605d03cc",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
