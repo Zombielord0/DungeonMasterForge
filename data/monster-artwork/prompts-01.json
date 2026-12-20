@@ -1307,7 +1307,9 @@
     "key": "angel, shrouded",
     "name": "Angel, Shrouded",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Angel, Shrouded, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/angel-shrouded-fc0a96cf9779.webp",
+    "sha256": "09dd65c8a0d8ae9c128d42be47330144994f440c9f5ad051524d9fa356a451d0"
   },
   {
     "key": "angel, zirnitran",
