@@ -67,13 +67,17 @@
     "key": "aberrant cultist",
     "name": "Aberrant Cultist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aberrant Cultist, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aberrant-cultist-4f0ed39203c6.webp",
+    "sha256": "b0b651a2b2bd5cc0e4855a82203ce2055e812c1a498a4df89220190225ae641e"
   },
   {
     "key": "aberrant death's head",
     "name": "Aberrant Death's Head",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aberrant Death's Head, creature type undead, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aberrant-deaths-head-fefeb3a3fd22.webp",
+    "sha256": "44a6ad849108577ec71d0ef3b7c8085f37a1237d6d1b7190458df9d8db75b6eb"
   },
   {
     "key": "aberrant spirit",
