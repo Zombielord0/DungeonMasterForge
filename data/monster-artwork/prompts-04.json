@@ -1949,12 +1949,16 @@
     "key": "einherjar",
     "name": "Einherjar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Einherjar, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/einherjar-8510348e1e42.webp",
+    "sha256": "7199db72d917370b74be58aa6158a420e2a4100f6f49504fda3a367c8ff7eb85"
   },
   {
     "key": "elder brain",
     "name": "Elder Brain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elder Brain. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elder-brain-957cb31faccd.webp",
+    "sha256": "65abda78996d84a21708c290d5d2e3f8effd91bc29dfe032d74a7b9923ddcec9"
   }
 ]
