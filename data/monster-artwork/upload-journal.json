@@ -16,6 +16,13 @@
       "assetKey": "art/brontosaurus-6433298efd40.webp",
       "sha256": "1a1f8d10c87e3717a6b64d24bc9f85426c650f633dc82492b451cbc58b8be14a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bronze Dragon Wyrmling",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bronze-dragon-wyrmling-1eaa35cfe279.webp",
+      "sha256": "2eef3f22a976660e114ecb1fe06f4d33e1580051ebed91d6da95ce57bcceef33",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
