@@ -1915,7 +1915,9 @@
     "key": "dawnfly, desolation nymph",
     "name": "Dawnfly, Desolation Nymph",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dawnfly, Desolation Nymph, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dawnfly-desolation-nymph-49a9a71d439b.webp",
+    "sha256": "2e94a34c5b3db156d874a34eaf15f35c56b3a322429da17b0e88c69547157602"
   },
   {
     "key": "de ogen",
