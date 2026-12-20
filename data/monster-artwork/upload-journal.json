@@ -856,6 +856,13 @@
       "assetKey": "art/baelnorn-592c74759b1f.webp",
       "sha256": "3cd69df558434b7f6d1ea789f29d7dc1322c6241ab496f66fe77d80ac6d80b03",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Bag Jelly",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bag-jelly-19368f4a403b.webp",
+      "sha256": "f9fb5d92cde0bf75f057046b74ea6622002a0f85defa372310d775a101aa7b49",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
