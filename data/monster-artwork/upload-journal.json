@@ -660,6 +660,13 @@
       "assetKey": "art/crimson-mist-3dcc2ccd3345.webp",
       "sha256": "94757f5cb9f06784edf0e4d1a312d29950a5d225ed1cbd6b51f4a7c7d8196a6c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crimson Shambler",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crimson-shambler-ab5b69b2cacb.webp",
+      "sha256": "72666fb9861954eb5560bb4d3c9b0185042f36e309864206468cfd71f726f84f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
