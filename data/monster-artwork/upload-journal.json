@@ -877,6 +877,13 @@
       "assetKey": "art/cyclops-oracle-3329e26f09ed.webp",
       "sha256": "a18b1395d86d8d58db58975373787d4d68774f62ef374579ecefe373151c191d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cyclops Sentry",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cyclops-sentry-ee2abde2c465.webp",
+      "sha256": "fc26d3ccc7c43d7e47f408a2b86ba16d1e0576289de2087a851bf2d26448cc2c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
