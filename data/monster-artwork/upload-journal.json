@@ -2,5 +2,48 @@
   "schema": 1,
   "store": "monster-artwork-v1",
   "preview": 50,
-  "entries": []
+  "entries": [
+    {
+      "name": "Angel, Zirnitran",
+      "assetKey": "art/angel-zirnitran-dbb1c3e66b22.webp",
+      "sha256": "5b7f3643cf22dba79e255d4356e1cf8233b1395be5a0f6fc236b676548c04c10",
+      "status": "stored-awaiting-public",
+      "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Angelic Enforcer",
+      "assetKey": "art/angelic-enforcer-1c899d2466e8.webp",
+      "sha256": "2fe791320083f37e00b643bc472f3344f091e7db0560ee4f1aa2f0a82a598056",
+      "status": "stored-awaiting-public",
+      "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Angler Worm",
+      "assetKey": "art/angler-worm-5542f263a40b.webp",
+      "sha256": "34a98c2aeb9f136bf229b94fc54417ed4a1ae45f1b435791b5287baee921eba1",
+      "status": "stored-awaiting-public",
+      "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Angry Sorrowsworn",
+      "assetKey": "art/angry-sorrowsworn-1df72dd199f7.webp",
+      "sha256": "f6d60ac163740e9a0a1c50846441490a665c2f43bd855a24494395246fab5fc3",
+      "status": "stored-awaiting-public",
+      "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Animal Lord",
+      "assetKey": "art/animal-lord-2ccace28f59e.webp",
+      "sha256": "217a85e745e0e0ea0435665edf052392662c2c672cb5baa12b58dca693f2a7c8",
+      "status": "stored-awaiting-public",
+      "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Animal Lord, Mammoth Queen",
+      "assetKey": "art/animal-lord-mammoth-queen-c191b1d07851.webp",
+      "sha256": "c84488eacaa062b970b3b22f7da662edb8b5df999928ecd7fc944eb729b89763",
+      "status": "stored-awaiting-public",
+      "reason": "SDK readback passed, public preview returned 503"
+    }
+  ]
 }
