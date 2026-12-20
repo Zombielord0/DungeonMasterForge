@@ -261,6 +261,13 @@
       "assetKey": "art/ape-535d2120708e.webp",
       "sha256": "1fb56f1175e8dc25d413472434d200f07d08397eedd9fb4866b7ee9024c3e9ae",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Aphasian Abomination",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/aphasian-abomination-5976fe4f89a3.webp",
+      "sha256": "5cdb7e8d5f07ef47ee6521ec79575ed7129f577b556cb6d65191cbd3078becfd",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
