@@ -1141,19 +1141,25 @@
     "key": "flinderbeast",
     "name": "Flinderbeast",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flinderbeast, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flinderbeast-61c2a924ba12.webp",
+    "sha256": "b157cb7cd718b3c3c92f126b88ded99bb602a155d7edd9ee772c87b7b46ebe05"
   },
   {
     "key": "flithidir",
     "name": "Flithidir",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flithidir, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flithidir-7ae8970ae35e.webp",
+    "sha256": "2c130cad501aabc022ef24caa64451250373dd0053436c32f19a2fc6f6abe4b7"
   },
   {
     "key": "flitterstep eidolon",
     "name": "Flitterstep Eidolon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flitterstep Eidolon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flitterstep-eidolon-86875a3d07a4.webp",
+    "sha256": "defca5ffa1a978e74874d1d417efe5c2822fd350fb2be708280bc68f7fbac57a"
   },
   {
     "key": "flizzlebin",
