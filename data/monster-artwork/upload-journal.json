@@ -297,6 +297,13 @@
       "assetKey": "art/alabaster-tree-c4793a291f11.webp",
       "sha256": "2f5a1246bec4ecd04a7aaa94a0e0bd95a809e1daeca7e2bf9098de2e93459575",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alabroza",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alabroza-daa568db8463.webp",
+      "sha256": "f1806aa459534e40df8621fdfee40d256aa58483d0cf5b150e20409dd56ae60c",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
