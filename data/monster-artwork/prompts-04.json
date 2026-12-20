@@ -1565,25 +1565,33 @@
     "key": "duergar hammerer",
     "name": "Duergar Hammerer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duergar Hammerer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duergar-hammerer-c54bfb41ea43.webp",
+    "sha256": "4213e8fba23df59175fac2bc31d55a0ef564ae13500ff5f660ee63e1e3af02b0"
   },
   {
     "key": "duergar kavalrachni",
     "name": "Duergar Kavalrachni",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duergar Kavalrachni. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duergar-kavalrachni-35e90a199da9.webp",
+    "sha256": "5f112917d51f5299ec37dd77059bb8d69fce7031ac0abf1cf010a337211030e2"
   },
   {
     "key": "duergar mind master",
     "name": "Duergar Mind Master",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duergar Mind Master. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duergar-mind-master-c9307dd3950f.webp",
+    "sha256": "34adc6b23ba54dbedb37e47f5e986d78f8e49d1f9d9de646f2afa45dd1bfa2db"
   },
   {
     "key": "duergar screamer",
     "name": "Duergar Screamer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duergar Screamer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duergar-screamer-fc980027afcb.webp",
+    "sha256": "646596efe25c0891ea582f70f0aa33fbcb4290183be04c002142c765093c88fa"
   },
   {
     "key": "duergar soulblade",
