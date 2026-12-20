@@ -163,6 +163,13 @@
       "assetKey": "art/clockwork-myrmidon-7e6c14568071.webp",
       "sha256": "274c44ee562d93a3bb58acc593e823e431a6eda1f149e2efc49478d7f453e299",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Oaken Bolter",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-oaken-bolter-dc9dfd2afcde.webp",
+      "sha256": "d2a691fcd09b01c6ae74a0cbc52f79ff0be59bb45d2879dfbe1fd23c0663e483",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
