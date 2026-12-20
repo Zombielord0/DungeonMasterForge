@@ -114,6 +114,13 @@
       "assetKey": "art/degenerate-titan-2eb541a9c74d.webp",
       "sha256": "085dab4de879d67697b06be3c18ef8acc320b2151a928773d7a23489ce81c002",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Deinonychus",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/deinonychus-374a115885d4.webp",
+      "sha256": "e05f0ee516b41b6c4aa648d1c32caad8bfd9c9a6481548d7f448191e103ad219",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
