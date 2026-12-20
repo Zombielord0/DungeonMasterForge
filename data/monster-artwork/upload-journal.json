@@ -156,6 +156,13 @@
       "assetKey": "art/bearded-devil-cb8682bcb0b3.webp",
       "sha256": "f279281ed611380a090e67ec37a65979412493594d50de11dc57c5aec3aaac68",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bearfolk",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bearfolk-a7717dec059a.webp",
+      "sha256": "d281ac7e2590afc53b62047f956997917aecb771f32a7406c660d779266b4777",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
