@@ -374,6 +374,13 @@
       "assetKey": "art/algorith-51a183d6e9bd.webp",
       "sha256": "24e4c47da03cea725672472e2e858f3ba44cd927a065e922efbb0487184c414c",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alhoon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alhoon-3cb27237e039.webp",
+      "sha256": "752916807830f31132a0d19c0002e5db80fc6a77d04def372743fdebcc8971a7",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
