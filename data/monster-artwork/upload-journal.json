@@ -912,6 +912,13 @@
       "assetKey": "art/bookkeeper-650863e2ea6a.webp",
       "sha256": "bdee66429f7368cb4c512ff29fa60e4ff88130ac85392bf222218b875d0f346a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Boomer",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/boomer-01c5c7fd373b.webp",
+      "sha256": "98446b7c5327da5d155d6072be7d061506652cd878e8af13f84160e4e2f7f539",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
