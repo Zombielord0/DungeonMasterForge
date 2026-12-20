@@ -716,6 +716,13 @@
       "assetKey": "art/chatterlome-474172196eaf.webp",
       "sha256": "3e364f80fb89b66f5e2bd6ee35cc7b9f4312c07236981c53c715beb90be995b6",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Chelicerae",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/chelicerae-d7eaa0968103.webp",
+      "sha256": "ad07943cd71e6f784efd6bd2d8a8def6979281294322323d3b2177be76e26288",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
