@@ -1213,19 +1213,25 @@
     "key": "flying polyp",
     "name": "Flying Polyp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flying Polyp, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flying-polyp-b9c47f5f4e1d.webp",
+    "sha256": "22560d3dfe4d0c2fab42be035d1b7b8d31a60d9a6f3033f81bb0d97baa1bd89a"
   },
   {
     "key": "flying snake",
     "name": "Flying Snake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flying Snake, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flying-snake-6db5cc647908.webp",
+    "sha256": "4fad04a7e47e6e9e78fa7d34904bd54ef4fed45d53609d595d52f97250d243d1"
   },
   {
     "key": "flying sword",
     "name": "Flying Sword",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flying Sword, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flying-sword-513c5d647c15.webp",
+    "sha256": "f67a48b6d94ed0c30dec9dc5d9f023ab8d70c11cd6a993e105597a5c76a46082"
   },
   {
     "key": "flying wonder",
