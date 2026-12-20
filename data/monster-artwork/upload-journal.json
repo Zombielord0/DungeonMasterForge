@@ -478,6 +478,13 @@
       "assetKey": "art/catonoctrix-ab33b4035c6d.webp",
       "sha256": "6f63389b07ec39a791fe29259442c8412859ea5025bed5a012de00a9940b7bb9",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cats of Ulthar",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cats-of-ulthar-72c75fcfdffc.webp",
+      "sha256": "9afaff41687d80f3c25444092a7e1746b5deefde8ee8cdcddb5d6c6b7a480b81",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
