@@ -1649,7 +1649,9 @@
     "key": "brain hood",
     "name": "Brain Hood",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Brain Hood, creature type aberration, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/brain-hood-721c8e2bc837.webp",
+    "sha256": "cf4753f4c53ea9146c7fda0f64d4ab3956e6a8cbb1da74e4ea6a316527efff4f"
   },
   {
     "key": "brain in a jar",
