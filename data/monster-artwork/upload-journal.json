@@ -310,6 +310,13 @@
       "assetKey": "art/belu-054b0de0ea65.webp",
       "sha256": "8be2a48b53757004b80a2c4c1a1715b45b64428155b580ded88bc8946e67b50d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Berbalang",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/berbalang-7177975a9b61.webp",
+      "sha256": "5b5a86832dff869eff9d4a56705bb9ea8d69bcf18e8dc73feb5aa3e7b60dac05",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
