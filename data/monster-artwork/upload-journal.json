@@ -366,6 +366,13 @@
       "assetKey": "art/bheur-hag-104ff378110b.webp",
       "sha256": "4693497ffbe682468961e162f700fba68fd6c099ab93ed862e20ae7c505ec243",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Biha Babir",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/biha-babir-b0529afe436a.webp",
+      "sha256": "b8f92d52a158f4f72b2402a8db9975ffc24fd1222b422bca66a69bbc2bc63d99",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
