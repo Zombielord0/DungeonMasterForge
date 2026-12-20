@@ -1995,6 +1995,8 @@
     "key": "death knight",
     "name": "Death Knight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Knight, creature type undead, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-knight-93e5542a07c8.webp",
+    "sha256": "c922c79e46637a6c44a32dc6b5b07f500f8ac1320b338ca5ec2b8d6bf653aba9"
   }
 ]
