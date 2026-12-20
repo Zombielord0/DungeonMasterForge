@@ -443,6 +443,13 @@
       "assetKey": "art/dire-wildebeest-4df601595dc9.webp",
       "sha256": "98338df14bcf44c96ce2ee0a6b17fee4c00299101372261c7038461282d52546",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dire Wolf",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dire-wolf-aff8daaff576.webp",
+      "sha256": "97121fbde22bc38528915a34e82510238a8b747bf3538bb07e1e25eb0d5e7ab0",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
