@@ -457,6 +457,13 @@
       "assetKey": "art/arclight-phoenix-1553a60579ce.webp",
       "sha256": "3a81445b667b9fc538319d5ea7be5038d9eef8227404e10f9144ac6f0712814a",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Aridni",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/aridni-83c60b26e1d1.webp",
+      "sha256": "1b7680a3c0187f6607a0e1ab327380a3a05ba0f8bfce9ec6e5497ddaa12564fa",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
