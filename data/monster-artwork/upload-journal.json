@@ -541,6 +541,13 @@
       "assetKey": "art/ashwalker-e311ae0dc1a1.webp",
       "sha256": "9c6b1cab6aecfecfb5446c1cb8b0d71c6977310efa5ae4a81d04915145965860",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Asp Vine",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/asp-vine-888edb906285.webp",
+      "sha256": "d92a36cff7a7a0fbbb92436f8eddf48ca305ae2853ee7bba707241fa79c4f41f",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
