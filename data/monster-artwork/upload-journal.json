@@ -37,6 +37,13 @@
       "assetKey": "art/clacking-skeleton-29ff201c9f9c.webp",
       "sha256": "5e31cc52ad460ce3678544c640e13bdc9fe05a7412b6ce3f1a9a1205f6429652",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clawfoot",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clawfoot-4806ea02e8a9.webp",
+      "sha256": "cf25b7b288688c2d8100564439e2e17c4e4f52a471f47c8b45990faf3a7dcf8e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
