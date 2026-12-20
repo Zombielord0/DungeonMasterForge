@@ -702,6 +702,13 @@
       "assetKey": "art/draconic-spirit-4ff7dc5821ab.webp",
       "sha256": "fc815f6ea47e04e3a6f0b8df916c5e2e1aac13ab13fa3f5629b80d3e49b7f3a2",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dracotaur",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dracotaur-9f032ceadda5.webp",
+      "sha256": "122d923e9b64cad57f3c50b0fac867b4dd1b437dd7495e4adeecc767870d8626",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
