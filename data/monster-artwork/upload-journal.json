@@ -30,6 +30,13 @@
       "assetKey": "art/deep-dragon-wyrmling-bb64f82a5fc2.webp",
       "sha256": "f0df7dfd2e0ba3b661355db458419384c53bd5b0e3f2f074c4eb2cceed01921e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Deep Drake",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/deep-drake-f4c5d7b876f9.webp",
+      "sha256": "f263e37753b1fd56a68e3d7f065042b7d11bef488cc6246446752af7e134de18",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
