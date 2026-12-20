@@ -597,6 +597,13 @@
       "assetKey": "art/celestial-spirit-445cd586df24.webp",
       "sha256": "a689aec7af669cc678448639f3c170fdb061faed7693ff4fb5f998ef7a41e79d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Centaur",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/centaur-201b5d38c24a.webp",
+      "sha256": "7f077e2cb14b211671917e7e089754fe4464f27b9ce50a52d689adbb08a5430c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
