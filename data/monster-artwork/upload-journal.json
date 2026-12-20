@@ -331,6 +331,13 @@
       "assetKey": "art/bereginyas-f335e26243e3.webp",
       "sha256": "34ae24cbc5034337dd1486a507e495cff189f0e71f101c7c75532f8a62484cb8",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Berserker",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/berserker-d6c0d53e675f.webp",
+      "sha256": "338fb040268aa7fc21e00bd4942b30479973b8308833f4ab7d82025af6041233",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
