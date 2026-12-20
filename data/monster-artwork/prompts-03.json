@@ -1987,7 +1987,9 @@
     "key": "death kiss",
     "name": "Death Kiss",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Kiss. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-kiss-cae8bff7d22e.webp",
+    "sha256": "1b975e116938233174d13841722282f47bbdf6654a72ef4607deb62629fa7752"
   },
   {
     "key": "death knight",
