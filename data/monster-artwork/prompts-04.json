@@ -67,7 +67,9 @@
     "key": "deathcap myconid",
     "name": "Deathcap Myconid",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deathcap Myconid, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deathcap-myconid-6a0c94f93553.webp",
+    "sha256": "b65e6a75eaacbc2d75a0f6f55cc7826a9d8a995b63678d25a39abd7c952fc806"
   },
   {
     "key": "deathlock",
