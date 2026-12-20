@@ -3,271 +3,361 @@
     "key": "astralsupial",
     "name": "Astralsupial",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Astralsupial, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/astralsupial-3919af89cf54.webp",
+    "sha256": "7eaff4f0d5c0cb8de7033f725e19dbef19e0858a9aebf78b186bd14e1bfc9b68"
   },
   {
     "key": "astri",
     "name": "Astri",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Astri, creature type celestial, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/astri-893ea25f485b.webp",
+    "sha256": "28d2bb50e5cc4913aad0eb8b7d98d3a25ccc72426cda7303cb39a2eabfa6bfb5"
   },
   {
     "key": "attercroppe",
     "name": "Attercroppe",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Attercroppe, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/attercroppe-3d4f7a668f3f.webp",
+    "sha256": "2a53ff16d868432fd88834a422960b38f3a47270670f4391e271942691ec644e"
   },
   {
     "key": "august rooster",
     "name": "August Rooster",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of August Rooster, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/august-rooster-4eed02ee8bd4.webp",
+    "sha256": "79ee42df371dc364553ce306805948e8ba932b8459307ffd0dedfe99e135534c"
   },
   {
     "key": "aural hunter",
     "name": "Aural Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aural Hunter, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aural-hunter-bed6355af097.webp",
+    "sha256": "3fbd036d67b00a254ef7a54322fc4fc356dc4b14426005481d69db3583c18daa"
   },
   {
     "key": "aurelia",
     "name": "Aurelia",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aurelia. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aurelia-52d5774f3527.webp",
+    "sha256": "e3d32f2c715703f68d7266f43b2256de083a868e5d57f2a92410fc17185663fa"
   },
   {
     "key": "aurochs",
     "name": "Aurochs",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aurochs. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aurochs-a41dd8db7950.webp",
+    "sha256": "d17198914cbf0287009de34338561047600ac1793a20b35dc9dbfe337df3530d"
   },
   {
     "key": "aurora horribilis",
     "name": "Aurora Horribilis",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aurora Horribilis, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aurora-horribilis-450f09d164a5.webp",
+    "sha256": "6bcd854557286279bb5c906cbb123a60f81889ec2481d62bd8272702e04749ae"
   },
   {
     "key": "automata devil",
     "name": "Automata Devil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Automata Devil, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/automata-devil-96a689db7fdb.webp",
+    "sha256": "bfa51107eaee0d007ead3ee96a85144b8224c12919af439a5c8525086e02dfa3"
   },
   {
     "key": "autumn eladrin",
     "name": "Autumn Eladrin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Autumn Eladrin. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/autumn-eladrin-47a4a3ef94ae.webp",
+    "sha256": "44c1db8f97d2610906cf997fec99a7da278fb8dc36f04e7f45b5f62daa378c27"
   },
   {
     "key": "avalanche screamer",
     "name": "Avalanche Screamer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Avalanche Screamer, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/avalanche-screamer-0ac3448c2394.webp",
+    "sha256": "2545f751fa2732fbb74cb3aaee35eeebdb99fd119d988b83760a69c5bf70f77a"
   },
   {
     "key": "avatar of death",
     "name": "Avatar of Death",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Avatar of Death. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/avatar-of-death-323c3316290d.webp",
+    "sha256": "68e776402ee3fba33876f9e6b4be9740ca50f380237b1a4136405bdb6e3adb0e"
   },
   {
     "key": "avatar of shoth",
     "name": "Avatar of Shoth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Avatar of Shoth, creature type aberration, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/avatar-of-shoth-6dc4759be2ac.webp",
+    "sha256": "95641167a13416443a8dca2b12c4e1dd172a68ce6d3a8824d8b53ec1587cdf99"
   },
   {
     "key": "avestruzii",
     "name": "Avestruzii",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Avestruzii, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/avestruzii-33d86bd75a81.webp",
+    "sha256": "0465587bcbda527124e5e7b6ba82ed09b09be78d40828fae7d5caf7ea04b6d00"
   },
   {
     "key": "avestruzii champion",
     "name": "Avestruzii Champion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Avestruzii Champion, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/avestruzii-champion-d1ba4251125c.webp",
+    "sha256": "5386ad69066815654c3e4cd15d8429488228ee83cae3b152eb32a7917d597dc3"
   },
   {
     "key": "aviere",
     "name": "Aviere",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aviere, creature type celestial, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aviere-76a4d5c6da37.webp",
+    "sha256": "0c36f834dc93912f465396509f252676bcbfb652360fcbb77d47aa591c325f5a"
   },
   {
     "key": "avulzor",
     "name": "Avulzor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Avulzor, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/avulzor-65252d44600e.webp",
+    "sha256": "cbc97141a5237726521abd29f0d93cf76030d38060d7a7357c7e21af8ffd9893"
   },
   {
     "key": "awakened shrub",
     "name": "Awakened Shrub",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Awakened Shrub, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/awakened-shrub-4981f58c65cb.webp",
+    "sha256": "8a76dc32c9148fb9619d10996717bbfd865b961ad6d2521867b4ba27432b1af4"
   },
   {
     "key": "awakened tree",
     "name": "Awakened Tree",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Awakened Tree, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/awakened-tree-cd7da89b9ac2.webp",
+    "sha256": "2789dc45fe398d0e8352c9618f270e065daf921982fe7bb8c14f87bccf471940"
   },
   {
     "key": "axe beak",
     "name": "Axe Beak",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Axe Beak, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/axe-beak-f467aa4f999e.webp",
+    "sha256": "3f82010bf4790e0fc096a2d833de088716f3d086debbbb9eae225e7018ec82d2"
   },
   {
     "key": "azalin rex",
     "name": "Azalin Rex",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Azalin Rex, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/azalin-rex-0dfbefaae4cb.webp",
+    "sha256": "75351a67eee653abcbee54c9255af4ece0a649592fe821ec019d3b35d947cfc8"
   },
   {
     "key": "azeban",
     "name": "Azeban",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Azeban, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/azeban-ad7f3b728506.webp",
+    "sha256": "c203fd091d84a7bdfdacd2d8360f8ba2e679aabaa44cf5795e65f97e17dbd475"
   },
   {
     "key": "azer",
     "name": "Azer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Azer, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/azer-fbae3ca2dc4f.webp",
+    "sha256": "13c6977cd64dc55667487a40971d1cf1e69316368567b667c44d05011f2972bd"
   },
   {
     "key": "azer pyromancer",
     "name": "Azer Pyromancer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Azer Pyromancer, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/azer-pyromancer-1433b1033e91.webp",
+    "sha256": "6f4fc4de17badff46c0512e5a40a725ad4ef742f2aa8986089430b985d5a27b7"
   },
   {
     "key": "azer sentinel",
     "name": "Azer Sentinel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Azer Sentinel, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/azer-sentinel-b4e5a9d8c171.webp",
+    "sha256": "47e6a51bd76bd0f3d99734ccfa26258a8cf446e69be41efd3e9a521de0cba325"
   },
   {
     "key": "azi dahaka",
     "name": "Azi Dahaka",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Azi Dahaka, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/azi-dahaka-38b69451c5b3.webp",
+    "sha256": "4ea9a72a560b8cf3d47709c5a3983b2bba9a8a79843b7e67185bae6ce92890ab"
   },
   {
     "key": "aziza",
     "name": "Aziza",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aziza, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aziza-3bce2b02f28a.webp",
+    "sha256": "3c03e627919d5609d70952e8a72f16a2cf10b692f8ae9143d440ea46cd663f65"
   },
   {
     "key": "azza gremlin",
     "name": "Azza Gremlin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Azza Gremlin, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/azza-gremlin-7b7854d2af53.webp",
+    "sha256": "e56583ee5fa9a99e25abfc76df2779a4cbcbbf519fc84ee1290b96bc0ba15543"
   },
   {
     "key": "baba yaga's horsemen",
     "name": "Baba Yaga's Horsemen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Baba Yaga's Horsemen, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/baba-yagas-horsemen-95b414d08dc3.webp",
+    "sha256": "6f58fc184b99995bcc3e0b954ef72101070b773c6d366822a0e46273850bace1"
   },
   {
     "key": "baba yaga's horsemen, black night",
     "name": "Baba Yaga's Horsemen, Black Night",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Baba Yaga's Horsemen, Black Night, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/baba-yagas-horsemen-black-night-c93f2f94f993.webp",
+    "sha256": "ac77a822b8ca4407c4153a6f6d7d7b2b07dfea6ea1ab0d93d16446b2c2232002"
   },
   {
     "key": "baba yaga's horsemen, bright day",
     "name": "Baba Yaga's Horsemen, Bright Day",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Baba Yaga's Horsemen, Bright Day, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/baba-yagas-horsemen-bright-day-ba4983679afe.webp",
+    "sha256": "605c30319243dd034cb21654c4fc5526a4737b824ca22e22cf905152025dc3a2"
   },
   {
     "key": "baba yaga's horsemen, red sun",
     "name": "Baba Yaga's Horsemen, Red Sun",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Baba Yaga's Horsemen, Red Sun, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/baba-yagas-horsemen-red-sun-70bf10c43468.webp",
+    "sha256": "1a26d2f103db173ff9cfd3d2f62602f80adc29c143dcac1645fea4d88436b986"
   },
   {
     "key": "babau",
     "name": "Babau",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Babau. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/babau-5ea37a5e789d.webp",
+    "sha256": "5bd48d3fc96a6747e2a48c5dc4f459ebc9783a350f5c43305505bd216fdabae3"
   },
   {
     "key": "baboon",
     "name": "Baboon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Baboon, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/baboon-3b8d25e1c45a.webp",
+    "sha256": "ac9ea52b0b50720ab032b11a6867a4d773b82ec816a0550ac178f118c2405f29"
   },
   {
     "key": "backup holler spider",
     "name": "Backup Holler Spider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Backup Holler Spider, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/backup-holler-spider-81bd57079b42.webp",
+    "sha256": "56be647fdc41bba64e31a65229097eb2911800da59ae68f8536e41c4b6536bc8"
   },
   {
     "key": "badger",
     "name": "Badger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Badger, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/badger-a3b73c3dc919.webp",
+    "sha256": "27632bd840b879fd4b4e6faa242396addfef71042cf97f00f4cc0defc3ff39e2"
   },
   {
     "key": "badger, giant",
     "name": "Badger, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Badger, Giant, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/badger-giant-00e43521f1df.webp",
+    "sha256": "e6cbb22d7417fe294c1f0e0dff075e8f1a623731257929ae02690356be61a141"
   },
   {
     "key": "bael",
     "name": "Bael",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Bael. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/bael-8a2fdb159411.webp",
+    "sha256": "a38cff7b1fc459476b0a766db90c1f933045f6033ded1ac22c2d21732db353c1"
   },
   {
     "key": "baelnorn",
     "name": "Baelnorn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Baelnorn, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/baelnorn-592c74759b1f.webp",
+    "sha256": "3cd69df558434b7f6d1ea789f29d7dc1322c6241ab496f66fe77d80ac6d80b03"
   },
   {
     "key": "bag jelly",
     "name": "Bag Jelly",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Bag Jelly. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/bag-jelly-19368f4a403b.webp",
+    "sha256": "f9fb5d92cde0bf75f057046b74ea6622002a0f85defa372310d775a101aa7b49"
   },
   {
     "key": "bagiennik",
     "name": "Bagiennik",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Bagiennik, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/bagiennik-cc409e98a9da.webp",
+    "sha256": "8a4cbc48f243edad80c7f967653c6a1d392487941c46877635e2d912929817fa"
   },
   {
     "key": "balara",
     "name": "Balara",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Balara, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/balara-1358e6972c10.webp",
+    "sha256": "14973218ecf271f4376827f003d5530f1c5eb5e86e842831063c9e3fa9e41974"
   },
   {
     "key": "baleful miasma",
     "name": "Baleful Miasma",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Baleful Miasma, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/baleful-miasma-e6758a7495f9.webp",
+    "sha256": "4f7ac430bba2ef3bba7effd6cab7a82ce7f8c1db11c6d134264e7cc70c3b9377"
   },
   {
     "key": "balhannoth",
     "name": "Balhannoth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Balhannoth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/balhannoth-da2a6962f615.webp",
+    "sha256": "640989a2a6cefa3f872a437ffd362b80aa7cab8a1c1a9d5634d0f63e17b7f213"
   },
   {
     "key": "baliri demon",
     "name": "Baliri Demon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Baliri Demon, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/baliri-demon-d27b00c473e2.webp",
+    "sha256": "7cd9f45164d9939f6aafabdcc51b80d9bd34cfc9c05b4e671c0f561ed83cbd65"
   },
   {
     "key": "balloon spider",
