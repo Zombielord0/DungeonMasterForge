@@ -296,6 +296,13 @@
       "assetKey": "art/cairnwight-0d00f595fa0e.webp",
       "sha256": "b5ca1d4b8b3269ad8180a5e3d91e8401e69728e7abfe86b72cf08e1171d315f6",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Caldera Kite",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/caldera-kite-f1a786902fa1.webp",
+      "sha256": "59db06ad56c774611b138993cdc1d35890a598af1428aa4c53839d95075c419d",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
