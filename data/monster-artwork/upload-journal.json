@@ -233,6 +233,13 @@
       "assetKey": "art/anvilwrought-raptor-1800577509e1.webp",
       "sha256": "c95d1e7b482371ffe9da090cfc62e0381a3126d6c3d23e42fb69412c1a30240e",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Anzu",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/anzu-86d36cb5da76.webp",
+      "sha256": "63d3ec45d9a656f0d27e569a06344c326eb2c19f8095c12123fb0dc1d485a76b",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
