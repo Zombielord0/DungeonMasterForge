@@ -555,6 +555,13 @@
       "assetKey": "art/crab-7cfe304eb5b4.webp",
       "sha256": "682f89061706bd0dca88697c3e11fd174364940be07f78ae9adc9b3965f3a2b5",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crab, Duffel",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crab-duffel-5283cc86e09f.webp",
+      "sha256": "7fee6b03a3fca6548dbab8801ecd1f41fa37874588a42c27bdc91ca36efa2f0d",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
