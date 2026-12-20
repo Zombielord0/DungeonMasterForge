@@ -674,6 +674,13 @@
       "assetKey": "art/draconian-infiltrator-849bebf9d819.webp",
       "sha256": "6373b74080e7156c9f25eccf8b3a585a96f0abd860c2ca6e10a712da107bbc9e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Draconian Mage",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/draconian-mage-08d1b0c1b270.webp",
+      "sha256": "0d60808d3865292417cedc8666d793ff2f0319666ac1a651aece273c80a0cc3c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
