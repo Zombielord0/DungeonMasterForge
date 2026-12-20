@@ -849,6 +849,13 @@
       "assetKey": "art/bone-naga-3c86b55df276.webp",
       "sha256": "9eee2eb6e4ed291294a9ae8b8cdbd85e601163a4be9a653a32ea38e06941d9b4",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bone Naga (Guardian)",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bone-naga-guardian-269ba83c4499.webp",
+      "sha256": "26f30f1a17e5cc7c2f76cea29b564598b8fdf72551cc6b4debfbb5f99fd0f206",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
