@@ -709,6 +709,13 @@
       "assetKey": "art/crypt-spider-1ff0263f6160.webp",
       "sha256": "d8be070d3bf2d457621f53a75a6fe3febaae3a6e34b9049d9016f4aedbc4f38f",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crystal Dragon Wyrmling",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crystal-dragon-wyrmling-0313e47d2243.webp",
+      "sha256": "b97c109f9876cc66e92252243792dff751a5e2a8fa8c08043ddb04e5e5cfad6c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
