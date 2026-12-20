@@ -632,6 +632,13 @@
       "assetKey": "art/aurochs-a41dd8db7950.webp",
       "sha256": "d17198914cbf0287009de34338561047600ac1793a20b35dc9dbfe337df3530d",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Aurora Horribilis",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/aurora-horribilis-450f09d164a5.webp",
+      "sha256": "6bcd854557286279bb5c906cbb123a60f81889ec2481d62bd8272702e04749ae",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
