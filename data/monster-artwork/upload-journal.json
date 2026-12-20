@@ -905,6 +905,13 @@
       "assetKey": "art/daask-raider-137c90e48141.webp",
       "sha256": "ebe247e70af2321e265ebb151e0c413e2326c1adffb824ce3e4ed850f83b4c53",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Daemogoth",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/daemogoth-1a4b4e38563f.webp",
+      "sha256": "39e0060b8d0a82ee6c34464f0163933cdd016cfedd83ded680bc613cb1db4f87",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
