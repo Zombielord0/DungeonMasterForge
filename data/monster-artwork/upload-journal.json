@@ -9,6 +9,13 @@
       "assetKey": "art/cinder-hulk-7f518d8af4f3.webp",
       "sha256": "7730c463dbe0ad66df75e18604a79d8561041549efbcae9c47c3d8f0596ef1fe",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cipactli",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cipactli-98f8dc4d4f8a.webp",
+      "sha256": "2e7f1bbd92f95d232c7b7c859f5cf06c08244c9c649e2d9ddcde71af6492d97b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
