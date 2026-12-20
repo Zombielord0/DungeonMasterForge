@@ -174,6 +174,7 @@ function setBadge(state) {
     const at = Cloud.meta.confirmedAt && new Date(Cloud.meta.confirmedAt);
     const time = at && at.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
     const offline = Cloud.offline || !navigator.onLine;
+    if (n && Cloud.tooBig && Object.keys(Cloud.tooBig).some(k => Cloud.meta.dirty[k])) { b.textContent = "⚠ Too big to save to your account"; b.className = "badge"; b.title = "A campaign or list is over the 4 MB account limit. Remove long notes or pictures, or export it from the Tracker."; return; }
     b.textContent = n ? (offline ? "Saved on this device · will upload" : "Saving to your account…")
       : offline ? "On-device copy · offline" : time ? `✓ Saved to your account · ${time}` : "Checking account saves…";
     b.className = n || offline || !time ? "badge" : "badge ok";
@@ -415,6 +416,8 @@ const Cloud = {
     try { r = await this.api("me/docs/" + id, { method: "PUT", body: { data, baseVersion: this.meta.v[id] || 0 } }); }
     catch { r = { ok: false, status: 0, data: {} }; }
     if (this.meta !== meta) return false;
+    this.tooBig = this.tooBig || {};
+    if (r.status === 413) this.tooBig[id] = 1; else delete this.tooBig[id];
     if (r.ok) {
       this.meta.v[id] = r.data.version;
       if (CLOUD_LISTS[id]) meta.listBase[id] = cloudListBase(CLOUD_LISTS[id], data);

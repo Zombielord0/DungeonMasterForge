@@ -1376,3 +1376,28 @@ test("admins: root and granted admins see other campaigns read-only; everyone el
   assert.equal((await call(nobody, "GET", "admin/audit")).status, 403);
   delete process.env.FORGE_OWNER_EMAILS;
 });
+
+test("campaign management: block a removed player, new join code, leave, hand over the DM role, delete", async () => {
+  const made = (await call(DM, "POST", "campaigns", { name: "Managed" })).body, cid = made.id;
+  await call(AVA, "POST", "join", { code: made.code, displayName: "Ava" });
+  await call(BEN, "POST", "join", { code: made.code, displayName: "Ben" });
+  await call(DM, "DELETE", `campaigns/${cid}/members/${AVA.id}?block=1`);
+  assert.equal((await call(AVA, "POST", "join", { code: made.code, displayName: "Ava" })).status, 403, "a blocked player can't rejoin");
+  assert.equal((await call(AVA, "GET", `campaigns/${cid}/bans`)).status, 403, "players can't read the block list");
+  assert.equal((await call(DM, "GET", `campaigns/${cid}/bans`)).body.length, 1);
+  await call(DM, "DELETE", `campaigns/${cid}/bans/${AVA.id}`);
+  assert.equal((await call(AVA, "POST", "join", { code: made.code, displayName: "Ava" })).status, 200, "unblocked, Ava can join again");
+  const re = await call(DM, "POST", `campaigns/${cid}/code`);
+  assert.ok(re.body.code && re.body.code !== made.code);
+  assert.equal((await call(BEN, "POST", `campaigns/${cid}/code`)).status, 403);
+  assert.equal((await call(AVA, "POST", "join", { code: re.body.code, displayName: "Ava" })).body.id, cid, "the new code works");
+  assert.equal((await call(DM, "POST", "join", { code: made.code, displayName: "Zed" })).status, 404, "the old code is dead");
+  assert.equal((await call(BEN, "DELETE", `campaigns/${cid}/members/${AVA.id}`)).status, 403, "a player can't remove another");
+  assert.equal((await call(BEN, "DELETE", `campaigns/${cid}/members/${BEN.id}`)).status, 200, "a player can leave");
+  assert.equal((await call(BEN, "GET", `campaigns/${cid}/characters`)).status, 403);
+  assert.equal((await call(DM, "POST", `campaigns/${cid}/transfer`, { userId: BEN.id })).status, 400, "only a current player can get the DM role");
+  assert.equal((await call(DM, "POST", `campaigns/${cid}/transfer`, { userId: AVA.id })).status, 200);
+  assert.equal((await call(DM, "DELETE", `campaigns/${cid}`)).status, 403, "the old DM is a player now");
+  assert.equal((await call(AVA, "DELETE", `campaigns/${cid}`)).status, 200);
+  assert.equal((await call(AVA, "GET", `campaigns/${cid}/characters`)).status, 403, "the campaign is gone");
+});

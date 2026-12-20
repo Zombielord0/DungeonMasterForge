@@ -191,7 +191,7 @@ function renderTrackerMain() {
         <input id="campNameEdit" class="title-input" type="text" data-field="name" value="${esc(c.name)}" aria-label="Campaign name" hidden>
         <button class="btn sm" id="campNameToggle" type="button" aria-controls="campNameEdit" aria-expanded="false">Rename</button>
       </div>
-      <div class="camp-title-actions"><button class="btn sm" id="exportCamp">Export campaign</button><button class="btn sm danger" id="delCamp">Delete</button></div></div>
+      <div class="camp-title-actions"><button class="btn sm" id="dupCamp" title="Make a second campaign with the same notes, NPCs, maps and encounters">Duplicate</button><button class="btn sm" id="exportCamp">Export campaign</button><button class="btn sm danger" id="delCamp">Delete</button></div></div>
     <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap">
       <div style="flex:0 0 auto" class="row"><label class="lbl" for="campPartyLevel" style="margin:0">Party level</label><input id="campPartyLevel" type="number" min="1" max="20" data-field="currentLevel" value="${c.currentLevel || 1}" style="width:70px"></div>
       ${!window.Portal?.views || Portal.views.includes("world") ? `<div style="flex:1 1 220px;min-width:0;flex-wrap:nowrap" class="row camp-world"><label class="lbl" for="campWorld" style="margin:0">World</label><select id="campWorld" data-field="worldId" style="flex:1 1 auto;min-width:120px;max-width:260px">${wdOptionsHTML(campWorld(c))}</select><button class="btn sm" type="button" data-campworld="1" title="Open this world's map on the World tab">🌍 Open</button></div>` : ""}
@@ -478,7 +478,10 @@ $("#importFile").addEventListener("change", async e => {
     const c = j;
     if (!c || typeof c !== "object" || !c.name) throw 0;
     const { extras, pictures, portalCampaignId, ...camp } = c;
-    const base = blankCampaign(); const merged = { ...base, ...camp, id: uid("c") };
+    /* the same file again: replace that campaign, or keep both (QA 2026-12-20) */
+    const same = c.id && Store.get(c.id) && !Store.get(c.id).portalCampaignId ? Store.get(c.id) : null;
+    const replace = !!same && await confirmBox("This campaign is already here", `“${same.name}” came from this same file. Replace it with the file's version? Cancel keeps both.`, "Replace it", { tone: "primary" });
+    const base = blankCampaign(); const merged = { ...base, ...camp, id: replace ? same.id : uid("c") };
     ["chapters", "encounters", "sessions", "party", "npcs", "lore", "quests", "loot", "maps"].forEach(k => { if (!Array.isArray(merged[k])) merged[k] = []; });
     merged.currentLevel = clamp(parseInt(merged.currentLevel) || 1, 1, 20); if (!merged.cal || typeof merged.cal !== "object" || !Array.isArray(merged.cal.log)) merged.cal = null; if (typeof merged.name !== "string") merged.name = String(merged.name);
     campListsClean(merged);
@@ -969,6 +972,7 @@ campMain.addEventListener("click", async e => {
     else LISTS[k].fields.forEach(([key, type, , opts]) => it[key] = type === "select" ? opts[0] : "");
     if (k === "sessions") { it.num = (c.sessions.reduce((m, s) => Math.max(m, +s.num || 0), 0) + 1); it.date = new Date().toISOString().slice(0, 10); it.title = `Session ${it.num}`; }
     if (k === "party") it.level = c.currentLevel || 1;
+    if (k === "sessions" || k === "quests") it.players = "No"; /* new entries stay yours until you set “Players see it” to Yes (QA 2026-12-20) */
     if (k === "npcs" && TN.tab && wp(TN.tab)) { it.placeId = TN.tab; it.place = wp(TN.tab).name; }
     if (k === "chapters") c.chapters.push(it); else c[k].unshift(it);
     Store.save(c); renderTracker();
@@ -1005,8 +1009,15 @@ campMain.addEventListener("click", async e => {
   const mk = t.closest("[data-mkmap]");
   if (mk && c.gen) { openMapForLocation(c.gen, +mk.dataset.mkmap); return; }
   if (t.id === "delCamp") {
-    if (!(await confirmBox("Delete campaign?", `Permanently delete “${c.name}” and all of its notes?`))) return;
-    await Store.remove(c.id); activeId = null; renderTracker(); toast("Campaign deleted"); return;
+    const linked = window.Portal?.linkedTrackerId?.() === c.id;
+    if (!(await confirmBox("Delete campaign?", `Permanently delete “${c.name}” and all of its notes?${linked ? " This is your party's Tracker campaign: players lose its Journal updates and any fight you showed them." : ""}`))) return;
+    const shown = playersFightGet()?.cid === c.id; if (shown) playersFightSet(null);
+    await Store.remove(c.id); if (linked || shown) window.Portal?.withdrawTurns?.(); activeId = null; renderTracker(); toast("Campaign deleted"); return;
+  }
+  if (t.id === "dupCamp") {
+    const { portalCampaignId, inactiveParty, ...rest } = JSON.parse(JSON.stringify(c));
+    const copy = { ...rest, id: uid("c"), name: `${c.name || "Campaign"} (copy)` };
+    Store.save(copy); activeId = copy.id; renderTracker(); toast(`Duplicated as “${copy.name}”. It isn't linked to your party.`); return;
   }
   if (t.id === "exportCamp") await exportCampaign(c, t);
 });
@@ -1031,6 +1042,7 @@ function onEdit(e) {
   }
 }
 campMain.addEventListener("input", onEdit);
+campMain.addEventListener("change", e => { const c = e.target.dataset && e.target.dataset.field === "name" && curCamp(); if (c) window.Portal?.renameParty?.(c.id, c.name); });
 /* leaving the Party level box shows the level actually kept (1 to 20), not what was typed */
 campMain.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.field === "currentLevel") { const c = curCamp(); if (c) t.value = c.currentLevel; } });
 campMain.addEventListener("click", e => {

@@ -210,7 +210,7 @@ function gbToggleHTML() {
     ${CB.gestalt ? `<div class="seg" role="radiogroup" aria-label="Gestalt variant" style="margin-top:8px">${Object.keys(GP.GESTALT_VARIANTS).map(v => `<label class="opt" title="${esc(GB_VARIANT_TEXT[v])}"><input type="radio" name="gbVariant" value="${v}" ${CB.variant === v ? "checked" : ""} ${gbVariantAllowed(v) ? "" : "disabled"}><span>${gbVariantName(v)}</span></label>`).join("")}</div>
     <p class="hint">Two classes advance together at every level, and you stay one character level: a level 5 Fighter/Wizard is a level 5 character with both classes' level 5 features. <b>${gbVariantName(CB.variant)}:</b> ${esc(GB_VARIANT_TEXT[CB.variant])}</p>
     ${gbCampaignRulesHint()}${gbConvertNote()}`
-    : `<p class="hint" style="margin-bottom:0">Gestalt: two classes at once, one character level (homebrew rules, 2024 only).</p>`}</div>`;
+    : `<p class="hint" style="margin-bottom:0">Gestalt: two classes at once, one character level (homebrew rules, 2024 only).</p>${gbCampaignRules()?.mode === "gestalt" ? `<p class="hint" data-gbonlynote style="color:var(--gold, #d4a24c)"><b>Your campaign's party takes Gestalt characters only.</b> Tick Enable Gestalt Rules before you build, or the DM's server will refuse a Standard character.</p>` : ""}`}</div>`;
 }
 function gbClassCard(k) {
   const d = classData("2024", k), slot = k === CB.cls ? "A" : k === CB.clsB ? "B" : "", other = CB.gPick === "A" ? CB.clsB : CB.cls;

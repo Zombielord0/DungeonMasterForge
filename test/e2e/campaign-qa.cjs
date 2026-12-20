@@ -41,6 +41,14 @@ const server = http.createServer((req, res) => {
   check("QA-9: a campaign name is trimmed", await p.evaluate(() => {
     const el = document.querySelector("[data-field=name]"); if (!el) return true; el.value = "  Trim me  "; el.dispatchEvent(new Event("input", { bubbles: true })); return curCamp().name === "Trim me";
   }));
+  await p.evaluate(() => { subTab = "quests"; renderTracker(); });
+  await p.click('[data-add="quests"]'); await p.waitForTimeout(100);
+  check("IDEA-4: a new quest starts hidden from players", await p.evaluate(() => curCamp().quests[0].players === "No"));
+  await p.evaluate(() => { subTab = "overview"; renderTracker(); });
+  const before = await p.evaluate(() => Store.list().length);
+  await p.click("#dupCamp"); await p.waitForTimeout(200);
+  const dup = await p.evaluate(() => ({ n: Store.list().length, name: curCamp().name, q: curCamp().quests.length }));
+  check("IDEA-7: Duplicate makes a second campaign with the same quests", dup.n === before + 1 && /\(copy\)$/.test(dup.name) && dup.q >= 1, JSON.stringify(dup));
   check("QA-14: a non-list campaign store doesn't break start-up", await p.evaluate(() => { localStorage.setItem(LS_KEY, '{"a":1}'); Store.reload(); return true; }));
   check("no page errors", errs.length === 0, errs.join("|"));
   await browser.close(); server.close(); process.exit(fails ? 1 : 0);

@@ -764,6 +764,8 @@ async function route(req, user, db) {
         "SELECT id, name FROM campaigns WHERE replace(code, '-', '') = $1", [code]);
       if (!rows.length) throw new HttpError(404, "No campaign has that code. Check it with your DM.");
       const k = rows[0];
+      const { rows: banned } = await db.query("SELECT 1 FROM campaign_bans WHERE campaign_id = $1 AND user_id = $2", [k.id, user.id]);
+      if (banned.length) throw new HttpError(403, "The DM has blocked you from this campaign.");
       const { rows: ex } = await db.query("SELECT role, display_name FROM members WHERE campaign_id = $1 AND user_id = $2", [k.id, user.id]);
       if (!ex.length) {
         await db.query(
@@ -787,6 +789,42 @@ async function route(req, user, db) {
       return json({ id: cid, name });
     }
 
+    // ---- delete the campaign (DM) or leave it (player); new join code; hand over the DM role (2026-12-20) ----
+    if (!b && m === "DELETE") {
+      dmOnly();
+      await db.query("DELETE FROM campaigns WHERE id = $1 AND dm_user_id = $2", [cid, user.id]);
+      return json({ ok: true });
+    }
+    if (b === "code" && !id && m === "POST") {
+      dmOnly();
+      for (let tries = 0; tries < 8; tries++) {
+        try { const { rows } = await db.query("UPDATE campaigns SET code = $2 WHERE id = $1 RETURNING code", [cid, newCode()]); return json({ code: rows[0].code }); }
+        catch (e) { if (e.code !== "23505") throw e; }
+      }
+      throw new HttpError(500, "Couldn't make a new code, try again");
+    }
+    if (b === "transfer" && !id && m === "POST") {
+      dmOnly();
+      const p = await body(req), to = clean(p.userId, 200);
+      const { rows: tm } = await db.query("SELECT user_id FROM members WHERE campaign_id = $1 AND user_id = $2 AND role = 'player'", [cid, to]);
+      if (!tm.length) throw new HttpError(400, "Pick one of the players in this campaign");
+      await db.query(
+        `WITH a AS (UPDATE campaigns SET dm_user_id = $2 WHERE id = $1 AND dm_user_id = $3 RETURNING id),
+              b AS (UPDATE members SET role = 'dm' WHERE campaign_id = $1 AND user_id = $2 AND EXISTS (SELECT 1 FROM a))
+         UPDATE members SET role = 'player' WHERE campaign_id = $1 AND user_id = $3 AND EXISTS (SELECT 1 FROM a)`, [cid, to, user.id]);
+      return json({ ok: true });
+    }
+    if (b === "bans" && !id && m === "GET") {
+      dmOnly();
+      const { rows } = await db.query("SELECT user_id, banned_at FROM campaign_bans WHERE campaign_id = $1 ORDER BY banned_at", [cid]);
+      return json(rows.map(r => ({ id: r.user_id, at: r.banned_at })));
+    }
+    if (b === "bans" && id && m === "DELETE") {
+      dmOnly();
+      await db.query("DELETE FROM campaign_bans WHERE campaign_id = $1 AND user_id = $2", [cid, id]);
+      return json({ ok: true });
+    }
+
     // ---- members ----
     if (b === "members" && !id && m === "GET") {
       dmOnly();
@@ -795,8 +833,10 @@ async function route(req, user, db) {
       return json(rows.map(r => ({ id: r.user_id, name: r.display_name, email: r.email, role: r.role, joinedAt: r.joined_at })));
     }
     if (b === "members" && id && m === "DELETE") {
-      dmOnly();
-      if (id === user.id) throw new HttpError(400, "You can't remove yourself as DM");
+      if (!isDM && id !== user.id) throw new HttpError(403, "Only the DM can do that");
+      if (isDM && id === user.id) throw new HttpError(400, "You can't remove yourself as DM. Hand the DM role to a player first, or delete the campaign.");
+      if (isDM && new URL(req.url).searchParams.get("block") === "1")
+        await db.query("INSERT INTO campaign_bans (campaign_id, user_id) SELECT $1, $2 WHERE EXISTS (SELECT 1 FROM members WHERE campaign_id = $1 AND user_id = $2 AND role = 'player') ON CONFLICT DO NOTHING", [cid, id]);
       await db.query(
         `WITH removed AS (DELETE FROM members WHERE campaign_id=$1 AND user_id=$2 AND role='player' RETURNING user_id)
          UPDATE characters SET data=jsonb_set(data,'{campaignStoredSpellLoan,phase}','"recalled"'::jsonb),
