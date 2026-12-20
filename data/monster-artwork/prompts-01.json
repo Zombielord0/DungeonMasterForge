@@ -1259,7 +1259,9 @@
     "key": "angel of judgment",
     "name": "Angel of Judgment",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Angel of Judgment, creature type celestial, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/angel-of-judgment-e9b023d926c3.webp",
+    "sha256": "c0848073ce8116a3f0f471f8890179a6d9d468b79b0d545e9f89fdc25b6c9405"
   },
   {
     "key": "angel, chained",
