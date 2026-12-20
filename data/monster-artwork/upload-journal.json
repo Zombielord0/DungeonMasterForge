@@ -611,6 +611,13 @@
       "assetKey": "art/august-rooster-4eed02ee8bd4.webp",
       "sha256": "79ee42df371dc364553ce306805948e8ba932b8459307ffd0dedfe99e135534c",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Aural Hunter",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/aural-hunter-bed6355af097.webp",
+      "sha256": "3fbd036d67b00a254ef7a54322fc4fc356dc4b14426005481d69db3583c18daa",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
