@@ -471,6 +471,13 @@
       "assetKey": "art/catoblepas-8b841fc21bc2.webp",
       "sha256": "acd624ae3fc8637c240f146a9c84577c90918065fd42f0603c772f8de6bb58fd",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Catonoctrix",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/catonoctrix-ab33b4035c6d.webp",
+      "sha256": "6f63389b07ec39a791fe29259442c8412859ea5025bed5a012de00a9940b7bb9",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
