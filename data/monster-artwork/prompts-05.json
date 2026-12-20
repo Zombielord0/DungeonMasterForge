@@ -1837,19 +1837,25 @@
     "key": "ghast",
     "name": "Ghast",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghast, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghast-c4ea9c34bf4c.webp",
+    "sha256": "3cd8de9fe4fcfe61a739208b95cd1ad05257ce17192c8bb93cd1b163fc96ee79"
   },
   {
     "key": "ghast gravecaller",
     "name": "Ghast Gravecaller",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghast Gravecaller, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghast-gravecaller-0818e5a7cf3e.webp",
+    "sha256": "aa5eaab66016f932b96248df5a35ffc4a2faf8f6d80f45b97d1585740a3e44b4"
   },
   {
     "key": "ghast of leng",
     "name": "Ghast of Leng",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghast of Leng, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghast-of-leng-85a57fa3d735.webp",
+    "sha256": "c0d1636e73171486ae94e5413bb3f0e82b3170c2811097e3536d01e6381f30d1"
   },
   {
     "key": "ghillie dubh",
