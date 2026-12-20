@@ -47,6 +47,17 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,"http://x");c
     const lay=await g.evaluate(()=>{const p=document.querySelector("#ruSheetSummary .ru-sheet-identity-meta p"),v=document.querySelector("#ruSheetSummary .ru-sheet-vitals");const pr=p.getBoundingClientRect(),vr=v.getBoundingClientRect();return {w:pr.width,h:pr.height,lines:Math.round(pr.height/parseFloat(getComputedStyle(p).lineHeight)),below:vr.top>=pr.bottom-2};});
     assert.ok(lay.w>=220&&lay.lines<=4,"Gestalt description not squeezed: "+JSON.stringify(lay));
     console.log("PASS gestalt header description width",JSON.stringify(lay));
+    /* Gestalt parity (owner, 2026-12-20): the Initiative plate rolls, and Personality & Backstory is on the sheet */
+    await g.locator("[data-ru-initiative]").click();await g.waitForTimeout(400);
+    assert.ok(await g.evaluate(()=>/initiative/i.test(JSON.stringify(rosterCur().rollLog||[]))),"Gestalt Initiative plate logs a roll");
+    await g.evaluate(()=>{const t=document.querySelector("#sec-notes");revealSheetTableTarget(t);foldOpen(t);});
+    const trait=g.locator('[data-gbnote="trait"]'),story=g.locator('[data-gbnote="story"]');
+    await trait.fill("Curious <img src=x onerror=alert(1)>");await trait.blur();await g.waitForTimeout(200);
+    await story.fill("Born in a forge.");await story.blur();await g.waitForTimeout(200);
+    await g.waitForTimeout(800);await g.reload();await g.locator("#ruSheetSummary[data-ru-gestalt]:not([hidden])").waitFor();
+    const saved=await g.evaluate(()=>({t:rosterCur().trait,s:rosterCur().hookDetail?.story,img:!!document.querySelector("#sec-notes img")}));
+    assert.deepEqual(saved,{t:"Curious <img src=x onerror=alert(1)>",s:"Born in a forge.",img:false},"Gestalt notes persist and are escaped");
+    console.log("PASS gestalt initiative roll and personality notes");
     assert.deepEqual(g.errs,[]);
   }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

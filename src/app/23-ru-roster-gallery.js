@@ -357,7 +357,7 @@ function paintedPortrait(record) {
     const initiative=gestalt?gbStat('init'):c.init!=null&&Number.isFinite(Number(c.init))?sgn(Number(c.init)):'';
     const initiativeControl=()=>main.querySelector('button[data-roll="init"]');
     const nativeInitiative=initiativeControl();
-    const canRollInitiative=!!(initiative&&nativeInitiative&&!nativeInitiative.disabled&&!nativeInitiative.hidden);
+    const canRollInitiative=!!(initiative&&nativeInitiative&&!nativeInitiative.disabled&&!nativeInitiative.hidden)||!!(gestalt&&initiative);/* Gestalt has no native button: the sheet's click handler rolls it (data-ru-phone-action="initiative") */
 
     const name=read('[data-rf="name"]')||String(c.name||'Unnamed character');
     const description=[c.race?speciesName(edOf(c),c.race):'',gestalt?gestaltHeader.textContent.trim():[(c.multi||[]).length?classLine(c):[c.cls,c.subclass?`(${c.subclass})`:''].filter(Boolean).join(' '),`Level ${c.totalLevel??c.level??'—'}`,`${edOf(c)} rules`].join(' · ')].filter(Boolean).join(' · ');
@@ -407,7 +407,7 @@ function paintedPortrait(record) {
       tile.append(caption,score);
       if(interactive){
         tile.type='button';
-        tile.dataset.ruInitiative='';
+        tile.dataset.ruInitiative='';if(gestalt)tile.dataset.ruPhoneAction='initiative';
         tile.setAttribute('aria-label',`Roll initiative (${value})`);
         tile.addEventListener('click',()=>{
           const control=initiativeControl();
@@ -424,7 +424,7 @@ function paintedPortrait(record) {
       ['Play','#sec-gbcombat'],['Attacks','#sec-gbatk'],['Spells','#sec-spells'],
       ['Skills','.sec[data-table-group="skills"]:has([data-gbskill])'],
       ['Gear','#sec-gbgear'],['Features','#sec-features'],
-      ['Turn','#sec-gbturn'],['Character','[data-ru-gestalt-setup]'],['Resources','#sec-gbres'],['Feats','#sec-gbfeats'],['Invocations','#sec-invocations']
+      ['Turn','#sec-gbturn'],['Character','[data-ru-gestalt-setup]'],['Resources','#sec-gbres'],['Feats','#sec-gbfeats'],['Invocations','#sec-invocations'],['Notes','#sec-notes']
     ]:[['Play','[data-table-vitals]','#sec-hp'],['Attacks','#sec-attacks'],['Spells','#sec-spells','[data-table-group="spells"]'],['Skills','[data-table-group="skills"]'],['Gear','#sec-gear','[data-table-group="gear"]'],['Features','#sec-features'],['Character','[data-table-more="setup"]'],['Notes','#sec-notes','[data-table-more="notes"]']];
     for(const [label,...selectors] of sections){
       // CSS selector lists return document order, not the preferred selector's order.
