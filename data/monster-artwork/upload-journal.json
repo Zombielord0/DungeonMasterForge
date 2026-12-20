@@ -737,6 +737,13 @@
       "assetKey": "art/blue-slaad-7fa146a2e2ae.webp",
       "sha256": "c42abdafd77036143a16e9fb3ac95d0183d891efea1a352ec20e2fca16abbe1a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Boar",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/boar-0496bdde59b2.webp",
+      "sha256": "4eb86d5b3c627692a3ba434f4eaa0e54f4f264506e16b9ae30fb7dd748f5f33b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
