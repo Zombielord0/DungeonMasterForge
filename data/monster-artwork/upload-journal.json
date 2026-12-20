@@ -429,6 +429,13 @@
       "assetKey": "art/carrionette-9e6e066ddd2a.webp",
       "sha256": "aec567733aa20345b46527014ccc5e6ebefe34a9adf28a586566e058b4982dc1",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cat",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cat-b6b134e0db04.webp",
+      "sha256": "6c15e9b7250f84eef54cb1201b116c1a2281cc46d4c9a2dc789483d73099e3e8",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
