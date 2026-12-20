@@ -57,6 +57,19 @@ Only then push, and tell the owner what the reviewers found and what was fixed. 
 
 - **Agent files load when a session starts.** If `code-reviewer` or `security-reviewer` isn't offered as an agent type, start a general agent that reads the file and follows it, and pass `model: sonnet` for the code reviewer.
 
+## Build requests: run the whole pipeline (owner, 2026-12-19)
+
+When the owner asks to build, change or fix something, don't ask which agent to use. Run these steps in order:
+
+1. **Plan.** Read the matching pair in `docs/superpowers/` and the `docs/features/` note for the area, then the code it touches. Write down the files to change, any data changes and the risks. Ask the owner only when the plan can't answer a question without them.
+2. **Branch.** Work on a branch, never `main`. Check the open pull requests first (`gh api repos/Zombielord0/DungeonMasterForge/pulls?state=open`) and follow the one-open-pull-request rule and the Live table exception above.
+3. **Build and test.** Make the change, then run `npm run test:all` (or the named checks for that area). Book content needs its book and page on every entry.
+4. **Review.** Run `code-reviewer` on the new commits, and `security-reviewer` when the change touches a risky area listed above. Fix findings and re-review only the fix commit.
+5. **Release note.** Add the entry at the top of `NEWS` in `src/app/18-news.js`.
+6. **Push and report.** Push the branch (a draft pull request is fine under the rules above) and tell the owner the preview link and what the reviewers found.
+
+Stop before anything that touches `main`. A merge or push to `main` always waits for the owner's yes in that chat. The `qa-tester` runs only when the owner asks for it.
+
 ## What the app is
 
 The Forge is a D&D 5e toolkit with both the 2014 and 2024 rules. It has a character generator, My Characters sheets, spells, items, a Monster Manual, a Dungeon Map with a TV player screen, a campaign tracker, NPCs, a World tab, homebrew and feats. Players and the DM sign in and share one campaign.
