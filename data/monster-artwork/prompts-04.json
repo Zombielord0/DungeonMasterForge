@@ -35,7 +35,9 @@
     "key": "death vulture",
     "name": "Death Vulture",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Vulture, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-vulture-2359def43f93.webp",
+    "sha256": "51fee2cadba4247ce3e7b79933dc6a34bc551e5b773e9c8a37b332a75fbb04f9"
   },
   {
     "key": "death worm",
