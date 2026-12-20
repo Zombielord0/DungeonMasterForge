@@ -597,6 +597,13 @@
       "assetKey": "art/astri-893ea25f485b.webp",
       "sha256": "28d2bb50e5cc4913aad0eb8b7d98d3a25ccc72426cda7303cb39a2eabfa6bfb5",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Attercroppe",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/attercroppe-3d4f7a668f3f.webp",
+      "sha256": "2a53ff16d868432fd88834a422960b38f3a47270670f4391e271942691ec644e",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
