@@ -51,13 +51,17 @@
     "key": "abaasy",
     "name": "Abaasy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Abaasy, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/abaasy-23bf7290eb1e.webp",
+    "sha256": "362ba6e688fbd9cdfc756391a4dc1808a5f2d8dd291d3ea83a39d633b56d2ff5"
   },
   {
     "key": "abbanith giant",
     "name": "Abbanith Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Abbanith Giant, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/abbanith-giant-292d7937aeb2.webp",
+    "sha256": "7070f4c1e3d7a18423c665fc371cc3b9d37b223af1224ce7dd2ff5b9e52eaded"
   },
   {
     "key": "aberrant cultist",
