@@ -93,6 +93,13 @@
       "assetKey": "art/clockwork-assassin-51671c27a10e.webp",
       "sha256": "b1b42142ec1055aa74cc7022de9529cb3f06fab4dc8d78ba28934f31e903d218",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Beetle",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-beetle-3f66339d0e76.webp",
+      "sha256": "1c4fc2c79b27f94962abea7f7a205a75643b8c5e8a910603b442942a516dcbc6",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
