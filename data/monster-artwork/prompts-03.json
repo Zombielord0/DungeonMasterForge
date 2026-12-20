@@ -1523,7 +1523,9 @@
     "key": "darakhul captain",
     "name": "Darakhul Captain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Darakhul Captain, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/darakhul-captain-01198cc4bf5e.webp",
+    "sha256": "0856ae0c5aacac0ab7ab2cb0219bd6d3ed2b27b83702f3679db2a8ff424f02db"
   },
   {
     "key": "darakhul high priestess",
