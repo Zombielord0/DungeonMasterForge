@@ -289,6 +289,13 @@
       "assetKey": "art/cobbleswarm-380da2f9cd61.webp",
       "sha256": "b18e19653514a9676f333e285abcdfefed6ae714415a17e2265d1e7db2fc48ac",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cockatrice",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cockatrice-67db0498c360.webp",
+      "sha256": "6e23529914f990c47ad2dbd88ff743351f29b7998284ea87dcef5ef9fba5a773",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
