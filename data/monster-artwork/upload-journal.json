@@ -359,6 +359,13 @@
       "assetKey": "art/diminution-drake-b2f134710b36.webp",
       "sha256": "83d4037675f76b9090fbd2f2e32f419a0499a9fa891ff84f8d2df35fc1579032",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dinosaur, Guardian Archaeopteryx",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dinosaur-guardian-archaeopteryx-8d9c484cd970.webp",
+      "sha256": "83885cc5ac95bc4992d54905ef5f89aae779cde6f8dbf78826641a4aa0b140cf",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
