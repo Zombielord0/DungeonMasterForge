@@ -821,6 +821,13 @@
       "assetKey": "art/cultist-hierophant-e102a0c6cf4a.webp",
       "sha256": "cb001fb22b64324d581c073f776ae163ae3d829a75fb880da0669735ebb9b8d2",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cultist of Bane",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cultist-of-bane-1356428ba465.webp",
+      "sha256": "047776be4a4b022a3c843f566f85d42ce0b24878f9afe25dffe3cbfad2a2d771",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
