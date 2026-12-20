@@ -179,25 +179,33 @@
     "key": "elophar",
     "name": "Elophar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elophar, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elophar-9ba02c34d919.webp",
+    "sha256": "7cca5a79615d2d6c695fc03b18667826b51629dd93f1d411a2c896a7de1dd1eb"
   },
   {
     "key": "elvish veteran archer",
     "name": "Elvish Veteran Archer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elvish Veteran Archer, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elvish-veteran-archer-87ce0f51be8c.webp",
+    "sha256": "d285bf63f82c436495ead58266203e232ec71f1be2eb8cf2f7b91184a7f505d5"
   },
   {
     "key": "ember glider",
     "name": "Ember Glider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ember Glider, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ember-glider-f72f5a5a96b1.webp",
+    "sha256": "e983459f849d0d2b59c8a31e5e5b80c634fca5f866c3bb053e89e73da7c6c57a"
   },
   {
     "key": "emerald claw commander",
     "name": "Emerald Claw Commander",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Emerald Claw Commander, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/emerald-claw-commander-ce7c573a585d.webp",
+    "sha256": "b8e56b38dc3e27b16a269c9a76f99e48b3495fe0140df3d231eb90ee8bd97e9f"
   },
   {
     "key": "emerald claw knight",
