@@ -1681,7 +1681,9 @@
     "key": "brazen gorgon",
     "name": "Brazen Gorgon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Brazen Gorgon, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/brazen-gorgon-7d7bb351636b.webp",
+    "sha256": "3c3dc55178c7012db1099bb1f12d717dbfb0f3939c630f87cb1ef6ae10f06ffa"
   },
   {
     "key": "brimstone locusthound",
