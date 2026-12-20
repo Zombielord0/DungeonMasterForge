@@ -443,6 +443,13 @@
       "assetKey": "art/archon-word-e6c284d6cb38.webp",
       "sha256": "236753c15cd20e4721bfab65605983df1ddcfe733b3bdb850d13f8cad64989bf",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Archpriest",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/archpriest-bc013b8a57ca.webp",
+      "sha256": "773d6203a4a25582680bc7caebe859766f911432570b2ec7db7a2e77c4c16b41",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
