@@ -254,6 +254,13 @@
       "assetKey": "art/apaxrusl-52ac9ba2bfee.webp",
       "sha256": "d738a0589881fa99cf5788eae0cf8c3c6a90d46593d78b5ed15f0f89cfb446c6",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ape",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ape-535d2120708e.webp",
+      "sha256": "1fb56f1175e8dc25d413472434d200f07d08397eedd9fb4866b7ee9024c3e9ae",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
