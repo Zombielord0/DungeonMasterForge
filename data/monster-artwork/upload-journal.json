@@ -114,6 +114,13 @@
       "assetKey": "art/animated-object-large-35ca0b33be0b.webp",
       "sha256": "7ceaa3ced6ccc0f347d1a201c5af9d9a2e4cb41d7cf27524211de477fa21c143",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Animated Object (Medium)",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/animated-object-medium-bc8fda94519c.webp",
+      "sha256": "fccb42a9dc2ffa46237e328552c9f9d163e8b10d754ae658779c24ee479a4d8d",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
