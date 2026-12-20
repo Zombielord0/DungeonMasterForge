@@ -219,6 +219,13 @@
       "assetKey": "art/anubarak-09d95b838b09.webp",
       "sha256": "5f6ecc218366b5fedf9dc83c8308e8f539551f31311e33f4107deb74dbabf24d",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Anubian",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/anubian-551dd1ed38ef.webp",
+      "sha256": "7d9031ca9250390c637ec1265e05b13020d4c5c4dee0863dab59489726ef48f7",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
