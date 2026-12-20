@@ -527,6 +527,13 @@
       "assetKey": "art/cosmotronic-blastseeker-f2e3871b3ac1.webp",
       "sha256": "02c85ddfbc59c0bd9787a1a0acaabe7fa797971b9ec7bad4602e2c32087268e6",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Couatl",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/couatl-39b9e7f51007.webp",
+      "sha256": "008a23bf62d43ff69fbf1663ea7409b6ffca35ee4ffa3bebdce39ad43492b045",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
