@@ -65,6 +65,13 @@
       "assetKey": "art/animated-breath-2a233e1ec349.webp",
       "sha256": "6c0f7717216419067f02acaf705aab35672c16d227e8b5d19b41d335744bf9bd",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Animated Broom",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/animated-broom-0c01cb3085da.webp",
+      "sha256": "9b4fd19d6daabe86039bf3a1b813950cfaa9cd200b78f504608537894dd1d884",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
