@@ -493,6 +493,13 @@
       "assetKey": "art/alpine-creeper-bad545fc00c9.webp",
       "sha256": "ce9ab42c6eecc98d7e26302a2710cee8353de22b87beccfec6a707c38fbc98ab",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alseid",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alseid-59d38bdc3779.webp",
+      "sha256": "b3e49175357a267c37f16e93d92c32da8e77661e4745cfb5900fede1edddde0e",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
