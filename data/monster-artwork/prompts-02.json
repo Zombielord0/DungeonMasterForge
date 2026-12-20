@@ -1665,7 +1665,9 @@
     "key": "brass dragon wyrmling",
     "name": "Brass Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Brass Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/brass-dragon-wyrmling-a4a7e1d2492e.webp",
+    "sha256": "59798e9dff4305ecb8fc05c3dfe287a3b9b724c5e559c5b67ede1c9eb08ee5cc"
   },
   {
     "key": "brass greatwyrm",
