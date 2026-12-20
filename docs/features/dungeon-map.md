@@ -126,10 +126,10 @@ Design: `docs/superpowers/specs/2026-11-24-map-editor-design.md`. Code: `src/app
   - Locally they're saved in the fog store (the `k` field, through `fogStorePut(key, fog, found, tokens)`). Campaign map entries carry `tokens` too.
   - `hostLoad` restores them for the map.
 - **Drawing.** `drawDungeon` and `drawImageMap` call `mapDrawTokens(g, o.tokens)` before the fog, so tokens in fogged squares are hidden from players.
-  - `tokenView()` adds `state` ("Bloodied"/"Down") for monsters, taken from the fight on the TV (`hostEnc`) by name. **No HP numbers.**
+  - `tokenView()` adds `state` ("Bloodied"/"Down") for monsters, taken from the fight on the TV (`hostEnc`) or the live table's fight; a token added from a fight (`encounterId`, `foeId`) follows its own fight even when it isn't on the TV (2026-12-19). **No HP numbers.**
 - **Adding and moving.** `tokAdd(name, kind, room)` places a token on the nearest free floor square (`tokFree`).
   - `#tokParty` takes the party from the campaign picked in `#mapCampaign`, or from My Characters.
-  - `#tokFight` takes the monsters of the fight on the TV, placed in its map room (`e.room`, set by `mapRunEncounter`).
+  - `#tokFight` ("+ Fight") takes the monsters of a fight, placed in its map room (`e.room`, set by `mapRunEncounter`). Which fight (`tokFightPick`, 2026-12-19): the fight on the TV (`hostEnc`, if it is the map campaign's), else the map campaign's running fight (latest started), else its one unfinished encounter with monsters; with several the DM picks in a small dialog (`dialog.tok-fight-pick`). It no longer needs the TV.
   - The Tokens fog tool (`value="token"`) drags them through `HOST.tokDrag`. `#tokList` lists them with remove buttons.
 - **Tests:** `npm run test:tokens` (`test/e2e/tokens.cjs`).
 

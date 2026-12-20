@@ -58,7 +58,24 @@ async function compendiumArtEncode(file) {
 }
 function showCompendiumMonster(title, html, trigger, identity, options) {
   const dialog = characterReference(title, html, trigger, undefined, options);
-  return mountEntityArt(dialog, title, identity, "monster");
+  /* printed monsters get the site's painted picture until the DM adds their own; the DM's own monsters never do */
+  return mountEntityArt(dialog, title, identity, "monster", identity?.[0] === "printing" ? title : null);
+}
+/* The site's painted monster pictures (2026-12-20): the site-wide store "monster-artwork-v1", read through
+   /monster-art/v1/ (netlify/lib/monster-art.mjs). One small index per visit says which names have a picture,
+   so a monster without one costs no request. Matched by name, as the store keys them. */
+const SITE_MONSTER_ART = "/monster-art/v1/";
+let siteMonsterArtIndex = null;
+const siteMonsterArtName = name => String(name ?? "").normalize("NFKC").replace(/[\u2018\u2019\u02bc`]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
+async function siteMonsterArtUrl(name) {
+  const key = siteMonsterArtName(name);
+  if (!key) return null;
+  siteMonsterArtIndex ??= fetch(SITE_MONSTER_ART + "index", { credentials: "omit" })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => j && j.names && typeof j.names === "object" ? j.names : (siteMonsterArtIndex = null, {}))
+    .catch(() => (siteMonsterArtIndex = null, {}));
+  const names = await siteMonsterArtIndex, slug = Object.hasOwn(names, key) ? names[key] : null;
+  return typeof slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{12}$/.test(slug) ? SITE_MONSTER_ART + "art/" + slug : null;
 }
 function entityArtKey(scope, identity, kind) {
   return JSON.stringify([scope, kind === "monster" ? identity : [kind,identity]]);
@@ -78,7 +95,18 @@ async function itemArtForCard(ed, item) {
   const local=await compendiumArtIO("readonly",store=>store.get(entityArtKey(scope,identity,"item"))).catch(()=>null);
   return compendiumArtValid(local) && compendiumArtScope()===scope ? local : null;
 }
-function mountEntityArt(dialog, title, identity, kind) {
+/* a monster's own Compendium picture, for its map tokens (2026-12-18): the account's copy when signed in, else this browser's, as the reader shows it */
+async function monsterArtFor(identity) {
+  const scope=compendiumArtScope(),owner=AccountArt.scope();
+  if(!identity || !scope)return null;
+  if(owner)try {
+    const result=await AccountArt.get("monster",identity,owner);
+    if(result.version>0)return compendiumArtValid(result.image)?result.image:null;
+  }catch{if(AccountArt.scope()!==owner)return null;}
+  const local=await compendiumArtIO("readonly",store=>store.get(entityArtKey(scope,identity,"monster"))).catch(()=>null);
+  return compendiumArtValid(local) && compendiumArtScope()===scope ? local : null;
+}
+function mountEntityArt(dialog, title, identity, kind, siteName = null) {
   const scope = compendiumArtScope();
   if (!scope || !identity) return dialog;
   const owner = AccountArt.scope(), key = entityArtKey(scope, identity, kind), section = document.createElement("section");
@@ -90,23 +118,32 @@ function mountEntityArt(dialog, title, identity, kind) {
   const [add, remove, migrate] = $$("button", section), img = $("img", section), input = $("input", section), status = $("p[role=status]", section);
   if (kind !== "monster") input.setAttribute("aria-label", "Choose item image");
   img.alt = "Custom artwork for " + title;
-  $(".character-reference-body", dialog).prepend(section);
-  const current = () => section.isConnected && dialog.open && compendiumArtScope() === scope;
-  const forget = () => { img.removeAttribute("src"); img.hidden = true; };
+  /* dialog: the Compendium's reader window, or a Monster Manual row's open detail (2026-12-20) */
+  const inWindow = dialog.matches("dialog");
+  (inWindow ? $(".character-reference-body", dialog) : dialog).prepend(section);
+  const current = () => section.isConnected && (!inWindow || dialog.open) && compendiumArtScope() === scope;
+  const forget = () => { img.removeAttribute("src"); img.hidden = true; delete section.dataset.artSource; };
   function draw(value) {
     if (!current()) return;
-    if (compendiumArtValid(value)) { img.src = value; img.hidden = false; }
+    if (compendiumArtValid(value)) { img.src = value; img.hidden = false; section.dataset.artSource = "own"; }
+    else if (siteArt) { if (img.getAttribute("src") !== siteArt) img.src = siteArt; img.hidden = false; section.dataset.artSource = "site"; }
     else forget();
-    add.textContent = img.hidden ? "Add image" : "Replace image";
-    remove.hidden = img.hidden;
+    const own = section.dataset.artSource === "own";
+    add.textContent = img.hidden ? "Add image" : own ? "Replace image" : "Use my own image";
+    remove.hidden = !own;
   }
   const locationLabel = $("[data-art-location]", section);
-  let busy = false, cloud = null, local = null;
+  let busy = false, cloud = null, local = null, siteArt = null;
+  img.addEventListener("error", () => {
+    if (section.dataset.artSource !== "site") return;
+    siteArt = null; show(); /* the painted picture didn't load: back to Add image */
+  });
   function show() {
     const image = cloud?.version > 0 ? cloud.image : local;
     draw(image);
     migrate.hidden = !(owner && cloud?.version === 0 && compendiumArtValid(local));
-    locationLabel.textContent = img.hidden ? "" : cloud?.version > 0 ? ART_LOCATION.account : ART_LOCATION.browser;
+    locationLabel.textContent = img.hidden ? "" : section.dataset.artSource === "site" ? ART_LOCATION.site
+      : cloud?.version > 0 ? ART_LOCATION.account : ART_LOCATION.browser;
   }
   async function edit(action, message) {
     if (busy || !current()) return;
@@ -114,7 +151,7 @@ function mountEntityArt(dialog, title, identity, kind) {
     status.textContent = message;
     try { await action(); }
     catch (error) { if (current()) status.textContent = error.message || "Couldn't save that image."; }
-    finally { busy = add.disabled = remove.disabled = migrate.disabled = false; }
+    finally { busy = add.disabled = remove.disabled = migrate.disabled = false; if (kind === "monster" && typeof tokArtChanged === "function") tokArtChanged(); }
   }
   add.onclick = () => { if (current()) input.click(); };
   input.onchange = () => {
@@ -173,6 +210,7 @@ function mountEntityArt(dialog, title, identity, kind) {
     add.focus({ preventScroll: true });
   }, "Removing image…");
   (async () => {
+    const site = siteName ? siteMonsterArtUrl(siteName).catch(() => null) : null;
     try {
       local = await compendiumArtIO("readonly", store => store.get(key));
       if (owner) cloud = await AccountArt.get(kind,cloudKey,owner);
@@ -180,6 +218,7 @@ function mountEntityArt(dialog, title, identity, kind) {
       if (current()) status.textContent = e.status === 501 ? "Account artwork sync is unavailable here."
         : "Couldn't load all image storage. Try reopening this entry.";
     }
+    siteArt = site ? await site : null;
     if (!current()) return;
     show();
     add.disabled = false;

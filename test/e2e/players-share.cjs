@@ -50,7 +50,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       await pl.locator('details[data-table-details="setup"]:not([open]) > summary').tap();
     };
     await signUp(pl, "Pia", "pia@example.com"); await pl.waitForSelector("#jCode");
-    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]");
+    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]"); await pl.click('#partyPick [data-pick="later"]');
     await save(pl, "Pia Wren", "Rogue");
     const visibleToDM = page => page.evaluate(async () => {
       const me = await (await fetch("/api/me")).json();

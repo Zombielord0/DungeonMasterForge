@@ -541,6 +541,11 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
 .ru-portrait-trigger:focus-visible{outline:2px solid #f1cf94;outline-offset:-3px}
 .ru-portrait-dialog{width:min(92vw,440px);max-height:90dvh;padding:16px;background:#231710;color:#fff0d3;border:1px solid #bc8146;border-radius:6px}
 .ru-portrait-dialog::backdrop{background:#0d0906c9}
+/* the map's "+ Fight" picker (tokFightPick), in the portrait dialog's look */
+.tok-fight-pick{width:min(92vw,440px);max-height:90dvh;padding:16px;background:#231710;color:#fff0d3;border:1px solid #bc8146;border-radius:6px}
+.tok-fight-pick::backdrop{background:#0d0906c9}
+.tok-fight-pick h3{margin:0 0 10px}
+.tok-fight-pick .btn{min-height:44px;justify-content:flex-start;text-align:left}
 .ru-portrait-dialog input{max-width:100%;min-height:44px}
 .ru-portrait-dialog-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ru-phone-portrait{position:relative;flex:0 0 44px;height:44px;display:grid;place-items:center;border:1px solid #bc8146;border-radius:4px;color:#f1cf94;background:#281b12}

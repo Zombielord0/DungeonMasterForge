@@ -154,7 +154,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await ava.goto(URL); await ava.click("#ruHomeSignIn");
     await ava.click('#gate [data-g="up"]'); await ava.fill("#gName", "Ava"); await ava.fill("#gEmail", "ava@example.com"); await ava.fill("#gPass", "password123");
     await ava.click("#gateForm button[type=submit]"); await ava.waitForSelector("#joinForm");
-    await ava.fill("#jCode", code); await ava.click("#joinForm button[type=submit]");
+    await ava.fill("#jCode", code); await ava.click("#joinForm button[type=submit]"); await ava.click('#partyPick [data-pick="later"]');
     await ava.waitForSelector("#gate:not(.open)", { state: "attached" }); await ava.waitForSelector("#view-home.active");
     t = await homeText(ava);
     check("a player's home: their campaign, as a player", /The Sunken Crown/.test(t) && /You are a player/.test(t), t);

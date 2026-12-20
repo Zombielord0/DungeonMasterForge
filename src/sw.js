@@ -18,6 +18,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET" || url.origin !== location.origin) return;
   if (url.pathname === "/forge-version.json") return; // always ask the deploy, including while an older build is open
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/.netlify/")) return;
+  if (url.pathname.startsWith("/monster-art/")) return; // the painted monster pictures: the browser's own cache, not this one
   if (url.pathname.startsWith("/icons/") || url.pathname.startsWith("/assets/")) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy))); } return res; })));
     return;
