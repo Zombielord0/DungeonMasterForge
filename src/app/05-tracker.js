@@ -480,6 +480,7 @@ $("#importFile").addEventListener("change", async e => {
     const { extras, pictures, portalCampaignId, ...camp } = c;
     const base = blankCampaign(); const merged = { ...base, ...camp, id: uid("c") };
     ["chapters", "encounters", "sessions", "party", "npcs", "lore", "quests", "loot", "maps"].forEach(k => { if (!Array.isArray(merged[k])) merged[k] = []; });
+    merged.currentLevel = clamp(parseInt(merged.currentLevel) || 1, 1, 20); if (!merged.cal || typeof merged.cal !== "object" || !Array.isArray(merged.cal.log)) merged.cal = null; if (typeof merged.name !== "string") merged.name = String(merged.name);
     campListsClean(merged);
     const restored = await restoreCampaignPictures(merged, pictures);
     Store.save(merged); activeId = merged.id; renderTracker();
@@ -807,8 +808,8 @@ function recapMake(c) {
 function recapWrite(c) {
   const r = recapMake(c); if (r.empty) { toast("Nothing new since the last recap. Finish a fight, a quest or some travel first."); return; }
   const num = Math.max(0, ...c.sessions.map(s => +s.num || 0)) + 1, t = new Date(), ymd = [t.getFullYear(), t.getMonth() + 1, t.getDate()].map(x => String(x).padStart(2, "0")).join("-");
-  c.sessions.unshift({ id: uid("s"), title: `Session ${num}`, num, date: ymd, summary: r.text });
-  r.mark(); Store.save(c); renderTracker(); toast(`Session ${num} logged with a recap. Edit it as you like.`);
+  c.sessions.unshift({ id: uid("s"), title: `Session ${num}`, num, date: ymd, summary: r.text, players: "No" });
+  r.mark(); Store.save(c); renderTracker(); toast(`Session ${num} logged with a recap. Players can't see it yet: edit it, then set "Players see it" to Yes.`);
 }
 function recapBarHTML() {
   return `<div class="card rand-enc"><div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><b style="font-family:Cinzel,serif">📝 Session recap</b><span class="muted" style="font-size:14px;flex:1;min-width:220px">Collects the fights finished, XP, quests, chapters, loot handed out and the calendar's log since the last recap into a new session you can edit.</span><button class="btn sm primary" type="button" id="recapBtn" style="flex:0 0 auto">Write a recap</button></div></div>`;
@@ -819,6 +820,7 @@ campMain.addEventListener("click", ev => { if (ev.target.id === "recapBtn") { co
    Weather follows the usual d20 tables (temperature, wind, precipitation), seeded by campaign and day so a day's weather never changes. */
 const CAL_SEASONS = ["spring", "summer", "autumn", "winter"];
 const CAL_CLIMATES = { temperate: ["Temperate", [55, 75, 55, 30]], cold: ["Cold (north, mountains)", [35, 50, 30, 5]], hot: ["Hot (desert, south)", [85, 100, 85, 70]], wet: ["Wet (jungle, coast)", [75, 82, 75, 68]] };
+function calGritty(c) { try { return !!CharacterProgression.normalizeGestaltRules(c && c.gestaltRules).gritty; } catch { return false; } }
 function calEnsure(c) { if (!c.cal) c.cal = { day: 1, min: 8 * 60, climate: "temperate", season: "spring", weather: null, log: [] }; if (!c.cal.weather) c.cal.weather = calWeather(c.id, c.cal.day, c.cal.climate, calSeason(c.cal)); return c.cal; }
 function calSeason(cal) { return CAL_SEASONS[(CAL_SEASONS.indexOf(cal.season || "spring") + Math.floor((cal.day - 1) / 91)) % 4]; }
 function calTime(min) {
@@ -850,7 +852,7 @@ function calAdvance(c, minutes, note) {
 function calHTML(c) {
   const cal = calEnsure(c), w = cal.weather;
   return `<div class="cal-now" id="calNow"><div class="cal-day">Day ${cal.day}<span>${cap1(calSeason(cal))} · ${calTime(cal.min)}</span></div><div class="cal-wx">${esc(w.text)}${w.effects.length ? `<ul>${w.effects.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}</div></div>
-    <div class="row cal-btns"><button class="btn sm" type="button" data-cal="10m">+10 min</button><button class="btn sm" type="button" data-cal="1h">+1 hour</button><button class="btn sm" type="button" data-cal="short">Short rest (1 h)</button><button class="btn sm" type="button" data-cal="long">Long rest (8 h)</button><button class="btn sm" type="button" data-cal="morning">Next morning</button>
+    <div class="row cal-btns"><button class="btn sm" type="button" data-cal="10m">+10 min</button><button class="btn sm" type="button" data-cal="1h">+1 hour</button><button class="btn sm" type="button" data-cal="short">Short rest (${calGritty(c) ? "4 h" : "1 h"})</button><button class="btn sm" type="button" data-cal="long">Long rest (${calGritty(c) ? "24 h" : "8 h"})</button><button class="btn sm" type="button" data-cal="morning">Next morning</button>
       <span class="cal-travel"><input type="number" id="calTravel" min="1" max="60" value="1" aria-label="Days to travel"><button class="btn sm primary" type="button" data-cal="travel">Travel days</button></span></div>
     <div class="field row" style="margin-top:12px">
       <div><label>Climate</label><select id="calClimate">${Object.entries(CAL_CLIMATES).map(([k, v]) => `<option value="${k}" ${k === cal.climate ? "selected" : ""}>${v[0]}</option>`).join("")}</select></div>
@@ -865,8 +867,8 @@ campMain.addEventListener("click", ev => {
   const b = ev.target.closest("[data-cal]"); if (!b) return; const c = curCamp(); if (!c) return; const cal = calEnsure(c), a = b.dataset.cal;
   if (a === "10m") calAdvance(c, 10);
   else if (a === "1h") calAdvance(c, 60);
-  else if (a === "short") calAdvance(c, 60, "Short rest");
-  else if (a === "long") calAdvance(c, 480, "Long rest");
+  else if (a === "short") calAdvance(c, calGritty(c) ? 240 : 60, "Short rest");
+  else if (a === "long") calAdvance(c, calGritty(c) ? 1440 : 480, "Long rest");
   else if (a === "morning") calAdvance(c, ((24 * 60 - cal.min) + 8 * 60) % 1440 || 1440, "Slept until morning");
   else if (a === "travel") {
     const n = clamp(parseInt($("#calTravel").value) || 1, 1, 60), skies = [];
@@ -1011,7 +1013,7 @@ campMain.addEventListener("click", async e => {
 function onEdit(e) {
   const c = curCamp(); if (!c) return; const t = e.target;
   if (t.dataset.field) {
-    let v = t.value; if (t.dataset.field === "currentLevel") v = clamp(parseInt(v) || 1, 1, 20);
+    let v = t.value; if (t.dataset.field === "name") v = v.trim(); if (t.dataset.field === "currentLevel") v = clamp(parseInt(v) || 1, 1, 20);
     c[t.dataset.field] = v; Store.save(c);
     if (t.dataset.field === "name") {
       $("#campNameHeading").textContent = v || "Untitled campaign";
@@ -2278,7 +2280,7 @@ function encLateJoin(c, e, rows) {
 function turnsNow() {
   const f = playersFightGet(), c = f && Store.get(f.cid), e = c && findEnc(c, f.eid);
   if (!e || e.status === "Done") return null;
-  return { name: (e.enemies||[]).some(x => x.hidden) ? "Fight" : (e.name || "Fight"), round: e.round || 0, rows: tvInitRows(c, e) };
+  return { name: "Fight", round: e.round || 0, rows: tvInitRows(c, e) };
 }
 /* the empty Tracker's "Start a blank campaign": stays on the section picked from the side menu */
 $("#campMain").addEventListener("change", e => {

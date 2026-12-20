@@ -161,7 +161,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await pl.reload(); await ready(pl);
     await pl.waitForSelector("#turnBar:not([hidden])", { timeout: 15000 }).catch(() => {});
     let bar = await pl.textContent("#turnBar").catch(() => "");
-    check("the player sees the fight, the round and whose turn it is", /Ambush at the mill/.test(bar) && /Round 1/.test(bar) && /Now: Goblin/.test(bar) && /Next: Pia Wren/.test(bar), bar);
+    check("the player sees the fight, the round and whose turn it is", /Fight/.test(bar) && !/Ambush at the mill/.test(bar) && /Round 1/.test(bar) && /Now: Goblin/.test(bar) && /Next: Pia Wren/.test(bar), bar);
     await pl.click("#turnBar summary"); bar = await pl.textContent("#turnBar");
     check("…with Bloodied, never HP numbers", /Goblin · Bloodied/.test(bar) && !/\b3\b|\b7\b|HP/.test(bar.replace(/Round \d+/, "")), bar);
     await dm.evaluate(() => { const c = Store.list().find(c => c.name === "Velmor"), e = c.encounters[0]; e.turn = c.party.find(p => p.name === "Pia Wren").id; Store.save(c); });

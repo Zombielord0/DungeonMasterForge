@@ -84,7 +84,7 @@ function campListsClean(c) {
 }
 const Store = {
   mode: "local", col: null, cache: new Map(), timers: {}, inflight: {}, dirty: {}, readOnly: false,
-  lsRead() { try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch { return []; } },
+  lsRead() { try { const j = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); return Array.isArray(j) ? j : []; } catch { return []; } },
   lsWrite() { try { localStorage.setItem(LS_KEY, JSON.stringify([...this.cache.values()])); return true; } catch { return false; } },
   async init() {
     let db = null, user = null;

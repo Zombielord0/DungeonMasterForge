@@ -764,13 +764,13 @@ async function route(req, user, db) {
         "SELECT id, name FROM campaigns WHERE replace(code, '-', '') = $1", [code]);
       if (!rows.length) throw new HttpError(404, "No campaign has that code. Check it with your DM.");
       const k = rows[0];
-      const { rows: ex } = await db.query("SELECT role FROM members WHERE campaign_id = $1 AND user_id = $2", [k.id, user.id]);
+      const { rows: ex } = await db.query("SELECT role, display_name FROM members WHERE campaign_id = $1 AND user_id = $2", [k.id, user.id]);
       if (!ex.length) {
         await db.query(
           "INSERT INTO members (campaign_id, user_id, email, display_name, role) VALUES ($1, $2, $3, $4, 'player')",
           [k.id, user.id, user.email, displayName]);
       }
-      return json({ id: k.id, name: k.name, role: ex.length ? ex[0].role : "player", displayName });
+      return json({ id: k.id, name: k.name, role: ex.length ? ex[0].role : "player", displayName: ex.length ? ex[0].display_name : displayName });
     }
 
     if (a !== "campaigns" || !cid) throw new HttpError(404, "Not found");
