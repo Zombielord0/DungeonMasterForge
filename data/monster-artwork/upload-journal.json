@@ -289,6 +289,13 @@
       "assetKey": "art/belashyrra-a6da1dfa3896.webp",
       "sha256": "0d0c3a9e73515609c5d9ac222f81e7fb5aa4d48006c947c7655ed7a530fd7f02",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Beledros Witherbloom",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/beledros-witherbloom-e66dc1f8b092.webp",
+      "sha256": "b1ca94b71d3ac9d6a91023568d9853d2ad2edaf49346126e0784c1cacd7e5a3e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
