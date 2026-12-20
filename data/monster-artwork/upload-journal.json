@@ -352,6 +352,13 @@
       "assetKey": "art/canoloth-781948b7dc6c.webp",
       "sha256": "71ccee349ace311637c49207b77533ded036a42f8f305fd9edd7e5a0ebb5eb43",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Captain Greenskin",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/captain-greenskin-ea83052cb2a4.webp",
+      "sha256": "5f78370ad697f648eab0b43198e01c3af0df943cc896ff737c9d1fb3d40b0d91",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
