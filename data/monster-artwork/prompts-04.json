@@ -1757,25 +1757,33 @@
     "key": "dybbuk",
     "name": "Dybbuk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dybbuk. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dybbuk-34adbded0a01.webp",
+    "sha256": "d84c8c4f1d7c067bab0e394d732bbf68a684d132831f1736f5c1da2e86334677"
   },
   {
     "key": "dyrrn",
     "name": "Dyrrn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dyrrn. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dyrrn-0d791cf523b6.webp",
+    "sha256": "840738b936f2b12edb87e5e368b6689bd872031206861b48a92b04b644df7f1b"
   },
   {
     "key": "eagle",
     "name": "Eagle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eagle, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eagle-e0825f6f8a4b.webp",
+    "sha256": "ead070bbff46bf0931f8c2f9cd8b6a5d068d7d1ca3f6818318ecb43fbb0598fa"
   },
   {
     "key": "eagle, giant",
     "name": "Eagle, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eagle, Giant, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eagle-giant-f1e8bde14dd8.webp",
+    "sha256": "fb95f9725443593f071e8e8030c247b34af6142a789bfb8b9dc1dbbe8d846f42"
   },
   {
     "key": "eala",
