@@ -304,6 +304,13 @@
       "assetKey": "art/alabroza-daa568db8463.webp",
       "sha256": "f1806aa459534e40df8621fdfee40d256aa58483d0cf5b150e20409dd56ae60c",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alabroza, Bloodfiend",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alabroza-bloodfiend-d19769eb6e27.webp",
+      "sha256": "3b6aa35aa857ac4cc3c6fa3daf88b68481bb710b4f12d99d46cb8bf308f2147c",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
