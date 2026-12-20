@@ -100,6 +100,13 @@
       "assetKey": "art/animated-instrument-symphony-8388e2d7d384.webp",
       "sha256": "cbad6670ca7b813daf9a9f72a047acd87b4ff03f8722e66703e67e79ba6161f9",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Animated Object (Huge)",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/animated-object-huge-1ec09effd757.webp",
+      "sha256": "032b80ec089bea56283f55b39d2f7859c8a78be21687d794834c1ba02c1db447",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
