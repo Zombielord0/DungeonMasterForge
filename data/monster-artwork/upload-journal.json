@@ -395,6 +395,13 @@
       "assetKey": "art/alkilith-6c9e4e545228.webp",
       "sha256": "331ea11ed182414a58f1a2bf402d159f81988ac726f6a7f28267123f8d83ae79",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alkonost",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alkonost-d74d7a4aaf7a.webp",
+      "sha256": "fdc6d8a4e042ca4343b68f6ef70c74e765c2308b4aecf334a9091dba31dfd396",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
