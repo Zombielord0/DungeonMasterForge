@@ -968,6 +968,13 @@
       "assetKey": "art/booyahg-whip-1833a3da7bb2.webp",
       "sha256": "53c3b1d5dc0f9d144c415b241b8b706b85adb3e7e7f6d48efc90b7fdbebf7bed",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Booyahg Wielder",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/booyahg-wielder-6e2c7d6f15c5.webp",
+      "sha256": "ff9551e57087de09333977a4171a5e7b7496a2000d3a454899e1d07b78c843a2",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
