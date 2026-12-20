@@ -317,6 +317,13 @@
       "assetKey": "art/berbalang-7177975a9b61.webp",
       "sha256": "5b5a86832dff869eff9d4a56705bb9ea8d69bcf18e8dc73feb5aa3e7b60dac05",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Berberoka",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/berberoka-29d12d1bf43a.webp",
+      "sha256": "23915b63c7e09e18a52e3b01eb49313b0f732fe29f08bddf40efd041250043bc",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
