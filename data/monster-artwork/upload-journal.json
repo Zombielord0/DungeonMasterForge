@@ -653,6 +653,13 @@
       "assetKey": "art/crimson-jelly-c05045b53dfd.webp",
       "sha256": "e6f532f57612eb2c23091d03c7354386638f57541101c020862d92d20b474eef",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crimson Mist",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crimson-mist-3dcc2ccd3345.webp",
+      "sha256": "94757f5cb9f06784edf0e4d1a312d29950a5d225ed1cbd6b51f4a7c7d8196a6c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
