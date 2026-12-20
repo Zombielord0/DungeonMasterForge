@@ -675,7 +675,9 @@
     "key": "chuhaister",
     "name": "Chuhaister",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Chuhaister, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/chuhaister-cfcadae7e0f7.webp",
+    "sha256": "9f7be44d2d96d890adee82223557ba192cd77dcd37f9286f52145a4072f7ae31"
   },
   {
     "key": "chupacabra",
