@@ -212,6 +212,13 @@
       "assetKey": "art/clockwork-tactician-3f5ca3f6a692.webp",
       "sha256": "c68b8b137f9aa1d65db05657c8bcb08de5f0414e2bd4dcaa303e2825ed15d18a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Tiger",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-tiger-49e34099e5ab.webp",
+      "sha256": "7ea94666a2ae40d6d91919318a6ca709d4032780ee48f284e33d9c3398b2204b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
