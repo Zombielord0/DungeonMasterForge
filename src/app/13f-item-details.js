@@ -18,8 +18,9 @@ function inventoryCatalogItem(i, ed) {
 
 function inventoryRulesSnapshot(x) {
   if (!x || x.kind !== "custom") return undefined;
-  return { kind: x.kind, n: x.n, cat: x.cat, type: x.type, rk: x.rk, r: x.r, att: x.att, cons: x.cons, st: x.st, w: x.w, c: x.c, d: x.d,
-    combat: x.combat, referenceOnly: x.referenceOnly, rulesSummary: x.rulesSummary, manualEffects: x.manualEffects };
+  return { kind: x.kind, id: x.id, n: x.n, cat: x.cat, type: x.type, rk: x.rk, r: x.r, att: x.att, cons: x.cons, st: x.st, w: x.w, c: x.c, d: x.d,
+    combat: x.combat, referenceOnly: x.referenceOnly, rulesSummary: x.rulesSummary, manualEffects: x.manualEffects,
+    maxCharges: x.maxCharges, chargeRecharge: x.chargeRecharge, spellChargeCosts: x.spellChargeCosts, spellSaveDC: x.spellSaveDC };
 }
 function updateCustomItemCopies(item) {
   const snapshot = inventoryRulesSnapshot(item), saved = JSON.stringify(snapshot);

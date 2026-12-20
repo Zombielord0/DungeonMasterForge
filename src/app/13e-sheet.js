@@ -298,7 +298,7 @@ function rosterHTML(c) {
       <td><input type="text" data-rinv="note" data-iid="${esc(i.id)}" value="${esc(i.note || "")}" placeholder="Notes" aria-label="Notes"></td>
       <td><input type="checkbox" data-rinv="eq" data-iid="${esc(i.id)}" ${i.eq ? "checked" : ""} aria-label="Equip ${esc(i.n)}"></td>
       <td data-attunement-cell>${inventoryAttunementControl(i, edOf(c))}</td>
-      <td class="inv-acts"><button class="icon-btn" type="button" data-rmove="up" data-iid="${esc(i.id)}" title="Move up" aria-label="Move ${esc(i.n || "item")} up" ${ix ? "" : "disabled"}>↑</button><button class="icon-btn" type="button" data-rmove="down" data-iid="${esc(i.id)}" title="Move down" aria-label="Move ${esc(i.n || "item")} down" ${ix < c.inv.length - 1 ? "" : "disabled"}>↓</button><button class="icon-btn" type="button" data-rdel="${esc(i.id)}" title="Remove" aria-label="Remove ${esc(i.n || "item")}">✕</button></td></tr>`).join("")}</tbody></table>` : `<p class="muted">Nothing carried yet. Add items here, or give them from the Items tab.</p>`}
+      <td class="inv-acts"><button class="icon-btn" type="button" data-rmove="up" data-iid="${esc(i.id)}" title="Move up" aria-label="Move ${esc(i.n || "item")} up" ${ix ? "" : "disabled"}>↑</button><button class="icon-btn" type="button" data-rmove="down" data-iid="${esc(i.id)}" title="Move down" aria-label="Move ${esc(i.n || "item")} down" ${ix < c.inv.length - 1 ? "" : "disabled"}>↓</button>${invSellGp(i) !== null ? `<button class="icon-btn" type="button" data-rsell="${esc(i.id)}" title="Sell one for half its value (${esc(fmtGp(invSellGp(i)))})" aria-label="Sell one ${esc(i.n || "item")}">🪙</button>` : ""}<button class="icon-btn" type="button" data-rdel="${esc(i.id)}" title="Remove" aria-label="Remove ${esc(i.n || "item")}">✕</button></td></tr>`).join("")}</tbody></table>` : `<p class="muted">Nothing carried yet. Add items here, or give them from the Items tab.</p>`}
     <p class="hint">Attuned to ${inventoryAttunementCount(c)} magic items · ${(() => { const LD = pcLoad(c); return `carrying <b class="${LD.lb > LD.cap ? "over" : ""}">${LD.lb} lb</b> of ${LD.cap} lb${LD.lb > LD.cap ? " — over your carrying capacity: speed 5 ft" : LD.variant && LD.lb > LD.heavy ? " — heavily encumbered" : LD.variant && LD.lb > LD.enc ? " — encumbered" : ""}`; })()}.</p>
     ${edOf(c) === "2014" ? `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-varenc ${c.varEnc ? "checked" : ""}> Use variant encumbrance (−10 ft over ${pcLoad(c).enc} lb, −20 ft and disadvantage over ${pcLoad(c).heavy} lb)</label>` : ""}</div>
   <div class="grid2 rc-two" style="margin-top:0">
@@ -847,6 +847,8 @@ spFiltersSync();
       (again && !again.disabled ? again : document.querySelector(`#rosterMain [data-rmove][data-iid="${CSS.escape(it.id)}"]:not([disabled])`))?.focus({ preventScroll: true });
       return;
     }
+    const sl = t.closest("[data-rsell]");
+    if (sl) { const item = c.inv.find(i => i.id === sl.dataset.rsell); if (item && invSell(c, item)) { pcPersist(); renderRosterMain(); } return; }
     const dl = t.closest("[data-rdel]");
     if(dl){
       const item=c.inv.find(i=>i.id===dl.dataset.rdel);

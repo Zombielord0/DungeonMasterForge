@@ -7,6 +7,9 @@ let pcRemote = null, pcTimer = null, pcWriteTask = null, pcLocalDirty = false, p
 /* ---- multiclassing: c.multi = [{ cls, lv, subclass }] beside the main class (c.cls at c.level) ---- */
 const pcUsesStandardRules = c => !!c && !CharacterProgression.isGestalt(c);
 const standardRoster = () => PCS.roster.filter(pcUsesStandardRules);
+/* item flows (Items tab, shops, hoards, Loot) work for Standard and Gestalt sheets alike: both keep c.inv and c.coins */
+const itemRoster = () => PCS.roster.filter(c => c && c.id);
+const itemPCById = id => PCS.roster.find(c => c && c.id === id);
 const standardPCById = id => PCS.roster.find(c => pcUsesStandardRules(c) && c.id === id);
 const clsLv = (c, k) => CharacterProgression.classLevel(c, k);
 // Variants use the feature scaling of their parent class while keeping separate character class levels.
