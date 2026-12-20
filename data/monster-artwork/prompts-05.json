@@ -1405,19 +1405,25 @@
     "key": "frog",
     "name": "Frog",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frog, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frog-8be5dabd8900.webp",
+    "sha256": "510085ecf0879c273ea235b075200f725fda0b89b6ff4960472528eccc091abe"
   },
   {
     "key": "frog, giant",
     "name": "Frog, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frog, Giant, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frog-giant-f25658af586d.webp",
+    "sha256": "12b847a4f980ef7b97120c7e7b6a6cc97a356bbd673997242ef307a142e167f7"
   },
   {
     "key": "frog, giant poisonous",
     "name": "Frog, Giant Poisonous",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frog, Giant Poisonous, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frog-giant-poisonous-1d34d97bd1ec.webp",
+    "sha256": "89eb241ad46e50bfa2bea83d8560dff9aaae49658bf2dbca3432dac7685c291a"
   },
   {
     "key": "froghemoth",
