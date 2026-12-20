@@ -3,13 +3,17 @@
     "key": "elder brain dragon",
     "name": "Elder Brain Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elder Brain Dragon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elder-brain-dragon-86edf2025ec7.webp",
+    "sha256": "46923c6ccbc1dfb8f941814ca1e873735cadff2fa1440eaf4a40be8e72147046"
   },
   {
     "key": "elder ghost boar",
     "name": "Elder Ghost Boar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elder Ghost Boar, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elder-ghost-boar-cd9dde2cc1c4.webp",
+    "sha256": "c3734674d157df68cfa3a52416b7dadf17b9a8fc30ad2bbbb8fdf0512362bcb5"
   },
   {
     "key": "elder oblex",
