@@ -562,6 +562,13 @@
       "assetKey": "art/cave-goat-e77206955020.webp",
       "sha256": "ab14b4d4ce103661cc1e7322ec02d327d70b69cbcfb099fdd56913c8d32a3882",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cave Mimic",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cave-mimic-eb7cd5b7e8c1.webp",
+      "sha256": "28654d6a3d9dc5885e55f4079dec58a9add220211250527a42739b4494b64e1e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
