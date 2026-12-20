@@ -499,6 +499,13 @@
       "assetKey": "art/arx-0bbd756a337f.webp",
       "sha256": "afe00a237155ee7bd5303974c368e6ff8a582f70c375f9b22b2934009a22a28c",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Asanbosam",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/asanbosam-94bcc2adba7f.webp",
+      "sha256": "28885003600bb2f205eeaec3c8ae6df80f436b88f27938793c9fd94090c8158d",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
