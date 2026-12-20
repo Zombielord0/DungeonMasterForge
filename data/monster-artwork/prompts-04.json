@@ -1789,25 +1789,33 @@
     "key": "eala",
     "name": "Eala",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eala, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eala-5e7e815bc4f6.webp",
+    "sha256": "2f04c6e2e3d55cf85989ca2928a391c8945c823a51518cddfbef123cc25cc854"
   },
   {
     "key": "earth elemental",
     "name": "Earth Elemental",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Earth Elemental, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/earth-elemental-8dc3e67572d9.webp",
+    "sha256": "3970a6f715d7fb52ed07bc3ed988b87a35decf26779dc3cefb2b23d6f33cc080"
   },
   {
     "key": "earth elemental myrmidon",
     "name": "Earth Elemental Myrmidon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Earth Elemental Myrmidon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/earth-elemental-myrmidon-2c05b2f7a887.webp",
+    "sha256": "fc129c2d187c7ec10a04508ebc489d1895ecd7bcc33ac70b5cd284353833ea79"
   },
   {
     "key": "eater of dust",
     "name": "Eater of Dust",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eater of Dust, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eater-of-dust-ea93efad2d8f.webp",
+    "sha256": "cb3f877e67d2b68bfaaa4463ef041f51a4652a47c8f3515cfec1341c09564f12"
   },
   {
     "key": "eater of dust (yakat-shi)",
