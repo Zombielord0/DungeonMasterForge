@@ -58,6 +58,13 @@
       "assetKey": "art/climbing-vine-bfa3e4f59871.webp",
       "sha256": "22b4de4f65666a16e717dfeb9cd78c595a81f2b5e617688cb10bcf8bdebc511d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cloaker",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cloaker-9948b6855e3b.webp",
+      "sha256": "8c5bad596d516cf4e3c937c3a083eb7689ca577f660836406eac326953697973",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
