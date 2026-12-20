@@ -625,6 +625,13 @@
       "assetKey": "art/aurelia-52d5774f3527.webp",
       "sha256": "e3d32f2c715703f68d7266f43b2256de083a868e5d57f2a92410fc17185663fa",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Aurochs",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/aurochs-a41dd8db7950.webp",
+      "sha256": "d17198914cbf0287009de34338561047600ac1793a20b35dc9dbfe337df3530d",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
