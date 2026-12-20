@@ -1549,19 +1549,25 @@
     "key": "fungi, mush marcher",
     "name": "Fungi, Mush Marcher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fungi, Mush Marcher, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fungi-mush-marcher-31984775f702.webp",
+    "sha256": "809a0619de80d2150fc265e86c8272156ebc981d1988578546d2aa7a535795bd"
   },
   {
     "key": "fungi, void fungus",
     "name": "Fungi, Void Fungus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fungi, Void Fungus, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fungi-void-fungus-0347b423e817.webp",
+    "sha256": "50a09f311974015d758ab0a93b769c7a14321ee523278d6bbeea7b8d3e4f22af"
   },
   {
     "key": "furbolg totemic",
     "name": "Furbolg Totemic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Furbolg Totemic, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/furbolg-totemic-4a7dfb97e0a7.webp",
+    "sha256": "a6fc09aec278c124405d2f5fae66f3afbbd8f4b8afa1734c8227578cf9bdd50e"
   },
   {
     "key": "furbolg ursa",
