@@ -241,6 +241,13 @@
       "assetKey": "art/akanka-99047738636a.webp",
       "sha256": "ab55486f988e9ad669437c77389f6aad15010761f63b4f47a3b9f6973f705d1d",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Akhlut",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/akhlut-c8dd98621dd8.webp",
+      "sha256": "b2021dd70657293cf6a30578ab36c4fd4da54cb3b335210481d6df23bf0b369a",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
