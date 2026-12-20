@@ -646,6 +646,13 @@
       "assetKey": "art/blood-toll-harpy-c8c70d8c4ec6.webp",
       "sha256": "52356f7327cde0b894da4cdff177691d7c14e3d221914507270f53a4e864a90f",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bloodfray Giant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bloodfray-giant-f547c4573013.webp",
+      "sha256": "13e15518cdca20e104dbf9a7cc97f3cf532c5689a5261e3c8abde23e94e412d9",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
