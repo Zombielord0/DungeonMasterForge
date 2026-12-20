@@ -1093,19 +1093,25 @@
     "key": "flesh golem",
     "name": "Flesh Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flesh Golem, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flesh-golem-539fa2098023.webp",
+    "sha256": "7fb33a73743ca163c4ae971173ad9a9a84257302f4fa00465ad25d70a8dce35b"
   },
   {
     "key": "flesh reaver",
     "name": "Flesh Reaver",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flesh Reaver, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flesh-reaver-bf7c587b178b.webp",
+    "sha256": "8f9b8d8959e692d95587a4a6b7a46862fe700ecf83ea76b3b606a37ab5fe4343"
   },
   {
     "key": "fleshdreg",
     "name": "Fleshdreg",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fleshdreg, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fleshdreg-cef0c573cb85.webp",
+    "sha256": "d151a911273120018f0d739d9ef3d8543c57fea7670982ad16ac9509010cfdbc"
   },
   {
     "key": "fleshpod hornet",
