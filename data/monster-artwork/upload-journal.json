@@ -205,6 +205,13 @@
       "assetKey": "art/bullywug-0816cfd16b5e.webp",
       "sha256": "21f1c4b8d3d3e6809ae0bb81b1277ffada5e65a8729f28c31ac1d5049af33b65",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bullywug Bog Sage",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bullywug-bog-sage-88a8c090842e.webp",
+      "sha256": "4157b2252f657f3c4b6add3823da1c18317b575a0ca46cd263b331fd8719675b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
