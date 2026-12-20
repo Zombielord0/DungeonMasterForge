@@ -310,6 +310,13 @@
       "assetKey": "art/devourer-8bddc2a13dad.webp",
       "sha256": "58b363bd7036e5fb9e772b8f6f69a763dfa67d4bc6dff7ad7e6ffcd4588e5ac9",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Devouring Angel",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/devouring-angel-d6190d2ad264.webp",
+      "sha256": "2fd2231e6cf4600a6962b0d41f2d55f28ffc856c700f89f6546968d75fcf9d6b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
