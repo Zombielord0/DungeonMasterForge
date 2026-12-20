@@ -1597,25 +1597,33 @@
     "key": "duergar soulblade",
     "name": "Duergar Soulblade",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duergar Soulblade. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duergar-soulblade-d6ef57fdf0a3.webp",
+    "sha256": "5e9847144940d0bf630cf20a61d32e4857622b6594763aee3ac81249c260f2d5"
   },
   {
     "key": "duergar stone guard",
     "name": "Duergar Stone Guard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duergar Stone Guard. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duergar-stone-guard-d7802a82d1e4.webp",
+    "sha256": "889288fb72f9406f240731a3a6e78000a883690c611cedefd9d77dfa6f76edf6"
   },
   {
     "key": "duergar warlord",
     "name": "Duergar Warlord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duergar Warlord. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duergar-warlord-6e3d8df690ff.webp",
+    "sha256": "8162824ff362445677815f4d40d5e7844a830beffe930efd3e201670f63c2f53"
   },
   {
     "key": "duergar xarrorn",
     "name": "Duergar Xarrorn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duergar Xarrorn. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duergar-xarrorn-86296b8f528a.webp",
+    "sha256": "39d65502848479a2f5ffb89a4c9c591f1d76bbaf34553f3615bf0dd38671ae0a"
   },
   {
     "key": "dullahan",
