@@ -296,6 +296,13 @@
       "assetKey": "art/arasta-0dd3497d73ca.webp",
       "sha256": "20ea636ff6730ce5b82b97182dea359853a5a6456684f6e40eeb99f3d26ceb75",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Arbeyach",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/arbeyach-fa42a6f38c4f.webp",
+      "sha256": "6864acd12366ceff67a5a96319c76ecb58e179809b0d152cff7c4a6810c8e78e",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
