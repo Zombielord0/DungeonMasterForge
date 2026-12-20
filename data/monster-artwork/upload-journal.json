@@ -744,6 +744,13 @@
       "assetKey": "art/dragon-eel-261abca505bd.webp",
       "sha256": "721a73257008ac8842d9700b75795e0dca165c14e43a40d070bd657f10102bfe",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dragon Speaker",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dragon-speaker-2c89b8f61ab5.webp",
+      "sha256": "928223bd5ffc2428e8c3263b41ba84b4ed2ee92ac51fc17e904d7f8687ddb04a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
