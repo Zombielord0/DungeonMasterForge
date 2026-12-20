@@ -142,6 +142,13 @@
       "assetKey": "art/demodog-16d09f740a9b.webp",
       "sha256": "66635d77376d13ece57cbd710eff6710c277ef8cd9fe13df858a6a51b4936080",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Demon, Inciter",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/demon-inciter-a7009f7ef860.webp",
+      "sha256": "d573369330136e8c23b5aa745f6d5cc075e4f4442e0fa763fcdf25c39b8ee163",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
