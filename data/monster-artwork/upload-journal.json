@@ -548,6 +548,13 @@
       "assetKey": "art/cave-giant-86bea73d8b75.webp",
       "sha256": "874eee7d2c0750c8964d94c8fec9ea685642f0b5a6275964a3a238b1334790b8",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cave Giant Shaman",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cave-giant-shaman-480d5f1b3b3e.webp",
+      "sha256": "da8940abdbfb226f8149b782f7792839db577a6c37d108f73dd6a3ac6e280a79",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
