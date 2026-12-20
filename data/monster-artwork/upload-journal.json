@@ -884,6 +884,13 @@
       "assetKey": "art/cyclops-sentry-ee2abde2c465.webp",
       "sha256": "fc26d3ccc7c43d7e47f408a2b86ba16d1e0576289de2087a851bf2d26448cc2c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cyonaxin",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cyonaxin-151e056e9337.webp",
+      "sha256": "701594bbf16bc3d43b8c6f28ddbc6aa6edfa55ea9b4c0bc43913c490079d6bdb",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
