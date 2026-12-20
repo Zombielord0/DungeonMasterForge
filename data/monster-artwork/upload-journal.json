@@ -360,6 +360,13 @@
       "assetKey": "art/alchemist-archer-7851216db116.webp",
       "sha256": "2ab80772bac6d45dc58078c071a05763e4eb543dbc408158d86f470037ce11da",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alehouse Drake",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alehouse-drake-82f36d73fde1.webp",
+      "sha256": "fa1a2d4ed1a7e70c8f5f00dd75b4a83c19cd51f5c7d715abe92ea5c6a225b487",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
