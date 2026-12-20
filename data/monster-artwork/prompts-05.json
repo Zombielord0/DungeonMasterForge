@@ -1501,19 +1501,25 @@
     "key": "frostmourn",
     "name": "Frostmourn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frostmourn. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frostmourn-0daea2786d4b.webp",
+    "sha256": "0cca2c05adc3c221868888479b9e35ddbd697c41be717fc09ccd94416bfc8d98"
   },
   {
     "key": "frostveil",
     "name": "Frostveil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Frostveil, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/frostveil-adaa1dbb8c69.webp",
+    "sha256": "73b4947ad7b7b6b5b75a92dfc525a2b2e97056a97973908d1f18e5d3e0eaba31"
   },
   {
     "key": "fulad-zereh",
     "name": "Fulad-Zereh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fulad-Zereh, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fulad-zereh-a0218d676e42.webp",
+    "sha256": "2939ac8cc1791bbb2787b9c2d515fd48e2525fe03a4f89d107b50226591201fe"
   },
   {
     "key": "fulminar",
