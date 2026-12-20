@@ -443,6 +443,13 @@
       "assetKey": "art/catamount-30b99341c1bf.webp",
       "sha256": "ba01061b377a76c56fb137cac76b8de7968ab1ab8bca9e76a48c2ac92980946d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Category 1 Krasis",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/category-1-krasis-2b02d30958d8.webp",
+      "sha256": "21340be06596d47b0ff736e631fdabb890d924dbc74fc655925a16d2b3aa8ea8",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
