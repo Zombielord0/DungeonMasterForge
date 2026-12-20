@@ -604,6 +604,13 @@
       "assetKey": "art/blood-hag-274e7a6499a3.webp",
       "sha256": "df7eeb9e00952d3dce08135c69ab8881477cbdf7fe0a76faa1d28f24915386ec",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blood Hawk",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blood-hawk-4eb7c7fee5cc.webp",
+      "sha256": "d22eb20cc6abe1b0762a609e909cfa882d2385a8a29432e5515a751cbf652219",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
