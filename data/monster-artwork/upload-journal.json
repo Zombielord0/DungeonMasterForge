@@ -570,6 +570,13 @@
       "assetKey": "art/ammut-00300f64a933.webp",
       "sha256": "4a363c4806786f6b8b882e8066d415467790f8761bef0de3709388e28a3c512e",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Amnizu",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/amnizu-2becd41ea71f.webp",
+      "sha256": "06f5a9cd0d49ac5c303bc9f822e3c565b64e7a8dbfa15f378ef3059acfa43047",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
