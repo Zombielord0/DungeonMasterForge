@@ -44,3 +44,13 @@ The preview also supports `PUT /art/<slug>` with bearer `MONSTER_ART_WORKER_SECR
 A-mi-kuk was uploaded and verified via the SDK and public preview readback. Its SHA-256 is `2c41b79c1dc3944fbf34b67ffe6e46632f9d208a0705b753001aedb9cd8dc7fa`. The matching entry is recorded as verified in `prompts-01.json`. Other entries must be checked before generation.
 
 Keep Preview #50 and its existing store. Do not create another PR or preview, run Netlify Agent Runner, use Netlify AI credits, merge to main, or publish production for this workflow.
+
+## Latest production checkpoint
+
+The Codex run verified and recorded 20 additional images after A-mi-kuk, bringing the queue to 21 verified and 3,233 pending. The shared single-flight lock uses `__meta/production-lock.json` with `onlyIfNew` and a unique owner ID. Release only the lock you own. If a worker crashes, confirm it has stopped before recovering a stale lock. All workers must honor the same lock.
+
+Preview #50 began returning HTTP 503 for `/status` and existing artwork reads. Acid Ant was written with `onlyIfNew` and passed SDK checksum readback, but public readback failed during the outage. Its key is `art/acid-ant-906fc2f7b623.webp` and SHA-256 is `ab7181b15dd1a256ed255e3e6623b6147294a9b0fb12625018e8101dfc2d6510`. Its shard remains pending. Once the preview recovers, verify the existing public image against that checksum before recording it as verified. Do not regenerate or overwrite it.
+
+Acolyte was generated and saved locally at `output/monster-artwork/acolyte.webp`, SHA-256 `4b8c340241c1d0ac5a4eb585641b8d773ff44567b2a42ce259150ef490235d8c`. Its registered key is `art/acolyte-e14137c7ebdc.webp`. It has not been uploaded. Check for existing artwork before uploading. The local file is on the Codex Windows machine and may need a secure file transfer to another worker.
+
+The lock was released after checkpointing. Resume after `/status` and public readback recover. Do not deploy or change production to resolve this outage.
