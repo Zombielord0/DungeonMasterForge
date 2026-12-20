@@ -499,6 +499,13 @@
       "assetKey": "art/corrupted-rat-f841c27fa46e.webp",
       "sha256": "0dbba90d167752140919944cc312a0a9f0f0930d6379346b165a38c3b67b011e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Corrupted Ushabti",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/corrupted-ushabti-9b9dbb05e5b7.webp",
+      "sha256": "beea0a5c050a9aa19983ae2165ae379da0d31807ed8dc3e92d89a131daf7056b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
