@@ -387,6 +387,13 @@
       "assetKey": "art/dinosaur-therizinosaurus-98a2bc96c5c7.webp",
       "sha256": "405f1a57fe285013a2aaa286d1cf14d696a868a01e623c212eb6910d6da6287e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dinosaur, Thundercall Hadrosaur",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dinosaur-thundercall-hadrosaur-197e7c034ef0.webp",
+      "sha256": "8cafe6fcf47cb7fccdaaace80aed14627fd3be315c94d80817d1934769c1d126",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
