@@ -877,6 +877,13 @@
       "assetKey": "art/boneclaw-1ea9d4de72fe.webp",
       "sha256": "e33c6c601368406e7cfeb1de804e3433542acdb70410c6d984202453ec43f277",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Boneless",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/boneless-239f741925ea.webp",
+      "sha256": "0086bf60eea627832252e3de9c464d87002a4c95155d3c2cf16771b516cbe185",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
