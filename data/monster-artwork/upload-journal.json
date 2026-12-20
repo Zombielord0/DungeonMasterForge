@@ -534,6 +534,13 @@
       "assetKey": "art/ashen-rider-f6bc670c723f.webp",
       "sha256": "81e6acc5c79d61dddf4184ba8a666582078f9078377984106925add5065971d7",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ashwalker",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ashwalker-e311ae0dc1a1.webp",
+      "sha256": "9c6b1cab6aecfecfb5446c1cb8b0d71c6977310efa5ae4a81d04915145965860",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
