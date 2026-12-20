@@ -1585,7 +1585,9 @@
     "key": "boreal dragon wyrmling",
     "name": "Boreal Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Boreal Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/boreal-dragon-wyrmling-61a613a7cf19.webp",
+    "sha256": "b61b2e99502e67d39a1351930eca506aaa271e10ce705a4b660544a539b8e440"
   },
   {
     "key": "boreas' chosen",
