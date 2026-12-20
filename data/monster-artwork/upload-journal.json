@@ -772,6 +772,13 @@
       "assetKey": "art/bodytaker-podling-01ff31d204dc.webp",
       "sha256": "a7385805a213bd472beaa1be6c947647c494f47296ecceff65beb645796d372d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Boggle",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/boggle-0933204b0a28.webp",
+      "sha256": "d9ac806e7e6a656e234c24bff2b5a81f5c2a62b904f502475fd5207bf5b47fa9",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
