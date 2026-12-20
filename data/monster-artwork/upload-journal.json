@@ -261,6 +261,13 @@
       "assetKey": "art/devil-infernal-tutor-lesser-ce5f10aaf545.webp",
       "sha256": "f6d75c945d0e153887293ca93528b55d849556ab9792a093e25a61f95c9d709c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Devil, Maelstrom",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/devil-maelstrom-a5b31709d74a.webp",
+      "sha256": "197992fe07b1fd1a19471ac23ef7e1805c15ac8cd880028c5c9411e5103e11da",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
