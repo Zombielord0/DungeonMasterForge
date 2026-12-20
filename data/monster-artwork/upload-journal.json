@@ -835,6 +835,13 @@
       "assetKey": "art/cultist-of-bhaal-38cf2248599a.webp",
       "sha256": "b8ff298b2ebb22427b45785bfead9c0372eda4af8253b4fc119f586e175e5409",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cultist of Demogorgon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cultist-of-demogorgon-e44b530af099.webp",
+      "sha256": "d9b1800e9a15f089b80dc8c6013efcc19abd52f5c430951cf575e33d8ff6c30a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
