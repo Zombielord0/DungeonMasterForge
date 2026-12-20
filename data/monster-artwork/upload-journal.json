@@ -619,6 +619,13 @@
       "assetKey": "art/ancient-blue-dragon-406a2a279a2b.webp",
       "sha256": "31922dd8af9d6760489c0f79f059e476d48fdb90820e319cf442980d0f82e50c",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Boreal Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-boreal-dragon-52471ba58d7e.webp",
+      "sha256": "7548fae5d5f55f28c394adba7681e439fa6d11853d6810acd667fab230961bcf",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
