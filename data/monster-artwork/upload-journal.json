@@ -667,6 +667,13 @@
       "assetKey": "art/champion-9d5097b8a32f.webp",
       "sha256": "0d2475260a4733bafa24ba54161db0ee7d40b1bfe3dc430ec77072d9712cae2b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Chamrosh",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/chamrosh-8745e6fefb60.webp",
+      "sha256": "9f73089e736b3ab2db73aa5582cb89ba1b773f33a776f8a46ab4d5d9a44674da",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
