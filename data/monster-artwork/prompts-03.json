@@ -1539,7 +1539,9 @@
     "key": "darakhul shadowmancer",
     "name": "Darakhul Shadowmancer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Darakhul Shadowmancer, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/darakhul-shadowmancer-1c1eb0c7c0eb.webp",
+    "sha256": "039ae94129bb306ea70b1e45aa2ac369f9338abef448e34bf464f440f913e345"
   },
   {
     "key": "darakhul spy",
