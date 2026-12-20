@@ -212,6 +212,13 @@
       "assetKey": "art/bullywug-bog-sage-88a8c090842e.webp",
       "sha256": "4157b2252f657f3c4b6add3823da1c18317b575a0ca46cd263b331fd8719675b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bullywug Warrior",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bullywug-warrior-ae44f4b29fcf.webp",
+      "sha256": "b535d24c585c6c60328a657d4d3cf921867eb0ec4ba40b20c231de9ef4aa1b1c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
