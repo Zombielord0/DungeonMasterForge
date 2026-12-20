@@ -23,6 +23,13 @@
       "assetKey": "art/adult-flame-dragon-0b0876b165d1.webp",
       "sha256": "0323a52e05505ed3ab32fc0623d1778410cacb47fa3efa24b812024f8f5f759e",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult Gold Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-gold-dragon-b16eff6699cb.webp",
+      "sha256": "5deb4d0636b86bd965beeae9921c2a2957063fda23ba4171c5bb0263c7c238fc",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
