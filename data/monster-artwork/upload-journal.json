@@ -240,6 +240,13 @@
       "assetKey": "art/anzu-86d36cb5da76.webp",
       "sha256": "63d3ec45d9a656f0d27e569a06344c326eb2c19f8095c12123fb0dc1d485a76b",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Apau Perape",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/apau-perape-25a107431dd0.webp",
+      "sha256": "551ed5e389d8b0a2fb58ece1152ec8cfc5d9ecb86a3f8733153ae028bb11de81",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
