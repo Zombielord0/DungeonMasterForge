@@ -1597,19 +1597,25 @@
     "key": "galazeth prismari",
     "name": "Galazeth Prismari",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Galazeth Prismari. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/galazeth-prismari-56f168168243.webp",
+    "sha256": "99c00912e06608c753d0711827332768139401d4362dbaa8e7737cca11d5f486"
   },
   {
     "key": "galeb duhr",
     "name": "Galeb Duhr",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Galeb Duhr, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/galeb-duhr-1dbfefb192e4.webp",
+    "sha256": "46a002bf8b979ca36076b9a78e32aeb1343db195dc196d2a8dfad46545c9e3b8"
   },
   {
     "key": "galidroo",
     "name": "Galidroo",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Galidroo, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/galidroo-1bcd09a5dc6c.webp",
+    "sha256": "839dbde26af046ed7af8246112058a43dd0c179fd1b6ee0c4ebc072e1123d85e"
   },
   {
     "key": "gallows speaker",
