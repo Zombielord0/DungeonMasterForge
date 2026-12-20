@@ -51,6 +51,13 @@
       "assetKey": "art/adult-kruthik-4f142d93a664.webp",
       "sha256": "86d402d71477bdac433891ae9c1d3a1a9891b40548105297eca0a2ba4dc7cffc",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult Light Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-light-dragon-3321f4919e7a.webp",
+      "sha256": "918853654b5f835ede64c5755dfa590e1485955ccae45182a7596f5f29378cdf",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
