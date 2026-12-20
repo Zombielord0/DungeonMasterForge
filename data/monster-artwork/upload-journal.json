@@ -625,6 +625,13 @@
       "assetKey": "art/doppelixir-f9cb1f8d4f4a.webp",
       "sha256": "2956158ffce514f9847d8bd76ec0df0f39ed8e259e7adaa81d8bbe30f1b8e87c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Doppelrat",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/doppelrat-69599f0e7309.webp",
+      "sha256": "6c0c405874a59276bf07395a257c74aa220ce521dcad701070c6081ec6609f0c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
