@@ -625,6 +625,13 @@
       "assetKey": "art/blood-ooze-b967164d51fe.webp",
       "sha256": "f313365ab0d7d6847ceb3dbcd491ca134bc0eab419518d957fae4af204ea1ba9",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blood Witch",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blood-witch-6e2afb38cf4c.webp",
+      "sha256": "9168953ffc8193bec05c0d33d3cb930077c554a0411b9ae9e63a38f600291f8b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
