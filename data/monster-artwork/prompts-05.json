@@ -579,25 +579,33 @@
     "key": "faerie dragon youth",
     "name": "Faerie Dragon Youth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Faerie Dragon Youth, creature type dragon, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/faerie-dragon-youth-f6e9104c1743.webp",
+    "sha256": "52b805c33dcea798ef672e2f355cddee9d0fd35b32c7c781206fb7f60b3db455"
   },
   {
     "key": "falsifier fog",
     "name": "Falsifier Fog",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Falsifier Fog, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/falsifier-fog-5a745a015832.webp",
+    "sha256": "071e2842ca5cd5927ea37709a2a1ba2152999f66d1cbf75bb266af1d2d1b2295"
   },
   {
     "key": "fane spirit",
     "name": "Fane Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fane Spirit, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fane-spirit-d3350ce9df85.webp",
+    "sha256": "afc2b7beb3b06e31c658b4bab599c053ea3679744a1f2a02f52ddfd5d2e8c7ed"
   },
   {
     "key": "fang of the great wolf",
     "name": "Fang of the Great Wolf",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fang of the Great Wolf, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fang-of-the-great-wolf-d2d748feec0e.webp",
+    "sha256": "ee1fa8dd6f68837e44e0519800b0bff53512518b38262553c300fc9503d871e6"
   },
   {
     "key": "far darrig",
