@@ -723,6 +723,13 @@
       "assetKey": "art/crystal-greatwyrm-795ff6e93158.webp",
       "sha256": "a25af0aa6f0e7132f5452f7c6454944d9846004b460b6b03ba19e8af3a31192b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crystalline Devil",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crystalline-devil-5c0604aa1d78.webp",
+      "sha256": "353195cfc17262901c0e10ec1c8fe32e9659cb42d751cb9d386cc81faba32c32",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
