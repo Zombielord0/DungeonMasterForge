@@ -345,6 +345,13 @@
       "assetKey": "art/arcane-leviathan-0815bb800dbb.webp",
       "sha256": "6a13c620c4dfed6f0bd303473d6348738efd96520aab7fa9a6625c445f024b21",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Arcane Scavenger",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/arcane-scavenger-d71767a1b943.webp",
+      "sha256": "e5d484f4c8b3e98032b448c4b2ecf5c4ef9d8b3e47f21c2e17398b720fa3f309",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
