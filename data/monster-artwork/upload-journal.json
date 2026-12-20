@@ -492,6 +492,13 @@
       "assetKey": "art/catscratch-d159e67d774f.webp",
       "sha256": "61baf5b0d472964b429cf7b3dc9d71a7aaadd935e7c21a1b85f8b00edcc81e83",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Catterball",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/catterball-dc60d569db40.webp",
+      "sha256": "f5cb4584f0d9491deab428c7289874ec6ee67ae9fff15cff94840ad7d157251c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
