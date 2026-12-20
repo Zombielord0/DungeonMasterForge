@@ -352,6 +352,13 @@
       "assetKey": "art/berstuc-7dbf124a93ea.webp",
       "sha256": "8b1449053443bc9059ef401e8fdf35f4e3020c9ff852c74e04ad4a9c5c45b1e6",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bestial Spirit",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bestial-spirit-fc5c0f3f8c03.webp",
+      "sha256": "54330408bce10870ae7e369301f221f7dee3cc0608310c49cfd5a70077ebbbc7",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
