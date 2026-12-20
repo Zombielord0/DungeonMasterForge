@@ -233,7 +233,9 @@
     "key": "adult boreal dragon",
     "name": "Adult Boreal Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Adult Boreal Dragon, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/adult-boreal-dragon-a8de71a17cb0.webp",
+    "sha256": "c97590b488f21e13f740368697b05bd1e128fbbe827ac77c741f721c26161fdd"
   },
   {
     "key": "adult brass dragon",
