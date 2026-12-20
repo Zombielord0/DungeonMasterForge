@@ -1867,7 +1867,9 @@
     "key": "darkenbeast",
     "name": "Darkenbeast",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Darkenbeast, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/darkenbeast-0a92779d2982.webp",
+    "sha256": "b25e98b42cc0173f2183cf1c0738279223f9172e3debbef728aeb8f404e104cb"
   },
   {
     "key": "darkling",
