@@ -128,6 +128,13 @@
       "assetKey": "art/bear-king-3390c00d597a.webp",
       "sha256": "223030ce5325864790de922c679becdb8005a009c45cc6525afde4a0c63cc108",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bear, Black",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bear-black-73675fae8e57.webp",
+      "sha256": "4dfc74e9a1b1195033c1e84063a463a70c36f2a8b21c4689a9c37d69b39d79ef",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
