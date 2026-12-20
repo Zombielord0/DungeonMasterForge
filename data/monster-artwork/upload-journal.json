@@ -107,6 +107,13 @@
       "assetKey": "art/clockwork-beetle-swarm-a8057fb29688.webp",
       "sha256": "38a507a0a196a8ef658ef343c60a8ea347c6aef1e4eaa330866040a0a631eb3f",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Bronze Scout",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-bronze-scout-565b76d807dd.webp",
+      "sha256": "3f3385cd336aad13f409f7cd6131581fc70db3a29064a1c3f6263a936c6b40d4",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
