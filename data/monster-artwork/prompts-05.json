@@ -1381,19 +1381,25 @@
     "key": "fragrite",
     "name": "Fragrite",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fragrite, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fragrite-2c3062102c46.webp",
+    "sha256": "17606c8ee52697f206e3345980a49bfbacc7485df2e2b8881e2f09c9164dada5"
   },
   {
     "key": "fraughashar",
     "name": "Fraughashar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fraughashar, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fraughashar-3c23f507e832.webp",
+    "sha256": "5dcc2a20a3525adfb5755ab318953e336c5330477fa054b83a4feb98ecc08be8"
   },
   {
     "key": "fraz-urb'luu",
     "name": "Fraz-Urb'luu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fraz-Urb'luu. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fraz-urbluu-af654b3b2ac0.webp",
+    "sha256": "2181c05ba81a3837a925064c01304fd80471e38c683d0ea038f3f04e4110943c"
   },
   {
     "key": "frog",
