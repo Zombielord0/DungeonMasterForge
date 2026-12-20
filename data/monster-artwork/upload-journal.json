@@ -37,6 +37,13 @@
       "assetKey": "art/deep-drake-f4c5d7b876f9.webp",
       "sha256": "f263e37753b1fd56a68e3d7f065042b7d11bef488cc6246446752af7e134de18",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Deep Gnome",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/deep-gnome-e5912b63d4a8.webp",
+      "sha256": "549bf7ad7f6d0a21deda4a23ccee786db4422a16e6f4f644aea0aeb3fa8a0cd3",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
