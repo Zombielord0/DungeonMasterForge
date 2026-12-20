@@ -1861,19 +1861,25 @@
     "key": "ghillie dubh",
     "name": "Ghillie Dubh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghillie Dubh, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghillie-dubh-cf33a57fedb1.webp",
+    "sha256": "96eb9a5e5e7db34c36ae79077a5b75fd98712dd6439a4bdc9e88c63c474ffb8e"
   },
   {
     "key": "ghost",
     "name": "Ghost",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghost, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghost-85476616233f.webp",
+    "sha256": "3ae6f100f98a55b5e649b18b61d31c2d95f3e70df0fcbdb7d959c7c63b0b3f57"
   },
   {
     "key": "ghost boar",
     "name": "Ghost Boar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghost Boar, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghost-boar-a90ad7f9b494.webp",
+    "sha256": "be85eeb51580bd9647d240522411c4d49f7dd75b52325ff981dd7007460126e5"
   },
   {
     "key": "ghost dragon",
