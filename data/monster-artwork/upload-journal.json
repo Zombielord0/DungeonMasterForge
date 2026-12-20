@@ -100,6 +100,13 @@
       "assetKey": "art/brownie-3434cdefba71.webp",
       "sha256": "39a5a9921db4237a4826a624dbfa62256d7f003b2dadbb0a8ca2b747a766ff0b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Brownie Beastrider",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/brownie-beastrider-4941cbc0ad80.webp",
+      "sha256": "d584c13574b1f341ec35da185fb2d1aac1ec03f437384b20eccbf027054a0829",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
