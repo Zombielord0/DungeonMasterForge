@@ -437,6 +437,13 @@
       "assetKey": "art/alliumite-e6c38d095db9.webp",
       "sha256": "6d2eea3ca21947f8d540f5033fbbe35ebbe2861a51bebe4b429d12f613f5826a",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alliumite, Husker",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alliumite-husker-a5ccaff76265.webp",
+      "sha256": "e78454eb40a8c9353e62f63a4a00ff6fbf62beff4893fefec20fbeb391e6fc8e",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
