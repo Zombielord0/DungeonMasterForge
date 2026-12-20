@@ -1931,37 +1931,49 @@
     "key": "dead three scion",
     "name": "Dead Three Scion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dead Three Scion, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dead-three-scion-8cddab51e994.webp",
+    "sha256": "fc1c64023d3b1a67a62c5f32d38d5840ac16411373d05eac07eb4b8ac64b86bb"
   },
   {
     "key": "death barque",
     "name": "Death Barque",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Barque, creature type undead, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-barque-651b11a0edef.webp",
+    "sha256": "f72185ee4e1cf7f6edc2a273fa2b8c02e4d806c16c03bf9bb44bfe639ff1d3b0"
   },
   {
     "key": "death butterfly swarm",
     "name": "Death Butterfly Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Butterfly Swarm, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-butterfly-swarm-1b2327df0813.webp",
+    "sha256": "5ea0f7e31ea98521dde64f539620100c161b39061179079f6a29000b7b637a23"
   },
   {
     "key": "death cultist",
     "name": "Death Cultist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Cultist, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-cultist-4fd3b70dfa66.webp",
+    "sha256": "0f3a4efa5ebe1661405c88166dc4adf7e006fed49a9d09781da289bccfd171ce"
   },
   {
     "key": "death dog",
     "name": "Death Dog",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Dog, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-dog-68d801f265d7.webp",
+    "sha256": "b9fc1631ced019cb2ba8a9fa8f5ea376368573cbb81d3630193edee71ef6c398"
   },
   {
     "key": "death giant reaper",
     "name": "Death Giant Reaper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Giant Reaper. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-giant-reaper-f8784a8be4b6.webp",
+    "sha256": "516ae4663c4c372c4aa0e1ee0a2ab3d485c57f03fc8babd8a1f641d55dfb2670"
   },
   {
     "key": "death giant shrouded one",
