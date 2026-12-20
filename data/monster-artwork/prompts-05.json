@@ -83,25 +83,33 @@
     "key": "elemental locus",
     "name": "Elemental Locus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elemental Locus, creature type elemental, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elemental-locus-ab0f8e90e630.webp",
+    "sha256": "26ab41bb8d6512dd4f39dc27a221d47506a6056135db76856e6ad5fbae3f92be"
   },
   {
     "key": "elemental spirit",
     "name": "Elemental Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elemental Spirit. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elemental-spirit-d4e0835d18c0.webp",
+    "sha256": "cb8f4a83477dc5dbce85d810e5022ad6ef6f8405c1818fbaca668ef5adfda014"
   },
   {
     "key": "elemental, permafrost",
     "name": "Elemental, Permafrost",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elemental, Permafrost, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elemental-permafrost-42c2502fa993.webp",
+    "sha256": "c5e7abce3446527fcc38143f07943ed0d1ff88c96fca324379e1a15e30c54bf9"
   },
   {
     "key": "elemental, rockslide",
     "name": "Elemental, Rockslide",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elemental, Rockslide, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elemental-rockslide-5357b65465b8.webp",
+    "sha256": "37f3bcecf82fb0c245dc7ef957f3a534ce0096b5526ad8c34c57e9d19203bf61"
   },
   {
     "key": "elementalist",
