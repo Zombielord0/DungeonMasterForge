@@ -947,6 +947,13 @@
       "assetKey": "art/booyahg-slave-of-the-archfey-7a97a61793ca.webp",
       "sha256": "28126eb1522d1f3df8cabe89d5712de3572ee1289ac930b7e9bbb2a0eeedbea0",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Booyahg Slave of the Fiend",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/booyahg-slave-of-the-fiend-8181e3bedfca.webp",
+      "sha256": "455bdd8b7a7b592986b9c0090b21cc5a0319be7962c2709af802ce862df48860",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
