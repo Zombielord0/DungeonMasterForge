@@ -317,6 +317,13 @@
       "assetKey": "art/arboreal-grappler-35e4ec624a63.webp",
       "sha256": "9deada8a7dec19d8e8966f67ba1493dc00cb28a0d7ad65c69260aab113663a2a",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Arcamag",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/arcamag-287f85ed8db7.webp",
+      "sha256": "5abf3420c2dfdb89db7fd678ae47d4532f35f971530405e4a56a094b60414e8a",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
