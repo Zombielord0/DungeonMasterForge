@@ -142,6 +142,13 @@
       "assetKey": "art/animated-offal-7efc5b98a09b.webp",
       "sha256": "bfe937384ab62384b855134171311605deee62ed267a1162f4763270c6a08166",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Animated Rug of Smothering",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/animated-rug-of-smothering-1ae05ae055f9.webp",
+      "sha256": "470341aa8b3a772eb6cb82faa7bdad308e4e42b2a159b21fd9429aa5a29c97bd",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
