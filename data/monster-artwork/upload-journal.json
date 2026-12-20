@@ -394,6 +394,13 @@
       "assetKey": "art/carnivorous-sod-f0dded65ca02.webp",
       "sha256": "82ec55cac9848213fbf7a1586594b11b7081ddd3b038aa8d5307f2a8d8198fe7",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Carrier Mosquito",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/carrier-mosquito-a292f0706159.webp",
+      "sha256": "ea06ece6246d0fc62804a8d22504f59100babe345edf5702e9424a8777be63d6",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
