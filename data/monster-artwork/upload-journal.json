@@ -849,6 +849,13 @@
       "assetKey": "art/cultist-of-myrkul-588fbde0fa87.webp",
       "sha256": "a9f035258d01f55f63c03cff5aae58aa13bfff703895eb4c80f286aafa78d5e9",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cultist, Fanatic",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cultist-fanatic-723979288e0f.webp",
+      "sha256": "faee22717be5608e4363bf93db4c4a6b05ed57be79a5ac4c68d748edfd85458a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
