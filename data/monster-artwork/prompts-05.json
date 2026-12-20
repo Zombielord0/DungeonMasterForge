@@ -1621,19 +1621,25 @@
     "key": "gallows speaker",
     "name": "Gallows Speaker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gallows Speaker, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gallows-speaker-0b8f4e1fa0e0.webp",
+    "sha256": "22052e1a6b8c92adb500d6f47b181acabe441f85a7066a5ef1be9710abb30c67"
   },
   {
     "key": "galvanic blastseeker",
     "name": "Galvanic Blastseeker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Galvanic Blastseeker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/galvanic-blastseeker-0226731342ef.webp",
+    "sha256": "702c28677d8438d99b61a9e6ce3425bc816d45cac0747a2e0ff6dac90984213e"
   },
   {
     "key": "galvanice weird",
     "name": "Galvanice Weird",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Galvanice Weird. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/galvanice-weird-207a2e76ea4e.webp",
+    "sha256": "380c41e6614dbdd949b5e79fccb60744498b39e8024f3578350db2e0e5dbee44"
   },
   {
     "key": "gargantua",
