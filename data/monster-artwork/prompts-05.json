@@ -1813,19 +1813,25 @@
     "key": "geryon",
     "name": "Geryon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Geryon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/geryon-245860f8c24a.webp",
+    "sha256": "6bd79a90aeb73034f04bac1174a56955def655066ba6783ef1866352eeecbed1"
   },
   {
     "key": "ghallanda troubleshooter",
     "name": "Ghallanda Troubleshooter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghallanda Troubleshooter, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghallanda-troubleshooter-e6a88d703c6b.webp",
+    "sha256": "46d2891f3a013644498737acb870081d67a0079558e194228ecf6fcc40701d45"
   },
   {
     "key": "ghamoo-ra",
     "name": "Ghamoo-Ra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghamoo-Ra, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghamoo-ra-4a7ff81679bc.webp",
+    "sha256": "a41d2a47eba1cfb4bd287593889a6ae729e53c523c65e81a2e626c29e8b34e31"
   },
   {
     "key": "ghast",
