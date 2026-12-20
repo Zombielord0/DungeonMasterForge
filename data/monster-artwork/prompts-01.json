@@ -273,7 +273,9 @@
     "key": "adult crystal dragon",
     "name": "Adult Crystal Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Adult Crystal Dragon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/adult-crystal-dragon-52b3ab9013e3.webp",
+    "sha256": "1fbc77fb3875819c50e914f858acd8c68d1fdcd041dded731afeb4950c371b42"
   },
   {
     "key": "adult deep dragon",
