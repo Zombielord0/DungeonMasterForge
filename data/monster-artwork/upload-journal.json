@@ -114,6 +114,13 @@
       "assetKey": "art/adult-sea-dragon-70f0a4276e74.webp",
       "sha256": "ac06670992ad11133ee1180821001f18ad996b10838c47b9578fd10b31da5d29",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult Silver Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-silver-dragon-1791ab97e046.webp",
+      "sha256": "0f991e33a40e8b8fce9ad138003da54455c1234e0fb8e164dec53dc144d61707",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
