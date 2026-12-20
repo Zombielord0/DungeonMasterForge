@@ -93,6 +93,13 @@
       "assetKey": "art/deep-scion-a39d00b12138.webp",
       "sha256": "ddf3f9e862ee6447e8cc0208b099fbb62b764f9a6b3bb41d797445f3ec50a550",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Deep Troll",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/deep-troll-2162ae3d117f.webp",
+      "sha256": "f4cd016901a5ad043059fd9b6f28dc8b013ef63441556471dd001dcb4b25d1d5",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
