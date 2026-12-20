@@ -51,6 +51,13 @@
       "assetKey": "art/bronze-golem-791e81b56109.webp",
       "sha256": "aad9d987d64012c33409a153405c4d4476750d8ef9a962b16924157b35bad9bd",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bronze Greatwyrm",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bronze-greatwyrm-ad02db62723b.webp",
+      "sha256": "1137c708350e1a8d7fc8fdf1fc244153e6fe56b11cefaa7d4cb94b2d859f4844",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
