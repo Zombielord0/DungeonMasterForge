@@ -891,6 +891,13 @@
       "assetKey": "art/cyonaxin-151e056e9337.webp",
       "sha256": "701594bbf16bc3d43b8c6f28ddbc6aa6edfa55ea9b4c0bc43913c490079d6bdb",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Daask Bruiser",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/daask-bruiser-50810a1f1d63.webp",
+      "sha256": "0ebf4a5d52bc4276852f52395094381aa54ed2376f64ddfc6d1bae2dd63ff2b5",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
