@@ -83,7 +83,9 @@
     "key": "deathlock mastermind",
     "name": "Deathlock Mastermind",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deathlock Mastermind. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deathlock-mastermind-99499d294407.webp",
+    "sha256": "c254aeefaadbb6af612c61cdbae15232929cec24b5ce01c892342ec4239a3653"
   },
   {
     "key": "deathlock wight",
