@@ -280,6 +280,12 @@ function featBookTextBlock(text,c,scores){
     const has=m[2]==="Ki"?clsLv(c,"Monk")>=2:clsLv(c,"Sorcerer")>=2;
     return has?"":"Requires "+text;
   }
+  if(/^The Shadow Traveler shadow fey trait or the ability to cast the misty step spell$/.test(text)){
+    const misty=(c.prepared||[]).some(n=>String(n?.n||n).toLowerCase()==="misty step");
+    return (c.traits||[]).some(t=>/Shadow Traveler/i.test(String(t?.n||t)))||misty?"":"Requires "+text;
+  }
+  /* Rimecaster: the spellcasting half is checked; whether a race or background is "from a cold climate" is the DM's call */
+  if(/^A race or background from a cold climate and the ability to cast at least one spell$/.test(text))return canCastSpell(c)?"":"Requires "+text;
   const prof=n=>(c.skills||[]).some(s=>s.s===n&&s.p);
   if(/^Proficiency in one of the following skills: Arcana, History, or Nature$/.test(text))return ["Arcana","History","Nature"].some(prof)?"":"Requires "+text;
   if(text==="Proficiency in the Animal Handling skill")return prof("Animal Handling")?"":"Requires "+text;
