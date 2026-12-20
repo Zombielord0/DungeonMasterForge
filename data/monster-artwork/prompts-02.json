@@ -273,7 +273,9 @@
     "key": "balloon spider",
     "name": "Balloon Spider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Balloon Spider, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/balloon-spider-5ad811d7fdea.webp",
+    "sha256": "dfd9034743cb63000b467a99cb946f4f73b5e18ef6b3a6b6329751258614225c"
   },
   {
     "key": "balor",
