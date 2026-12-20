@@ -639,6 +639,13 @@
       "assetKey": "art/aurora-horribilis-450f09d164a5.webp",
       "sha256": "6bcd854557286279bb5c906cbb123a60f81889ec2481d62bd8272702e04749ae",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Automata Devil",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/automata-devil-96a689db7fdb.webp",
+      "sha256": "bfa51107eaee0d007ead3ee96a85144b8224c12919af439a5c8525086e02dfa3",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
