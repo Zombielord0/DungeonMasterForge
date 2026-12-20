@@ -149,6 +149,13 @@
       "assetKey": "art/clockwork-leech-c9de8d3d9764.webp",
       "sha256": "0b82fe7438f3c81e4f1fbccfbe98f014400ebd0c7c8881c226413093f1d3007f",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Mantis",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-mantis-76a54b5beb4b.webp",
+      "sha256": "3b60696f65eea2edde577b22d6cdc018346bc9a8a6a63330d0554c9193b2477c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
