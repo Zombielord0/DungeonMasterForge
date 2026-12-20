@@ -338,6 +338,13 @@
       "assetKey": "art/berserker-d6c0d53e675f.webp",
       "sha256": "338fb040268aa7fc21e00bd4942b30479973b8308833f4ab7d82025af6041233",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Berserker Commander",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/berserker-commander-7c437c5731cb.webp",
+      "sha256": "042d579a57e461d6fffa4cf1fa71600e019309efa89213278f6d3c2a421eb0c7",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
