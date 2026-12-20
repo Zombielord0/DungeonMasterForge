@@ -765,6 +765,13 @@
       "assetKey": "art/bodytaker-plant-57c77b26bcb6.webp",
       "sha256": "873d16231b43021064003d98929e8701376fc058deed56635d5ea60d61919698",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bodytaker Podling",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bodytaker-podling-01ff31d204dc.webp",
+      "sha256": "a7385805a213bd472beaa1be6c947647c494f47296ecceff65beb645796d372d",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
