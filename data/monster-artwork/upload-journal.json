@@ -254,6 +254,13 @@
       "assetKey": "art/cloud-giant-of-evil-air-0beee082f686.webp",
       "sha256": "a0c8224fe45a329c9727d04065247784c25e90d52f07c7e6a7d5908e5ad20780",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cloud Giant Smiling One",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cloud-giant-smiling-one-a0292b4a37b9.webp",
+      "sha256": "04d80371faa38329fd2f90dee888f009bd65a505f96db89a7ac7c7b9ad80ec15",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
