@@ -1261,19 +1261,25 @@
     "key": "fomorian deep crawler",
     "name": "Fomorian Deep Crawler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fomorian Deep Crawler. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fomorian-deep-crawler-7f833dd30470.webp",
+    "sha256": "2da4fb005f8997a5cd921f877b6a6f8b42babd74c9ba449a864875c795ce0af6"
   },
   {
     "key": "fomorian noble",
     "name": "Fomorian Noble",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fomorian Noble. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fomorian-noble-0ecddba74aa3.webp",
+    "sha256": "65bd340f09d4818a2f89cbc0c8812f8f6478f57caa6c113d3dc3db7ac55c1261"
   },
   {
     "key": "fomorian warlock of the dark",
     "name": "Fomorian Warlock of the Dark",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fomorian Warlock of the Dark. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fomorian-warlock-of-the-dark-7d0672bed31d.webp",
+    "sha256": "7d6383b1914ca5328db75ffa0854ea40992a37c59b8556a3e187abbbdc0ebcc1"
   },
   {
     "key": "foreman rhahk'zor",
