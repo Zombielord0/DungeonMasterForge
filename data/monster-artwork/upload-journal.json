@@ -289,6 +289,13 @@
       "assetKey": "art/cadaver-sprite-6346b37c1bae.webp",
       "sha256": "f531becdf66bc9b68a47f283d1b9d57c2606cee3688045fc984273da0961f91f",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cairnwight",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cairnwight-0d00f595fa0e.webp",
+      "sha256": "b5ca1d4b8b3269ad8180a5e3d91e8401e69728e7abfe86b72cf08e1171d315f6",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
