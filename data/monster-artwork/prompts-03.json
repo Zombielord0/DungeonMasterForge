@@ -579,7 +579,9 @@
     "key": "chill haunt",
     "name": "Chill Haunt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Chill Haunt, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/chill-haunt-634b47cb7b6a.webp",
+    "sha256": "dc8eea2305505839c89bbf9bf03cb5fa489bfbe5975be900ad2140886821b63e"
   },
   {
     "key": "chimera",
