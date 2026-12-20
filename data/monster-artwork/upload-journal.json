@@ -282,6 +282,13 @@
       "assetKey": "art/behtu-d228cdfd96bc.webp",
       "sha256": "6caa560cd713e11e350d67f367663cf5083b1d9358779a7fb07bedcea02f4a14",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Belashyrra",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/belashyrra-a6da1dfa3896.webp",
+      "sha256": "0d0c3a9e73515609c5d9ac222f81e7fb5aa4d48006c947c7655ed7a530fd7f02",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
