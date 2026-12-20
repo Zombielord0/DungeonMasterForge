@@ -640,6 +640,13 @@
       "assetKey": "art/ancient-bronze-dragon-f74e99929074.webp",
       "sha256": "54cba320c04936512402606d50cbeaf4e42155166d7c9346c582895876b304c5",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Cave Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-cave-dragon-79563e18dfc2.webp",
+      "sha256": "6a32b643b2c17a3cf51b0d305da042d7bf1177146e0455ab71ab383eb580a21a",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
