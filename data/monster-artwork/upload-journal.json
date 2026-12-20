@@ -583,6 +583,13 @@
       "assetKey": "art/cavefish-zombie-cdeeeb86c035.webp",
       "sha256": "3975c502fdb63727c064bbdf046458a9ca95b4ddb8cf1ebf682cd9fad3707888",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cavelight Moss",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cavelight-moss-f5d606836562.webp",
+      "sha256": "bafd4341da807265ec01e9c6a403bc783a1f6ab84651de4bf708c4ba16ddc232",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
