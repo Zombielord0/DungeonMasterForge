@@ -134,7 +134,7 @@
       "name": "Adult Topaz Dragon",
       "status": "stored-awaiting-public",
       "assetKey": "art/adult-topaz-dragon-40f2bb0afe64.webp",
-      "sha256": "da6e2534da0932410ca2126c31c5a9c81ddc586325aad4f6942eb6b5c66d25e",
+      "sha256": "da6e2534da0932410ca2126c31b49a5c81ddc586325aad4f6942eb6b5c66d25e",
       "reason": "SDK readback passed, public preview returned 503"
     }
   ]
