@@ -1923,7 +1923,9 @@
     "key": "de ogen",
     "name": "De Ogen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of De Ogen, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/de-ogen-b6b5134768a4.webp",
+    "sha256": "825e121d9ce62296ff1179d07fd440ff51a7e4e52b412b5f436eabdff931df9e"
   },
   {
     "key": "dead three scion",
