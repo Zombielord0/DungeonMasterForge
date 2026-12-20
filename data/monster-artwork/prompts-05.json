@@ -643,25 +643,33 @@
     "key": "fate eater",
     "name": "Fate Eater",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fate Eater, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fate-eater-c3d78de21d15.webp",
+    "sha256": "7aad88f43a9cb4b2a55f96ea7c81294283545312e175b981810466d89401f66e"
   },
   {
     "key": "faux-garou",
     "name": "Faux-Garou",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Faux-Garou, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/faux-garou-32f69e5fcbf8.webp",
+    "sha256": "78fd8b4af96e7562e2819e7691601ddf171724e93f81d496bb82498b03353a6c"
   },
   {
     "key": "fear liath",
     "name": "Fear Liath",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fear Liath, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fear-liath-72166932ed75.webp",
+    "sha256": "51289bcfc909d6854070e0b3866ffa07512f97a882aac4f0fc3552ff5c957527"
   },
   {
     "key": "fear smith",
     "name": "Fear Smith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fear Smith, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fear-smith-babe16b84bde.webp",
+    "sha256": "38b5a481d4e377b8cc5f2e6bbd20fb4bcbcd829af7d5cd6d7bdc4e56aab22d40"
   },
   {
     "key": "fel imp",
