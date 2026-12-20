@@ -121,6 +121,13 @@
       "assetKey": "art/brumalek-62c186afb5ee.webp",
       "sha256": "6455b5f43be138986e3e418fd50335de81becabb859fe4a3ed590b5beb46d203",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bucca",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bucca-4fa227aa71ca.webp",
+      "sha256": "d6571a47319b18afed5f62498d40a15f3e5dbb85c0d4403bf03725ce3e8f2f4b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
