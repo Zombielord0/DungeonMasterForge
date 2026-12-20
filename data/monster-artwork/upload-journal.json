@@ -471,6 +471,13 @@
       "assetKey": "art/corpselight-moth-34a398c9c87b.webp",
       "sha256": "b233e5df4334b008474f16f9d5371a4a01237f593b973833184d9a9d3e975b78",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Corrin Delmaco",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/corrin-delmaco-129b684fdf98.webp",
+      "sha256": "6128703315e26c40fa79e1ef16fd9674e76b6c72d4e170019d08cdf8245dd637",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
