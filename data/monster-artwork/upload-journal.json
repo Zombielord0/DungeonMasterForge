@@ -527,6 +527,13 @@
       "assetKey": "art/blestsessebe-adf2ce6408eb.webp",
       "sha256": "fbc0cbf5df8a75616c299bbfd41390c8913fb89d0779fd7f1848cee182cfec72",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blink Dog",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blink-dog-a6864e81f4b1.webp",
+      "sha256": "30b54e6ad9b2e54c5317858f9655240c72efb3d53d7786638f7edb635c049aad",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
