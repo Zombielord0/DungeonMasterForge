@@ -11,7 +11,9 @@
     "key": "giant ant queen",
     "name": "Giant Ant Queen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Ant Queen, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-ant-queen-ecb8f514191d.webp",
+    "sha256": "8e884a4e177a070db841e39e8e74b0e0bc963c11c4f8904fcd64aad0f8a172b8"
   },
   {
     "key": "giant ape",
@@ -23,13 +25,17 @@
     "key": "giant armadillo",
     "name": "Giant Armadillo",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Armadillo, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-armadillo-32bc6cb7abc9.webp",
+    "sha256": "43c7cd51a554858b9cdbcba131dc5f1ff8334cb5440d371a71f49b872100850b"
   },
   {
     "key": "giant axe beak",
     "name": "Giant Axe Beak",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Axe Beak, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-axe-beak-fc43e7bebd05.webp",
+    "sha256": "c87cbc8d7e9209f8cd7279f104828c88d965c4878dc4882be516a47d9c7913d4"
   },
   {
     "key": "giant badger",
