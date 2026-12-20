@@ -226,6 +226,13 @@
       "assetKey": "art/buraq-87043dd20125.webp",
       "sha256": "7a42d662eaca738bccb6ea9e6965bfc5960a96bfcf158a147fdc7cf24cbe53ec",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Burnished Hart",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/burnished-hart-4d24975325da.webp",
+      "sha256": "5dbefa107f261ee606319d54f3ee46abbdbaa52e2ce70c2a9b735adc8832912a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
