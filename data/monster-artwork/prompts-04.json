@@ -1533,25 +1533,33 @@
     "key": "dubius",
     "name": "Dubius",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dubius, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dubius-15cda07fe26b.webp",
+    "sha256": "b9bdd65e3d813b2629405fc82c6ba760c3826cb7bf43468d3ac1bf3d4926ddc5"
   },
   {
     "key": "duelist",
     "name": "Duelist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duelist, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duelist-aaaee4ce43e6.webp",
+    "sha256": "77e777d5984e85bdaab60e692c860d2a3b8992b0bbb9226fc1c4040efea84ddc"
   },
   {
     "key": "duergar",
     "name": "Duergar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duergar, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duergar-fcf76da45c61.webp",
+    "sha256": "823d58a0b840cf0d529c177406892cb1de867e3abe3a83e45d6bfa9eafb7a49b"
   },
   {
     "key": "duergar despot",
     "name": "Duergar Despot",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Duergar Despot. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/duergar-despot-4c2196ed4bae.webp",
+    "sha256": "597c358d6d774a381241561aab967f7404f0cb46a63a48dc3880e9aad9e6ac95"
   },
   {
     "key": "duergar hammerer",
