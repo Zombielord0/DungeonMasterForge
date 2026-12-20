@@ -506,6 +506,13 @@
       "assetKey": "art/blackguard-122cfb95b08b.webp",
       "sha256": "7ef2f5961c8993b14cf06d55f943ab8755cf8a99f119b79f5e69f54e700f7a20",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bleakheart",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bleakheart-9d200c568f98.webp",
+      "sha256": "879da42500f297eba53f790d388999245035c4edfe4d5071ffa16b50fec060e6",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
