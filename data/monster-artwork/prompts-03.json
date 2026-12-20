@@ -1875,7 +1875,9 @@
     "key": "darkling",
     "name": "Darkling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Darkling. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/darkling-ee210c3d1ee4.webp",
+    "sha256": "e365e3df5505b0846fc22c8c2c3a957cc18861e48da8ee945449a3778afde6d5"
   },
   {
     "key": "darkling elder",
