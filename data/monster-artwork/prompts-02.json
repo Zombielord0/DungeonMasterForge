@@ -1299,7 +1299,9 @@
     "key": "borborygmos",
     "name": "Borborygmos",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Borborygmos. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/borborygmos-167f4f7ec5db.webp",
+    "sha256": "a0ff58ee1d1f84bb2cba1d822afc17f3dd6ece3910cfa3408a73176f3da179f4"
   },
   {
     "key": "boreal dragon wyrmling",
