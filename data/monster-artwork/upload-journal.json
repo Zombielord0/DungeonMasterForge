@@ -318,6 +318,13 @@
       "assetKey": "art/alazai-fb977c44ea3d.webp",
       "sha256": "23cd5b95bccde5617b41b069ae8275dd4d8f2418fd271ee7bb9246f064780e66",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Albino Death Weasel",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/albino-death-weasel-9996670460e8.webp",
+      "sha256": "e92f7f6430a78c6bfd71f6b9574c99be3a81ac3f408ee0a6187ad52df40146fb",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
