@@ -50,6 +50,29 @@ const server = http.createServer((req, res) => {
   await p.evaluate(() => fightOpen(curCamp().encounters[0].id)); await p.waitForTimeout(300);
   await p.locator("[data-fnpc]").first().click(); await p.waitForTimeout(300);
   check("the chip of a deleted NPC stays in the fight and says so", await p.evaluate(() => !!document.querySelector("#fightWin") && /deleted/i.test(document.body.innerText)));
+  // features: shared hint, duplicate add asks, remove from fight, rename follows
+  const f = await p.evaluate(async ids => {
+    activeId = ids.a; const c = curCamp(); const enc = c.encounters[0]; enc.enemies = [];
+    c.npcs.forEach(n => { n.stat = "Gatewarden 2"; }); Store.save(c);
+    const g = npcGroups().find(x => x.lib === ids.n[1]);
+    const hint = /1 other NPC also uses/.test(npcSharedHint(g));
+    await npcEncAdd(ids.n[1], c.id + "|" + enc.id);
+    const fights = npcFightsHTML(g, Store.list()).includes("data-nlrm");
+    return { hint, fights, foes: curCamp().encounters[0].enemies.length };
+  }, ids);
+  check("shared stat block hint", f.hint);
+  check("the NPC's Combat box lists its fights with Remove", f.fights && f.foes === 1, JSON.stringify(f));
+  await p.evaluate(ids => { const c = curCamp(); npcFightRemove(c.id + "|" + c.encounters[0].id + "|" + c.encounters[0].enemies[0].id); }, ids);
+  check("Remove takes the foe out", await p.evaluate(() => curCamp().encounters[0].enemies.length) === 0);
+  await p.evaluate(ids => { const c = curCamp(); npcEncAdd(ids.n[1], c.id + "|" + c.encounters[0].id); }, ids);
+  await p.waitForTimeout(200);
+  await p.evaluate(ids => { const c = curCamp(); npcEncAdd(ids.n[1], c.id + "|" + c.encounters[0].id); }, ids);
+  await p.waitForTimeout(300);
+  check("adding the same NPC again asks first", await p.locator("#modalYes").isVisible() && await p.evaluate(() => curCamp().encounters[0].enemies.length) === 1);
+  await p.locator("#modalYes").click(); await p.waitForTimeout(300);
+  check("saying yes adds it", await p.evaluate(() => curCamp().encounters[0].enemies.length) === 2);
+  await p.evaluate(() => { npcStatRenamed("Gatewarden 2", "Tower Warden"); });
+  check("renaming a stat block moves every NPC using it", await p.evaluate(() => curCamp().npcs.filter(n => n.stat === "Tower Warden").length) === 2);
   check("no page errors", errs.length === 0, errs.join(" | "));
   await browser.close(); server.close(); process.exit(fails ? 1 : 0);
 })();

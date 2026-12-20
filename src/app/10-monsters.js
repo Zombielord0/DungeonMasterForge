@@ -1070,8 +1070,10 @@ function mbStore() {
   }
   const i = MB.lib.findIndex(x => x.id === MB.f.id), copy = JSON.parse(JSON.stringify(MB.f));
   delete copy.needsStats; delete MB.f.needsStats; /* saved from the builder: the DM has looked at its numbers */
+  const was = i >= 0 ? MB.lib[i].name : "";
   if (i >= 0) MB.lib[i] = copy; else MB.lib.unshift(copy);
   if (!mbSaveLib()) return false;
+  if (was && typeof npcStatRenamed === "function") npcStatRenamed(was, MB.f.name.trim());
   bsCustomRefresh(); mbRenderLib();
   if (MB.npcLink && typeof npcLibSet === "function") { npcLibSet(MB.npcLink, { stat: MB.f.name.trim() }); toast(`Saved, and linked to its NPC (${MB.f.name.trim()}). Open the NPC tab to add it to a fight.`); }
   return true;

@@ -52,6 +52,7 @@ const server = http.createServer((req, res) => {
   await row().locator('[data-nl="open"]').click();
   check("button now says Edit stat block", /Edit stat block/.test(await row().locator('[data-nl="statedit"]').innerText()));
   await row().locator('select[data-nlenc]').selectOption({ index: 1 }); await p.waitForTimeout(200);
+  await p.locator("#modalYes").click(); await p.waitForTimeout(200); /* it is already in this encounter, so it asks first */
   en = await p.evaluate(id => Store.get(id).encounters[0].enemies.map(x => [x.name, x.stat, x.cr]), ids.a);
   check("custom stat block joins the fight with its own CR", en.length === 2 && en[1][1] === "Captain Vael" && en[1][2] === 4, JSON.stringify(en));
   // spellcaster: a Mage stat block fills the Spellcasting card, which can be customized
