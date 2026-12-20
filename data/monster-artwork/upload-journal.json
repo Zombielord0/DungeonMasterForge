@@ -646,6 +646,13 @@
       "assetKey": "art/automata-devil-96a689db7fdb.webp",
       "sha256": "bfa51107eaee0d007ead3ee96a85144b8224c12919af439a5c8525086e02dfa3",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Autumn Eladrin",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/autumn-eladrin-47a4a3ef94ae.webp",
+      "sha256": "44c1db8f97d2610906cf997fec99a7da278fb8dc36f04e7f45b5f62daa378c27",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
