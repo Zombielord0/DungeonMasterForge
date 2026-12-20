@@ -339,25 +339,33 @@
     "key": "equitox",
     "name": "Equitox",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Equitox, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/equitox-3dc1451623ef.webp",
+    "sha256": "e9e8e3e3b8d770427aacbf6e6a16d7aa793dafbedd6bc8bfc535663b5f1c1797"
   },
   {
     "key": "erina",
     "name": "Erina",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Erina, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/erina-aa5d8f2c3117.webp",
+    "sha256": "0f5cc4db12e3cccd3189ca18c330360c1b1283e2815f93f38b04c1ecee2ebb5e"
   },
   {
     "key": "erina defender",
     "name": "Erina Defender",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Erina Defender, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/erina-defender-731d3cbc8643.webp",
+    "sha256": "61dc739260fd8bb4c10f095f406b0f1f26c887233681fd191a68a3e781c74278"
   },
   {
     "key": "erina scrounger",
     "name": "Erina Scrounger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Erina Scrounger, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/erina-scrounger-e7c7594405b3.webp",
+    "sha256": "630d7719e184300307c9a2e574bf7bb95fe8eb257c8067b7f6b4308a8f4afbac"
   },
   {
     "key": "erina tussler",
