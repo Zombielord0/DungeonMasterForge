@@ -142,6 +142,13 @@
       "assetKey": "art/bugbear-champion-9a6105a0f000.webp",
       "sha256": "8dc3c33265635f93d9a41d3059c2bd315a0b6af5a4969d407c7f717840f39f31",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bugbear Chief",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bugbear-chief-c2b9f323e6f2.webp",
+      "sha256": "90b8efc3e038b15d8ac786bc8662a039633e655811d357d65471b73d0849974c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
