@@ -157,6 +157,13 @@
       "assetKey": "art/adult-white-dragon-3c8d037d6a22.webp",
       "sha256": "6c0323a2170af34a5e7f192a21e78a845e12d265d4bae04b8267b2642ac8dcb7",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult Wind Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-wind-dragon-c9a68e9769d1.webp",
+      "sha256": "efd061f06cb262f68ffe29f27058db3ec0964429f54cd0177ba1f577369c326b",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
