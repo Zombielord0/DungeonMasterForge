@@ -464,6 +464,13 @@
       "assetKey": "art/black-knight-commander-ad9af1cb6b9a.webp",
       "sha256": "31611ecb8e17dbdaba9e91b5fd722749c1a5bc19b17c87f6449a89971ddb0311",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Patch",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-patch-a24c666dbb5f.webp",
+      "sha256": "50847b1d0b1bdfd6bc08d32e6e27b62ace37c4973616648abaccb8f7bf2d2adc",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
