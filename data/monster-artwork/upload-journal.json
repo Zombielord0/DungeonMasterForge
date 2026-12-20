@@ -422,6 +422,13 @@
       "assetKey": "art/dire-owlbear-2c421aa780e2.webp",
       "sha256": "5e99636e7167deb044df55406e016176470f57307587e154ec9d403ee198242b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dire Pangolin",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dire-pangolin-d6e800e71e3d.webp",
+      "sha256": "f0b4ed071dd3b28f2321901fedb595cecc7977d8e0b9f489b8bc10ce075b8717",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
