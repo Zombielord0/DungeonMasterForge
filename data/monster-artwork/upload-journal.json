@@ -737,6 +737,13 @@
       "assetKey": "art/dragon-chosen-317f2dca8149.webp",
       "sha256": "1fdd02214a9e8cab802b4382eb209896fce79629f719dd7ffe60cab5d8298096",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dragon Eel",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dragon-eel-261abca505bd.webp",
+      "sha256": "721a73257008ac8842d9700b75795e0dca165c14e43a40d070bd657f10102bfe",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
