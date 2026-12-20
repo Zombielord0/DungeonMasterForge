@@ -282,6 +282,13 @@
       "assetKey": "art/arachnocrat-58342d6d6ea0.webp",
       "sha256": "1b3b6148fa8e7e33009ed89ee9ed8c4dcb11763600b17a4f9d1d5d9032660b6d",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Aranea",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/aranea-37ce403bca5d.webp",
+      "sha256": "39ef29f271b6692356c9ee3648371bf7e51cca16ff243c8911bec0126d07a708",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
