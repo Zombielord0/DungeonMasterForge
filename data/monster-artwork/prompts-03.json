@@ -1531,7 +1531,9 @@
     "key": "darakhul high priestess",
     "name": "Darakhul High Priestess",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Darakhul High Priestess, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/darakhul-high-priestess-7e60d5a13333.webp",
+    "sha256": "65ad1e601bfef0d37add61f6bfe16544315c5739b13671a14d2b4534de2cdf16"
   },
   {
     "key": "darakhul shadowmancer",
