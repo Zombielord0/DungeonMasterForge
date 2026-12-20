@@ -423,6 +423,13 @@
       "assetKey": "art/alligator-turtle-5135ba38e433.webp",
       "sha256": "5db6220a3d5d5d37ef5fe325cc02c21aa2fc0126cd8338847ebc84e6b6f93e64",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Allip",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/allip-412b18d4c0ba.webp",
+      "sha256": "7d49cc707b28ba757fd7cb05eaded3728e911177b7a573268b2fc1ac69516e95",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
