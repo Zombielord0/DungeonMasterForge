@@ -709,6 +709,13 @@
       "assetKey": "art/awakened-shrub-4981f58c65cb.webp",
       "sha256": "8a76dc32c9148fb9619d10996717bbfd865b961ad6d2521867b4ba27432b1af4",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Awakened Tree",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/awakened-tree-cd7da89b9ac2.webp",
+      "sha256": "2789dc45fe398d0e8352c9618f270e065daf921982fe7bb8c14f87bccf471940",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
