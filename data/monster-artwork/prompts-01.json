@@ -119,13 +119,17 @@
     "key": "aboleth",
     "name": "Aboleth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aboleth, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aboleth-51ca40fca628.webp",
+    "sha256": "52bd02297707ba3c27060a80b652e81ff89134c179890f8de34aa9b2c9dd08a0"
   },
   {
     "key": "aboleth, nihilith",
     "name": "Aboleth, Nihilith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aboleth, Nihilith, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aboleth-nihilith-d188b16bec04.webp",
+    "sha256": "fc92712c5631c4f310c26c8727a76c083997d77dea7e951bc9c44e3d12276874"
   },
   {
     "key": "abominable beauty",
