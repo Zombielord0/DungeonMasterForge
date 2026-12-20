@@ -93,6 +93,13 @@
       "assetKey": "art/brown-bear-0dc5f28205ab.webp",
       "sha256": "6ddd5f87b6f35e6eaa8710a9f356f8a43162a65ffb3eb9f0d413eb45f1a6113d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Brownie",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/brownie-3434cdefba71.webp",
+      "sha256": "39a5a9921db4237a4826a624dbfa62256d7f003b2dadbb0a8ca2b747a766ff0b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
