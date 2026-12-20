@@ -72,6 +72,13 @@
       "assetKey": "art/deep-one-hybrid-priest-390e43ad6995.webp",
       "sha256": "e0294f5aff4f03a4d1214d9bac53dee757d73e75cadae9150012ab17488b4547",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Deep One Priest",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/deep-one-priest-8b0e9b7e89c9.webp",
+      "sha256": "21f8a924088eb82252b9096107127e7bb92b83b1eb49d5f03f87940ea4924a25",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
