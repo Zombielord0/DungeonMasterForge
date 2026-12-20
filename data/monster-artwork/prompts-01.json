@@ -1243,7 +1243,9 @@
     "key": "anduin wrynn",
     "name": "Anduin Wrynn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Anduin Wrynn, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/anduin-wrynn-62fae6f3f9cc.webp",
+    "sha256": "e085d58682d92595aa15d51744885e5772cd1ba72222bdf14bf416bd58ae7c00"
   },
   {
     "key": "angatra",
