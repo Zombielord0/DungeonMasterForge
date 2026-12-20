@@ -19,13 +19,17 @@
     "key": "aarakocra",
     "name": "Aarakocra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aarakocra. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aarakocra-b9f82ed35d90.webp",
+    "sha256": "752ea9738b6eaeb1c84d010a23dee05fcc87901f8a2f367bd2668a16d187ed3c"
   },
   {
     "key": "aarakocra aeromancer",
     "name": "Aarakocra Aeromancer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aarakocra Aeromancer, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aarakocra-aeromancer-cc9ba50cbbf3.webp",
+    "sha256": "28be0c48bdf9b1072bd142bc847c3348ddaacffa3dce52e93fc7d666b7559227"
   },
   {
     "key": "aarakocra skirmisher",
