@@ -408,6 +408,13 @@
       "assetKey": "art/dipsa-b904636c0f88.webp",
       "sha256": "d17c7898ef357a35652cfde17d4fa1c549a8f4caa323b3aba8a512d053dd81a4",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dire Lionfish",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dire-lionfish-f87907139f21.webp",
+      "sha256": "d87fa832e970cd3a6bfeafc336ff1fdb226b052811d5da2df731ddf8d531cce9",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
