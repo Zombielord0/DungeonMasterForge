@@ -387,6 +387,13 @@
       "assetKey": "art/conjurer-wizard-0a6c0cb2a736.webp",
       "sha256": "839c0b37ae94f36c12661a822db3b9525e48ec74ccbd42a5cb7c10356643435c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Conniption Bug",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/conniption-bug-69f9f18472f8.webp",
+      "sha256": "8629a2cbfbdcadc78fe13fbccbfe6ccf72e094c6b0fbc351c52a4334f5150784",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
