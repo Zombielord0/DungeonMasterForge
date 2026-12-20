@@ -562,6 +562,13 @@
       "assetKey": "art/dolphin-delighter-bb7c5fc4bf92.webp",
       "sha256": "1537fa29fcaa1461effedb3e35e96bd24d305133084bc617210cb2619aac4d4d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Domestic Wonder",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/domestic-wonder-583567fb782b.webp",
+      "sha256": "fb46c6b2cd7bf414461a75b36348c8127ba2c3600cb8f029dfe30c2a074e965b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
