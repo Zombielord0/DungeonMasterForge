@@ -3,7 +3,9 @@
     "key": "a-mi-kuk",
     "name": "A-mi-kuk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of A-mi-kuk, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/a-mi-kuk-ced88fad12f4.webp",
+    "sha256": "2c41b79c1dc3944fbf34b67ffe6e46632f9d208a0705b753001aedb9cd8dc7fa"
   },
   {
     "key": "aalpamac",
