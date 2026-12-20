@@ -877,6 +877,13 @@
       "assetKey": "art/balara-1358e6972c10.webp",
       "sha256": "14973218ecf271f4376827f003d5530f1c5eb5e86e842831063c9e3fa9e41974",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Baleful Miasma",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/baleful-miasma-e6758a7495f9.webp",
+      "sha256": "4f7ac430bba2ef3bba7effd6cab7a82ce7f8c1db11c6d134264e7cc70c3b9377",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
