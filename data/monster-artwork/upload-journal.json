@@ -289,6 +289,13 @@
       "assetKey": "art/devilbound-gnome-677b7f88f112.webp",
       "sha256": "28b27ebdbbbb1f64a4955d8da03ad74a6ef3a82ab2ffa1b73285b9f87033c653",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Devilbound Gnomish Prince",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/devilbound-gnomish-prince-e1635d1a71b7.webp",
+      "sha256": "1e98a89969758a24fb6a7ea824b9d8166165a55c0bd25649438949ff903fb9fe",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
