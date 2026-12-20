@@ -160,7 +160,8 @@
     "test:c7-items": "node tools/build.mjs --quiet && node test/e2e/c7-items.cjs",
     "test:item-qa": "node tools/build.mjs --quiet && node test/e2e/item-qa.cjs",
     "test:item-qa2": "node tools/build.mjs --quiet && node test/e2e/item-qa2.cjs",
-    "test:item-qa3": "node tools/build.mjs --quiet && node test/e2e/item-qa3.cjs"
+    "test:item-qa3": "node tools/build.mjs --quiet && node test/e2e/item-qa3.cjs",
+    "test:item-qa4": "node tools/build.mjs --quiet && node test/e2e/item-qa4.cjs"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12",

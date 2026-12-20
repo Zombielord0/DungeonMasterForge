@@ -2023,7 +2023,7 @@ async function encClick(ev) {
   if (a === "dupEnc" && e) {
     const copy = JSON.parse(JSON.stringify(e)), idMap = {};
     copy.id = uid("e"); copy.name = (e.name || "Encounter") + " (copy)"; copy.status = "Planned"; copy.round = 0; copy.turn = null; copy.startedAt = 0; copy.pcInit = {}; copy.prompts = []; copy.casts = {}; copy.combatHistory = []; delete copy.xpAwarded; delete copy.recapped; delete copy.allDownAsked;
-    copy.enemies = copy.enemies.filter(x => !x.summoned && !x.fungal).map(x => { const nid = uid("m"); idMap[x.id] = nid; x.id = nid; x.hp = x.max; x.init = ""; x.cond = ""; delete x.conds; delete x.conc; delete x.legendaryResistanceUsed; delete x.econ; delete x.legLeft; return x; });
+    copy.enemies = copy.enemies.filter(x => !x.summoned && !x.fungal).map(x => { const nid = uid("m"); idMap[x.id] = nid; x.id = nid; x.hp = x.max; x.init = ""; x.cond = ""; delete x.conds; delete x.looted; delete x.conc; delete x.legendaryResistanceUsed; delete x.econ; delete x.legLeft; return x; });
     if (copy.bossKit) { const k = bossFresh(bossConfig({ ...copy.bossKit.config, owner: idMap[copy.bossKit.config.owner] || "" })); copy.bossKit = k; }
     c.encounters.splice(c.encounters.indexOf(e) + 1, 0, copy); Store.save(c); renderTracker(); toast(`Copied “${e.name}”. The copy starts fresh.`);
     document.getElementById("enc-" + copy.id)?.scrollIntoView({ block: "center" }); return;
@@ -2039,6 +2039,12 @@ async function encClick(ev) {
     const lv = partyChars(c).filter(x => x.pc).map(x => totalLv(x.pc)).filter(n => n > 0);
     if (!lv.length) { toast("No hero with a saved sheet is in this campaign's party yet."); return; }
     e.level = clamp(Math.round(lv.reduce((x, y) => x + y, 0) / lv.length), 1, 20); Store.save(c); rerenderEnc(c, e); toast(`Level set to ${e.level} from your party (${lv.join(", ")}).`); return;
+  }
+  if (a === "foeloot" && m && e) {
+    if (m.looted) { toast(`${m.name}'s loot is already on the Loot tab.`); return; }
+    c.loot = c.loot || [];
+    c.loot.unshift({ id: uid("l"), item: `Loot from ${m.name}`, holder: "", value: "", notes: `Dropped by ${m.name} in ${e.name || "an encounter"}. Edit this to what it carried.`, encId: e.id });
+    m.looted = true; Store.save(c); rerenderEnc(c, e); if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) fightRender({ keepAmounts: true }); toast(`${m.name}'s loot added to the Loot tab`); return;
   }
   if (a === "revealOnTurn" && m) { m.revealOnTurn = !m.revealOnTurn; Store.save(c); rerenderEnc(c, e); if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) fightRender({ keepAmounts: true }); toast(m.revealOnTurn ? `${m.name} will be revealed when its turn comes` : `${m.name} stays hidden until you reveal it`); return; }
   if ((a === "legres" || a === "legact") && m) {
