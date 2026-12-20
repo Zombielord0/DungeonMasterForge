@@ -58,6 +58,13 @@
       "assetKey": "art/animated-bearskin-rug-cb539b05d6fe.webp",
       "sha256": "05a34994e5b77c4effe464532722b203e0995d87243958bb838aac2cb25c4d9e",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Animated Breath",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/animated-breath-2a233e1ec349.webp",
+      "sha256": "6c0f7717216419067f02acaf705aab35672c16d227e8b5d19b41d335744bf9bd",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
