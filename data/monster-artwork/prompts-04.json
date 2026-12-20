@@ -115,121 +115,161 @@
     "key": "deathsworn elf",
     "name": "Deathsworn Elf",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deathsworn Elf, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deathsworn-elf-9a4370d55283.webp",
+    "sha256": "142d64f6e23de655a07404c1bf89e854feb29c11cf63e94c33026b4acf51ff09"
   },
   {
     "key": "deathweaver",
     "name": "Deathweaver",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deathweaver, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deathweaver-3045786ad91b.webp",
+    "sha256": "33d19ddb520d17dd9841e692891762c8cee71a8b2d9ed41c00e17e8bad1134ab"
   },
   {
     "key": "deathwisp",
     "name": "Deathwisp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deathwisp, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deathwisp-05ddec7a2507.webp",
+    "sha256": "3b89c5640093ee71f74716c834ba090737e5489b205b612107bfdfd46e61a4d9"
   },
   {
     "key": "deep dragon wyrmling",
     "name": "Deep Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deep Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deep-dragon-wyrmling-bb64f82a5fc2.webp",
+    "sha256": "f0df7dfd2e0ba3b661355db458419384c53bd5b0e3f2f074c4eb2cceed01921e"
   },
   {
     "key": "deep drake",
     "name": "Deep Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deep Drake, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deep-drake-f4c5d7b876f9.webp",
+    "sha256": "f263e37753b1fd56a68e3d7f065042b7d11bef488cc6246446752af7e134de18"
   },
   {
     "key": "deep gnome",
     "name": "Deep Gnome",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deep Gnome, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deep-gnome-e5912b63d4a8.webp",
+    "sha256": "549bf7ad7f6d0a21deda4a23ccee786db4422a16e6f4f644aea0aeb3fa8a0cd3"
   },
   {
     "key": "deep gnome (svirfneblin)",
     "name": "Deep Gnome (Svirfneblin)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deep Gnome (Svirfneblin), creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deep-gnome-svirfneblin-3e1fe37dfef3.webp",
+    "sha256": "32c3fbe4e376fab6439a2013a2308740e581018778b94bf32aea1ee9d514a3ba"
   },
   {
     "key": "deep one",
     "name": "Deep One",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deep One, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deep-one-80097609870b.webp",
+    "sha256": "391c005ed246b18692fe293b013cbb2643b4a72e00fd7bf1baf60b5fb685319e"
   },
   {
     "key": "deep one archimandrite",
     "name": "Deep One Archimandrite",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deep One Archimandrite, creature type humanoid, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deep-one-archimandrite-49de7edf151a.webp",
+    "sha256": "ad405291ddf3cdfa19db30b4797fe2e1892ee0832348b6a92b33b466e9be079b"
   },
   {
     "key": "deep one hybrid priest",
     "name": "Deep One Hybrid Priest",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deep One Hybrid Priest, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deep-one-hybrid-priest-390e43ad6995.webp",
+    "sha256": "e0294f5aff4f03a4d1214d9bac53dee757d73e75cadae9150012ab17488b4547"
   },
   {
     "key": "deep one priest",
     "name": "Deep One Priest",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deep One Priest, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deep-one-priest-8b0e9b7e89c9.webp",
+    "sha256": "21f8a924088eb82252b9096107127e7bb92b83b1eb49d5f03f87940ea4924a25"
   },
   {
     "key": "deep rothé",
     "name": "Deep Rothé",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deep Rothé. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deep-rothe-a4f6cf9b749e.webp",
+    "sha256": "6b6879f409917bb3915cb3cbbb6e10c60d5b5d3d2a2edad963153d0f80ae5178"
   },
   {
     "key": "deep scion",
     "name": "Deep Scion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deep Scion. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deep-scion-a39d00b12138.webp",
+    "sha256": "ddf3f9e862ee6447e8cc0208b099fbb62b764f9a6b3bb41d797445f3ec50a550"
   },
   {
     "key": "deep troll",
     "name": "Deep Troll",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deep Troll, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deep-troll-2162ae3d117f.webp",
+    "sha256": "f4cd016901a5ad043059fd9b6f28dc8b013ef63441556471dd001dcb4b25d1d5"
   },
   {
     "key": "deer",
     "name": "Deer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deer, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deer-1222d2072326.webp",
+    "sha256": "fbdc7a1df911dd7f3683d61368fa0d8ecf636feb84a02feeb8ed606c42069b5e"
   },
   {
     "key": "degenerate titan",
     "name": "Degenerate Titan",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Degenerate Titan, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/degenerate-titan-2eb541a9c74d.webp",
+    "sha256": "085dab4de879d67697b06be3c18ef8acc320b2151a928773d7a23489ce81c002"
   },
   {
     "key": "deinonychus",
     "name": "Deinonychus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deinonychus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deinonychus-374a115885d4.webp",
+    "sha256": "e05f0ee516b41b6c4aa648d1c32caad8bfd9c9a6481548d7f448191e103ad219"
   },
   {
     "key": "demilich",
     "name": "Demilich",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Demilich, creature type undead, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/demilich-116ae23c07b9.webp",
+    "sha256": "c201d1ddf354783d00413a6e0fcb3351f981076e6d024ad642fe5bef2837a407"
   },
   {
     "key": "demobat",
     "name": "Demobat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Demobat, creature type fiend, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/demobat-d13a25819678.webp",
+    "sha256": "d958c29957cbbebd52b258e86b23f1a4f6a9ebb2a063d83c0131ecc15d2d6591"
   },
   {
     "key": "demodog",
     "name": "Demodog",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Demodog, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/demodog-16d09f740a9b.webp",
+    "sha256": "66635d77376d13ece57cbd710eff6710c277ef8cd9fe13df858a6a51b4936080"
   },
   {
     "key": "demodragon",
@@ -259,67 +299,89 @@
     "key": "demon, inciter",
     "name": "Demon, Inciter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Demon, Inciter, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/demon-inciter-a7009f7ef860.webp",
+    "sha256": "d573369330136e8c23b5aa745f6d5cc075e4f4442e0fa763fcdf25c39b8ee163"
   },
   {
     "key": "demon, kogukhpak",
     "name": "Demon, Kogukhpak",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Demon, Kogukhpak, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/demon-kogukhpak-d38b8b983160.webp",
+    "sha256": "53e5e0f7d6f192e4ef723c8716742276cea607e36df83a26ec2e607965876cae"
   },
   {
     "key": "demon, leech",
     "name": "Demon, Leech",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Demon, Leech, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/demon-leech-8935a90be983.webp",
+    "sha256": "768e5da315b2aa4a6594d89ae1d0e95214c53f82f1ca1a8eddf064d2a451ce59"
   },
   {
     "key": "demon, maha",
     "name": "Demon, Maha",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Demon, Maha, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/demon-maha-38ef3799907b.webp",
+    "sha256": "4b1141954f9f20576f6123eae82d92e1d132a0ecf8b123a75fa5ef5fe497082c"
   },
   {
     "key": "demon, vetala",
     "name": "Demon, Vetala",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Demon, Vetala, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/demon-vetala-1c6ea09dca23.webp",
+    "sha256": "da3352021ca1768ccd34af3bd0ae6499f7580dd04874467c12fb19d6293c988a"
   },
   {
     "key": "derendian moth abomination",
     "name": "Derendian Moth Abomination",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Derendian Moth Abomination, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/derendian-moth-abomination-18c622359ca2.webp",
+    "sha256": "a775edf0c03f0f02e21bbf2c714b2bf3b2edeb919877ad17145a685a9cb865ed"
   },
   {
     "key": "derro",
     "name": "Derro",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Derro. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/derro-a65feddd1514.webp",
+    "sha256": "20144c23b263c2de8dc015c3ec799504d752a786dda1dd562a1e8a66117ae0d6"
   },
   {
     "key": "derro explorer",
     "name": "Derro Explorer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Derro Explorer, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/derro-explorer-203cfbc084eb.webp",
+    "sha256": "e2348916587a1f0a5ab62e7ddc657aa3fbd2d8ac0de40afe15e2219d0e5d64a0"
   },
   {
     "key": "derro fetal savant",
     "name": "Derro Fetal Savant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Derro Fetal Savant, creature type humanoid, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/derro-fetal-savant-2068108cc00e.webp",
+    "sha256": "00fdb17aea599f90ec97df898ee06b0f075279e4690ba5bb5b835e114aea81b4"
   },
   {
     "key": "derro guard",
     "name": "Derro Guard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Derro Guard, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/derro-guard-32fee21faee6.webp",
+    "sha256": "fdeae990b671b4c6991ad9c78ff692c42711c90f2da762157595a5dac585ab80"
   },
   {
     "key": "derro savant",
     "name": "Derro Savant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Derro Savant. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/derro-savant-dab076a60e88.webp",
+    "sha256": "0f25ed6fd393fce325daa70627b123bc72a905ec72fd451c60c92ae9a83b4918"
   },
   {
     "key": "derro shadow antipaladin",
@@ -385,733 +447,977 @@
     "key": "deva",
     "name": "Deva",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deva, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deva-542543d47d5c.webp",
+    "sha256": "a382c2bcd089b7ae4137d20e1dd208bff49e98646725efd6a00e975c22c887dd"
   },
   {
     "key": "devil bough",
     "name": "Devil Bough",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devil Bough, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devil-bough-9d72e9e03ab6.webp",
+    "sha256": "0ce595ce494ca5aa65f30597f6a00a4b4232e6f97432ae207b57e21c2078bef0"
   },
   {
     "key": "devil shark",
     "name": "Devil Shark",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devil Shark, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devil-shark-af9c5916e1bc.webp",
+    "sha256": "4f5930f4c87f7a00440a4a2524618db8b811a8d6376e0ecb4d5051efa8395643"
   },
   {
     "key": "devil, devilflame juggler",
     "name": "Devil, Devilflame Juggler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devil, Devilflame Juggler, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devil-devilflame-juggler-dafae7c26b06.webp",
+    "sha256": "b24b9caf08ef521a065e13e01fb3352140518df578212fde22f5d2af482a449e"
   },
   {
     "key": "devil, infernal tutor",
     "name": "Devil, Infernal Tutor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devil, Infernal Tutor, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devil-infernal-tutor-0af78f530f28.webp",
+    "sha256": "f2e9f43e836aa846dbb27c5d3f676e9c06d9cbaa3658d618b2eae2dba4930e3f"
   },
   {
     "key": "devil, infernal tutor, lesser",
     "name": "Devil, Infernal Tutor, Lesser",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devil, Infernal Tutor, Lesser, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devil-infernal-tutor-lesser-ce5f10aaf545.webp",
+    "sha256": "f6d75c945d0e153887293ca93528b55d849556ab9792a093e25a61f95c9d709c"
   },
   {
     "key": "devil, maelstrom",
     "name": "Devil, Maelstrom",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devil, Maelstrom, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devil-maelstrom-a5b31709d74a.webp",
+    "sha256": "197992fe07b1fd1a19471ac23ef7e1805c15ac8cd880028c5c9411e5103e11da"
   },
   {
     "key": "devil, moldering",
     "name": "Devil, Moldering",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devil, Moldering, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devil-moldering-af770c37df13.webp",
+    "sha256": "0bc78a8f09ce925d3f7054836aaac815dfcaf09d58cb32e8de61ca7959e3825d"
   },
   {
     "key": "devil, rimepacted",
     "name": "Devil, Rimepacted",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devil, Rimepacted, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devil-rimepacted-1614ad1f177d.webp",
+    "sha256": "679fba95c73595915479e89b7d6545251b8f9706ea79afc9d2409c7b7ac06e63"
   },
   {
     "key": "devilbound gnome",
     "name": "Devilbound Gnome",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devilbound Gnome, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devilbound-gnome-677b7f88f112.webp",
+    "sha256": "28b27ebdbbbb1f64a4955d8da03ad74a6ef3a82ab2ffa1b73285b9f87033c653"
   },
   {
     "key": "devilbound gnomish prince",
     "name": "Devilbound Gnomish Prince",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devilbound Gnomish Prince, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devilbound-gnomish-prince-e1635d1a71b7.webp",
+    "sha256": "1e98a89969758a24fb6a7ea824b9d8166165a55c0bd25649438949ff903fb9fe"
   },
   {
     "key": "devkarin lich",
     "name": "Devkarin Lich",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devkarin Lich. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devkarin-lich-79aff6b0e5af.webp",
+    "sha256": "c843e1e8a1708af0c706e8637aec9458867d441cbc7217f19aece6ba18baee2d"
   },
   {
     "key": "devourer",
     "name": "Devourer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devourer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devourer-8bddc2a13dad.webp",
+    "sha256": "58b363bd7036e5fb9e772b8f6f69a763dfa67d4bc6dff7ad7e6ffcd4588e5ac9"
   },
   {
     "key": "devouring angel",
     "name": "Devouring Angel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Devouring Angel, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/devouring-angel-d6190d2ad264.webp",
+    "sha256": "2fd2231e6cf4600a6962b0d41f2d55f28ffc856c700f89f6546968d75fcf9d6b"
   },
   {
     "key": "dhampir",
     "name": "Dhampir",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dhampir, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dhampir-829e9b1bea14.webp",
+    "sha256": "dd34be0cc3655b7f00b9b1c5d45d181b573186489e2c2cb678ab349f696952d8"
   },
   {
     "key": "dhampir commander",
     "name": "Dhampir Commander",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dhampir Commander, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dhampir-commander-75167f3a2495.webp",
+    "sha256": "857c530a27bbb486ff4af9b6e90604dc37dfee67194743ccb85bb003a5d4c20c"
   },
   {
     "key": "dhergoloth",
     "name": "Dhergoloth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dhergoloth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dhergoloth-c5c4c781145a.webp",
+    "sha256": "bcb1128cd3722d8cd7a5ef7afc2b1d8aea7cb3231f440daf3a44c577625bc51a"
   },
   {
     "key": "dimensional shambler",
     "name": "Dimensional Shambler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dimensional Shambler, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dimensional-shambler-691fc5048afd.webp",
+    "sha256": "3816ec3ffc68617503c978ffdfc96f73d58e178d5d385496684539a7e940ce78"
   },
   {
     "key": "dimetrodon",
     "name": "Dimetrodon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dimetrodon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dimetrodon-573c8badd364.webp",
+    "sha256": "e45d432119e692756ba634e45ca228e182563fad3a22943ad93fb72fbeb01423"
   },
   {
     "key": "diminution drake",
     "name": "Diminution Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Diminution Drake, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/diminution-drake-b2f134710b36.webp",
+    "sha256": "83d4037675f76b9090fbd2f2e32f419a0499a9fa891ff84f8d2df35fc1579032"
   },
   {
     "key": "dinosaur, guardian archaeopteryx",
     "name": "Dinosaur, Guardian Archaeopteryx",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dinosaur, Guardian Archaeopteryx, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dinosaur-guardian-archaeopteryx-8d9c484cd970.webp",
+    "sha256": "83885cc5ac95bc4992d54905ef5f89aae779cde6f8dbf78826641a4aa0b140cf"
   },
   {
     "key": "dinosaur, jeholopterus",
     "name": "Dinosaur, Jeholopterus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dinosaur, Jeholopterus, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dinosaur-jeholopterus-63b65f232dd8.webp",
+    "sha256": "576ee3cbc2d27228747b11d0be1141e3dd974c5f43d3c98cfe37369ab68268d8"
   },
   {
     "key": "dinosaur, razorfeather raptor",
     "name": "Dinosaur, Razorfeather Raptor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dinosaur, Razorfeather Raptor, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dinosaur-razorfeather-raptor-b794f9662011.webp",
+    "sha256": "28501690056042b371b8544a7149bd60b1fa7f9ed919a9edb350eef96607b465"
   },
   {
     "key": "dinosaur, therizinosaurus",
     "name": "Dinosaur, Therizinosaurus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dinosaur, Therizinosaurus, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dinosaur-therizinosaurus-98a2bc96c5c7.webp",
+    "sha256": "405f1a57fe285013a2aaa286d1cf14d696a868a01e623c212eb6910d6da6287e"
   },
   {
     "key": "dinosaur, thundercall hadrosaur",
     "name": "Dinosaur, Thundercall Hadrosaur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dinosaur, Thundercall Hadrosaur, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dinosaur-thundercall-hadrosaur-197e7c034ef0.webp",
+    "sha256": "8cafe6fcf47cb7fccdaaace80aed14627fd3be315c94d80817d1934769c1d126"
   },
   {
     "key": "diomedian horse",
     "name": "Diomedian Horse",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Diomedian Horse, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/diomedian-horse-8d1a165ff502.webp",
+    "sha256": "d1f64a96934567ce4555992c79b7eb8a5c98fbf27768b9d94e456d758958efe9"
   },
   {
     "key": "dipsa",
     "name": "Dipsa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dipsa, creature type ooze, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dipsa-b904636c0f88.webp",
+    "sha256": "d17c7898ef357a35652cfde17d4fa1c549a8f4caa323b3aba8a512d053dd81a4"
   },
   {
     "key": "dire lionfish",
     "name": "Dire Lionfish",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dire Lionfish, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dire-lionfish-f87907139f21.webp",
+    "sha256": "d87fa832e970cd3a6bfeafc336ff1fdb226b052811d5da2df731ddf8d531cce9"
   },
   {
     "key": "dire owlbear",
     "name": "Dire Owlbear",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dire Owlbear, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dire-owlbear-2c421aa780e2.webp",
+    "sha256": "5e99636e7167deb044df55406e016176470f57307587e154ec9d403ee198242b"
   },
   {
     "key": "dire pangolin",
     "name": "Dire Pangolin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dire Pangolin, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dire-pangolin-d6e800e71e3d.webp",
+    "sha256": "f0b4ed071dd3b28f2321901fedb595cecc7977d8e0b9f489b8bc10ce075b8717"
   },
   {
     "key": "dire troll",
     "name": "Dire Troll",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dire Troll. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dire-troll-661a155be3c0.webp",
+    "sha256": "e56fd6c03afb51499e14665a9df3a9bdc988fa820249ae78b3002b737c073768"
   },
   {
     "key": "dire wildebeest",
     "name": "Dire Wildebeest",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dire Wildebeest, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dire-wildebeest-4df601595dc9.webp",
+    "sha256": "98338df14bcf44c96ce2ee0a6b17fee4c00299101372261c7038461282d52546"
   },
   {
     "key": "dire wolf",
     "name": "Dire Wolf",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dire Wolf, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dire-wolf-aff8daaff576.webp",
+    "sha256": "97121fbde22bc38528915a34e82510238a8b747bf3538bb07e1e25eb0d5e7ab0"
   },
   {
     "key": "dire worg",
     "name": "Dire Worg",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dire Worg, creature type fey, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dire-worg-cee5c33e4d06.webp",
+    "sha256": "16017fda5ef226d92f74c5080174517e6382c5aec975b0686b08b293279dcdc9"
   },
   {
     "key": "displacer beast",
     "name": "Displacer Beast",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Displacer Beast, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/displacer-beast-bbf58e5b425d.webp",
+    "sha256": "c693ea6dc92bbdf3d0373c875310f11c0ea40102d56dd25e973fe4b75868f1af"
   },
   {
     "key": "dissimortuum",
     "name": "Dissimortuum",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dissimortuum, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dissimortuum-eb5272bdd38d.webp",
+    "sha256": "3a5a09bb21ee46ac40bab5a7510fba5a4ad2b5943230205f3249d101bec0e8a0"
   },
   {
     "key": "div",
     "name": "Div",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Div, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/div-87aae57b12b1.webp",
+    "sha256": "6473720fd635c4f4626a5e3bf1292acea4ea793fee7f6f6c089bcef33572543c"
   },
   {
     "key": "diviner",
     "name": "Diviner",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Diviner. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/diviner-01baae7aa63d.webp",
+    "sha256": "a552c8bcc46e30894b06e0e2beff475b4df0375b4fd9ba6d58d9a13124922769"
   },
   {
     "key": "diviner archmage",
     "name": "Diviner Archmage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Diviner Archmage, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/diviner-archmage-951583ef2b03.webp",
+    "sha256": "f0b9678211ff75be18c4a13baf59126c7e80c5678f254f80c6efde9a4d4dbd1c"
   },
   {
     "key": "diviner wizard",
     "name": "Diviner Wizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Diviner Wizard. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/diviner-wizard-d5a311ae473e.webp",
+    "sha256": "d75d2cb500db92d053ec5d12022ff2ad830446a1d64976a81ac211266d93faad"
   },
   {
     "key": "diving gel",
     "name": "Diving Gel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Diving Gel, creature type ooze, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/diving-gel-c93892a2508a.webp",
+    "sha256": "c32d2914c5058fa6c606c11bb64e05a50b0ca52268492a37efac69f72454ea74"
   },
   {
     "key": "djinni",
     "name": "Djinni",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Djinni, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/djinni-e935d9e76aa9.webp",
+    "sha256": "b6325ba907419a1e1ac6536c3271f8662f2e61b5a0a6c1269fb191082d5d36ca"
   },
   {
     "key": "dogmole",
     "name": "Dogmole",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dogmole, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dogmole-447efe20916e.webp",
+    "sha256": "b148ce746eb86af7329817742680e661f5986394184158e02237dd6d8504a21f"
   },
   {
     "key": "dogmole juggernaut",
     "name": "Dogmole Juggernaut",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dogmole Juggernaut, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dogmole-juggernaut-6fb7820b7e86.webp",
+    "sha256": "9b4851a32244bfd4d49e7e619e287d6a8497d5963703f621d75684cb4ae6a331"
   },
   {
     "key": "dokkaebi",
     "name": "Dokkaebi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dokkaebi, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dokkaebi-9d45ec870ce9.webp",
+    "sha256": "b6a1b2c9fe9cf106b327fc74abcb726e5757d3e431ebaf54e6ce05335e7f465a"
   },
   {
     "key": "dolgaunt",
     "name": "Dolgaunt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dolgaunt. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dolgaunt-47297e164310.webp",
+    "sha256": "2782e629e48d7c9304c25609196be83f80ebd1bd02fbbcd59f7418752b3cdeb0"
   },
   {
     "key": "dolgrim",
     "name": "Dolgrim",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dolgrim. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dolgrim-94288c50892d.webp",
+    "sha256": "77b347ec09feb351efd96b349a799c7b3ad5286dcad449cd706f885157a5aa2d"
   },
   {
     "key": "dolphin",
     "name": "Dolphin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dolphin. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dolphin-ebca8d26fa97.webp",
+    "sha256": "c0679880d8c1d2a7fa450b2dddf5c47357becb753181e4fac7a3b65aebd5a4fb"
   },
   {
     "key": "dolphin delighter",
     "name": "Dolphin Delighter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dolphin Delighter. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dolphin-delighter-bb7c5fc4bf92.webp",
+    "sha256": "1537fa29fcaa1461effedb3e35e96bd24d305133084bc617210cb2619aac4d4d"
   },
   {
     "key": "domestic wonder",
     "name": "Domestic Wonder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Domestic Wonder, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/domestic-wonder-583567fb782b.webp",
+    "sha256": "fb46c6b2cd7bf414461a75b36348c8127ba2c3600cb8f029dfe30c2a074e965b"
   },
   {
     "key": "domovoi",
     "name": "Domovoi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Domovoi, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/domovoi-a1e4ab048107.webp",
+    "sha256": "e92fa3901fe4ae09284cd8f8bd0da4d840d44b6e4223741ab32097ccf49d11e3"
   },
   {
     "key": "donkey",
     "name": "Donkey",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Donkey, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/donkey-4436a825f84b.webp",
+    "sha256": "13961b0e5a700db64303778a73d904fc9fa2268bd14563d266e89d359fb789f7"
   },
   {
     "key": "doom creeper",
     "name": "Doom Creeper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Doom Creeper, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/doom-creeper-6329a7a602d3.webp",
+    "sha256": "24d8d8cfa7b02a0f7e85d0aa0512311ae6126d434bf086a70ab82c45e0874fb7"
   },
   {
     "key": "doom golem",
     "name": "Doom Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Doom Golem, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/doom-golem-b63915c0d258.webp",
+    "sha256": "fbe74698f282c82253e2b4fc175e5800ce68d6cf761b2c5f6a3d1d1290d638f2"
   },
   {
     "key": "doomguard",
     "name": "Doomguard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Doomguard, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/doomguard-ac0b78a579e7.webp",
+    "sha256": "5b12c9c7db3b792cbabace10386d5b9a5b346cc6a50cdcc06d2d8e1249944aeb"
   },
   {
     "key": "doomwake giant",
     "name": "Doomwake Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Doomwake Giant. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/doomwake-giant-5cdec95d04c6.webp",
+    "sha256": "1a8a2c8b490d0564b47704b505431b771291429d24d584d042f6011193a925b1"
   },
   {
     "key": "doppelganger",
     "name": "Doppelganger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Doppelganger, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/doppelganger-3014b38aeab9.webp",
+    "sha256": "4506debc0fb1e794072972e7f4e12e5cc0719932f3bd2abdcd883d179b5ed5c4"
   },
   {
     "key": "doppelixir",
     "name": "Doppelixir",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Doppelixir, creature type ooze, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/doppelixir-f9cb1f8d4f4a.webp",
+    "sha256": "2956158ffce514f9847d8bd76ec0df0f39ed8e259e7adaa81d8bbe30f1b8e87c"
   },
   {
     "key": "doppelrat",
     "name": "Doppelrat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Doppelrat, creature type monstrosity, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/doppelrat-69599f0e7309.webp",
+    "sha256": "6c0c405874a59276bf07395a257c74aa220ce521dcad701070c6081ec6609f0c"
   },
   {
     "key": "dorreq",
     "name": "Dorreq",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dorreq, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dorreq-925de0e1d5fd.webp",
+    "sha256": "69ca80cd32bb368994e5a85645dd1639493adb5779bbd4bc4303b63cc74aa097"
   },
   {
     "key": "dracohydra",
     "name": "Dracohydra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dracohydra. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dracohydra-9ed949e549a8.webp",
+    "sha256": "5b540f481074bab6e83955b5d3879a7c3a5cd29005be52a457d90284d2d291e1"
   },
   {
     "key": "dracolich",
     "name": "Dracolich",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dracolich, creature type undead, size huge or gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dracolich-e018bc2d9a5b.webp",
+    "sha256": "f56dcd354a4f6124b61da92c8a7d5ac4e0d47ae197b13489fbef34bb01ae490e"
   },
   {
     "key": "draconian dreadnought",
     "name": "Draconian Dreadnought",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Draconian Dreadnought. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/draconian-dreadnought-04cb319974c0.webp",
+    "sha256": "d7fab95e54254d908cfe14e735ba0eed9659d09fa04dcc07fd66cf0be3cf0e23"
   },
   {
     "key": "draconian foot soldier",
     "name": "Draconian Foot Soldier",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Draconian Foot Soldier. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/draconian-foot-soldier-83b602406d52.webp",
+    "sha256": "b325204db9c9eccf04751a627978e7e5afddae36e33e45dfa87c89b44aa2c412"
   },
   {
     "key": "draconian infiltrator",
     "name": "Draconian Infiltrator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Draconian Infiltrator. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/draconian-infiltrator-849bebf9d819.webp",
+    "sha256": "6373b74080e7156c9f25eccf8b3a585a96f0abd860c2ca6e10a712da107bbc9e"
   },
   {
     "key": "draconian mage",
     "name": "Draconian Mage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Draconian Mage. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/draconian-mage-08d1b0c1b270.webp",
+    "sha256": "0d60808d3865292417cedc8666d793ff2f0319666ac1a651aece273c80a0cc3c"
   },
   {
     "key": "draconian mastermind",
     "name": "Draconian Mastermind",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Draconian Mastermind. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/draconian-mastermind-7d5cd096006a.webp",
+    "sha256": "804f948124ea75dbd9025ac10fb94c48eb25abceb4511c9b9dbe892d935cac90"
   },
   {
     "key": "draconic shard",
     "name": "Draconic Shard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Draconic Shard. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/draconic-shard-d7fdbe1d620d.webp",
+    "sha256": "ba0aae4c9f48081d12df076a4dd893cc4e55dbc0c494857a44716275d62b84b6"
   },
   {
     "key": "draconic spirit",
     "name": "Draconic Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Draconic Spirit. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/draconic-spirit-4ff7dc5821ab.webp",
+    "sha256": "fc815f6ea47e04e3a6f0b8df916c5e2e1aac13ab13fa3f5629b80d3e49b7f3a2"
   },
   {
     "key": "dracotaur",
     "name": "Dracotaur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dracotaur, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dracotaur-9f032ceadda5.webp",
+    "sha256": "122d923e9b64cad57f3c50b0fac867b4dd1b437dd7495e4adeecc767870d8626"
   },
   {
     "key": "draegloth",
     "name": "Draegloth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Draegloth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/draegloth-a52f8ea4271e.webp",
+    "sha256": "82f8f91ffa9e67f2693f6dcf98d56224da221eeb6ca5533afb896d1f92157c1f"
   },
   {
     "key": "draft horse",
     "name": "Draft Horse",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Draft Horse, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/draft-horse-ffa5625ce684.webp",
+    "sha256": "3f044a423c16e7c11552b23e4d3bd8b492402568cf8524561333b7468290b32b"
   },
   {
     "key": "dragon blessed",
     "name": "Dragon Blessed",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon Blessed. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-blessed-8e0650706050.webp",
+    "sha256": "645108c283383a57e29e9dcf5b7f1d5e4d109691195aea3b44bd20b8b8237353"
   },
   {
     "key": "dragon chosen",
     "name": "Dragon Chosen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon Chosen. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-chosen-317f2dca8149.webp",
+    "sha256": "1fdd02214a9e8cab802b4382eb209896fce79629f719dd7ffe60cab5d8298096"
   },
   {
     "key": "dragon eel",
     "name": "Dragon Eel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon Eel, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-eel-261abca505bd.webp",
+    "sha256": "721a73257008ac8842d9700b75795e0dca165c14e43a40d070bd657f10102bfe"
   },
   {
     "key": "dragon speaker",
     "name": "Dragon Speaker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon Speaker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-speaker-2c89b8f61ab5.webp",
+    "sha256": "928223bd5ffc2428e8c3263b41ba84b4ed2ee92ac51fc17e904d7f8687ddb04a"
   },
   {
     "key": "dragon turtle",
     "name": "Dragon Turtle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon Turtle, creature type dragon, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-turtle-5a9e5486237b.webp",
+    "sha256": "e0487de50954c84ef8326b3eea5e0584dcfa42f9e2eb1dd37117fa4dbb772258"
   },
   {
     "key": "dragon turtle wyrmling",
     "name": "Dragon Turtle Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon Turtle Wyrmling. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-turtle-wyrmling-388cab3d5590.webp",
+    "sha256": "b9db2c1ec41a37258992074d3b5b56699b4f47dd2e3cfc1c78c2f1082bb5208a"
   },
   {
     "key": "dragon, prismatic adult",
     "name": "Dragon, Prismatic Adult",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon, Prismatic Adult, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-prismatic-adult-a61f47e9bfaf.webp",
+    "sha256": "d36417741ae40735749523e2e448a2187eb8e151b05473384b5d888466ca2a46"
   },
   {
     "key": "dragon, prismatic ancient",
     "name": "Dragon, Prismatic Ancient",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon, Prismatic Ancient, creature type dragon, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-prismatic-ancient-4e23e937cf1d.webp",
+    "sha256": "557925a2e1b765fbc0374c0a9b1c9be46128c3c75c034a937ca46f6b92113ac4"
   },
   {
     "key": "dragon, prismatic wyrmling",
     "name": "Dragon, Prismatic Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon, Prismatic Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-prismatic-wyrmling-e7622dac31ad.webp",
+    "sha256": "d3b56b471f1314e380efe3344ba39328f8143f55205ff5746c0821138d8dd0bb"
   },
   {
     "key": "dragon, prismatic young",
     "name": "Dragon, Prismatic Young",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon, Prismatic Young, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-prismatic-young-7a9da25ea4f9.webp",
+    "sha256": "529840524bade33450a37b0dc91be313536a95afb886668b6572d4f8971e928b"
   },
   {
     "key": "dragon, sand adult",
     "name": "Dragon, Sand Adult",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon, Sand Adult, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-sand-adult-dc1b73c57425.webp",
+    "sha256": "8fd7491dc7999b03bd6c28efb54034512f2a52ee5a7fc0aa92491f37f49401e2"
   },
   {
     "key": "dragon, sand ancient",
     "name": "Dragon, Sand Ancient",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon, Sand Ancient, creature type dragon, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-sand-ancient-cf528b04c618.webp",
+    "sha256": "72a2feea5b8be9b029021a74433bdca8fedd0078cf8ee52c21e8819ecf558806"
   },
   {
     "key": "dragon, sand wyrmling",
     "name": "Dragon, Sand Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon, Sand Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-sand-wyrmling-7b668b0a0e1d.webp",
+    "sha256": "1627a2302a7e24e85773bbfb0820c33a704dbba34e3a9cca275f8f780dee0a0d"
   },
   {
     "key": "dragon, sand young",
     "name": "Dragon, Sand Young",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragon, Sand Young, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragon-sand-young-309b25d09115.webp",
+    "sha256": "26deb2c19a07dd30ea68ec5440a1fb8a6ffe35e7bae80121acbb8e6e6cc1c3e3"
   },
   {
     "key": "dragonblood ooze",
     "name": "Dragonblood Ooze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonblood Ooze. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonblood-ooze-26aba4a56745.webp",
+    "sha256": "581a13f7becac8dca0517c3b94e050debd12ddb33d5a20c3c8289a88637fa52d"
   },
   {
     "key": "dragonbone golem",
     "name": "Dragonbone Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonbone Golem. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonbone-golem-5f90bcfc9a74.webp",
+    "sha256": "4ff5f616f8e4b745a9dab44852a6f7efb87000b8a12e83595ad46295f0352930"
   },
   {
     "key": "dragonborn of bahamut",
     "name": "Dragonborn of Bahamut",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonborn of Bahamut. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonborn-of-bahamut-69ab4b55e8b0.webp",
+    "sha256": "b1739d861ee2c6f7416a3389c2b1d187f78aa8139e4446f57bcf4ac6dd3be4bd"
   },
   {
     "key": "dragonborn of sardior",
     "name": "Dragonborn of Sardior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonborn of Sardior. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonborn-of-sardior-dcce92a9f9c6.webp",
+    "sha256": "42091946f0fc9b79edf4b79cce623da481e017d6286582ad77f0a748caf6f79f"
   },
   {
     "key": "dragonborn of tiamat",
     "name": "Dragonborn of Tiamat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonborn of Tiamat. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonborn-of-tiamat-f810bc1e740c.webp",
+    "sha256": "c3611b6fab1ed28f6d505d3f9f8195c7045605bb29b573eec2f5e32f78ad86ac"
   },
   {
     "key": "dragonette, barnyard",
     "name": "Dragonette, Barnyard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonette, Barnyard, creature type dragon, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonette-barnyard-ecb28fb95b2e.webp",
+    "sha256": "a0327028455aed972b6dd6c17fbb20f0897e11929fe70245adeb598b7fd5e779"
   },
   {
     "key": "dragonette, sedge",
     "name": "Dragonette, Sedge",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonette, Sedge, creature type dragon, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonette-sedge-d5040fa34554.webp",
+    "sha256": "85b2377c846aa91796ce71142d055ced699ad929fa27df1685f22c5ceeab18c0"
   },
   {
     "key": "dragonette, shovel",
     "name": "Dragonette, Shovel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonette, Shovel, creature type dragon, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonette-shovel-5303dc10a38c.webp",
+    "sha256": "d0a651de01d9cb82f3a44e9ee60acd61ebe3475945438f3d72f8d4141c0f2333"
   },
   {
     "key": "dragonflesh abomination",
     "name": "Dragonflesh Abomination",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonflesh Abomination. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonflesh-abomination-7b21004f8e71.webp",
+    "sha256": "5885df68edf49bcd00e75b6d227c362216a05d0ccf897402e6942b340721a381"
   },
   {
     "key": "dragonflesh golem",
     "name": "Dragonflesh Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonflesh Golem, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonflesh-golem-83733b3437f6.webp",
+    "sha256": "b8a9d8b42ec29cc9ab07409643a4496b18a47b561f02e63180770dff5548c8fa"
   },
   {
     "key": "dragonflesh grafter",
     "name": "Dragonflesh Grafter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonflesh Grafter. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonflesh-grafter-9ee80872f9c2.webp",
+    "sha256": "33a7eb8995b2c49b64e4787069590bbd5f01307ae716862e61e8645cad8f538c"
   },
   {
     "key": "dragonleaf tree",
     "name": "Dragonleaf Tree",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonleaf Tree, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonleaf-tree-7af5f05d36ca.webp",
+    "sha256": "3bb39dd093475b5a8718e33f5491d8b66177f58f75e3531212d449b0fde756c5"
   },
   {
     "key": "dragonnel",
     "name": "Dragonnel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dragonnel. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dragonnel-ff439f6fe152.webp",
+    "sha256": "5b83b877c83972085107927a15d4fd85d7d9aaa3f45cb620c32fbcaad22302ed"
   },
   {
     "key": "drake companion",
     "name": "Drake Companion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drake Companion. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drake-companion-fa590f7fa141.webp",
+    "sha256": "48ca177543df4a636205795171b7ddcaaf3eba6434e94d2a116f8104968e88f4"
   },
   {
     "key": "drake, bakery",
     "name": "Drake, Bakery",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drake, Bakery, creature type dragon, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drake-bakery-772661b01560.webp",
+    "sha256": "973bcdab615cda464e6498d599dea66bed833467ff5a705a5e479669de4eb3c2"
   },
   {
     "key": "drake, cactus",
     "name": "Drake, Cactus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drake, Cactus, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drake-cactus-f33abd8bdb95.webp",
+    "sha256": "98fc4352df8edd1945fc893094227ff5b1a97f53839cc5f927717b297e4d5270"
   },
   {
     "key": "drake, ethereal",
     "name": "Drake, Ethereal",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drake, Ethereal, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drake-ethereal-e71d6674eb9a.webp",
+    "sha256": "662d0ce2f8a716ba23b9790555cb07abcc1f4395408c52f7f96dd682c1f4f776"
   },
   {
     "key": "drake, reef",
     "name": "Drake, Reef",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drake, Reef, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drake-reef-da25afa90905.webp",
+    "sha256": "db679a01326e1557d25aa0a71dbc6f47a775288346be8ee5ca47f6410282a625"
   },
   {
     "key": "drake, riptide",
     "name": "Drake, Riptide",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drake, Riptide, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drake-riptide-edc2b1caa4ca.webp",
+    "sha256": "187c6f24bd9f45031289f5796e0b32165886de0b4d01efdfba39fbe27f2e115c"
   },
   {
     "key": "drake, shepherd",
     "name": "Drake, Shepherd",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drake, Shepherd, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drake-shepherd-92d82ba02112.webp",
+    "sha256": "2a9a5712af51a2563bb8b24c6d2689c73c8d7724792ec8d22816af93bf904b07"
   },
   {
     "key": "drake, vapor",
     "name": "Drake, Vapor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drake, Vapor, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drake-vapor-1f2ed838fb34.webp",
+    "sha256": "6e120938d959e2975e351f831016512a1617fbb1ec830ac09e09879ddd72794d"
   },
   {
     "key": "drake, venom",
     "name": "Drake, Venom",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drake, Venom, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drake-venom-ca3c19b980cc.webp",
+    "sha256": "cd37d3bf5118844ed3cb8d7d93f77c2877136187cbcba4a10e9af42785ff638c"
   },
   {
     "key": "drakon",
     "name": "Drakon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drakon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drakon-607418bd3683.webp",
+    "sha256": "f1e619b96d0d358a3a79457c7dbf299677eeff02ebcf7db9cefefd56a26f6005"
   },
   {
     "key": "dread examiner",
     "name": "Dread Examiner",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dread Examiner, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dread-examiner-2ea031f28abc.webp",
+    "sha256": "7d977620c2fc0477bbcd8bba087907617d74ad8be9a9a6629bcf6f3e039ff5de"
   },
   {
     "key": "dread walker excavator",
     "name": "Dread Walker Excavator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dread Walker Excavator, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dread-walker-excavator-fc4e17791d13.webp",
+    "sha256": "9e28a7876d30ad527987e3d774064a4655bf4c3a2436e7d2fcce99190479b265"
   },
   {
     "key": "dream eater",
     "name": "Dream Eater",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dream Eater, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dream-eater-7291a820b8f7.webp",
+    "sha256": "f47a71802ac2b27d3c92a789282548e8172cd0a7a8f1ab57de935cc97e4b8029"
   },
   {
     "key": "dream squire",
     "name": "Dream Squire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dream Squire, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dream-squire-eb1fded1b636.webp",
+    "sha256": "a554eb353ba7a8960cf0032923c0914a54a71385ef7302fad49822476509fc5b"
   },
   {
     "key": "dream wraith",
     "name": "Dream Wraith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dream Wraith, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dream-wraith-89503c79a005.webp",
+    "sha256": "0412a67ceed37be30194d4750c0ca72ff7f027b3b9310a4ba0a90cdd44d78625"
   },
   {
     "key": "dreaming dark infiltrator",
     "name": "Dreaming Dark Infiltrator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dreaming Dark Infiltrator, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dreaming-dark-infiltrator-ad0e1e0b60ca.webp",
+    "sha256": "c983571e920129339d85754808954d92f0b1f212acc815e74692862df9a1d7ca"
   },
   {
     "key": "dreaming dark mindkiller",
     "name": "Dreaming Dark Mindkiller",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dreaming Dark Mindkiller, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dreaming-dark-mindkiller-ca9a1f3cc54e.webp",
+    "sha256": "7d1ab72b6e8338ee6bb559718f8f40bfaee96db9105b2c52e50c94f8fcc7e13f"
   },
   {
     "key": "dretch",
     "name": "Dretch",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dretch, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dretch-2a0fc74feebf.webp",
+    "sha256": "22dfcb9edeb341880c66c5a3e1d0eb58fd78f4723737e669583a22c66d9727db"
   },
   {
     "key": "drider",
     "name": "Drider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drider, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drider-f0d2775e05be.webp",
+    "sha256": "4118d8976678939c655590f9bdcd9940f9368dfbee672858c92b3928f36913a2"
   },
   {
     "key": "droth",
     "name": "Droth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Droth, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/droth-426a8410b421.webp",
+    "sha256": "1a594de0fbe229ec5965af37aff84dde40eca99ad18b2761ecdb18d642a844a4"
   },
   {
     "key": "drow",
     "name": "Drow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-33f265625117.webp",
+    "sha256": "ea89c7fd8d43f318005c3b108f922ff45d44b64f8a010eee888ca317adccb404"
   },
   {
     "key": "drow arachnomancer",
     "name": "Drow Arachnomancer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow Arachnomancer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-arachnomancer-7172a2270ea9.webp",
+    "sha256": "8d0a32872d285db23952d83c5b0fae5f260b5007cc441b3fac99843180715bf2"
   },
   {
     "key": "drow elite warrior",
     "name": "Drow Elite Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow Elite Warrior. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-elite-warrior-79b9d00ff822.webp",
+    "sha256": "0db0b5122d04960b91a214a2d7be258c927ec23d42f932dbcfdfbf9dd5e499d1"
   },
   {
     "key": "drow elite warrior of lolth",
@@ -1141,7 +1447,9 @@
     "key": "drow mage",
     "name": "Drow Mage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow Mage. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-mage-0e9c6fd58c04.webp",
+    "sha256": "8f4fc4dc6d59b704f49fa3a220ede3457ce68823b9c457470507a7bd6b5e1cb9"
   },
   {
     "key": "drow mage of lolth",
@@ -1153,31 +1461,41 @@
     "key": "drow matron mother",
     "name": "Drow Matron Mother",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow Matron Mother. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-matron-mother-5357c84c833e.webp",
+    "sha256": "d144f1b18ac70843486cf5b287963207cea37e26b8b11e5c3c69f98b6e11a987"
   },
   {
     "key": "drow of lolth",
     "name": "Drow of Lolth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow of Lolth, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-of-lolth-659d1396d9c5.webp",
+    "sha256": "ca0bda67414c4acee8791e504bb893469e262e4af33e1ceaae03b6fa3fdc2aa1"
   },
   {
     "key": "drow priestess of lolth",
     "name": "Drow Priestess of Lolth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow Priestess of Lolth, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-priestess-of-lolth-addc7d641213.webp",
+    "sha256": "3933b30dbdde9866b0c767051dadab88c587f23bde06645554796adfb5c10978"
   },
   {
     "key": "drow shadowblade",
     "name": "Drow Shadowblade",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow Shadowblade. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-shadowblade-2688723cf960.webp",
+    "sha256": "696030f6e63dc2ed18cc6429e8d4676f861f1c8d9f1cd88046fb8a09afbff6b8"
   },
   {
     "key": "drowned maiden",
     "name": "Drowned Maiden",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drowned Maiden, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drowned-maiden-32c5c7115520.webp",
+    "sha256": "9f9ea908f2e0e48ebb0994ea82984943b6e80cd7ef3d80ed5bcbc3563789575b"
   },
   {
     "key": "drudge pitcher",
