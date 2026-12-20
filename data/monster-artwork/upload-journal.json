@@ -30,6 +30,13 @@
       "assetKey": "art/adult-gold-dragon-b16eff6699cb.webp",
       "sha256": "5deb4d0636b86bd965beeae9921c2a2957063fda23ba4171c5bb0263c7c238fc",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult Green Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-green-dragon-94aa964258c0.webp",
+      "sha256": "ecfe66a0fe6afb0606f5121705c92de30a9824c90be21a2a8fc4767ebdfaa124",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
