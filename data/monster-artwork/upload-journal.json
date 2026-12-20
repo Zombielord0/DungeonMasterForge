@@ -716,6 +716,13 @@
       "assetKey": "art/crystal-dragon-wyrmling-0313e47d2243.webp",
       "sha256": "b97c109f9876cc66e92252243792dff751a5e2a8fa8c08043ddb04e5e5cfad6c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crystal Greatwyrm",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crystal-greatwyrm-795ff6e93158.webp",
+      "sha256": "a25af0aa6f0e7132f5452f7c6454944d9846004b460b6b03ba19e8af3a31192b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
