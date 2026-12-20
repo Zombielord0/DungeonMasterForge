@@ -72,6 +72,13 @@
       "assetKey": "art/clockwork-abomination-18a741a3c9b9.webp",
       "sha256": "6d77f21fb632ce3b91cb5e7042a9db43807aa1ee1bf5d77da4c07dce6dc239ee",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Archon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-archon-bd0f783b32f1.webp",
+      "sha256": "ae5d193abba96473acbc9cf5b5973fcd764d0947d7c061e00587819e46432eb2",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
