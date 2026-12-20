@@ -611,6 +611,13 @@
       "assetKey": "art/doomwake-giant-5cdec95d04c6.webp",
       "sha256": "1a8a2c8b490d0564b47704b505431b771291429d24d584d042f6011193a925b1",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Doppelganger",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/doppelganger-3014b38aeab9.webp",
+      "sha256": "4506debc0fb1e794072972e7f4e12e5cc0719932f3bd2abdcd883d179b5ed5c4",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
