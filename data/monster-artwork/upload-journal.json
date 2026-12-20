@@ -422,6 +422,13 @@
       "assetKey": "art/archon-of-the-triumvirate-d673a3e6c3b1.webp",
       "sha256": "7f78a8a19068e583573192027feb3439ad7c20240feb31b47d3fb7187a0dc733",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Archon, Siege",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/archon-siege-caeffba3342e.webp",
+      "sha256": "e22a9497b6ec35a3a1747670576b54e4eb60fc4d815b25c0d604054d7792f5b3",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
