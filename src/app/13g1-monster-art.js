@@ -186,3 +186,14 @@ function mountEntityArt(dialog, title, identity, kind) {
   })();
   return dialog;
 }
+
+/* a small picture of an item on the sheet's inventory row, when the player added art to it in the Items tab (items QA 2026-12-20) */
+function invArtFill(main, c) {
+  $$("[data-invart]", main).forEach(async img => {
+    const i = (c.inv || []).find(x => x.id === img.dataset.invart); if (!i) return;
+    try {
+      const ref = inventoryCatalogItem(i, edOf(c)), src = await itemArtForCard(edOf(c), ref ? { ...ref } : { n: i.n });
+      if (src && img.isConnected) { img.src = src; img.hidden = false; }
+    } catch { /* no art is fine */ }
+  });
+}

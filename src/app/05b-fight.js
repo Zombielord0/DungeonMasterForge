@@ -522,7 +522,8 @@ function fightRowHTML(c, e, w, turnKey) {
     if(!w.m.summoned&&!w.m.fungal&&!(e.bossKit?.config?.owner===w.m.id)){
       const lr=fightLegendaryResistance(c,e,w); if(lr)extra+=`<button type="button" class="fight-chip" data-ea="legres" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Spend one Legendary Resistance">Legendary Resistance ${lr.left}/${lr.max} −</button>`;
       const la=fightLegendaryActionMax(c,w.m); if(la)extra+=`<button type="button" class="fight-chip" data-ea="legact" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Use one legendary action. They come back at the start of this creature's turn.">Legendary actions ${w.m.legLeft??la}/${la} −</button>`;
-    } }
+    }
+    if (hp <= 0 && max && !w.m.summoned && !w.m.fungal) extra += w.m.looted ? `<span class="fight-chip" title="Its Loot entry is on the Loot tab">💰 In Loot</span>` : `<button type="button" class="fight-chip" data-ea="foeloot" data-eid="${esc(e.id)}" data-mid="${esc(w.m.id)}" title="Add a Loot entry for what this foe carried (to the campaign's Loot tab)">💰 Add its loot</button>`; }
   else if (w.pc) { max = +w.pc.hp || 0; hp = fightCharacterHP(w.pc); ac = w.pc.ac; conc = w.pc.conc && w.pc.conc.spell; const D = w.pc.death || {}; if (hp === 0) extra = `<span class="fight-chip down">${D.dead ? "Dead" : D.stable ? "Stable" : `Dying ${+D.s || 0}✓ ${+D.f || 0}✗`}</span>`; }
   const pct = max ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : 0;
   const quick = `<select data-fqk="${esc(w.key)}" aria-label="Add a condition to ${esc(w.name)}"><option value="">+ Condition</option>${fightConds().map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`;

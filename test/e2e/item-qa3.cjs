@@ -63,6 +63,12 @@ function rec(id) {
       const one = ciNew(); one.type = "Wand"; one.props = { spell: "Level 3" }; one.sub.spellName = "Fireball"; one.sub.spellUses = "1/day";
       const r1 = ciRecord(one), few = ciNew(); few.type = "Wand"; few.props = { spell: "Level 5" }; few.sub.spellName = "Fireball"; few.sub.spellUses = "3 charges, regains all at dawn";
       const r3 = ciRecord(few); out.low = [!!itemChargeContract(r1), !!itemChargeContract(r3), r1.spellChargeCosts["Fireball (level 3)"]]; out.cheap = invSellGp({ value: "1 cp" });
+      /* plain charges, no spell */
+      const ch = ciNew(); ch.type = "Rod"; ch.props = { charges: true }; ch.sub.chargeName = "Cast light on the rod's tip"; ch.sub.spellUses = "3 charges, regains all at dawn";
+      const rch = ciRecord(ch); out.charges = [rch.maxCharges, rch.chargeActions, !!itemChargeContract(rch), /3 charges/.test(rch.d)];
+      /* Gestalt sell button and foe loot */
+      out.gbSell = gestaltGearHTML(g).includes("data-gbsell");
+      const camp = { id: "cq", name: "Q", loot: [], encounters: [], party: [] };
       /* a scroll or single-use item keeps no contract */
       const sc = ciNew(); sc.type = "Scroll"; sc.props = { spell: "Level 1" }; sc.sub.spellName = "Shield"; out.scroll = ciRecord(sc).maxCharges;
       IT.custom.pop();
@@ -92,6 +98,8 @@ function rec(id) {
     assert.equal(r.spells, true, "a custom spell item shows its spell and charges in the Spells box");
     assert.deepEqual(r.low, [true, true, 1], "1/day and few-charge spell items still get a working contract");
     assert.equal(r.cheap, null, "a 1 cp item has no sell price");
+    assert.deepEqual(r.charges, [3, { "Cast light on the rod's tip": 1 }, true, true], "a custom item can have plain charges");
+    assert.equal(r.gbSell, true, "the Gestalt inventory has a sell button");
     assert.equal(r.scroll, undefined, "scrolls have no charge contract");
     assert.deepEqual(r.weights, [5, 1, 4, 0.5], "magic item weights come from the text or the matching gear");
     assert.equal(r.who, true, "item windows choose who gets the item and how many");

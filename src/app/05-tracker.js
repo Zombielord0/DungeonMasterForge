@@ -2040,6 +2040,12 @@ async function encClick(ev) {
     if (!lv.length) { toast("No hero with a saved sheet is in this campaign's party yet."); return; }
     e.level = clamp(Math.round(lv.reduce((x, y) => x + y, 0) / lv.length), 1, 20); Store.save(c); rerenderEnc(c, e); toast(`Level set to ${e.level} from your party (${lv.join(", ")}).`); return;
   }
+  if (a === "foeloot" && m && e) {
+    if (m.looted) { toast(`${m.name}'s loot is already on the Loot tab.`); return; }
+    c.loot = c.loot || [];
+    c.loot.unshift({ id: uid("l"), item: `Loot from ${m.name}`, holder: "", value: "", notes: `Dropped by ${m.name} in ${e.name || "an encounter"}. Edit this to what it carried.`, encId: e.id });
+    m.looted = true; Store.save(c); rerenderEnc(c, e); if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) fightRender({ keepAmounts: true }); toast(`${m.name}'s loot added to the Loot tab`); return;
+  }
   if (a === "revealOnTurn" && m) { m.revealOnTurn = !m.revealOnTurn; Store.save(c); rerenderEnc(c, e); if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) fightRender({ keepAmounts: true }); toast(m.revealOnTurn ? `${m.name} will be revealed when its turn comes` : `${m.name} stays hidden until you reveal it`); return; }
   if ((a === "legres" || a === "legact") && m) {
     const hb = combatSnapshot(e), w = typeof fightWho === "function" ? fightWho(c, e, "foe:" + m.id) : null;

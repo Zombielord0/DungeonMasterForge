@@ -176,3 +176,8 @@ An enemy can be hidden from players until the DM reveals it. `m.hidden` on the e
 - **Selling back** (`invSellGp`, `invSell`): the 🪙 button on a sheet row pays half the row's value into the purse and removes one.
 - **Custom builder** has Weight and Price (gp) boxes (`d.w`, `d.price`).
 - Check: `npm run test:item-qa3`.
+- **Foe loot:** a Down foe's row in the fight window offers `data-ea="foeloot"`; it adds a "Loot from <foe>" entry to the campaign's Loot and sets `m.looted`.
+- **Plain charges:** the builder's "Has charges" property (`k: "charges"`) gives `chargeActions` through `ciSpellContract`, with the same Uses choices as spells.
+- **Item art on the sheet:** each inventory row has `data-invart`; `invArtFill` (`13g1-monster-art.js`) fills it from `itemArtForCard`.
+- **Gestalt sell:** `data-gbsell` in `gestaltGearHTML` calls `invSell`.
+- Check: `npm run test:item-qa4` (and `test:item-qa3`).

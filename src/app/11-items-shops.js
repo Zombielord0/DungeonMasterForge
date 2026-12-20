@@ -447,7 +447,7 @@ const CI_SUB = {
   setAb: ["Ability", "select", AB.map(a => [a, AB_FULL[a]])], incAb: ["Ability", "select", AB.map(a => [a, AB_FULL[a]])],
   skill: ["Skill", "select", ALL_SKILLS], spellName: ["Spell name", "text"],
   spellUses: ["Uses", "select", ["1/day", "3 charges, regains all at dawn", "7 charges, regains 1d6 + 1 at dawn", "10 charges, regains 1d6 + 4 at dawn"]],
-  minorText: ["Describe it", "text"], curseText: ["Describe the curse", "text"]
+  chargeName: ["What a charge does", "text"], minorText: ["Describe it", "text"], curseText: ["Describe the curse", "text"]
 };
 function ciCons(d) { return CI_CONS.includes(d.type) || !!d.single; }
 function ciWhile(d) {
@@ -495,6 +495,8 @@ const CI_PROPS = [
     } },
   { k: "heal", label: "Healing", for: ALL, opts: [["2d4 + 2", 0], ["4d4 + 4", 1], ["8d4 + 8", 2], ["10d4 + 20", 3]],
     text: (v, d) => d.type === "Potion" ? `When you drink this potion, you regain ${v} hit points.` : ciCons(d) ? `When you use this item, you regain ${v} hit points.` : `As an action, you can regain ${v} hit points. Once used, this property can't be used again until the next dawn.` },
+  { k: "charges", label: "Has charges (spend one for a power)", kind: "check", tier: 1, for: ALL, sub: ["chargeName", "spellUses"],
+    text: (v, d) => { const n = (d.sub.chargeName || "").trim() || "use the item's power", u = d.sub.spellUses || "1/day"; return u === "1/day" ? `Once per day, you can ${n.replace(/[.!?]$/, "")}. It can't be used this way again until the next dawn.` : `This item has ${u}. You can expend 1 charge to ${n.replace(/[.!?]$/, "")}.`; } },
   { k: "minor", label: "Minor property (glows, always clean, etc.)", kind: "check", tier: 0, for: ALL, sub: ["minorText"],
     text: (v, d) => { const s = (d.sub.minorText || "").trim() || "On command, the item sheds dim light in a 10-foot radius"; return /[.!?]$/.test(s) ? s : s + "."; } },
   { k: "curse", label: "Cursed", kind: "check", tier: null, for: ALL, sub: ["curseText"],
@@ -545,18 +547,24 @@ function ciText(d, ev) {
 /* A custom item that casts a spell with charges gets the same charge contract as the built-in wands and staffs
    (items QA 2026-12-20): charges on the sheet, the spell in the Spells box, dawn recharge. */
 function ciSpellContract(d, props, ev) {
-  if (!props.spell || ev.cons || d.type === "Scroll") return {};
-  const name = (d.sub.spellName || "").trim(); if (!name) return {};
-  let sp = null; try { sp = spellOf("2024", name) || spellOf("2014", name); } catch { sp = null; }
-  if (!sp) return {};
+  if (ev.cons || d.type === "Scroll") return {};
   const u = String(d.sub.spellUses || "1/day");
   let max = 1, recharge = { at: "dawn", dice: 0, add: 1 };
   const m = /^(\d+) charges, regains (all|1d(\d+) \+ (\d+)) at dawn$/.exec(u);
   if (m) { max = +m[1]; recharge = m[2] === "all" ? { at: "dawn", dice: 0, add: max } : { at: "dawn", dice: +m[3], add: Math.min(+m[4], max) }; }
-  const lv = props.spell === "Cantrip" ? 0 : +String(props.spell).replace(/\D/g, "") || 1, costs = {};
-  if (lv === 0) costs[sp.n] = 1; else for (let k = lv; k <= Math.min(9, Math.max(lv, max)); k++) costs[`${sp.n} (level ${k})`] = Math.min(k, max); /* never dearer than the item holds */
-  const dc = [13, 13, 15, 17, 19][Math.min(4, ev.rk)] || 13;
-  return { maxCharges: max, chargeRecharge: recharge, spellChargeCosts: costs, spellSaveDC: dc };
+  const out = {};
+  if (props.spell) {
+    const name = (d.sub.spellName || "").trim();
+    let sp = null; try { sp = name && (spellOf("2024", name) || spellOf("2014", name)); } catch { sp = null; }
+    if (sp) {
+      const lv = props.spell === "Cantrip" ? 0 : +String(props.spell).replace(/\D/g, "") || 1, costs = {};
+      if (lv === 0) costs[sp.n] = 1; else for (let k = lv; k <= Math.min(9, Math.max(lv, max)); k++) costs[`${sp.n} (level ${k})`] = Math.min(k, max); /* never dearer than the item holds */
+      out.spellChargeCosts = costs; out.spellSaveDC = [13, 13, 15, 17, 19][Math.min(4, ev.rk)] || 13;
+    }
+  }
+  if (props.charges) out.chargeActions = { [((d.sub.chargeName || "").trim().replace(/[.!?]$/, "").slice(0, 60)) || "Use a charge"]: 1 };
+  if (!Object.keys(out).length) return {};
+  return { maxCharges: max, chargeRecharge: recharge, ...out };
 }
 function ciRecord(d, ev = ciEval(d)) {
   const att = d.att === "yes" || (d.att === "auto" && ev.attRec) ? "Required" : "";

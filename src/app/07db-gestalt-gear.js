@@ -54,7 +54,7 @@ function gestaltGearHTML(c) {
       <td><input type="text" data-gbinv="note" data-iid="${esc(i.id)}" value="${esc(i.note || "")}" placeholder="Notes" aria-label="Notes for ${esc(i.n)}"></td>
       <td><input type="checkbox" data-gbinv="eq" data-iid="${esc(i.id)}" ${i.eq ? "checked" : ""} aria-label="Equip ${esc(i.n)}"></td>
       <td>${needs ? `<input type="checkbox" data-gbinv="attuned" data-iid="${esc(i.id)}" ${i.attuned ? "checked" : ""} ${req && !i.attuned ? "disabled" : ""} aria-label="Attune to ${esc(i.n)}">` : `<span class="muted">—</span>`}</td>
-      <td><button class="icon-btn" type="button" data-gbinvrm="${esc(i.id)}" aria-label="Remove ${esc(i.n)}">✕</button></td></tr>`;
+      <td>${invSellGp(i) !== null ? `<button class="icon-btn" type="button" data-gbsell="${esc(i.id)}" title="Sell one for half its value (${esc(fmtGp(invSellGp(i)))})" aria-label="Sell one ${esc(i.n)}">🪙</button>` : ""}<button class="icon-btn" type="button" data-gbinvrm="${esc(i.id)}" aria-label="Remove ${esc(i.n)}">✕</button></td></tr>`;
   };
   return `<div class="sec" id="sec-gbgear"><div class="sec-h"><h3>Equipment</h3><span class="sp"></span><a class="btn sm" href="#items" style="text-decoration:none">Browse items</a></div>
     <div class="row rc-coins">${["cp", "sp", "ep", "gp", "pp"].map(k => `<label>${k.toUpperCase()}<input type="number" min="0" data-gbcoin="${k}" value="${Math.max(0, +coins[k] || 0)}"></label>`).join("")}</div>
@@ -94,6 +94,7 @@ function gbItemResults(q) {
   });
   main.addEventListener("click", e => {
     const c = cur(); if (!c) return; let b;
+    if (b = e.target.closest("[data-gbsell]")) { const it = item(c, b.dataset.gbsell); if (it && invSell(c, it)) done(c); return; }
     if (b = e.target.closest("[data-gbinvrm]")) { c.inv = (c.inv || []).filter(x => x.id !== b.dataset.gbinvrm); done(c); return; }
     if (b = e.target.closest("[data-gbinvadd]")) {
       itLoad(); const x = (IT.data["2024"] || []).concat(itCustomList()).find(y => (y.id || y.n) === b.dataset.gbinvadd); if (!x) return;

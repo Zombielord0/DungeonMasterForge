@@ -2549,3 +2549,5 @@ html.fight-docked .fight-cols>:nth-child(3){grid-column:1/-1}
 .foes tr.foe-hidden td,.fight-row.foe-hidden .fight-main{background-image:repeating-linear-gradient(135deg,transparent 0 8px,rgba(255,255,255,.04) 8px 16px)}
 .foe-hid-tag{color:#e6c07a;font-weight:600}
 .foe-hide-btn{margin-right:4px}
+
+.inv-art{display:block;width:32px;height:32px;object-fit:cover;border-radius:5px;margin:0 0 4px;border:1px solid var(--line,#5a4a2a)}
