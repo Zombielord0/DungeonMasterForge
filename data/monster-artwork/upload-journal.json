@@ -44,6 +44,13 @@
       "assetKey": "art/baron-ashbury-7a5ccc205463.webp",
       "sha256": "1dd2f42485f4563b81706e7f6577d44c53c51442b966146ff26b5d01304ae973",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Baron Silverlaine",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/baron-silverlaine-f83be75d2aae.webp",
+      "sha256": "fed52ad930326c40fefa07533ab570c8688b1057ad02640e289d3b0728d4d1c3",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
