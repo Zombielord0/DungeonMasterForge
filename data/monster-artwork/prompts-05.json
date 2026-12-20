@@ -1189,19 +1189,25 @@
     "key": "flux blastseeker",
     "name": "Flux Blastseeker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flux Blastseeker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flux-blastseeker-405348a64cb1.webp",
+    "sha256": "c2944890e3d8bf5fc31861220e532a53dda36ac66d5cd98fdd2b46d573a2b326"
   },
   {
     "key": "fluxcharger",
     "name": "Fluxcharger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fluxcharger. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fluxcharger-17d4247038aa.webp",
+    "sha256": "4cfc5f12b7b867f4ebf79a9b5fe0a947bacf609e87c13a44e898849656f1217e"
   },
   {
     "key": "flying horror",
     "name": "Flying Horror",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flying Horror. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flying-horror-3896546f0121.webp",
+    "sha256": "f08a68d44988d1bcb8b3ac1b6325abcba7ec2cb9ac1290d6c4b160324efa4325"
   },
   {
     "key": "flying polyp",
