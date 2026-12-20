@@ -541,6 +541,13 @@
       "assetKey": "art/dolgaunt-47297e164310.webp",
       "sha256": "2782e629e48d7c9304c25609196be83f80ebd1bd02fbbcd59f7418752b3cdeb0",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dolgrim",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dolgrim-94288c50892d.webp",
+      "sha256": "77b347ec09feb351efd96b349a799c7b3ad5286dcad449cd706f885157a5aa2d",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
