@@ -590,6 +590,13 @@
       "assetKey": "art/doom-creeper-6329a7a602d3.webp",
       "sha256": "24d8d8cfa7b02a0f7e85d0aa0512311ae6126d434bf086a70ab82c45e0874fb7",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Doom Golem",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/doom-golem-b63915c0d258.webp",
+      "sha256": "fbe74698f282c82253e2b4fc175e5800ce68d6cf761b2c5f6a3d1d1290d638f2",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
