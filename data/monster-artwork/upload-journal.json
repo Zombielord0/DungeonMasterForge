@@ -338,6 +338,13 @@
       "assetKey": "art/dhergoloth-c5c4c781145a.webp",
       "sha256": "bcb1128cd3722d8cd7a5ef7afc2b1d8aea7cb3231f440daf3a44c577625bc51a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dimensional Shambler",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dimensional-shambler-691fc5048afd.webp",
+      "sha256": "3816ec3ffc68617503c978ffdfc96f73d58e178d5d385496684539a7e940ce78",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
