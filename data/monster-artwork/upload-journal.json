@@ -65,6 +65,13 @@
       "assetKey": "art/deep-one-archimandrite-49de7edf151a.webp",
       "sha256": "ad405291ddf3cdfa19db30b4797fe2e1892ee0832348b6a92b33b466e9be079b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Deep One Hybrid Priest",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/deep-one-hybrid-priest-390e43ad6995.webp",
+      "sha256": "e0294f5aff4f03a4d1214d9bac53dee757d73e75cadae9150012ab17488b4547",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
