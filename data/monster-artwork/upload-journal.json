@@ -248,6 +248,13 @@
       "assetKey": "art/akhlut-c8dd98621dd8.webp",
       "sha256": "b2021dd70657293cf6a30578ab36c4fd4da54cb3b335210481d6df23bf0b369a",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Akkorokamui",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/akkorokamui-7c87de454145.webp",
+      "sha256": "11ae29133b55fa65811808bf96a9dd1132cddc71f1716ab11cb99d3e35e3aed0",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
