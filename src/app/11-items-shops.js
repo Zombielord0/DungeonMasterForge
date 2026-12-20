@@ -399,7 +399,8 @@ function invSellGp(i) {
   const m = /^\s*([\d,]*\.?\d+)\s*(cp|sp|ep|gp|pp)\b(?:\s*per\s*(\d+))?/i.exec(String(i && i.value || ""));
   if (!m) return null;
   const gp = parseFloat(m[1].replace(/,/g, "")) * { cp: .01, sp: .1, ep: .5, gp: 1, pp: 10 }[m[2].toLowerCase()] / (+m[3] > 1 ? +m[3] : 1);
-  return Number.isFinite(gp) && gp > 0 ? Math.floor(gp * 50) / 100 : null;
+  const half = Math.floor(gp * 50) / 100;
+  return Number.isFinite(gp) && half > 0 ? half : null;
 }
 function invSell(c, item) {
   const gp = invSellGp(item);
@@ -553,7 +554,7 @@ function ciSpellContract(d, props, ev) {
   const m = /^(\d+) charges, regains (all|1d(\d+) \+ (\d+)) at dawn$/.exec(u);
   if (m) { max = +m[1]; recharge = m[2] === "all" ? { at: "dawn", dice: 0, add: max } : { at: "dawn", dice: +m[3], add: Math.min(+m[4], max) }; }
   const lv = props.spell === "Cantrip" ? 0 : +String(props.spell).replace(/\D/g, "") || 1, costs = {};
-  if (lv === 0) costs[sp.n] = 1; else for (let k = lv; k <= Math.min(9, Math.max(lv, max)); k++) costs[`${sp.n} (level ${k})`] = k;
+  if (lv === 0) costs[sp.n] = 1; else for (let k = lv; k <= Math.min(9, Math.max(lv, max)); k++) costs[`${sp.n} (level ${k})`] = Math.min(k, max); /* never dearer than the item holds */
   const dc = [13, 13, 15, 17, 19][Math.min(4, ev.rk)] || 13;
   return { maxCharges: max, chargeRecharge: recharge, spellChargeCosts: costs, spellSaveDC: dc };
 }

@@ -59,6 +59,10 @@ function rec(id) {
       f.inv[0].eq = true; f.inv[0].attuned = true; /* a staff of this rarity needs attunement */
       pcRecompute(f);
       out.spells = itemSpellsHTML(f).includes("Fireball") && /7 of 7 charges/.test(itemSpellsHTML(f));
+      /* 1/day and few charges: the cost never exceeds the charges; a 1 cp item can't be sold */
+      const one = ciNew(); one.type = "Wand"; one.props = { spell: "Level 3" }; one.sub.spellName = "Fireball"; one.sub.spellUses = "1/day";
+      const r1 = ciRecord(one), few = ciNew(); few.type = "Wand"; few.props = { spell: "Level 5" }; few.sub.spellName = "Fireball"; few.sub.spellUses = "3 charges, regains all at dawn";
+      const r3 = ciRecord(few); out.low = [!!itemChargeContract(r1), !!itemChargeContract(r3), r1.spellChargeCosts["Fireball (level 3)"]]; out.cheap = invSellGp({ value: "1 cp" });
       /* a scroll or single-use item keeps no contract */
       const sc = ciNew(); sc.type = "Scroll"; sc.props = { spell: "Level 1" }; sc.sub.spellName = "Shield"; out.scroll = ciRecord(sc).maxCharges;
       IT.custom.pop();
@@ -86,6 +90,8 @@ function rec(id) {
     assert.deepEqual(r.custom.maxCharges, 7); assert.equal(r.custom.costs["Fireball (level 3)"], 3); assert.equal(r.custom.costs["Fireball (level 7)"], 7);
     assert.equal(r.custom.w, 5); assert.equal(r.custom.gp, 1234); assert.equal(r.custom.dc, 15);
     assert.equal(r.spells, true, "a custom spell item shows its spell and charges in the Spells box");
+    assert.deepEqual(r.low, [true, true, 1], "1/day and few-charge spell items still get a working contract");
+    assert.equal(r.cheap, null, "a 1 cp item has no sell price");
     assert.equal(r.scroll, undefined, "scrolls have no charge contract");
     assert.deepEqual(r.weights, [5, 1, 4, 0.5], "magic item weights come from the text or the matching gear");
     assert.equal(r.who, true, "item windows choose who gets the item and how many");
