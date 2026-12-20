@@ -835,6 +835,13 @@
       "assetKey": "art/bone-knight-dc5ff9f25e92.webp",
       "sha256": "3789f6a212e92b55e409f98e8001ba41dd4963cfc3d2bebc91981ff2e702b305",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bone Lord",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bone-lord-8e1cc95cb230.webp",
+      "sha256": "59fd1eb4c7318ee02515abbca856b4b03bb40835e0bc0e6a8188ce8dbbfa8ced",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
