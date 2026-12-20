@@ -681,6 +681,13 @@
       "assetKey": "art/avestruzii-33d86bd75a81.webp",
       "sha256": "0465587bcbda527124e5e7b6ba82ed09b09be78d40828fae7d5caf7ea04b6d00",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Avestruzii Champion",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/avestruzii-champion-d1ba4251125c.webp",
+      "sha256": "5386ad69066815654c3e4cd15d8429488228ee83cae3b152eb32a7917d597dc3",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
