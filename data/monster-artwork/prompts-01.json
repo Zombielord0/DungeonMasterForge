@@ -83,7 +83,9 @@
     "key": "aberrant spirit",
     "name": "Aberrant Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aberrant Spirit. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aberrant-spirit-b64fee4d12ce.webp",
+    "sha256": "e6d4aa27278e4b762ddf34cf6402fc19074c0eaad0138f700f9d099084aadec8"
   },
   {
     "key": "abhorrent overlord",
