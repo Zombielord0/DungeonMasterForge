@@ -317,6 +317,13 @@
       "assetKey": "art/camazotz-39c9cc368f29.webp",
       "sha256": "6efe2a2d97eb524c2f03716e23259750d0d17a20c0e58aa4a1129b1f3badcada",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cambion",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cambion-ff07242bd04e.webp",
+      "sha256": "3ee22460132d48068822758543c1af382a4e9f3e8f8eee12f7a0eca7f0109d59",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
