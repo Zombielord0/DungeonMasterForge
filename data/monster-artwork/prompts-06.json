@@ -193,31 +193,41 @@
     "key": "giant goat",
     "name": "Giant Goat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Goat, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-goat-0293c1ee2cd0.webp",
+    "sha256": "90dfb26463c4e7198861d35c6337a393d81981bbd0628f48653bfd3d42d58797"
   },
   {
     "key": "giant goose",
     "name": "Giant Goose",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Goose. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-goose-2c16f51dffed.webp",
+    "sha256": "8cf837a4bc54fb1c14a5b2581f5e31010df0f3c0308dcfbbe28d2649566f5afa"
   },
   {
     "key": "giant honey bee",
     "name": "Giant Honey Bee",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Honey Bee, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-honey-bee-b9d1319ddbe0.webp",
+    "sha256": "8eeb5f0d1a4881a8108bada5a025161cd18435eba33006332dfa9414ff9173e3"
   },
   {
     "key": "giant husk",
     "name": "Giant Husk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Husk, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-husk-cea09ccf4403.webp",
+    "sha256": "753af41a6368bef61bf8ff649720d56e03e6a4d6e720cd31d48bf7470244eb09"
   },
   {
     "key": "giant hyena",
     "name": "Giant Hyena",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Hyena, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-hyena-7d396f368c45.webp",
+    "sha256": "93454b40cd0ab080746e653d4ea06be488f65f2ca3da0f009518c34bd2c1b579"
   },
   {
     "key": "giant leech",
