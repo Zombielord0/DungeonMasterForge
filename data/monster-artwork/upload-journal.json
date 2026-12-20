@@ -37,6 +37,13 @@
       "assetKey": "art/bronze-dragonflight-drake-0bd34d62566c.webp",
       "sha256": "a121be08c2a60a39f23ced714c21870575dea963d642353f2b31037f8456abde",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bronze Dragonflight Whelp",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bronze-dragonflight-whelp-cee77264152d.webp",
+      "sha256": "772db8da799cd2c4bab5a5654b74f4b8e9c53a6257ec73839147d4bedf6856b4",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
