@@ -191,6 +191,13 @@
       "assetKey": "art/bearmit-crab-e6fca6b64748.webp",
       "sha256": "7a46aa76829c6c8c8584c0453af6b2e1ac89c037e35b60474f062c9b9dbca3e5",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Beast of Malar",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/beast-of-malar-a588f910d72d.webp",
+      "sha256": "7d044821ab51333c020de796fffed35b2611a11467c64a0d6d3ad7396d881ef8",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
