@@ -212,6 +212,13 @@
       "assetKey": "art/anophiloi-a61eff27bbd1.webp",
       "sha256": "f719b712189ea1889065038c2f4f40ba3c73e1a97d193ca067f7ee55cbbd7557",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Anub'arak",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/anubarak-09d95b838b09.webp",
+      "sha256": "5f6ecc218366b5fedf9dc83c8308e8f539551f31311e33f4107deb74dbabf24d",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
