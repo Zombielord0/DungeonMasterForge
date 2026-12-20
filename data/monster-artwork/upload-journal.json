@@ -800,6 +800,13 @@
       "assetKey": "art/cult-fanatic-bb4a1ca11656.webp",
       "sha256": "40dcad8026d118f6c3fc6e1bc805849c2049a5fb599a348583aa87ba321c3d79",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cultist",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cultist-046e3d1f3371.webp",
+      "sha256": "48be56009dbda16f118af02c683dee2f52e5905e69e3f9e330bfe6905efebc6e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
