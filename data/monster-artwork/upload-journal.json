@@ -16,6 +16,13 @@
       "assetKey": "art/adult-emerald-dragon-424ac8c16c5b.webp",
       "sha256": "325a7f9eda8956f57232b17629b13405fd8535f85d49646f2e00ea9eebdcb899",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult Flame Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-flame-dragon-0b0876b165d1.webp",
+      "sha256": "0323a52e05505ed3ab32fc0623d1778410cacb47fa3efa24b812024f8f5f759e",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
