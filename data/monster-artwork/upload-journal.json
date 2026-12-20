@@ -163,6 +163,13 @@
       "assetKey": "art/bugbear-warrior-0c7431ace5ac.webp",
       "sha256": "155727fa054c68e61640aba4eaf2db70fd9a827ae93c536d22a6340bb65e0441",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bulbous Violet",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bulbous-violet-ad427f96008c.webp",
+      "sha256": "8ed964d898caeec1fc1d219cf92dff017695ab07b1c39a43f26b5c8e9d5fad29",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
