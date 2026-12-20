@@ -135,6 +135,13 @@
       "assetKey": "art/clockwork-huntsman-982d41507c51.webp",
       "sha256": "5470880ac55a590dd4c0f0db625cef82cbc9de1ae67569362b12c533771c5f68",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Iron Cobra",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-iron-cobra-8c5aff5f5135.webp",
+      "sha256": "16bf2a288e118c89ae90e34150dbc4bae30d72d679ddacab959b2ea195ab08b4",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
