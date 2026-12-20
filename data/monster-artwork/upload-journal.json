@@ -835,6 +835,13 @@
       "assetKey": "art/badger-a3b73c3dc919.webp",
       "sha256": "27632bd840b879fd4b4e6faa242396addfef71042cf97f00f4cc0defc3ff39e2",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Badger, Giant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/badger-giant-00e43521f1df.webp",
+      "sha256": "e6cbb22d7417fe294c1f0e0dff075e8f1a623731257929ae02690356be61a141",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
