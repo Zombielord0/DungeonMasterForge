@@ -16,6 +16,13 @@
       "assetKey": "art/cipactli-98f8dc4d4f8a.webp",
       "sha256": "2e7f1bbd92f95d232c7b7c859f5cf06c08244c9c649e2d9ddcde71af6492d97b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Citrullus",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/citrullus-43950fcfc406.webp",
+      "sha256": "19a2952637321c0fa382abdbb362e56c122831c46dd907f9267c4255e6d68f62",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
