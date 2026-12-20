@@ -534,6 +534,13 @@
       "assetKey": "art/cave-drake-3478523cf886.webp",
       "sha256": "0c5f772689cd1789eb9ed1e4583ee3eaf811a7336a7fc9a99c4209da6a107bd7",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cave Fisher",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cave-fisher-61c8f4b2eb8a.webp",
+      "sha256": "d521ef62c6df521929cb63edb5db53e8c3da039709453e40e609d2d3f730a3b7",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
