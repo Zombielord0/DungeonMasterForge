@@ -604,6 +604,13 @@
       "assetKey": "art/doomguard-ac0b78a579e7.webp",
       "sha256": "5b12c9c7db3b792cbabace10386d5b9a5b346cc6a50cdcc06d2d8e1249944aeb",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Doomwake Giant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/doomwake-giant-5cdec95d04c6.webp",
+      "sha256": "1a8a2c8b490d0564b47704b505431b771291429d24d584d042f6011193a925b1",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
