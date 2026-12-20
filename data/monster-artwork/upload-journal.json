@@ -310,6 +310,13 @@
       "assetKey": "art/caltrop-golem-8a814f8c9c3d.webp",
       "sha256": "15d13e961d2da87a652416d68b9d942afe313aeb78575862dbac83d4293d3321",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Camazotz",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/camazotz-39c9cc368f29.webp",
+      "sha256": "6efe2a2d97eb524c2f03716e23259750d0d17a20c0e58aa4a1129b1f3badcada",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
