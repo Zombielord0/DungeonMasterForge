@@ -709,6 +709,13 @@
       "assetKey": "art/dracotaur-9f032ceadda5.webp",
       "sha256": "122d923e9b64cad57f3c50b0fac867b4dd1b437dd7495e4adeecc767870d8626",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Draegloth",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/draegloth-a52f8ea4271e.webp",
+      "sha256": "82f8f91ffa9e67f2693f6dcf98d56224da221eeb6ca5533afb896d1f92157c1f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
