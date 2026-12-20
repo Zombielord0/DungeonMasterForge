@@ -387,7 +387,9 @@
     "key": "bandit",
     "name": "Bandit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Bandit, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/bandit-f5dbdf8246b5.webp",
+    "sha256": "9629b61f4375b33e9dba239285373be544a7d67d9f1a6e93f510e07e860d84f4"
   },
   {
     "key": "bandit captain",
