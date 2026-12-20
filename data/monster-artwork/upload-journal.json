@@ -772,6 +772,13 @@
       "assetKey": "art/cueyatl-sea-priest-c7459834fa4d.webp",
       "sha256": "8b83791f2f625d944042ebb51a105f1d8336e19ef90e6cafdfa37986ccac284e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cueyatl Warchief",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cueyatl-warchief-364123d83e29.webp",
+      "sha256": "b4e47655500757636487232a4b62fd0be92daa7fa6d488533e0f2fd6a1d1343f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
