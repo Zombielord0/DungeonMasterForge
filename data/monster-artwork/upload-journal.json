@@ -891,6 +891,13 @@
       "assetKey": "art/balhannoth-da2a6962f615.webp",
       "sha256": "640989a2a6cefa3f872a437ffd362b80aa7cab8a1c1a9d5634d0f63e17b7f213",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Baliri Demon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/baliri-demon-d27b00c473e2.webp",
+      "sha256": "7cd9f45164d9939f6aafabdcc51b80d9bd34cfc9c05b4e671c0f561ed83cbd65",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
