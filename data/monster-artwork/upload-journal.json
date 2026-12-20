@@ -275,6 +275,13 @@
       "assetKey": "art/devil-moldering-af770c37df13.webp",
       "sha256": "0bc78a8f09ce925d3f7054836aaac815dfcaf09d58cb32e8de61ca7959e3825d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Devil, Rimepacted",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/devil-rimepacted-1614ad1f177d.webp",
+      "sha256": "679fba95c73595915479e89b7d6545251b8f9706ea79afc9d2409c7b7ac06e63",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
