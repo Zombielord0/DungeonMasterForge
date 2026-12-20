@@ -1283,7 +1283,9 @@
     "key": "angel, kalkydra",
     "name": "Angel, Kalkydra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Angel, Kalkydra, creature type celestial, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/angel-kalkydra-0ff25ee1641c.webp",
+    "sha256": "815fe40ba5789334ea4319c9e1c127dcfdaf0383dff85216cd8907866f282cbd"
   },
   {
     "key": "angel, pelagic deva",
