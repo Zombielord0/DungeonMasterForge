@@ -499,6 +499,13 @@
       "assetKey": "art/catterball-dc60d569db40.webp",
       "sha256": "f5cb4584f0d9491deab428c7289874ec6ee67ae9fff15cff94840ad7d157251c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cauldronborn",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cauldronborn-6dd6ecd48b15.webp",
+      "sha256": "da3ec1af08e0b8ef72b963be8a83437b45c4253e2ff574a042c3fc62f526af2e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
