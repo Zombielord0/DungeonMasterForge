@@ -269,6 +269,13 @@
       "assetKey": "art/akumai-45e62a5cc1db.webp",
       "sha256": "20f77f4fa1ec54cdc6dea81a7df0ef1f3199f54cede8a3b8677eef0a336f23e7",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Akyishigal",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/akyishigal-4f1580afd1dd.webp",
+      "sha256": "43a2bbcae011a9f2d1a44d19f3222e698a51f225bfe576713eb13afb14ac9fba",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
