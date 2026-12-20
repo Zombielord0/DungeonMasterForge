@@ -205,6 +205,13 @@
       "assetKey": "art/beast-of-the-land-fa025016e49c.webp",
       "sha256": "582a4e37a4ff275ec6ca62039944f8eadd786bdfd6a6218129cc5c3f7a71c88c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Beast of the Sea",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/beast-of-the-sea-8a8848417e93.webp",
+      "sha256": "bbf222997e89bf89825a547527a68f84690a519a3930531ebd55eae50894b838",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
