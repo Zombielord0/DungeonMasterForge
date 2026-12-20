@@ -44,6 +44,13 @@
       "assetKey": "art/deep-gnome-e5912b63d4a8.webp",
       "sha256": "549bf7ad7f6d0a21deda4a23ccee786db4422a16e6f4f644aea0aeb3fa8a0cd3",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Deep Gnome (Svirfneblin)",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/deep-gnome-svirfneblin-3e1fe37dfef3.webp",
+      "sha256": "32c3fbe4e376fab6439a2013a2308740e581018778b94bf32aea1ee9d514a3ba",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
