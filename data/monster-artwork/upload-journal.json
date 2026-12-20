@@ -9,6 +9,13 @@
       "assetKey": "art/adult-blue-dracolich-0b827da9f1d1.webp",
       "sha256": "58362c2253af9a6b6b50bee811f6f9a5dc9c38c406d247b3c5bd633a6856d162",
       "reason": "Incorrect duplicate of Adult Black Dragon. Do not count as verified. Existing object requires explicit replacement authorization."
+    },
+    {
+      "name": "Adult Emerald Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-emerald-dragon-424ac8c16c5b.webp",
+      "sha256": "325a7f9eda8956f57232b17629b13405fd8535f85d49646f2e00ea9eebdcb899",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
