@@ -485,6 +485,13 @@
       "assetKey": "art/corrupted-chieftain-2979d7827a4a.webp",
       "sha256": "471bc9745772b25473409ea597d6ef4fe650ff1cf1c70cf78f86235fe497c322",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Corrupted Pixie",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/corrupted-pixie-783fcf9c3cd4.webp",
+      "sha256": "a48d1972535eb6f137b6f8deeee6f23ec668b1c574f22cd8c333cdab58120b9c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
