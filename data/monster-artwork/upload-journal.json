@@ -492,6 +492,13 @@
       "assetKey": "art/diviner-archmage-951583ef2b03.webp",
       "sha256": "f0b9678211ff75be18c4a13baf59126c7e80c5678f254f80c6efde9a4d4dbd1c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Diviner Wizard",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/diviner-wizard-d5a311ae473e.webp",
+      "sha256": "d75d2cb500db92d053ec5d12022ff2ad830446a1d64976a81ac211266d93faad",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
