@@ -695,6 +695,13 @@
       "assetKey": "art/blue-dragon-wyrmling-e6aa10aa8b22.webp",
       "sha256": "63e2fabe38e45df862dd36e6a0568525af309dc5adc32dd81e1ca141f8d61692",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blue Dragonflight Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blue-dragonflight-dragon-be54fd0f06b2.webp",
+      "sha256": "2b93ac3805d4ee7008985ed68d079b3b8b69a011527985179a89750b514e93df",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
