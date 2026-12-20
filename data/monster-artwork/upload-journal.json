@@ -458,6 +458,13 @@
       "assetKey": "art/allosaurus-399cf65b38e3.webp",
       "sha256": "5d81d8fa42ee1bb5d1092f69d7617bb9db25b088285170ead2e342fbc8fb197c",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alnaar",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alnaar-588e64b2f721.webp",
+      "sha256": "d4a0bb45df97b53e1cb9a4664102a7c92b8f263a8808fca9c2fdbd6727c19ddb",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
