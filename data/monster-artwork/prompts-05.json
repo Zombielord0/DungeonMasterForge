@@ -1765,19 +1765,25 @@
     "key": "gearmass",
     "name": "Gearmass",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gearmass, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gearmass-f4b49d3de72f.webp",
+    "sha256": "c8c4e0df9965391973d8f8915ca47634b35406a58817f5727e489e6c5a66bdcb"
   },
   {
     "key": "gelatinous cube",
     "name": "Gelatinous Cube",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gelatinous Cube, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gelatinous-cube-5c773ed31331.webp",
+    "sha256": "b6913e6930e78949836d27539f004e3318ba8d62835a438bb6dd205a396742f5"
   },
   {
     "key": "gelihast",
     "name": "Gelihast",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gelihast, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gelihast-d263aa4dae44.webp",
+    "sha256": "bee9b2a19d8d82ac4b79c72f395cae4318e342df22c431d65fee4721bf94c436"
   },
   {
     "key": "gem stalker",
