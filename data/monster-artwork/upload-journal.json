@@ -170,6 +170,13 @@
       "assetKey": "art/demon-maha-38ef3799907b.webp",
       "sha256": "4b1141954f9f20576f6123eae82d92e1d132a0ecf8b123a75fa5ef5fe497082c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Demon, Vetala",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/demon-vetala-1c6ea09dca23.webp",
+      "sha256": "da3352021ca1768ccd34af3bd0ae6499f7580dd04874467c12fb19d6293c988a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
