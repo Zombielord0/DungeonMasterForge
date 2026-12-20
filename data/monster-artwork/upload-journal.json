@@ -464,6 +464,13 @@
       "assetKey": "art/category-3-krasis-b5f3dc80e33b.webp",
       "sha256": "04ec01cfb8b7098a71712bc5fbb84ea882f1246e01bde40d0c7249da1bd9df40",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Catoblepas",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/catoblepas-8b841fc21bc2.webp",
+      "sha256": "acd624ae3fc8637c240f146a9c84577c90918065fd42f0603c772f8de6bb58fd",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
