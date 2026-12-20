@@ -667,6 +667,13 @@
       "assetKey": "art/draconian-foot-soldier-83b602406d52.webp",
       "sha256": "b325204db9c9eccf04751a627978e7e5afddae36e33e45dfa87c89b44aa2c412",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Draconian Infiltrator",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/draconian-infiltrator-849bebf9d819.webp",
+      "sha256": "6373b74080e7156c9f25eccf8b3a585a96f0abd860c2ca6e10a712da107bbc9e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
