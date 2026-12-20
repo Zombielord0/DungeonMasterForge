@@ -1501,25 +1501,33 @@
     "key": "drudge pitcher",
     "name": "Drudge Pitcher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drudge Pitcher, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drudge-pitcher-1608f62c1f56.webp",
+    "sha256": "d0dc1d0b843c629e5953589c13457e4bc0383b9a05442eb90a8127b2ac86fe5c"
   },
   {
     "key": "druid",
     "name": "Druid",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Druid, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/druid-351d14d916ee.webp",
+    "sha256": "58227d91605ea4383ef648fad9aeb7ada0dd67566a07db4334c0f86b1f0119fa"
   },
   {
     "key": "druid of the old ways",
     "name": "Druid of the Old Ways",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Druid of the Old Ways. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/druid-of-the-old-ways-d5a70b4348b0.webp",
+    "sha256": "384c64332d7bfb8ecb745d56a8da75bed884f612642a0ce73f111c3000067d90"
   },
   {
     "key": "dryad",
     "name": "Dryad",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dryad, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dryad-b6c7bbaea3ba.webp",
+    "sha256": "1213fd0ecc4ef7aed14e6ae2346b817b14d73b13f3d74d49c1f0719f0e90c098"
   },
   {
     "key": "dubius",
