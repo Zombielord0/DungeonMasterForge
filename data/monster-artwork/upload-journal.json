@@ -58,6 +58,13 @@
       "assetKey": "art/bronze-greatwyrm-ad02db62723b.webp",
       "sha256": "1137c708350e1a8d7fc8fdf1fc244153e6fe56b11cefaa7d4cb94b2d859f4844",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bronze Sable",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bronze-sable-e4270f74433a.webp",
+      "sha256": "dcebaa843863f349a1455ef832345c1f3400f33c3efffb92efb1cf72f130f041",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
