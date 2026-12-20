@@ -716,6 +716,13 @@
       "assetKey": "art/draegloth-a52f8ea4271e.webp",
       "sha256": "82f8f91ffa9e67f2693f6dcf98d56224da221eeb6ca5533afb896d1f92157c1f",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Draft Horse",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/draft-horse-ffa5625ce684.webp",
+      "sha256": "3f044a423c16e7c11552b23e4d3bd8b492402568cf8524561333b7468290b32b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
