@@ -632,6 +632,13 @@
       "assetKey": "art/doppelrat-69599f0e7309.webp",
       "sha256": "6c0c405874a59276bf07395a257c74aa220ce521dcad701070c6081ec6609f0c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dorreq",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dorreq-925de0e1d5fd.webp",
+      "sha256": "69ca80cd32bb368994e5a85645dd1639493adb5779bbd4bc4303b63cc74aa097",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
