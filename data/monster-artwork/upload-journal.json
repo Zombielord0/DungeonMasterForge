@@ -184,6 +184,13 @@
       "assetKey": "art/bulette-pup-75d511b568a9.webp",
       "sha256": "7e8868837f171ef65045c002eb1288c3b60a9f9b80993fadbb48dd91b5bdcc7a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bulezau",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bulezau-4fee58fafc8b.webp",
+      "sha256": "925123500178663cf4af439397cdf245019af6fe703c2e86c9fc1214cfa14671",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
