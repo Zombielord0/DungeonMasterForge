@@ -786,6 +786,13 @@
       "assetKey": "art/cueyatl-warrior-993004e2b7fa.webp",
       "sha256": "366b6fd584e72a1948b1226a7de6e1afd62bc11a4d18c14836675284605d03cc",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Culicoid",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/culicoid-fbc734654513.webp",
+      "sha256": "34a68aa5f5888ae96d31d32382a6155d91e5593b19201234c9fa272234689171",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
