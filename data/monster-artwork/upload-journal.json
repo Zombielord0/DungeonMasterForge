@@ -23,6 +23,13 @@
       "assetKey": "art/death-butterfly-swarm-1b2327df0813.webp",
       "sha256": "5ea0f7e31ea98521dde64f539620100c161b39061179079f6a29000b7b637a23",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Death Cultist",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/death-cultist-4fd3b70dfa66.webp",
+      "sha256": "0f3a4efa5ebe1661405c88166dc4adf7e006fed49a9d09781da289bccfd171ce",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
