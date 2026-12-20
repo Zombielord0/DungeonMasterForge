@@ -11,7 +11,9 @@
     "key": "death shroud golem",
     "name": "Death Shroud Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Shroud Golem, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-shroud-golem-6787f4d29b1c.webp",
+    "sha256": "1d5666aa3dd9ffbf1b187e404b1f56b170a897a77e348c9a0cb65c91061829ad"
   },
   {
     "key": "death slaad",
