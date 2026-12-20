@@ -604,6 +604,13 @@
       "assetKey": "art/attercroppe-3d4f7a668f3f.webp",
       "sha256": "2a53ff16d868432fd88834a422960b38f3a47270670f4391e271942691ec644e",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "August Rooster",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/august-rooster-4eed02ee8bd4.webp",
+      "sha256": "79ee42df371dc364553ce306805948e8ba932b8459307ffd0dedfe99e135534c",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
