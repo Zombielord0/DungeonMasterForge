@@ -51,7 +51,9 @@
     "key": "death's head",
     "name": "Death's Head",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death's Head, creature type undead, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deaths-head-7894038d7a46.webp",
+    "sha256": "151d116c5b02be1ebe311a5d7a98cc3d6157116e34d2b9c3947b4c4b2f784597"
   },
   {
     "key": "death's head tree",
