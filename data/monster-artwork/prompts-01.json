@@ -95,19 +95,25 @@
     "key": "abjurer",
     "name": "Abjurer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Abjurer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/abjurer-172b8ab21d46.webp",
+    "sha256": "9687e9c3ccd6136931267d43e751797d3e4ff8439ae8e363749aa24b8bf20b75"
   },
   {
     "key": "abjurer archmage",
     "name": "Abjurer Archmage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Abjurer Archmage, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/abjurer-archmage-e053b5d8d8a3.webp",
+    "sha256": "10d8e408b3935dc67a18f20d8c447e06dfdae1a15b1eff905e199b8850af3f26"
   },
   {
     "key": "abjurer wizard",
     "name": "Abjurer Wizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Abjurer Wizard. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/abjurer-wizard-6cd4a5dd719a.webp",
+    "sha256": "f3dab82e3c6ec6f87fc618ead1ab940be2311e7d9955a51088c64ed905378581"
   },
   {
     "key": "aboleth",
