@@ -19,7 +19,9 @@
     "key": "death slaad",
     "name": "Death Slaad",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Slaad, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-slaad-355befc74fe3.webp",
+    "sha256": "ec9d3f808926ea79efbca45f6d9293b0d0fec840f745b983c02d01353ff92745"
   },
   {
     "key": "death tyrant",
