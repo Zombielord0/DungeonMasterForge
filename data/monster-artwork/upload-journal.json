@@ -128,6 +128,13 @@
       "assetKey": "art/animated-object-small-3ae4b027c8ff.webp",
       "sha256": "902aecc7c514ae6e70ae4532710ae0f0d1caa8100bd7bb978feb25ce4a515afa",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Animated Object (Tiny)",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/animated-object-tiny-880214556ee8.webp",
+      "sha256": "2217b0fbcf1c03e91057404385320468f3e6fd22db1c11cd610dd2b86002aaba",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
