@@ -21,6 +21,7 @@ No images are generated here; a separate worker uploads finished WebP files.
 | --- | --- | --- | --- |
 | GET/HEAD | `/status` | none | `{store, region, markerPresent, marker:{schema,createdAt}, registryCount, writes}` |
 | GET | `/key?name=<name>` | none | `{slug, key, name}`, 404 if not in the registry |
+| GET | `/index` | none | `{count, names:{"<normalized name>": slug}}`: the registered monsters whose picture is stored. Browser 5 min, CDN 10 min |
 | GET/HEAD | `/art/<slug>` | none | `image/webp`, `X-Content-SHA256`, `ETag`; 404 if not registered or not uploaded |
 | PUT | `/art/<slug>` | worker | body = WebP bytes; `Content-Type: image/webp`, `X-Content-SHA256: <hex>`. 201 created (verified), 200 already-present (same checksum), 409 different image exists |
 | POST | `/init` | worker | writes the marker once (`onlyIfNew`); 201 created / 200 already-present |
@@ -46,3 +47,23 @@ strong consistency and its SHA-256 compared with the body and the stored metadat
 reads back and deletes one `__test/<uuid>` image in the deploy-specific test store. It never writes a test image to the persistent site-wide store.
 
 The existing deployment target for integration is Deploy Preview #50 (branch `live/token-pictures`). Do not send the worker secret to another origin or publish production to test the pipeline.
+
+## Reading the store (2026-12-20)
+
+- **No `region` on the site-wide store.** `getStore` was given `region: "us-east-2"`, which is only for deploy stores; on Preview #50
+  every read of `monster-artwork-v1` failed with "Artwork storage request failed" (503) while `/key` worked. The function now opens it
+  without a region (`siteStoreOptions`); the deploy-specific test store keeps its region. A failure is logged as `monster-art <route> <message>`.
+- Pictures are write-once, so `/art/<slug>` is cached by the browser for a day and by Netlify's CDN until the next deploy
+  (`ART_CACHE`); the index for 10 minutes (`INDEX_CACHE`). The offline helper (`src/sw.js`) leaves `/monster-art/` alone.
+- The 700 pictures stored on 2026-12-20 were uploaded straight through the Netlify API, not through `PUT /art`.
+
+## In the app
+
+- A **printed** monster's Compendium entry (`showCompendiumMonster`, identity `["printing", …]`) shows its painted picture by
+  default: `siteMonsterArtUrl(name)` in `13g1-monster-art.js` fetches `/monster-art/v1/index` once per page load and matches the
+  entry's name the same way the store does (`siteMonsterArtName` = `normalizeMonsterName`). A monster without a picture makes no request.
+- The DM's own picture (browser or account, unchanged) always wins: the button reads **Use my own image**, then **Replace image**;
+  **Remove image** removes only theirs and the painted one comes back. The DM's own monsters (`["custom", key]`) never get one.
+- Same-named monsters from different books share one picture (the store is keyed by name).
+- Not yet: map tokens (`monsterArtFor`) and Live table pictures still use only the DM's own picture.
+- Check: `npm run test:monster-site-art` (the store faked with `page.route`); `test/monster-art.test.mjs` for the endpoints.

@@ -148,3 +148,38 @@ test("key lookup by name", async () => {
   assert.equal((await call(null, "GET", "/monster-art/v1/status", { auth: null })).status, 503);
   assert.equal((await call(null, "GET", "/monster-art/v1/key?name=%20%20%20", { auth: null })).status, 400);
 });
+
+test("the index lists only stored, registered pictures by normalized name, with short caching", async () => {
+  const s = memStore();
+  s.list = async ({ prefix }) => ({ blobs: [...s.m.keys()].filter(k => k.startsWith(prefix)).map(key => ({ key, etag: "e" })) });
+  assert.equal((await call(s, "PUT", `/monster-art/v1/art/${slug}`, { body: lossy })).status, 201);
+  await s.set("art/not-a-monster-000000000000.webp", lossy);
+  await s.set(MARKER_KEY, Buffer.from("{}"));
+  const r = await call(s, "GET", "/monster-art/v1/index", { auth: null });
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { count: 1, names: { [normalizeMonsterName(reg.entries[slug])]: slug } });
+  assert.match(r.headers.get("cache-control"), /max-age=300/);
+  assert.match(r.headers.get("netlify-cdn-cache-control"), /max-age=600/);
+  assert.equal((await call(s, "POST", "/monster-art/v1/index")).status, 405);
+});
+
+test("stored pictures are cached by the CDN; a storage failure is a 503 that is logged", async () => {
+  const s = memStore();
+  await call(s, "PUT", `/monster-art/v1/art/${slug}`, { body: lossy });
+  const g = await call(s, "GET", `/monster-art/v1/art/${slug}`, { auth: null });
+  assert.match(g.headers.get("cache-control"), /public, max-age=86400/);
+  assert.match(g.headers.get("netlify-cdn-cache-control"), /durable/);
+  s.getWithMetadata = async () => { throw new Error("edge said no"); };
+  const logged = [], real = console.error; console.error = (...a) => logged.push(a.join(" "));
+  try { assert.equal((await call(s, "GET", `/monster-art/v1/art/${slug}`, { auth: null })).status, 503); }
+  finally { console.error = real; }
+  assert.ok(logged.some(l => l.includes("edge said no")));
+});
+
+test("the function opens the site-wide store without a region (a region broke every read)", () => {
+  const src = readFileSync(new URL("../netlify/functions/monster-art.mjs", import.meta.url), "utf8");
+  const site = /const siteStoreOptions = (\{[^}]*\})/.exec(src);
+  assert.ok(site, "site store options are declared");
+  assert.doesNotMatch(site[1], /region/);
+  assert.match(src, /getStore\(siteStoreOptions\)/);
+});

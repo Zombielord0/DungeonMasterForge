@@ -1,7 +1,7 @@
 // Monster artwork storage (site-wide Netlify Blobs store "monster-artwork-v1").
 // Design notes: docs/features/monster-artwork.md
 //
-// Public:  GET|HEAD /monster-art/v1/status, GET /monster-art/v1/key?name=…, GET|HEAD /monster-art/v1/art/:slug
+// Public:  GET|HEAD /monster-art/v1/status, GET /monster-art/v1/key?name=…, GET /monster-art/v1/index, GET|HEAD /monster-art/v1/art/:slug
 // Worker:  PUT /monster-art/v1/art/:slug, POST /monster-art/v1/init, PUT|GET|DELETE /monster-art/v1/test/:uuid
 // Worker routes need `Authorization: Bearer <MONSTER_ART_WORKER_SECRET>` and refuse to run (fail closed)
 // when the secret is missing or too short, or when the deploy context is production.
@@ -92,6 +92,21 @@ export function inspectWebp(buf) {
 const headers = extra => ({ "x-content-type-options": "nosniff", "cache-control": "no-store", ...extra });
 const json = (body, status = 200) => Response.json(body, { status, headers: headers() });
 const fail = (status, error) => json({ error }, status);
+/* Uploaded art is write-once (onlyIfNew; a different image is refused with 409), so the CDN keeps it until the next deploy.
+   The index of uploaded pictures changes while the worker runs, so it is kept only briefly. */
+export const ART_CACHE = { browser: "public, max-age=86400", cdn: "public, durable, max-age=31536000" };
+export const INDEX_CACHE = { browser: "public, max-age=300", cdn: "public, durable, max-age=600, stale-while-revalidate=3600" };
+
+/** { "<normalized name>": "<slug>" } for every registered monster whose picture is in the store. */
+async function artIndex(store, registry) {
+  const names = {};
+  const { blobs = [] } = await store.list({ prefix: "art/" });
+  for (const { key } of blobs) {
+    const slug = /^art\/(.+)\.webp$/.exec(key)?.[1];
+    if (slug && SLUG.test(slug) && Object.hasOwn(registry, slug)) names[normalizeMonsterName(registry[slug])] = slug;
+  }
+  return names;
+}
 
 function secretState(secret) {
   return typeof secret === "string" && secret.length >= MIN_SECRET ? "ok" : "missing";
@@ -153,10 +168,12 @@ async function writeImage(req, store, key, extraMeta) {
 }
 
 async function readImage(req, store, key, cache) {
+  const cdn = cache.cdn ? { "netlify-cdn-cache-control": cache.cdn } : {};
+  cache = cache.browser ?? cache;
   if (req.method === "HEAD") {
     const m = await store.getMetadata(key);
     if (!m) return new Response(null, { status: 404, headers: headers() });
-    return new Response(null, { status: 200, headers: headers({ "content-type": "image/webp", "x-content-sha256": m.metadata?.sha256 || "", "cache-control": cache }) });
+    return new Response(null, { status: 200, headers: headers({ "content-type": "image/webp", "x-content-sha256": m.metadata?.sha256 || "", "cache-control": cache, ...cdn }) });
   }
   const r = await store.getWithMetadata(key, { type: "arrayBuffer" });
   if (!r) return fail(404, "No artwork stored for this monster yet");
@@ -164,7 +181,7 @@ async function readImage(req, store, key, cache) {
   const sum = sha256(data);
   if (r.metadata?.sha256 && r.metadata.sha256 !== sum) return fail(502, "Stored object failed its checksum");
   return new Response(data, { status: 200, headers: headers({ "content-type": "image/webp", "content-length": String(data.length),
-    "x-content-sha256": sum, etag: `"${sum}"`, "cache-control": cache, "content-security-policy": "default-src 'none'; sandbox" }) });
+    "x-content-sha256": sum, etag: `"${sum}"`, "cache-control": cache, ...cdn, "content-security-policy": "default-src 'none'; sandbox" }) });
 }
 
 /**
@@ -195,6 +212,11 @@ export async function monsterArt(req, { store, testStore, registry, env }) {
         markerPresent: ok, registryCount: Object.keys(registry).length,
         writes: WRITE_CONTEXTS.has(env.context) && secretState(env.secret) === "ok" ? "configured" : "disabled" });
     }
+    if (route === "index" && !arg) {
+      if (m !== "GET") return fail(405, "Method not allowed");
+      const names = await artIndex(store, registry);
+      return Response.json({ count: Object.keys(names).length, names }, { headers: headers({ "cache-control": INDEX_CACHE.browser, "netlify-cdn-cache-control": INDEX_CACHE.cdn }) });
+    }
     if (route === "init" && !arg) {
       if (m !== "POST") return fail(405, "Method not allowed");
       const gate = writeGate(req, env); if (gate) return gate;
@@ -208,7 +230,7 @@ export async function monsterArt(req, { store, testStore, registry, env }) {
     if (route === "art" && arg) {
       if (!SLUG.test(arg) || !Object.hasOwn(registry, arg)) return fail(404, "Monster is not in the artwork registry");
       const key = artBlobKey(arg);
-      if (m === "GET" || m === "HEAD") return await readImage(req, store, key, "public, max-age=3600");
+      if (m === "GET" || m === "HEAD") return await readImage(req, store, key, ART_CACHE);
       if (m === "PUT") { const gate = writeGate(req, env); if (gate) return gate; return await writeImage(req, store, key, { name: registry[arg].slice(0, 200), slug: arg }); }
       return fail(405, "Method not allowed");
     }
@@ -223,7 +245,8 @@ export async function monsterArt(req, { store, testStore, registry, env }) {
       return fail(405, "Method not allowed");
     }
     return fail(404, "Not found");
-  } catch {
+  } catch (error) {
+    console.error("monster-art", route, error?.message || error);
     return fail(503, "Artwork storage request failed.");
   }
 }
