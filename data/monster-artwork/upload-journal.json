@@ -408,6 +408,13 @@
       "assetKey": "art/carrion-beetle-b64c52855eb5.webp",
       "sha256": "3ab95ba5bf273a3e240bb15d25547ea6d5f4bd0c0a6bb542cf6fa7eaa89a2905",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Carrion Crawler",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/carrion-crawler-fe1a0fa9ea76.webp",
+      "sha256": "3c4670fe90043aab9bbe130239dd687b8af9eab01df10e9cf573ba9848487783",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
