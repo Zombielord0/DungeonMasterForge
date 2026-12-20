@@ -100,6 +100,13 @@
       "assetKey": "art/deep-troll-2162ae3d117f.webp",
       "sha256": "f4cd016901a5ad043059fd9b6f28dc8b013ef63441556471dd001dcb4b25d1d5",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Deer",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/deer-1222d2072326.webp",
+      "sha256": "fbdc7a1df911dd7f3683d61368fa0d8ecf636feb84a02feeb8ed606c42069b5e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
