@@ -332,6 +332,13 @@
       "assetKey": "art/alchemical-apprentice-3691a62e9086.webp",
       "sha256": "c959bcfcd1c361a71789960ad25b3505ac04efe34ed7971e2622aeb7a9a7b7c8",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alchemical Golem",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alchemical-golem-060c25c028bf.webp",
+      "sha256": "6a48ee147493f88dac3b627da7b39051fa06d9226987be3b71cab798075aa8bb",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
