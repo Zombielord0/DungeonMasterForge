@@ -225,7 +225,9 @@
     "key": "adult blue dragon",
     "name": "Adult Blue Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Adult Blue Dragon, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/adult-blue-dragon-569bd224eefa.webp",
+    "sha256": "b06eb8fbd6b077746ec83abbdee4cf16628a30e191f7e415c01a773c5e859405"
   },
   {
     "key": "adult boreal dragon",
