@@ -534,6 +534,13 @@
       "assetKey": "art/dokkaebi-9d45ec870ce9.webp",
       "sha256": "b6a1b2c9fe9cf106b327fc74abcb726e5757d3e431ebaf54e6ce05335e7f465a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dolgaunt",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dolgaunt-47297e164310.webp",
+      "sha256": "2782e629e48d7c9304c25609196be83f80ebd1bd02fbbcd59f7418752b3cdeb0",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
