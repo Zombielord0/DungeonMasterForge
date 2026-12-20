@@ -30,6 +30,13 @@
       "assetKey": "art/bronze-dragonflight-dragon-f5aeb581cdca.webp",
       "sha256": "ccb3c1242735101934c9559c6fcc4aefc054f62bcc35b84e78e5f4081a0ec908",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bronze Dragonflight Drake",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bronze-dragonflight-drake-0bd34d62566c.webp",
+      "sha256": "a121be08c2a60a39f23ced714c21870575dea963d642353f2b31037f8456abde",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
