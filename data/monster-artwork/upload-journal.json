@@ -79,6 +79,13 @@
       "assetKey": "art/adult-oblex-4e3116ab35a8.webp",
       "sha256": "e0212f0c3eae7af6d5d39da16d5981866d665a128283ac20746c2c224daa6d48",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult Red Dracolich",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-red-dracolich-75f533268818.webp",
+      "sha256": "b03f53789c4120b015d6ae9325974f890d6cb15cf8c5a17388d43d0def3784b9",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
