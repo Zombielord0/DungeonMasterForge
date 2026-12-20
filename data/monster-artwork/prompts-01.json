@@ -241,7 +241,9 @@
     "key": "adult brass dragon",
     "name": "Adult Brass Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Adult Brass Dragon, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/adult-brass-dragon-62f5fbf8373c.webp",
+    "sha256": "28da2fbb590d4b2d91464473a725282ccf7dc97e631e0c6398ad406dfbaead99"
   },
   {
     "key": "adult bronze dragon",
