@@ -451,7 +451,9 @@
     "key": "bar brawl",
     "name": "Bar Brawl",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Bar Brawl, creature type humanoid, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/bar-brawl-3ea3273431a0.webp",
+    "sha256": "eeb1d323867d1ab39788cdddce1ebe3a730f2ee5362dc1989fea466de812679b"
   },
   {
     "key": "barbed devil",
