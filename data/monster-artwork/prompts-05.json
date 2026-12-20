@@ -739,25 +739,33 @@
     "key": "fennec fox",
     "name": "Fennec Fox",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fennec Fox, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fennec-fox-82f66ca39b85.webp",
+    "sha256": "12c1167a6a56a90c42ade074a2ba880b0e197a1bb8dc49e377d5653c857249a7"
   },
   {
     "key": "fensir devourer",
     "name": "Fensir Devourer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fensir Devourer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fensir-devourer-b780b8f19956.webp",
+    "sha256": "c16e2ba0cf0e4b4ad8dbf043cc4e8e02c64067ce50f67c49ef855c9757ecf58d"
   },
   {
     "key": "fensir skirmisher",
     "name": "Fensir Skirmisher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fensir Skirmisher. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fensir-skirmisher-d8d44296bf51.webp",
+    "sha256": "43381f81dff53c969c20e3df1c4d785c67839e097db07f266d634b6a8f3cd734"
   },
   {
     "key": "feral hunter",
     "name": "Feral Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Feral Hunter, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/feral-hunter-7a6ee5e415b0.webp",
+    "sha256": "7f44f0428e81f92dbddc243161c6226ca6dbef551ae1a0020e9a61b6e6e4cc9f"
   },
   {
     "key": "fetal savant",
