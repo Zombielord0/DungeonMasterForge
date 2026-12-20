@@ -72,6 +72,13 @@
       "assetKey": "art/basilisk-d685fbe1b1cb.webp",
       "sha256": "3366daee5ca394eeff01964402d9ce9fa4a1efc6d918eaa9ca8f8a9c1100cd7a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bastet Temple Cat",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bastet-temple-cat-40995d4da0a2.webp",
+      "sha256": "d84c4fd15a458b7739500fe5835a4b483e50440d06232c4b51b04a9e10387289",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
