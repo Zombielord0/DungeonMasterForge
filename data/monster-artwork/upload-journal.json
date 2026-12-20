@@ -198,6 +198,13 @@
       "assetKey": "art/derro-explorer-203cfbc084eb.webp",
       "sha256": "e2348916587a1f0a5ab62e7ddc657aa3fbd2d8ac0de40afe15e2219d0e5d64a0",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Derro Fetal Savant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/derro-fetal-savant-2068108cc00e.webp",
+      "sha256": "00fdb17aea599f90ec97df898ee06b0f075279e4690ba5bb5b835e114aea81b4",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
