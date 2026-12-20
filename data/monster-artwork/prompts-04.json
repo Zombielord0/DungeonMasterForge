@@ -1693,25 +1693,33 @@
     "key": "dust hulk",
     "name": "Dust Hulk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dust Hulk. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dust-hulk-b5c506417afd.webp",
+    "sha256": "c9dff5ea6cba8a1ed0d8a80d6f74cbd5d9ca9a4abed8c9e7c4657a742ccbeb2b"
   },
   {
     "key": "dust mephit",
     "name": "Dust Mephit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dust Mephit, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dust-mephit-8cda7d2378fb.webp",
+    "sha256": "950fe89172170eac73af53e3b3eac2fa06533eb1dd5d66617ee7356fdcc569db"
   },
   {
     "key": "dvarapala",
     "name": "Dvarapala",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dvarapala, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dvarapala-06f1091eb0c7.webp",
+    "sha256": "1f86c50e32e377700490e78546fdb85917e2036aabc956f04383b2291a9efd62"
   },
   {
     "key": "dwarf, angler",
     "name": "Dwarf, Angler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dwarf, Angler, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dwarf-angler-111ad3c355a5.webp",
+    "sha256": "c2d72da18b65fd5f5b56318c588a390e23cb1460f375fb7b05bd27a08b43c56b"
   },
   {
     "key": "dwarf, firecracker",
