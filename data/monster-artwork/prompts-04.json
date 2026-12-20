@@ -99,7 +99,9 @@
     "key": "deathpact angel",
     "name": "Deathpact Angel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deathpact Angel. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deathpact-angel-caeaf5ec11b0.webp",
+    "sha256": "37e84e3ac222c20339e86a6ccb458b36d277d7dbfabd3ee433091493b9217340"
   },
   {
     "key": "deathspeaker",
