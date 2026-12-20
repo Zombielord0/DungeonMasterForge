@@ -199,6 +199,13 @@
       "assetKey": "art/ahu-nixta-drudge-4ac6e1a6662f.webp",
       "sha256": "6a0eb987685505ef48dbfc729c07d52e6ceec6270fd1a00c4f2db2cb37847432",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ahu-Nixta Mechanon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ahu-nixta-mechanon-3bab32960e6e.webp",
+      "sha256": "91ec6fedbfc6d8651d55dd6656eb929ee88e810351b5250b93519ec6620e7030",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
