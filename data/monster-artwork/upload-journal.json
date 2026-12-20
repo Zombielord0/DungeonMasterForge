@@ -625,6 +625,13 @@
       "assetKey": "art/centaur-warden-28ca6e4e2695.webp",
       "sha256": "12368ea3e7ccdd33d66a11262cd40bb55e9237bd110f23fd609fc3c8ff7e6585",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Ceratops",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ceratops-f9e07ef57a30.webp",
+      "sha256": "0910b0835272ffdc3e6534cd2d53f2f567cdb186147519013def52856a0d472e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
