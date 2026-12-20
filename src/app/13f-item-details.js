@@ -31,6 +31,7 @@ function updateCustomItemCopies(item) {
       i.itemRules = snapshot;
       i.att = !!item.att;
       if (!i.att) i.attuned = false;
+      if (item.c) i.value = item.c; /* QA3-3: the price follows an edit */
     }
     pcRecompute(c);
     changed = true;
