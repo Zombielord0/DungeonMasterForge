@@ -387,6 +387,13 @@
       "assetKey": "art/archdruid-3c3c213c3b19.webp",
       "sha256": "d15a81ea5fe4b8aa5cb3262043b31d1ff378eeee223422a474c27e044b390129",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Archelon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/archelon-fdb72d65643c.webp",
+      "sha256": "48f87487bd7fe0154947955e35d1f0962b70a6e5303bc49dd0e2e2efdead4e64",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
