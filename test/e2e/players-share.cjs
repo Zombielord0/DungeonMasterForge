@@ -239,13 +239,13 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("a shared roll shows in the DM's activity feed", feed.some(s => /^🎲 .+: \d+/.test(s)), feed.join(" | "));
     check("the DM's own sheets have no share box", !(await dm.evaluate(() => rollShareHTML())));
     // 4. another member's sheet can't run page code in the DM's browser, whatever its fields hold
-    check("a forced save (Keep mine) is accepted by the server", (await pl.evaluate(async () => {
+    const forced = await pl.evaluate(async () => {
       const me = await (await fetch("/api/me")).json(), camp = me.campaigns[0].id, c = JSON.parse(JSON.stringify(PCS.roster[0]));
       const X = '<img src=x class="pwn" onerror="window.__pwned=1">';
-      Object.assign(c, { name: "Pia " + X, ed: X, race: X, bg: X, notes: 'She said "hi" ' + X, formHp: '1">' + X, active: { "Wild Shape": "x" } });
+      Object.assign(c, { name: "Pia " + X, ed: "2014", sub: X, race: X, bg: X, notes: 'She said "hi" ' + X, formHp: '1">' + X, active: { "Wild Shape": "x" } });
       const r = await fetch(`/api/campaigns/${camp}/characters/${encodeURIComponent(c.id)}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ data: c, force: true }) });
-      return r.status;
-    })) === 200);
+      return r.status + " " + (await r.text()).slice(0, 200);
+    }); check("a forced save (Keep mine) is accepted by the server", forced.startsWith("200"), forced);
     await dm.reload(); await dm.waitForFunction(() => Portal.cloud && PCS.roster.length > 0, null, { timeout: 15000 });
     await dm.evaluate(() => { location.hash = "#roster"; }); await dm.waitForTimeout(300);
     await dm.evaluate(() => { RC.id = PCS.roster.find(c => /^Pia/.test(c.name)).id; renderRosterTab(); }); await dm.waitForTimeout(400);

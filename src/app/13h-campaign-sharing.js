@@ -224,7 +224,7 @@ document.addEventListener("submit", async event => {
       !await confirmBox("Change campaign edition?", "New choices will use the edition you select. Existing character sheets and encounters keep their current rules.", "Change edition")) return;
   if (c !== settingsFormCampaign(form)) return;
   const ids = live ? data.getAll("legacySpecies") : before?.legacySpecies;
-  c.sourceRules = normalizeSourceRules({ edition: ed, books: data.getAll("books"), homebrew: data.has("homebrew"), strict: live || before?.strict, legacySpecies: ids });
+  c.sourceRules = normalizeSourceRules({ edition: ed, books: data.getAll("books"), homebrew: data.has("homebrew"), strict: true, legacySpecies: ids });
   if (c.sourceRules?.strict) {
     const R = CharacterProgression.normalizeGestaltRules(c.gestaltRules);
     /* QA 2026-12-20: going to 2014 and back keeps the Standard-and-Gestalt choice */

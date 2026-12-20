@@ -604,10 +604,24 @@ function mapCampaignChanged() {
   refreshHostedTokens();
 }
 $("#mapCampaign").addEventListener("change", mapCampaignChanged);
-function mapRunEncounter(i) {
+function mapRoomAllowed(c, groups) {
+  const cat = encounterCatalog(c); if (!cat) return { left: groups, cut: [] };
+  const low = new Map([...cat.keys()].map(k => [k.toLowerCase(), k])), ok = g => low.has(String(g.stat).toLowerCase()) || (!!renamed2024(g.stat) && low.has(renamed2024(g.stat).toLowerCase())) || !!campaignCreature(c, g.stat);
+  return { left: groups.filter(ok), cut: groups.filter(g => !ok(g)).map(g => g.name) };
+}
+async function mapRunEncounter(i) {
   const d = currentMap, o = d && d.rooms[i]; if (!o || !o.enc) return;
   const c = curCampForMap(); if (!c) { toast("Create a campaign first (Campaign Tracker), then pick it under Save to campaign."); return; }
-  const groups = parseEncText(o.enc.text); if (!groups.length) { toast("Couldn't read the monsters in that fight."); return; }
+  let groups = parseEncText(o.enc.text); if (!groups.length) { toast("Couldn't read the monsters in that fight."); return; }
+  /* the DM's sourcebook choices are a hard block: a monster the campaign's books don't allow isn't added (owner, 2026-12-20) */
+  const gate = mapRoomAllowed(c, groups);
+  if (gate.cut.length) { /* default is to leave them out; the DM can always overrule (owner, 2026-12-20) */
+    const addAnyway = await confirmBox("Not allowed by your sourcebooks", `${gate.cut.join(", ")} ${gate.cut.length > 1 ? "aren't" : "isn't"} in the sourcebooks this campaign allows. Add ${gate.cut.length > 1 ? "them" : "it"} anyway? Cancel leaves ${gate.cut.length > 1 ? "them" : "it"} out.`, "Add anyway", { tone: "primary" });
+    if (!addAnyway) {
+      if (!gate.left.length) { toast("Nothing added: every monster in that room is outside your campaign's sourcebooks."); return; }
+      groups = gate.left; toast(`Left out: ${gate.cut.join(", ")}.`);
+    }
+  }
   c.encounters = c.encounters || [];
   /* this room's fight again (not finished): reopen it rather than adding a copy (owner, 2026-11-25) */
   const name = `${d.params.name} · Room ${o.num}: ${o.type || o.name || "Room"}`, mapSeedKey = String(d.params.seed ?? d.params.id ?? ""); /* QA 2026-12-19: two maps with one name no longer share a room fight */

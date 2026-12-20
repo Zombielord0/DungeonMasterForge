@@ -49,6 +49,13 @@ const server = http.createServer((req, res) => {
   await p.click("#dupCamp"); await p.waitForTimeout(200);
   const dup = await p.evaluate(() => ({ n: Store.list().length, name: curCamp().name, q: curCamp().quests.length }));
   check("IDEA-7: Duplicate makes a second campaign with the same quests", dup.n === before + 1 && /\(copy\)$/.test(dup.name) && dup.q >= 1, JSON.stringify(dup));
+  check("QA-12: a room fight leaves out monsters the campaign's sourcebooks don't allow", await p.evaluate(() => {
+    const c = curCamp(); c.sourceRules = normalizeSourceRules({ edition: "2024", books: [], homebrew: false, strict: true });
+    const cat = encounterCatalog(c), real = [...cat.keys()][0];
+    const r = mapRoomAllowed(c, [{ name: real, stat: real, count: 1 }, { name: "Not In Any Book", stat: "Not In Any Book", count: 1 }]);
+    c.sourceRules = null; const open = mapRoomAllowed(c, [{ name: "Not In Any Book", stat: "Not In Any Book" }]);
+    return r.left.length === 1 && r.left[0].name === real && r.cut[0] === "Not In Any Book" && open.left.length === 1;
+  }));
   check("QA-14: a non-list campaign store doesn't break start-up", await p.evaluate(() => { localStorage.setItem(LS_KEY, '{"a":1}'); Store.reload(); return true; }));
   check("no page errors", errs.length === 0, errs.join("|"));
   await browser.close(); server.close(); process.exit(fails ? 1 : 0);
