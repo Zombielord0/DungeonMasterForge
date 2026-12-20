@@ -695,6 +695,13 @@
       "assetKey": "art/crocotta-8a7d5163f2fa.webp",
       "sha256": "50376415dc6451ebe1a7310a359b5540c2de7adc8aac58e1c91ad6fe97f4f846",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cryoceros",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cryoceros-227ec0d4c5c7.webp",
+      "sha256": "d4f5b0a15e924a0eea0878435ac2cc18a69056d5801efa83817ebf9f74b2a903",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
