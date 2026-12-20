@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T17:08:14.162Z",
+  "updatedAt": "2026-12-20T17:18:17.588Z",
   "entries": [
     {
       "name": "Ape, Giant",
@@ -25,6 +25,12 @@
       "name": "Demon, Balbazu",
       "status": "generation-unresolved",
       "reason": "Concurrent generation batch returned a provider safety rejection without identifying the failed request. No usable output was returned for this entry. Hold for authorized review."
+    },
+    {
+      "name": "Demogorgon Spawn",
+      "status": "pending-approval",
+      "sourceSha256": "4a4e795a838df4332138cd8b6842f056c14971d18361022d3575146a7ce7f4ea",
+      "reason": "Automatic review rejected upload from partially rejected generation batch due to identity risk. Explicit approval requested for the inspected source."
     }
   ],
   "verification": {
