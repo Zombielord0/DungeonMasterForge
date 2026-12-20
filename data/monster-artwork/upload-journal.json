@@ -499,6 +499,13 @@
       "assetKey": "art/black-sun-priestess-24341932baf0.webp",
       "sha256": "673205c25e6c07c9da2972b64073510f759767e575974fb65a9e8f5656a93648",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blackguard",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blackguard-122cfb95b08b.webp",
+      "sha256": "7ef2f5961c8993b14cf06d55f943ab8755cf8a99f119b79f5e69f54e700f7a20",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
