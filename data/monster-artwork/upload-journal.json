@@ -177,6 +177,13 @@
       "assetKey": "art/demon-vetala-1c6ea09dca23.webp",
       "sha256": "da3352021ca1768ccd34af3bd0ae6499f7580dd04874467c12fb19d6293c988a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Derendian Moth Abomination",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/derendian-moth-abomination-18c622359ca2.webp",
+      "sha256": "a775edf0c03f0f02e21bbf2c714b2bf3b2edeb919877ad17145a685a9cb865ed",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
