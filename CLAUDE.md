@@ -231,6 +231,7 @@ Playwright and Chromium are pre-installed in cloud sessions. To test offline mod
 | `docs/features/live-table.md` | **The Live table**: Go live, joining, the messages, the player-safe scene, picture tokens and aliases, the relay setup (Cloudflare TURN). |
 | `docs/features/gestalt.md` | **Gestalt characters**: making one, the sheet, campaign rules, encounters, files, and the code (`src/character-progression.mjs`, `07d1`–`07dd`, `16a`). The full rules decisions and task checklist are in `docs/gestalt/`. |
 | `docs/features/dm-settings.md` | **DM Settings**: the live campaign rules (edition lock, sourcebooks, approved legacy species, Gestalt rules), the phone jump buttons, and **defaults for new campaigns** (`dmforge.campaignDefaults.v1` in the browser, the `campaign-defaults` account doc when signed in; in backups). |
+| `docs/features/monster-artwork.md` | **Monster artwork storage**: the `monster-artwork-v1` Blobs store (us-east-2), its keys, the upload and read endpoints (`/monster-art/v1/*`), the worker secret. |
 | `docs/features/manual-adventure.md` | **Write from scratch** adventures on the Adventure tab, and how saving one fills a Tracker campaign. |
 
 **Most important rules from those notes:**

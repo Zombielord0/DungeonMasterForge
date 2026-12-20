@@ -148,7 +148,9 @@
     "test:c5-spells": "node tools/build.mjs --quiet && node test/e2e/c5-spells.cjs",
     "test:c7-items": "node tools/build.mjs --quiet && node test/e2e/c7-items.cjs",
     "test:item-qa": "node tools/build.mjs --quiet && node test/e2e/item-qa.cjs",
-    "test:join-pick": "node tools/build.mjs --quiet && node test/e2e/join-pick.cjs"
+    "test:join-pick": "node tools/build.mjs --quiet && node test/e2e/join-pick.cjs",
+    "art:registry": "node tools/monster-art-registry.mjs",
+    "art:verify": "node tools/monster-art-verify.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12",
