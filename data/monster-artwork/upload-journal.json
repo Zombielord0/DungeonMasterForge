@@ -752,6 +752,13 @@
       "assetKey": "art/ancient-red-dragon-5648a7a588fa.webp",
       "sha256": "292ff771730de1c0e86232b87a2cc1043ad446ce3e37b7d542236b41ad3ffbf3",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Sapphire Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-sapphire-dragon-5614ea22123f.webp",
+      "sha256": "2471a83c5020dca74e624af8ea2f623743f8eb7456719cec3d25b5e47135ed8f",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
