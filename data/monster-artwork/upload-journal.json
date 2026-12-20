@@ -766,6 +766,13 @@
       "assetKey": "art/ancient-sea-dragon-23aa57cb9f09.webp",
       "sha256": "e792c1bb230ac9ce9c9e42ac7985af56fe94d0c7c3b6381fd410ebd4a9d6af21",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Sea Serpent",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-sea-serpent-dc24cb19bc60.webp",
+      "sha256": "39750a3ab180a0965d74cc6c2fa8156edd723bcf94e054ca553612a0ebaae44f",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
