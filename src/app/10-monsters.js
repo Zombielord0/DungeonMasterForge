@@ -1063,6 +1063,11 @@ function mbStore() {
   if (!MB.f.name.trim()) { toast("Give your monster a name first"); $("#mbName").focus(); return false; }
   const raw=$("#mbBossKit")?.value.trim();
   try { if(raw)MB.f.bossKit=bossConfig({...JSON.parse(raw),owner:""}); else delete MB.f.bossKit; } catch(err){toast("Boss kit: "+err.message);return false;}
+  /* QA 2026-12-20: an NPC's stat block is found by name, so two NPCs called "Guard" (or an NPC called "Mage") must not share one: the copy gets a free name */
+  if (MB.npcLink && typeof npcStatFind === "function") {
+    const nm = MB.f.name.trim(), hit = npcStatFind(nm);
+    if (hit && !(hit.ed === "custom" && hit.m.key === MB.f.id)) { let k = 2; while (npcStatFind(`${nm} ${k}`)) k++; MB.f.name = `${nm} ${k}`; const inp = $("#mbName"); if (inp) inp.value = MB.f.name; toast(`“${nm}” is already a stat block, so this copy is named “${MB.f.name}”.`); }
+  }
   const i = MB.lib.findIndex(x => x.id === MB.f.id), copy = JSON.parse(JSON.stringify(MB.f));
   delete copy.needsStats; delete MB.f.needsStats; /* saved from the builder: the DM has looked at its numbers */
   if (i >= 0) MB.lib[i] = copy; else MB.lib.unshift(copy);
