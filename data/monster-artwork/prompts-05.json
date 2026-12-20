@@ -515,25 +515,33 @@
     "key": "faerie dragon (blue)",
     "name": "Faerie Dragon (Blue)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Faerie Dragon (Blue). Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/faerie-dragon-blue-88d476d07ece.webp",
+    "sha256": "84e1f86c7a4d9508d0298ff3abed1502cfe82bec5d693c4435d7e20cfd281b2b"
   },
   {
     "key": "faerie dragon (green)",
     "name": "Faerie Dragon (Green)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Faerie Dragon (Green). Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/faerie-dragon-green-d74724116152.webp",
+    "sha256": "4be75eadd2bee77eebcb7f1f1cb1ce5eea64bacc80032d05afa7dcdf71aeef30"
   },
   {
     "key": "faerie dragon (indigo)",
     "name": "Faerie Dragon (Indigo)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Faerie Dragon (Indigo). Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/faerie-dragon-indigo-adc61493c5a2.webp",
+    "sha256": "ae0c3a598edf32c40aff208bdc10dc71db6283012b152da5c403cd371f67e4d4"
   },
   {
     "key": "faerie dragon (orange)",
     "name": "Faerie Dragon (Orange)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Faerie Dragon (Orange). Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/faerie-dragon-orange-0bcd35410f50.webp",
+    "sha256": "d0274f6097a06a704457d91913aa6f87b2a74dc81bfb9ffc6a4bfe28e3c790f2"
   },
   {
     "key": "faerie dragon (red)",
