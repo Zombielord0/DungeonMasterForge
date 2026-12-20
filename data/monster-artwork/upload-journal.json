@@ -612,6 +612,13 @@
       "assetKey": "art/ancient-black-dragon-87c06b9f8759.webp",
       "sha256": "25b757cf9c5a51dc1133f9d7497b2d750a0e651e48f1b4d85c86a74232d08176",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Blue Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-blue-dragon-406a2a279a2b.webp",
+      "sha256": "31922dd8af9d6760489c0f79f059e476d48fdb90820e319cf442980d0f82e50c",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
