@@ -464,6 +464,13 @@
       "assetKey": "art/corpse-worm-053e7ee13c3b.webp",
       "sha256": "1078603a7cabdd970e4b8b1c7a321c59456c25bbf8009dc98406d8665174959e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Corpselight Moth",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/corpselight-moth-34a398c9c87b.webp",
+      "sha256": "b233e5df4334b008474f16f9d5371a4a01237f593b973833184d9a9d3e975b78",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
