@@ -731,6 +731,13 @@
       "assetKey": "art/ancient-mithral-dragon-75d2103c68ec.webp",
       "sha256": "00588582b9130497b78c0c16baa2fc4801fe9bebf26c67ecaaa89fedf3cde306",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Moonstone Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-moonstone-dragon-fccea74b8b03.webp",
+      "sha256": "1c221764458cf577b5e52c7b75dc06ba24db76a79c1cb0bfbcd7edde8fc8e2f5",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
