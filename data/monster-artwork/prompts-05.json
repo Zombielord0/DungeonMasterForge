@@ -115,25 +115,33 @@
     "key": "elementalist",
     "name": "Elementalist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elementalist, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elementalist-df442ba06472.webp",
+    "sha256": "e48dec1d9e66deadaa5ee65ff1a2624f9884a64723efb53d1334411319ccc33b"
   },
   {
     "key": "elephant",
     "name": "Elephant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elephant, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elephant-9743203aaa89.webp",
+    "sha256": "26ad9ba063582498e78747b2f28095a73e2ea8ed03af4cbdd0fe4b153ea5f536"
   },
   {
     "key": "elf, drow",
     "name": "Elf, Drow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elf, Drow, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elf-drow-cd50ba24ef73.webp",
+    "sha256": "96e7e7f122f8fe5589d7a515afb6853efc82901bf87e5de08af55be94fa9ffb2"
   },
   {
     "key": "elf, shadow fey executioner",
     "name": "Elf, Shadow Fey Executioner",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elf, Shadow Fey Executioner, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elf-shadow-fey-executioner-42ce3931cf46.webp",
+    "sha256": "15f0fc98a2af40beda04bf6209becfa06526c9e9fcf36f86e736ba772703ce72"
   },
   {
     "key": "elise",
