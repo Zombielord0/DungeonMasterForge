@@ -926,6 +926,13 @@
       "assetKey": "art/boot-grabber-61cbc220b121.webp",
       "sha256": "fd51dbccd045e78cdb8ffe9b43084ab711bd208433389d501de388442220a967",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Booyahg Booyahg Booyahg",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/booyahg-booyahg-booyahg-62142fc448bb.webp",
+      "sha256": "d36b2695e6b62c4b1269c8198e16d80529b53671f708c260fae35a671cf1ba8e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
