@@ -184,6 +184,13 @@
       "assetKey": "art/derendian-moth-abomination-18c622359ca2.webp",
       "sha256": "a775edf0c03f0f02e21bbf2c714b2bf3b2edeb919877ad17145a685a9cb865ed",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Derro",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/derro-a65feddd1514.webp",
+      "sha256": "20144c23b263c2de8dc015c3ec799504d752a786dda1dd562a1e8a66117ae0d6",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
