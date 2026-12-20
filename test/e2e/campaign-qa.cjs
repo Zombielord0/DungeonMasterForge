@@ -1,4 +1,4 @@
-// Session recaps (Campaign Tracker -> Sessions). Run with:  npm run test:recap
+// Campaign QA fixes (2026-12-20). Run with:  npm run test:campqa
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "..", "..", "public");
