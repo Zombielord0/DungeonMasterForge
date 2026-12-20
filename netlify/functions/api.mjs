@@ -4,15 +4,18 @@ import { getStore } from "@netlify/blobs";
 import { handle } from "../lib/api.mjs";
 import { pulseFrom } from "../lib/pulse.mjs";
 
-let db, pulse;
+let db;
 /* the change counter lives in Netlify Blobs, not the database (docs/superpowers/specs/2026-11-29-live-pulse-design.md).
-   Strong consistency, so a page sees a bump straight after the write. */
+   Strong consistency, so a page sees a bump straight after the write.
+   Opened on every request, never kept between requests: a Blobs store carries a short-lived token, and the kept one
+   failed with "Token expired" once a warm function outlived it, so about half of all live-update checks were 503 (2026-12-20). */
 const pulseStore = () => pulseFrom(getStore({ name: "forge-pulse", consistency: "strong" }));
 const liveStore = preview => pulseFrom(getStore({ name: preview ? "forge-live-preview-v1" : "forge-live", consistency: "strong" }));
 
 export default async (req, context) => {
   db ??= getDatabase().pool;
-  try { pulse ??= pulseStore(); } catch { pulse = null; }
+  let pulse;
+  try { pulse = pulseStore(); } catch { pulse = null; }
   let live;
   if (/^\/api\/campaigns\/[^/]+\/live(?:\/|$)/.test(new URL(req.url).pathname)) {
     try { live = liveStore(context?.deploy?.context === "deploy-preview"); } catch { /* live routes report unavailable */ }
