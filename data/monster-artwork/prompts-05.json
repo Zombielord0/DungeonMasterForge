@@ -1237,19 +1237,25 @@
     "key": "flying wonder",
     "name": "Flying Wonder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flying Wonder, creature type construct, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flying-wonder-924c683bd5b4.webp",
+    "sha256": "c7537c8947b5326aa1a9b8e5bd92079b6338cc286d561a4150affd3b4538e48c"
   },
   {
     "key": "folk of leng",
     "name": "Folk of Leng",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Folk of Leng, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/folk-of-leng-a13c715904b5.webp",
+    "sha256": "a27641a9ddd75318870d4f75a8608c2bf6cb83bb29c0d961633dad8c746fad75"
   },
   {
     "key": "fomorian",
     "name": "Fomorian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fomorian, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fomorian-ecb39d4877de.webp",
+    "sha256": "4e514f9ebdd168f462f621daab17cd04423e0c36635e9cdc43fe4ea8c1ec969a"
   },
   {
     "key": "fomorian deep crawler",
