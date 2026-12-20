@@ -821,6 +821,13 @@
       "assetKey": "art/bone-devil-eb39120c23ac.webp",
       "sha256": "10f586821b964a4d1b7829b91d5d5c8421da0106af48945f40276d998e941032",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bone Golem",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bone-golem-eff78ed6117f.webp",
+      "sha256": "00bfb551517a70a5869e90092ae6ab8c3a36b1aec9c1aa7f7f97d457f38dbd3c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
