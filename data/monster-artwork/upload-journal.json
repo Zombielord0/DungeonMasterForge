@@ -849,6 +849,13 @@
       "assetKey": "art/bael-8a2fdb159411.webp",
       "sha256": "a38cff7b1fc459476b0a766db90c1f933045f6033ded1ac22c2d21732db353c1",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Baelnorn",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/baelnorn-592c74759b1f.webp",
+      "sha256": "3cd69df558434b7f6d1ea789f29d7dc1322c6241ab496f66fe77d80ac6d80b03",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
