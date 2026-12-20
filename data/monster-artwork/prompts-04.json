@@ -27,7 +27,9 @@
     "key": "death tyrant",
     "name": "Death Tyrant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Tyrant, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-tyrant-5b2bbd052014.webp",
+    "sha256": "e94be2c35557b3bb665a08e769c35afb6059eba502596f9ca32f3af89ae652bd"
   },
   {
     "key": "death vulture",
