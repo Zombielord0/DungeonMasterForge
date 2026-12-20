@@ -212,6 +212,13 @@
       "assetKey": "art/beast-of-the-sea-8a8848417e93.webp",
       "sha256": "bbf222997e89bf89825a547527a68f84690a519a3930531ebd55eae50894b838",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Beast of the Sky",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/beast-of-the-sky-fe34c5df8a5f.webp",
+      "sha256": "e06480199f1198a0070775205fa169610581a0ca75fe7c238ed0c7568425ba4b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
