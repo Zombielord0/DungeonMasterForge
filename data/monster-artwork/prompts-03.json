@@ -587,7 +587,9 @@
     "key": "chimera",
     "name": "Chimera",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Chimera, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/chimera-1233ccbf20c1.webp",
+    "sha256": "6d9924d60f3e1da0b2341db37a5c75dc72bc55ce970afffebea0a6354cfd76b3"
   },
   {
     "key": "chimera, royal",
