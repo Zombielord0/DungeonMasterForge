@@ -571,7 +571,9 @@
     "key": "child of yggdrasil",
     "name": "Child of Yggdrasil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Child of Yggdrasil, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/child-of-yggdrasil-1cd910a4dded.webp",
+    "sha256": "1e5f32348604a5f567d34e4b544fa89ff0a91353dbe328d7d88049c11ecc50f9"
   },
   {
     "key": "chill haunt",
