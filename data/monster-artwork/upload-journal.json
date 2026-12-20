@@ -135,6 +135,13 @@
       "assetKey": "art/demobat-d13a25819678.webp",
       "sha256": "d958c29957cbbebd52b258e86b23f1a4f6a9ebb2a063d83c0131ecc15d2d6591",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Demodog",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/demodog-16d09f740a9b.webp",
+      "sha256": "66635d77376d13ece57cbd710eff6710c277ef8cd9fe13df858a6a51b4936080",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
