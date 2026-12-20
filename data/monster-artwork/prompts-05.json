@@ -275,25 +275,33 @@
     "key": "empyrean",
     "name": "Empyrean",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Empyrean, creature type celestial or fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/empyrean-e8bd981c1852.webp",
+    "sha256": "5258768dd034a0bb6a4f62ca3a8a6d1ad0a11d32a3d9d176d177f2a9ac3ab267"
   },
   {
     "key": "empyrean iota",
     "name": "Empyrean Iota",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Empyrean Iota, creature type celestial or fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/empyrean-iota-cff90483b309.webp",
+    "sha256": "8ef4b7a246194749a554f9d328d3dc23cdaef8e09e617c00a428c6f4cc5c195c"
   },
   {
     "key": "enchanter",
     "name": "Enchanter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Enchanter, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/enchanter-5c884c524ffb.webp",
+    "sha256": "92fb0753bd42a10e7aa2ac132b9a40d4566f9d8da63e0f747d5cb6e1f93129da"
   },
   {
     "key": "enchanter archmage",
     "name": "Enchanter Archmage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Enchanter Archmage, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/enchanter-archmage-4cc71fcbf756.webp",
+    "sha256": "7dbbd055853a25f10999cebf4192cee81403494c07f4883af490041b05254a52"
   },
   {
     "key": "enchanter wizard",
