@@ -1689,7 +1689,9 @@
     "key": "brimstone locusthound",
     "name": "Brimstone Locusthound",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Brimstone Locusthound, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/brimstone-locusthound-edfd16af5351.webp",
+    "sha256": "0c414085830385c512aeca74b32562925842492b3dfcba77a6853d62c8c320df"
   },
   {
     "key": "broken king antigonos",
