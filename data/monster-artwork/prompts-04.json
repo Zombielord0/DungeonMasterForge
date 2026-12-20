@@ -91,7 +91,9 @@
     "key": "deathlock wight",
     "name": "Deathlock Wight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deathlock Wight. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deathlock-wight-84d1e10fdddb.webp",
+    "sha256": "2a403cf17cc5f0595052620906dd9b04ae34089f3616fbd6fea0758d53ebd3d2"
   },
   {
     "key": "deathpact angel",
