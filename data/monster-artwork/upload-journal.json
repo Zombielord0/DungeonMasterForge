@@ -933,6 +933,13 @@
       "assetKey": "art/dancing-foliage-005e6b76cc18.webp",
       "sha256": "03a70a0ca3c82f203838a52474b4c60323d4a4fe7364b7d565fd3c277c304f07",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dancing Item",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dancing-item-eed4505ca49d.webp",
+      "sha256": "428a8e79718188f9990a6e80b4d13dc69eb688be13465fdfbb3244f2aad5c081",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
