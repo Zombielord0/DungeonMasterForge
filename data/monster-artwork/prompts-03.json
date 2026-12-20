@@ -611,7 +611,9 @@
     "key": "chitine",
     "name": "Chitine",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Chitine. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/chitine-974a926cd1bd.webp",
+    "sha256": "7cdb9df67a7d7182e9198646513cb73c0337f3959385d4a1527048b4b80113ad"
   },
   {
     "key": "cho'rush the observer",
