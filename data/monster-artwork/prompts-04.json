@@ -1917,25 +1917,33 @@
     "key": "egg hunter adult",
     "name": "Egg Hunter Adult",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Egg Hunter Adult. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/egg-hunter-adult-5744d793ba2c.webp",
+    "sha256": "6754679536b151692bc515c7b1483773dad7b5c587f5eb5623054770da509792"
   },
   {
     "key": "egg hunter hatchling",
     "name": "Egg Hunter Hatchling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Egg Hunter Hatchling. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/egg-hunter-hatchling-b4d8fc1f5439.webp",
+    "sha256": "2839e0554d82779594fb24f83a7f590bad73f4cecf17430eebde79cade02327f"
   },
   {
     "key": "egret harpy",
     "name": "Egret Harpy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Egret Harpy, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/egret-harpy-ca60da61f71c.webp",
+    "sha256": "7092e37e29961c14e0fc399eb87330d47b2626783aa2f2f343b2e42427c03300"
   },
   {
     "key": "eidolon",
     "name": "Eidolon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eidolon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eidolon-90353dc1b90c.webp",
+    "sha256": "be93d72f1c8267836b7fb87608b03fbb8bc8d1be2b65ec9d092df1f0099c6463"
   },
   {
     "key": "einherjar",
