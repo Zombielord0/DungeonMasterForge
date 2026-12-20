@@ -780,6 +780,13 @@
       "assetKey": "art/ancient-silver-dragon-0bc615978d45.webp",
       "sha256": "1e9002496b63047187edbcefe3c25c6281b002de6603457757b72705214223ac",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Spirit Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-spirit-dragon-7b24958e2157.webp",
+      "sha256": "2a8a956507a7ed64d0b8fab85e266acb8d835d7f31a3d28b9a7a25ac34ad6101",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
