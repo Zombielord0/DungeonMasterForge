@@ -27,7 +27,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await dm.locator('[data-ea="foeloot"]').count(), 1, "only the Down foe offers its loot");
     await dm.locator('[data-ea="foeloot"]').click(); await dm.waitForTimeout(150);
     const loot = await dm.evaluate(() => curCamp().loot.map(l => l.item));
-    assert.deepEqual(loot, ["Loot from Goblin 1"].map(x => loot[0]), "one Loot entry was added");
+    assert.equal(loot.length, 1, "one Loot entry was added");
     assert.match(loot[0], /^Loot from Goblin/);
     assert.equal(await dm.locator('[data-ea="foeloot"]').count(), 0, "the chip is gone once the loot is added");
     assert.match(await dm.locator(".fight-chip", { hasText: "In Loot" }).first().textContent(), /In Loot/);
@@ -37,6 +37,9 @@ const server = http.createServer((req, res) => {
       c.id = "artc"; PCS.roster = [c]; RC.id = c.id; location.hash = "#roster"; renderRosterTab(); return document.querySelectorAll("#rosterMain [data-invart]").length > 0;
     });
     assert.equal(art, true, "inventory rows have an art slot");
+    assert.equal(await dm.evaluate(() => getComputedStyle(document.querySelector("#rosterMain [data-invart]")).display), "none", "an empty art slot takes no room");
+    const dup = await dm.evaluate(eid => { const c = curCamp(), e = findEnc(c, eid); e.enemies[0].looted = true; const before = c.encounters.length; location.hash = "#tracker"; subTab = "encounters"; renderTracker(); const b = document.querySelector(`[data-ea="dupEnc"][data-eid="${eid}"]`); b && b.click(); const copy = c.encounters[c.encounters.length - 1]; return { made: c.encounters.length > before, looted: copy.enemies.some(m => m.looted) }; }, eid);
+    assert.deepEqual(dup, { made: true, looted: false }, "a duplicated encounter starts with no foe marked as looted");
     assert.deepEqual(errs, []);
     console.log("item-qa4 ok");
   } finally { await browser.close(); server.close(); }
