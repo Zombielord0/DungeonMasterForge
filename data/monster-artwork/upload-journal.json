@@ -436,6 +436,13 @@
       "assetKey": "art/dire-troll-661a155be3c0.webp",
       "sha256": "e56fd6c03afb51499e14665a9df3a9bdc988fa820249ae78b3002b737c073768",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dire Wildebeest",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dire-wildebeest-4df601595dc9.webp",
+      "sha256": "98338df14bcf44c96ce2ee0a6b17fee4c00299101372261c7038461282d52546",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
