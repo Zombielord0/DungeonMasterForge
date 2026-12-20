@@ -451,6 +451,13 @@
       "assetKey": "art/alliumite-rapscallion-5e6e9a396e3f.webp",
       "sha256": "d949a0e82a40d687e43829ff4b309cd040e6443cfed646e4cd50b186a09d72aa",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Allosaurus",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/allosaurus-399cf65b38e3.webp",
+      "sha256": "5d81d8fa42ee1bb5d1092f69d7617bb9db25b088285170ead2e342fbc8fb197c",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
