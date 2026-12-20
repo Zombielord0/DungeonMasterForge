@@ -219,6 +219,13 @@
       "assetKey": "art/beast-of-the-sky-fe34c5df8a5f.webp",
       "sha256": "e06480199f1198a0070775205fa169610581a0ca75fe7c238ed0c7568425ba4b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Beetle, Clacker Soldier",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/beetle-clacker-soldier-ab4c1b4be807.webp",
+      "sha256": "a86d11649e94d854c980580ee23526c2e3b0288068d6438834e7b6ec9272e511",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
