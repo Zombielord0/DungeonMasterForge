@@ -751,6 +751,13 @@
       "assetKey": "art/boar-giant-21e189459f02.webp",
       "sha256": "be6ae73b9d3f8c28360a05d936020eb32ea4e8eaf698bffce38e369c72f7814f",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bodak",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bodak-2e2a97c9f0f7.webp",
+      "sha256": "8aca4f5cb54a6592e8055cbc063dde4ed4a088d726b62ff9d69e868df0cc8d26",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
