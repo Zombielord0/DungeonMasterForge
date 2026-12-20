@@ -485,6 +485,13 @@
       "assetKey": "art/armory-golem-0d24f7879bd5.webp",
       "sha256": "398e26f845e4aeebe9e954df0cd8019cf29f70afb6e465878b42362a193081a4",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Art Elemental Mascot",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/art-elemental-mascot-fe50aeac14ae.webp",
+      "sha256": "a796c0f377e5a3e5fc4a42e6a6b21f901421c0d73172f5a3bd8b7f1beb2d5146",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
