@@ -30,6 +30,13 @@
       "assetKey": "art/barlgura-828645888960.webp",
       "sha256": "595a77bb448ea5f5793cd513c1f250c05dd5c83cfbda23bb756b1baf4a0ff929",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Barometz",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/barometz-7e491a9eef23.webp",
+      "sha256": "e76f3b15d0ccbe3dda54a4ad9fd39b5143a08da08cd9f16cf99dad25f9981b2b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
