@@ -50,7 +50,11 @@ The existing deployment target for integration is Deploy Preview #50 (branch `li
 
 ## Reading the store (2026-12-20)
 
-- **No `region` on the site-wide store.** `getStore` was given `region: "us-east-2"`, which is only for deploy stores; on Preview #50
+- **The store is opened on every request (the real cause, found from the logs).** The function kept one store object between
+  requests (`store ??= getStore(…)`). Netlify gives each request a short-lived Blobs token, so once a warm function outlived it,
+  every read failed with `Failed to decode token: Token expired` (503 "Artwork storage request failed") until a new deploy.
+  That's why pictures loaded right after a deploy and stopped later. Never cache a Blobs store across requests.
+- **No `region` on the site-wide store** (also removed; the earlier guess at the cause). `getStore` was given `region: "us-east-2"`, which is only for deploy stores; on Preview #50
   every read of `monster-artwork-v1` failed with "Artwork storage request failed" (503) while `/key` worked. The function now opens it
   without a region (`siteStoreOptions`); the deploy-specific test store keeps its region. A failure is logged as `monster-art <route> <message>`.
 - Pictures are write-once, so `/art/<slug>` is cached by the browser for a day and by Netlify's CDN until the next deploy

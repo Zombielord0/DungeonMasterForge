@@ -183,3 +183,10 @@ test("the function opens the site-wide store without a region (a region broke ev
   assert.doesNotMatch(site[1], /region/);
   assert.match(src, /getStore\(siteStoreOptions\)/);
 });
+
+test("the function opens the store on every request (a kept store's Blobs token expires)", () => {
+  const src = readFileSync(new URL("../netlify/functions/monster-art.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /\?\?=\s*getStore/, "no store kept between requests");
+  const handler = src.slice(src.indexOf("export default"));
+  assert.match(handler, /let store;[\s\S]*store = getStore\(siteStoreOptions\)/, "the store is made inside the request handler");
+});
