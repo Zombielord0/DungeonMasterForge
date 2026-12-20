@@ -30,6 +30,13 @@
       "assetKey": "art/city-watch-captain-a5ecaca423c1.webp",
       "sha256": "f26ef67b0bd4c073fbecaeaf3b201a3c805f9d5b8887eec54ea1f68b54caedeb",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clacking Skeleton",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clacking-skeleton-29ff201c9f9c.webp",
+      "sha256": "5e31cc52ad460ce3678544c640e13bdc9fe05a7412b6ce3f1a9a1205f6429652",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
