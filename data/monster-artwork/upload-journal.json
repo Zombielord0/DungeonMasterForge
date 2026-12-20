@@ -506,6 +506,13 @@
       "assetKey": "art/corrupted-ushabti-9b9dbb05e5b7.webp",
       "sha256": "beea0a5c050a9aa19983ae2165ae379da0d31807ed8dc3e92d89a131daf7056b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Corrupting Ooze",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/corrupting-ooze-67f95f03ca62.webp",
+      "sha256": "0c63aee029ed634a7a6fafa88ac97291e9f381595ff8f342b42ad253c9e4c5d5",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
