@@ -548,6 +548,13 @@
       "assetKey": "art/dolgrim-94288c50892d.webp",
       "sha256": "77b347ec09feb351efd96b349a799c7b3ad5286dcad449cd706f885157a5aa2d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dolphin",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dolphin-ebca8d26fa97.webp",
+      "sha256": "c0679880d8c1d2a7fa450b2dddf5c47357becb753181e4fac7a3b65aebd5a4fb",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
