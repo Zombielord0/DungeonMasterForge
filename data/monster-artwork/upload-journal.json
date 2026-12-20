@@ -149,6 +149,13 @@
       "assetKey": "art/demon-inciter-a7009f7ef860.webp",
       "sha256": "d573369330136e8c23b5aa745f6d5cc075e4f4442e0fa763fcdf25c39b8ee163",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Demon, Kogukhpak",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/demon-kogukhpak-d38b8b983160.webp",
+      "sha256": "53e5e0f7d6f192e4ef723c8716742276cea607e36df83a26ec2e607965876cae",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
