@@ -296,6 +296,13 @@
       "assetKey": "art/devilbound-gnomish-prince-e1635d1a71b7.webp",
       "sha256": "1e98a89969758a24fb6a7ea824b9d8166165a55c0bd25649438949ff903fb9fe",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Devkarin Lich",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/devkarin-lich-79aff6b0e5af.webp",
+      "sha256": "c843e1e8a1708af0c706e8637aec9458867d441cbc7217f19aece6ba18baee2d",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
