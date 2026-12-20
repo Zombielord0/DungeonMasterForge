@@ -184,6 +184,13 @@
       "assetKey": "art/bearing-golem-3de22abad8d9.webp",
       "sha256": "cb7890468a7b8853ad9eb6a0e23ba6b73ea7a0b4c8d1bfb5f6d13ca3fe7c8277",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bearmit Crab",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bearmit-crab-e6fca6b64748.webp",
+      "sha256": "7a46aa76829c6c8c8584c0453af6b2e1ac89c037e35b60474f062c9b9dbca3e5",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
