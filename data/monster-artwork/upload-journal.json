@@ -520,6 +520,13 @@
       "assetKey": "art/cave-bear-180f85852429.webp",
       "sha256": "4e9d779b1c320462a536a5a3b93ed2cdd6b7c87ecee19c8702f129003c4ceeb1",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cave Dragon Wyrmling",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cave-dragon-wyrmling-6c44fa85fe9e.webp",
+      "sha256": "06f4c9c3bb0f1e45a4e3f586d3aa7d2014a075e18f77dda1f861cb8de381d1d1",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
