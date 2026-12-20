@@ -403,19 +403,25 @@
     "key": "ettin ceremorph",
     "name": "Ettin Ceremorph",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ettin Ceremorph. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ettin-ceremorph-92cd173dd523.webp",
+    "sha256": "8bc07fa4eeb9fc3987ab17269b6c8ef89ea56274f28d1f48f48c10639dee2f0b"
   },
   {
     "key": "ettin, kobold",
     "name": "Ettin, Kobold",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ettin, Kobold, creature type giant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ettin-kobold-3dc5e407d0ab.webp",
+    "sha256": "d6976fc90f649b13d4c6dde0e4147ee323a3248a272c0a767bdd940ed37597e1"
   },
   {
     "key": "evoker",
     "name": "Evoker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Evoker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/evoker-34dba3145935.webp",
+    "sha256": "2cb6e767de89d2c6f9ecb635c35aa91fc7bfef3d899a1c77f8a87f1a4ec8bfb0"
   },
   {
     "key": "evoker archmage",
