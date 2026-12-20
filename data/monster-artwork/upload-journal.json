@@ -247,6 +247,13 @@
       "assetKey": "art/cloud-giant-destiny-gambler-66b36d52bf35.webp",
       "sha256": "08888530fcdfc3e315de7f781c0650c3138e832112c28b74a5ef771dfcdb42c8",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cloud Giant of Evil Air",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cloud-giant-of-evil-air-0beee082f686.webp",
+      "sha256": "a0c8224fe45a329c9727d04065247784c25e90d52f07c7e6a7d5908e5ad20780",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
