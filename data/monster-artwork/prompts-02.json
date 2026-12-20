@@ -1609,7 +1609,9 @@
     "key": "boromar underboss",
     "name": "Boromar Underboss",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Boromar Underboss, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/boromar-underboss-89b18ad05f76.webp",
+    "sha256": "b6658dd18c7b78f3a27958e96f72d34dcd16eb10e270bee8ec3a267ded3b9c34"
   },
   {
     "key": "bouda",
