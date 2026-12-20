@@ -1885,25 +1885,33 @@
     "key": "edjet initiate",
     "name": "Edjet Initiate",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Edjet Initiate, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/edjet-initiate-c6df418fdb0e.webp",
+    "sha256": "be527ce4196375e7efc50ab99be4c0f63607978638f321403e999942a868b60e"
   },
   {
     "key": "edwin vancleef",
     "name": "Edwin VanCleef",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Edwin VanCleef, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/edwin-vancleef-5e8562fe36d2.webp",
+    "sha256": "8085032edce37821e5527a1af9c9fee8d4f2c766b521b16a457f0269f03b2d63"
   },
   {
     "key": "eel hound",
     "name": "Eel Hound",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eel Hound, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eel-hound-4ba579a6c533.webp",
+    "sha256": "b97962f98ea6014c99a5babcb2a5627ee20aec5d2596242371a1d0724d108002"
   },
   {
     "key": "efreeti",
     "name": "Efreeti",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Efreeti, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/efreeti-e42fe08f091c.webp",
+    "sha256": "c07d2b3589ae20ff7c481cb32469456807ff1b1715dc0d7a655040f293825280"
   },
   {
     "key": "egg hunter adult",
