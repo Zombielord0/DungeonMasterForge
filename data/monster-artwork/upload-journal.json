@@ -2,5 +2,13 @@
   "schema": 1,
   "store": "monster-artwork-v1",
   "preview": 50,
-  "entries": []
+  "entries": [
+    {
+      "name": "Barbed Devil",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/barbed-devil-b3f0ea3b4d01.webp",
+      "sha256": "ef871fe26fd5ba7677a2eecc60a8bde6474742c516b771e8464c023e66ec6f74",
+      "reason": "SDK readback passed; public verification pending"
+    }
+  ]
 }
