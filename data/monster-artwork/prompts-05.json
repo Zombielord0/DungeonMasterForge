@@ -1357,19 +1357,25 @@
     "key": "fractal golem",
     "name": "Fractal Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fractal Golem, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fractal-golem-11b0166646e8.webp",
+    "sha256": "db3f9b66e8b7dd06317c16d7cf9cedc2fc45cfb20583c2d9b874086dc64133f2"
   },
   {
     "key": "fractal mascot",
     "name": "Fractal Mascot",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fractal Mascot. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fractal-mascot-b649fc000092.webp",
+    "sha256": "e4a9ab72933b25fbceebd08de3fbc376bfeeb8a59ea81c4be68ff936a03f5104"
   },
   {
     "key": "fragrant one",
     "name": "Fragrant One",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fragrant One, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fragrant-one-30a7328062e9.webp",
+    "sha256": "ff08658e5d46fc29ab0c6928174ce3a4f8fe2093bc6ebf1e597dd43658769793"
   },
   {
     "key": "fragrite",
