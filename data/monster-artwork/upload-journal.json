@@ -618,6 +618,13 @@
       "assetKey": "art/cradle-of-the-stone-scion-2a06ed7a3aaf.webp",
       "sha256": "cb2b456aac685727fe8adbefce02bc6a7a2d38bc54ae1e00ab3e1b9d304ec833",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cradle of the Storm Scion",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cradle-of-the-storm-scion-fd16aac8fe87.webp",
+      "sha256": "e4616d7e68b6be384aca53b9cb840cfb019654bdf7880f1d1787eb964194349f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
