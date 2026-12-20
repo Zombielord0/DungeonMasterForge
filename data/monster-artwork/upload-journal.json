@@ -380,6 +380,13 @@
       "assetKey": "art/dinosaur-razorfeather-raptor-b794f9662011.webp",
       "sha256": "28501690056042b371b8544a7149bd60b1fa7f9ed919a9edb350eef96607b465",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dinosaur, Therizinosaurus",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dinosaur-therizinosaurus-98a2bc96c5c7.webp",
+      "sha256": "405f1a57fe285013a2aaa286d1cf14d696a868a01e623c212eb6910d6da6287e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
