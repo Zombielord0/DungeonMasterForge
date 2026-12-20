@@ -1291,7 +1291,9 @@
     "key": "angel, pelagic deva",
     "name": "Angel, Pelagic Deva",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Angel, Pelagic Deva, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/angel-pelagic-deva-733a2f8dea0d.webp",
+    "sha256": "cd5551ad2d78740dd3b6e21b584f923586731c64403a7b2ea6733f32cd54978a"
   },
   {
     "key": "angel, psychopomp",
