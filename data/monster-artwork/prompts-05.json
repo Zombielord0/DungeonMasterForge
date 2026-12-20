@@ -953,37 +953,49 @@
     "key": "firebird",
     "name": "Firebird",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Firebird, creature type celestial, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/firebird-5b54bae49c51.webp",
+    "sha256": "75f81bed33fcf9d2ded0e1c56e8be6cccf14675ee17aefe050e7224b8a5b8004"
   },
   {
     "key": "firefist",
     "name": "Firefist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Firefist. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/firefist-39b3748e8da1.webp",
+    "sha256": "6beedde33469dda011d378d149566b8b6cddf4e02a60c966066217cd6966ae8d"
   },
   {
     "key": "firegaunt",
     "name": "Firegaunt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Firegaunt. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/firegaunt-f33af3920ca1.webp",
+    "sha256": "16eb9de15cf205461737855c951e9466f8304ca548114cdb971291b8cc3e887b"
   },
   {
     "key": "firegeist",
     "name": "Firegeist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Firegeist, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/firegeist-b19ccd114dd8.webp",
+    "sha256": "8745e0a591804db3340042a9ce0ffba12b70a851257fe618a2453c232e803b57"
   },
   {
     "key": "firemane angel",
     "name": "Firemane Angel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Firemane Angel. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/firemane-angel-345e0d953605.webp",
+    "sha256": "4ceb62540033dfbf3e183933e3ac3a0f29dd52fceeb3fee4b27552cbfad5ba5f"
   },
   {
     "key": "firenewt warlock of imix",
     "name": "Firenewt Warlock of Imix",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Firenewt Warlock of Imix. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/firenewt-warlock-of-imix-637eea3d6e45.webp",
+    "sha256": "1e14df4f7de68376c5b81135f4784fef1c37b087efc652b9125b776e5c53a696"
   },
   {
     "key": "firenewt warrior",
