@@ -647,6 +647,13 @@
       "assetKey": "art/ancient-cave-dragon-79563e18dfc2.webp",
       "sha256": "6a32b643b2c17a3cf51b0d305da042d7bf1177146e0455ab71ab383eb580a21a",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Copper Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-copper-dragon-afde7e88201b.webp",
+      "sha256": "564f2732843e82cea2a453fe14084a019a2b942ac97390fdabb5edd130f9210e",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
