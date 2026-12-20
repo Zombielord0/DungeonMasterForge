@@ -408,6 +408,13 @@
       "assetKey": "art/black-bear-da35ec2fdd75.webp",
       "sha256": "7a1e1330253036a09cbed9466dbb1a71ebc052ddc1ee92dad4ee9b81f8e9267b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Crier",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-crier-f0741b437070.webp",
+      "sha256": "f921eae691a26c94cc51321383473ea7d893e4f5273238f67cd21d006f48653c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
