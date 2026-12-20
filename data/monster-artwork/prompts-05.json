@@ -1285,19 +1285,25 @@
     "key": "foreman rhahk'zor",
     "name": "Foreman Rhahk'Zor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Foreman Rhahk'Zor, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/foreman-rhahkzor-e02fbf072514.webp",
+    "sha256": "afa4791f6a4a002141e0629c79284d54f9f609d10cc20a2100f05dc2d3bec615"
   },
   {
     "key": "forest drake",
     "name": "Forest Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Forest Drake, creature type dragon, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/forest-drake-8da2bf93fa64.webp",
+    "sha256": "1459758aad577a3ee2e2ea062dbeb13ecad7cbe3fa311647b32e57a37a93fac7"
   },
   {
     "key": "forest emperor",
     "name": "Forest Emperor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Forest Emperor, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/forest-emperor-d815fe13c3a3.webp",
+    "sha256": "1f8c7603074910f5e5c253c0efc5f817ac69d9185b72c57458fe8d12c8493909"
   },
   {
     "key": "forest falcon",
