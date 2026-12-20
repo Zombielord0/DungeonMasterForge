@@ -147,25 +147,33 @@
     "key": "elise",
     "name": "Elise",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elise. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elise-c52b69fcad47.webp",
+    "sha256": "5edb7eddb1a3980361772f81dbce62b71bcfaa0663305bce29b8bb929df59319"
   },
   {
     "key": "elite kobold",
     "name": "Elite Kobold",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elite Kobold, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elite-kobold-c45f8341e336.webp",
+    "sha256": "a85184385c94e337a1063700afeeeecc55b5ee1b33fafd6830b008f9193b3a9e"
   },
   {
     "key": "elk",
     "name": "Elk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elk, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elk-e5a7cccb8152.webp",
+    "sha256": "8b5c2aa9bc2cf878dfa53a9c612ed3b1dcb191f30f41102f343da92fc2405a9a"
   },
   {
     "key": "elk, giant",
     "name": "Elk, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elk, Giant, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elk-giant-732e0a56f304.webp",
+    "sha256": "93bf48c221eba76af384b159d761d30612e26bc5b42e7240fef3aa2ec17054fe"
   },
   {
     "key": "elophar",
