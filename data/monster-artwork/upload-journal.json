@@ -842,6 +842,13 @@
       "assetKey": "art/bone-lord-8e1cc95cb230.webp",
       "sha256": "59fd1eb4c7318ee02515abbca856b4b03bb40835e0bc0e6a8188ce8dbbfa8ced",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bone Naga",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bone-naga-3c86b55df276.webp",
+      "sha256": "9eee2eb6e4ed291294a9ae8b8cdbd85e601163a4be9a653a32ea38e06941d9b4",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
