@@ -618,6 +618,13 @@
       "assetKey": "art/centaur-trooper-90d978444e3c.webp",
       "sha256": "94f9d98abb6564ac04024e3c2a40620f8586b1cb46224f7698ccf280e4571a57",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Centaur Warden",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/centaur-warden-28ca6e4e2695.webp",
+      "sha256": "12368ea3e7ccdd33d66a11262cd40bb55e9237bd110f23fd609fc3c8ff7e6585",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
