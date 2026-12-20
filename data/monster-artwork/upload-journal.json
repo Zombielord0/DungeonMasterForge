@@ -44,6 +44,13 @@
       "assetKey": "art/adult-imperial-dragon-8a75cf289c2d.webp",
       "sha256": "53a25ae2302740db9bad8ec15edeb74661fd6dafa14333631adbc762a16e845b",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult Kruthik",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-kruthik-4f142d93a664.webp",
+      "sha256": "86d402d71477bdac433891ae9c1d3a1a9891b40548105297eca0a2ba4dc7cffc",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
