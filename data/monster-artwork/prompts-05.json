@@ -547,25 +547,33 @@
     "key": "faerie dragon (red)",
     "name": "Faerie Dragon (Red)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Faerie Dragon (Red). Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/faerie-dragon-red-a1790de8f5c1.webp",
+    "sha256": "b08bcb036790d24d465ff8fb4078acce69334a70b94af973f4b822a4686f343a"
   },
   {
     "key": "faerie dragon (violet)",
     "name": "Faerie Dragon (Violet)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Faerie Dragon (Violet). Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/faerie-dragon-violet-4fc9122fbfb1.webp",
+    "sha256": "212773b40ff5735fba9519b0dedcd32f2a3f0a445772c0bb52270422ca18e01d"
   },
   {
     "key": "faerie dragon (yellow)",
     "name": "Faerie Dragon (Yellow)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Faerie Dragon (Yellow). Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/faerie-dragon-yellow-3bdbf4742ecd.webp",
+    "sha256": "e8d784eb24e3c5f932d7612aabf038106b34118227a5ee9f56fcfcc9a9ea36b1"
   },
   {
     "key": "faerie dragon adult",
     "name": "Faerie Dragon Adult",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Faerie Dragon Adult, creature type dragon, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/faerie-dragon-adult-5f55b4725df3.webp",
+    "sha256": "d846538ceae1ca36b5fcf901d38be562036e76e092914b7711b9118ce1db246c"
   },
   {
     "key": "faerie dragon youth",
