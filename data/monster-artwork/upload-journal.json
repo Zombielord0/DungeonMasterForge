@@ -639,6 +639,13 @@
       "assetKey": "art/dorreq-925de0e1d5fd.webp",
       "sha256": "69ca80cd32bb368994e5a85645dd1639493adb5779bbd4bc4303b63cc74aa097",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dracohydra",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dracohydra-9ed949e549a8.webp",
+      "sha256": "5b540f481074bab6e83955b5d3879a7c3a5cd29005be52a457d90284d2d291e1",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
