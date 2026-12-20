@@ -660,6 +660,13 @@
       "assetKey": "art/bloodmage-thalnos-03a2917e9314.webp",
       "sha256": "f0d1c3c0301b0c567ae9815c9645d6b05f991bfe60ff78001b3323110c82f432",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bloodsapper",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bloodsapper-1a766e418326.webp",
+      "sha256": "0a69d7e3a905345aaadb83e2d3dae1078dc12c30cc00631125d24f762dff06d4",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
