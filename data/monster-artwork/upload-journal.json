@@ -129,6 +129,13 @@
       "assetKey": "art/adult-spirit-dragon-500bd7fd6f7c.webp",
       "sha256": "f78905d97270e2557c343b95ebee03ec52c85431d5ed04c2cba62f89f3c69b8d",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult Topaz Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-topaz-dragon-40f2bb0afe64.webp",
+      "sha256": "da6e2534da0932410ca2126c31c5a9c81ddc586325aad4f6942eb6b5c66d25e",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
