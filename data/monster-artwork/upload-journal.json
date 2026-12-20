@@ -128,6 +128,13 @@
       "assetKey": "art/bucca-4fa227aa71ca.webp",
       "sha256": "d6571a47319b18afed5f62498d40a15f3e5dbb85c0d4403bf03725ce3e8f2f4b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bugbear",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bugbear-0275accf2008.webp",
+      "sha256": "aec5ae823d5e85130e1475f8a74adea2edd4ad6dd421df811c65599acce65cef",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
