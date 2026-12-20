@@ -598,6 +598,13 @@
       "assetKey": "art/anarch-8f3bcc3fa1a4.webp",
       "sha256": "a664dd0f5e51b273841496f1a97ea340ccd20ec4b3e668a350fd7f86de522071",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Amethyst Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-amethyst-dragon-7ea54b13d8fa.webp",
+      "sha256": "ff3240140998c282dc8c8ea3cab917e4a9d83a9737a596ed58afd2a171daa9e3",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
