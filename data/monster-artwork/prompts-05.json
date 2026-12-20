@@ -1885,19 +1885,25 @@
     "key": "ghost dragon",
     "name": "Ghost Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghost Dragon, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghost-dragon-8d131889eca7.webp",
+    "sha256": "79f0df2f2a73fa5de32ed7a5627d16a346ac80c5a375dcaf8ecb9c87b56bbef9"
   },
   {
     "key": "ghost dwarf",
     "name": "Ghost Dwarf",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghost Dwarf, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghost-dwarf-1c95b3679f07.webp",
+    "sha256": "4a7bfa777e7717b4a80743005842c97800e1fa0636b4dee8e5b56742221b39bf"
   },
   {
     "key": "ghost knight",
     "name": "Ghost Knight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghost Knight, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghost-knight-9568f4d75e38.webp",
+    "sha256": "741f259e764018632a0eebbef0b3476d706aa7e7db9141ceaf621fa466a257ce"
   },
   {
     "key": "ghost knight templar",
