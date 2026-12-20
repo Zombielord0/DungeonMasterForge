@@ -513,6 +513,13 @@
       "assetKey": "art/caustic-charger-75bcd6349469.webp",
       "sha256": "90796a8524f029bf4bb2b1e2832fd552997bfb0c16f74bf956eeb7fe405ddf90",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cave Bear",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cave-bear-180f85852429.webp",
+      "sha256": "4e9d779b1c320462a536a5a3b93ed2cdd6b7c87ecee19c8702f129003c4ceeb1",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
