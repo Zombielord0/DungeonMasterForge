@@ -394,6 +394,13 @@
       "assetKey": "art/birgemon-seal-5949cea91ed4.webp",
       "sha256": "ea76d606619466ab577c94fd492662c525191b9793b0da5c70bdf3d945ea1f5e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Abishai",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-abishai-2db345dc7824.webp",
+      "sha256": "cb6d762bfd5855e3a2d6c4e479b5987988797940dc8fc28fa42f8cc148c8a8ce",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
