@@ -373,6 +373,13 @@
       "assetKey": "art/conjurer-8cf7cbcf9167.webp",
       "sha256": "9298620d81bbd1f26e11436abe6db7fd7e8b6ae5ff91c1d5c8cf09d8ac98c48c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Conjurer Archmage",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/conjurer-archmage-dcc9bc9f5e7d.webp",
+      "sha256": "857f1c76618045ecfecf9324a76c149df4b884a15f2678a5508d2a732bb04d30",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
