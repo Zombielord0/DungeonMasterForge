@@ -604,6 +604,13 @@
       "assetKey": "art/centaur-201b5d38c24a.webp",
       "sha256": "7f077e2cb14b211671917e7e089754fe4464f27b9ce50a52d689adbb08a5430c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Centaur Chieftain",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/centaur-chieftain-46c76448c54e.webp",
+      "sha256": "7a9287cd578a3ad9f2765e74611906aabf6cda8492f2dbec84a4e7c1597d8f08",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
