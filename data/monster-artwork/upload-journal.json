@@ -233,6 +233,13 @@
       "assetKey": "art/clockwork-weaving-spider-1952778eb7f3.webp",
       "sha256": "6bf03ea8c69d18a324c61e436405af0f076d8657a273125e18f9a1ca93e952d5",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cloud Giant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cloud-giant-1928d214ebe0.webp",
+      "sha256": "5bc705d1652dc515c9279ef96e2e71cfa86e7fd5048e44cfa6ae97d1ad3d3175",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
