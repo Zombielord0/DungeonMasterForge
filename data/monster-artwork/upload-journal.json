@@ -653,6 +653,13 @@
       "assetKey": "art/dracolich-e018bc2d9a5b.webp",
       "sha256": "f56dcd354a4f6124b61da92c8a7d5ac4e0d47ae197b13489fbef34bb01ae490e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Draconian Dreadnought",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/draconian-dreadnought-04cb319974c0.webp",
+      "sha256": "d7fab95e54254d908cfe14e735ba0eed9659d09fa04dcc07fd66cf0be3cf0e23",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
