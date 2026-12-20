@@ -870,6 +870,13 @@
       "assetKey": "art/bagiennik-cc409e98a9da.webp",
       "sha256": "8a4cbc48f243edad80c7f967653c6a1d392487941c46877635e2d912929817fa",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Balara",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/balara-1358e6972c10.webp",
+      "sha256": "14973218ecf271f4376827f003d5530f1c5eb5e86e842831063c9e3fa9e41974",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
