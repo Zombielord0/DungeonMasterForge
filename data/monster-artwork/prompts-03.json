@@ -683,7 +683,9 @@
     "key": "chupacabra",
     "name": "Chupacabra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Chupacabra, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/chupacabra-087273f4cd65.webp",
+    "sha256": "66d269341909d92b99605f9c7caa3b1851a1c24d7e1123d206c708e04a36c78e"
   },
   {
     "key": "chuul",
