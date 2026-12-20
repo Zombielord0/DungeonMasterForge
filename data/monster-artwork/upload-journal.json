@@ -331,6 +331,13 @@
       "assetKey": "art/dhampir-commander-75167f3a2495.webp",
       "sha256": "857c530a27bbb486ff4af9b6e90604dc37dfee67194743ccb85bb003a5d4c20c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dhergoloth",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dhergoloth-c5c4c781145a.webp",
+      "sha256": "bcb1128cd3722d8cd7a5ef7afc2b1d8aea7cb3231f440daf3a44c577625bc51a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
