@@ -716,6 +716,8 @@ async function route(req, user, db) {
       const { rows: [k] } = await db.query(
         "SELECT id, name FROM campaigns WHERE replace(code, '-', '') = $1",[code]);
       if (!k) throw new HttpError(404,"No campaign has that code. Check it with your DM.");
+      const { rows: banned } = await db.query("SELECT 1 FROM campaign_bans WHERE campaign_id = $1 AND user_id = $2",[k.id,user.id]);
+      if (banned.length) throw new HttpError(403,"The DM has blocked you from this campaign.");
       const { rows: [member] } = await db.query("SELECT role FROM members WHERE campaign_id = $1 AND user_id = $2",[k.id,user.id]);
       const isDM = member?.role === "dm";
       const charId = "pc-from-" + createHash("sha256").update(JSON.stringify([user.id,p.characterId])).digest("hex").slice(0,40);

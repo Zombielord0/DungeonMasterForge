@@ -1385,6 +1385,9 @@ test("campaign management: block a removed player, new join code, leave, hand ov
   assert.equal((await call(AVA, "POST", "join", { code: made.code, displayName: "Ava" })).status, 403, "a blocked player can't rejoin");
   assert.equal((await call(AVA, "GET", `campaigns/${cid}/bans`)).status, 403, "players can't read the block list");
   assert.equal((await call(DM, "GET", `campaigns/${cid}/bans`)).body.length, 1);
+  const sheet = { ...thorin, id: "pc-ban-test", name: "Ban Test" };
+  assert.equal((await call(AVA, "PUT", "me/docs/pc-private." + sheet.id, { data: sheet, baseVersion: 0 })).status, 200);
+  assert.equal((await call(AVA, "POST", "join-with-character", { characterId: sheet.id, code: made.code, displayName: "Ava" })).status, 403, "a blocked player can't rejoin with a character either");
   await call(DM, "DELETE", `campaigns/${cid}/bans/${AVA.id}`);
   assert.equal((await call(AVA, "POST", "join", { code: made.code, displayName: "Ava" })).status, 200, "unblocked, Ava can join again");
   const re = await call(DM, "POST", `campaigns/${cid}/code`);
