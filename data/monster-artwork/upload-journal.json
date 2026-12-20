@@ -401,6 +401,13 @@
       "assetKey": "art/black-abishai-2db345dc7824.webp",
       "sha256": "cb6d762bfd5855e3a2d6c4e479b5987988797940dc8fc28fa42f8cc148c8a8ce",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Bear",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-bear-da35ec2fdd75.webp",
+      "sha256": "7a1e1330253036a09cbed9466dbb1a71ebc052ddc1ee92dad4ee9b81f8e9267b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
