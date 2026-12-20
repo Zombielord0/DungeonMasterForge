@@ -156,6 +156,13 @@
       "assetKey": "art/bugbear-stalker-cd2750f16cd2.webp",
       "sha256": "fa6aa73763796f55b604a4ef04f556f9454f9f8959eb8d0674b66f5e89e9e10f",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bugbear Warrior",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bugbear-warrior-0c7431ace5ac.webp",
+      "sha256": "155727fa054c68e61640aba4eaf2db70fd9a827ae93c536d22a6340bb65e0441",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
