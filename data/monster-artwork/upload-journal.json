@@ -800,6 +800,13 @@
       "assetKey": "art/baba-yagas-horsemen-bright-day-ba4983679afe.webp",
       "sha256": "605c30319243dd034cb21654c4fc5526a4737b824ca22e22cf905152025dc3a2",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Baba Yaga's Horsemen, Red Sun",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/baba-yagas-horsemen-red-sun-70bf10c43468.webp",
+      "sha256": "1a26d2f103db173ff9cfd3d2f62602f80adc29c143dcac1645fea4d88436b986",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
