@@ -23,6 +23,13 @@
       "assetKey": "art/barghest-8116d6a456c9.webp",
       "sha256": "770664531802c57e4b346c2af636a0350c55bdb81809c83d655cfd107be15e86",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Barlgura",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/barlgura-828645888960.webp",
+      "sha256": "595a77bb448ea5f5793cd513c1f250c05dd5c83cfbda23bb756b1baf4a0ff929",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
