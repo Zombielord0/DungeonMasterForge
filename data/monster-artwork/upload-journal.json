@@ -352,6 +352,13 @@
       "assetKey": "art/compsognathus-9d266d9674f3.webp",
       "sha256": "a17aef377e6873cfb1dce39fa42cbd9def6c1895ba5b3362a914bbf8b1a07a6c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Conclave Dryad",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/conclave-dryad-ad387cd7174b.webp",
+      "sha256": "e562e50009e6fd7d7afaa73ed8320f4efbe2c4f4a939a42b67b560a352da3a7c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
