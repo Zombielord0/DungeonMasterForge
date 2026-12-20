@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T08:51:28.973Z",
+  "updatedAt": "2026-12-20T17:08:14.162Z",
   "entries": [
     {
       "name": "Ape, Giant",
@@ -10,6 +10,21 @@
       "name": "Astral Snapper",
       "status": "generation-blocked",
       "reason": "Image provider safety system rejected generation. Leave pending for authorized review."
+    },
+    {
+      "name": "Demodragon",
+      "status": "generation-unresolved",
+      "reason": "Concurrent generation batch returned a provider safety rejection without identifying the failed request. No usable output was returned for this entry. Hold for authorized review."
+    },
+    {
+      "name": "Demogorgon",
+      "status": "generation-unresolved",
+      "reason": "Concurrent generation batch returned a provider safety rejection without identifying the failed request. No usable output was returned for this entry. Hold for authorized review."
+    },
+    {
+      "name": "Demon, Balbazu",
+      "status": "generation-unresolved",
+      "reason": "Concurrent generation batch returned a provider safety rejection without identifying the failed request. No usable output was returned for this entry. Hold for authorized review."
     }
   ],
   "verification": {
