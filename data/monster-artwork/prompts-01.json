@@ -11,7 +11,9 @@
     "key": "aalpamac",
     "name": "Aalpamac",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Aalpamac, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/aalpamac-db54d99e6c1f.webp",
+    "sha256": "38313459c19f387cef2e57dbf011f073df08d6f6b78034d6622dc40055955498"
   },
   {
     "key": "aarakocra",
