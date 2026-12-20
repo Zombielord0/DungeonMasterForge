@@ -233,6 +233,13 @@
       "assetKey": "art/burnished-hart-4d24975325da.webp",
       "sha256": "5dbefa107f261ee606319d54f3ee46abbdbaa52e2ce70c2a9b735adc8832912a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Burrowling",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/burrowling-d5310018d99d.webp",
+      "sha256": "9473810d9d3ce1e5510efad2662bf538bc8e00814288848d0473dfa78301cf0c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
