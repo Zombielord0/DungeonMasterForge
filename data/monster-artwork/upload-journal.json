@@ -758,6 +758,13 @@
       "assetKey": "art/azer-sentinel-b4e5a9d8c171.webp",
       "sha256": "47e6a51bd76bd0f3d99734ccfa26258a8cf446e69be41efd3e9a521de0cba325",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Azi Dahaka",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/azi-dahaka-38b69451c5b3.webp",
+      "sha256": "4ea9a72a560b8cf3d47709c5a3983b2bba9a8a79843b7e67185bae6ce92890ab",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
