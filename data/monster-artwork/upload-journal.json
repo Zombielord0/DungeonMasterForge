@@ -79,6 +79,13 @@
       "assetKey": "art/broodiken-2606103347ef.webp",
       "sha256": "d6de7300f3361e35ad82128ca1b6bc0adae444cbb47c1c2aab9bb04770de4087",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Broodmother of Leng",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/broodmother-of-leng-89bd2b0a2a5e.webp",
+      "sha256": "2dddeceb64eb8e20ab572db5737ac991b6c65fdfd5e4c73c97cad38d93151280",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
