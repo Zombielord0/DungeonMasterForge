@@ -828,6 +828,13 @@
       "assetKey": "art/bone-golem-eff78ed6117f.webp",
       "sha256": "00bfb551517a70a5869e90092ae6ab8c3a36b1aec9c1aa7f7f97d457f38dbd3c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bone Knight",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bone-knight-dc5ff9f25e92.webp",
+      "sha256": "3789f6a212e92b55e409f98e8001ba41dd4963cfc3d2bebc91981ff2e702b305",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
