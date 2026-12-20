@@ -191,6 +191,13 @@
       "assetKey": "art/bulezau-4fee58fafc8b.webp",
       "sha256": "925123500178663cf4af439397cdf245019af6fe703c2e86c9fc1214cfa14671",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bull",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bull-ed3662bcb9ca.webp",
+      "sha256": "7469ad4c07797acd2efd5333185f8073b9bf6be70f187ad27834d4afd5e0cd4c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
