@@ -170,6 +170,13 @@
       "assetKey": "art/bearfolk-chieftain-98426990bab6.webp",
       "sha256": "268cc08fc30d135e8d3a7e109fa726115678a9488646b3c2b0e29338291f045e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bearfolk Thunderstomper",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bearfolk-thunderstomper-ee91eb0e14e9.webp",
+      "sha256": "edd97eb553be9606b13029adf9ea00275264d91b87270552820e80a37137553c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
