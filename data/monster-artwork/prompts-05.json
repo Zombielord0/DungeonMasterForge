@@ -771,25 +771,33 @@
     "key": "fetal savant",
     "name": "Fetal Savant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fetal Savant, creature type humanoid, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fetal-savant-d94981cfe967.webp",
+    "sha256": "3f990c70b6554168198b0f1c0f2335d5c67aa3c98d9815d5a789ff53e9b6e4e8"
   },
   {
     "key": "fext",
     "name": "Fext",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fext, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fext-39fb55b45e8d.webp",
+    "sha256": "c7f2d4cb307bca18e0651748be8bbacfe0bbf2b011a58c06f74a2e6d828e5a63"
   },
   {
     "key": "fey drake",
     "name": "Fey Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fey Drake, creature type dragon, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fey-drake-3e9599b42b2e.webp",
+    "sha256": "4005fd3c8c8c820b48d603917564860b3059e89b9c22d5c21f4375df00b11b42"
   },
   {
     "key": "fey revenant",
     "name": "Fey Revenant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fey Revenant, creature type fey, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fey-revenant-026ef9e11c8d.webp",
+    "sha256": "9fba6598885a023141f5f28f63562b260aa84cf406f9164468352f59e40fc3b6"
   },
   {
     "key": "fey spirit",
