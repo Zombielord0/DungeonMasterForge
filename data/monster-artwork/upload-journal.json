@@ -661,6 +661,13 @@
       "assetKey": "art/ancient-crystal-dragon-a39945a49c03.webp",
       "sha256": "6e2d81ae0ffb0647c3c795cdb28270ed584776758c559cfab1a3562807c56e18",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Deep Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-deep-dragon-f0d92619d693.webp",
+      "sha256": "4d9d7f82cf4ecd7888361c710c941d7a24d652ebbc6e5595ad65dfd3b503befa",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
