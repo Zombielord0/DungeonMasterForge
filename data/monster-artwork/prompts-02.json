@@ -427,7 +427,9 @@
     "key": "bannik",
     "name": "Bannik",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Bannik, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/bannik-d01d6aaaa957.webp",
+    "sha256": "bc5905afc8da89b7b706f9bbe2e1d664f2cbee750443f16d205ee657336823c2"
   },
   {
     "key": "banshee",
