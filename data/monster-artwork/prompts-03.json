@@ -1859,7 +1859,9 @@
     "key": "dark voice",
     "name": "Dark Voice",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dark Voice, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dark-voice-a0e1013bd8c5.webp",
+    "sha256": "7e7efd5782e09a0d536d9bf82fdaa5a80a2604c427688245a36064c6cf9d25e2"
   },
   {
     "key": "darkenbeast",
