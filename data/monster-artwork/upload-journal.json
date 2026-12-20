@@ -128,6 +128,13 @@
       "assetKey": "art/clockwork-hound-4d4a46686d19.webp",
       "sha256": "e5e4f5cdae938a0dc4f8d410642711f33b8f4fcc2e09862c6634188cd68eb8dd",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Huntsman",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-huntsman-982d41507c51.webp",
+      "sha256": "5470880ac55a590dd4c0f0db625cef82cbc9de1ae67569362b12c533771c5f68",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
