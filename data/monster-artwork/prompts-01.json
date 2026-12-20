@@ -1267,7 +1267,9 @@
     "key": "angel, chained",
     "name": "Angel, Chained",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Angel, Chained, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/angel-chained-b8bd1e2c3839.webp",
+    "sha256": "cb56c1d7a9dd86d24680dcd67f913f072c5980dbefb12968d75015f88ec6735b"
   },
   {
     "key": "angel, haladron",
