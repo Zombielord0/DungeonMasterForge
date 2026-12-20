@@ -65,6 +65,13 @@
       "assetKey": "art/cloaker-9948b6855e3b.webp",
       "sha256": "8c5bad596d516cf4e3c937c3a083eb7689ca577f660836406eac326953697973",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Abomination",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-abomination-18a741a3c9b9.webp",
+      "sha256": "6d77f21fb632ce3b91cb5e7042a9db43807aa1ee1bf5d77da4c07dce6dc239ee",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
