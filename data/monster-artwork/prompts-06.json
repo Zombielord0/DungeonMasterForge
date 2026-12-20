@@ -113,31 +113,41 @@
     "key": "giant crab",
     "name": "Giant Crab",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Crab, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-crab-ace8ce3287ff.webp",
+    "sha256": "cbbe9b3d7f688833c6c84ac4a31a8c853307087d4b17e3cf9592d1e83f915848"
   },
   {
     "key": "giant crocodile",
     "name": "Giant Crocodile",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Crocodile, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-crocodile-039422de40eb.webp",
+    "sha256": "c44624514695344d18e3265a07dbd7475f6a3d9447ba77d1bcfc874e094ee71c"
   },
   {
     "key": "giant eagle",
     "name": "Giant Eagle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Eagle, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-eagle-1414d28b083d.webp",
+    "sha256": "d6c2acc8e828a0fed8c202cf163f2038827768b7e575279aabf3e792a2c46cdc"
   },
   {
     "key": "giant elk",
     "name": "Giant Elk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Elk, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-elk-8a08f6ef2d99.webp",
+    "sha256": "a4eeb5ac94f3bc96dc7ba2cc8976d45e3c2439040b1d712ec416b77f854a175a"
   },
   {
     "key": "giant fire beetle",
     "name": "Giant Fire Beetle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Fire Beetle, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-fire-beetle-dc23b624d2d6.webp",
+    "sha256": "cf3fee4b65ce6b1f446e4f47310028bea89a601e2f0028844be85ededcd1942f"
   },
   {
     "key": "giant flea",
