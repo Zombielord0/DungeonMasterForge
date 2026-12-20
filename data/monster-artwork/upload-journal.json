@@ -331,6 +331,13 @@
       "assetKey": "art/cambium-690f6732db5a.webp",
       "sha256": "0fdf6269eeb1513ef76360485c9b897632baab62270a8b0c99bf6d672ba2dc06",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Camel",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/camel-d789d33954d5.webp",
+      "sha256": "6a101b9ea4b8a28ce6d29b7efbeb40b3f2556ac7688201c3fed8c7e987ecf7c3",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
