@@ -2,5 +2,13 @@
   "schema": 1,
   "store": "monster-artwork-v1",
   "preview": 50,
-  "entries": []
+  "entries": [
+    {
+      "name": "Broken King Antigonos",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/broken-king-antigonos-c9fdbe0f1c1c.webp",
+      "sha256": "c14fd1b93ddb8c56284cbdb630c29774f02fa60df99a7bd6eac906afe73881bc",
+      "reason": "SDK readback passed; public verification pending"
+    }
+  ]
 }
