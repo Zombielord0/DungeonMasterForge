@@ -403,7 +403,9 @@
     "key": "bandit crime lord",
     "name": "Bandit Crime Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Bandit Crime Lord, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/bandit-crime-lord-5f2a1d1ca7a0.webp",
+    "sha256": "cb6b477c1cf33b7e2aaa7a078f7a0ece9ba7916b0acd3c1c76d54c684ff770be"
   },
   {
     "key": "bandit deceiver",
