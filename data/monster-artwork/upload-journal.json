@@ -373,6 +373,13 @@
       "assetKey": "art/dinosaur-jeholopterus-63b65f232dd8.webp",
       "sha256": "576ee3cbc2d27228747b11d0be1141e3dd974c5f43d3c98cfe37369ab68268d8",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dinosaur, Razorfeather Raptor",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dinosaur-razorfeather-raptor-b794f9662011.webp",
+      "sha256": "28501690056042b371b8544a7149bd60b1fa7f9ed919a9edb350eef96607b465",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
