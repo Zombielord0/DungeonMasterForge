@@ -660,6 +660,13 @@
       "assetKey": "art/avalanche-screamer-0ac3448c2394.webp",
       "sha256": "2545f751fa2732fbb74cb3aaee35eeebdb99fd119d988b83760a69c5bf70f77a",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Avatar of Death",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/avatar-of-death-323c3316290d.webp",
+      "sha256": "68e776402ee3fba33876f9e6b4be9740ca50f380237b1a4136405bdb6e3adb0e",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
