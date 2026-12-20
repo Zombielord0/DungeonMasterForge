@@ -51,25 +51,33 @@
     "key": "eldritch ooze",
     "name": "Eldritch Ooze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eldritch Ooze, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eldritch-ooze-ba1e591f56bb.webp",
+    "sha256": "72e49200d0aabec31644dde566771677548192d172c705a3ced94b56ed6bf915"
   },
   {
     "key": "eleinomae",
     "name": "Eleinomae",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eleinomae, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eleinomae-4c866c01dd06.webp",
+    "sha256": "acbdd30525a655f4f7934fcee4502fda4816f7ecc85f1630cade42935fa27391"
   },
   {
     "key": "elemental cataclysm",
     "name": "Elemental Cataclysm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elemental Cataclysm, creature type elemental, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elemental-cataclysm-0d36d0a0aab4.webp",
+    "sha256": "02a4dce665f69ad5091a9fb93e9b84d769599f2626e97c50ae02e49ec55117e3"
   },
   {
     "key": "elemental cultist",
     "name": "Elemental Cultist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Elemental Cultist, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/elemental-cultist-a9837d840378.webp",
+    "sha256": "a5d32c34aeafda5bc7e1994932aa8ff7947b18cf93733f09d14a820faf4d3928"
   },
   {
     "key": "elemental locus",
