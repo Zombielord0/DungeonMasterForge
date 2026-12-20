@@ -491,19 +491,25 @@
     "key": "ez d'avenir",
     "name": "Ez d'Avenir",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ez d'Avenir, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ez-davenir-48c25b815b94.webp",
+    "sha256": "b4c8012e0353766effd6aa48ad0073c066d809d6c6347f5ebb70915a0d2b091f"
   },
   {
     "key": "fabricator",
     "name": "Fabricator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fabricator, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fabricator-925ee27b11a5.webp",
+    "sha256": "b3fa4afda349a9d5ed68442afc00817cb7cfd0c2a9ea7d5f6600c6af60762798"
   },
   {
     "key": "faceless wanderer",
     "name": "Faceless Wanderer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Faceless Wanderer, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/faceless-wanderer-24df39981114.webp",
+    "sha256": "2ce81d87d1de06d6a1d68359bc424eb5fffff8909fa66f5614de34d9b87b92a8"
   },
   {
     "key": "faerie dragon (blue)",
