@@ -339,6 +339,13 @@
       "assetKey": "art/alchemical-golem-060c25c028bf.webp",
       "sha256": "6a48ee147493f88dac3b627da7b39051fa06d9226987be3b71cab798075aa8bb",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alchemical Skunk",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alchemical-skunk-e69c8443e892.webp",
+      "sha256": "6f992b47372e6e01bc3768771b7b84c9db3b22551911d94a71deab4ba4ba704e",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
