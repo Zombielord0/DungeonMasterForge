@@ -86,6 +86,13 @@
       "assetKey": "art/clockwork-armadillo-514ca4aca498.webp",
       "sha256": "1f0c28d0647d1a862322155ffc8ee7f4f572366cf10d26c722339f010c06cda0",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Assassin",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-assassin-51671c27a10e.webp",
+      "sha256": "b1b42142ec1055aa74cc7022de9529cb3f06fab4dc8d78ba28934f31e903d218",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
