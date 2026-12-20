@@ -65,6 +65,13 @@
       "assetKey": "art/barrowghast-bd38f3f6f389.webp",
       "sha256": "795074bf7538f081affc82442ccab39779453a809798da4cfb92f7972e719e36",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Basilisk",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/basilisk-d685fbe1b1cb.webp",
+      "sha256": "3366daee5ca394eeff01964402d9ce9fa4a1efc6d918eaa9ca8f8a9c1100cd7a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
