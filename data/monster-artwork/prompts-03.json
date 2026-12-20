@@ -643,7 +643,9 @@
     "key": "chort devil",
     "name": "Chort Devil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Chort Devil, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/chort-devil-7da79ca244fa.webp",
+    "sha256": "204add9dc1c26de9b8028bc7d7511e7111b7b2409157bdc864bc1c179c8a8cd8"
   },
   {
     "key": "chroma lizard",
