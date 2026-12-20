@@ -626,6 +626,13 @@
       "assetKey": "art/ancient-boreal-dragon-52471ba58d7e.webp",
       "sha256": "7548fae5d5f55f28c394adba7681e439fa6d11853d6810acd667fab230961bcf",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Brass Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-brass-dragon-df079103cf39.webp",
+      "sha256": "798c2ddc67a595e4bdbb91ac44cb7a4cf22d43513cf6b4c71f9c636f17bfbd14",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
