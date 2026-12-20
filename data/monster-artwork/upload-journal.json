@@ -933,6 +933,13 @@
       "assetKey": "art/booyahg-booyahg-booyahg-62142fc448bb.webp",
       "sha256": "d36b2695e6b62c4b1269c8198e16d80529b53671f708c260fae35a671cf1ba8e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Booyahg Caster",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/booyahg-caster-554dc4375873.webp",
+      "sha256": "0089651bb2b5169de7e2462e9864082d6566d0e5fc0ffbace1ff45439a7e79ee",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
