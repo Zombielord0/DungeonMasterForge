@@ -681,6 +681,13 @@
       "assetKey": "art/bloody-bones-141fb891e4e8.webp",
       "sha256": "00ad0ca7388ab501670106e786526ab4964a667bf54091a123831f100b6e8b42",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blue Abishai",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blue-abishai-bd7ea3886546.webp",
+      "sha256": "91840f2a550aaab2b17546b714718a0c6c3bc4fe62f3e569524f1900bb8c8f01",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
