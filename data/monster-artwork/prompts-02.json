@@ -443,7 +443,9 @@
     "key": "baphomet",
     "name": "Baphomet",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Baphomet. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/baphomet-f298eb3dc23e.webp",
+    "sha256": "6e2225814ce535641ecc83a01b591631828d110f9ed3c98832c889fb3204dbc8"
   },
   {
     "key": "bar brawl",
