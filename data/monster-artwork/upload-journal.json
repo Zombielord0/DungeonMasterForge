@@ -212,6 +212,13 @@
       "assetKey": "art/derro-guard-32fee21faee6.webp",
       "sha256": "fdeae990b671b4c6991ad9c78ff692c42711c90f2da762157595a5dac585ab80",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Derro Savant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/derro-savant-dab076a60e88.webp",
+      "sha256": "0f25ed6fd393fce325daa70627b123bc72a905ec72fd451c60c92ae9a83b4918",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
