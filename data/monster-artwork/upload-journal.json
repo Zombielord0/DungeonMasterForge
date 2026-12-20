@@ -275,6 +275,13 @@
       "assetKey": "art/beholder-zombie-3dc27d850f96.webp",
       "sha256": "93d031ce0a4e1980c5bd837f71d5bc7008e8599d983a9ac4b2db715c6e5b536a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Behtu",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/behtu-d228cdfd96bc.webp",
+      "sha256": "6caa560cd713e11e350d67f367663cf5083b1d9358779a7fb07bedcea02f4a14",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
