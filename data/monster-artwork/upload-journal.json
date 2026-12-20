@@ -800,6 +800,13 @@
       "assetKey": "art/bone-collector-6a0f0b5e36de.webp",
       "sha256": "56dcea3f21110b6c4dbaa3dcc6486d2c1808b42657a33c49ff7d9e90274af0f7",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bone Colossus",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bone-colossus-ebaac79a4e53.webp",
+      "sha256": "e430ff222dfae87c6a610ac97e280ffdd452fd563083f71201d0b96f9595a1c5",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
