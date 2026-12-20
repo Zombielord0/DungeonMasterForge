@@ -500,6 +500,13 @@
       "assetKey": "art/alseid-59d38bdc3779.webp",
       "sha256": "b3e49175357a267c37f16e93d92c32da8e77661e4745cfb5900fede1edddde0e",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alseid Grovekeeper",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alseid-grovekeeper-3d6a009f6a14.webp",
+      "sha256": "cb2fec4d652b0385bf4246b64e10d962b3661d721303715843e1a5a712e4b085",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
