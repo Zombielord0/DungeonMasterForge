@@ -1693,19 +1693,25 @@
     "key": "garroter crab",
     "name": "Garroter Crab",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Garroter Crab, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/garroter-crab-09a3567e08d5.webp",
+    "sha256": "a2d5796102175cc8473868b849badf23087b8c1d8964380ea632c4df9dba19ae"
   },
   {
     "key": "gas spore",
     "name": "Gas Spore",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gas Spore. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gas-spore-6e5c67e7ebd8.webp",
+    "sha256": "2379e52fe1ca1ba415dcfbbdb562ab0256520948c76e346f101d6816a1629bee"
   },
   {
     "key": "gas spore fungus",
     "name": "Gas Spore Fungus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gas Spore Fungus, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gas-spore-fungus-4e0f91b5e92c.webp",
+    "sha256": "b64cfce91e0041d84e80219d173816ca96c5a8ddc222eb9255d9331e53ab9254"
   },
   {
     "key": "gaunt one",
