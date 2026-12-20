@@ -1309,19 +1309,25 @@
     "key": "forest falcon",
     "name": "Forest Falcon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Forest Falcon, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/forest-falcon-761349d144f6.webp",
+    "sha256": "578468dc1514d0fd2b17b86c8f24ab340513f57f5b57b406e56f995188a237cb"
   },
   {
     "key": "forest hunter",
     "name": "Forest Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Forest Hunter, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/forest-hunter-081d5c103392.webp",
+    "sha256": "8bff1ce7373a03badaeeea9d2938f817d6f29d14d4c55fb1da1b701178e6ca3a"
   },
   {
     "key": "forest marauder",
     "name": "Forest Marauder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Forest Marauder, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/forest-marauder-1d7c7744256a.webp",
+    "sha256": "368dea08e5c68faca10864ef2e05d67ab1baa67da94c0039f78b40fd81599383"
   },
   {
     "key": "forgotten regent",
