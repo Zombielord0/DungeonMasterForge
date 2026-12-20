@@ -436,6 +436,13 @@
       "assetKey": "art/coral-drake-70f9941e67cd.webp",
       "sha256": "121660dcc3cfe06b1d10395c5ef508d7328f66d11ee6ba1114fa8e3f16e015bf",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Corpse Flower",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/corpse-flower-419350ee54dd.webp",
+      "sha256": "e5e03e71a620944529478d8c47bf94fae01dcb762bdd003f4e26a7d5073c399e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
