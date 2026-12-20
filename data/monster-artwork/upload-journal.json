@@ -408,6 +408,13 @@
       "assetKey": "art/construct-spirit-c3cbb182047e.webp",
       "sha256": "f9196d2e0b1c63449111b7a713279fca8748ea0e80a25902e7560569eb4993a0",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Copper Dragon Wyrmling",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/copper-dragon-wyrmling-496d9add0190.webp",
+      "sha256": "28ae0a6eaa449721d2777308caecb38635930316425fc8d2478aca02e562e815",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
