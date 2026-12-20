@@ -590,6 +590,13 @@
       "assetKey": "art/cradle-of-the-cloud-scion-69be6bea2505.webp",
       "sha256": "27786d8189c689494f2eb48bb5f4f9274496d0371137080ebfc2185075467fb8",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cradle of the Fire Scion",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cradle-of-the-fire-scion-bb4917806101.webp",
+      "sha256": "4973ccd17f3ddc2392377715f203f3c609ca3630321222897c64952ce7381ffc",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
