@@ -1001,19 +1001,25 @@
     "key": "firenewt warrior",
     "name": "Firenewt Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Firenewt Warrior. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/firenewt-warrior-8a24239f3509.webp",
+    "sha256": "48edabbc66a5b1b6ab4ce132b6111474d427dfa14d1151804cee7c8f0af04f6d"
   },
   {
     "key": "first-year student",
     "name": "First-Year Student",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of First-Year Student. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/first-year-student-f3273125e1fe.webp",
+    "sha256": "16bf382374528502d5e21f648c8efba763fdb9697bbcf3249fa2b5ca0fd737be"
   },
   {
     "key": "flab giant",
     "name": "Flab Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flab Giant, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flab-giant-78984d9e4153.webp",
+    "sha256": "b89c9ece9d107147a35427df4e4940179c312934d0c08059967e21e647f118d9"
   },
   {
     "key": "flail snail",
@@ -1031,7 +1037,9 @@
     "key": "flame eater swarm",
     "name": "Flame Eater Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flame Eater Swarm, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flame-eater-swarm-6369345219e0.webp",
+    "sha256": "94c7858d8c01b77fe3016b3149727f76ad1ca8cdb7c60c687f5bcaf29ed554bc"
   },
   {
     "key": "flame-scourged scion",
