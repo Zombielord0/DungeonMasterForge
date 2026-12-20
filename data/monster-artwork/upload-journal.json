@@ -86,6 +86,13 @@
       "assetKey": "art/deep-rothe-a4f6cf9b749e.webp",
       "sha256": "6b6879f409917bb3915cb3cbbb6e10c60d5b5d3d2a2edad963153d0f80ae5178",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Deep Scion",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/deep-scion-a39d00b12138.webp",
+      "sha256": "ddf3f9e862ee6447e8cc0208b099fbb62b764f9a6b3bb41d797445f3ec50a550",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
