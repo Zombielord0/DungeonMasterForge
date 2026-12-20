@@ -688,6 +688,13 @@
       "assetKey": "art/chaos-creeper-a3dd076f0089.webp",
       "sha256": "74d140f1e59b68a46f29967888e13bc0116cadd957e33613cd82f54d3773561c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Chaos Raptor",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/chaos-raptor-37c2935062d4.webp",
+      "sha256": "10662f0a95f79a198ae1f163ca7dd61eba2e2354372d84f66464cdb31ca0e736",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
