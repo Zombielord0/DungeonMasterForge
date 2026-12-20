@@ -430,6 +430,13 @@
       "assetKey": "art/allip-412b18d4c0ba.webp",
       "sha256": "7d49cc707b28ba757fd7cb05eaded3728e911177b7a573268b2fc1ac69516e95",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alliumite",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alliumite-e6c38d095db9.webp",
+      "sha256": "6d2eea3ca21947f8d540f5033fbbe35ebbe2861a51bebe4b429d12f613f5826a",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
