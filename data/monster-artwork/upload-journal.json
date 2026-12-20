@@ -387,6 +387,13 @@
       "assetKey": "art/carnivorous-ship-6562b9dd215f.webp",
       "sha256": "f6be9cd0bb98bdb1d99e0697918e6603c7a09e0fd28de31de984067053961c4a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Carnivorous Sod",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/carnivorous-sod-f0dded65ca02.webp",
+      "sha256": "82ec55cac9848213fbf7a1586594b11b7081ddd3b038aa8d5307f2a8d8198fe7",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
