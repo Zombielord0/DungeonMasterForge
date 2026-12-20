@@ -1933,19 +1933,25 @@
     "key": "ghoul",
     "name": "Ghoul",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghoul, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghoul-3b3f8569885e.webp",
+    "sha256": "d20fa1614cd9e5834c268c47a3fa9250bc4b3deaa414ff9f91169efda3f5f26b"
   },
   {
     "key": "ghoul bat",
     "name": "Ghoul Bat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghoul Bat, creature type undead, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghoul-bat-2fdecaa4058e.webp",
+    "sha256": "51e1f2ef331c525933dadcdbd2cf6114776220d632c9bd8f31a007f3b4b4b71d"
   },
   {
     "key": "ghoul, darakhul",
     "name": "Ghoul, Darakhul",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghoul, Darakhul, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghoul-darakhul-a46caa91e6f3.webp",
+    "sha256": "e1a126cf88acfdb20ca6a66015cada939c5e5c5dc104ef2d789a70bc732db40e"
   },
   {
     "key": "ghoul, imperial",
