@@ -696,6 +696,13 @@
       "assetKey": "art/ancient-gold-dragon-9e2181316e2c.webp",
       "sha256": "830f64e1cc9b8b7b04f555921e33698ea1b8455639d26c84dc750b49865cc7e7",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Green Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-green-dragon-796d3fbc446b.webp",
+      "sha256": "5f3b517e07d6e7177fda600b9b28bb72c8fb57d8b365753a0d9a1681aa3238a4",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
