@@ -947,6 +947,13 @@
       "assetKey": "art/dao-a50d3ac0d166.webp",
       "sha256": "67b5dcd127b1ce3ca225be2c106c80b00e7d5e6447b2d3e2c63c7585e5dccbf9",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Darakhul",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/darakhul-64f1d6a8ae80.webp",
+      "sha256": "f9489b3b89250a6fcd30d8533c751db694bc8244fb793f9932835ba5c5b3948a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
