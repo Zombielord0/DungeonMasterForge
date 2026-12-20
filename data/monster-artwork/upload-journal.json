@@ -296,6 +296,13 @@
       "assetKey": "art/cockatrice-67db0498c360.webp",
       "sha256": "6e23529914f990c47ad2dbd88ff743351f29b7998284ea87dcef5ef9fba5a773",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cockatrice Regent",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cockatrice-regent-63be3c452037.webp",
+      "sha256": "150a098a03275250e210300028120061c6716e44934cb5575f14d939455b16b8",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
