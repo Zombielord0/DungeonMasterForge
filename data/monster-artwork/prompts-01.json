@@ -973,7 +973,9 @@
     "key": "ancient wasteland dragon",
     "name": "Ancient Wasteland Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ancient Wasteland Dragon, creature type dragon, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ancient-wasteland-dragon-4cc8cf8a7a60.webp",
+    "sha256": "6717387f6e1075c04f3e6401b2c9ef2f7e7e3a8851d2d252e6affe406078e389"
   },
   {
     "key": "ancient white dragon",
