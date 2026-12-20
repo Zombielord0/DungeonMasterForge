@@ -479,6 +479,13 @@
       "assetKey": "art/alpha-fish-fa90a8cda1ed.webp",
       "sha256": "307b934f855cd2fe30157bd7a6d6852cfc17b4bce595dbbe7857c5328bc37d19",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alpha Yek",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alpha-yek-2f991bd6355c.webp",
+      "sha256": "004acfceff7ff40c1c021582060421dd133c1a9b9eb27d53b4a214e0382a728d",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
