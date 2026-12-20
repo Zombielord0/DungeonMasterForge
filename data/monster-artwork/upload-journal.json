@@ -723,6 +723,13 @@
       "assetKey": "art/blue-greatwyrm-d1aad4fb43b6.webp",
       "sha256": "996c05f1f9725aace0b6ce71fd26b2686cf66f4a45df0e9ef94235d1c45c92b8",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blue Guard Drake",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blue-guard-drake-7e9afa537c6f.webp",
+      "sha256": "4e79af389c430bbf531f5eae817b3b14e6475c0f0008441a419c969461818616",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
