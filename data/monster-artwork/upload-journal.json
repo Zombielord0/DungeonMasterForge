@@ -219,6 +219,13 @@
       "assetKey": "art/bullywug-warrior-ae44f4b29fcf.webp",
       "sha256": "b535d24c585c6c60328a657d4d3cf921867eb0ec4ba40b20c231de9ef4aa1b1c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Buraq",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/buraq-87043dd20125.webp",
+      "sha256": "7a42d662eaca738bccb6ea9e6965bfc5960a96bfcf158a147fdc7cf24cbe53ec",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
