@@ -261,6 +261,13 @@
       "assetKey": "art/behir-a46d3f8d14c0.webp",
       "sha256": "55394330fb0490ea86b6184d1ba15955ad48c9af4700dcd493eeeb127b16c8e1",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Beholder",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/beholder-240e09f4daec.webp",
+      "sha256": "9e3f19f402def41a7290bc48064e9f61d63e3f50b86935963c369c8d7743900c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
