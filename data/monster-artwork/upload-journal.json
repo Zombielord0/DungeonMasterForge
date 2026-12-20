@@ -807,6 +807,13 @@
       "assetKey": "art/baba-yagas-horsemen-red-sun-70bf10c43468.webp",
       "sha256": "1a26d2f103db173ff9cfd3d2f62602f80adc29c143dcac1645fea4d88436b986",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Babau",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/babau-5ea37a5e789d.webp",
+      "sha256": "5bd48d3fc96a6747e2a48c5dc4f459ebc9783a350f5c43305505bd216fdabae3",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
