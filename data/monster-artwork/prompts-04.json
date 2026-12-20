@@ -107,7 +107,9 @@
     "key": "deathspeaker",
     "name": "Deathspeaker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Deathspeaker, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/deathspeaker-ca9b145ee221.webp",
+    "sha256": "042933f71671cc05a6f2dfe28d718e38c7655bd9b2546784ecce34cf6691959d"
   },
   {
     "key": "deathsworn elf",
