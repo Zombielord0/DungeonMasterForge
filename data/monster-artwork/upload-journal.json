@@ -268,6 +268,13 @@
       "assetKey": "art/beholder-240e09f4daec.webp",
       "sha256": "9e3f19f402def41a7290bc48064e9f61d63e3f50b86935963c369c8d7743900c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Beholder Zombie",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/beholder-zombie-3dc27d850f96.webp",
+      "sha256": "93d031ce0a4e1980c5bd837f71d5bc7008e8599d983a9ac4b2db715c6e5b536a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
