@@ -646,6 +646,13 @@
       "assetKey": "art/crimson-drake-fecfde2fa3a3.webp",
       "sha256": "6984369b06e78ac4371d2dd3e46b30397a119320a592cc209aa5a3b23ffa010d",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crimson Jelly",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crimson-jelly-c05045b53dfd.webp",
+      "sha256": "e6f532f57612eb2c23091d03c7354386638f57541101c020862d92d20b474eef",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
