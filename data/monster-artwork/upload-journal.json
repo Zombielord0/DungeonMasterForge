@@ -2,5 +2,13 @@
   "schema": 1,
   "store": "monster-artwork-v1",
   "preview": 50,
-  "entries": []
+  "entries": [
+    {
+      "name": "Cinder Hulk",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cinder-hulk-7f518d8af4f3.webp",
+      "sha256": "7730c463dbe0ad66df75e18604a79d8561041549efbcae9c47c3d8f0596ef1fe",
+      "reason": "SDK readback passed; public verification pending"
+    }
+  ]
 }
