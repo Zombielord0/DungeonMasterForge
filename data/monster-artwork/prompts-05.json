@@ -1117,19 +1117,25 @@
     "key": "fleshpod hornet",
     "name": "Fleshpod Hornet",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fleshpod Hornet, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fleshpod-hornet-80cd5a4363b1.webp",
+    "sha256": "bbf42aa018ba3842cdf7e17378565d7de2c07bf0ffd8ca161fa01860a44331b0"
   },
   {
     "key": "fleshspurned",
     "name": "Fleshspurned",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fleshspurned, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fleshspurned-e5e42a7b0b8a.webp",
+    "sha256": "d9d3d96d1d974a0909d9eb209224bc45d30caf20fb3dcdacb41e5d62288e55c2"
   },
   {
     "key": "flind",
     "name": "Flind",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flind. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flind-c3d7d5275d7c.webp",
+    "sha256": "d3bd9ef5a808568caf7142ee074a97956e0eb4a1ec717b0b662763208c5ea66c"
   },
   {
     "key": "flinderbeast",
