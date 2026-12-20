@@ -541,6 +541,13 @@
       "assetKey": "art/cave-fisher-61c8f4b2eb8a.webp",
       "sha256": "d521ef62c6df521929cb63edb5db53e8c3da039709453e40e609d2d3f730a3b7",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cave Giant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cave-giant-86bea73d8b75.webp",
+      "sha256": "874eee7d2c0750c8964d94c8fec9ea685642f0b5a6275964a3a238b1334790b8",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
