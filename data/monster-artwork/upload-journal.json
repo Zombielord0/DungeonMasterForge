@@ -226,6 +226,13 @@
       "assetKey": "art/deva-542543d47d5c.webp",
       "sha256": "a382c2bcd089b7ae4137d20e1dd208bff49e98646725efd6a00e975c22c887dd",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Devil Bough",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/devil-bough-9d72e9e03ab6.webp",
+      "sha256": "0ce595ce494ca5aa65f30597f6a00a4b4232e6f97432ae207b57e21c2078bef0",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
