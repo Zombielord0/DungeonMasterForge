@@ -3,7 +3,9 @@
     "key": "death knight aspirant",
     "name": "Death Knight Aspirant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Death Knight Aspirant, creature type undead, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/death-knight-aspirant-3dedfbc50df8.webp",
+    "sha256": "238fa0032f334719ed61045c19ffec6f80f650f74dbe2451dd9632e4566d56ef"
   },
   {
     "key": "death shroud golem",
