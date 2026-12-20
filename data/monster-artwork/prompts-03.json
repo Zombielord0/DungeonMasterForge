@@ -563,7 +563,9 @@
     "key": "child of the briar",
     "name": "Child of the Briar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Child of the Briar, creature type plant, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/child-of-the-briar-9e8100f5848b.webp",
+    "sha256": "a434967a168d991c1f9aad22eb84556eb2fdc878e4764615bf4b0314ba955697"
   },
   {
     "key": "child of yggdrasil",
