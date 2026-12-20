@@ -485,6 +485,13 @@
       "assetKey": "art/black-shuck-4e9c65f8737d.webp",
       "sha256": "5b0d41137c9c3f8b486eb565c36fcc30a69a73c83b3c0b6dfc61564bfbc21f79",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Sun Orc",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-sun-orc-2842464e5706.webp",
+      "sha256": "4feb137101666acdc1f4cd4e501a72b564799ce9ac313e9e69cc41779ee569c8",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
