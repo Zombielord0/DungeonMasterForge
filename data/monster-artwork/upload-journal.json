@@ -583,6 +583,13 @@
       "assetKey": "art/donkey-4436a825f84b.webp",
       "sha256": "13961b0e5a700db64303778a73d904fc9fa2268bd14563d266e89d359fb789f7",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Doom Creeper",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/doom-creeper-6329a7a602d3.webp",
+      "sha256": "24d8d8cfa7b02a0f7e85d0aa0512311ae6126d434bf086a70ab82c45e0874fb7",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
