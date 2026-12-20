@@ -674,6 +674,13 @@
       "assetKey": "art/bloodstone-sentinel-5023910ed69a.webp",
       "sha256": "33e01db12e85e5c17bcee0abb9c246e7e15e4405f521f1836111f426d5d87699",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bloody Bones",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bloody-bones-141fb891e4e8.webp",
+      "sha256": "00ad0ca7388ab501670106e786526ab4964a667bf54091a123831f100b6e8b42",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
