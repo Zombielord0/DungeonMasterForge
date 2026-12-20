@@ -465,6 +465,13 @@
       "assetKey": "art/alnaar-588e64b2f721.webp",
       "sha256": "d4a0bb45df97b53e1cb9a4664102a7c92b8f263a8808fca9c2fdbd6727c19ddb",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alp",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alp-ce809f5194e2.webp",
+      "sha256": "e62c48c5132fa6495f087f27816cb7ca3c0774760668f0b27e4835deffa2a3e0",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
