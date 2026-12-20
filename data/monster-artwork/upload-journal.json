@@ -58,6 +58,13 @@
       "assetKey": "art/deep-one-80097609870b.webp",
       "sha256": "391c005ed246b18692fe293b013cbb2643b4a72e00fd7bf1baf60b5fb685319e",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Deep One Archimandrite",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/deep-one-archimandrite-49de7edf151a.webp",
+      "sha256": "ad405291ddf3cdfa19db30b4797fe2e1892ee0832348b6a92b33b466e9be079b",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
