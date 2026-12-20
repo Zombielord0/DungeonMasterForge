@@ -184,6 +184,13 @@
       "assetKey": "art/ankou-soul-seeker-c157f44233c0.webp",
       "sha256": "65bc731efddf7f34189e9091f8fbdfa13ce683abbf8863a0cfd632a1e389e1c0",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ankylosaurus",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ankylosaurus-e7ed6697f96c.webp",
+      "sha256": "6de0ca4963c88d91a6f29424d1b103cb05e0adbc05f4acade7e02aa86e222cc7",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
