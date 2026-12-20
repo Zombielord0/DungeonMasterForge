@@ -91,7 +91,9 @@
     "key": "abhorrent overlord",
     "name": "Abhorrent Overlord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Abhorrent Overlord. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/abhorrent-overlord-918780a3e3aa.webp",
+    "sha256": "e228282ce366096bdcbb94eed7e2390ae6a6f4ac16a6920f5b8c599108de5204"
   },
   {
     "key": "abjurer",
