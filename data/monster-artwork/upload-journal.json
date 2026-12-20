@@ -282,6 +282,13 @@
       "assetKey": "art/devil-rimepacted-1614ad1f177d.webp",
       "sha256": "679fba95c73595915479e89b7d6545251b8f9706ea79afc9d2409c7b7ac06e63",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Devilbound Gnome",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/devilbound-gnome-677b7f88f112.webp",
+      "sha256": "28b27ebdbbbb1f64a4955d8da03ad74a6ef3a82ab2ffa1b73285b9f87033c653",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
