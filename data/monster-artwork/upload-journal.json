@@ -591,6 +591,13 @@
       "assetKey": "art/amphiptere-34d206be72b5.webp",
       "sha256": "a14e285b6093d7e71c67e08582ff0a05d05393e4622748db9dbe3476d489543d",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Anarch",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/anarch-8f3bcc3fa1a4.webp",
+      "sha256": "a664dd0f5e51b273841496f1a97ea340ccd20ec4b3e668a350fd7f86de522071",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
