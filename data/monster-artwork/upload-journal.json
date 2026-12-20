@@ -569,6 +569,13 @@
       "assetKey": "art/assassin-203de1dc9eaf.webp",
       "sha256": "dd68d8541942ec064e454a87254e317c0c2fa47f5571f07e3e09a4135469c299",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Astral Devourer",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/astral-devourer-6e602b8a926f.webp",
+      "sha256": "a729d93c7726b4858420f0e2bee0db332bf341632a8ac43f6afd5ed56cdf751c",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
