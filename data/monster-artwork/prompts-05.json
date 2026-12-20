@@ -211,25 +211,33 @@
     "key": "emerald claw knight",
     "name": "Emerald Claw Knight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Emerald Claw Knight, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/emerald-claw-knight-ca98a229b41f.webp",
+    "sha256": "4cc958b2c17966526aecc14944e8f022d6569c32cc381cdef12a04840c15f7ae"
   },
   {
     "key": "emerald dragon wyrmling",
     "name": "Emerald Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Emerald Dragon Wyrmling. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/emerald-dragon-wyrmling-9b627d7ee2f5.webp",
+    "sha256": "b146cad4e78a37b1e21b31fc48981ffa16d78ce48c11636b740817fbdd0bd01f"
   },
   {
     "key": "emerald eye",
     "name": "Emerald Eye",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Emerald Eye, creature type construct, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/emerald-eye-b4d618eb22c3.webp",
+    "sha256": "bcfd5b992adf134b79ebfc8b0107ab91e2772728544d1da7ef1e9e7240baa856"
   },
   {
     "key": "emerald greatwyrm",
     "name": "Emerald Greatwyrm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Emerald Greatwyrm. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/emerald-greatwyrm-c2a0c0ed08e5.webp",
+    "sha256": "aee6b016c346f1d41aee91a8852e29c8b816f6ffcf33bcb9f6eb3e0c9805f9a2"
   },
   {
     "key": "emerald order cult leader",
