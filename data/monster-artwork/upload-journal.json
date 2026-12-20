@@ -443,6 +443,13 @@
       "assetKey": "art/black-dragonflight-whelp-1a181ba53ddb.webp",
       "sha256": "08addcf13da45dd1c7e137e3a7af0f3e6bb30310b2c46bfc6e80d45022a112fb",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Greatwyrm",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-greatwyrm-cc804b30be5f.webp",
+      "sha256": "b848d27d30a3c834f8b66038163b30d75b5d4bc4b648d81e115ab521ca825421",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
