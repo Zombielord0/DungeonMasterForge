@@ -1547,7 +1547,9 @@
     "key": "darakhul spy",
     "name": "Darakhul Spy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Darakhul Spy, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/darakhul-spy-c510a8835a21.webp",
+    "sha256": "0737341651fbdb78e7a5ffd6b50f132f6580a3412e069430b227b348dac5be86"
   },
   {
     "key": "dardew",
