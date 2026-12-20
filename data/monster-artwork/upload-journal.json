@@ -814,6 +814,13 @@
       "assetKey": "art/bone-crab-fad224873e73.webp",
       "sha256": "186d0a8a31ba1e60d3e926961d956ea30569878928367d8d358cb7077f0f3d43",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bone Devil",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bone-devil-eb39120c23ac.webp",
+      "sha256": "10f586821b964a4d1b7829b91d5d5c8421da0106af48945f40276d998e941032",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
