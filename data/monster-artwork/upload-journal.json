@@ -688,6 +688,13 @@
       "assetKey": "art/draconian-mastermind-7d5cd096006a.webp",
       "sha256": "804f948124ea75dbd9025ac10fb94c48eb25abceb4511c9b9dbe892d935cac90",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Draconic Shard",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/draconic-shard-d7fdbe1d620d.webp",
+      "sha256": "ba0aae4c9f48081d12df076a4dd893cc4e55dbc0c494857a44716275d62b84b6",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
