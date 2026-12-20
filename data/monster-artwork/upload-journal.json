@@ -415,6 +415,13 @@
       "assetKey": "art/carrion-crawler-fe1a0fa9ea76.webp",
       "sha256": "3c4670fe90043aab9bbe130239dd687b8af9eab01df10e9cf573ba9848487783",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Carrion Stalker",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/carrion-stalker-f55da22b9e35.webp",
+      "sha256": "15e06357c9dafb9393e9205f34e9e9dc6efc374fd84ca744450c63684578debe",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
