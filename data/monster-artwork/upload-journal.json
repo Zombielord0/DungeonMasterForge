@@ -464,6 +464,13 @@
       "assetKey": "art/aridni-83c60b26e1d1.webp",
       "sha256": "1b7680a3c0187f6607a0e1ab327380a3a05ba0f8bfce9ec6e5497ddaa12564fa",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Arisen Sarrukh",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/arisen-sarrukh-ca41c7c0e635.webp",
+      "sha256": "dfc321f19444970e4c059f16be0028cab664c3d9b904a14cb6469ad9b654f29c",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
