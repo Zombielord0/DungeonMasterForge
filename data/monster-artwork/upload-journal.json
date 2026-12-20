@@ -702,6 +702,13 @@
       "assetKey": "art/cryoceros-227ec0d4c5c7.webp",
       "sha256": "d4f5b0a15e924a0eea0878435ac2cc18a69056d5801efa83817ebf9f74b2a903",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crypt Spider",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crypt-spider-1ff0263f6160.webp",
+      "sha256": "d8be070d3bf2d457621f53a75a6fe3febaae3a6e34b9049d9016f4aedbc4f38f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
