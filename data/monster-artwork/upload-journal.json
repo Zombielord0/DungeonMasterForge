@@ -744,6 +744,13 @@
       "assetKey": "art/azer-fbae3ca2dc4f.webp",
       "sha256": "13c6977cd64dc55667487a40971d1cf1e69316368567b667c44d05011f2972bd",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Azer Pyromancer",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/azer-pyromancer-1433b1033e91.webp",
+      "sha256": "6f4fc4de17badff46c0512e5a40a725ad4ef742f2aa8986089430b985d5a27b7",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
