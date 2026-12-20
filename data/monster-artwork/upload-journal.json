@@ -744,6 +744,13 @@
       "assetKey": "art/boar-0496bdde59b2.webp",
       "sha256": "4eb86d5b3c627692a3ba434f4eaa0e54f4f264506e16b9ae30fb7dd748f5f33b",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Boar, Giant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/boar-giant-21e189459f02.webp",
+      "sha256": "be6ae73b9d3f8c28360a05d936020eb32ea4e8eaf698bffce38e369c72f7814f",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
