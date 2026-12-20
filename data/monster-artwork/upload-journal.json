@@ -191,6 +191,13 @@
       "assetKey": "art/ankylosaurus-e7ed6697f96c.webp",
       "sha256": "6de0ca4963c88d91a6f29424d1b103cb05e0adbc05f4acade7e02aa86e222cc7",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Annelidast",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/annelidast-c31e552ab8ec.webp",
+      "sha256": "fb3cf868cbb94d2a2973ece5d550cc451132b7c593cab2d3cdc7d433828a848e",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
