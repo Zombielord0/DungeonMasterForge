@@ -576,6 +576,13 @@
       "assetKey": "art/blood-drinker-vampire-d24beb8b2074.webp",
       "sha256": "2c8edef04eba1070368c6b1a9da54efa893ed2cab0f496c87aae7f2c37ea407a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blood Elemental",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blood-elemental-922884edb3ce.webp",
+      "sha256": "f8e90d60537549aea869a6703babcf9fb4b7d90d43888998d2d7bbc0b9b58379",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
