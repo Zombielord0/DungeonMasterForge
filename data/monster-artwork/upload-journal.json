@@ -905,6 +905,13 @@
       "assetKey": "art/bonespitter-c3cf88e08257.webp",
       "sha256": "70e64ee9e93960798ca63a428315f6f140db4d4a55061044940950492595498f",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Bookkeeper",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/bookkeeper-650863e2ea6a.webp",
+      "sha256": "bdee66429f7368cb4c512ff29fa60e4ff88130ac85392bf222218b875d0f346a",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
