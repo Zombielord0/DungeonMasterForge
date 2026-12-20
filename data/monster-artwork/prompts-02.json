@@ -379,7 +379,9 @@
     "key": "banderhobb",
     "name": "Banderhobb",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Banderhobb. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/banderhobb-1167b9187fe9.webp",
+    "sha256": "cde565ce6cb7d8c111a41aa45e90b546ad7969cf72e646f014df7d1bd05052c7"
   },
   {
     "key": "bandit",
