@@ -590,6 +590,13 @@
       "assetKey": "art/astralsupial-3919af89cf54.webp",
       "sha256": "7eaff4f0d5c0cb8de7033f725e19dbef19e0858a9aebf78b186bd14e1bfc9b68",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Astri",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/astri-893ea25f485b.webp",
+      "sha256": "28d2bb50e5cc4913aad0eb8b7d98d3a25ccc72426cda7303cb39a2eabfa6bfb5",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
