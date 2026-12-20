@@ -772,6 +772,13 @@
       "assetKey": "art/aziza-3bce2b02f28a.webp",
       "sha256": "3c03e627919d5609d70952e8a72f16a2cf10b692f8ae9143d440ea46cd663f65",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Azza Gremlin",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/azza-gremlin-7b7854d2af53.webp",
+      "sha256": "e56583ee5fa9a99e25abfc76df2779a4cbcbbf519fc84ee1290b96bc0ba15543",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
