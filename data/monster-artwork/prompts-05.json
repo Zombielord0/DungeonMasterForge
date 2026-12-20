@@ -307,25 +307,33 @@
     "key": "enchanter wizard",
     "name": "Enchanter Wizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Enchanter Wizard. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/enchanter-wizard-62a035a0af39.webp",
+    "sha256": "b75b7afe357b57fcfeb0c6b289962e82074acc7fcbcd91624013deeb6c07b631"
   },
   {
     "key": "enchantress",
     "name": "Enchantress",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Enchantress, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/enchantress-be5360ed6ab0.webp",
+    "sha256": "718b2c02ad927f18fe52cbcfbbbb0c403ce9d6538b8ecdb85ea48ecaa83a4627"
   },
   {
     "key": "eonic drifter",
     "name": "Eonic Drifter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eonic Drifter, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eonic-drifter-8d06ad59eeba.webp",
+    "sha256": "60c6abb434c7d7461e67ac76b51bbd68624a3c8c41e077d706f1a49dec6ff30f"
   },
   {
     "key": "eonic savant",
     "name": "Eonic Savant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eonic Savant, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eonic-savant-ebce403c28d0.webp",
+    "sha256": "e4ffb9c55d7579b6d763136ae6e6f83d043e0d71892768b5cb55be22b15d44d0"
   },
   {
     "key": "equitox",
