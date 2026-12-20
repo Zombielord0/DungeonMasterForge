@@ -674,6 +674,13 @@
       "assetKey": "art/crinaea-44d98f063ea7.webp",
       "sha256": "72ffeb818c50071025d8867a46a6b444080b3c73eb21c31cb1a0f94e3d1ff22a",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crocodile",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crocodile-0ee007772f15.webp",
+      "sha256": "50a6f4bf4a70dafa7d457933b8dd18f28001f4f33b38b4ff64a925554fa04604",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
