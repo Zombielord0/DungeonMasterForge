@@ -751,6 +751,13 @@
       "assetKey": "art/azer-pyromancer-1433b1033e91.webp",
       "sha256": "6f4fc4de17badff46c0512e5a40a725ad4ef742f2aa8986089430b985d5a27b7",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Azer Sentinel",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/azer-sentinel-b4e5a9d8c171.webp",
+      "sha256": "47e6a51bd76bd0f3d99734ccfa26258a8cf446e69be41efd3e9a521de0cba325",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
