@@ -1593,7 +1593,9 @@
     "key": "boreas' chosen",
     "name": "Boreas' Chosen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Boreas' Chosen, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/boreas-chosen-0b658549f86b.webp",
+    "sha256": "39961344c6c2f80b4a9eda21d321152b20aced533757254d94966ba375bd859c"
   },
   {
     "key": "boromar smuggler",
