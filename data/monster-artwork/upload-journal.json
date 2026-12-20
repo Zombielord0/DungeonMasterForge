@@ -177,6 +177,13 @@
       "assetKey": "art/clockwork-pugilist-dec5276fed3f.webp",
       "sha256": "15ee17925f34181133f74cc79dcfb92645b5c094e0b164addb31277d926df0a7",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Clockwork Scorpion",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/clockwork-scorpion-239b52124c71.webp",
+      "sha256": "4175b2db44d659469763701725e2478d0fd9cdd7ffc0f353cc015c0120756a66",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
