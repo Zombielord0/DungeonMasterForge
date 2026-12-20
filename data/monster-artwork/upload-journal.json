@@ -345,6 +345,13 @@
       "assetKey": "art/commoner-b15ad2cd320f.webp",
       "sha256": "3cc98724ac9fd1405d3e065bd12de530c3b2f261f7c807fdbb2ae4ce628059b7",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Compsognathus",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/compsognathus-9d266d9674f3.webp",
+      "sha256": "a17aef377e6873cfb1dce39fa42cbd9def6c1895ba5b3362a914bbf8b1a07a6c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
