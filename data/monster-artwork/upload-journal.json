@@ -16,6 +16,13 @@
       "assetKey": "art/death-barque-651b11a0edef.webp",
       "sha256": "f72185ee4e1cf7f6edc2a273fa2b8c02e4d806c16c03bf9bb44bfe639ff1d3b0",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Death Butterfly Swarm",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/death-butterfly-swarm-1b2327df0813.webp",
+      "sha256": "5ea0f7e31ea98521dde64f539620100c161b39061179079f6a29000b7b637a23",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
