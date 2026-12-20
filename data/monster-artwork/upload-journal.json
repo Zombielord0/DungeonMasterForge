@@ -646,6 +646,13 @@
       "assetKey": "art/chained-angel-f3f5eae19619.webp",
       "sha256": "938a7c49bd3ba8c85e35b0970054a50cbbd24aad821f73ac1fcf29793dc65375",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Chakuna",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/chakuna-5563b95c7f25.webp",
+      "sha256": "7126b95274e7edc034dc93f789caa398da6017a7b17eb0e0299e962df93918bc",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
