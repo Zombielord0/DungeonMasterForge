@@ -1981,12 +1981,16 @@
     "key": "ghul",
     "name": "Ghul",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ghul, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ghul-e8109689b9c6.webp",
+    "sha256": "c435b882b39bc5a44bc4a934eee1d8d10591ec5df7aa8f3ef7f138b2dbaeea3e"
   },
   {
     "key": "giant albino bat",
     "name": "Giant Albino Bat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Albino Bat, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-albino-bat-1c2179c743d1.webp",
+    "sha256": "80b1cd9ca1d3498ae26bb381b234e2da11f2219351c762862a93a628e77a08d3"
   }
 ]
