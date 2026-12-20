@@ -352,6 +352,13 @@
       "assetKey": "art/dimetrodon-573c8badd364.webp",
       "sha256": "e45d432119e692756ba634e45ca228e182563fad3a22943ad93fb72fbeb01423",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Diminution Drake",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/diminution-drake-b2f134710b36.webp",
+      "sha256": "83d4037675f76b9090fbd2f2e32f419a0499a9fa891ff84f8d2df35fc1579032",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
