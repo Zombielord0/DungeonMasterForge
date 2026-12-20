@@ -751,6 +751,13 @@
       "assetKey": "art/cthulhu-e254d0f94850.webp",
       "sha256": "84e277a6821a069d661990d6619efb75894323beda69664ee5da8c3ba0966f51",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cueyatl",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cueyatl-940e402fa793.webp",
+      "sha256": "02c1c1669baef3085e02ecf29234aa8ff5b2d189f425afcd7dfe890090e367a6",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
