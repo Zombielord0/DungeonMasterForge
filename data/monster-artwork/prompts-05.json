@@ -611,25 +611,33 @@
     "key": "far darrig",
     "name": "Far Darrig",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Far Darrig, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/far-darrig-6d7575824611.webp",
+    "sha256": "7b1d264265fbc0669ff04799dfbadf09ca8b5921a0cc990a9928d0666930e4d4"
   },
   {
     "key": "far dorocha",
     "name": "Far Dorocha",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Far Dorocha, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/far-dorocha-67c0f7ae4c9b.webp",
+    "sha256": "2207fb75ecedc041bd307fbfe2fcfddeb1040466173ae260468b4f018307167a"
   },
   {
     "key": "far wanderer",
     "name": "Far Wanderer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Far Wanderer, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/far-wanderer-4f02a17c8d14.webp",
+    "sha256": "1e662903c4bf84b444c29ff882f560f19681e106701dac2e188399c0285e6920"
   },
   {
     "key": "fastieth",
     "name": "Fastieth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fastieth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fastieth-0048faec0d71.webp",
+    "sha256": "10eda004c22815ccdaf66c826800b1adaa1458fd347f9790fa768f6c2206e684"
   },
   {
     "key": "fate eater",
