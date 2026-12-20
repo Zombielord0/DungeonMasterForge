@@ -597,6 +597,13 @@
       "assetKey": "art/blood-giant-e03d712cf84e.webp",
       "sha256": "4b1fd109d7a9b4c6cd8231e22af45268db7b45fa8d94b4ad70cb72ade42b5f98",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Blood Hag",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/blood-hag-274e7a6499a3.webp",
+      "sha256": "df7eeb9e00952d3dce08135c69ab8881477cbdf7fe0a76faa1d28f24915386ec",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
