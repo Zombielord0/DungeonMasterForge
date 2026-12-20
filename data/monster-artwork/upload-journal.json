@@ -290,6 +290,13 @@
       "assetKey": "art/ala-d90ade79d958.webp",
       "sha256": "58128aad1bf92b8999ff95999aff51812d0560e2e02d67514aca39fc5bceb354",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alabaster Tree",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alabaster-tree-c4793a291f11.webp",
+      "sha256": "2f5a1246bec4ecd04a7aaa94a0e0bd95a809e1daeca7e2bf9098de2e93459575",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
