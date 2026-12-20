@@ -226,6 +226,13 @@
       "assetKey": "art/beetle-clacker-soldier-ab4c1b4be807.webp",
       "sha256": "a86d11649e94d854c980580ee23526c2e3b0288068d6438834e7b6ec9272e511",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Beetle, Clacker Swarm",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/beetle-clacker-swarm-9771ea933c9d.webp",
+      "sha256": "527102158bb31d9f5f91f35dc0252bdc567e552262ac31c2c7965910413b4d92",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
