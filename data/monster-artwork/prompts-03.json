@@ -1891,7 +1891,9 @@
     "key": "darkmantle",
     "name": "Darkmantle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Darkmantle, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/darkmantle-831e9d44300c.webp",
+    "sha256": "1321fabfe665873a9d2af2ccfaa386ea7b0b86d4801bebe36251366e64a8f1d5"
   },
   {
     "key": "dau",
