@@ -1821,25 +1821,33 @@
     "key": "eater of dust (yakat-shi)",
     "name": "Eater Of Dust (Yakat-Shi)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eater Of Dust (Yakat-Shi), creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eater-of-dust-yakat-shi-e34e6d9d5bc5.webp",
+    "sha256": "b6bb6fd1acc72cc0011c609412ef748c7e81fcc3e0a94b44e5cecfd0f88dc1fa"
   },
   {
     "key": "eater of hope",
     "name": "Eater of Hope",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Eater of Hope. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/eater-of-hope-e879b046c871.webp",
+    "sha256": "a9b10b338428197988628f7a21e6809d2632b4fe94195f1ff06f1b8df49288e2"
   },
   {
     "key": "ebonbane",
     "name": "Ebonbane",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ebonbane, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ebonbane-d19b4e92eea3.webp",
+    "sha256": "53e7968495a8dbd47b4eb111f146cbe02b5d191ede6db5201601e483bcb453dc"
   },
   {
     "key": "echo",
     "name": "Echo",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Echo, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/echo-09c6f7e76e77.webp",
+    "sha256": "9ebcf2dba05fadb039f49b73a44ba84cd3c26e94e181badb2c4667ab74efca5e"
   },
   {
     "key": "echo of demogorgon",
