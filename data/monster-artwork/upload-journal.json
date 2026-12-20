@@ -268,6 +268,13 @@
       "assetKey": "art/cactid-4b4909942711.webp",
       "sha256": "77217dcdd43ae06d50121d9e02bbb7ed95ea8018fbd323a16db2285aafd9c66c",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cacus Giant",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cacus-giant-f48b3a22ea54.webp",
+      "sha256": "c7b1a9f662ae3cff175254ef5ae9a91fde1a5cace766e77d308aa8a9ea7b8b8c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
