@@ -1573,19 +1573,25 @@
     "key": "furbolg ursa",
     "name": "Furbolg Ursa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Furbolg Ursa, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/furbolg-ursa-945626ee541a.webp",
+    "sha256": "6678f5aa9a8648dc5e6fd1797e4a14fc8ba0dcafb5e1c759ab8ada4821dd14b2"
   },
   {
     "key": "fury of kostchtchie",
     "name": "Fury of Kostchtchie",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fury of Kostchtchie. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fury-of-kostchtchie-18f0fc504d65.webp",
+    "sha256": "f536ff41347358bb2ba2a6b9c746af5b6a4109f6c92bedc86b5ec82389c9cf53"
   },
   {
     "key": "gaki",
     "name": "Gaki",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gaki, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gaki-99c443d689d4.webp",
+    "sha256": "9d07dea1142b8fd03e676768cf212a4c8ad63231ab907fe3735a89493c100413"
   },
   {
     "key": "galazeth prismari",
