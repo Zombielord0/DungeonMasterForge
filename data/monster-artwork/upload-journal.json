@@ -262,6 +262,13 @@
       "assetKey": "art/akroan-hoplite-a6f9edc29ab1.webp",
       "sha256": "68377f7751a3bace5f430d5e36dd1a8d7277fa29c140eb4c09343460232f004c",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Aku'mai",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/akumai-45e62a5cc1db.webp",
+      "sha256": "20f77f4fa1ec54cdc6dea81a7df0ef1f3199f54cede8a3b8677eef0a336f23e7",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
