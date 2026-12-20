@@ -737,7 +737,8 @@ spFiltersSync();
       if(f==="attuned"&&t.checked){const issue=inventoryAttunementIssue(c,inventoryCatalogItem(i,edOf(c)));if(issue){t.checked=false;toast(issue);return;}}
       if(f==="attuned"&&t.checked&&!i.attuned&&artificerAttunedCount(c)>=artificerAttunementLimit(c)){t.checked=false;toast("Attunement limit reached.");return;}
       if(f==="attuned"&&t.checked){const note=inventoryAttunementNote(c,inventoryCatalogItem(i,edOf(c)));if(note)toast(note);}
-      i[f] = f === "attuned" || f === "eq" ? t.checked : f === "qty" ? Math.max(0, +t.value || 0) : t.value;
+      i[f] = f === "attuned" || f === "eq" ? t.checked : f === "qty" ? clamp(Math.trunc(+t.value || 0), 0, 99999) : t.value;
+      if (f === "qty") t.value = i.qty; /* QA 2026-12-20: 999999999999 and 2.5 were kept; Gestalt already capped at 99,999 whole items */
       c.attacks = pcAttacks(c); pcACApply(c); pcPersist();
       if (f === "attuned" || f === "eq") renderRosterMain();
       else {

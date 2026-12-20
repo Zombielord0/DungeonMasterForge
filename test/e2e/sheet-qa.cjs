@@ -25,6 +25,12 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,"http://x");c
     await maxBox.fill("4");await maxBox.blur();await p.waitForTimeout(200);s=await st();
     assert.deepEqual([s.hp,s.cur],[4,4],"lowering max HP pulls current HP down with it");assert.match(s.hdr,/HP 4 \/ 4/);
     await maxBox.fill("-8");await maxBox.blur();await p.waitForTimeout(200);s=await st();assert.equal(s.hp,1,"max HP is at least 1");
+    /* Inventory quantity: whole items, 0 to 99,999 (Gestalt already did this) */
+    await p.evaluate(()=>{const t=document.querySelector("#sec-gear");revealSheetTableTarget(t);foldOpen(t);});
+    const qty=p.locator('#sec-gear input[aria-label="Quantity"]').first();
+    for(const [typed,want] of [["999999999999",99999],["2.5",2],["-3",0]]){await qty.fill(typed);await qty.blur();await p.waitForTimeout(150);
+      assert.equal(await p.evaluate(()=>rosterCur().inv[0].qty),want,"quantity "+typed);
+      assert.equal(await qty.inputValue(),String(want),"box shows the kept quantity");}
     assert.deepEqual(p.errs,[]);
     console.log("PASS standard header HP limits");
     await p.context().close();
