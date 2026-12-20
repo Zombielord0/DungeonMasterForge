@@ -409,6 +409,13 @@
       "assetKey": "art/alleria-windrunner-a8ee475ac2f9.webp",
       "sha256": "26f38445590553ff5ac8080cd513a71038d73261a8d4bb08a9655f6e06a7eb76",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alligator",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alligator-641ef620cde1.webp",
+      "sha256": "6f89ab9ead1a553b4b862d6a86951f2776d259a1b2bd09cc5f1ae0ae1f69fdc0",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
