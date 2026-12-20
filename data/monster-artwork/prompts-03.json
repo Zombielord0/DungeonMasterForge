@@ -1851,7 +1851,9 @@
     "key": "dark servant",
     "name": "Dark Servant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Dark Servant, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/dark-servant-7ccd52748e2d.webp",
+    "sha256": "53dd4af432e76b3837dd96d9941b977ca0b0a152a9756d6892a64a21155e8cc8"
   },
   {
     "key": "dark voice",
