@@ -444,6 +444,13 @@
       "assetKey": "art/alliumite-husker-a5ccaff76265.webp",
       "sha256": "e78454eb40a8c9353e62f63a4a00ff6fbf62beff4893fefec20fbeb391e6fc8e",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alliumite, Rapscallion",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alliumite-rapscallion-5e6e9a396e3f.webp",
+      "sha256": "d949a0e82a40d687e43829ff4b309cd040e6443cfed646e4cd50b186a09d72aa",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
