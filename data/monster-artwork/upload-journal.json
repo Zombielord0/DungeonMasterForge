@@ -562,6 +562,13 @@
       "assetKey": "art/aspect-of-tiamat-481a09c5b31e.webp",
       "sha256": "37c0b82b31aa7b137f8c0273083eabf11a82486ccd7283afd92b0215001cb53b",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Assassin",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/assassin-203de1dc9eaf.webp",
+      "sha256": "dd68d8541942ec064e454a87254e317c0c2fa47f5571f07e3e09a4135469c299",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
