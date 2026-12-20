@@ -1741,19 +1741,25 @@
     "key": "gbahali",
     "name": "Gbahali",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gbahali, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gbahali-caa191907097.webp",
+    "sha256": "7d5ed4b50b292fdfcbb19f56655764d6640a369712df68e0eb2db0dc6d3cd08d"
   },
   {
     "key": "gbahali (postosuchus)",
     "name": "Gbahali (Postosuchus)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gbahali (Postosuchus), creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gbahali-postosuchus-6f12b987a09f.webp",
+    "sha256": "3007dcfbd909f8e6403202b9241f26ce61e2787f90a2eb68b91d92bededc2b80"
   },
   {
     "key": "gearforged templar",
     "name": "Gearforged Templar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gearforged Templar, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gearforged-templar-331c3220dcc0.webp",
+    "sha256": "b58e1f6ee698df4e40e2da413902c7120e9a0e7d1766132a7a12efe5198c8db4"
   },
   {
     "key": "gearmass",
