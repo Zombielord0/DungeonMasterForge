@@ -450,6 +450,13 @@
       "assetKey": "art/black-greatwyrm-cc804b30be5f.webp",
       "sha256": "b848d27d30a3c834f8b66038163b30d75b5d4bc4b648d81e115ab521ca825421",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Black Guard Drake",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/black-guard-drake-60ed88a414db.webp",
+      "sha256": "ace52abca8e29e76bcd3ed9001f1b85e02498238ac23da5154390562437f7e1e",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
