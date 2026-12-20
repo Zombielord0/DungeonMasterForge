@@ -311,6 +311,13 @@
       "assetKey": "art/alabroza-bloodfiend-d19769eb6e27.webp",
       "sha256": "3b6aa35aa857ac4cc3c6fa3daf88b68481bb710b4f12d99d46cb8bf308f2147c",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Alazai",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/alazai-fb977c44ea3d.webp",
+      "sha256": "23cd5b95bccde5617b41b069ae8275dd4d8f2418fd271ee7bb9246f064780e66",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
