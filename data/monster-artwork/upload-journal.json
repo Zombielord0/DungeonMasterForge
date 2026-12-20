@@ -569,6 +569,13 @@
       "assetKey": "art/crab-giant-e42472d805d0.webp",
       "sha256": "8385b8d63c8c06ab4fea8be16b19c94c7b1a130db672afd702706edb74f653aa",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Crab, Razorback",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/crab-razorback-24fae7cb20d1.webp",
+      "sha256": "681dd0d143cefb25df3339b1c727aaf2af2d7e2d0858c1099a0c6c37fd7b0a36",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
