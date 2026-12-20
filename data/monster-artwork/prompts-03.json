@@ -627,7 +627,9 @@
     "key": "choker",
     "name": "Choker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Choker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/choker-f124812215c1.webp",
+    "sha256": "c84fc49011cd85a8abde0d984bb263403671db8264b809849bfd5eeca603eb24"
   },
   {
     "key": "choldrith",
