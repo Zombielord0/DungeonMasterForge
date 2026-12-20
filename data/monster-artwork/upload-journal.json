@@ -450,6 +450,13 @@
       "assetKey": "art/archpriest-bc013b8a57ca.webp",
       "sha256": "773d6203a4a25582680bc7caebe859766f911432570b2ec7db7a2e77c4c16b41",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Arclight Phoenix",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/arclight-phoenix-1553a60579ce.webp",
+      "sha256": "3a81445b667b9fc538319d5ea7be5038d9eef8227404e10f9144ac6f0712814a",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
