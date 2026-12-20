@@ -167,13 +167,17 @@
     "key": "abyssal wretch",
     "name": "Abyssal Wretch",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Abyssal Wretch. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/abyssal-wretch-dd7ded65c27a.webp",
+    "sha256": "e195a9a6e56f56a053f51151f4020ebe1d9085980f1d80ad81fe906d271d32f7"
   },
   {
     "key": "accursed defiler",
     "name": "Accursed Defiler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Accursed Defiler, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/accursed-defiler-006bbe50a4f4.webp",
+    "sha256": "fb1ca0fab53fc79b88a4cea8821be3c7706be50482d9b13ed6a96aae11615d6a"
   },
   {
     "key": "acid ant",
