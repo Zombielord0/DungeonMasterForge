@@ -220,6 +220,13 @@
       "assetKey": "art/air-elemental-49cfe1457d95.webp",
       "sha256": "1178a6e8840dd5424e1861efdf82faa73616d6757409b7bfc4634e44eac0268f",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Air Elemental Myrmidon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/air-elemental-myrmidon-44fdea3ac86d.webp",
+      "sha256": "634c0210aab6da829d4c2595ff17422655de67382596fbe59a0779aabc744a4b",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
