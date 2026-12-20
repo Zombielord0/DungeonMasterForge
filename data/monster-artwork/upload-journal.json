@@ -121,6 +121,13 @@
       "assetKey": "art/adult-silver-dragon-1791ab97e046.webp",
       "sha256": "0f991e33a40e8b8fce9ad138003da54455c1234e0fb8e164dec53dc144d61707",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Adult Spirit Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/adult-spirit-dragon-500bd7fd6f7c.webp",
+      "sha256": "f78905d97270e2557c343b95ebee03ec52c85431d5ed04c2cba62f89f3c69b8d",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
