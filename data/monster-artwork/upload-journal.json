@@ -79,6 +79,13 @@
       "assetKey": "art/animated-flying-sword-7b7822c40b99.webp",
       "sha256": "f002b4ad486122d5a1dbbae44e570f873f884ab3fc039305bc5e94c64a0b57e9",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Animated Instrument",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/animated-instrument-11a82513e09a.webp",
+      "sha256": "f612674817fe32465b32119b44f2ba69a199555f9fa539509af2b7b074da3d91",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
