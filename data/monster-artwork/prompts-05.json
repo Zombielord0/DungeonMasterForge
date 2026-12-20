@@ -1789,19 +1789,25 @@
     "key": "gem stalker",
     "name": "Gem Stalker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gem Stalker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gem-stalker-1414983604df.webp",
+    "sha256": "a6eeb95d58b538727afcdfd0b51c274dbe325a2c38615d4d170378e43099796a"
   },
   {
     "key": "gennifer weathermay-foxgrove",
     "name": "Gennifer Weathermay-Foxgrove",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gennifer Weathermay-Foxgrove, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gennifer-weathermay-foxgrove-0e65122ebc7b.webp",
+    "sha256": "d99e80ea8dfe3d490c093e993218411bfa60da974d9fd77be318b006f0cdda38"
   },
   {
     "key": "gerridae",
     "name": "Gerridae",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gerridae, creature type fey, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gerridae-6011c23c9e01.webp",
+    "sha256": "b589784058562a77fffc98fb3b266993f90863723565858735747aa9a33fe802"
   },
   {
     "key": "geryon",
