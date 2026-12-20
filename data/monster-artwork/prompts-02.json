@@ -395,7 +395,9 @@
     "key": "bandit captain",
     "name": "Bandit Captain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Bandit Captain, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/bandit-captain-e420492de18d.webp",
+    "sha256": "aa6a27996bb267b12c21ac0f93140adcd76ee50ad6a96b87fc8fc5f833ea92cc"
   },
   {
     "key": "bandit crime lord",
