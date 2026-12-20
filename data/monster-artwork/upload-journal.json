@@ -555,6 +555,13 @@
       "assetKey": "art/cave-giant-shaman-480d5f1b3b3e.webp",
       "sha256": "da8940abdbfb226f8149b782f7792839db577a6c37d108f73dd6a3ac6e280a79",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Cave Goat",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/cave-goat-e77206955020.webp",
+      "sha256": "ab14b4d4ce103661cc1e7322ec02d327d70b69cbcfb099fdd56913c8d32a3882",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
