@@ -324,6 +324,13 @@
       "assetKey": "art/dhampir-829e9b1bea14.webp",
       "sha256": "dd34be0cc3655b7f00b9b1c5d45d181b573186489e2c2cb678ab349f696952d8",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Dhampir Commander",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/dhampir-commander-75167f3a2495.webp",
+      "sha256": "857c530a27bbb486ff4af9b6e90604dc37dfee67194743ccb85bb003a5d4c20c",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
