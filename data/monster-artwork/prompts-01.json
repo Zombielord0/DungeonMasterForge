@@ -1235,7 +1235,9 @@
     "key": "androsphinx",
     "name": "Androsphinx",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Androsphinx, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/androsphinx-c082b2c66704.webp",
+    "sha256": "556a5cb17abcca81ed05cf949574f3d1a405b06c298c847e49291ce7b22c6011"
   },
   {
     "key": "anduin wrynn",
