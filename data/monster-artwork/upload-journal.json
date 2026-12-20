@@ -940,6 +940,13 @@
       "assetKey": "art/booyahg-caster-554dc4375873.webp",
       "sha256": "0089651bb2b5169de7e2462e9864082d6566d0e5fc0ffbace1ff45439a7e79ee",
       "reason": "SDK readback passed; public verification pending"
+    },
+    {
+      "name": "Booyahg Slave of the Archfey",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/booyahg-slave-of-the-archfey-7a97a61793ca.webp",
+      "sha256": "28126eb1522d1f3df8cabe89d5712de3572ee1289ac930b7e9bbb2a0eeedbea0",
+      "reason": "SDK readback passed; public verification pending"
     }
   ]
 }
