@@ -1525,19 +1525,25 @@
     "key": "fulminar",
     "name": "Fulminar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fulminar, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fulminar-f606c1739e8c.webp",
+    "sha256": "02770f72e007df318a43e7dc73544fd4f5da8ea12ae7df68dfa944cdb92a2374"
   },
   {
     "key": "fungi, duskwilt",
     "name": "Fungi, Duskwilt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fungi, Duskwilt, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fungi-duskwilt-b165b792ffe3.webp",
+    "sha256": "4e5b7c7b8e380b9232e6ee250b07c7f9af75f307ef52b26bc7229816637edc50"
   },
   {
     "key": "fungi, mulcher",
     "name": "Fungi, Mulcher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Fungi, Mulcher, creature type plant, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/fungi-mulcher-3fe68e5f9950.webp",
+    "sha256": "787e0558e4d0d4c5481e724d5a0b530285f035d1038db3a550cdd9d86c4f28f0"
   },
   {
     "key": "fungi, mush marcher",
