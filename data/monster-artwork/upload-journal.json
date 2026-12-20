@@ -801,6 +801,13 @@
       "assetKey": "art/ancient-topaz-dragon-59d2311a8f9d.webp",
       "sha256": "288cd2f9dbb91e40ed73767df31058f559d01675f75e549844a8bd9afb73c8ed",
       "reason": "SDK readback passed, public preview returned 503"
+    },
+    {
+      "name": "Ancient Void Dragon",
+      "status": "stored-awaiting-public",
+      "assetKey": "art/ancient-void-dragon-563fa8f700a4.webp",
+      "sha256": "29f28436f0bb293a50a2e3f59d17336ba0b7662322d2b5b6df6dc4ba404b56e9",
+      "reason": "SDK readback passed, public preview returned 503"
     }
   ]
 }
