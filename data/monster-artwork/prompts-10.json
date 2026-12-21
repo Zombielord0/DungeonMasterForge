@@ -1903,25 +1903,33 @@
     "key": "scion of skoraeus",
     "name": "Scion of Skoraeus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scion of Skoraeus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scion-of-skoraeus-a48aed40903b.webp",
+    "sha256": "9c317f6e7a8fddb92cc9339b3e2c6131d8b7514f832a3cb65c21f5d029504ea6"
   },
   {
     "key": "scion of stronmaus",
     "name": "Scion of Stronmaus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scion of Stronmaus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scion-of-stronmaus-2e1f2d1e28f4.webp",
+    "sha256": "59d4b909e9c57adcc94e3d37a44d2e11a28aa248cb855735999cec1f5bdf4452"
   },
   {
     "key": "scion of surtur",
     "name": "Scion of Surtur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scion of Surtur. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scion-of-surtur-dac130743a6e.webp",
+    "sha256": "c64829fa9da03a1526beaba771cf1661d06fa33ace39907365bab77e68ee1d95"
   },
   {
     "key": "scion of thrym",
     "name": "Scion of Thrym",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scion of Thrym. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scion-of-thrym-b6b23b4e2360.webp",
+    "sha256": "2859411f6b977ec146db64a1bde7af89677717ac7335c08bd11b46248e59b27c"
   },
   {
     "key": "scitalis",
