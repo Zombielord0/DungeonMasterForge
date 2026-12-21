@@ -1371,25 +1371,33 @@
     "key": "spider, giant",
     "name": "Spider, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spider, Giant, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spider-giant-54e270fb01d6.webp",
+    "sha256": "29eab0cb775a7f0eaabf09282847fb081fa8349a7a629f2d40c75cebcad5da05"
   },
   {
     "key": "spider, giant wolf",
     "name": "Spider, Giant Wolf",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spider, Giant Wolf, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spider-giant-wolf-e2b21b4dadc1.webp",
+    "sha256": "72fd903411d9e9a16b65e0c9ebcf82a5e79b366a13728c06bdb5a4d298699523"
   },
   {
     "key": "spined devil",
     "name": "Spined Devil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spined Devil, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spined-devil-6b86e701f4f3.webp",
+    "sha256": "43bc81be64ac49fc74a943c2c901979214bcd4c9526893b3c7a57f8333131816"
   },
   {
     "key": "spinosaurus",
     "name": "Spinosaurus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spinosaurus, creature type beast, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spinosaurus-ad9aefb0624f.webp",
+    "sha256": "6b9d9a694e5339d414b060d1483b3ff88be3fc5cdad23967577e9212a335327c"
   },
   {
     "key": "spire walker",
