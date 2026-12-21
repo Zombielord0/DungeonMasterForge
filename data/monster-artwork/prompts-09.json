@@ -1417,7 +1417,9 @@
     "key": "orog",
     "name": "Orog",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orog. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orog-c61558fe0485.webp",
+    "sha256": "073c10784752405e5bffbeaf28cdf39b475757f144cefb51061007cf0251d467"
   },
   {
     "key": "orphan of the black",
@@ -1429,25 +1431,33 @@
     "key": "orthon",
     "name": "Orthon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orthon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orthon-98980756f818.webp",
+    "sha256": "27ae11c9f34c2bb69426d532ae61e99eec3ecd41a767afb60a0d9066ee1b26a2"
   },
   {
     "key": "orthrus",
     "name": "Orthrus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orthrus, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orthrus-7354b118fbd7.webp",
+    "sha256": "d17265f274e6b75f198a20e4142c417d64edf7b41f18d2ad804fbb335fca922e"
   },
   {
     "key": "ortifex",
     "name": "Ortifex",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ortifex, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ortifex-54617b5db514.webp",
+    "sha256": "c24c4cff4c36c0e7eb5d2b70989a07470d90099866fe125f4fdf8fd1f5852fef"
   },
   {
     "key": "orzhov giant",
     "name": "Orzhov Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orzhov Giant. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orzhov-giant-3c8c249f769b.webp",
+    "sha256": "6724ed24b65cd545fe14f1e869e6a1938c559e25a5b41cde0c2ce999d2709bb7"
   },
   {
     "key": "ostinato",
