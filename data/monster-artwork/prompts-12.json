@@ -587,25 +587,33 @@
     "key": "the angry",
     "name": "The Angry",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of The Angry. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/the-angry-f8e901f86827.webp",
+    "sha256": "f2bf5b6e9a376c4256e779b92ec8493cf0edc4925922ceb6acf20046ac9c05ce"
   },
   {
     "key": "the bagman",
     "name": "The Bagman",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of The Bagman. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/the-bagman-31e5bdcad304.webp",
+    "sha256": "a60a26c903409ecd486d1d27767d77bd2d67e60a0dabda75315d9819307f5736"
   },
   {
     "key": "the barbed",
     "name": "The Barbed",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of The Barbed, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/the-barbed-528fbfd37c86.webp",
+    "sha256": "8cb37763e585be1e8614d5404f5330af47e46bbea4b4eb8cbfa0451ca9063dfb"
   },
   {
     "key": "the flesh",
     "name": "The Flesh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of The Flesh, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/the-flesh-4b8bc2c357b6.webp",
+    "sha256": "4cc5419c368727373564e72c0cc3b67a5dfca80cc9cfee65c9b3286117e38edc"
   },
   {
     "key": "the hungry",
