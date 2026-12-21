@@ -235,25 +235,33 @@
     "key": "nalusa falaya",
     "name": "Nalusa Falaya",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nalusa Falaya, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nalusa-falaya-b1f3cbbcfae1.webp",
+    "sha256": "a31a400cd3924686f13681048a3cd55516ae356cc1fda8d3babd5f0a57200357"
   },
   {
     "key": "nariphon",
     "name": "Nariphon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nariphon, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nariphon-780a59c8acde.webp",
+    "sha256": "7bb18e30ee5da085ac47ce5eb724c2b267ee2a2f3ec3fa6db2193037954a9348"
   },
   {
     "key": "narshark",
     "name": "Narshark",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Narshark, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/narshark-90409da82718.webp",
+    "sha256": "9aca45117683a137a4902c05fbbff5c5c91ede9f9f468d2cb92ca22398d67187"
   },
   {
     "key": "narthus",
     "name": "Narthus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Narthus, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/narthus-94f1b9671a97.webp",
+    "sha256": "3e8d370de9a5dc96e4b9e7771493b7ed5e4bdc70018b572221141ec07e041c57"
   },
   {
     "key": "narzugon",
