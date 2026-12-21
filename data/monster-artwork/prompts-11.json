@@ -891,25 +891,33 @@
     "key": "skyjek roc",
     "name": "Skyjek Roc",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Skyjek Roc. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/skyjek-roc-6709cbdbffde.webp",
+    "sha256": "21cce5a26e00105a84d788ea06c6db1875b874667b7f882eff7babdfd5871a3a"
   },
   {
     "key": "skyswimmer",
     "name": "Skyswimmer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Skyswimmer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/skyswimmer-9a98776a31a4.webp",
+    "sha256": "3aadc6e93a2cca93328363077a7d15250134a4701bc364fb9d73efc4aa5e9ba7"
   },
   {
     "key": "slaad tadpole",
     "name": "Slaad Tadpole",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Slaad Tadpole, creature type aberration, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/slaad-tadpole-e0db98406bbe.webp",
+    "sha256": "1aa0df619db1209dc4c707494f4526559b7aa8cb22be32a230b647b1a214e0ad"
   },
   {
     "key": "sleipnir",
     "name": "Sleipnir",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sleipnir, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sleipnir-1a204dcc44e2.webp",
+    "sha256": "73763c7824ac8d607b243cffdfeb63ae0a640be5496a3a6d4a39e78632916cf6"
   },
   {
     "key": "slithering tracker",
