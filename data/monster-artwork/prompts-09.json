@@ -1011,31 +1011,41 @@
     "key": "ogre chain brute",
     "name": "Ogre Chain Brute",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre Chain Brute. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-chain-brute-61e9f8a9d7a2.webp",
+    "sha256": "0bbc44cc6b2ae516bc4982831b1b568c27d76d8a45d384b82213819acbe9e28e"
   },
   {
     "key": "ogre chieftain, corrupted",
     "name": "Ogre Chieftain, Corrupted",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre Chieftain, Corrupted, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-chieftain-corrupted-14cc28de88cf.webp",
+    "sha256": "c5a27b11bb1e75cd429b8e95f1ec465872d1ee10172e22ec06886f30f3bb6366"
   },
   {
     "key": "ogre howdah",
     "name": "Ogre Howdah",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre Howdah. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-howdah-94e1e12bffd8.webp",
+    "sha256": "011dde402f8b17c624e62ff3a738e70ead6040847a4934db0cc3f26695983382"
   },
   {
     "key": "ogre zombie",
     "name": "Ogre Zombie",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre Zombie, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-zombie-614cf193fed6.webp",
+    "sha256": "9491d0459152c3bc7b2bcff9b80795a0de721d5c47549c984911d0f680a84dd0"
   },
   {
     "key": "ogre, alleybasher",
     "name": "Ogre, Alleybasher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre, Alleybasher, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-alleybasher-e10be94c2bd9.webp",
+    "sha256": "e27e944a55f57ac6fe5c594ff4c71bd8ee8ffccce3b994756f104b6860c6b098"
   },
   {
     "key": "ogre, black sun",
