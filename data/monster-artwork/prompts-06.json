@@ -469,31 +469,41 @@
     "key": "giant wasp",
     "name": "Giant Wasp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Wasp, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-wasp-45bf40b0df68.webp",
+    "sha256": "e12e1ca8e53335b0c881c30a5f90d038b571ee05bb3b72f11a532e71270417c1"
   },
   {
     "key": "giant water scorpion",
     "name": "Giant Water Scorpion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Water Scorpion, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-water-scorpion-ce9d63bfb600.webp",
+    "sha256": "35be697d884b557d8b1af1018333e97a51f4bc3e368b10cd6580b6e2eb1e9a6d"
   },
   {
     "key": "giant weasel",
     "name": "Giant Weasel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Weasel, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-weasel-36f3b2c1eb45.webp",
+    "sha256": "b1ddb3f29ab4350d0b0b0788b127ad79abab4b5f7d66d9bb0eff90419d0f6535"
   },
   {
     "key": "giant wolf spider",
     "name": "Giant Wolf Spider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Wolf Spider, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-wolf-spider-a77834be8319.webp",
+    "sha256": "f6ec47e476f188123b046979153c80f0f2af74e522fb88608ab818cb88ed7e11"
   },
   {
     "key": "giant, firestorm",
     "name": "Giant, Firestorm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant, Firestorm, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-firestorm-40a7a87de0d8.webp",
+    "sha256": "4a5936d33aa81e6a700359a7c80c3162b61c72b2475b82af5bceedd3b9ac98aa"
   },
   {
     "key": "giant, hellfire",
