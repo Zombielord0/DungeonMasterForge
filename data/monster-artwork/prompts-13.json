@@ -251,25 +251,33 @@
     "key": "vulture, giant",
     "name": "Vulture, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vulture, Giant, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vulture-giant-1e6084d49462.webp",
+    "sha256": "2c81f705a8346b643cfc9f32e4187ee6b231b730091792b5259f316e0115dfae"
   },
   {
     "key": "wakwak",
     "name": "Wakwak",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wakwak, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wakwak-abae80993e5a.webp",
+    "sha256": "d90c04d48abc218252be639e42006f0312270ab500cb0649330e99894ad919f4"
   },
   {
     "key": "walled horror",
     "name": "Walled Horror",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Walled Horror, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/walled-horror-23932efa2366.webp",
+    "sha256": "93ee4f4e4d614b8f9cd50074f9b5bad0b80108186eea72bc1b30e4a06c734902"
   },
   {
     "key": "wampus cat",
     "name": "Wampus Cat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wampus Cat, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wampus-cat-a16505c2d623.webp",
+    "sha256": "2a9eb79e2fe143d4931c56d7fec9283520e13fddef621cea57f23e00604896ef"
   },
   {
     "key": "wandering haze",
