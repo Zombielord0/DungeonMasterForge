@@ -715,31 +715,41 @@
     "key": "illidan stormrage",
     "name": "Illidan Stormrage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Illidan Stormrage, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/illidan-stormrage-c6ba3792daac.webp",
+    "sha256": "2078c2cfa4ec3e10516756700b91f1409258a69b8871c5a7469fc9166ae2fe16"
   },
   {
     "key": "illithilich",
     "name": "Illithilich",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Illithilich. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/illithilich-6030a57bc7b7.webp",
+    "sha256": "8b010aa7d88b1fdc8cc91fdc85d23ba878f2bbc683f40e7e721d87e71b6a2075"
   },
   {
     "key": "illusionist",
     "name": "Illusionist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Illusionist. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/illusionist-4898144803d5.webp",
+    "sha256": "067fe3ac8a289412c8d81ff320b4fe6cec2b084739f9e6b8c159aa76769f6610"
   },
   {
     "key": "illusionist archmage",
     "name": "Illusionist Archmage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Illusionist Archmage, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/illusionist-archmage-a416f746bf83.webp",
+    "sha256": "efb5a7c247c7859d31abed140d85948b369b9bd4b9d7a8108190e90e178a7be8"
   },
   {
     "key": "illusionist wizard",
     "name": "Illusionist Wizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Illusionist Wizard. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/illusionist-wizard-6cd9d825b278.webp",
+    "sha256": "473c3a158b3b549389c05197f54cee8ce65b4738b6eb715e82ff26f4d0bcac56"
   },
   {
     "key": "illyanna ravenoak",
