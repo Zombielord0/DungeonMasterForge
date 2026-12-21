@@ -1621,31 +1621,41 @@
     "key": "gullkin",
     "name": "Gullkin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gullkin, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gullkin-80ab672685c7.webp",
+    "sha256": "d2d33c5c7c2e4188bbdcdd20052fd06f5d646debe0e06edcee45d9efd84a7c63"
   },
   {
     "key": "gullkin hunter",
     "name": "Gullkin Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gullkin Hunter, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gullkin-hunter-aaa9d8b0b2df.webp",
+    "sha256": "d116a1b5c08b59074e638b978593e74cac1ab191ea287c833e8f67e076e3eca1"
   },
   {
     "key": "gulon",
     "name": "Gulon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gulon, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gulon-a87854d2c043.webp",
+    "sha256": "4da0e3ccdabe12daf294af4a4af3a5fb20645a3ad29f09dc0cf4dab573c60e9f"
   },
   {
     "key": "gulper behemoth",
     "name": "Gulper Behemoth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gulper Behemoth, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gulper-behemoth-240ac513141f.webp",
+    "sha256": "322e86816b585f4afc87eaf0a0b00ef8472e1aa8b889952d4f8fcea848082b06"
   },
   {
     "key": "gulthias blight",
     "name": "Gulthias Blight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gulthias Blight, creature type plant, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gulthias-blight-cd1e0b4436af.webp",
+    "sha256": "fc82be4a590d4eb3db2cc7a369e9d874cfb9c43a7f0bd6effff3c32884572044"
   },
   {
     "key": "gumienniki",
