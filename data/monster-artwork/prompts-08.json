@@ -307,31 +307,41 @@
     "key": "light eater",
     "name": "Light Eater",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Light Eater, creature type aberration, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/light-eater-69c2ec859b08.webp",
+    "sha256": "c6fb88e26440e9f684d90ec6688e2058ca171de95a0f7a35e88e0d14fde87848"
   },
   {
     "key": "lightning hulk",
     "name": "Lightning Hulk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lightning Hulk. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lightning-hulk-311dbb5c9769.webp",
+    "sha256": "0c3f6f97fe635a7ada5659f920af2633b3a2a8261e8edd1fdf52ac0d6bf2d66f"
   },
   {
     "key": "likho",
     "name": "Likho",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Likho, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/likho-444a303182b7.webp",
+    "sha256": "c75757ded23a92d1682e0fc088cb767f9980918782d409a9b081ca2bacbb2f66"
   },
   {
     "key": "liminal drake",
     "name": "Liminal Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Liminal Drake, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/liminal-drake-c56f542f9fe4.webp",
+    "sha256": "0aa2cb5b6b1f6fa66b127739c4738bcaf1e8617499e8d83579e584edab4e4678"
   },
   {
     "key": "lindwurm",
     "name": "Lindwurm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lindwurm, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lindwurm-830e24777d9c.webp",
+    "sha256": "a87e510c03b92286f647e072316f32be188b794e923bed2f038ab91aead45e84"
   },
   {
     "key": "lion",
