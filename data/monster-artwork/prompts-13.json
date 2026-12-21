@@ -1957,25 +1957,33 @@
     "key": "zombie",
     "name": "Zombie",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zombie, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zombie-dbb1c7e993e1.webp",
+    "sha256": "f4ea3d546f22a383c482d433bcfb6835465d5383fb75265205a895061fad1582"
   },
   {
     "key": "zombie clot",
     "name": "Zombie Clot",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zombie Clot, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zombie-clot-978b96a8eac9.webp",
+    "sha256": "a0c7da37af5091fc126eac22c57fec5fcbb45b56f80229041b386e711bf46147"
   },
   {
     "key": "zombie plague spreader",
     "name": "Zombie Plague Spreader",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zombie Plague Spreader, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zombie-plague-spreader-d0663714e7b8.webp",
+    "sha256": "90e78e16e5b322ffd110f17ab1999b57aeaaf0a753de74044dc4e7af29682bbc"
   },
   {
     "key": "zombie, smokeplume",
     "name": "Zombie, Smokeplume",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zombie, Smokeplume, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zombie-smokeplume-d70a7e2a8030.webp",
+    "sha256": "5e363fa0446f25f6a11aec4f99549fc0af118d990fb6181581920becc7323391"
   },
   {
     "key": "zombie, voidclaw",
