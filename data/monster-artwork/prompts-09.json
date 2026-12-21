@@ -1171,31 +1171,41 @@
     "key": "oozasis",
     "name": "Oozasis",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oozasis, creature type ooze, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oozasis-0beb11767079.webp",
+    "sha256": "a605e9cac54327313180f0ebdf3f6153a1c442287f7423a471a946879d3dba87"
   },
   {
     "key": "ooze, leavesrot",
     "name": "Ooze, Leavesrot",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ooze, Leavesrot, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ooze-leavesrot-9869a26e8465.webp",
+    "sha256": "0b0cf46aa0ccb58e4d65b5f8635b95433f130b246a90ef6bac40f4190d27ee58"
   },
   {
     "key": "ooze, manure",
     "name": "Ooze, Manure",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ooze, Manure, creature type ooze, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ooze-manure-3dc4a7c00dc9.webp",
+    "sha256": "d5b2272367cabc095f599b048396e69135ef73461ac33959f44e8f0d5c8354f7"
   },
   {
     "key": "ooze, scintillating",
     "name": "Ooze, Scintillating",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ooze, Scintillating, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ooze-scintillating-6db4fae257f1.webp",
+    "sha256": "26e6d99c3e87e42be370ddb6de54616ddef67c065670757e3e048b4f06078b63"
   },
   {
     "key": "ooze, shoal",
     "name": "Ooze, Shoal",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ooze, Shoal, creature type ooze, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ooze-shoal-3f4cba0be9a2.webp",
+    "sha256": "322d8765a3e82c40458c8f6fcc68848554041ecdee3e8fe791a21191434bd0e2"
   },
   {
     "key": "ooze, sinkhole",
