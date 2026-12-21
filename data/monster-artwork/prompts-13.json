@@ -1669,25 +1669,33 @@
     "key": "young spirit dragon",
     "name": "Young Spirit Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Spirit Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-spirit-dragon-730eb0ebeabe.webp",
+    "sha256": "349c1485684e303ccd3b406705e5756797d6ba5df361753fb7dfb25c9bee582c"
   },
   {
     "key": "young topaz dragon",
     "name": "Young Topaz Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Topaz Dragon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-topaz-dragon-396afed2d98c.webp",
+    "sha256": "78c83aca1a2af22cecdbee4beaa2831fba0d3cbc16109a94561e06e00a173f79"
   },
   {
     "key": "young void dragon",
     "name": "Young Void Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Void Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-void-dragon-b5ed788c86d2.webp",
+    "sha256": "47f56166ecc2a1e5a6f1d78750929f7ddd9adf717102a24a58832802b4859bc4"
   },
   {
     "key": "young wasteland dragon",
     "name": "Young Wasteland Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Wasteland Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-wasteland-dragon-df10f0a609a5.webp",
+    "sha256": "c7df9bc6b57491a022b10ac7a821d9816236fd6154964fb6c43df49c5861d124"
   },
   {
     "key": "young white dragon",
