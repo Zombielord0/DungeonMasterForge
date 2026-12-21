@@ -1991,6 +1991,8 @@
     "key": "murgrik",
     "name": "Murgrik",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Murgrik, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/murgrik-eb3d257b33a7.webp",
+    "sha256": "2ba9326e3363f0a0f2bdd5b17ee68621b48fc4f7d3469f6a06d14f8b17c3a3be"
   }
 ]
