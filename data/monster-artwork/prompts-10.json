@@ -1743,25 +1743,33 @@
     "key": "sasquatch",
     "name": "Sasquatch",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sasquatch, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sasquatch-7dfc9dd583fa.webp",
+    "sha256": "9ad3611db651b30200fad0260a6442d506a452e3f622b664e6f7daee540d3a3b"
   },
   {
     "key": "satarre",
     "name": "Satarre",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Satarre, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/satarre-776460387860.webp",
+    "sha256": "6dd8a0991ea92dc91780641d4fe5f5de42b5b3e905d24b54c086783665863122"
   },
   {
     "key": "sathaq worm",
     "name": "Sathaq Worm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sathaq Worm, creature type elemental, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sathaq-worm-ccde8abf43f5.webp",
+    "sha256": "92dcd4f3e79793c5a1bb1cdabe28008bf39487f6fef22b04cd043f2475ac7686"
   },
   {
     "key": "satyr",
     "name": "Satyr",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Satyr, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/satyr-91bdb4ab8058.webp",
+    "sha256": "ad3c020fa6a8f6e812f15b5cf50608509d44157afbeb77fe5c65296ff90af766"
   },
   {
     "key": "satyr reveler",
