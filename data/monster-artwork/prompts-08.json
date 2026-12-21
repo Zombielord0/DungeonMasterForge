@@ -1799,31 +1799,41 @@
     "key": "mordant snare",
     "name": "Mordant Snare",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mordant Snare, creature type aberration, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mordant-snare-1d2c7c5560ee.webp",
+    "sha256": "7901939a25555dc9e650b6643fb457d7bcb006057bb7d81693d999146060067e"
   },
   {
     "key": "mordenheim's monster",
     "name": "Mordenheim's Monster",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mordenheim's Monster, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mordenheims-monster-0b8480eb7bef.webp",
+    "sha256": "b5024e12a7a8472953ab906fc6fe1536dd1b133ec9529c72a4ad4a92caf410db"
   },
   {
     "key": "mordovermis",
     "name": "Mordovermis",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mordovermis, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mordovermis-d01a9a114a0c.webp",
+    "sha256": "838d510e751e09117d3e15f1330923c123b1b059fbe41ee9f27a6fcaaa3f8074"
   },
   {
     "key": "morko",
     "name": "Morko",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Morko, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/morko-63ee83aa3941.webp",
+    "sha256": "3196c6ed50d89a4ea8d8a057d000b64d3880240eb97bba5c2a6a462cec4ce3a0"
   },
   {
     "key": "morkoth",
     "name": "Morkoth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Morkoth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/morkoth-13476873e868.webp",
+    "sha256": "45c3c1fad8fe6249fbcd7ffc1ac2d8abe22011a1b96847e5a5dc76820d6115a7"
   },
   {
     "key": "morphoi",
