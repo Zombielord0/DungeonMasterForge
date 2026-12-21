@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T11:33:55.127Z",
+  "updatedAt": "2026-12-21T12:17:08.268Z",
   "entries": [
     {
       "name": "Ape, Giant",
@@ -51,6 +51,11 @@
       "name": "Owl Harpy",
       "status": "generation-blocked",
       "reason": "Image provider rejected the generation request. No artwork was returned. Remains pending for authorized review."
+    },
+    {
+      "name": "Pustulent Shambler",
+      "status": "generation-blocked",
+      "reason": "Identity review pending. Existing verified storage checksum a1d2a01b393dca69263d5070c19d0318dffcc65037693a5d104fb1dbb0106c73 depicts an undead humanoid; registry specifies gargantuan ooze. Scoped replacement requested."
     }
   ],
   "verification": {
