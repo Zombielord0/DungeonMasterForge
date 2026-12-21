@@ -1107,31 +1107,41 @@
     "key": "iron sphere",
     "name": "Iron Sphere",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Iron Sphere, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/iron-sphere-06c47f1272cf.webp",
+    "sha256": "6b2f827ac48c39b2e89474be58cd1e92df5744a5fc63b6f8260f07543a012bec"
   },
   {
     "key": "ironscale hydra",
     "name": "Ironscale Hydra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ironscale Hydra. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ironscale-hydra-46967f9545f6.webp",
+    "sha256": "7c7d213f31ec062c76e1e81204d8eb4d071467cbed4ecd77db72708288206e19"
   },
   {
     "key": "isolde",
     "name": "Isolde",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Isolde. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/isolde-9f0f082e9205.webp",
+    "sha256": "ed89591a2d82243efe61f10e7b61a69170bc59ca5daf3b34114967b5f6a364da"
   },
   {
     "key": "isonade",
     "name": "Isonade",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Isonade, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/isonade-d209b1fd116f.webp",
+    "sha256": "f7f98f73fc87b55b4bc6d2bdfddd617d981fcacb81050ea9545ec7acba8d2ffd"
   },
   {
     "key": "isperia",
     "name": "Isperia",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Isperia. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/isperia-0134d657e8ba.webp",
+    "sha256": "47afbe42fbfcebb207bde3a6f28a7d3914027d90a04af38d49b3ca4f281260fd"
   },
   {
     "key": "ivan dilisnya",
