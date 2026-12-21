@@ -651,25 +651,33 @@
     "key": "the wretched",
     "name": "The Wretched",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of The Wretched. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/the-wretched-9cda2388c710.webp",
+    "sha256": "f6959972beba8d3513360720a8e66a410df2ea4137b39b6cb1ed2599fa56f038"
   },
   {
     "key": "theran chimera",
     "name": "Theran Chimera",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Theran Chimera. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/theran-chimera-87a630762219.webp",
+    "sha256": "09dd1f2a9f1f959f2a97e8005b4172da5f48b7aadfd46a43f537655258950ea7"
   },
   {
     "key": "thin giant",
     "name": "Thin Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thin Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thin-giant-f41bd7fcae3f.webp",
+    "sha256": "c66256c3456be393b4d39961b98696cee9dd71a80071337891f11de7c3dc6dd3"
   },
   {
     "key": "thorned sulfurlord",
     "name": "Thorned Sulfurlord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thorned Sulfurlord, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thorned-sulfurlord-a7b75d91c88b.webp",
+    "sha256": "f5f0492107ee084df83f6a04fe6f643f1abdc8e7834e15a2421da1a2a27efb02"
   },
   {
     "key": "thornheart guardian",
