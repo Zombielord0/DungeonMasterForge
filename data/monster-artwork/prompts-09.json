@@ -1541,25 +1541,33 @@
     "key": "owlbear",
     "name": "Owlbear",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Owlbear, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/owlbear-a3574eed1c6b.webp",
+    "sha256": "ccaae0812b043e5af9becafc1a14e8226dca4bafd519aba47323c99343dfb531"
   },
   {
     "key": "ox",
     "name": "Ox",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ox. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ox-7c5528d56f14.webp",
+    "sha256": "9c8a584ee022d77583c554955c15b28be175a8b1b494368906606619e7ddb0d7"
   },
   {
     "key": "pact drake",
     "name": "Pact Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pact Drake, creature type dragon, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pact-drake-8a9f64faf58e.webp",
+    "sha256": "b43ca0c0c0c7581e3991bcd8b0e5bc1f1e1619941c1e297a235a1c5d4d662709"
   },
   {
     "key": "pact lich",
     "name": "Pact Lich",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pact Lich, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pact-lich-b59361ac006c.webp",
+    "sha256": "40604f3ab7365e184cd9380453ac3ef7b80d0f6180ab6c2a2b1f2683a07803ec"
   },
   {
     "key": "pact vampire",
