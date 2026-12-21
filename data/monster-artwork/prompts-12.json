@@ -1323,25 +1323,33 @@
     "key": "tulpa",
     "name": "Tulpa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tulpa, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tulpa-9c40c9657bd8.webp",
+    "sha256": "ee67c6934453c1515da7a6de184b7f2c722db526f0f6ae0e30ba2c7e650a2e92"
   },
   {
     "key": "tusked crimson ogre",
     "name": "Tusked Crimson Ogre",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tusked Crimson Ogre, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tusked-crimson-ogre-14a49d4b4fe8.webp",
+    "sha256": "e293d8a4eac799d07a31888fd9790330422e0dae42e87c26d6454e339a1a41f0"
   },
   {
     "key": "tusked skyfish",
     "name": "Tusked Skyfish",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tusked Skyfish, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tusked-skyfish-f0052dcc408a.webp",
+    "sha256": "e5eae0d853e6e5576861784627d4223e409c39e1ebc1f4b1c517e8a53ab93c8b"
   },
   {
     "key": "tveirherjar",
     "name": "Tveirherjar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tveirherjar, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tveirherjar-71dfdbd695bd.webp",
+    "sha256": "69ab4a92f55252ab741d103154b23203430d7697e9ac7a4452683743395e8f65"
   },
   {
     "key": "twig blight",
