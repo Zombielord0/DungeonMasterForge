@@ -611,31 +611,41 @@
     "key": "nivix cyclops",
     "name": "Nivix Cyclops",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nivix Cyclops. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nivix-cyclops-a01229bbff05.webp",
+    "sha256": "698156ddff893f2ad987d2aac7030ddb20b48b8bf739f714e13407f47ef0789b"
   },
   {
     "key": "niya-atha raja",
     "name": "Niya-Atha Raja",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Niya-Atha Raja, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/niya-atha-raja-9925134cbd37.webp",
+    "sha256": "c80551733ff9d2e8452e94d1cb4687ac17d666fe823453df414e8e7ae623ff4a"
   },
   {
     "key": "niya-atha sorcerer",
     "name": "Niya-Atha Sorcerer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Niya-Atha Sorcerer, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/niya-atha-sorcerer-8633a241b85e.webp",
+    "sha256": "7ec21739a06e0ead45462ab8fc7b37ae98f8270714cdb1a958261e65f942098f"
   },
   {
     "key": "niya-atha warrior",
     "name": "Niya-Atha Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Niya-Atha Warrior, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/niya-atha-warrior-ab2ac3f665c7.webp",
+    "sha256": "d3240483e9558a990fc6862f82c3217d837a918bf90f1c5d925844e5f101dff1"
   },
   {
     "key": "nkosi",
     "name": "Nkosi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nkosi, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nkosi-495ea2f93e50.webp",
+    "sha256": "0e0815de9c1897929f3a0a90f9426af6dfb17c8bd772542fd3f46a98f2764cc3"
   },
   {
     "key": "nkosi pridelord",
