@@ -1435,25 +1435,33 @@
     "key": "spirit statue mascot",
     "name": "Spirit Statue Mascot",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spirit Statue Mascot. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spirit-statue-mascot-00001cda43b9.webp",
+    "sha256": "fc466a31ff0a85143f6bdc95dc24e42f28ad4d42ef845ad50680811e94ba199a"
   },
   {
     "key": "spirit troll",
     "name": "Spirit Troll",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spirit Troll. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spirit-troll-5c4238adda5a.webp",
+    "sha256": "7de5fdee13d62ca1f1ce1130e142e53459a315e1a56f12c54e54c510fe629310"
   },
   {
     "key": "splinter matron",
     "name": "Splinter Matron",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Splinter Matron, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/splinter-matron-ef541f4db450.webp",
+    "sha256": "e0eba418e956958545af11298114642a9df4e430f182c01f284da229392e0443"
   },
   {
     "key": "spore of moander",
     "name": "Spore of Moander",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spore of Moander, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spore-of-moander-9125f833d2c5.webp",
+    "sha256": "dc71b36bc5256d6a3e6ce5e9b70bc5eca1125535066f190de002ee9ae79c0cbe"
   },
   {
     "key": "sporous crab",
