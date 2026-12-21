@@ -1625,25 +1625,33 @@
     "key": "sammaster (lich form)",
     "name": "Sammaster (Lich Form)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sammaster (Lich Form), creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sammaster-lich-form-850f317842b8.webp",
+    "sha256": "1e6c6e274499529a74629b9eabfffbe8fc73ea3fbcd9b184ff0715c911cf199f"
   },
   {
     "key": "sand hag",
     "name": "Sand Hag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sand Hag, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sand-hag-d7d699df0a8b.webp",
+    "sha256": "c52b0a0da7d90f30cf4ebc2380c185db3a574b7f938a955597bb830fa3de9edd"
   },
   {
     "key": "sand silhouette",
     "name": "Sand Silhouette",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sand Silhouette, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sand-silhouette-654ee4a5d614.webp",
+    "sha256": "6b101ea0c417b20810da4a12af95d424e9fbe860486fa16118b72487624d6eb1"
   },
   {
     "key": "sand spider",
     "name": "Sand Spider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sand Spider, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sand-spider-d299e78d09b2.webp",
+    "sha256": "8e50cec4cf5a3142ef261772a7b5a0420d07b702a61ea3bedd43ffc558098d19"
   },
   {
     "key": "sanddrift drake",
