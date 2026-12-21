@@ -859,25 +859,33 @@
     "key": "wind eater",
     "name": "Wind Eater",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wind Eater, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wind-eater-5a55faa2d7f2.webp",
+    "sha256": "eb4dda4dc3a867d2072e001e1fadea2e4f24a5620359cc0ca953ab2060f7ede8"
   },
   {
     "key": "wind weasel",
     "name": "Wind Weasel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wind Weasel, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wind-weasel-2a95678c8750.webp",
+    "sha256": "3d4eecbdfeac503e497caa8855466b68debf744f26237a5c6c7637241135d22f"
   },
   {
     "key": "wind witch",
     "name": "Wind Witch",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wind Witch, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wind-witch-826f01842f83.webp",
+    "sha256": "ecae4a6761935c3e64d33941b45487f851760b9ae55e4a0104b05283d6e29f3d"
   },
   {
     "key": "wind's harp",
     "name": "Wind's Harp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wind's Harp, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/winds-harp-f99cb1fcfc99.webp",
+    "sha256": "78a0f19d8d8c9c9a060387409ab33f31c26f5a566b2a2c36c3b99d8a05f25ccb"
   },
   {
     "key": "windy wailer",
