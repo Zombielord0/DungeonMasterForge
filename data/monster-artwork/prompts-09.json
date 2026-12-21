@@ -1669,25 +1669,33 @@
     "key": "pech",
     "name": "Pech",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pech, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pech-955a7178eb8a.webp",
+    "sha256": "d6749056c57311e04ef4f90c19b1fc744fc1ca46498b372ef98b653aa33a8676"
   },
   {
     "key": "pech lithlord",
     "name": "Pech Lithlord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pech Lithlord, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pech-lithlord-cc34917bd544.webp",
+    "sha256": "dbc8bb592b4035146aaf90ef954d1d51a75577cd3c2fb5189fbefb711117702b"
   },
   {
     "key": "pech stonemaster",
     "name": "Pech Stonemaster",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pech Stonemaster, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pech-stonemaster-7d3b8e36fae3.webp",
+    "sha256": "2875931c0269746e1808347d6998435a3569f4488a80847bab3de3bd4f32bd33"
   },
   {
     "key": "pegasus",
     "name": "Pegasus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pegasus, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pegasus-6a35d65c3fce.webp",
+    "sha256": "26cbd1396eaba43ea38e4b0e4ccab0ca3ab0430a62a1e169abbe50dda1bbbc9f"
   },
   {
     "key": "pelagic blush worm",
