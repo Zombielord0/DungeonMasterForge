@@ -419,31 +419,41 @@
     "key": "nerubian crypt fiend",
     "name": "Nerubian Crypt Fiend",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nerubian Crypt Fiend, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nerubian-crypt-fiend-76dfe07deca1.webp",
+    "sha256": "a7b332ab2e90daaaedb248abd0289e82c186206b37efa0546b9758330ebebfae"
   },
   {
     "key": "nerubian venomancer",
     "name": "Nerubian Venomancer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nerubian Venomancer, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nerubian-venomancer-6d27b1ba1869.webp",
+    "sha256": "a1a8879b9ee5b79d5c17409e0766866d8405374899ef8a356b06b22ce97c1fd2"
   },
   {
     "key": "nerubian warrior",
     "name": "Nerubian Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nerubian Warrior, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nerubian-warrior-4a4a28d66b22.webp",
+    "sha256": "5dee153ab683577572b7f77de939324f386f17bc9374857077c5608cefc1bcc8"
   },
   {
     "key": "ngobou",
     "name": "Ngobou",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ngobou, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ngobou-9741a67d42bf.webp",
+    "sha256": "f67a8b28d490e63dae80ac3b2d43c4b7a424a4414d547710ef81c8d08a73813b"
   },
   {
     "key": "nharyth",
     "name": "Nharyth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nharyth, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nharyth-90d5059c3781.webp",
+    "sha256": "fea8fa78579ac981e2bc07b36b6ceaeb9cea676ed8e65fbb824339ee52f10260"
   },
   {
     "key": "nian",
