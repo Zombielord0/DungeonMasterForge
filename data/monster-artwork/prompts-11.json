@@ -603,25 +603,33 @@
     "key": "shoreline scrapper",
     "name": "Shoreline Scrapper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shoreline Scrapper, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shoreline-scrapper-38233a25bdae.webp",
+    "sha256": "7b77247df0a3244b1ee5925fb8e510e72696e9b9509a0f3c0c85db0fbeea1b4b"
   },
   {
     "key": "shriekbat",
     "name": "Shriekbat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shriekbat, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shriekbat-4e4d245f9401.webp",
+    "sha256": "4fc496b1de74b0c91588f439942a1fbd27f1957f537e00ed8a16cb301a335a5b"
   },
   {
     "key": "shrieker",
     "name": "Shrieker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shrieker, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shrieker-b6a3c9c52f88.webp",
+    "sha256": "2f2a9da6e1eae34e4c0d768b0cff46a6e2a0e71e227b033c192b1f5171d5ff73"
   },
   {
     "key": "shrieker fungus",
     "name": "Shrieker Fungus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shrieker Fungus, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shrieker-fungus-1aed20b95fcb.webp",
+    "sha256": "ca7a3bde72595f9f820a4decafac861770a3c5da9fc9a6de6551c829ca0f474c"
   },
   {
     "key": "shroud",
