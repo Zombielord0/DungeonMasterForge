@@ -63,7 +63,8 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
         scrollTo(0, 0); return { scrolled: scrollY === 0 && logo >= 0, logo: Math.round(logo), bg: Math.round(bg) };
       });
       await dm.setViewportSize(vp);
-      check("on a laptop the wordmark stays in its archway while the home page scrolls", Math.abs(moved.logo - moved.bg) <= 1, JSON.stringify(moved));
+      /* the owner wants a normal page: the painting and the wordmark scroll up together (2026-12-21) */
+      check("on a laptop the painting and the wordmark scroll up together", Math.abs(moved.logo - 120) <= 1 && Math.abs(moved.bg - 120) <= 1, JSON.stringify(moved));
     }
     check("the install title and all icon sizes use Realms Unbound", await dm.evaluate(async () => {
       const title=document.querySelector('meta[name="apple-mobile-web-app-title"]')?.content;

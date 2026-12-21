@@ -703,15 +703,19 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
   #view-home .ru-feature{min-height:94px}
 }
 
-/* Keep the desktop wordmark in the same coordinate space as the fixed
-   backdrop, to the right of the foreground book. Its position must not
-   follow changes to the hero copy, toolbar, or available card height. */
+/* Keep the desktop wordmark in the same coordinate space as the backdrop,
+   to the right of the foreground book. Its position must not follow changes
+   to the hero copy, toolbar, or available card height. The owner wants a
+   normal page (2026-12-21): the painting and the wordmark scroll up together.
+   So the painting is sized to the screen (not to the page's height) and the
+   wordmark is placed on the page, measured from its top. */
 @media(min-width:761px){
   /* The inherited rise animation temporarily transforms the page and makes
-     it a containing block for the fixed wordmark. Skip it on desktop Home. */
+     it a containing block for the wordmark. Skip it on desktop Home. */
   #view-home.active{animation:none}
-  /* RU_HOME_40 above makes the backdrop scroll; the fixed wordmark needs it fixed too, or it slides out of its archway (owner, 2026-12-21) */
-  body:has(#view-home.active){background-attachment:fixed!important}
+  body:has(#view-home.active){background-attachment:scroll!important;background-position:center top!important;background-size:max(100vw,calc(100vh * 16 / 9)) auto!important}
+  /* main is the only positioned box around the wordmark; on Home it steps aside so the wordmark is measured from the page's top */
+  body:has(#view-home.active) main{position:static}
   #view-home .ru-hero-copy,#view-home .ru-features{position:relative;z-index:1}
   #view-home .ru-hero-art{
     --ru-scene-w:max(100vw,calc(100vh * 16 / 9));
@@ -719,7 +723,7 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
     --ru-logo-x:max(16px,calc(50vw - .315 * var(--ru-scene-w)));
   }
   #view-home .ru-hero-art img{
-    position:fixed;display:block;pointer-events:none;
+    position:absolute;display:block;pointer-events:none;
     left:var(--ru-logo-x);
     top:max(calc(var(--hdr-live,72px) + 10px),min(30vh,calc(.22 * var(--ru-scene-h))));
     width:min(calc(.285 * var(--ru-scene-w)),calc(47vw - var(--ru-logo-x)),680px);
@@ -729,6 +733,7 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
 @media(min-width:761px) and (max-width:900px){
   /* This asset is rendered at auto × 100% instead of cover. */
   #view-home .ru-hero-art{--ru-scene-w:calc(100vh * 1100 / 619)}
+  body:has(#view-home.active){background-size:auto 100vh!important}
 }
 
 /* The legacy active marker is a rotated square. Reset it before drawing the
