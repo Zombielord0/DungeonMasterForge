@@ -315,31 +315,41 @@
     "key": "horse, draft",
     "name": "Horse, Draft",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Horse, Draft, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/horse-draft-c2c41f7a22b5.webp",
+    "sha256": "79c2b5b806fe04c11cab11b25bd3a1c2bf7ee7e0dfde858dec7dacbf81ae6b07"
   },
   {
     "key": "horse, riding",
     "name": "Horse, Riding",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Horse, Riding, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/horse-riding-5e126942cbe9.webp",
+    "sha256": "9f0c668b23fff32b940f6b5d8dc4dfca43ac9ad311546e1bf42404795985da45"
   },
   {
     "key": "horse, war",
     "name": "Horse, War",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Horse, War, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/horse-war-50db1e2f71e8.webp",
+    "sha256": "9dce5cfb9a0326f81fe9dd44f2038cdd6468de8eb0446bc324f87aa8ac1ef573"
   },
   {
     "key": "hound of ill omen",
     "name": "Hound of Ill Omen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hound of Ill Omen. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hound-of-ill-omen-f7c8cf5406ba.webp",
+    "sha256": "488583bc27a34b17d19266631857ce3d67a6ff6d2bb49b3104f1799eb7792d66"
   },
   {
     "key": "hound of the night",
     "name": "Hound of the Night",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hound of the Night, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hound-of-the-night-72681fe17451.webp",
+    "sha256": "feac24023aadf6bcf4cf6b69377d3ae399e054f54e9e9431ef7dd66b63589649"
   },
   {
     "key": "hound of tindalos",
