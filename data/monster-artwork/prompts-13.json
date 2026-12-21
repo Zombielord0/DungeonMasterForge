@@ -1179,25 +1179,33 @@
     "key": "wretched sorrowsworn",
     "name": "Wretched Sorrowsworn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wretched Sorrowsworn. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wretched-sorrowsworn-c73294ce8209.webp",
+    "sha256": "bbc5cff0ea7771b4cdce696cc9421668720aa6884b7cdca9b1c7cd65edace48e"
   },
   {
     "key": "wurm",
     "name": "Wurm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wurm. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wurm-04e53db75549.webp",
+    "sha256": "adca42533e86242ab8391a43ca2d5c97947a6ff9af7bb228ed26244fde55de64"
   },
   {
     "key": "wyrdling",
     "name": "Wyrdling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wyrdling, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wyrdling-3bdfdf0cd974.webp",
+    "sha256": "496518b5a64611892c984fd2b772c182897b7da290a454ccc93470882d12fec9"
   },
   {
     "key": "wyrmling wind dragon",
     "name": "Wyrmling Wind Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wyrmling Wind Dragon, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wyrmling-wind-dragon-3bd59d2b15b2.webp",
+    "sha256": "6aac0bd503d92651c2074d4aeb04308607ae8794d1e5cff4ce7bdd72464fa0d3"
   },
   {
     "key": "wyvern",
