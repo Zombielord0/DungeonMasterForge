@@ -283,25 +283,33 @@
     "key": "shadow dragon",
     "name": "Shadow Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Dragon, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-dragon-67f2c162c1fc.webp",
+    "sha256": "595f531a993d68cf53087eeb74663fc3a649a277ffbb5720c9d73524a1f19826"
   },
   {
     "key": "shadow fey",
     "name": "Shadow Fey",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Fey, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-fey-ce09c2501317.webp",
+    "sha256": "fba93a995643e6ca6b4358f156c080da6d0339664863d7c1885a476f3e5d7ff5"
   },
   {
     "key": "shadow fey ambassador",
     "name": "Shadow Fey Ambassador",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Fey Ambassador, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-fey-ambassador-5b2920301bc7.webp",
+    "sha256": "eea8ff18ee13114bc517689c528f9385fa757d75aa668490167b5b7608b7e121"
   },
   {
     "key": "shadow fey duelist",
     "name": "Shadow Fey Duelist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Fey Duelist, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-fey-duelist-bd6ad21e1d59.webp",
+    "sha256": "60e1d1910aa11809d89b21e607aa0124232aad7b49c77be27c76333284ff5e40"
   },
   {
     "key": "shadow fey enchantress",
