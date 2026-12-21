@@ -1863,25 +1863,33 @@
     "key": "vegepygmy",
     "name": "Vegepygmy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vegepygmy. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vegepygmy-c5f6697be699.webp",
+    "sha256": "14c8450f8edb7a20c365bcd00384888985f5203ee03919680954edb5a905e1d7"
   },
   {
     "key": "vegepygmy chief",
     "name": "Vegepygmy Chief",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vegepygmy Chief. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vegepygmy-chief-4388ae3c3fe3.webp",
+    "sha256": "7c34cc86179b6f920e3b95ca98ffc4558da07218109d823c89c2bbd2abd6164b"
   },
   {
     "key": "vellso",
     "name": "Vellso",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vellso, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vellso-69a7b57a122c.webp",
+    "sha256": "8b2e34aafb614d8d40d9424121f87765381fc69cd419550e94f120ae97b0e83b"
   },
   {
     "key": "velociraptor",
     "name": "Velociraptor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Velociraptor, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/velociraptor-daa5f7293164.webp",
+    "sha256": "3aafe85ce837d3b3569992301a6b4fe4835c87a72806f6c161d3d8a0c6f341dc"
   },
   {
     "key": "velomachus lorehold",
