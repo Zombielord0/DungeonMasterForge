@@ -1115,25 +1115,33 @@
     "key": "soldier",
     "name": "Soldier",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Soldier. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/soldier-addc67fb3707.webp",
+    "sha256": "c4083a6d6adfa19cf1cdb1615ecc7efab9369679d8e97b297c4dffc179c5b0be"
   },
   {
     "key": "somberweave",
     "name": "Somberweave",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Somberweave, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/somberweave-949bf9b59884.webp",
+    "sha256": "4585b140050eaf30c25fccdb4055948d8f209a6585dcaea561fd99dc03edb3f3"
   },
   {
     "key": "son of fenris",
     "name": "Son of Fenris",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Son of Fenris, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/son-of-fenris-8bfe63be934b.webp",
+    "sha256": "26e176750781ef69ecc9a402a5f6bed6894b8b4d028a3f87da152735bb50840e"
   },
   {
     "key": "song angel",
     "name": "Song Angel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Song Angel, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/song-angel-177c1f495193.webp",
+    "sha256": "bf38d4ed5ee82d4ed46b5715354eeeb26195c81253a2f5eddcb844789799f21d"
   },
   {
     "key": "sootwing",
