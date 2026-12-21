@@ -47,7 +47,8 @@ One record per campaign in the `live` blob store: `{ sid, dm, at, beat, offers, 
 | Type | From | What |
 | --- | --- | --- |
 | `scene` | DM | the player-safe scene (below) |
-| `map` | DM | a new map picture is coming: `{ id, ppg }` |
+| `map` | DM | a whole map picture is coming: `{ id, ppg, px, rev }`. Stage 5A: `px` is the pixels a square has in that picture, `rev` a short random name for it (its patches carry the same) |
+| `patch` | DM | stage 5A: newly revealed squares for the picture the player holds: `{ map, rev, n, x, y, w, h, px }`, then the picture `patch:<rev>:<n>` (below) |
 | `pic` + binary | both | a picture sent in 16 KB chunks: a `{ t:"pic", id, n, i, last, type }` header, then the bytes. The receiver rebuilds it and fires a `blob` event. Only webp, png and jpeg, 8 MB at most. The map's id is `map:<map id>`; a token's is its picture id |
 | `move` | player | `{ map, id, x, y }` in squares; the DM's browser checks token ownership or an explicit session grant |
 | `nope` | DM | a move was refused: `why` is `locked`, `map`, `notmine`, `blocked` or (stage 2) `speed`. A refused area gets `blocked` with `id: ""` |
@@ -67,7 +68,7 @@ One record per campaign in the `live` blob store: `{ sid, dm, at, beat, offers, 
 
 **The DM's page checks every message from a player** (stage 2, `liveWire` in `03f-live-net.js`):
 - a text message over 2,048 characters (`LIVE_IN_MAX`) is dropped unread;
-- the DM's own types (`LIVE_DM_ONLY`: `scene`, `map`, `nope`, `pulse`, `replaced`, `removed`, `bubble`, `rulers`) and picture headers or chunks from players are dropped;
+- the DM's own types (`LIVE_DM_ONLY`: `scene`, `map`, `patch`, `nope`, `pulse`, `replaced`, `removed`, `bubble`, `rulers`) and picture headers or chunks from players are dropped;
 - handlers are looked up as the table's own keys only, so a type such as `constructor` or `__proto__` finds nothing (2026-12-16);
 - rate limits, one bucket per player and type (`liveRate`, `LIVE_LIMITS`): `hello` 2 then 1 every 2 s, `move` 8 a second, `ping` 1 every 400 ms, `ruler` 15 a second, `area` 3 then 1 every 2 s, `areaDel` 5 then 2 a second, `roll` 3 then 1 a second, `dash` 2 then 1 a second, and 60 a second for all types together. A dropped `move` gets one `nope` `blocked` at most once a second;
 - each handler checks its own fields (whole numbers on the map, known shapes, lengths), and text from players has control characters removed and is cut short before it's relayed (`liveCleanText`).
@@ -295,3 +296,49 @@ Design: `docs/superpowers/specs/2026-12-16-live-table-stage3-design.md`. Check: 
 - **Handouts:** when the DM shows a handout (`HOST.show === "handout"`), the scene carries `handout: { id, w, h }` and the picture follows as a blob `handout:<id>` (scaled to at most 2000 px, encoded once, `liveHandoutBlob`). Players get a pop-up over the table (`#liveHandout`) with Close; it stays closed until a new handout. Back to map removes it.
 - **Player side checks:** `liveFightClean` and `liveHandoutClean` (names at most 60 characters, at most 40 rows, 6 conditions of 24 characters, handout id at most 24 characters and sizes 1 to 4000).
 - Check: `npm run test:live4`.
+
+## Stage 5A: staying connected (2026-12-21)
+
+Design: `docs/superpowers/specs/2026-12-21-live-table-stage5-design.md` (Stage A). Plan: `docs/superpowers/plans/2026-12-21-live-table-stage5a.md`. Check: `npm run test:live5a` (port 8878).
+
+### The screen stays awake (`liveWakeSync`, `03f-live-net.js`)
+
+- While this tab hosts and is visible it holds a screen wake lock (`navigator.wakeLock.request("screen")`, kept in `LIVE_WAKE`).
+- The browser drops the lock when the tab is hidden, so `visibilitychange` asks again when the tab shows.
+- `liveHostStop` (End), `liveHostClosed` and `liveTakenOver` release it. A refusal is silent: the table still works.
+- Browsers without wake locks (`liveWakeCan()` false) do nothing here, and Go live keeps its phone warning for them only.
+
+### Resume after a reload (`liveResume…`, `03g-live-scene.js`)
+
+A reload still ends the table on the server (the connections die with the page; the `pagehide` goodbye is what tells players the DM left). The same tab can go live again by itself:
+
+- **The snapshot:** `sessionStorage["dmforge.liveResume.v1.<user id>"]` = `{ v: 1, camp, tracker, map, gen, at, locked, enforce, blackout, grants, areas }`.
+  - `map` is the live map's id (`liveMapId`); `gen` is a generated map's own settings, so one that was never saved can be opened again.
+  - `grants` are `{ tok, uid, name }`; `areas` are the DM's areas and pinned ones (a player's pinned area keeps its owner). A player's unpinned areas are not kept.
+  - Blackout is kept as well, so a paused table doesn't show the map for a moment after a reload.
+  - The removed list lives with the server's session, so it isn't brought back.
+- **Written** (`liveResumeSave`) at the end of each round of sending (`liveRun`; every setting change ends in `liveRefresh`), when an area is pinned, on the heartbeat, and in `pagehide`, so `at` is the time of the reload.
+- **Removed** (`liveResumeClear`) by `liveHostStop` (the DM's End, or a campaign switch), `liveHostClosed` ("The live table has closed") and `liveTakenOver`. A DM who pressed End never resumes.
+- **At start-up** (`liveResumeBoot`), only when the tab holds a snapshot:
+  1. it waits, on this page's own state only, for the sign-in, the campaign, `Cloud.on` and the linked Tracker campaign, for at most 30 s;
+  2. `liveResumeRead` refuses a snapshot that is 3 minutes old or more, from the future, or malformed; another account, another campaign or a player's role clears it;
+  3. `liveResumeGo` reads `GET /live` once (up to three times, 1.2 s apart, while the old page's goodbye lands). **If a table is still on it does nothing**: a duplicated tab carries a copy of the snapshot and must not take over a running table;
+  4. it opens the map (`liveResumeOpenMap`: the saved map with that id from `mapLibAll`, the linked campaign's first, else the generated map's settings), selects the campaign, `mapMode("run")`;
+  5. it goes live through `liveGoLive(restore, quiet)`, the same path as the Go live button. `liveResumeApply` puts the settings back after Go live's reset and before the table opens, so no player is sent a scene without them. Grants are kept only for tokens still on the map; areas go through `liveAreaClean` again.
+- The players' pages rejoin by themselves as before (`LIVE.auto`, the change counter).
+- **Not in backups, not in `BACKUP_KEYS`:** it is this tab's state for a few minutes.
+
+### Only newly revealed squares are sent (patches)
+
+- **First picture:** the whole player-safe picture, as before: `{ t:"map", id, ppg, px, rev }`, the scene, then the picture `map:<map id>`.
+- **After that** (`liveSyncPeer`): `LIVE_SENT` remembers for each player `picBase` (`livePicBase`), `picFog` (the squares in their picture), `picPpg`, `rev` and `n`.
+  - No square is newly visible (squares were hidden, or revealed again after having been sent): **no picture is sent**. Squares are never "un-sent"; the fog in the scene covers them.
+  - Some are: once the fog has settled (500 ms, `livePicSettled`), `livePatchRect` takes the smallest rectangle of whole squares holding them. The DM sends `{ t:"patch", map, rev, n, x, y, w, h, px }` (squares; `px` pixels a square; `n` counts up from 1 for that picture) and then the picture `patch:<rev>:<n>`.
+  - **A whole picture instead** when: the player has no picture yet (joined, rejoined, said `hello`); the map changed; `livePicBase` changed (the map's size, its look, the found secret doors, the map object or its picture cache, which an edit to a drawn map throws away); or the rectangle covers more than half the map.
+- **The safety rule:** `livePatchPicture` cuts the rectangle out of `liveSafeCanvas`, the same blacked-out canvas whole pictures are encoded from, on whole-pixel square edges. **A patch is never cut from the raw map**, so a square inside the rectangle that this player may not see is solid black before anything is encoded. With lighting on, each player's canvas is made from their own fog (`LIVE_FOGS`), so patches are per player.
+- **The player's page** keeps its picture on a canvas (`LIVEV.mapImg`) and handles pictures one at a time in arrival order (`LIVEV.picQ`, `livePicIn`).
+  - A `patch` header is checked when it arrives: text ids, whole numbers, `px` 1 to 128, nothing over 4,096 px or squares. At most 8 headers wait for their pictures.
+  - `liveMapPatch` draws it only when it is for the map and `rev` the page holds, `n` is the next one, the rectangle is inside the picture, and the decoded picture is exactly `w × px` by `h × px`.
+  - Anything else is dropped and the page asks for a whole picture (`hello`, at most once every 3 s).
+  - A whole picture over 4,096 px a side is ignored. `LIVEV.mapVer` counts every picture or patch drawn (the checks wait on it).
+- **Limits:** a reveal on both sides of the map makes one wide rectangle (a whole picture when it is over half the map); patches are lossy WebP like the pictures, so a faint seam can show at a patch's edge; the player-safe canvas (up to 4,096 px a side) is rebuilt for each round of sending and dropped after it.
