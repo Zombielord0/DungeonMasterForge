@@ -31,6 +31,11 @@
       "status": "pending-approval",
       "sourceSha256": "4a4e795a838df4332138cd8b6842f056c14971d18361022d3575146a7ce7f4ea",
       "reason": "Automatic review rejected upload from partially rejected generation batch due to identity risk. Explicit approval requested for the inspected source."
+    },
+    {
+      "name": "Lord Soth of Sithicus",
+      "status": "generation-blocked",
+      "reason": "Image provider safety system rejected generation. No image produced. Leave pending for authorized review."
     }
   ],
   "verification": {
