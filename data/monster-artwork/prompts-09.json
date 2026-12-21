@@ -1829,25 +1829,33 @@
     "key": "phase spider",
     "name": "Phase Spider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Phase Spider, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/phase-spider-cb244965bfa7.webp",
+    "sha256": "d34fa17a9f9f4940b745853eaf94c14e44dbbac53675f2dddeae56f5a0d00871"
   },
   {
     "key": "philosopher's ghost",
     "name": "Philosopher's Ghost",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Philosopher's Ghost, creature type ooze, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/philosophers-ghost-1f4808a0bec3.webp",
+    "sha256": "a958ca202131f35e6fab00c0cd6b1c157e391a7301ff36fad065315b2537a1f7"
   },
   {
     "key": "phoenix",
     "name": "Phoenix",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Phoenix. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/phoenix-5ffbbbb52019.webp",
+    "sha256": "4d2bce75182980f2d2560d0a2be7cf3f57716d0af2ad5a9add6d79a35110d22e"
   },
   {
     "key": "phoenixborn",
     "name": "Phoenixborn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Phoenixborn, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/phoenixborn-7fe57bf96592.webp",
+    "sha256": "f1bdd1b4f2aa88bf1b01aea758b476b1dc03b2a200ba2c5eb28b07f201687381"
   },
   {
     "key": "phoenixborn sorcerer",
