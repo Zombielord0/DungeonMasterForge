@@ -949,25 +949,33 @@
     "key": "goblin warrior",
     "name": "Goblin Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goblin Warrior, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goblin-warrior-fed1ea36c33f.webp",
+    "sha256": "022b9a649a2a7b13ff5b2f6f02af9974cb6b01ec3f20a9d5bbcfe5e8ebaf48af"
   },
   {
     "key": "godslayer",
     "name": "Godslayer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Godslayer, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/godslayer-5158269d8ce2.webp",
+    "sha256": "bc99ede06bf9fdb5e638529e70c1f6edc5e921189a5b301b7c9cc7308414f796"
   },
   {
     "key": "gold dragon wyrmling",
     "name": "Gold Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gold Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gold-dragon-wyrmling-e2e0ea47e9e3.webp",
+    "sha256": "c69409472db1a6997c853417731071e23746f6dc95cfedc6efb5d5fafa61c01a"
   },
   {
     "key": "gold greatwyrm",
     "name": "Gold Greatwyrm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gold Greatwyrm. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gold-greatwyrm-96685621cbd0.webp",
+    "sha256": "ecbb7671fd6c93eee5bf38f3ef2f9232506dbcf692000a61868903e48c350da8"
   },
   {
     "key": "gold-forged sentinel",
