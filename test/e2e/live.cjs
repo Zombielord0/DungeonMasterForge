@@ -150,14 +150,18 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       // a fog brush stroke (many fog changes in a row) sends the player one new map picture, not one per change
       {
         await pl2.waitForTimeout(800); /* let the picture for the last fog change arrive first */
+        /* stage 5A: only squares the player doesn't have yet are sent, so the stroke reveals 12 squares that are new to them:
+           a fresh whole picture without those squares first, as for a player who has just joined */
+        await dm.evaluate(() => { for (let i = 0; i < 12; i++) HOST.fog[i] = 0; LIVE_SENT.clear(); tokChanged(); });
+        await pl2.waitForTimeout(1500);
         await pl2.evaluate(() => { window.blobs2 = []; window.nScene0 = window.nScene; });
         for (let i = 0; i < 12; i++) {
           await dm.evaluate(i => { HOST.fog[i] = HOST.fog[i] ? 0 : 1; tokChanged(); }, i);
           await dm.waitForTimeout(250); /* a slow brush drag: one change every quarter second for 3 s */
         }
         await pl2.waitForTimeout(1500);
-        const burst = await pl2.evaluate(() => ({ pics: blobs2.filter(id => id.startsWith("map:")).length, scenes: window.nScene - window.nScene0 }));
-        check("a burst of 12 fog changes sends the player 1 or 2 map pictures (each scene still goes at once)", burst.pics >= 1 && burst.pics <= 2 && burst.scenes >= 6, JSON.stringify(burst));
+        const burst = await pl2.evaluate(() => ({ pics: blobs2.filter(id => id.startsWith("map:") || id.startsWith("patch:")).length, whole: blobs2.filter(id => id.startsWith("map:")).length, scenes: window.nScene - window.nScene0 }));
+        check("a burst of 12 fog changes sends the player 1 or 2 map patches, no whole picture (each scene still goes at once)", burst.pics >= 1 && burst.pics <= 2 && burst.whole === 0 && burst.scenes >= 6, JSON.stringify(burst));
         await dm.evaluate(() => { HOST.fog.fill(1); tokChanged(); });
         await pl2.waitForTimeout(800);
       }
@@ -290,9 +294,10 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       // rejoin after the DM reloads
       const n0 = await pl2.evaluate(() => window.nScene);
       await dm.reload(); await ready(dm); await dm.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
-      await dm.waitForTimeout(1500);
+      /* stage 5A: the reloaded page goes live again by itself, on the same map */
+      await dm.waitForFunction(() => LIVE.role === "dm" && !$("#liveEnd").hidden, null, { timeout: 40000 }).catch(() => { });
+      check("after a reload the DM's page goes live again by itself, on the same map in Run", await dm.evaluate(() => LIVE.role === "dm" && MAPMODE.m === "run" && !!currentMap && currentMap.params.seed === "LIV2"));
       await setup("LIV2", false);
-      await dm.click("#liveGo");
       const tR = Date.now();
       await pl2.waitForFunction(n => LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open" && window.nScene > n, n0, { timeout: 20000 }).catch(() => { });
       const back = await pl2.evaluate(n => ({ open: !!(LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open"), more: window.nScene > n }), n0);

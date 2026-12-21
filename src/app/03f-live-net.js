@@ -28,7 +28,7 @@ function liveOnLiveMap() {
    A string over LIVE_IN_MAX is dropped unread, the DM's own types are refused, and each type has a token bucket,
    [burst, ms per token], with "any" covering every message (liveRate). Handlers call liveRate(uid, m.t) themselves. */
 const LIVE_IN_MAX = 2048;
-const LIVE_DM_ONLY = ["scene", "map", "nope", "pulse", "replaced", "removed", "bubble", "rulers"];
+const LIVE_DM_ONLY = ["scene", "map", "patch", "nope", "pulse", "replaced", "removed", "bubble", "rulers"];
 const LIVE_LIMITS = { hello: [2, 2000], move: [8, 125], ping: [1, 400], ruler: [15, 67], area: [3, 2000], areaDel: [5, 500], roll: [3, 1000], dash: [2, 1000], any: [60, 17] };
 const LIVE_RATE = new Map(); /* uid -> Map<type, { n, at }> */
 const LIVE_NOPE_AT = new Map(); /* uid -> when a rate-limited move last got its "nope" (at most one a second) */
@@ -125,13 +125,14 @@ async function liveHostStart() {
     throw new Error("The active campaign changed. Open this campaign again to host it.");
   }
   LIVE.role = "dm"; LIVE.sid = r.data.sid; LIVE.camp=cid; LIVE.tracker=tracker; LIVE.mapId = currentMap ? liveMapId(currentMap) : null; LIVE.pauseSaid = false;
-  liveBeatStart();
+  liveBeatStart(); liveWakeSync();
   await liveFetchOffers();
 }
 async function liveHostStop() {
   liveDropAll();
   LIVE.busy.clear(); const was = LIVE.role === "dm", cid=LIVE.camp, sid=LIVE.sid;
-  LIVE.role = null; LIVE.sid = null; LIVE.camp=null; LIVE.tracker=null; LIVE.mapId = null; liveBeatStop();
+  LIVE.role = null; LIVE.sid = null; LIVE.camp=null; LIVE.tracker=null; LIVE.mapId = null; liveBeatStop(); liveWakeSync();
+  if (typeof liveResumeClear === "function") liveResumeClear(); /* the DM's own End (or a campaign switch): nothing to resume */
   if (typeof liveMoveReset === "function") liveMoveReset();
   if (was && cid) await Portal.api(livePath(sid ? "?sid=" + encodeURIComponent(sid) : "",cid), { method: "DELETE" });
 }
@@ -140,6 +141,24 @@ function liveDropAll() {
   LIVE.ending = true;
   try { for (const [uid, p] of [...LIVE.peers]) liveDrop(uid, p); } finally { LIVE.ending = false; }
 }
+/* Stage 5A (2026-12-21): the hosting screen stays awake. While this tab hosts and is visible it holds a screen wake lock; the
+   browser drops the lock when the tab is hidden, so it is asked for again when the tab shows. End, a closed table and a
+   takeover release it. Browsers without wake locks do nothing here (Go live keeps its phone warning for them). */
+let LIVE_WAKE = null, liveWakeBusy = false;
+const liveWakeCan = () => !!(navigator.wakeLock && typeof navigator.wakeLock.request === "function");
+async function liveWakeSync() {
+  if (!liveWakeCan()) return;
+  if (LIVE.role !== "dm") { const w = LIVE_WAKE; LIVE_WAKE = null; if (w) { try { await w.release(); } catch { } } return; }
+  if (LIVE_WAKE || liveWakeBusy || document.visibilityState !== "visible") return;
+  liveWakeBusy = true;
+  try {
+    const w = await navigator.wakeLock.request("screen");
+    if (LIVE.role !== "dm") { try { await w.release(); } catch { } }
+    else { LIVE_WAKE = w; if (w && w.addEventListener) w.addEventListener("release", () => { if (LIVE_WAKE === w) LIVE_WAKE = null; }); }
+  } catch { /* refused (battery saver, no permission): the table still works */ }
+  finally { liveWakeBusy = false; }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") liveWakeSync(); });
 /* The hosting tab's heartbeat: about once a minute, so a table whose tab crashed or lost its connection (no pagehide)
    counts as off on the server after 3 minutes. A refusal means the table closed (or another tab took it over). */
 function liveBeatStart() { liveBeatStop(); LIVE.beat = setInterval(liveBeat, LIVE_BEAT_EVERY); }
@@ -147,6 +166,7 @@ function liveBeatStop() { clearInterval(LIVE.beat); LIVE.beat = 0; }
 async function liveBeat() {
   if (LIVE.role !== "dm" || !LIVE.sid || !LIVE.camp) { liveBeatStop(); return; }
   const sid = LIVE.sid, cid = LIVE.camp;
+  if (typeof liveResumeSave === "function") liveResumeSave(true); /* keeps the reload snapshot's time fresh */
   const r = await Portal.api(livePath("/beat", cid), { method: "PUT", body: { sid } });
   if (r.status !== 409 || LIVE.role !== "dm" || LIVE.sid !== sid) return;
   const g = await Portal.api(livePath("", cid));
@@ -157,6 +177,7 @@ async function liveBeat() {
    is live. Only this tab's own session: the server ignores an end for a session id that isn't current (a takeover). */
 window.addEventListener("pagehide", () => {
   if (LIVE.role !== "dm" || !LIVE.sid || !LIVE.camp) return;
+  if (typeof liveResumeSave === "function") liveResumeSave(true); /* stage 5A: a reload within 3 minutes goes live again by itself */
   try { fetch("/api/" + livePath("?sid=" + encodeURIComponent(LIVE.sid), LIVE.camp), { method: "DELETE", keepalive: true, credentials: "same-origin" }).catch(() => { }); } catch { }
 });
 /* back from the back/forward cache: that pagehide ended the table, so find out at once */

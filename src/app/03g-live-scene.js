@@ -45,25 +45,31 @@ function livePicId(s) { /* a short hash of the data URL: the same picture always
   return (h >>> 0).toString(36) + (g >>> 0).toString(36) + s.length.toString(36);
 }
 function liveMapPpg(d) { return Math.min(70, Math.floor(4096 / Math.max(d.W, d.H))); }
+/* The player-safe canvas: the map picture with every square this fog hides painted solid black. Whole pictures and patches
+   are both made from it, so nothing a player may not see is ever encoded. */
+function liveSafeCanvas(d, fog, ppg) {
+  /* mapVttPicture can hand back the map's shared cached base (mapBase), whose context still carries a scale. Never draw on
+     it: copy it onto a fresh canvas with no transform, and black out the hidden squares there, in device pixels. */
+  const src = mapVttPicture(d, ppg), cv = document.createElement("canvas");
+  cv.width = Math.round(d.W * ppg); cv.height = Math.round(d.H * ppg);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(src, 0, 0, cv.width, cv.height);
+  // Send a player-safe image, not a private image with only a client-side veil.
+  for (let y=0; y<d.H; y++) for (let x=0; x<d.W;) {
+    if (fog[y*d.W+x] === 1) { x++; continue; }
+    const start=x;
+    while(x<d.W && fog[y*d.W+x] !== 1) x++;
+    ctx.fillStyle = "#000";
+    ctx.fillRect(start*ppg,y*ppg,(x-start)*ppg,ppg);
+  }
+  return cv;
+}
 async function liveMapPicture(d, fog) {
   let ppg = liveMapPpg(d);
   fog = fog || liveFog(d);
   while (true) {
-    /* mapVttPicture can hand back the map's shared cached base (mapBase), whose context still carries a scale. Never draw on
-       it: copy it onto a fresh canvas with no transform, and black out the hidden squares there, in device pixels. */
-    const src = mapVttPicture(d, ppg), cv = document.createElement("canvas");
-    cv.width = Math.round(d.W * ppg); cv.height = Math.round(d.H * ppg);
-    const ctx = cv.getContext("2d");
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(src, 0, 0, cv.width, cv.height);
-    // Send a player-safe image, not a private image with only a client-side veil.
-    for (let y=0; y<d.H; y++) for (let x=0; x<d.W;) {
-      if (fog[y*d.W+x] === 1) { x++; continue; }
-      const start=x;
-      while(x<d.W && fog[y*d.W+x] !== 1) x++;
-      ctx.fillStyle = "#000";
-      ctx.fillRect(start*ppg,y*ppg,(x-start)*ppg,ppg);
-    }
+    const cv = liveSafeCanvas(d, fog, ppg);
     // The fogged squares are solid black on the canvas before it is encoded, so the encoder never sees what's under
     // them: lossy WebP (JPEG where WebP can't be made) is safe and much smaller than PNG. Its only artefacts are faint
     // smudges of the visible squares at their edges. Reduce resolution only if needed to fit the 8 MB channel cap.
@@ -73,6 +79,32 @@ async function liveMapPicture(d, fog) {
     ppg = Math.max(1, Math.floor(ppg * 0.75));
   }
 }
+/* ---- patches (stage 5A, 2026-12-21): after the first whole picture, only the newly revealed squares are sent ---- */
+/* everything but the fog that decides how the map picture looks: the map, its size, its look, the found secret doors, and the
+   map object and its picture cache (an edit to a drawn map throws the cache away). A change here means a whole new picture. */
+const LIVE_OBJ_IDS = new WeakMap(); let liveObjN = 0;
+function liveObjId(o) { if (!o || typeof o !== "object") return 0; let n = LIVE_OBJ_IDS.get(o); if (!n) LIVE_OBJ_IDS.set(o, n = ++liveObjN); return n; }
+function livePicBase(d) {
+  if (d.kind !== "image" && !d._base) d._base = new Map(); /* mapBase would make it on first use: made here so its identity is known before */
+  return [liveMapId(d), d.W + "x" + d.H, d.params.style || "", [...HOST.found].sort().join(";"), liveObjId(d), liveObjId(d._base)].join("|");
+}
+/* the smallest rectangle of whole squares holding every square that is visible now and isn't in the player's picture yet, or null */
+function livePatchRect(have, now, W, H) {
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = y * W + x; if (now[k] === 1 && have[k] !== 1) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+/* A patch is cut from the player-safe canvas (never from the raw map), on whole-square pixel edges, so the squares inside
+   the rectangle that this player may not see are already solid black before anything is encoded. */
+let LIVE_SAFE = null; /* { key, cv }: the latest player-safe canvas, kept only while one round of sending runs */
+async function livePatchPicture(d, fog, ppg, r) {
+  const key = livePicBase(d) + "|" + ppg + "|" + livePicId(fogEncode(fog));
+  if (!LIVE_SAFE || LIVE_SAFE.key !== key) LIVE_SAFE = { key, cv: liveSafeCanvas(d, fog, ppg) };
+  const cv = document.createElement("canvas"); cv.width = r.w * ppg; cv.height = r.h * ppg;
+  cv.getContext("2d").drawImage(LIVE_SAFE.cv, r.x * ppg, r.y * ppg, cv.width, cv.height, 0, 0, cv.width, cv.height);
+  return liveEncodePicture(cv);
+}
+const livePicRev = () => Math.random().toString(36).slice(2, 10) || "r";
 async function liveEncodePicture(cv) {
   const as = type => new Promise(r => cv.toBlob(r, type, 0.85));
   const webp = await as("image/webp");
@@ -134,8 +166,10 @@ function liveSceneFor(uid) {
 }
 
 /* ---- the DM hosts (2026-12-09): Go live, what each player is sent, and the checks on a player's move ---- */
-const LIVE_SENT = new Map(); /* uid -> what that player already has: { scene (JSON), pic (map picture key), pics (token picture ids) } */
-const LIVE_MAPPICS = new Map(); /* map picture key -> Promise<{ blob, ppg }>; only the latest is kept */
+/* uid -> what that player already has: { scene (JSON), pic (map picture key), pics (token picture ids) } and, for patches,
+   picBase (livePicBase when their picture was made), picFog (the squares in their picture), picPpg, rev and n (the last patch) */
+const LIVE_SENT = new Map();
+const LIVE_MAPPICS = new Map(); /* picture base + fog -> Promise<{ blob, ppg }>; only the latest few are kept */
 let liveTimer = 0, liveRunning = false, liveAgain = false;
 /* A fog brush stroke changes the fog many times a second. Each player gets the new fog in the scene at once (50 ms),
    but a new map picture (up to a few MB) only once the fog has stayed still for LIVE_PIC_SETTLE ms, so a drag sends one.
@@ -169,8 +203,10 @@ async function liveRun() {
       liveSweepAreas(); /* a new turn in the fight, or another map: unpinned areas go */
       liveBubblesSweep(); /* another map: its dice bubbles go */
       for (const uid of [...LIVE.peers.keys()]) await liveSyncPeer(uid);
+      if (typeof liveResumeSave === "function") liveResumeSave(); /* stage 5A: the settings a reload brings back */
     } while (liveAgain);
   } catch (e) { console.error("live refresh", e); if (Date.now() - (LIVE.failSaid || 0) > 20000) { LIVE.failSaid = Date.now(); toast("Couldn't update the players' view just now. Try again, or end and restart Go live if it keeps happening."); } } /* QA 2026-12-19 */
+  LIVE_SAFE = null; /* a canvas of up to 4096 px a side: not kept between rounds */
   liveRunning = false;
 }
 function livePicKey(d, fog) { return liveMapId(d) + "|" + livePicId(fogEncode(fog || liveFog(d))) + "|" + [...HOST.found].sort().join(";"); }
@@ -186,20 +222,39 @@ async function liveSyncPeer(uid) {
   if (LIVE.blackout) return;
   const sc = liveSceneFor(uid); if (!sc) return;
   const pf = LIVE_FOGS.get(uid) || liveFog(d), key = livePicKey(d, pf), json = JSON.stringify(sc);
-  let mapPic = null;
+  /* stage 5A: a whole picture for a new map, a new player or a new look; after that only a patch of the newly revealed squares.
+     Squares hidden again are never "un-sent": the fog in the scene covers them. */
+  const base = livePicBase(d), same = !!st.picFog && st.picBase === base && st.picFog.length === pf.length;
+  const fresh = () => liveHostCurrent() && LIVE.peers.get(uid) === p && p.state === "open" && currentMap === d && livePicBase(d) === base && livePicKey(d, LIVE_FOGS.get(uid) || liveFog(d)) === key;
+  let whole = false, patch = null, mapPic = null;
   /* a new map (or a new player) gets its picture at once; a fog change on the same map waits for the fog to settle */
-  if (st.pic !== key && (st.picMap !== sc.map.id || livePicSettled(key))) {
-    if (!LIVE_MAPPICS.has(key)) { while (LIVE_MAPPICS.size >= 12) LIVE_MAPPICS.delete(LIVE_MAPPICS.keys().next().value); LIVE_MAPPICS.set(key, liveMapPicture(d, pf)); }
-    mapPic = LIVE_MAPPICS.get(key);
-    const r = await mapPic;
+  if (!same) whole = st.picMap !== sc.map.id || !st.picFog || livePicSettled(key);
+  else {
+    const r = livePatchRect(st.picFog, pf, d.W, d.H);
+    if (r && livePicSettled(key)) { if (r.w * r.h * 2 > d.W * d.H) whole = true; else patch = r; }
+  }
+  if (whole) {
+    const mk = base + "|" + livePicId(fogEncode(pf));
+    if (!LIVE_MAPPICS.has(mk)) { while (LIVE_MAPPICS.size >= 12) LIVE_MAPPICS.delete(LIVE_MAPPICS.keys().next().value); LIVE_MAPPICS.set(mk, liveMapPicture(d, pf)); }
+    const r = await LIVE_MAPPICS.get(mk);
     if (!r || !r.blob) throw new Error("The player-safe map image couldn't be created");
-    if (!liveHostCurrent() || LIVE.peers.get(uid) !== p || p.state !== "open" || currentMap !== d || livePicKey(d, LIVE_FOGS.get(uid) || liveFog(d)) !== key) return;
-    st.pic = key; st.picMap = sc.map.id;
-    liveSend(uid, { t: "map", id: sc.map.id, ppg: sc.map.ppg });
+    if (!fresh()) return;
+    st.pic = key; st.picMap = sc.map.id; st.picBase = base; st.picFog = pf.slice(); st.picPpg = r.ppg; st.rev = livePicRev(); st.n = 0;
+    /* px: the pixels a square has in this picture (patches come at the same); rev names this picture for its patches */
+    liveSend(uid, { t: "map", id: sc.map.id, ppg: sc.map.ppg, px: r.ppg, rev: st.rev });
     mapPic = r;
   }
   if (json !== st.scene) { st.scene = json; liveSend(uid, sc); }
-  if (mapPic) { if (!liveHostCurrent() || LIVE.peers.get(uid) !== p || p.state !== "open") return; await liveSendBlob(uid, "map:" + sc.map.id, mapPic.blob); }
+  if (mapPic) { if (!liveHostCurrent() || LIVE.peers.get(uid) !== p || p.state !== "open") { st.picFog = null; st.pic = ""; return; } await liveSendBlob(uid, "map:" + sc.map.id, mapPic.blob); }
+  if (patch) {
+    const blob = await livePatchPicture(d, pf, st.picPpg, patch);
+    if (!blob || !fresh() || LIVE_SENT.get(uid) !== st || !st.picFog) return; /* the fog moved on meanwhile: the next round sends what is new then */
+    if (blob.size > LIVE_PIC_MAX) { st.picFog = null; liveAgain = true; return; }
+    for (let y = patch.y; y < patch.y + patch.h; y++) for (let x = patch.x; x < patch.x + patch.w; x++) st.picFog[y * d.W + x] = pf[y * d.W + x] === 1 ? 1 : 0;
+    st.pic = key; st.n++;
+    liveSend(uid, { t: "patch", map: sc.map.id, rev: st.rev, n: st.n, x: patch.x, y: patch.y, w: patch.w, h: patch.h, px: st.picPpg });
+    await liveSendBlob(uid, "patch:" + st.rev + ":" + st.n, blob);
+  }
   if (sc.handout && st.handout !== sc.handout.id) {
     const hb = liveHandoutBlob(sc.handout.id), r = hb ? await hb : null;
     if (r && r.size <= LIVE_PIC_MAX && LIVE.peers.get(uid) === p && p.state === "open") { st.handout = sc.handout.id; await liveSendBlob(uid, "handout:" + sc.handout.id, r); }
@@ -507,7 +562,7 @@ function liveOnAreaDel(who, m) {
 }
 function liveAreaRemove(id) { const i = LIVE_AREAS.findIndex(x => x.id === id); if (i < 0) return false; LIVE_AREAS.splice(i, 1); liveAreasChanged(); return true; }
 /* 📌: a pinned area stays when the turn changes (Spirit Guardians, Cloudkill) */
-function liveAreaPin(id, on) { const a = LIVE_AREAS.find(x => x.id === id); if (!a) return false; a.pin = !!on; liveAreasUi(); mapOverlayDraw(); return true; }
+function liveAreaPin(id, on) { const a = LIVE_AREAS.find(x => x.id === id); if (!a) return false; a.pin = !!on; liveAreasUi(); mapOverlayDraw(); liveResumeSave(); return true; }
 /* a player removed or gone: their areas go too */
 function liveAreasGone(who) {
   const n = LIVE_AREAS.length;
@@ -672,13 +727,13 @@ liveOn("roll", (m, uid) => { if (LIVE.role === "dm") liveOnRoll(uid, m); });
 /* another tab (or this one after a reload) started hosting: this tab stops without ending the new table */
 function liveTakenOver() {
   liveDropAll();
-  LIVE.role = null; LIVE.sid = null; LIVE.camp = null; LIVE.tracker = null; liveBeatStop(); LIVE_SENT.clear(); liveMoveReset(); liveUi();
+  LIVE.role = null; LIVE.sid = null; LIVE.camp = null; LIVE.tracker = null; liveBeatStop(); LIVE_SENT.clear(); liveMoveReset(); liveResumeClear(); liveWakeSync(); liveUi();
   if (typeof toast === "function") toast("Hosting moved to another tab.");
 }
 /* the server says this tab's table is off (ended in another tab, or no heartbeat got through for 3 minutes) */
 function liveHostClosed() {
   liveDropAll();
-  LIVE.role = null; LIVE.sid = null; LIVE.camp = null; LIVE.tracker = null; liveBeatStop(); LIVE_SENT.clear(); liveMoveReset(); liveUi();
+  LIVE.role = null; LIVE.sid = null; LIVE.camp = null; LIVE.tracker = null; liveBeatStop(); LIVE_SENT.clear(); liveMoveReset(); liveResumeClear(); liveWakeSync(); liveUi();
   if (typeof toast === "function") toast("The live table has closed. Press Go live to open it again.");
 }
 /* the Run mode controls */
@@ -780,10 +835,12 @@ $("#liveGrantList").addEventListener("click", e => {
   const b = e.target.closest("[data-live-revoke-player]");
   if (b) liveSetMoveGrant(b.dataset.liveRevokeToken, b.dataset.liveRevokePlayer, false);
 });
-$("#liveGo").addEventListener("click", async () => {
-  if (LIVE.role === "dm") return;
-  if (!currentMap) { toast("Open a map first."); return; }
-  const b = $("#liveGo"); b.disabled = true;
+/* Go live: the button's path, and the path a reload's resume takes (restore puts the saved settings back after the reset and
+   before the table opens, so no player is ever sent a scene without them). True when the table is on. */
+async function liveGoLive(restore, quiet) {
+  if (LIVE.role === "dm") return false;
+  if (!currentMap) { toast("Open a map first."); return false; }
+  const b = $("#liveGo"); b.disabled = true; let ok = false;
   try {
     const linked=Portal.linkedTrackerId();
     if (!linked) throw new Error("Link this map to a campaign before going live.");
@@ -791,16 +848,136 @@ $("#liveGo").addEventListener("click", async () => {
     if (curCampForMap()?.id !== linked) throw new Error("Switch to this map’s campaign before going live.");
     hostLoad(currentMap);
     LIVE_SENT.clear(); LIVE.locked = false; LIVE.blackout = false; liveMoveReset();
+    if (restore) restore();
     await liveHostStart();
-    if (window.matchMedia && matchMedia("(pointer: coarse)").matches && innerWidth < 700) toast("Hosting from a phone works, but the table stops if this screen sleeps. A laptop is steadier.");
+    ok = true;
+    /* the screen is kept awake where the browser can (liveWakeSync); only a phone that can't is warned */
+    if (quiet) { /* the caller says its own words */ }
+    else if (!liveWakeCan() && window.matchMedia && matchMedia("(pointer: coarse)").matches && innerWidth < 700) toast("Hosting from a phone works, but the table stops if this screen sleeps. A laptop is steadier.");
     else toast("You're live. Players can join the table.");
-  } catch (e) { toast(e.message || "Couldn't go live."); }
+  } catch (e) { if (restore) { LIVE.locked = false; LIVE.blackout = false; liveMoveReset(); } toast(e.message || "Couldn't go live."); }
   b.disabled = false; liveUi(); liveRefresh();
-});
+  return ok;
+}
+$("#liveGo").addEventListener("click", () => { liveGoLive(); });
 $("#liveEnd").addEventListener("click", async () => { await liveHostStop(); LIVE_SENT.clear(); liveUi(); toast("The live table has ended."); });
 $("#liveLock").addEventListener("click", () => { LIVE.locked = !LIVE.locked; liveUi(); liveRefresh(); });
 $("#liveBlackout").addEventListener("click", () => { LIVE.blackout = !LIVE.blackout; liveUi(); liveRefresh(); });
 $("#liveEnforce").addEventListener("click", () => { LIVE.enforce = !LIVE.enforce; liveUi(); liveRefresh(); });
+/* ---- resume after a reload (stage 5A, 2026-12-21) ----
+   A reload ends the table (the connections die with the page). This tab keeps a small snapshot in sessionStorage, so the same
+   tab, back within 3 minutes as the same DM of the same campaign, opens the same map in Run and goes live again by itself;
+   the players' pages rejoin by themselves. The one-session settings come back with it: the movement lock, Enforce speed,
+   Blackout, movement grants, and the spell areas that are the DM's or pinned (a player's pinned area keeps its owner).
+   The removed list lives with the server's session, so it isn't brought back. The DM's End, a closed table and a takeover
+   remove the snapshot: a DM who pressed End never resumes. Tab-only state: never in backups. */
+const LIVE_RESUME_KEY = "dmforge.liveResume.v1.", LIVE_RESUME_MS = 3 * 60 * 1000;
+let liveResumeLast = "", liveResumeAt = 0, liveResumeGen = null;
+function liveResumeKey() { const u = window.Portal && Portal.userId && Portal.userId(); return u ? LIVE_RESUME_KEY + u : null; }
+function liveResumeSnap() {
+  const d = currentMap; if (LIVE.role !== "dm" || !LIVE.sid || !LIVE.camp || !LIVE.tracker || !d) return null;
+  const map = LIVE.mapId || liveMapId(d);
+  /* a generated map is rebuilt from its settings, so one that was never saved can still be opened again */
+  if (liveMapId(d) === map && d.kind !== "image" && d.kind !== "drawn") liveResumeGen = { map, gen: { ...d.params } };
+  const s = { v: 1, camp: LIVE.camp, tracker: LIVE.tracker, map, locked: !!LIVE.locked, enforce: !!LIVE.enforce, blackout: !!LIVE.blackout, grants: [], areas: [] };
+  if (liveResumeGen && liveResumeGen.map === map) s.gen = liveResumeGen.gen;
+  for (const [tok, players] of LIVE_MOVE_GRANTS) for (const u of players) if (s.grants.length < 60) s.grants.push({ tok, uid: u, name: LIVE_PLAYER_NAMES.get(u) || "Player" });
+  for (const a of LIVE_AREAS) if (a.owner === "dm" || a.pin) s.areas.push({ ...liveAreaShown(a), map: a.map, owner: a.owner, stamp: a.stamp || null, pin: !!a.pin });
+  return s;
+}
+/* written when a setting changes (every change ends in liveRefresh), on the heartbeat and as the page goes away */
+function liveResumeSave(force) {
+  const k = liveResumeKey(), s = liveResumeSnap(); if (!k || !s) return;
+  const body = JSON.stringify(s), now = Date.now();
+  if (!force && body === liveResumeLast && now - liveResumeAt < 15000) return;
+  liveResumeLast = body; liveResumeAt = now; s.at = now;
+  try { sessionStorage.setItem(k, JSON.stringify(s)); } catch { /* full or blocked: only the resume is lost */ }
+}
+function liveResumeKeys() { const out = []; try { for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i); if (k && k.startsWith(LIVE_RESUME_KEY)) out.push(k); } } catch { } return out; }
+function liveResumeClear() { liveResumeLast = ""; liveResumeGen = null; for (const k of liveResumeKeys()) { try { sessionStorage.removeItem(k); } catch { } } }
+/* the snapshot as read back: only its known fields, or null */
+function liveResumeRead(k) {
+  let s = null; try { s = JSON.parse(sessionStorage.getItem(k) || "null"); } catch { return null; }
+  const str = (v, n) => typeof v === "string" && v.length > 0 && v.length <= n;
+  if (!s || typeof s !== "object" || s.v !== 1 || !str(s.camp, 120) || !str(s.tracker, 120) || !str(s.map, 400) || !Number.isFinite(s.at)) return null;
+  const age = Date.now() - s.at; if (age < 0 || age >= LIVE_RESUME_MS) return null;
+  return s;
+}
+/* put the settings back: called inside liveGoLive, after its reset. Everything is checked again against the map that is open */
+function liveResumeApply(s) {
+  const d = currentMap; if (!d) return;
+  LIVE.locked = s.locked === true; LIVE.enforce = s.enforce === true; LIVE.blackout = s.blackout === true;
+  const toks = mapCampaignTokens(), str = (v, n) => typeof v === "string" && v.length > 0 && v.length <= n;
+  for (const g of Array.isArray(s.grants) ? s.grants.slice(0, 60) : []) {
+    if (!g || !str(g.tok, 80) || !str(g.uid, 120)) continue;
+    const t = toks.find(t => String(t.id) === g.tok); if (!t) continue;
+    let set = LIVE_MOVE_GRANTS.get(g.tok); if (!set) LIVE_MOVE_GRANTS.set(g.tok, set = new Set());
+    set.add(g.uid); LIVE_MOVE_TOKEN_NAMES.set(g.tok, String(t.name)); LIVE_PLAYER_NAMES.set(g.uid, liveCleanText(g.name, 40) || "Player");
+  }
+  for (const a of Array.isArray(s.areas) ? s.areas.slice(0, LIVE_AREA_ALL) : []) {
+    if (!a || a.map !== liveMapId(d) || !str(a.id, 40) || LIVE_AREAS.some(x => x.id === a.id)) continue;
+    const owner = a.owner === "dm" ? "dm" : str(a.owner, 120) ? a.owner : null, c = liveAreaClean(a, d);
+    if (!c || !owner || (owner !== "dm" && a.pin !== true)) continue;
+    LIVE_AREAS.push({ id: a.id, ...c, map: a.map, by: owner === "dm" ? "DM" : liveCleanText(a.by, 40) || "Player", owner, stamp: str(a.stamp, 160) ? a.stamp : null, pin: a.pin === true });
+  }
+}
+/* the saved map with this id (the linked campaign's first), else the generated map's own settings */
+async function liveResumeOpenMap(s) {
+  const idOf = m => { try { return fogKey(m); } catch { return null; } };
+  const own = "c:" + s.tracker, pick = mapLibAll().filter(x => idOf(x.m) === s.map).sort((a, b) => (b.from === own) - (a.from === own))[0];
+  if (pick) await pick.open();
+  else if (s.gen && typeof s.gen === "object" && idOf(s.gen) === s.map) {
+    const g = s.gen, t = (v, n) => String(v == null ? "" : v).slice(0, n);
+    setMapForm({ style: t(g.style, 40), name: t(g.name, 60), theme: t(g.theme, 40), size: t(g.size, 20), rooms: +g.rooms || 10, level: +g.level || 1, party: +g.party || 4, seed: t(g.seed, 60) });
+    HOST.key = null; renderMap();
+  }
+  return !!currentMap && liveMapId(currentMap) === s.map;
+}
+async function liveResumeGo(s) {
+  try {
+    /* A duplicated tab carries a copy of this snapshot: never take over a table that is still on. After a real reload the
+       old page's goodbye has ended it; that goodbye gets a moment to land. One read, up to three times, then nothing more. */
+    for (let i = 0; ; i++) {
+      const g = await Portal.api(livePath("", s.camp));
+      if (!g.ok || !g.data) { liveResumeClear(); return false; }
+      if (!g.data.on) break;
+      if (i >= 2) { liveResumeClear(); return false; }
+      await new Promise(r => setTimeout(r, 1200));
+    }
+    if (LIVE.role) return false; /* the DM pressed Go live meanwhile: that table keeps its own snapshot */
+    if (Portal.campId() !== s.camp || !Portal.isDM() || Portal.linkedTrackerId() !== s.tracker) { liveResumeClear(); return false; }
+    if (location.hash !== "#map") { location.hash = "map"; await new Promise(r => setTimeout(r, 60)); }
+    const opened = await liveResumeOpenMap(s);
+    if (LIVE.role) return false;
+    if (!opened) { liveResumeClear(); toast("The live table stopped when the page reloaded. Open its map and press Go live."); return false; }
+    selectMapCampaign(s.tracker); mapMode("run");
+    const ok = await liveGoLive(() => liveResumeApply(s), true);
+    if (!ok) { liveResumeClear(); return false; }
+    toast("You're live again after the reload. Players rejoin by themselves.");
+    liveUi(); if (currentMap) mapOverlayDraw(); liveResumeSave(true);
+    /* the party's sheets may still be loading: the scenes are worked out again once they are in (sent only if they changed) */
+    for (const ms of [2000, 6000]) setTimeout(liveRefresh, ms);
+    return true;
+  } catch (e) { console.error("live resume", e); liveResumeClear(); return false; }
+}
+/* start-up: only when this tab holds a snapshot. Waits on this page's own state (no network) for the sign-in, the campaign and
+   the DM's Tracker to load, for at most 30 s */
+function liveResumeBoot() {
+  if (!liveResumeKeys().length) return;
+  const t0 = Date.now();
+  const tick = () => {
+    if (!liveResumeKeys().length || LIVE.role) return; /* ended meanwhile, or the DM was quicker */
+    if (Date.now() - t0 > 30000) { liveResumeClear(); return; }
+    const P = window.Portal, u = P && P.userId && P.userId();
+    if (!u || !P.cloud || !P.campId()) { setTimeout(tick, 250); return; }
+    const s = liveResumeRead(LIVE_RESUME_KEY + u);
+    if (!s || s.camp !== P.campId() || !P.isDM()) { liveResumeClear(); return; } /* too old, another account, or another campaign */
+    if ((typeof Cloud !== "undefined" && !Cloud.on) || P.linkedTrackerId() !== s.tracker || !Store.get(s.tracker)) { setTimeout(tick, 250); return; }
+    liveResumeGo(s);
+  };
+  setTimeout(tick, 0);
+}
+liveResumeBoot();
 /* players on the table don't ask the change counter: after each of the DM page's own reads, every connected player is handed
    the counter just read (portal.js calls this; a failed read passes null and sends nothing). Hosting also counts as active. */
 function liveOnDmPulse(p) { if (liveHostCurrent() && p && typeof p === "object") liveSendAll(() => ({ t: "pulse", p })); }

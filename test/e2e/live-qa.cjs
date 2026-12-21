@@ -69,7 +69,8 @@ const PX_HELPER = () => {
     const roomMean = (p, r) => p.evaluate(r => { const k = LIVEV.scene.map.ppg, m = k / 4; return __mean(LIVEV.mapImg, r.x * k + m, r.y * k + m, r.w * k - 2 * m, r.h * k - 2 * m); }, r);
     /* waits for the player's next map picture after a fog change that reveals (or hides) room i */
     const nextPic = async (p, mark) => {
-      await p.waitForFunction(m => LIVEV.mapImg && LIVEV.mapImg !== window[m], mark, { timeout: 15000 }).catch(() => { });
+      /* stage 5A: the picture is one canvas that patches are drawn onto, so "next" is its counter going up */
+      await p.waitForFunction(m => LIVEV.mapImg && LIVEV.mapVer !== window[m], mark, { timeout: 15000 }).catch(() => { });
       await p.waitForTimeout(300);
     };
 
@@ -89,11 +90,11 @@ const PX_HELPER = () => {
       await pia.p.waitForFunction(() => LIVEV.scene && LIVEV.mapImg, null, { timeout: 20000 }).catch(() => { });
       check("fog: the test map is a normal generated map, sent at more than 1 pixel a square with a canvas scale that isn't 1", joined === true && m.ppg > 1 && m.ppg / m.cs !== 1 && m.rooms.length >= 3, JSON.stringify({ joined, ppg: m.ppg, cs: m.cs, rooms: m.rooms.length }));
       // b. a fresh, all-fogged map: revealing room 1, then room 2, shows them in the player's picture
-      await pia.p.evaluate(() => { window.__img0 = LIVEV.mapImg; });
+      await pia.p.evaluate(() => { window.__img0 = LIVEV.mapVer; });
       await setFog([0]);
       await nextPic(pia.p, "__img0");
       const b1 = await roomMean(pia.p, m.rooms[0]);
-      await pia.p.evaluate(() => { window.__img1 = LIVEV.mapImg; });
+      await pia.p.evaluate(() => { window.__img1 = LIVEV.mapVer; });
       await setFog([0, 1]);
       await nextPic(pia.p, "__img1");
       const b2 = await roomMean(pia.p, m.rooms[1]), b2a = await roomMean(pia.p, m.rooms[0]);
@@ -103,7 +104,7 @@ const PX_HELPER = () => {
       check("fog: the Roll20 export after the live table masked the fog isn't blacked out (same as before going live)", exp0 > 30 && Math.abs(exp1 - exp0) < 2, JSON.stringify({ before: exp0, after: exp1, ppg: m.ppg }));
       // a. everything revealed except one room: that room is black in the picture the player receives, the others aren't
       const hid = m.rooms.length - 1, shown = m.rooms.map((_, i) => i).filter(i => i !== hid);
-      await pia.p.evaluate(() => { window.__img2 = LIVEV.mapImg; });
+      await pia.p.evaluate(() => { window.__img2 = LIVEV.mapVer; });
       /* a fresh cached base, so this check stands on its own (QA-1) rather than on the black left by the one above (QA-2) */
       await dm.evaluate(hid => { const d = currentMap, r = d.rooms[hid]; d._base = null; HOST.fog.fill(1); for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) HOST.fog[y * d.W + x] = 0; tokChanged(); }, hid);
       await nextPic(pia.p, "__img2");
@@ -248,6 +249,9 @@ const PX_HELPER = () => {
       const on0 = await liveOnServer(pia.p);
       check("close: the player is at the table and the other player sees the banner", bannerUp && on0.on === true && await pia.p.evaluate(() => LIVE.peers.get("dm")?.state === "open"), JSON.stringify(on0));
       const t0 = Date.now();
+      /* stage 5A: a reload within 3 minutes would go live again by itself (test:live5a). This check is about a table whose tab
+         went away, so the tab's resume snapshot is dropped as the page goes, as if the tab had been closed and opened later */
+      await dm.evaluate(() => window.addEventListener("pagehide", () => liveResumeClear()));
       await dm.reload(); await ready(dm);
       const told = await pia.p.waitForFunction(() => { const o = document.querySelector("#livePaused"); return o && !o.hidden && /has closed/.test(o.textContent) && !document.getElementById("liveBanner"); }, null, { timeout: 12000 }).then(() => true).catch(() => false);
       const tTold = Date.now() - t0;

@@ -1,9 +1,9 @@
 /* The Live table, the player's side (2026-12-09, docs/superpowers/specs/2026-12-08-live-table-design.md).
    #live shows the DM's map full screen: the map picture, the DM's fog as black, tokens (drawn with tokenDraw), names as canvas text only.
-   Messages in: scene (with the spell areas), map + its picture, token pictures, ping, nope, rulers (others' shared rulers), bubble (dice).
+   Messages in: scene (with the spell areas), map + its picture, patch + its picture (stage 5A), token pictures, ping, nope, rulers (others' shared rulers), bubble (dice).
    Messages out: move (squares), ping (fractions 0-1), hello, ruler (squares, only with Share on and while held), area, areaDel, roll.
    Nothing here puts text from the table into HTML. Check: npm run test:live. */
-const LIVEV = { scene: null, mapImg: null, mapImgId: null, pics: new Map(), zoom: 1, panX: 0, panY: 0, fitted: "", drag: null, mode: "move", showNames: false, hover: null, pointers: new Map(), pending: null, pings: [], had: false, raf: 0, hold: 0, pinch: null,
+const LIVEV = { scene: null, mapImg: null, mapImgId: null, mapNext: null, mapRev: null, mapPx: 0, mapN: 0, mapVer: 0, patches: new Map(), picQ: Promise.resolve(), picAsked: 0, pics: new Map(), zoom: 1, panX: 0, panY: 0, fitted: "", drag: null, mode: "move", showNames: false, hover: null, pointers: new Map(), pending: null, pings: [], had: false, raf: 0, hold: 0, pinch: null,
   ruler: null, rulers: new Map(), share: false, rulerOut: { last: 0, timer: 0, keep: 0, sent: false },
   area: { shape: "sphere", size: 20, width: 5 }, areaDraft: null, areaAt: 0,
   statusOpen: false, statusId: null, markHint: null, markHintT: 0,
@@ -483,15 +483,60 @@ liveOn("scene", m => {
   if (LIVEV.drag && !m.tokens.some(t => t.id === LIVEV.drag.id)) LIVEV.drag = null;
   liveHud(); liveTurnsUi(); liveHandoutUi(); liveRedraw();
 });
-liveOn("map", m => { if (LIVE.role === "player" && m && typeof m.id === "string" && LIVEV.mapImgId !== m.id) { LIVEV.mapImg = null; } });
-liveOn("dark", m => { if (LIVE.role !== "player" || !m) return; LIVEV.dark = m.on === true; liveOverlay(); });
-liveOn("blob", async m => {
-  if (LIVE.role !== "player" || !m || !m.blob) return;
-  let bmp; try { bmp = await createImageBitmap(m.blob); } catch { return; }
-  if (String(m.id).startsWith("handout:")) { LIVEV.handoutImg = bmp; LIVEV.handoutId = String(m.id).slice(8); liveHandoutUi(); if (location.hash !== "#live") toast("The DM sent a handout. Open the Live table to read it."); return; }
-  if (String(m.id).startsWith("map:")) { LIVEV.mapImg = bmp; LIVEV.mapImgId = String(m.id).slice(4); }
-  else { LIVEV.pics.set(String(m.id), bmp); while (LIVEV.pics.size > LIVE_PIC_MAXN) LIVEV.pics.delete(LIVEV.pics.keys().next().value); }
+/* ---- the map picture and its patches (stage 5A, 2026-12-21) ----
+   The first picture for a map comes whole ({ t:"map", id, px, rev } then the picture "map:<id>") and is kept on a canvas.
+   After that the DM sends only newly revealed squares: { t:"patch", map, rev, n, x, y, w, h, px } then the picture
+   "patch:<rev>:<n>", drawn onto that canvas at its squares. Pictures are handled one at a time in the order they arrive.
+   A patch that doesn't fit (another map or picture, out of order, off the map, the wrong size) is dropped, and the DM is
+   asked for a whole picture again. */
+const LIVE_PATCH_OK = /^[a-z0-9]{1,16}$/, LIVE_PIC_SIDE = 4096;
+liveOn("map", m => {
+  if (LIVE.role !== "player" || !m || typeof m.id !== "string" || m.id.length > 400) return;
+  if (LIVEV.mapImgId !== m.id) LIVEV.mapImg = null;
+  LIVEV.mapNext = { id: m.id, rev: typeof m.rev === "string" && LIVE_PATCH_OK.test(m.rev) ? m.rev : null, px: Number.isInteger(m.px) && m.px >= 1 && m.px <= 128 ? m.px : 0 };
+});
+liveOn("patch", m => {
+  if (LIVE.role !== "player" || !m || typeof m.map !== "string" || m.map.length > 400 || typeof m.rev !== "string" || !LIVE_PATCH_OK.test(m.rev)) return;
+  if (![m.n, m.x, m.y, m.w, m.h, m.px].every(Number.isInteger) || m.n < 1 || m.n > 1e6 || m.x < 0 || m.y < 0 || m.w < 1 || m.h < 1 || m.px < 1 || m.px > 128) return;
+  if (m.x + m.w > LIVE_PIC_SIDE || m.y + m.h > LIVE_PIC_SIDE || m.w * m.px > LIVE_PIC_SIDE || m.h * m.px > LIVE_PIC_SIDE) return;
+  while (LIVEV.patches.size >= 8) LIVEV.patches.delete(LIVEV.patches.keys().next().value);
+  LIVEV.patches.set(m.rev + ":" + m.n, { map: m.map, rev: m.rev, n: m.n, x: m.x, y: m.y, w: m.w, h: m.h, px: m.px });
+});
+/* ask the DM for a whole picture again (the DM's page limits how often a hello counts) */
+function livePicAsk() { const now = Date.now(); if (now - LIVEV.picAsked < 3000) return; LIVEV.picAsked = now; liveSend("dm", { t: "hello" }); }
+/* draw one patch onto the map picture; false when it doesn't belong there */
+function liveMapPatch(meta, bmp) {
+  const cv = LIVEV.mapImg, px = meta.px;
+  if (!cv || !cv.getContext || LIVEV.mapImgId !== meta.map || !LIVEV.mapRev || LIVEV.mapRev !== meta.rev || LIVEV.mapPx !== px || meta.n !== LIVEV.mapN + 1) return false;
+  const W = cv.width / px, H = cv.height / px;
+  if (!Number.isInteger(W) || !Number.isInteger(H) || meta.x + meta.w > W || meta.y + meta.h > H) return false;
+  if (bmp.width !== meta.w * px || bmp.height !== meta.h * px) return false;
+  cv.getContext("2d").drawImage(bmp, meta.x * px, meta.y * px);
+  LIVEV.mapN = meta.n; LIVEV.mapVer++;
+  return true;
+}
+async function livePicIn(id, blob, meta) {
+  let bmp; try { bmp = await createImageBitmap(blob); } catch { if (id.startsWith("patch:")) livePicAsk(); return; }
+  if (LIVE.role !== "player") return;
+  if (id.startsWith("handout:")) { LIVEV.handoutImg = bmp; LIVEV.handoutId = id.slice(8); liveHandoutUi(); if (location.hash !== "#live") toast("The DM sent a handout. Open the Live table to read it."); return; }
+  if (id.startsWith("map:")) {
+    if (bmp.width < 1 || bmp.height < 1 || bmp.width > LIVE_PIC_SIDE || bmp.height > LIVE_PIC_SIDE) return;
+    /* kept on a canvas, so patches can be drawn onto it */
+    const cv = document.createElement("canvas"); cv.width = bmp.width; cv.height = bmp.height; cv.getContext("2d").drawImage(bmp, 0, 0);
+    LIVEV.mapImg = cv; LIVEV.mapImgId = id.slice(4); LIVEV.mapRev = meta ? meta.rev : null; LIVEV.mapPx = meta ? meta.px : 0; LIVEV.mapN = 0; LIVEV.mapVer++;
+  }
+  else if (id.startsWith("patch:")) { if (!meta || !liveMapPatch(meta, bmp)) { livePicAsk(); return; } }
+  else { LIVEV.pics.set(id, bmp); while (LIVEV.pics.size > LIVE_PIC_MAXN) LIVEV.pics.delete(LIVEV.pics.keys().next().value); }
   liveRedraw();
+}
+liveOn("dark", m => { if (LIVE.role !== "player" || !m) return; LIVEV.dark = m.on === true; liveOverlay(); });
+liveOn("blob", m => {
+  if (LIVE.role !== "player" || !m || !m.blob) return;
+  /* which header this picture belongs to is settled now, in arrival order; the decoding waits its turn */
+  const id = String(m.id); let meta = null;
+  if (id.startsWith("map:")) { const h = LIVEV.mapNext; meta = h && h.id === id.slice(4) ? h : null; }
+  else if (id.startsWith("patch:")) { meta = LIVEV.patches.get(id.slice(6)) || null; LIVEV.patches.delete(id.slice(6)); }
+  LIVEV.picQ = LIVEV.picQ.then(() => livePicIn(id, m.blob, meta)).catch(() => { });
 });
 liveOn("ping", m => {
   if (LIVE.role !== "player" || !m || typeof m.x !== "number" || typeof m.y !== "number" || !(m.x >= 0 && m.x <= 1 && m.y >= 0 && m.y <= 1)) return;
