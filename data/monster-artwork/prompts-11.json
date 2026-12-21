@@ -59,25 +59,33 @@
     "key": "sea spawn",
     "name": "Sea Spawn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sea Spawn. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sea-spawn-54ec8babe803.webp",
+    "sha256": "f8f9531f4594eeef72369397660290822bac9f6f193e83c23c84c38d366d3349"
   },
   {
     "key": "seahorse",
     "name": "Seahorse",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Seahorse, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/seahorse-2db0ff990723.webp",
+    "sha256": "c3cfb60615aa913d2c614f06a0e225fe84f90c435e79f391fbc16fec9b82fd46"
   },
   {
     "key": "seahorse, giant",
     "name": "Seahorse, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Seahorse, Giant, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/seahorse-giant-032d274f9623.webp",
+    "sha256": "73c5543af55b0903c9583071ac5c2de8e3768c7bda8c71e33fc7134ee17f8869"
   },
   {
     "key": "selang",
     "name": "Selang",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Selang, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/selang-c971583c091f.webp",
+    "sha256": "6453bc4581bc966a4251679ac87540c7c97fa389bf5774f7a82f317fb13fd3b0"
   },
   {
     "key": "sentinel in darkness",
