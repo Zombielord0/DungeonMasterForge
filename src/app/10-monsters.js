@@ -875,6 +875,18 @@ function renderBestiary() {
     h += bsRow(m);
   }
   $("#bsList").innerHTML = byCR ? h + `</div>` : `<div class="sec sp-group">${h}</div>`;
+  bsArt($("#bsList"));
+}
+/* The monster's picture at the top of each open row: the DM's own (shared with its Compendium entry), else the site's
+   painted one for printed monsters, with Add / Use my own / Replace / Remove image (13g1-monster-art.js, 2026-12-20). */
+function bsArt(root) {
+  for (const detail of root.querySelectorAll(".sp-row.open > .sp-detail")) {
+    const m = bsFind(detail.parentElement.dataset.id), ed = m?.id.split("-")[0];
+    /* rows opened one by one only: Expand all would load every monster's picture at once */
+    if (!m || !BS.open.has(m.id) || detail.querySelector(".compendium-monster-art")) continue;
+    const identity = ed === "custom" ? m.key && ["custom", m.key] : ["printing", bsPrintingRef(m, ed)];
+    if (identity) mountEntityArt(detail, m.n, identity, "monster", ed === "custom" ? null : m.n);
+  }
 }
 let bsTimer = null;
 const bsRerender = () => { clearTimeout(bsTimer); bsTimer = setTimeout(renderBestiary, 110); };
@@ -912,7 +924,7 @@ const bsRerender = () => { clearTimeout(bsTimer); bsTimer = setTimeout(renderBes
     else if (b.dataset.bs === "edit") { mbEditFrom(m); return; }
     else if (b.dataset.bs === "copy") { try { await navigator.clipboard.writeText(bsText(m, m.id.split("-")[0])); toast(`${m.n} copied`); } catch { toast("Couldn't copy here"); } return; }
     else { BS.open.has(m.id) ? BS.open.delete(m.id) : BS.open.add(m.id); if (BS.expandAll && !BS.open.has(m.id)) { BS.expandAll = false; $("#bsExpand").textContent = "Expand all"; } }
-    const row = $(`#bsList .sp-row[data-id="${m.id}"]`); if (row) { const n = row.querySelector("input") && row.querySelector("input").value; row.outerHTML = bsRow(m); const i = $(`#bsN-${m.id}`); if (i && n) i.value = n; }
+    const row = $(`#bsList .sp-row[data-id="${m.id}"]`); if (row) { const n = row.querySelector("input") && row.querySelector("input").value; row.outerHTML = bsRow(m); const i = $(`#bsN-${m.id}`); if (i && n) i.value = n; const fresh = $(`#bsList .sp-row[data-id="${m.id}"]`); if (fresh) bsArt(fresh.parentElement); }
   };
   $("#bsList").addEventListener("click", act);
   $("#bsList").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".sp-head")) { e.preventDefault(); act(e); } });

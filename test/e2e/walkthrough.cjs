@@ -31,7 +31,7 @@ const log = (...a) => console.log(...a);
   await ava.click("#gateForm button[type=submit]");
   await ava.fill("#jCode", code.toLowerCase());
   await ava.screenshot({ path: SP + "/3-join-mobile.png" });
-  await ava.click("#joinForm button");
+  await ava.click("#joinForm button"); await ava.click('#partyPick [data-pick="later"]');
   await ava.waitForSelector("#gate:not(.open)", { state: "attached" });
   log("player nav:", await ava.$$eval("nav a:not([hidden])", a => a.map(x => x.textContent.trim()).join(", ")), "| hash view:", await ava.$eval("section.view.active", s => s.id));
   await ava.goto(URL + "#tracker"); log("player at #tracker lands on:", await ava.$eval("section.view.active", s => s.id));

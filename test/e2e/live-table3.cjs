@@ -29,7 +29,7 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
     const join = async (name, email, code) => {
       const ctx = await mkCtx(), p = await ctx.newPage(); watch(p, name.toLowerCase());
       await signUp(p, name, email); await p.waitForSelector("#jCode");
-      await p.fill("#jCode", code); await p.fill("#jName", name); await p.click("#joinForm button[type=submit]");
+      await p.fill("#jCode", code); await p.fill("#jName", name); await p.click("#joinForm button[type=submit]"); await p.click('#partyPick [data-pick="later"]');
       await p.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
       const id = await p.evaluate(async () => (await (await fetch("/api/me")).json()).user.id);
       return { p, id };

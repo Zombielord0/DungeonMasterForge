@@ -26,7 +26,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const code = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].code);
     const pl = await mk("pia");
     await signUp(pl, "Pia", "pia@example.com"); await pl.waitForSelector("#jCode");
-    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]");
+    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]"); await pl.click('#partyPick [data-pick="later"]');
     await pl.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
 
     // ---- the player has the tab and can make a feat

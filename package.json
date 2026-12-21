@@ -99,6 +99,7 @@
     "test:approval-inbox": "node tools/build.mjs --quiet && node test/e2e/approval-inbox.cjs",
     "test:default-portraits": "node tools/build.mjs --quiet && node test/e2e/default-portraits.cjs",
     "test:account-art": "node tools/build.mjs --quiet && node test/e2e/account-art.cjs",
+    "test:monster-site-art": "node tools/build.mjs --quiet && node test/e2e/monster-site-art.cjs",
     "test:chat": "node tools/build.mjs --quiet && node test/e2e/chat.cjs",
     "test:hbreq": "node tools/build.mjs --quiet && node test/e2e/hb-requests.cjs",
     "test:live-integration": "node tools/build.mjs --quiet && node test/e2e/live-integration.cjs",
@@ -149,6 +150,7 @@
     "test:c5-spells": "node tools/build.mjs --quiet && node test/e2e/c5-spells.cjs",
     "test:c7-items": "node tools/build.mjs --quiet && node test/e2e/c7-items.cjs",
     "test:item-qa": "node tools/build.mjs --quiet && node test/e2e/item-qa.cjs",
+    "test:join-pick": "node tools/build.mjs --quiet && node test/e2e/join-pick.cjs",
     "art:registry": "node tools/monster-art-registry.mjs",
     "art:verify": "node tools/monster-art-verify.mjs"
   },

@@ -43,7 +43,7 @@ const PX_HELPER = () => {
     const join = async (phone, name) => {
       const ctx = await mkCtx(phone), p = await ctx.newPage(); watch(p, name);
       await signUp(p, name, name.toLowerCase() + "@example.com"); await p.waitForSelector("#jCode");
-      await p.fill("#jCode", code); await p.fill("#jName", name); await p.click("#joinForm button[type=submit]");
+      await p.fill("#jCode", code); await p.fill("#jName", name); await p.click("#joinForm button[type=submit]"); await p.click('#partyPick [data-pick="later"]');
       await p.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
       return { ctx, p, id: await p.evaluate(async () => (await (await fetch("/api/me")).json()).user.id) };
     };

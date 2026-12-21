@@ -10,6 +10,9 @@ if (!URL.canParse(process.argv[2] || "")) { console.error("Usage: npm run art:ve
 const base = new URL(process.argv[2]);
 if (base.protocol !== "https:" && base.hostname !== "localhost") throw new Error("Use an https:// site address");
 const origin = base.origin, secret = process.env.MONSTER_ART_WORKER_SECRET || "";
+if (secret && (base.protocol !== "https:" || base.hostname !== "deploy-preview-50--realmsunbound-rpg.netlify.app" || base.port)) {
+  throw new Error("Refusing to send the worker secret anywhere except Realms Unbound Deploy Preview #50.");
+}
 const sum = b => createHash("sha256").update(b).digest("hex");
 let failed = false;
 const check = (ok, label) => { console.log(`${ok ? "PASS" : "FAIL"}  ${label}`); if (!ok) failed = true; };
@@ -24,14 +27,14 @@ if (!secret) console.log("SKIP  upload test: MONSTER_ART_WORKER_SECRET is not se
 else {
   const img = readFileSync(new URL("../test/fixtures/monster-art-lossless.webp", import.meta.url)), id = randomUUID();
   const auth = { authorization: `Bearer ${secret}` }, url = `${origin}/monster-art/v1/test/${id}`;
-  const put = await fetch(url, { method: "PUT", headers: { ...auth, "content-type": "image/webp", "x-content-sha256": sum(img) }, body: img });
+  const put = await fetch(url, { method: "PUT", redirect: "error", headers: { ...auth, "content-type": "image/webp", "x-content-sha256": sum(img) }, body: img });
   const pj = await put.json().catch(() => ({}));
   check(put.status === 201 && pj.verified === true && pj.sha256 === sum(img), `upload __test/${id}.webp: ${put.status} ${pj.status ?? pj.error ?? ""}`);
-  const get = await fetch(url, { headers: auth }), back = Buffer.from(await get.arrayBuffer());
+  const get = await fetch(url, { redirect: "error", headers: auth }), back = Buffer.from(await get.arrayBuffer());
   check(get.status === 200 && back.equals(img), `read back ${get.status}, ${back.length} bytes, sha256 match ${sum(back) === sum(img)}`);
-  const del = await fetch(url, { method: "DELETE", headers: auth });
+  const del = await fetch(url, { method: "DELETE", redirect: "error", headers: auth });
   check(del.status === 200, `deleted only the test key: ${del.status}`);
-  const gone = await fetch(url, { headers: auth });
+  const gone = await fetch(url, { redirect: "error", headers: auth });
   check(gone.status === 404, `test key gone: ${gone.status}`);
 }
 process.exit(failed ? 1 : 0);
