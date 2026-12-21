@@ -315,25 +315,33 @@
     "key": "war ostrich",
     "name": "War Ostrich",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of War Ostrich, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/war-ostrich-594d9617d661.webp",
+    "sha256": "c5bca9235017e48e8cb333e53ac43bef0b37f1094781f5d878db0517ed080754"
   },
   {
     "key": "war priest",
     "name": "War Priest",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of War Priest. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/war-priest-2f1799f01f0b.webp",
+    "sha256": "63ea5e4cda3f9bf813c90c0d146c27673da729aeb5641274f19588cec4873ced"
   },
   {
     "key": "war wyvern",
     "name": "War Wyvern",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of War Wyvern, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/war-wyvern-7362901a9cd5.webp",
+    "sha256": "335bfc1c34e0c12b494dde4afb965d2308702e4f97dfb0402a7dad560ec83180"
   },
   {
     "key": "wardu",
     "name": "Wardu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wardu, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wardu-b6fa6b5fddae.webp",
+    "sha256": "48ea565bf292d65f48f2b322d59b68b98c069e3157fb24ef18d1ac8c7507d50d"
   },
   {
     "key": "warforged colossus",
