@@ -1759,31 +1759,41 @@
     "key": "moonlit king",
     "name": "Moonlit King",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moonlit King, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moonlit-king-2c03b0338973.webp",
+    "sha256": "ef4d7d1964a440ea0cede67767845c5d05e370764ffcaeb96ecfe826120f0775"
   },
   {
     "key": "moonstone dragon wyrmling",
     "name": "Moonstone Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moonstone Dragon Wyrmling. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moonstone-dragon-wyrmling-148843df80c0.webp",
+    "sha256": "93d1535434241a6ac4a3d31cbf3599f75eb603d947d6e652b692a8cf2fbe1963"
   },
   {
     "key": "moonweb",
     "name": "Moonweb",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moonweb, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moonweb-e50ed0aba7fe.webp",
+    "sha256": "fcb3c98e016ec543286b82c10fe42ca450dd42f7212633e3bfcc1ac7e1ceb69a"
   },
   {
     "key": "moppet",
     "name": "Moppet",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moppet, creature type construct, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moppet-b440b0b5593d.webp",
+    "sha256": "f594624eaada4d700cf73cdfbee21b3ac000a15f7e9bce7883a42da9339461e1"
   },
   {
     "key": "mordakhesh",
     "name": "Mordakhesh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mordakhesh. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mordakhesh-2ff20741aa4e.webp",
+    "sha256": "8da1886b13926795b5501c23ce0460d835b7fd24101b39e2238265df190d853e"
   },
   {
     "key": "mordant snare",
