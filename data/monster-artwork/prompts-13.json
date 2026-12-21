@@ -443,25 +443,33 @@
     "key": "warrior infantry",
     "name": "Warrior Infantry",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warrior Infantry, creature type humanoid, size medium or small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warrior-infantry-99d3eb3d8414.webp",
+    "sha256": "00a314b22678e80bceefe197129933e9b6504d9249067e69c3be81643753931d"
   },
   {
     "key": "warrior veteran",
     "name": "Warrior Veteran",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warrior Veteran, creature type humanoid, size medium or small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warrior-veteran-293a27e40708.webp",
+    "sha256": "3650bb70860236ebeda5a51630454d6d19db549d6bb6ccee4429139ec7f01143"
   },
   {
     "key": "wasteland dragon wyrmling",
     "name": "Wasteland Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wasteland Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wasteland-dragon-wyrmling-6c7a5a8a5286.webp",
+    "sha256": "407739275e466f15489eb94485c279aa18f063aee86af614c81cd57b19d1c5a2"
   },
   {
     "key": "wastrilith",
     "name": "Wastrilith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wastrilith. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wastrilith-31be47034eaa.webp",
+    "sha256": "04f658a043c5af45b48d38f716aaaa3083b8a85321cb70d4c1845863d06f4e2d"
   },
   {
     "key": "water elemental",
