@@ -1533,7 +1533,9 @@
     "key": "owl, giant",
     "name": "Owl, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Owl, Giant, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/owl-giant-7a0b857f9203.webp",
+    "sha256": "b3a75a3e1443d594a9baf91b1eea2eaf9cdd6084ca3ebfeba1f6c56b794efeb0"
   },
   {
     "key": "owlbear",
