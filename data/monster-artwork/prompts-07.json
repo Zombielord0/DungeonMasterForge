@@ -1627,31 +1627,41 @@
     "key": "kobold",
     "name": "Kobold",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-5d9dc8937c14.webp",
+    "sha256": "a2fa15c20b49932d796e3561c3aab813e329684b36ec774495c3e9a9019b1c12"
   },
   {
     "key": "kobold alchemist",
     "name": "Kobold Alchemist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold Alchemist, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-alchemist-2444f3aaf82a.webp",
+    "sha256": "e1ae97555b5b9b640a1e86fe994eba1bf6517804c139be5804e5084b0db4ecc7"
   },
   {
     "key": "kobold chieftain",
     "name": "Kobold Chieftain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold Chieftain, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-chieftain-a5db165f288f.webp",
+    "sha256": "b397acdc90faf4a1371926f707175d4fbd47df7486c9ecc6857eb45af7b4d3f3"
   },
   {
     "key": "kobold dragonshield",
     "name": "Kobold Dragonshield",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold Dragonshield. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-dragonshield-78deb66557e6.webp",
+    "sha256": "2b8e8f725deeb91f37e5b70abc7866402d9355267fe92f75a194edc89c727f2a"
   },
   {
     "key": "kobold inventor",
     "name": "Kobold Inventor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold Inventor. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-inventor-4be410d66007.webp",
+    "sha256": "8f0eb59e1edec084f95fbcddec526bac603a9458779446cb4abcb0f3b69a071e"
   },
   {
     "key": "kobold scale sorcerer",
