@@ -157,5 +157,13 @@
   ],
   "verification": {
     "reason": "Verified assets are recorded only after authenticated storage and public checksum readback. Pending entries remain unverified."
+  },
+  "lastStorageAudit": {
+    "checkedAt": "2026-12-21T23:56:41.1582361Z",
+    "snapshotSha256": "d487a77d378a398ef529fb713ccc4e3cba266b72beb2a6ada73a590b06b8d50b",
+    "checked": 3237,
+    "verified": 3237,
+    "issues": 0,
+    "scope": "Strong-consistency Netlify blob readback, content SHA256 and metadata SHA256"
   }
 }
