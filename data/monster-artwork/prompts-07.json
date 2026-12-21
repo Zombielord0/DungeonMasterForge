@@ -1947,31 +1947,41 @@
     "key": "kuo-toa whip",
     "name": "Kuo-toa Whip",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kuo-toa Whip, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kuo-toa-whip-cf97e70840f1.webp",
+    "sha256": "e4f886adfe18d7626f794dbb167403244ceede37d1e840d4d154810926928da4"
   },
   {
     "key": "kuunganisha",
     "name": "Kuunganisha",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kuunganisha, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kuunganisha-c04eca226573.webp",
+    "sha256": "fa1ea6426667eb1232d42478d9e42e868ea4d613a813cae47b44f3a896c8021c"
   },
   {
     "key": "labyrinth keeper",
     "name": "Labyrinth Keeper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Labyrinth Keeper, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/labyrinth-keeper-1eef7bcaf0bf.webp",
+    "sha256": "a8d04f25ad7f906db1981d2d141f1bac1693b921b1c3a1dd27e529cf74e54f9d"
   },
   {
     "key": "lacedon ghoul",
     "name": "Lacedon Ghoul",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lacedon Ghoul, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lacedon-ghoul-e07bcb724d2f.webp",
+    "sha256": "827684a5773c8e5a4eb8f6d87df5e30d34690c80c80d11af3f923818c971d9a8"
   },
   {
     "key": "lady illmarrow",
     "name": "Lady Illmarrow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lady Illmarrow. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lady-illmarrow-107d5d4f60e3.webp",
+    "sha256": "ee37f529fc68520acc1ecb0267767b0479de5b334c6eceb3818b18e1868dce47"
   },
   {
     "key": "lady in white",
