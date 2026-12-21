@@ -195,31 +195,41 @@
     "key": "nagpa",
     "name": "Nagpa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nagpa. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nagpa-b5089d6643f0.webp",
+    "sha256": "73ba7a282f3f1fda64e879a28db3a4edd574a627258c621efc9ff97f641acb9c"
   },
   {
     "key": "naiad",
     "name": "Naiad",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Naiad. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/naiad-732b5054057f.webp",
+    "sha256": "2cde167db7d12c9766ee0c7aec08d86054546eb3f6e9d36a4505b025fabc1693"
   },
   {
     "key": "naina",
     "name": "Naina",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Naina, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/naina-839abffdcf19.webp",
+    "sha256": "bc55c627cac83f182440e442b4b1707eb92a6e2bbf3fba47f10a75ac2a531193"
   },
   {
     "key": "naizu-ha",
     "name": "Naizu-Ha",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Naizu-Ha, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/naizu-ha-453f354eac41.webp",
+    "sha256": "85989f49533fffc0fd2c6927d87e79c164fbcfbfc552f0deca3208980d13e0cd"
   },
   {
     "key": "nalfeshnee",
     "name": "Nalfeshnee",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nalfeshnee, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nalfeshnee-9de11a3ce8cf.webp",
+    "sha256": "d857f48f9881af3399b489d511bd92a4eb97d1b36bc9fcb89280743c2a41bf98"
   },
   {
     "key": "nalusa falaya",
