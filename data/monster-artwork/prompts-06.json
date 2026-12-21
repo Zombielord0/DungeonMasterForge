@@ -1661,31 +1661,41 @@
     "key": "gumienniki",
     "name": "Gumienniki",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gumienniki, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gumienniki-a0b161ecb45c.webp",
+    "sha256": "353102506f12df1936c66e824b6121cd578960b5c35b40b0a66d8d3452de12a3"
   },
   {
     "key": "gynosphinx",
     "name": "Gynosphinx",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gynosphinx, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gynosphinx-bdfdbe0945bb.webp",
+    "sha256": "30d1e0cbc82beb48b5f0d615d964af88a68eaf128c2214f205a7850abb04cd52"
   },
   {
     "key": "gypsosphinx",
     "name": "Gypsosphinx",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gypsosphinx, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gypsosphinx-f468b04b7b4a.webp",
+    "sha256": "35e9e32d07bb94471bd4567cadcd2c46584951deb10411511aefc1ef26754ac0"
   },
   {
     "key": "haakjir",
     "name": "Haakjir",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Haakjir, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/haakjir-5ad66798ba4a.webp",
+    "sha256": "dc2c6eb4767adca43963c131c8618e8fa14f8c6ca1edc61850413bb153027e4b"
   },
   {
     "key": "hadronox",
     "name": "Hadronox",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hadronox, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hadronox-fc7c637af4f8.webp",
+    "sha256": "59dacd381893f1f0437a634d33618c64ae8763bd0466a7448004dd9c50f8d1cd"
   },
   {
     "key": "hadrosaurus",
