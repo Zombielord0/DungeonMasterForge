@@ -1477,25 +1477,33 @@
     "key": "young brass dragon",
     "name": "Young Brass Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Brass Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-brass-dragon-b3439a4b4146.webp",
+    "sha256": "69171eab588ab85b054523721c550ae4cc4b01e48720bf43fdfe988cd4f059d7"
   },
   {
     "key": "young bronze dragon",
     "name": "Young Bronze Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Bronze Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-bronze-dragon-b8b9bb6a6824.webp",
+    "sha256": "112fc15350f91877853e3b85e7b4dbc2f32dcd91ee72e8944e95852124f7ca82"
   },
   {
     "key": "young cave dragon",
     "name": "Young Cave Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Cave Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-cave-dragon-8d18aa54c9c4.webp",
+    "sha256": "77e7daa0933b66d580d6234256fe33c2bafc40712ac60aa5cbb7b0de450aae5e"
   },
   {
     "key": "young copper dragon",
     "name": "Young Copper Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Copper Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-copper-dragon-b910505a7bfc.webp",
+    "sha256": "8ca2df558c921889385060363a7a9f1195c63d1f6c1e5db9e512944c770e00e1"
   },
   {
     "key": "young crystal dragon",
