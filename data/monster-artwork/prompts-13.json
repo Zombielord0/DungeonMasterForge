@@ -731,25 +731,33 @@
     "key": "white greatwyrm",
     "name": "White Greatwyrm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of White Greatwyrm. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/white-greatwyrm-a0a96c0f75fd.webp",
+    "sha256": "32eb3c2aca2707287a1d4bedae2aeec6d8cca767e8e87bf60a7c27f2f2988552"
   },
   {
     "key": "white guard drake",
     "name": "White Guard Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of White Guard Drake. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/white-guard-drake-351619481009.webp",
+    "sha256": "bb1813dc2023e9fce642f28a4edbc712c6b1de5299d60e2829dea86ab1bbd9d0"
   },
   {
     "key": "white stag",
     "name": "White Stag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of White Stag, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/white-stag-5e91b4a50fee.webp",
+    "sha256": "a2c78d5d2610b4b9604e18604cb52f3422413092fd352424fbb19370e0fe8e00"
   },
   {
     "key": "wicked skull",
     "name": "Wicked Skull",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wicked Skull, creature type monstrosity, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wicked-skull-adc89a2cd06f.webp",
+    "sha256": "6284e47988f51cf24c80032f08a1240a0c0e337c0b8e58ffdc4f61195fc346a5"
   },
   {
     "key": "wickerman",
