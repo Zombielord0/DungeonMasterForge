@@ -1531,25 +1531,33 @@
     "key": "spy",
     "name": "Spy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spy, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spy-ed3c0be35ff6.webp",
+    "sha256": "049091f70fca123b268e571cf7ae8afc738791924eae6f2706c4d2c964ca3497"
   },
   {
     "key": "spy master",
     "name": "Spy Master",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spy Master, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spy-master-84117f4fd5b5.webp",
+    "sha256": "89cfe07a22c4bb7feb33ca5b733083661a0707762c9fddf5185d1d6c0ddd08e6"
   },
   {
     "key": "ssadar",
     "name": "Ssadar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ssadar, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ssadar-aa2efc78ae07.webp",
+    "sha256": "47a6b177698c2bba72375a3f79fcc2a5583c8f4c5fcb08f8591ecc591dbe1d7f"
   },
   {
     "key": "stained-glass moth",
     "name": "Stained-Glass Moth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stained-Glass Moth, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stained-glass-moth-6123b9bdf577.webp",
+    "sha256": "5a94b3048d153be417377c25f0fd74dd235d29a6f8a941781711b751332b0e9c"
   },
   {
     "key": "stalker of baphomet",
