@@ -91,25 +91,33 @@
     "key": "sentinel in darkness",
     "name": "Sentinel in Darkness",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sentinel in Darkness, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sentinel-in-darkness-4fa9ea11007f.webp",
+    "sha256": "db79a81d7a26c613e5e168b9de6ce20d06d5549a880f6d19f05b5cf34c080dab"
   },
   {
     "key": "sentinel marshal",
     "name": "Sentinel Marshal",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sentinel Marshal, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sentinel-marshal-57add24f800f.webp",
+    "sha256": "07f79607b6f4b232294a5ef7844f1abff81d7301070ff50f01b3f7a8637f05f0"
   },
   {
     "key": "sergeant",
     "name": "Sergeant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sergeant. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sergeant-ee076190e8aa.webp",
+    "sha256": "99b937432e88bd64405d0b018cd7b951673f8ad9455d4e1c874889025357594c"
   },
   {
     "key": "serpentfolk of yig",
     "name": "Serpentfolk of Yig",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Serpentfolk of Yig, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/serpentfolk-of-yig-d1d27f7c2b7c.webp",
+    "sha256": "e31833118d4598c9d452db7e79f8e4a3ff485e2412b1c741e474396c5cd1ef30"
   },
   {
     "key": "serpentine lamia",
