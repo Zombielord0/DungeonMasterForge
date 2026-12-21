@@ -49,7 +49,10 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("after a reload the new name is kept", (await acct(dm)).trim() === "DM · Velmor Reborn", await acct(dm));
     check("making a campaign forgets Not now", await dm.evaluate(() => !Object.keys(localStorage).some(k => k.startsWith("dmforge.setupLater."))));
     // 7. a blank rename is refused
-    await dm.click("#acctBtn"); await dm.waitForSelector("#aCampName"); await dm.fill("#aCampName", "   "); await dm.click("#aRename button[type=submit]"); await dm.waitForTimeout(300);
+    /* right after a reload the first click can land while characters are still loading; wait for the window to be open */
+    await dm.waitForFunction(() => !/Loading/.test(document.body.innerText.slice(0, 400)), null, { timeout: 15000 }).catch(() => {});
+    for (let i = 0; i < 3 && !(await dm.locator("#gate.open #aCampName").count()); i++) { await dm.click("#acctBtn"); await dm.waitForSelector("#gate.open #aCampName", { timeout: 3000 }).catch(() => {}); }
+    await dm.fill("#aCampName", "   "); await dm.click("#aRename button[type=submit]"); await dm.waitForTimeout(300);
     check("a blank rename is refused", /Give the campaign a name/.test(await dm.textContent("#gate .gate-err")) && (await acct(dm)).trim() === "DM · Velmor Reborn");
     await dm.click('#gate [data-g="close"]');
     // 8. a player has no rename
@@ -171,6 +174,23 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("creating a Tracker campaign copies the default edition", await offlineDefaults.evaluate(() => curCamp().sourceRules?.edition === "2014"));
     await offlineDefaults.reload();
     check("the Tracker sidebar still inherits device defaults after reload", (await offlineDefaults.inputValue("#newCampForm [name=campaignEdition]")) === "2014");
+
+    // 14. Renaming another campaign's Tracker campaign renames that campaign too, so the switch list shows the new name (owner, 2026-12-21)
+    const kit = secondDevice; /* "Defaults Inherited" is open; "Gestalt Academy" is another campaign this DM runs */
+    const switchNames = async () => { for (let i = 0; i < 3 && !(await kit.locator("#gate.open").count()); i++) { await kit.click("#acctBtn"); await kit.waitForSelector("#gate.open", { timeout: 3000 }).catch(() => {}); }
+      const n = await kit.evaluate(() => [...document.querySelectorAll("#gate [data-sw] b")].map(b => b.textContent)); await kit.click('#gate [data-g="close"]'); await kit.waitForSelector("#gate:not(.open)", { state: "attached" }); return n; };
+    await kit.evaluate(() => { location.hash = "tracker"; });
+    await kit.waitForFunction(() => Store.list().some(t => t.name === "Gestalt Academy"));
+    await kit.evaluate(() => { const t = Store.list().find(x => x.name === "Gestalt Academy"); document.querySelector(`[data-camp="${t.id}"]`).click(); });
+    await kit.evaluate(() => { const i = document.querySelector("#campNameEdit"); i.value = "Gestalt College"; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); });
+    await kit.waitForFunction(() => Store.list().some(t => t.name === "Gestalt College"));
+    await kit.waitForTimeout(1500);
+    let names = await switchNames();
+    check("renaming another campaign in the Tracker updates the switch list", names.includes("Gestalt College") && !names.includes("Gestalt Academy"), names.join());
+    await kit.reload(); await kit.waitForFunction(() => window.Portal?.cloud);
+    names = await switchNames();
+    check("…and the new name is kept after a reload", names.includes("Gestalt College") && !names.includes("Gestalt Academy"), names.join());
+    check("…and the open campaign keeps its own name", (await acct(kit)).includes("Defaults Inherited"), await acct(kit));
     check("no page errors", !errs.length, errs.join(" | "));
   } catch (e) { console.error(e); fails++; }
   await browser.close(); srv.kill();

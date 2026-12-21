@@ -70,11 +70,18 @@ const Portal = window.Portal = {
   publishCampaignRules: tracker => publishShared(tracker),
   /* the party's Tracker campaign was deleted: take its fight off the players' phones (QA 2026-12-20) */
   /* the party's Tracker campaign was renamed: the account campaign follows (QA 2026-12-20) */
+  /* also for a campaign that isn't the open one, so the switch list shows the new name (owner, 2026-12-21) */
   renameParty: async (trackerId, name) => {
-    if (!isDM() || !Portal.cloud || !S.camp || Portal.linkedTrackerId() !== trackerId) return;
-    name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 80); if (!name || name === S.camp.name) return;
-    const r = await api("campaigns/" + S.camp.id, { method: "PUT", body: { name } }); if (!r.ok) return;
-    S.camp.name = r.data.name; const c = S.campaigns.find(x => x.id === S.camp.id); if (c) c.name = r.data.name;
+    if (!Portal.cloud || !S.user || !trackerId) return;
+    const open = S.camp && isDM() && Portal.linkedTrackerId() === trackerId ? S.camp : null;
+    const t = Store.get(trackerId);
+    const camp = open || S.campaigns.find(c => c.role === "dm" && c.id !== S.camp?.id
+      && ((t && t.portalCampaignId === c.id) || localStorage.getItem(TRACKER_KEY + c.id) === trackerId));
+    if (!camp) return;
+    name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 80); if (!name || name === camp.name) return;
+    const r = await api("campaigns/" + camp.id, { method: "PUT", body: { name } }); if (!r.ok) return;
+    camp.name = r.data.name; const c = S.campaigns.find(x => x.id === camp.id); if (c) c.name = r.data.name;
+    if (!open) return;
     try { localStorage.setItem(LAST_KEY + S.user.id, JSON.stringify(S.camp)); } catch { }
     acctButton(); if (location.hash === "#party") renderParty();
   },

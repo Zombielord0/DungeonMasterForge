@@ -710,6 +710,8 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
   /* The inherited rise animation temporarily transforms the page and makes
      it a containing block for the fixed wordmark. Skip it on desktop Home. */
   #view-home.active{animation:none}
+  /* RU_HOME_40 above makes the backdrop scroll; the fixed wordmark needs it fixed too, or it slides out of its archway (owner, 2026-12-21) */
+  body:has(#view-home.active){background-attachment:fixed!important}
   #view-home .ru-hero-copy,#view-home .ru-features{position:relative;z-index:1}
   #view-home .ru-hero-art{
     --ru-scene-w:max(100vw,calc(100vh * 16 / 9));

@@ -53,6 +53,18 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const signedBrand = dm.locator("#homeMain .ru-hero-art img");
     await signedBrand.evaluate(img => img.decode());
     check("signed-in Home uses the approved Realms Unbound wordmark", (await signedBrand.getAttribute("src")) === await dm.locator("#ruGuestHome .ru-hero-art img").getAttribute("src"));
+    { /* the wordmark sits in the painted archway: when the page scrolls, it and the painting move together (owner, 2026-12-21) */
+      const vp = dm.viewportSize(); await dm.setViewportSize({ width: 1280, height: 560 }); await dm.waitForTimeout(200);
+      const moved = await dm.evaluate(async () => {
+        scrollTo(0, 0); await new Promise(r => requestAnimationFrame(r));
+        const img = document.querySelector("#homeMain .ru-hero-art img"), t0 = img.getBoundingClientRect().top;
+        scrollTo(0, 120); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const logo = t0 - img.getBoundingClientRect().top, bg = getComputedStyle(document.body).backgroundAttachment === "fixed" ? 0 : scrollY;
+        scrollTo(0, 0); return { scrolled: scrollY === 0 && logo >= 0, logo: Math.round(logo), bg: Math.round(bg) };
+      });
+      await dm.setViewportSize(vp);
+      check("on a laptop the wordmark stays in its archway while the home page scrolls", Math.abs(moved.logo - moved.bg) <= 1, JSON.stringify(moved));
+    }
     check("the install title and all icon sizes use Realms Unbound", await dm.evaluate(async () => {
       const title=document.querySelector('meta[name="apple-mobile-web-app-title"]')?.content;
       const manifest=await fetch("/manifest.webmanifest").then(r=>r.json());
