@@ -586,6 +586,8 @@ function pcAC(c) {
   });
   for (const { i, rule } of itemRulesOn(c)) { if (rule.ac) { ac += rule.ac; parts.push(`${i.n} +${rule.ac}`); } if (rule.needsVariant) warn.push(`${i.n}: choose its kind in Item details`); }
   for (const { i, a } of equipped) if (!a && !/^barding\b/i.test(i.n) && inventoryArmorChoices(inventoryCatalogItem(i, ed), ed).length > 1) warn.push(`${i.n}: choose its base armor in Item details`);
+  /* 2014 Dual Wielder: +1 AC while wielding a separate melee weapon in each hand (two equipped melee weapons, no shield) */
+  if(ed==="2014"&&featTaken(c,"Dual Wielder")&&!shield&&generalFeatHeldWeapons(c).filter(w=>w.melee).length>=2){ac+=1;parts.push("Dual Wielder +1");}
   if(revisedEberronSpecies(c,"warforged")){ac+=1;parts.push("Integrated Protection +1");}
   if(wowLineage(c,"tauren")==="Taunka"){ac+=1;parts.push("Taunka +1");}
   if (+c.hbAc) { ac += +c.hbAc; parts.push(`homebrew ${sgn(+c.hbAc)}`); }

@@ -42,6 +42,8 @@ DEEP_GNOME_TRAITS = [["Stone Camouflage", "Advantage on Dexterity (Stealth) chec
 FIXES = {"2014": {"Donkey": {"speed": "40 ft.", "cr": 0.125, "hd": "2d8+2", "actions": [["Hooves", "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) bludgeoning damage."]]},
                   "Elf, Drow": {"speed": "30 ft.", "cr": 0.25, "hd": "3d8", "senses": "darkvision 120 ft., passive Perception 12", "traits": DROW_TRAITS},
                   "Gnome, Deep (Svirfneblin)": {"speed": "20 ft.", "cr": 0.5, "hd": "3d6+6", "senses": "darkvision 120 ft., passive Perception 12", "traits": DEEP_GNOME_TRAITS},
+                  # (encounters QA, 2026-12-19) SRD 5.1: the Wight is resistant (not immune) to necrotic and nonmagical weapons, immune to poison; the Zombie is immune to poison
+                  "Wight": {"res": "necrotic; bludgeoning, piercing, and slashing from nonmagical attacks that aren't silvered", "imm": "poison", "ci": "exhaustion, poisoned"}, "Zombie": {"imm": "poison"},
                   "Cult Fanatic": {"hp": 33}, "Reef Shark": {"hd": "4d8+4"},
                   # (C6 QA-12, 2026-12-08) SRD 5.1 skills and passive Perception the source left out
                   "Black Bear": {"skills": ["Perception +3"]}, "Swarm of Ravens": {"skills": ["Perception +5"]},

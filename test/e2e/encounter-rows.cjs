@@ -42,6 +42,18 @@ const server = http.createServer((req, res) => {
   await p.evaluate(() => renderTracker());
   await p.click(`#enc-${ids.b} .enc-rname`); await p.evaluate(() => renderTracker());
   check("a row you closed stays closed after the page redraws", !(await body(ids.b).isVisible()));
+  /* QA 2026-12-19: a campaign with no sourcebook rules can add any complete monster, and a partial name finds it */
+  await p.evaluate(() => { const c = curCamp(); c.sourceRules = null; Store.save(c); renderTracker(); });
+  await p.click(`#enc-${ids.b} .enc-rname`).catch(() => { });
+  const open0 = await p.evaluate(() => [...document.querySelectorAll("#encMonList option")].map(o => o.value));
+  check("Open selection: the add-monster list has more than the short built-in table (Brown Bear, Tarrasque)", open0.includes("Brown Bear") && open0.includes("Tarrasque") && open0.length > 250, String(open0.length));
+  await p.evaluate(id => { const c = curCamp(), e = c.encounters.find(x => x.id === id); e.enemies = []; Store.save(c); renderTracker(); }, ids.b);
+  if (!(await body(ids.b).isVisible())) await p.click(`#enc-${ids.b} .enc-rname`);
+  await p.fill(sel, "brown b"); await p.press(sel, "Enter");
+  const bear = await p.evaluate(id => curCamp().encounters.find(x => x.id === id).enemies.map(m => ({ s: m.stat, hp: m.hp, ac: m.ac })), ids.b);
+  check("a partial name that matches one monster adds it with its real stat block", bear.length === 1 && bear[0].s === "Brown Bear" && bear[0].hp > 20, JSON.stringify(bear));
+  check("the party size used for difficulty is the real party, not the Adventure tab's old number", await p.evaluate(() => { const c = { gen: { settings: { party: 4 } }, party: [1, 2, 3, 4, 5, 6].map(i => ({ id: "p" + i, name: "H" + i })) }; return partySize(c) === 6 && partySize({ gen: { settings: { party: 5 } }, party: [] }) === 5; }));
+  check("generated fights use the party's own multiplier (a party of 1 never gets x1)", await p.evaluate(() => { for (let i = 0; i < 80; i++) { const r = buildEncounter(makeRng("qa" + i), 2 + (i % 5), 1, "hard", null); if (r.adj / r.xp < 1.49) return false; } return true; }));
   await p.evaluate(id => fightOpen(id), ids.a);
   await p.waitForSelector("#fightWin");
   check("the fight window has Group by monster and Complete combat", await p.locator('#fightWin [data-ef="groupInit"]').count() === 1 && await p.locator('#fightWin [data-ea="complete"]').count() === 1);

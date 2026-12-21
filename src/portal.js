@@ -68,6 +68,17 @@ const Portal = window.Portal = {
   characterScope: () => S.user && (S.privateMode ? `private:${S.user.id}` : S.camp ? `campaign:${S.user.id}:${S.camp.id}` : null),
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
   publishCampaignRules: tracker => publishShared(tracker),
+  /* the party's Tracker campaign was deleted: take its fight off the players' phones (QA 2026-12-20) */
+  /* the party's Tracker campaign was renamed: the account campaign follows (QA 2026-12-20) */
+  renameParty: async (trackerId, name) => {
+    if (!isDM() || !Portal.cloud || !S.camp || Portal.linkedTrackerId() !== trackerId) return;
+    name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 80); if (!name || name === S.camp.name) return;
+    const r = await api("campaigns/" + S.camp.id, { method: "PUT", body: { name } }); if (!r.ok) return;
+    S.camp.name = r.data.name; const c = S.campaigns.find(x => x.id === S.camp.id); if (c) c.name = r.data.name;
+    try { localStorage.setItem(LAST_KEY + S.user.id, JSON.stringify(S.camp)); } catch { }
+    acctButton(); if (location.hash === "#party") renderParty();
+  },
+  withdrawTurns: () => { if (!isDM() || !Portal.cloud || !S.camp) return Promise.resolve(false); S.published.turns = null; return api(`campaigns/${S.camp.id}/shared/turns`, { method: "DELETE" }).then(r => r.ok); },
   inParty: partyIncludes, changeParty,
   draftSaved: c => partyPickSaved(c),
   /* C8.4: may this page change a sheet (fight damage, area effects)? The DM: party sheets and their own; a player: their own.
@@ -500,6 +511,13 @@ function openAccount() {
       <div class="row"><div class="field"><label for="aCampName">Campaign name</label><input type="text" id="aCampName" maxlength="80" value="${esc(S.camp.name)}"></div></div>
       <button class="btn wide" type="submit">Rename</button></form>
       <p class="gate-err" role="alert" hidden></p>` : ""}
+    ${S.camp ? `<div class="gate-sec" id="aManage"><h3>Manage this campaign</h3>${isDM() ? `
+      <p class="muted">Join code <b>${esc(S.camp.code || "")}</b></p>
+      <button class="btn wide" type="button" data-mg="code">Make a new join code</button>
+      <div class="row"><div class="field"><label for="aHandTo">Hand the DM role to</label><select id="aHandTo"><option value="">Loading players…</option></select></div></div>
+      <button class="btn wide" type="button" data-mg="hand">Hand over the DM role</button>
+      <button class="btn wide" type="button" data-mg="delete">Delete this campaign</button>` : `
+      <button class="btn wide" type="button" data-mg="leave">Leave this campaign</button>`}</div>` : ""}
     ${others.length ? `<div class="gate-sec"><h3>Switch campaign</h3>${others.map(c =>
       `<button class="camp-item" type="button" data-sw="${esc(c.id)}"><b>${esc(c.name)}</b><small>${c.role === "dm" ? "DM" : "Player"}</small></button>`).join("")}</div>` : ""}
     <div class="gate-links"><button class="linkish" type="button" data-g="private">Private characters</button>
@@ -508,6 +526,40 @@ function openAccount() {
       <button class="linkish" type="button" data-g="setup">Join or start another campaign</button>
       <button class="linkish" type="button" data-g="out">Sign out</button>
       <button class="linkish" type="button" data-g="close">Close</button></div>`);
+  if (isDM() && S.camp) api(campPath("members")).then(r => {
+    const sel = g.querySelector("#aHandTo"); if (!sel) return;
+    const pl = r.ok ? r.data.filter(m => m.role === "player") : [];
+    sel.innerHTML = pl.length ? pl.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("") : `<option value="">No players yet</option>`;
+  });
+  const mg = g.querySelector("#aManage");
+  if (mg) mg.onclick = async e => {
+    const k = e.target.closest("[data-mg]"); if (!k) return;
+    const act = k.dataset.mg, cid = S.camp.id, name = S.camp.name;
+    const gone = () => { localStorage.removeItem(CAMP_KEY); location.reload(); };
+    if (act === "code") {
+      if (!await confirmBox("Make a new join code?", "The old code stops working. Players already in the campaign stay in.", "New code")) return;
+      const r = await api(campPath("code"), { method: "POST" });
+      if (!r.ok) { toast(r.data.error || "Couldn't make a new code"); return; }
+      S.camp.code = r.data.code; const c = S.campaigns.find(x => x.id === cid); if (c) c.code = r.data.code;
+      try { localStorage.setItem(LAST_KEY + S.user.id, JSON.stringify(S.camp)); } catch { }
+      toast(`New join code: ${r.data.code}`); closeGate(); openAccount();
+    } else if (act === "hand") {
+      const to = g.querySelector("#aHandTo").value; if (!to) { toast("Pick a player first"); return; }
+      const who = g.querySelector("#aHandTo").selectedOptions[0].textContent;
+      if (!await confirmBox(`Hand the DM role to ${who}?`, `${who} becomes the DM and you become a player. Only they can hand it back. Your Tracker campaigns stay in your own account.`, "Hand over")) return;
+      const r = await api(campPath("transfer"), { method: "POST", body: { userId: to } });
+      if (!r.ok) { toast(r.data.error || "Couldn't hand over"); return; }
+      toast(`${who} is the DM now`); setTimeout(() => location.reload(), 600);
+    } else if (act === "delete") {
+      if (!await confirmBox(`Delete “${name}”?`, "This deletes the campaign for everyone: the party's characters, chat, Journal and homebrew requests. It can't be undone. Your own Tracker campaign is not deleted.", "Delete campaign")) return;
+      const r = await api("campaigns/" + cid, { method: "DELETE" });
+      if (r.ok) { toast("Campaign deleted"); gone(); } else toast(r.data.error || "Couldn't delete");
+    } else if (act === "leave") {
+      if (!await confirmBox(`Leave “${name}”?`, "You lose access to this campaign. To come back you need the join code, and the DM can block you.", "Leave")) return;
+      const r = await api(campPath("members/" + encodeURIComponent(S.user.id)), { method: "DELETE" });
+      if (r.ok) { toast("You left the campaign"); gone(); } else toast(r.data.error || "Couldn't leave");
+    }
+  };
   const rn = g.querySelector("#aRename");
   if (rn) rn.onsubmit = async e => {
     e.preventDefault(); gateError(g, "");
@@ -1675,8 +1727,9 @@ document.addEventListener("click", async e => {
   if (kick) {
     const p = S.members.find(m => m.id === kick.dataset.kick); if (!p) return;
     if (!(await confirmBox(`Remove ${p.name}?`, `${p.name} loses access to this campaign. Their characters stay on your Party tab.`, "Remove"))) return;
-    const r = await api(campPath("members/" + encodeURIComponent(p.id)), { method: "DELETE" });
-    if (r.ok) { toast(`${p.name} removed`); loadParty(); } else toast(r.data.error || "Couldn't remove");
+    const block = await confirmBox(`Also block ${p.name}?`, `Block stops ${p.name} from rejoining with the join code. Cancel removes them but lets them come back.`, "Block them");
+    const r = await api(campPath("members/" + encodeURIComponent(p.id) + (block ? "?block=1" : "")), { method: "DELETE" });
+    if (r.ok) { toast(`${p.name} removed${block ? " and blocked" : ""}`); loadParty(); } else toast(r.data.error || "Couldn't remove");
   }
 });
 
@@ -1821,14 +1874,14 @@ const JTYPE = { place: "Place", item: "Item", monster: "Creature", encounter: "E
 function renderJournal() {
   const el = $("#journalMain"); if (!el) return;
   const J = isDM() ? (trackerId() ? journalFor(Store.get(trackerId())) : null) : S.shared.journal && S.shared.journal.data;
-  const head = isDM() ? `<p class="muted">This is what your players see. It comes from <b>${esc((J && J.name) || "the party's Tracker campaign")}</b>: quests and sessions unless you set “Players see it” to No, and Lore entries you tick “Players see this”. Quest notes and DM-only sections stay with you.</p>` : "";
+  const head = isDM() ? `${S.tooBigWarned === S.camp.id + "journal" ? `<p class="gate-err" role="alert">⚠ The Journal is over the 1 MB limit, so your players are NOT getting updates. Shorten long session recaps, shared Lore or handout pictures.</p>` : ""}<p class="muted">This is what your players see. It comes from <b>${esc((J && J.name) || "the party's Tracker campaign")}</b>: quests and sessions unless you set “Players see it” to No, and Lore entries you tick “Players see this”. Quest notes and DM-only sections stay with you.</p>` : "";
   if (!J) { el.innerHTML = `<div class="sec-h"><h3>Journal</h3></div>${head}<p class="muted">${isDM() ? "Link a Tracker campaign on the Party tab first." : "Your DM hasn't shared anything yet. Quests, session recaps and lore they share will appear here."}</p>`; return; }
   const openedHandouts = new Set($$("details.j-handout[open]", el).map(x => x.dataset.handoutId));
   const handouts = Array.isArray(J.handouts) ? J.handouts.filter(x => x && typeof x.id === "string") : [];
   const q = J.quests || [], open = q.filter(x => x.status === "Active" || x.status === "On hold"), done = q.filter(x => x.status === "Completed" || x.status === "Failed");
   const quest = x => `<li><b>${esc(x.title || "Quest")}</b>${x.status !== "Active" ? ` <span class="tag">${esc(x.status)}</span>` : ""}${x.giver ? `<span class="muted"> · from ${esc(x.giver)}</span>` : ""}</li>`;
   el.innerHTML = `<div class="sec-h"><h3>Journal${J.name ? ": " + esc(J.name) : ""}</h3></div>${head}
-    ${J.cal ? `<p class="j-cal">📅 Day ${esc(J.cal.day)} · ${esc(J.cal.season)}${J.cal.weather ? ` · ${esc(J.cal.weather)}` : ""}</p>` : ""}
+    ${J.cal ? `<p class="j-cal">📅 Day ${esc(J.cal.day)} · ${esc(J.cal.season)}${J.cal.weather ? ` · ${esc(J.cal.weather)}` : ""} · Rests: ${J.gestaltRules && J.gestaltRules.gritty ? "short 4 h, long 24 h (gritty)" : "short 1 h, long 8 h"}</p>` : ""}
     <h4 class="j-h">Quests</h4>${open.length ? `<ul class="j-list">${open.map(quest).join("")}</ul>` : `<p class="muted">No open quests.</p>`}
     ${done.length ? `<details class="j-done"><summary>Finished (${done.length})</summary><ul class="j-list">${done.map(quest).join("")}</ul></details>` : ""}
     ${handouts.length ? `<h4 class="j-h">Handouts</h4>${handouts.map(x => {
@@ -1854,7 +1907,7 @@ function renderTurnBar() {
   const wasOpen = !!bar.querySelector("details[open]");
   bar.hidden = false;
   bar.className = you ? "yours" : "";
-  bar.innerHTML = `<details ${wasOpen ? "open" : ""}><summary>⚔ ${esc(T.name || "Fight")}${+T.round > 0 ? ` · Round ${+T.round}` : ""}${you ? ` · <b>Your turn!</b>` : cur ? ` · Now: <b>${esc(cur.name)}</b>${next && next !== cur ? ` · Next: ${esc(next.name)}` : ""}` : " · Rolling initiative…"}</summary>
+  bar.innerHTML = `<details ${wasOpen ? "open" : ""}><summary>⚔ ${esc(T.name || "Fight")}${+T.round > 0 ? ` · Round ${+T.round}` : ""}${you ? ` · <b>Your turn!</b>` : cur ? ` · Now: <b>${esc(cur.name)}</b>${next && next !== cur ? ` · Next: ${esc(next.name)}` : ""}` : +T.round > 0 ? " · An unseen creature acts" : " · Rolling initiative…"}</summary>
     <div class="tb-list">${T.rows.map(chip).join("")}</div></details>`;
 }
 /* a player's roll, shared with the DM's activity feed when they've ticked "Share my rolls with the DM and the live table",

@@ -190,10 +190,13 @@ async function liveAnswer(o) {
   await liveGathered(pc);
   if (LIVE.peers.get(o.uid) !== peer) return;
   await Portal.api(livePath("/answer"), { method: "PUT", body: { uid: o.uid, sdp: pc.localDescription.sdp } });
+  /* the DM hears about a player whose link never opens (free STUN can't cross every network), instead of silence (QA 2026-12-19) */
+  setTimeout(() => { if (LIVE.role === "dm" && LIVE.peers.get(o.uid) === peer && peer.state !== "open" && peer.state !== "closed" && typeof toast === "function") { toast(`${peer.name} couldn't connect to the table. Their network may block a direct link: Wi-Fi often works where phone data doesn't.`); liveDrop(o.uid, peer); } }, 25000);
 }
 async function liveJoin() {
   if (LIVE.joining) return false;
   LIVE.joining = true;
+  const was = LIVE.why === "dropped"; /* a rejoin after a drop keeps "The DM left, waiting…" even when it fails */
   if (LIVE.why !== "dropped" && LIVE.why !== "removed") LIVE.why = "joining"; /* a rejoin after a drop keeps "The DM left, waiting…" */
   try {
     LIVE.selfLeave = true; try { liveLeave(); } finally { LIVE.selfLeave = false; } /* a clean start: not the player's own Leave */
@@ -226,10 +229,10 @@ async function liveJoin() {
     if (!sdp || Portal.campId()!==cid || LIVE.peers.get("dm")!==peer) { liveDrop("dm", peer); return false; }
     await pc.setRemoteDescription({ type: "answer", sdp });
     const ok = await Promise.race([opened, new Promise(r => setTimeout(() => r(false), 15000))]);
-    if (!ok) { liveDrop("dm", peer); return false; }
+    if (!ok) { if (!was) LIVE.why = "failed"; liveDrop("dm", peer); return false; }
     liveBanner(false); LIVE.auto = true; LIVE.why = null; liveRejoinStop(); /* from now on the table is rejoined by itself when the DM comes back */
     return true;
-  } catch (e) { console.error("live join", e); return false; }
+  } catch (e) { console.error("live join", e); if (LIVE.why === "joining" && !was) LIVE.why = "failed"; return false; }
   finally { LIVE.joining = false; if (LIVE.why === "joining") LIVE.why = null; }
 }
 /* the bounded rejoin after an unplanned drop: one schedule at a time, tries at LIVE_REJOIN_MS after the drop, each starting

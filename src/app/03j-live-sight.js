@@ -17,6 +17,17 @@ function liveLightCleanFt(l) {
   const b = f(l.b), d = f(l.d); return b + d > 0 ? { b, d } : null;
 }
 function liveLightByKey(key) { const k = LIVE_LIGHTS.find(x => x.key === key); return k ? { b: k.b, d: k.d } : null; }
+/* every sense that sees in the dark: darkvision, blindsight, truesight (their listed range) and Devil's Sight (120 ft); the longest, in feet (QA 2026-12-19) */
+function liveSenseFt(texts) {
+  let best = liveDarkvisionFt(texts);
+  for (const s of texts || []) {
+    const t = String(s), m = /\b(?:blindsight|truesight)\s*(\d+)\s*(?:ft|feet)/i.exec(t);
+    if (m) best = Math.max(best, Math.min(300, +m[1]));
+    else if (/\bdevil'?s sight\b/i.test(t)) best = Math.max(best, 120);
+    else if (/\b(?:blindsight|truesight)\b/i.test(t)) best = Math.max(best, 10);
+  }
+  return best;
+}
 /* "Darkvision 60 ft", "Superior Darkvision 120 ft" and the like in a list of trait names: the longest range, in feet */
 function liveDarkvisionFt(texts) {
   let best = 0;
@@ -102,6 +113,11 @@ function liveLightLevels(idx, x, y, light, isFloor, into) {
    the ambient light and every light source). Wide open squares need light, or to lie inside the viewer's darkvision. */
 function liveSightMask(idx, viewer, levels, isFloor) {
   const { W, H } = idx, size = Math.max(1, viewer.size || 1), sx = viewer.x + size / 2, sy = viewer.y + size / 2, dv = Math.max(0, +viewer.dv || 0) / 5;
+  if (viewer.blind) { /* blinded or unconscious (QA 2026-12-19): only its own square is seen */
+    const own = new Uint8Array(W * H);
+    for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const x = viewer.x + i, y = viewer.y + j; if (x >= 0 && y >= 0 && x < W && y < H) own[y * W + x] = 1; }
+    return own;
+  }
   const los = liveLineOfSight(idx, sx, sy, Math.max(W, H), isFloor), out = new Uint8Array(W * H);
   for (let k = 0; k < W * H; k++) {
     if (!los[k]) continue;

@@ -1860,3 +1860,10 @@ function syncGrantedSpells(c) {
   }
   c.prepared = c.prepared.filter(p => !p.bookGrant && p.src !== "Magic Initiate").concat([...grants.values()]);
 }
+
+/* a Circle of the Land Druid who hasn't picked a land gets no circle spells; the Spells box says so (QA, 2026-12-19) */
+function landChoiceMissing(c) {
+  if (!c || !(c.subclass === "Circle of the Land" || (c.multi || []).some(x => x.subclass === "Circle of the Land"))) return false;
+  const ed = edOf(c);
+  return !choiceOf(c, ed === "2024" ? "Circle of the Land Spells" : "Circle Spells")[0];
+}

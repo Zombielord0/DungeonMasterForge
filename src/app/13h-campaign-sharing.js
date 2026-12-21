@@ -224,10 +224,14 @@ document.addEventListener("submit", async event => {
       !await confirmBox("Change campaign edition?", "New choices will use the edition you select. Existing character sheets and encounters keep their current rules.", "Change edition")) return;
   if (c !== settingsFormCampaign(form)) return;
   const ids = live ? data.getAll("legacySpecies") : before?.legacySpecies;
-  c.sourceRules = normalizeSourceRules({ edition: ed, books: data.getAll("books"), homebrew: data.has("homebrew"), strict: live || before?.strict, legacySpecies: ids });
+  c.sourceRules = normalizeSourceRules({ edition: ed, books: data.getAll("books"), homebrew: data.has("homebrew"), strict: true, legacySpecies: ids });
   if (c.sourceRules?.strict) {
     const R = CharacterProgression.normalizeGestaltRules(c.gestaltRules);
-    gestaltRulesSet(c, { ...R, mode: ed === "2014" ? "standard" : R.mode, legacy: false });
+    /* QA 2026-12-20: going to 2014 and back keeps the Standard-and-Gestalt choice */
+    if (ed === "2014" && R.mode !== "standard") c.gestaltBefore2014 = { mode: R.mode, variants: R.variants };
+    const was = ed === "2024" && R.mode === "standard" ? c.gestaltBefore2014 : null;
+    if (ed === "2024") delete c.gestaltBefore2014;
+    gestaltRulesSet(c, { ...R, ...(was || {}), mode: ed === "2014" ? "standard" : was ? was.mode : R.mode, legacy: false });
   } else Store.save(c);
   renderCampaignSettings(form); refreshCampaignOptions();
   if (!window.Portal?.cloud) { showSettingsSync("#campaignSources", "[data-source-sync]", "Campaign rules saved on this device."); return; }

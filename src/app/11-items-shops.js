@@ -47,6 +47,15 @@ function itemRuleNotice(x) {
   if(x?.manualEffects)return "Some or all special effects require manual resolution; consult the item rules.";
   return "";
 }
+
+/* Weights for magic items (items QA 2026-12-20). Never invented: either the item's own text says "weighs N pounds",
+   or it is a wand, rod, staff or potion, which weigh what the Player's Handbook gives the matching focus or potion. */
+function itMagicWeight(x) {
+  const m = /\bweighs? (?:about )?([\d,]*\.?\d+)\s*(?:pounds?|lbs?\.?)/i.exec(String(x.d || ""));
+  if (m) { const lb = parseFloat(m[1].replace(/,/g, "")); if (lb > 0 && lb <= 2000) return { lb, basis: "The item's own text" }; }
+  const base = { Wand: [1, "Same as a wand in the Player's Handbook gear list"], Rod: [2, "Same as a rod in the Player's Handbook gear list"], Staff: [4, "Same as a staff in the Player's Handbook gear list"], Potion: [0.5, "Same as a potion in the Player's Handbook gear list"] }[x.cat];
+  return base ? { lb: base[0], basis: base[1] } : null;
+}
 function itLoad() {
   if (IT.data) return;
   const raw = dmData("itemData");
@@ -55,6 +64,7 @@ function itLoad() {
     const L = [];
     raw[ed].eq.forEach((e, i) => L.push({ id: e.k ? `${ed}-${e.k}` : `${ed}-g${i}`, kind: "gear", ...(e.archiveManual ? {ed,src:e.src,page:e.page,type:e.type,archiveManual:true,manualEffects:true,full:true} : {}), magicRarity: e.r, n: e.n, cat: e.cat, g: e.g, c: e.c, gp: e.gp, w: e.w, st: e.st, d: e.d, packQty: e.packQty, weightBasis:e.weightBasis, contents:e.contents, rk: -2 }));
     raw[ed].mi.forEach((m, i) => { const p = magicPrice(m); L.push({ id: m.k ? `${ed}-${m.k}` : `${ed}-m${i}`, src: m.src, page: m.page, ...(m.archiveManual ? {archiveManual:true,full:true} : {}), kind: "magic", ed, recoveryId:m.recoveryId, rulesSource:m.rulesSource, rulesSourcePage:m.rulesSourcePage, rulesSourceLines:m.rulesSourceLines, manualEffects:m.manualEffects, referenceOnly:m.referenceOnly, rulesSummary:m.rulesSummary, attackBonus:m.attackBonus, damageBonus:m.damageBonus, armorBonus:m.armorBonus, maxCharges:m.maxCharges, chargeRecharge:m.chargeRecharge, chargeActions:m.chargeActions, chargeDailyCosts:m.chargeDailyCosts, chargeReactionActions:m.chargeReactionActions, chargeUseWhileCarried:m.chargeUseWhileCarried, spellChargeCosts:m.spellChargeCosts, spellSaveDC:m.spellSaveDC, lastChargeVanish:m.lastChargeVanish,lastChargeDestroy:m.lastChargeDestroy,chargeStart:m.chargeStart,chargeUnit:m.chargeUnit,lastChargeNonmagical:m.lastChargeNonmagical,lastChargeNonmagicalValue:m.lastChargeNonmagicalValue,lastChargeQuarterstaff:m.lastChargeQuarterstaff,lastChargePlusTwo:m.lastChargePlusTwo,lastChargeRecovery:m.lastChargeRecovery,chargeAbsorption:m.chargeAbsorption,lifetimeAbsorption:m.lifetimeAbsorption,dailyAbilities:m.dailyAbilities,chargeRetributiveStrike:m.chargeRetributiveStrike,chargeDailyAction:m.chargeDailyAction, n: m.n, cat: m.cat, type: m.type, r: m.r, rk: m.rk, att: m.att, cons: m.cons, base: m.base, c: p.text, gp: p.gp, st: [], d: m.d }); });
+    L.forEach(x => { if (x.kind === "magic" && !x.w) { const w = itMagicWeight(x); if (w) { x.w = w.lb; x.weightBasis = w.basis; } } });
     L.forEach(x => { x.hay = x.n.toLowerCase(); x.hayD = (x.n + " " + x.cat + " " + (x.type || "") + " " + x.d).toLowerCase(); });
     IT.data[ed] = L;
   }
@@ -145,6 +155,20 @@ function itRow(x) {
   return catalogCard(x,"Item",IT.ed,catalogSource(IT.ed,x,x.kind === "custom"),meta,"it");
 }
 function itCanBase(x) { return x.kind === "gear" && (x.g === "Weapons" || x.g === "Armor" || x.cat === "Ammunition"); }
+
+/* who the Give and Buy buttons act for, and how many (items QA 2026-12-20) */
+function itWhoHTML() {
+  const chars = itemRoster();
+  if (!chars.length) return "";
+  const cur = chars.some(c => c.id === IT.target) ? IT.target : chars[0].id;
+  return `<span class="it-who" style="flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>For <select data-itwho aria-label="Character who gets or buys this">${chars.map(c => `<option value="${esc(c.id)}" ${c.id === cur ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label><label>Quantity <input type="number" data-itqty min="1" max="99" value="1" style="width:64px" aria-label="Quantity to give or buy"></label></span>`;
+}
+function itWhoRead(b) {
+  const box = b.closest(".actions"), sel = box && box.querySelector("[data-itwho]"), q = box && box.querySelector("[data-itqty]");
+  if (sel && sel.value) { IT.target = sel.value; const t = $("#itTarget"); if (t) t.value = sel.value; }
+  const n = Math.floor(+(q && q.value) || 1);
+  return n >= 1 && n <= 99 ? n : 1;
+}
 function itDetail(x, actions = true) {
   const note = itPriceNote(x);
   return `<div class="sp-detail">
@@ -155,14 +179,14 @@ function itDetail(x, actions = true) {
     ${x.rulesSource ? '<p class="hint">Rules source: '+esc(x.rulesSource)+(x.rulesSourcePage?' · page '+esc(String(x.rulesSourcePage)):Array.isArray(x.rulesSourceLines)?' · lines '+esc(x.rulesSourceLines.join('–')):'')+'</p>' : ""}
     ${note ? `<p class="hint">${esc(note)}</p>` : ""}
     ${bookLine(x)}
-    ${actions ? `<div class="actions"><button class="btn sm" data-it="card" data-id="${esc(x.id)}">🂠 Export item card</button><button class="btn sm" data-it="copy" data-id="${esc(x.id)}">Copy</button><button class="btn sm primary" data-it="give" data-id="${esc(x.id)}" ${itemAcquirable(x)?"":"disabled"}>+ Give to character</button>${x.gp !== null && x.gp !== undefined ? `<button class="btn sm" data-it="buy" data-id="${esc(x.id)}" ${itemAcquirable(x)?"":"disabled"} title="Take the price from the character's coins">🪙 Buy (${esc(fmtGp(+x.gp))})</button>` : ""}<button class="btn sm" data-it="loot" data-id="${esc(x.id)}" ${itemAcquirable(x)?"":"disabled"}>+ Campaign loot</button>${x.kind === "custom" ? `<button class="btn sm" data-it="edit" data-id="${esc(x.id)}">✎ Edit</button><button class="btn sm danger" data-it="del" data-id="${esc(x.id)}">✕ Delete</button>` : itCanBase(x) ? `<button class="btn sm" data-it="clone" data-id="${esc(x.id)}">✚ Make a magic version</button>` : ""}</div>` : ""}
+    ${actions ? `<div class="actions">${itWhoHTML()}<button class="btn sm" data-it="card" data-id="${esc(x.id)}">🂠 Export item card</button><button class="btn sm" data-it="copy" data-id="${esc(x.id)}">Copy</button><button class="btn sm primary" data-it="give" data-id="${esc(x.id)}" ${itemAcquirable(x)?"":"disabled"}>+ Give to character</button>${x.gp !== null && x.gp !== undefined ? `<button class="btn sm" data-it="buy" data-id="${esc(x.id)}" ${itemAcquirable(x)?"":"disabled"} title="Take the price from the character's coins">🪙 Buy (${esc(fmtGp(+x.gp))})</button>` : ""}<button class="btn sm" data-it="loot" data-id="${esc(x.id)}" ${itemAcquirable(x)?"":"disabled"}>+ Campaign loot</button>${x.kind === "custom" ? `<button class="btn sm" data-it="edit" data-id="${esc(x.id)}">✎ Edit</button><button class="btn sm danger" data-it="del" data-id="${esc(x.id)}">✕ Delete</button>` : itCanBase(x) ? `<button class="btn sm" data-it="clone" data-id="${esc(x.id)}">✚ Make a magic version</button>` : ""}</div>` : ""}
   </div>`;
 }
 function itText(x) {
   return `${x.n}\n${itTypeLine(x)}\n${itStats(x).map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${String(x.d || "").replace(/\*\*/g, "")}`;
 }
 function renderItTargets() {
-  const row = $("#itTargetRow"), chars = standardRoster();
+  const row = $("#itTargetRow"), chars = itemRoster();
   if (IT.target === undefined || !chars.some(c => c.id === IT.target)) IT.target = chars[0] ? chars[0].id : "";
   row.innerHTML = `${chars.length ? "" : `<span class="hint" style="flex-basis:100%;margin:0">No characters to give items to yet. <a href="#character">Forge one on the Characters tab</a> and save it.</span>`}<span>Give items to</span><select id="itTarget" aria-label="Character">${chars.length ? chars.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("") : `<option value="">No saved characters yet</option>`}</select><span>Loot for</span><select id="itCamp" class="campSelect" aria-label="Campaign"></select>`;
   $("#itTarget").value = IT.target || "";
@@ -258,12 +282,13 @@ function shopRender() {
   const s = IT.shop, el = $("#itShop"); if (!s) { el.hidden = true; return; } el.hidden = false;
   el.innerHTML = `<div class="sec-h"><h3>🏪 ${esc(s.name)}</h3><span class="muted" style="font-size:14px;margin-left:8px">${esc(s.label)}</span><span class="sp"></span><button class="icon-btn" type="button" id="shopClose" title="Close the shop">✕</button></div>
     <p style="margin:4px 0 10px"><b>${esc(s.keeper)}</b> runs the place: ${esc(s.mood)}.</p>
+    ${(() => { const ch = itemRoster(); return ch.length ? `<p style="margin:0 0 8px"><label>Buying for <select id="shopWho" aria-label="Character who buys from this shop">${ch.map(c => `<option value="${esc(c.id)}" ${c.id === IT.target ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label></p>` : `<p class="hint" style="margin:0 0 8px">Save a character on the Characters tab to buy from this shop.</p>`; })()}
     <div class="field row" style="align-items:end">
       <div style="max-width:140px"><label for="shopMarkup">Markup %</label><input type="number" id="shopMarkup" min="-90" max="500" step="1" value="${+s.markup || 0}" title="Raise or lower every price, for example 20 or -10"></div>
       <div style="flex:0 0 auto"><button class="btn sm" type="button" id="shopRestock" title="Sold-out items come back and the stock is rolled again">🔄 Restock</button></div>
       <div style="flex:0 0 auto"><button class="btn sm" type="button" id="shopWorld">Edit in the World</button></div>
     </div>
-    ${s.stock.length ? `<table class="shop-tbl"><thead><tr><th>Item</th><th>Price</th><th>In stock</th><th></th></tr></thead><tbody>${s.stock.map((x, i) => `<tr class="${x.qty ? "" : "sold"}"><td>${esc(x.n)}${x.kind === "magic" ? ` <span class="tag">${esc(rarName(x))}</span>` : ""}</td><td>${shopRowPrice(s, x, i)}</td><td>${x.qty}</td><td class="shop-buy">${x.qty > 1 && itemAcquirable(x) ? `<input type="number" class="shop-n" min="1" max="${x.qty}" value="1" data-shopn="${i}" aria-label="How many ${esc(x.n)} to buy">` : ""}<button class="btn sm" type="button" data-shopbuy="${i}" ${x.qty && itemAcquirable(x) ? "" : "disabled"}>Buy</button></td></tr>`).join("")}</tbody></table>`
+    ${s.stock.length ? `<table class="shop-tbl"><thead><tr><th>Item</th><th>Price</th><th>In stock</th><th></th></tr></thead><tbody>${s.stock.map((x, i) => `<tr class="${x.qty ? "" : "sold"}"><td><button type="button" class="linkish" data-shopinfo="${i}" title="Open the item's rules" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline dotted;cursor:pointer;font:inherit">${esc(x.n)}</button>${x.kind === "magic" ? ` <span class="tag">${esc(rarName(x))}</span>` : ""}</td><td>${shopRowPrice(s, x, i)}</td><td>${x.qty}</td><td class="shop-buy">${x.qty > 1 && itemAcquirable(x) ? `<input type="number" class="shop-n" min="1" max="${x.qty}" value="1" data-shopn="${i}" aria-label="How many ${esc(x.n)} to buy">` : ""}<button class="btn sm" type="button" data-shopbuy="${i}" ${x.qty && itemAcquirable(x) ? "" : "disabled"}>Buy</button></td></tr>`).join("")}</tbody></table>`
       : `<p class="muted">Nothing on the shelves today. Press Restock, or make a shop with more stock in the World builder.</p>`}
     <p class="hint" style="margin:8px 0 0">Buy pays from the coins of the character chosen in “Give items to” below, and puts the item in their inventory. Type in a price to set your own; empty it to go back to the markup price. Eligible revised Crafter characters pay 20% less for catalog nonmagical gear, rounded to the nearest copper piece; shared prices are unchanged.</p>`;
 }
@@ -276,6 +301,7 @@ $("#itShop").addEventListener("input", e => {
 });
 $("#itShop").addEventListener("change", e => {
   const s = IT.shop; if (!s) return;
+  if (e.target.id === "shopWho") { IT.target = e.target.value; const t = $("#itTarget"); if (t) t.value = IT.target; return; }
   if (e.target.id === "shopMarkup") { e.target.value = +s.markup || 0; clearTimeout(IT.shopT); shopSave(); return; }
   const f = e.target.closest("[data-shopown]"); if (!f) return;
   const x = s.stock[+f.dataset.shopown]; if (!x) return; const v = parseFloat(f.value);
@@ -286,8 +312,10 @@ $("#itShop").addEventListener("click", async e => {
   if (e.target.id === "shopClose") { IT.shop = null; IT.shopPlace = null; shopRender(); return; }
   if (e.target.id === "shopWorld") { W.sel = IT.shopPlace; W.mode = "place"; location.hash = "world"; return; }
   if (e.target.id === "shopRestock") { if (!(await confirmBox("Restock?", "Sold-out items come back and the stock is rolled again.", "Restock"))) return; shopRestock(IT.shop); shopSave(); shopRender(); return; }
+  const info = e.target.closest("[data-shopinfo]");
+  if (info) { const sx = IT.shop.stock[+info.dataset.shopinfo], full = sx && (sx.id && itFind(sx.id) || sx); if (full) characterReference(full.n, itDetail(full, false), info); return; }
   const b = e.target.closest("[data-shopbuy]"); if (!b) return;
-  const s = IT.shop, x = s.stock[+b.dataset.shopbuy], c = standardPCById(($("#itTarget") || {}).value); if (!x || !x.qty) return;
+  const s = IT.shop, x = s.stock[+b.dataset.shopbuy], c = itemPCById(($("#itTarget") || {}).value); if (!x || !x.qty) return;
   /* buy several of one item at once (C7 IDEA-4), never more than the shop has */
   const box = $(`[data-shopn="${b.dataset.shopbuy}"]`), n = clamp(Math.floor(+(box && box.value) || 1), 1, x.qty);
   if (c && itBuy({ ...x, gp: shopPrice(s, x) }, n)) { x.qty -= n; shopSave(); shopRender(); }
@@ -334,10 +362,16 @@ function crafterPurchasePrice(c,x,canonical){
   const eligible=edOf(c)==="2024"&&featTaken(c,"Crafter")&&x.kind==="gear"&&canonical?.kind==="gear"&&canonical.id===x.id;
   return eligible?Math.round(price*80)/100:price;
 }
+
+/* QA4-2: say so when an item from the other rules edition goes to a character, because it keeps no rules there */
+function itEditionWarn(c, x) {
+  const m = /^(20(?:14|24))-/.exec(x && x.id || "");
+  if (m && m[1] !== edOf(c)) toast(`${x.n} is a ${m[1]} item and ${c.name} uses the ${edOf(c)} rules, so it is kept as a note without its rules. Find the ${edOf(c)} version in the Items tab.`);
+}
 function itBuy(x, n = 1) {
   if(!itemAcquisitionAllowed(x))return false;
   if (x.archiveManual || (x.id && itFind(x.id)?.archiveManual)) { toast("This book item has no verified shop price. Give it and handle payment manually."); return false; }
-  const c = standardPCById($("#itTarget").value);
+  const c = itemPCById($("#itTarget").value);
   if (!c) { toast("Save a character on the Characters tab first"); return; }
   const base = x.gp;
   if (base === null || base === undefined || !Number.isFinite(+base) || +base<0) { toast(`${x.n} has no set price. Give it instead, and take the coins off by hand.`); return; }
@@ -346,11 +380,12 @@ function itBuy(x, n = 1) {
   const total = Math.round(price * n * 100) / 100, what = n > 1 ? `${n} × ${x.n}` : x.n;
   if (!payCoins(c, total)) { toast(`${c.name} can't afford ${what} (${fmtGp(total)}${discount}); they have ${coinText(c)}.`); return; }
   for (let k = 0; k < n; k++) itGive(x, true);
+  itEditionWarn(c, x);
   toast(`${c.name} bought ${what} for ${fmtGp(total)}${discount} and has ${coinText(c)} left.`); return true;
 }
-function itGive(x, quiet) {
+function itGive(x, quiet, target) {
   if(!itemAcquisitionAllowed(x))return false;
-  const c = standardPCById($("#itTarget").value);
+  const c = target || itemPCById($("#itTarget").value);
   if (!c) { toast("Save a character on the Characters tab first"); return; }
   if (x.archiveManual && edOf(c)!==x.ed) { toast("Choose a character using this item’s rules edition."); return false; }
   c.inv = c.inv || [];
@@ -363,7 +398,30 @@ function itGive(x, quiet) {
   if (ex) ex.qty = (+ex.qty || 0) + lot;
   else c.inv.push({ id: uid("i"), ref: x.id, itemRules: inventoryRulesSnapshot(x), n: x.n, qty: lot, w: lotWeight/lot, ...(units?{ammunitionUnits:true}:{}), att: !!x.att, attuned: false, value: units?x.c+" per "+lot:x.c, note: x.kind === "gear" ? "" : `${rarName(x)} ${String(x.cat).toLowerCase()}` });
   if (charged && !ex) itemChargeStartFull(c.inv[c.inv.length - 1], (x.id ? itFind(x.id) : null) || x); /* a new charged item starts full (IDEA-2) */
-  pcPersist(); if (!quiet) toast(`${x.n} given to ${c.name}`); return true;
+  pcPersist(); if (!quiet) toast(`${x.n} given to ${c.name}`); if (!quiet) itEditionWarn(c, x); return true;
+}
+
+/* Selling back (items QA 2026-12-20): one item for half its listed price, paid into the purse. */
+function invSellGp(i) {
+  const m = /^\s*([\d,]*\.?\d+)\s*(cp|sp|ep|gp|pp)\b(?:\s*per\s*(\d+))?/i.exec(String(i && i.value || ""));
+  if (!m) return null;
+  const gp = parseFloat(m[1].replace(/,/g, "")) * { cp: .01, sp: .1, ep: .5, gp: 1, pp: 10 }[m[2].toLowerCase()] / (+m[3] > 1 ? +m[3] : 1);
+  const half = Math.floor(gp * 50) / 100;
+  return Number.isFinite(gp) && half > 0 ? half : null;
+}
+function invSell(c, item) {
+  const gp = invSellGp(item);
+  if (gp === null) { toast("This item has no price to sell it for. Delete it instead, or type its value first."); return false; }
+  if (typeof gearIntegratedItem === "function" && gearIntegratedItem(c, item.id)) { toast("Remove the integrated weapon from your arm first."); return false; }
+  c.coins = c.coins || { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 };
+  let cp = Math.round(gp * 100);
+  c.coins.gp = (+c.coins.gp || 0) + Math.floor(cp / 100); cp %= 100;
+  c.coins.sp = (+c.coins.sp || 0) + Math.floor(cp / 10); cp %= 10;
+  c.coins.cp = (+c.coins.cp || 0) + cp;
+  if ((+item.qty || 1) > 1) item.qty = (+item.qty) - 1; else c.inv = c.inv.filter(x => x !== item);
+  if (item.attuned && (+item.qty || 0) <= 0) item.attuned = false;
+  toast(`${c.name} sold ${item.n || "an item"} for ${fmtGp(gp)}.`);
+  return true;
 }
 function itLoot(x) {
   if(!itemAcquisitionAllowed(x))return false;
@@ -397,7 +455,7 @@ const CI_SUB = {
   setAb: ["Ability", "select", AB.map(a => [a, AB_FULL[a]])], incAb: ["Ability", "select", AB.map(a => [a, AB_FULL[a]])],
   skill: ["Skill", "select", ALL_SKILLS], spellName: ["Spell name", "text"],
   spellUses: ["Uses", "select", ["1/day", "3 charges, regains all at dawn", "7 charges, regains 1d6 + 1 at dawn", "10 charges, regains 1d6 + 4 at dawn"]],
-  minorText: ["Describe it", "text"], curseText: ["Describe the curse", "text"]
+  chargeName: ["What a charge does", "text"], minorText: ["Describe it", "text"], curseText: ["Describe the curse", "text"]
 };
 function ciCons(d) { return CI_CONS.includes(d.type) || !!d.single; }
 function ciWhile(d) {
@@ -445,6 +503,8 @@ const CI_PROPS = [
     } },
   { k: "heal", label: "Healing", for: ALL, opts: [["2d4 + 2", 0], ["4d4 + 4", 1], ["8d4 + 8", 2], ["10d4 + 20", 3]],
     text: (v, d) => d.type === "Potion" ? `When you drink this potion, you regain ${v} hit points.` : ciCons(d) ? `When you use this item, you regain ${v} hit points.` : `As an action, you can regain ${v} hit points. Once used, this property can't be used again until the next dawn.` },
+  { k: "charges", label: "Has charges (spend one for a power)", kind: "check", tier: 1, for: ALL, sub: ["chargeName", "spellUses"],
+    text: (v, d) => { const n = (d.sub.chargeName || "").trim() || "use the item's power", u = d.sub.spellUses || "1/day"; return u === "1/day" ? `Once per day, you can ${n.replace(/[.!?]$/, "")}. It can't be used this way again until the next dawn.` : `This item has ${u}. You can expend 1 charge to ${n.replace(/[.!?]$/, "")}.`; } },
   { k: "minor", label: "Minor property (glows, always clean, etc.)", kind: "check", tier: 0, for: ALL, sub: ["minorText"],
     text: (v, d) => { const s = (d.sub.minorText || "").trim() || "On command, the item sheds dim light in a 10-foot radius"; return /[.!?]$/.test(s) ? s : s + "."; } },
   { k: "curse", label: "Cursed", kind: "check", tier: null, for: ALL, sub: ["curseText"],
@@ -453,7 +513,7 @@ const CI_PROPS = [
 const ciOpts = (p, type) => typeof p.opts === "function" ? p.opts(type) : p.opts;
 function ciNew(base) {
   const type = !base ? "Wondrous Item" : base.cat === "Shield" ? "Shield" : base.cat === "Ammunition" ? "Ammunition" : base.g === "Armor" ? "Armor" : "Weapon";
-  return { id: null, n: "", type, base: base ? base.n : "", baseAC: "", staffWeapon: true, flavor: "", att: "auto", single: false, rarOverride: "", w: "", props: {},
+  return { id: null, n: "", type, base: base ? base.n : "", baseAC: "", staffWeapon: true, flavor: "", att: "auto", single: false, rarOverride: "", w: "", price: "", props: {},
     sub: { dmgType: "fire", resType: "fire", immType: "poison", setAb: "str", incAb: "str", skill: "Stealth", spellName: "", spellUses: "7 charges, regains 1d6 + 1 at dawn", minorText: "", curseText: "" } };
 }
 function ciBaseList(type) {
@@ -479,7 +539,8 @@ function ciEval(d) {
   const value = R_VALUE[rk] / (cons ? 2 : 1);
   const attRec = !cons && rows.some(r => ["set", "prot", "res", "imm", "magres", "invis", "sense", "move"].includes(r.p.k) || (r.t !== null && r.t >= 2));
   const baseAC = !cons && customItemBaseArmorType(d.type) ? itemArmorClassFormula(d.baseAC) : null;
-  return { rk, rows, cons, value, gp: value + baseGp, baseGp, baseIt, baseAC, attRec, manual };
+  const own = d.price !== "" && d.price !== undefined && d.price !== null ? parseFloat(d.price) : NaN, ownPrice = Number.isFinite(own) && own >= 0;
+  return { rk, rows, cons, value, gp: ownPrice ? Math.round(own * 100) / 100 : value + baseGp, baseGp, baseIt, baseAC, attRec, manual, ownPrice };
 }
 function ciText(d, ev) {
   const P = [];
@@ -489,6 +550,29 @@ function ciText(d, ev) {
   ev.rows.filter(r => r.p.k === "curse").forEach(r => P.push(r.p.text(r.v, d, 0)));
   if (!P.length) P.push("A finely made item with no magical properties yet.");
   return P.join("\n\n");
+}
+
+/* A custom item that casts a spell with charges gets the same charge contract as the built-in wands and staffs
+   (items QA 2026-12-20): charges on the sheet, the spell in the Spells box, dawn recharge. */
+function ciSpellContract(d, props, ev) {
+  if (ev.cons || d.type === "Scroll") return {};
+  const u = String(d.sub.spellUses || "1/day");
+  let max = 1, recharge = { at: "dawn", dice: 0, add: 1 };
+  const m = /^(\d+) charges, regains (all|1d(\d+) \+ (\d+)) at dawn$/.exec(u);
+  if (m) { max = +m[1]; recharge = m[2] === "all" ? { at: "dawn", dice: 0, add: max } : { at: "dawn", dice: +m[3], add: Math.min(+m[4], max) }; }
+  const out = {};
+  if (props.spell) {
+    const name = (d.sub.spellName || "").trim();
+    let sp = null; try { sp = name && (spellOf("2024", name) || spellOf("2014", name)); } catch { sp = null; }
+    if (sp) {
+      const lv = props.spell === "Cantrip" ? 0 : +String(props.spell).replace(/\D/g, "") || 1, costs = {};
+      if (lv === 0) costs[sp.n] = 1; else for (let k = lv; k <= Math.min(9, Math.max(lv, max)); k++) costs[`${sp.n} (level ${k})`] = Math.min(k, max); /* never dearer than the item holds */
+      out.spellChargeCosts = costs; out.spellSaveDC = [13, 13, 15, 17, 19][Math.min(4, ev.rk)] || 13;
+    }
+  }
+  if (props.charges) out.chargeActions = { [((d.sub.chargeName || "").trim().replace(/[.!?]$/, "").slice(0, 60)) || "Use a charge"]: 1 };
+  if (!Object.keys(out).length) return {};
+  return { maxCharges: max, chargeRecharge: recharge, ...out };
 }
 function ciRecord(d, ev = ciEval(d)) {
   const att = d.att === "yes" || (d.att === "auto" && ev.attRec) ? "Required" : "";
@@ -502,8 +586,9 @@ function ciRecord(d, ev = ciEval(d)) {
     extraDamage: props.dmg ? `${props.dmg} ${d.sub.dmgType || "fire"}` : undefined,
     staffWeapon: d.type === "Staff" && d.staffWeapon === false ? false : undefined
   };
-  return { id: d.id || uid("ci"), kind: "custom", n: d.n.trim() || "Unnamed item", cat: d.type, type: typeLine, r: RARITY[ev.rk], rk: ev.rk, att, cons: ev.cons, base: !!ev.baseIt,
-    c: fmtGp(ev.gp), gp: ev.gp, w: ev.baseIt ? ev.baseIt.w : (+d.w || 0), st: ev.baseIt ? ev.baseIt.st.slice() : [], d: ciText(d, ev), combat, draft: JSON.parse(JSON.stringify(d)) };
+  const spellRule = ciSpellContract(d, props, ev);
+  return { id: d.id || uid("ci"), ...spellRule, kind: "custom", n: d.n.trim() || "Unnamed item", cat: d.type, type: typeLine, r: RARITY[ev.rk], rk: ev.rk, att, cons: ev.cons, base: !!ev.baseIt,
+    c: fmtGp(ev.gp), gp: ev.gp, w: +d.w > 0 ? +d.w : ev.baseIt ? ev.baseIt.w : 0, st: ev.baseIt ? ev.baseIt.st.slice() : [], d: ciText(d, ev), combat, draft: JSON.parse(JSON.stringify(d)) };
 }
 function ciSubHTML(s, d) {
   const [l, kind, opts] = CI_SUB[s], v = d.sub[s] ?? "";
@@ -524,7 +609,8 @@ function ciHTML(d) {
   <div class="ci-grid"><div>
     <div class="field"><label>Name</label><input type="text" data-ci="n" value="${esc(d.n)}" placeholder="e.g. Emberfang"></div>
     <div class="field row"><div><label>Item type</label><select data-ci="type">${CI_TYPES.map(t => `<option ${t === d.type ? "selected" : ""}>${t}</option>`).join("")}</select></div>
-      ${baseList.length ? `<div><label>Base item</label><select data-ci="base"><option value="">Any ${esc(d.type.toLowerCase())}</option>${baseList.map(x => `<option value="${esc(x.n)}" ${x.n === d.base ? "selected" : ""}>${esc(x.n)} (${esc(x.c)})</option>`).join("")}</select></div>` : `<div><label>Weight (lb)</label><input type="number" min="0" step="0.5" data-ci="w" value="${esc(d.w)}"></div>`}</div>
+      ${baseList.length ? `<div><label>Base item</label><select data-ci="base"><option value="">Any ${esc(d.type.toLowerCase())}</option>${baseList.map(x => `<option value="${esc(x.n)}" ${x.n === d.base ? "selected" : ""}>${esc(x.n)} (${esc(x.c)})</option>`).join("")}</select></div>` : `<div></div>`}</div>
+    <div class="field row"><div><label>Weight (lb)</label><input type="number" min="0" step="0.5" data-ci="w" value="${esc(d.w)}" placeholder="${baseList.length ? "Base item's weight" : "0"}"></div><div><label>Price (gp), optional</label><input type="number" min="0" step="any" data-ci="price" value="${esc(d.price)}" placeholder="Worked out from the rarity"></div></div>
     ${customItemBaseArmorType(d.type) && !ciCons(d) ? `<label class="field">Base Armor Class<input type="text" data-ci="baseAC" maxlength="52" value="${esc(d.baseAC)}" placeholder="e.g. 13 + Dex modifier"><small class="hint">Optional. Enter a fixed AC or add Dex modifier. Use (max 2) to cap the modifier.</small></label>` : ""}
     ${d.type === "Staff" ? `<label class="check"><input type="checkbox" data-ci="staffWeapon" ${d.staffWeapon === false ? "" : "checked"}><span>Use as a quarterstaff</span></label>` : ""}
     <div class="field"><label>Magic properties</label>${CI_PROPS.filter(p => p.for(d.type)).map(p => ciPropHTML(p, d)).join("")}</div>
@@ -593,7 +679,7 @@ function riName(d, keys) {
 function riFlavor(d) {
   const m = rPick(RI_MAKERS);
   const lead = d.type === "Potion" ? rPick(["The liquid inside swirls slowly on its own.", "It is thick and shimmering, like molten pearl.", "Tiny bubbles rise endlessly through it, even when it sits still.", "It smells of crushed mint and lightning."]) : d.type === "Scroll" ? rPick(["The vellum is singed at the edges and smells of ozone.", "The ink glows faintly when the scroll is unrolled.", "The script rearranges itself to match the reader's native tongue."]) : rPick(RI_LOOK);
-  return `${lead} ${rPick(RI_LORE).replace("{m}", m)}`;
+  return `${lead} ${cap1(rPick(RI_LORE).replace("{m}", m))}`;
 }
 function ciRandom(target) {
   let want = target === "" || target === undefined || target === null ? rWeighted(RI_RAR) : clamp(+target, 0, 4);
@@ -688,15 +774,15 @@ function ciSave(card) {
     if (["card", "edit", "clone", "del"].includes(k)) $("#characterReference[open]")?.close();
     if (k === "card") itOpenCard(x);
     else if (k === "copy") { try { await navigator.clipboard.writeText(itText(x)); toast(`${x.n} copied`); } catch { toast("Couldn't copy here"); } }
-    else if (k === "give") itGive(x);
-    else if (k === "buy") itBuy(x);
+    else if (k === "give") { const n = itWhoRead(b); for (let i = 0; i < n; i++) if (itGive(x, n > 1 && i < n - 1) !== true) break; }
+    else if (k === "buy") itBuy(x, itWhoRead(b));
     else if (k === "loot") itLoot(x);
     else if (k === "edit") ciOpen(Object.assign(ciNew(), JSON.parse(JSON.stringify(x.draft || {})), { id: x.id }));
     else if (k === "clone") ciOpen(ciNew(x));
     else if (k === "del") { if (!(await confirmBox("Delete item?", `Delete your custom item “${x.n}”?`, "Delete"))) return; IT.custom = IT.custom.filter(y => y.id !== x.id); itPersist(); renderItems(); toast(`${x.n} deleted`); }
   };
   $("#itList").addEventListener("click", act);
-  $("#itTargetRow").addEventListener("change", e => { if (e.target.id === "itTarget") IT.target = e.target.value; });
+  $("#itTargetRow").addEventListener("change", e => { if (e.target.id === "itTarget") { IT.target = e.target.value; if (IT.shop) shopRender(); } });
   const bx = $("#itBuilder");
   bx.addEventListener("input", e => {
     const d = IT.draft; if (!d) return; const t = e.target;

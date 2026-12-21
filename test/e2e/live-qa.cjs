@@ -221,6 +221,20 @@ const PX_HELPER = () => {
     }
 
     // ---- 2. QA-4: the table closes when the DM's hosting tab goes away without pressing End (last: it reloads the DM's page)
+    if (part("joinfail")) {
+      /* QA 2026-12-19: a join that can't connect (free STUN only: phone data, strict routers) used to say "The DM isn't live yet." */
+      if (await dm.evaluate(() => LIVE.role === "dm")) await dm.evaluate(() => liveHostStop());
+      await openMap("LQA3"); await setFog("all"); await goLive();
+      await pia.p.evaluate(() => { LIVE.auto = false; liveLeave(); LIVE.why = null; location.hash = "home"; });
+      await pia.p.waitForFunction(() => !LIVE.joining, null, { timeout: 40000 });
+      await pia.p.route("**/live/answer", r => r.request().method() === "GET" ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ sdp: "v=0\r\nnot a real answer" }) }) : r.continue());
+      const ok = await pia.p.evaluate(() => liveJoin());
+      const shown = await pia.p.evaluate(() => { liveOverlay(); return { text: document.querySelector("#livePausedText").textContent, retry: !document.querySelector("#liveRetry").hidden, hidden: document.querySelector("#livePaused").hidden }; });
+      check("joinfail: a join that can't connect says so and offers Retry (not 'The DM isn't live yet')", ok === false && !shown.hidden && /couldn.t connect/i.test(shown.text) && shown.retry, JSON.stringify(shown));
+      await pia.p.unroute("**/live/answer");
+      await dm.evaluate(() => liveHostStop());
+    }
+
     if (part("close")) {
       const pip = await getPip();
       await pip.p.evaluate(() => { LIVE.auto = false; liveLeave(); location.hash = "home"; });
