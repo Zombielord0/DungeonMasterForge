@@ -945,31 +945,41 @@
     "key": "mandrake",
     "name": "Mandrake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mandrake, creature type plant, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mandrake-ca885ece52e5.webp",
+    "sha256": "7f0aadcc7fc62e45d6bef0376f5f0a0c209129cca7e678f65d7b17cf62dbcd9c"
   },
   {
     "key": "mandriano",
     "name": "Mandriano",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mandriano, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mandriano-b4b718b0ffbf.webp",
+    "sha256": "6976603b8df1e340f064efcb05ccd31c609432004b803368022265968461894a"
   },
   {
     "key": "manes",
     "name": "Manes",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Manes, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/manes-76dc559bdded.webp",
+    "sha256": "2e14a92607b9443cd589973acc5166a39a3e897960cf3f395c0eb8bc2b7ed2e3"
   },
   {
     "key": "manes vaporspawn",
     "name": "Manes Vaporspawn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Manes Vaporspawn, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/manes-vaporspawn-c89c3b828cbc.webp",
+    "sha256": "7e6a5d749182b5895f37e9c93e17408ce43e5a9883b929fc06b34b9b9312f105"
   },
   {
     "key": "manggus",
     "name": "Manggus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Manggus, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/manggus-dce87d59b63f.webp",
+    "sha256": "5675baf027c1b324e49073aa2616184bda40071735c270de196f9a6484bf1a62"
   },
   {
     "key": "mangrove treant",
