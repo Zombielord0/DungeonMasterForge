@@ -1735,25 +1735,33 @@
     "key": "vampire patrician",
     "name": "Vampire Patrician",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire Patrician, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-patrician-674227f8b18b.webp",
+    "sha256": "ef2683a876bb410ddd514320f709ca4bd7c8c6d05aff21857d5fd9dc9ca51900"
   },
   {
     "key": "vampire priestess",
     "name": "Vampire Priestess",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire Priestess, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-priestess-69fcc8b6ca04.webp",
+    "sha256": "f6c7cb682784979189cec1bbe335140df19f886d1a227292465556409d08e8ef"
   },
   {
     "key": "vampire spawn",
     "name": "Vampire Spawn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire Spawn, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-spawn-196d63a05464.webp",
+    "sha256": "419ecb0fa83d440575fdbd2335b89ec8c817fac0bb1037b71b45942854217573"
   },
   {
     "key": "vampire spellcaster",
     "name": "Vampire Spellcaster",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire Spellcaster. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-spellcaster-444a0fd26317.webp",
+    "sha256": "91a40a8c155f5ba62a89905ba590b95e377895250450f68810859a46fef3f7dc"
   },
   {
     "key": "vampire thrall",
