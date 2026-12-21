@@ -715,25 +715,33 @@
     "key": "thrall",
     "name": "Thrall",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thrall, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thrall-09dafa897c16.webp",
+    "sha256": "d2f522cc2f5cc4d18221b0acf0073a35d822666fc7eabbed70b829bcb2f968f5"
   },
   {
     "key": "thread-bound constrictor snake",
     "name": "Thread-Bound Constrictor Snake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thread-Bound Constrictor Snake, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thread-bound-constrictor-snake-be78efd7ca63.webp",
+    "sha256": "afadda87f5860099305b52a9c75ebc6255e9a6410a9fa06133c0bca7c16c8e70"
   },
   {
     "key": "three-headed clockwork dragon",
     "name": "Three-Headed Clockwork Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Three-Headed Clockwork Dragon, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/three-headed-clockwork-dragon-dd7d4c3afb16.webp",
+    "sha256": "f93ecfb8ab1004f69b402188a72dbdcc7df909f35be9ed0a91cdeef53620f17d"
   },
   {
     "key": "three-headed cobra",
     "name": "Three-Headed Cobra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Three-Headed Cobra, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/three-headed-cobra-082967818228.webp",
+    "sha256": "8ff8107b6b0898d995839571a7b32655619e8d39702d5201f831c909d722cce5"
   },
   {
     "key": "thri-kreen",
