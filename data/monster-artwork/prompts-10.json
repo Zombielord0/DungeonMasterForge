@@ -1727,13 +1727,17 @@
     "key": "sarsaok",
     "name": "Sarsaok",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sarsaok, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sarsaok-c29f3d198ef5.webp",
+    "sha256": "c426ad014be2995998369d3c03893fb9b43eae0fe3813fb2d92a256e8476e54c"
   },
   {
     "key": "sasori fukurowashi",
     "name": "Sasori Fukurowashi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sasori Fukurowashi, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sasori-fukurowashi-5d44253ff4e7.webp",
+    "sha256": "e7855779e3cb7c6bfc592f80a4f4c3700a132841a83d77de51a025e62a32e8d4"
   },
   {
     "key": "sasquatch",
