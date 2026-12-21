@@ -1701,25 +1701,33 @@
     "key": "young white dragon",
     "name": "Young White Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young White Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-white-dragon-9b44b9d18264.webp",
+    "sha256": "78e517c0ccf4af136ea2f6b01a94690810f30a451439c7bed4832a8bae50936d"
   },
   {
     "key": "young wind dragon",
     "name": "Young Wind Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Wind Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-wind-dragon-7a21553afc53.webp",
+    "sha256": "b13610ff2d93989e4894f2c9ea1b3fa905cdafbd5f89e36b7441e90c1336ea37"
   },
   {
     "key": "yowler",
     "name": "Yowler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yowler, creature type undead, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yowler-cfb26081e4ca.webp",
+    "sha256": "a5f050e578cf019e920ca9ff92e014c96f294cd36aa9a0ff0e3fb957447b8d45"
   },
   {
     "key": "yuan-ti abomination",
     "name": "Yuan-ti Abomination",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Abomination, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-abomination-b9be0ae07728.webp",
+    "sha256": "935e57579f437452534436eb5afd53489c47183f4d13371dc2a779272290ee01"
   },
   {
     "key": "yuan-ti anathema",
