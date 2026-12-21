@@ -1967,13 +1967,17 @@
     "key": "mummy, peat",
     "name": "Mummy, Peat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mummy, Peat, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mummy-peat-58907a9670c1.webp",
+    "sha256": "820add0acbbc4e08e2cf6a4ce2dc6472f6fc5c417211331ae25ca14e4f75dbb0"
   },
   {
     "key": "muraenid",
     "name": "Muraenid",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Muraenid, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/muraenid-108ae4689cf4.webp",
+    "sha256": "a663c80b66720888bc0b17772dc4f1773e91bb1aefa866febf2062337d61f89d"
   },
   {
     "key": "murgaxor",
