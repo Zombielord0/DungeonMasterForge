@@ -251,25 +251,33 @@
     "key": "shadow blight",
     "name": "Shadow Blight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Blight, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-blight-1b1d4b5ecd74.webp",
+    "sha256": "d0db207b824c241e4a15f334e2557a294b38850a65707fea124d4565933ba39c"
   },
   {
     "key": "shadow boxer",
     "name": "Shadow Boxer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Boxer, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-boxer-c9b764df5627.webp",
+    "sha256": "fd99fd8873cafc356f696fa6a61b08c87d21b26ac1588c4a2e1418cfbd15e89c"
   },
   {
     "key": "shadow dancer",
     "name": "Shadow Dancer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Dancer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-dancer-9f807b5347ab.webp",
+    "sha256": "797dd5afe1acc54ed8029047cc101e8aafa01351ce2009fb19a0677899fb019e"
   },
   {
     "key": "shadow demon",
     "name": "Shadow Demon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Demon, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-demon-160847b3bed8.webp",
+    "sha256": "2cfd2209f317dcccbfb5447d4f2fc461ef78a884c9b7b8d21476f2388a582995"
   },
   {
     "key": "shadow dragon",
