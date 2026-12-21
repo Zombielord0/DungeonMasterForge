@@ -1445,25 +1445,33 @@
     "key": "young black dragon",
     "name": "Young Black Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Black Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-black-dragon-1f5244e1234d.webp",
+    "sha256": "03674312807e899cfe8fae95580ae0d50a996291f2935a6652dd44a0ea4c05d8"
   },
   {
     "key": "young blue dragon",
     "name": "Young Blue Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Blue Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-blue-dragon-19ad3dbce1ce.webp",
+    "sha256": "cf64872fcecbf1ba5002099e54b3c1348f080b0707080b7c6f3405024771c7ef"
   },
   {
     "key": "young blue dragon zombie",
     "name": "Young Blue Dragon Zombie",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Blue Dragon Zombie, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-blue-dragon-zombie-add4467704f4.webp",
+    "sha256": "915665e4dd33d83b49273388ee4acbebce74709046275f81f6a31ad036f6ef31"
   },
   {
     "key": "young boreal dragon",
     "name": "Young Boreal Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Boreal Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-boreal-dragon-898cd1a2991e.webp",
+    "sha256": "b7621e60ed576c5f143d68db6ea22b688cf3d21725fa82d787452ab1a8e7db99"
   },
   {
     "key": "young brass dragon",
