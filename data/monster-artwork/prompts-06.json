@@ -709,31 +709,41 @@
     "key": "glacial crawler",
     "name": "Glacial Crawler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Glacial Crawler, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/glacial-crawler-3007b70b5564.webp",
+    "sha256": "7140672382cf3a3f4c443ae59d9dbcd889435442c957a1cca3936a640850fc52"
   },
   {
     "key": "glacier behemoth",
     "name": "Glacier Behemoth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Glacier Behemoth, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/glacier-behemoth-8c485124667e.webp",
+    "sha256": "e54dc6ec6edac4fbcb38c7d7986dbf0b1e6940578295d81af20c5ff1e0d25824"
   },
   {
     "key": "gladiator",
     "name": "Gladiator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gladiator, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gladiator-11666d17f3ce.webp",
+    "sha256": "d84ea2bfe108cc2a5069a4b56edbc265e003ecd26fbe3962105f3bdb4e8820e1"
   },
   {
     "key": "glass gator",
     "name": "Glass Gator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Glass Gator, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/glass-gator-3d2876e1718d.webp",
+    "sha256": "1669a0cd28d18cbb33a49f6bb426b165f74e44a63b75603029959467914558cf"
   },
   {
     "key": "glass golem",
     "name": "Glass Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Glass Golem, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/glass-golem-c13592d9cd7a.webp",
+    "sha256": "90e95bd12d97f3db34c3db034530fa2332420885ffc43bb1917c5e6abdaecb67"
   },
   {
     "key": "gloamwing",
