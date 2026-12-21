@@ -859,25 +859,33 @@
     "key": "skull drake",
     "name": "Skull Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Skull Drake, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/skull-drake-c6991cbe6769.webp",
+    "sha256": "cce065db2f494111481488502cdda48229d1049c9fea44d6effbca2405bc4c74"
   },
   {
     "key": "skull lantern",
     "name": "Skull Lantern",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Skull Lantern, creature type undead, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/skull-lantern-188424542ed9.webp",
+    "sha256": "8438ff7e52d76dcbc143977e7c54ffbdcb40042c869f7e7c72624a3dd87cc972"
   },
   {
     "key": "skull lord",
     "name": "Skull Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Skull Lord. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/skull-lord-dcf9fe2f4ee1.webp",
+    "sha256": "770a5478ae7290c714198765910a5d262919e9f82f697756f113ac9a491b72e6"
   },
   {
     "key": "skullbloom",
     "name": "Skullbloom",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Skullbloom, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/skullbloom-c97f984bb24c.webp",
+    "sha256": "f67e03b2ecc29d34c0c4b47b0b675ad0b41ccd0fa890217cbea101cda6500ea5"
   },
   {
     "key": "skyjek roc",
