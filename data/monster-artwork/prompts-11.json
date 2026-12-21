@@ -1211,25 +1211,33 @@
     "key": "spawn of chernobog",
     "name": "Spawn of Chernobog",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spawn of Chernobog, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spawn-of-chernobog-94c6e0e9adec.webp",
+    "sha256": "05fa1c640d9b78b43086ce5c8c9f13f97fff13c1318d95925252027a92bb4a89"
   },
   {
     "key": "spawn of hriggala",
     "name": "Spawn of Hriggala",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spawn of Hriggala, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spawn-of-hriggala-f0fbbabad00a.webp",
+    "sha256": "32a46c23f93bc489aed7c5be4a56dae0e401e16767eff09623af8146c6e32fb0"
   },
   {
     "key": "spawn of kyuss",
     "name": "Spawn of Kyuss",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spawn of Kyuss. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spawn-of-kyuss-7e905ac375c0.webp",
+    "sha256": "782f60cdca5e2a9b03316c0e316d4872ffea0e304bdfb81bfd83ee34b5be1469"
   },
   {
     "key": "spawn of rhopalocerex",
     "name": "Spawn of Rhopalocerex",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spawn of Rhopalocerex, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spawn-of-rhopalocerex-d587c0cd0050.webp",
+    "sha256": "546f3b36448f27728c7037e9dfe2a017addf6af10804e3ea317199ed41d4d303"
   },
   {
     "key": "speaker to the darkness",
