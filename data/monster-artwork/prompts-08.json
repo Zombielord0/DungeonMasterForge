@@ -387,31 +387,41 @@
     "key": "living colossus",
     "name": "Living Colossus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Living Colossus, creature type construct, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/living-colossus-836ecfed5196.webp",
+    "sha256": "2d420e4dd9e66d1f8133a8ef7ac38b8b1463cc0732ed3b4c0b5fb08cb19763ce"
   },
   {
     "key": "living cone of cold",
     "name": "Living Cone of Cold",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Living Cone of Cold, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/living-cone-of-cold-92e154a7b38b.webp",
+    "sha256": "f99a3ce33427d4f100aafad9ff5b3deb3ef7143895bb2b9e4117037c8d1def0c"
   },
   {
     "key": "living lightning bolt",
     "name": "Living Lightning Bolt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Living Lightning Bolt. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/living-lightning-bolt-c950c90f0139.webp",
+    "sha256": "10faf3d0c0cd71f2f7666df6714c06ec11e748cf354919c7592952ec7b19632a"
   },
   {
     "key": "living shade",
     "name": "Living Shade",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Living Shade, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/living-shade-45da3c868ff1.webp",
+    "sha256": "4007d4a34ad58886ffd9f814f9508c526ec65eff2108299fdafea17ac07f23d3"
   },
   {
     "key": "living soot",
     "name": "Living Soot",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Living Soot, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/living-soot-2fddb4609357.webp",
+    "sha256": "c56836cd3a45a7ded5d96ad42ad4546d5b901d56d88ec7e48d47e230ce6493c4"
   },
   {
     "key": "living star",
