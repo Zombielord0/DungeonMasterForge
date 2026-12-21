@@ -1305,25 +1305,33 @@
     "key": "roggenwolf",
     "name": "Roggenwolf",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Roggenwolf, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/roggenwolf-6865411603da.webp",
+    "sha256": "6bc919154386a96e998c9b5c6e0c81451ee1d855b72f8eb7a47b3978f975e6c1"
   },
   {
     "key": "roper",
     "name": "Roper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Roper, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/roper-75604260f2a1.webp",
+    "sha256": "b0c40336e79f57e374e6da835561e259ff6982c044170fcd9fa3d4e6dc05ea40"
   },
   {
     "key": "rot troll",
     "name": "Rot Troll",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rot Troll. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rot-troll-14d1d31354cc.webp",
+    "sha256": "f510b371fae97618dd03df3b69d83e912dabef43bc1787ae6fe49b90fa9c1c52"
   },
   {
     "key": "rothé",
     "name": "Rothé",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rothé. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rothe-2a380593ac44.webp",
+    "sha256": "1ca8fa2752abdb41665a3160bd020da1bc36eb10ef8bfffc0d73dec92fdd5967"
   },
   {
     "key": "rotsam",
