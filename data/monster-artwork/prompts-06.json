@@ -1701,31 +1701,41 @@
     "key": "hadrosaurus",
     "name": "Hadrosaurus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hadrosaurus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hadrosaurus-08c44794197c.webp",
+    "sha256": "957781181b0cfba1c5d668dc6403b3bc33b703c284b215220ffe1bbdf758e8dd"
   },
   {
     "key": "hag, brine",
     "name": "Hag, Brine",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hag, Brine, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hag-brine-797d50f4b26f.webp",
+    "sha256": "7e06b6b177b7172aba43bb30bb64100f2f8568e5c3ca74383cb32956436c396d"
   },
   {
     "key": "hag, floe",
     "name": "Hag, Floe",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hag, Floe, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hag-floe-9ff1f7219fa5.webp",
+    "sha256": "d82777c9e47c7696c91e76ddb6fa2d3abba7d4b1a31989f5de356481dd3f3373"
   },
   {
     "key": "hag, pesta",
     "name": "Hag, Pesta",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hag, Pesta, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hag-pesta-1cffc05e5e73.webp",
+    "sha256": "811da14b5c17b7ce47a1bef6cba22d82566b61b584549096ca7360987fcc3d1b"
   },
   {
     "key": "hag, wood",
     "name": "Hag, Wood",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hag, Wood, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hag-wood-4045e7fe1f1a.webp",
+    "sha256": "3c5666aa9b0fab50cdf743ba2d3602eaea87f1a428971f11175a2aee402c37f8"
   },
   {
     "key": "hair golem",
