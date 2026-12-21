@@ -1017,25 +1017,33 @@
     "key": "relentless hound",
     "name": "Relentless Hound",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Relentless Hound, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/relentless-hound-f82714fe386f.webp",
+    "sha256": "896d74458993c0364d8eaa8d010e3dc157ba7a14ed102eaab4454768ae5085a4"
   },
   {
     "key": "relentless juggernaut",
     "name": "Relentless Juggernaut",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Relentless Juggernaut, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/relentless-juggernaut-a18b7d54a5bb.webp",
+    "sha256": "423314fccc45f2ff89aa43fc129e66ccec546a4178f48859b4c46d9eb1df72ae"
   },
   {
     "key": "relentless nightmare",
     "name": "Relentless Nightmare",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Relentless Nightmare, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/relentless-nightmare-f5254e18be4a.webp",
+    "sha256": "4c7b2e63aa5d5c0b50614eb06f30b8d29bdd644480c8b3c19c27ad5ce5c6c2f6"
   },
   {
     "key": "relentless slasher",
     "name": "Relentless Slasher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Relentless Slasher, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/relentless-slasher-21668c725ad4.webp",
+    "sha256": "6add1cfcc6b8a8b1145d176791af6416189ff02459f2c0262b273914fd0bb1f6"
   },
   {
     "key": "relic sloth",
