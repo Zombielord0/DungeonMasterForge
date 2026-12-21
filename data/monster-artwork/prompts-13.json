@@ -187,25 +187,33 @@
     "key": "voidpool",
     "name": "Voidpool",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Voidpool, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/voidpool-69a07f035032.webp",
+    "sha256": "b2b11efbb859aaf3332a185c803d54a4a0d6c15d9be1c7312fb4632a16759f87"
   },
   {
     "key": "voidwalker",
     "name": "Voidwalker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Voidwalker, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/voidwalker-f0a1b110db2d.webp",
+    "sha256": "28d809a8832eeea53e49fe95128334837a6b10592ae6559f5c04185361a0fd3f"
   },
   {
     "key": "volguloth",
     "name": "Volguloth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Volguloth, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/volguloth-f318b1aefdf2.webp",
+    "sha256": "28f31f7b92a1971f3c449ff3f469aa2a2e0b0cb63c8c8a037e6ec3dfe9cc2991"
   },
   {
     "key": "vorthropod",
     "name": "Vorthropod",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vorthropod, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vorthropod-9061b19306d1.webp",
+    "sha256": "4e9e12b3a1970e6197c5dedf80cd176feab7fa4efea7ea829954ba582896e14e"
   },
   {
     "key": "vrock",
