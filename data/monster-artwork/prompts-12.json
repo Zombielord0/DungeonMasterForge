@@ -843,25 +843,33 @@
     "key": "tiger, saber-toothed",
     "name": "Tiger, Saber-Toothed",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tiger, Saber-Toothed, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tiger-saber-toothed-9b73454c67b2.webp",
+    "sha256": "e1ff813e3c282517193c0433905ff31c7b1051df0046eaf8c99c3d50cd65788f"
   },
   {
     "key": "timingila",
     "name": "Timingila",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Timingila, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/timingila-240bb12218fd.webp",
+    "sha256": "d8e468933cd78359e6b139d65dd65825375864fa4b7d7830796a6baa8864eaab"
   },
   {
     "key": "tiny servant",
     "name": "Tiny Servant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tiny Servant. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tiny-servant-26083dd37f93.webp",
+    "sha256": "b5b725e2827a59037648d6443f367823b8a52cea3b3521fac2dc8560d52591e4"
   },
   {
     "key": "titanoboa",
     "name": "Titanoboa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Titanoboa, creature type beast, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/titanoboa-e7a6f8c95982.webp",
+    "sha256": "2192fc49c589f69c42526ec877740b98a34629a031a19c9b248e02965b4fb7f3"
   },
   {
     "key": "titanothere",
