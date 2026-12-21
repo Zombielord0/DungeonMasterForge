@@ -233,25 +233,33 @@
     "key": "giant leech",
     "name": "Giant Leech",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Leech, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-leech-4c382a57d3fd.webp",
+    "sha256": "440291b5a5554d94e29613797f0bea79c5d8fc16c859270aec3a13251c727227"
   },
   {
     "key": "giant lizard",
     "name": "Giant Lizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Lizard, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-lizard-1076241f7b89.webp",
+    "sha256": "7d13b40f01c62b3a1534bf88daa44cfc2e98e0f2bc2eb00663bf8b6e56d80496"
   },
   {
     "key": "giant lynx",
     "name": "Giant Lynx",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Lynx. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-lynx-410998108acd.webp",
+    "sha256": "b2b6a4b2df041309763d472ca6f91972dc410fd5768ca1190251caf2352d4870"
   },
   {
     "key": "giant mantis shrimp",
     "name": "Giant Mantis Shrimp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Mantis Shrimp, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-mantis-shrimp-b3261806bce4.webp",
+    "sha256": "1b4a682c7a64307eae8424a3a0b5706e6d58513a6ea82d8cfb53552eb850e17c"
   },
   {
     "key": "giant mole lizard",
