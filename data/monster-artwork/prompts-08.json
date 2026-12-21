@@ -347,31 +347,41 @@
     "key": "lion",
     "name": "Lion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lion, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lion-b020a5f28bba.webp",
+    "sha256": "54e69727138cd6d5cba5a3a569987378e67b35d4bf33f8ce14543c051228f262"
   },
   {
     "key": "liondrake",
     "name": "Liondrake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Liondrake. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/liondrake-289d6ba8aaa7.webp",
+    "sha256": "62da75c14a135cd536338c8f7d135c30f72cd099ea649fae40a1bee54cdbcc93"
   },
   {
     "key": "liosalfar",
     "name": "Liosalfar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Liosalfar, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/liosalfar-bcc9efc1d8d7.webp",
+    "sha256": "7b127e1820f44695dc720643e19f0b244ea5f72ae0c19c4eaab4bfa9438f36e6"
   },
   {
     "key": "living burning hands",
     "name": "Living Burning Hands",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Living Burning Hands. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/living-burning-hands-05944756ea8b.webp",
+    "sha256": "fa748994368f03d8f9cf1383fad034ef2cc57c8b532ebda70fc61b48a6386c07"
   },
   {
     "key": "living cloudkill",
     "name": "Living Cloudkill",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Living Cloudkill. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/living-cloudkill-039418830e2e.webp",
+    "sha256": "b7686a926c5af7d48ce2f2b6d94da64c34ee6e60d557118f80839ededea66fab"
   },
   {
     "key": "living colossus",
