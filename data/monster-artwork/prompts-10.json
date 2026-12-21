@@ -603,25 +603,33 @@
     "key": "radiant idol",
     "name": "Radiant Idol",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Radiant Idol. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/radiant-idol-7d46b3036266.webp",
+    "sha256": "632191c698143c5c5ea2d6a984aa1fe599411e6011b9e06fb349acda1a31b5e9"
   },
   {
     "key": "radiant spark swarm",
     "name": "Radiant Spark Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Radiant Spark Swarm, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/radiant-spark-swarm-3c44124ac5b1.webp",
+    "sha256": "2c99d7946e7ab4d4a856f911deb82e675c894a6268d243864cb7191be7e3fb0b"
   },
   {
     "key": "rafflesian",
     "name": "Rafflesian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rafflesian, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rafflesian-2fea1a22975a.webp",
+    "sha256": "bf31af4157e5c7df73ed1150d502f02dd492af5c4bcbba13489c644d174039c2"
   },
   {
     "key": "rageipede",
     "name": "Rageipede",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rageipede, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rageipede-971d1a7accdc.webp",
+    "sha256": "5488c2ce44ad2c21797af3e6a7aed5c31c763c55d3315a24add50d76936b8661"
   },
   {
     "key": "ragnaros",
