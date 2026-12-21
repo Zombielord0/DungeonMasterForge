@@ -1313,7 +1313,9 @@
     "key": "orc hand of yurtrus",
     "name": "Orc Hand of Yurtrus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orc Hand of Yurtrus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orc-hand-of-yurtrus-16bd1cf3adec.webp",
+    "sha256": "64b68efb04c55334baba1c3ede80ea381ea48cc91b8882fd85dfabe607732ab9"
   },
   {
     "key": "orc nurtured one of yurtrus",
