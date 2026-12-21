@@ -1243,25 +1243,33 @@
     "key": "ophidiotaur",
     "name": "Ophidiotaur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ophidiotaur, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ophidiotaur-894bcf163d6b.webp",
+    "sha256": "0d929d9055015cbab4a9e311f33f3bacb5578aa73037d54c242b54c55f7efbc3"
   },
   {
     "key": "ophinix",
     "name": "Ophinix",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ophinix, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ophinix-4f3c84940861.webp",
+    "sha256": "14a04826835e5e09ba921e61cec69dd4e4254715a85e4a0adefa7b31ea588d9d"
   },
   {
     "key": "ophio fungus",
     "name": "Ophio Fungus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ophio Fungus, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ophio-fungus-6c95c61cb9e5.webp",
+    "sha256": "ad4ff6835497c5179b1700bc134f3e10bd13cdea24b53634d9822672811c1d70"
   },
   {
     "key": "oracle",
     "name": "Oracle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oracle. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oracle-986db710fac2.webp",
+    "sha256": "b8891210747c6ae5e009a23c4db4592458c91c6530d6dfdee158b8cd70fad212"
   },
   {
     "key": "oracle of strixhaven",
