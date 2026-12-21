@@ -227,31 +227,41 @@
     "key": "leviathan",
     "name": "Leviathan",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Leviathan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/leviathan-8a0a86cd793b.webp",
+    "sha256": "d887590bf016de03138ad1dfa2ef82943d804ed7be99f343147d49a504306509"
   },
   {
     "key": "ley wanderer",
     "name": "Ley Wanderer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ley Wanderer, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ley-wanderer-92c2c69d3841.webp",
+    "sha256": "a69eaf4a5110b6e8fff6384e28044eebc27adb6c2818f9585e13b59db880bc05"
   },
   {
     "key": "library automaton",
     "name": "Library Automaton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Library Automaton, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/library-automaton-faae5840eb65.webp",
+    "sha256": "582820bac7045edaa9e2a9be41c407e44733e622446556d85e39000f0bba9619"
   },
   {
     "key": "lich",
     "name": "Lich",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lich, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lich-d688af39a116.webp",
+    "sha256": "e5c7810e9bb044a7ab086518d209d04b1ec9d252892faaf24f1acfb8085bef75"
   },
   {
     "key": "lich hound",
     "name": "Lich Hound",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lich Hound, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lich-hound-041fb91069e2.webp",
+    "sha256": "61567858bbf7335bf007d24a3b5b6de592391d80112ceddd54640393207cc4a0"
   },
   {
     "key": "lich king arthas",
