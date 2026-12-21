@@ -155,25 +155,33 @@
     "key": "void giant",
     "name": "Void Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Void Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/void-giant-48d42071d248.webp",
+    "sha256": "1e5d7def7ca94934911dce1e9e48e137c1b1dbf68f99e23523720998db2f53c8"
   },
   {
     "key": "void knight",
     "name": "Void Knight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Void Knight, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/void-knight-9157c57926ac.webp",
+    "sha256": "6c61a9c986a3555e4944097e8891e3dc3076ecba6fe44ff0b235ee5870e8998c"
   },
   {
     "key": "voidcaller",
     "name": "Voidcaller",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Voidcaller, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/voidcaller-8a93f379cbcf.webp",
+    "sha256": "98a1eef91256b233e67a0b6f40fc38cbcfbc5e93b1e6c94f817fd2405297ef81"
   },
   {
     "key": "voidling",
     "name": "Voidling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Voidling, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/voidling-ec927be7c171.webp",
+    "sha256": "a888e09faecb7ffc74de1b0f298eef4dd4d77d663f7c907a454acccb476c0c24"
   },
   {
     "key": "voidpool",
