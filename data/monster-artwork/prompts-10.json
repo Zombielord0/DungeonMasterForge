@@ -27,25 +27,33 @@
     "key": "plaresh",
     "name": "Plaresh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Plaresh, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/plaresh-b51c9b13baef.webp",
+    "sha256": "d22cff8d9d1301c43e9d9e710fc045a2b4d4f3e690b1d07a7541aab923f0083b"
   },
   {
     "key": "plesiosaurus",
     "name": "Plesiosaurus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Plesiosaurus, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/plesiosaurus-9a2ec079a094.webp",
+    "sha256": "d49fc5ca91395611a22b3ceb7019b40f636e71c9814df106df33e8e2e198fb17"
   },
   {
     "key": "podling",
     "name": "Podling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Podling. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/podling-cdc541bd8883.webp",
+    "sha256": "c55f0edf5c4ff8cdf211501dbe4ca57a43d297b7abb983b46524cdb8a215aece"
   },
   {
     "key": "poisonous snake",
     "name": "Poisonous Snake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Poisonous Snake, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/poisonous-snake-4a4086e1f3de.webp",
+    "sha256": "3faeee9de55250b93bbfd8a527da501d3d71684fce841f5d3020e5fc248c3478"
   },
   {
     "key": "polar bear",
