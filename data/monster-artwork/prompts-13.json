@@ -539,25 +539,33 @@
     "key": "weasel, giant",
     "name": "Weasel, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Weasel, Giant, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/weasel-giant-b893935c3c18.webp",
+    "sha256": "81b5e0a49c5229b5477d64614124cc5b31a163f654285f70d623b6442a3973ee"
   },
   {
     "key": "weaving spider",
     "name": "Weaving Spider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Weaving Spider, creature type construct, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/weaving-spider-77fb1ad0e2ea.webp",
+    "sha256": "38072902062bad59f680568e5555f3924ec1060e41750a3d88417d066e2d0854"
   },
   {
     "key": "web zombie",
     "name": "Web Zombie",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Web Zombie, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/web-zombie-6fe6793355b7.webp",
+    "sha256": "ac8694055bbd23858007af23c44a97d3026b0997c6798b4c3b4e773641b4f17f"
   },
   {
     "key": "weeping treant",
     "name": "Weeping Treant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Weeping Treant, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/weeping-treant-0821f8c8ff8f.webp",
+    "sha256": "e8700c8eaa35f15f167c4f9f094976a57fd0dcc3a4278a90342a585849cb11a7"
   },
   {
     "key": "weirding scroll",
