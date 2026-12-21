@@ -691,31 +691,41 @@
     "key": "nodosaurus",
     "name": "Nodosaurus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nodosaurus, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nodosaurus-8219acf58924.webp",
+    "sha256": "f33f6aaab527eb9aab47a790c5139b4f9a3098886ac33a4e1267969d36cf9893"
   },
   {
     "key": "noggle ransacker",
     "name": "Noggle Ransacker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Noggle Ransacker, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/noggle-ransacker-48634cff0709.webp",
+    "sha256": "dbae6a00c34647ec00126a4dc0d926554cd316dccd5c7450c78ec694648ec8f2"
   },
   {
     "key": "noggle wild mage",
     "name": "Noggle Wild Mage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Noggle Wild Mage, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/noggle-wild-mage-a7d22af3bf8e.webp",
+    "sha256": "5176ef920d2bfa83f1f2ef0fc35f1a323c3249eff3a8ac34af6319901adb0a6b"
   },
   {
     "key": "nosferatu",
     "name": "Nosferatu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nosferatu. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nosferatu-e05bb7095bde.webp",
+    "sha256": "8017a66898dd907dff27e53f2f95a9f420ba730dddb378c94a1b81a5c65fade3"
   },
   {
     "key": "noth-norren",
     "name": "Noth-norren",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Noth-norren, creature type elemental, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/noth-norren-a24576d218c4.webp",
+    "sha256": "a57d5534165700f75fc857c9bc7515d745b2138c554369c758187fffdb2a3e36"
   },
   {
     "key": "nothic",
