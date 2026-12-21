@@ -1935,7 +1935,9 @@
     "key": "mudmutt",
     "name": "Mudmutt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mudmutt, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mudmutt-9f33bfc64b21.webp",
+    "sha256": "b001bd20bd675bcb4c4893e34750276a7682f10c6f5dd780bee08b6bcbb5444d"
   },
   {
     "key": "mule",
