@@ -1907,31 +1907,41 @@
     "key": "kundarak warden",
     "name": "Kundarak Warden",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kundarak Warden, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kundarak-warden-49beb9abdc17.webp",
+    "sha256": "d995deac7dbc81dac0fabc6c713d34703620805845acfddce793ba3b09288f47"
   },
   {
     "key": "kuo-toa",
     "name": "Kuo-toa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kuo-toa, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kuo-toa-24a2ad4470da.webp",
+    "sha256": "c63b165a18fe871ef38d1adf902f6dd4fa216ea27662799b028ab5eb2ed236ca"
   },
   {
     "key": "kuo-toa archpriest",
     "name": "Kuo-toa Archpriest",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kuo-toa Archpriest, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kuo-toa-archpriest-e72bb355c541.webp",
+    "sha256": "29e4401a9d2cfe135c02e8f34dd88e420fc8d5c9989a1da0ef938b90d1c91e20"
   },
   {
     "key": "kuo-toa marauder",
     "name": "Kuo-toa Marauder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kuo-toa Marauder, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kuo-toa-marauder-07e4484a5287.webp",
+    "sha256": "abf49802cc74aeeb6e6fb65650d82784f2791c3d604069b493ed2794de941e41"
   },
   {
     "key": "kuo-toa monitor",
     "name": "Kuo-toa Monitor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kuo-toa Monitor, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kuo-toa-monitor-513785ff1566.webp",
+    "sha256": "a4ddd68aaf16c991bc2b32be04d2ddbd4a97aa6a303e32ae8ac3cb5ff7413d2c"
   },
   {
     "key": "kuo-toa whip",
