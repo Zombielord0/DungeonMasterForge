@@ -91,25 +91,33 @@
     "key": "pombero",
     "name": "Pombero",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pombero, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pombero-878afa58ea96.webp",
+    "sha256": "a661fdbba722a12f7505d62d15d0e4de714105e3c7c8bc14e6f45139085cb3d6"
   },
   {
     "key": "pony",
     "name": "Pony",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pony, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pony-1c4f1c4f3a34.webp",
+    "sha256": "fa48aef6ff015f6a4b3da1f7585093b040ed75008e397d35fda59a2f84caa3ec"
   },
   {
     "key": "porcellina",
     "name": "Porcellina",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Porcellina, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/porcellina-5b32af368cd8.webp",
+    "sha256": "5bfd4af9e0957fd9b2fea1f9dff4588ce1b0d8061b4e447defac97d0bf361e18"
   },
   {
     "key": "possessed pillar",
     "name": "Possessed Pillar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Possessed Pillar, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/possessed-pillar-6423a123c4be.webp",
+    "sha256": "19303c7e7318768f97ad1e594e1500d5a5f522731422b55401dfaf278a6283f3"
   },
   {
     "key": "pral",
