@@ -269,31 +269,41 @@
     "key": "giant moth",
     "name": "Giant Moth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Moth, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-moth-81e149f76b34.webp",
+    "sha256": "ae6026abab310c918610513504660c45034819530ffd86f3143bb5d0e2871a60"
   },
   {
     "key": "giant octopus",
     "name": "Giant Octopus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Octopus, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-octopus-e710df9a4ae7.webp",
+    "sha256": "210ac3e06bc4a890e0f8e1ac5b41f7b942d779b72b9f7938fd5503aa4f2b9653"
   },
   {
     "key": "giant owl",
     "name": "Giant Owl",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Owl, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-owl-7cf47a4b74e2.webp",
+    "sha256": "ecedb449c35d0c14c2b08fd6ab35fed4abdce38f3047b898e9f5ccd08ba68b5f"
   },
   {
     "key": "giant ox",
     "name": "Giant Ox",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Ox. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-ox-7dab73cafbca.webp",
+    "sha256": "f8645d115c118455eca4ae547b3da5e51e7eb9fb09fe1c3c6d96eef399778b4d"
   },
   {
     "key": "giant poisonous snake",
     "name": "Giant Poisonous Snake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Poisonous Snake, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-poisonous-snake-e1276f3bb2ae.webp",
+    "sha256": "97b0e43b23f9b3f3ca88354be41b4476d6dddc5a655658245834a6d2c68bc0ab"
   },
   {
     "key": "giant pufferfish",
