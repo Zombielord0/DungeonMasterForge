@@ -27,25 +27,33 @@
     "key": "scufflecup teacup",
     "name": "Scufflecup Teacup",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scufflecup Teacup. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scufflecup-teacup-8a8aa47020de.webp",
+    "sha256": "04181306263dedb772474b5209919537e42e91dcaa927d0b784f5b0b8d4be4fd"
   },
   {
     "key": "sea dragon wyrmling",
     "name": "Sea Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sea Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sea-dragon-wyrmling-4ffa2180a388.webp",
+    "sha256": "815cb546786937cc913dd6c8053fa62189a942b76514c0e0f0a1015df19035a8"
   },
   {
     "key": "sea hag",
     "name": "Sea Hag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sea Hag, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sea-hag-8c4991884ebc.webp",
+    "sha256": "ed20b2805f0e77447cc8aa3f507900487d70a9d77aec52b01c804b67858c2799"
   },
   {
     "key": "sea horse",
     "name": "Sea Horse",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sea Horse, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sea-horse-0cf8474bffe0.webp",
+    "sha256": "99ae4f5c7d80887ec59cba5641a1905e9aa233bed27f4505ba811de7b5801430"
   },
   {
     "key": "sea spawn",
