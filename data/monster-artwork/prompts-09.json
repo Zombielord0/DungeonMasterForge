@@ -1605,25 +1605,33 @@
     "key": "pandarian dragon turtle",
     "name": "Pandarian Dragon Turtle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pandarian Dragon Turtle, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pandarian-dragon-turtle-3938f9324499.webp",
+    "sha256": "204f668206196c202329cafca29b8dda95ba464e1baa0cb163ede4a3bb1fe812"
   },
   {
     "key": "panther",
     "name": "Panther",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Panther, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/panther-ec81bf4d0f15.webp",
+    "sha256": "19453433245c369080964669c3f8571f2a72d12c3852778f925783adb247a2c8"
   },
   {
     "key": "paper drake",
     "name": "Paper Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Paper Drake, creature type dragon, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/paper-drake-cc680d998598.webp",
+    "sha256": "e1223029ad47764677d5926328b12150eff1faed044d2b4126ebf179394c1273"
   },
   {
     "key": "paper golem",
     "name": "Paper Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Paper Golem, creature type construct, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/paper-golem-c94561f98880.webp",
+    "sha256": "f88f83461e3c658a003b221a8217fb39e54cbf93f351dcea5a5ad6252822767a"
   },
   {
     "key": "paper golem swarm",
