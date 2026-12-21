@@ -1563,25 +1563,33 @@
     "key": "stalker of baphomet",
     "name": "Stalker of Baphomet",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stalker of Baphomet. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stalker-of-baphomet-725a5b0f9086.webp",
+    "sha256": "1dacb64f707bada3f1cc6c9dca79d841754c53ade8dbc02119ed650a051e94a2"
   },
   {
     "key": "star crow",
     "name": "Star Crow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Star Crow, creature type aberration, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/star-crow-9d7b83ced165.webp",
+    "sha256": "e98d017f0407a96562fbf44a4945e4b9b1ce67ad8c34c5daeea15b60ea06b624"
   },
   {
     "key": "star drake",
     "name": "Star Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Star Drake, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/star-drake-b2aa759f49fb.webp",
+    "sha256": "bfc77099e86a27f4c5561b4dd8d1be89253729bd825feb646283235331e53515"
   },
   {
     "key": "star spawn grue",
     "name": "Star Spawn Grue",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Star Spawn Grue. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/star-spawn-grue-c551b1754d1d.webp",
+    "sha256": "6d60cec8425a81fa852391de9a48543e112f6262026c8e5ed2dc576cf3cea5b0"
   },
   {
     "key": "star spawn hulk",
