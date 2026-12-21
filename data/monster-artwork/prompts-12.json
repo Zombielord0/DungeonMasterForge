@@ -555,25 +555,33 @@
     "key": "tendril puppet",
     "name": "Tendril Puppet",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tendril Puppet, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tendril-puppet-6de93385f253.webp",
+    "sha256": "4967a054c70af60d6afa019e95943fd6ff36f4897757ded5444b3cdffab33108"
   },
   {
     "key": "terror bird",
     "name": "Terror Bird",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Terror Bird, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/terror-bird-6c4857f7c010.webp",
+    "sha256": "e7877b03be9d3a539915977ff53f9f75be02223c4044b6f74b2538dc783cdc82"
   },
   {
     "key": "tetomatli",
     "name": "Tetomatli",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tetomatli, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tetomatli-c4fd91fdadf7.webp",
+    "sha256": "99e6e4cab4cf4c77705c9cea26363b39f73f7c46fbf120140b810e2af9298180"
   },
   {
     "key": "tharashk hunter",
     "name": "Tharashk Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tharashk Hunter, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tharashk-hunter-983830f7b8e1.webp",
+    "sha256": "04cd5cd50a2149d875adfdf8761ce2c071c55e2c1e769b5839c6c6eca74eb202"
   },
   {
     "key": "the angry",
