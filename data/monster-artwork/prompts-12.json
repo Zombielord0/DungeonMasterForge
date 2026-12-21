@@ -1447,25 +1447,33 @@
     "key": "umbral shambler",
     "name": "Umbral Shambler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Umbral Shambler, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/umbral-shambler-632d50329281.webp",
+    "sha256": "d54f33ff54193de381784295f928a004abc89b876533c6c7a75346e8439a9138"
   },
   {
     "key": "umbral vampire",
     "name": "Umbral Vampire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Umbral Vampire, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/umbral-vampire-8d43a9042daf.webp",
+    "sha256": "d57b6222a33aaad40da86d978563f24bc722f688128b29943c06c1d3c8fc126e"
   },
   {
     "key": "undead phoenix",
     "name": "Undead Phoenix",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Undead Phoenix, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/undead-phoenix-d7478d51dfaf.webp",
+    "sha256": "54e60750734cd42dbf8d513382692b9f4a64e38a16b1f958426b8e47855bbbe3"
   },
   {
     "key": "undead spirit",
     "name": "Undead Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Undead Spirit. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/undead-spirit-d0428008e757.webp",
+    "sha256": "a22c18f2d0be713b0a8ff515d9ae344a35aeeea400262c1de4df0eafb8be1827"
   },
   {
     "key": "undercity medusa",
