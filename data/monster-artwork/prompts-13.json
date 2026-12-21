@@ -1765,25 +1765,33 @@
     "key": "yuan-ti malison (type 2)",
     "name": "Yuan-ti Malison (Type 2)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Malison (Type 2), creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-malison-type-2-8425dd2dc952.webp",
+    "sha256": "f9fe2959cd37445ff45441d068fd95677d0289c3e64e72df18bbc9ac76508c36"
   },
   {
     "key": "yuan-ti malison (type 3)",
     "name": "Yuan-ti Malison (Type 3)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Malison (Type 3), creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-malison-type-3-cd94944ff68e.webp",
+    "sha256": "128343fa75d701f574ff154c25a348a6e9a2e418483b7882a4b785d1ebe6d9bb"
   },
   {
     "key": "yuan-ti malison (type 4)",
     "name": "Yuan-ti Malison (Type 4)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Malison (Type 4). Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-malison-type-4-eed49f3f009a.webp",
+    "sha256": "002c73201ecbe147f07e9dd8ea1fae7f2e13389c940b7747f9b2f5c3abe1c04f"
   },
   {
     "key": "yuan-ti malison (type 5)",
     "name": "Yuan-ti Malison (Type 5)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Malison (Type 5). Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-malison-type-5-e7e47d8d4972.webp",
+    "sha256": "8211a65f514a504b0d45c95253ef5fdd1b461e5430675019c502e459af2b02b5"
   },
   {
     "key": "yuan-ti mind whisperer",
