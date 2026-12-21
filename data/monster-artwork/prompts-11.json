@@ -1691,25 +1691,33 @@
     "key": "stegosaurus",
     "name": "Stegosaurus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stegosaurus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stegosaurus-b324ce03e0f5.webp",
+    "sha256": "50fed794bc4decd1197535a8b7d090349c4171b348cca98a38c59431a1a1939a"
   },
   {
     "key": "stellar rorqual",
     "name": "Stellar Rorqual",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stellar Rorqual, creature type aberration, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stellar-rorqual-aa1c41a8ea75.webp",
+    "sha256": "879f6af37f9b508b3f0e117a5cfd36438d02774de0c8429c04c47d0f056d8850"
   },
   {
     "key": "stench kow",
     "name": "Stench Kow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stench Kow. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stench-kow-e527927b2fdd.webp",
+    "sha256": "dee1a452085a7fec5c28de7c40a3ad48b7de9459a17379c15b7a527e50865393"
   },
   {
     "key": "stirge",
     "name": "Stirge",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stirge, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stirge-fe279380f069.webp",
+    "sha256": "cd19cbce4394e2ec7114f240fc7c872fec516c621de52902fa75e26e4640cb41"
   },
   {
     "key": "stone creeper",
