@@ -115,31 +115,41 @@
     "key": "hivebound",
     "name": "Hivebound",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hivebound, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hivebound-359d4ceaae79.webp",
+    "sha256": "595bf1f630b884f7c560cf9754e396c3d29b84b63cdc06091b7bfe97849b1862"
   },
   {
     "key": "hoard drake",
     "name": "Hoard Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hoard Drake, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hoard-drake-e315c2f6e7d3.webp",
+    "sha256": "b67510f47466498b4f01bce7419ac1f728a39f420fb2f5b585ad9ea76e7cb769"
   },
   {
     "key": "hoard golem",
     "name": "Hoard Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hoard Golem, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hoard-golem-94ae69007f17.webp",
+    "sha256": "9925790d599d9d5e93b8b1fd66e85f7436e059807f731a41de76058db7a876c0"
   },
   {
     "key": "hoard mimic",
     "name": "Hoard Mimic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hoard Mimic. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hoard-mimic-e20ae082d3fc.webp",
+    "sha256": "f26826bada2ae99bd8da681421a889074b76517a50ef08b84e61d5ffc01c81ae"
   },
   {
     "key": "hoard scarab",
     "name": "Hoard Scarab",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hoard Scarab. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hoard-scarab-a53d3064b4c1.webp",
+    "sha256": "8a3608f1c2f3d1ca008ba321446370964f8446d85e232abee4f84cc0c453764b"
   },
   {
     "key": "hoarfrost drake",
