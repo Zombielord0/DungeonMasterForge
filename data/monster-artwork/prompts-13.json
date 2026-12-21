@@ -1019,25 +1019,33 @@
     "key": "witherbloom professor of growth",
     "name": "Witherbloom Professor of Growth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Witherbloom Professor of Growth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/witherbloom-professor-of-growth-ce9481821154.webp",
+    "sha256": "05741be8198c63b1eef9198506ff0a3bd47847c9314df7389a843c7b4f640feb"
   },
   {
     "key": "wizard kobold",
     "name": "Wizard Kobold",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wizard Kobold, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wizard-kobold-235436bce4dc.webp",
+    "sha256": "0f41db0aa08b4bedc9e05e090eb668ba5a3cd906d1ba96e242ac82a11af26aef"
   },
   {
     "key": "woe siphon",
     "name": "Woe Siphon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Woe Siphon, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/woe-siphon-654117f3db8b.webp",
+    "sha256": "03a66d6d744ed2c5b3e9e96c094f1bc9fa7835635ddd6c560717ad1b8ba9768c"
   },
   {
     "key": "woe strider",
     "name": "Woe Strider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Woe Strider. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/woe-strider-961ef5290992.webp",
+    "sha256": "a3e6171e4c8bf6d9c9b8c18168f069bdda1aab3a96772f339e1d5b176fb53a54"
   },
   {
     "key": "wolf",
