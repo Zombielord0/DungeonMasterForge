@@ -1195,25 +1195,33 @@
     "key": "troll, breakwater",
     "name": "Troll, Breakwater",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Troll, Breakwater, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/troll-breakwater-5889884c2f27.webp",
+    "sha256": "a9aa85d1586a0ef940a9811d6774d22133caee2dab77750ddc746b3695a7e046"
   },
   {
     "key": "troll, gutter",
     "name": "Troll, Gutter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Troll, Gutter, creature type giant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/troll-gutter-79e5dd1ea1a6.webp",
+    "sha256": "5f61c75f05b1de1adcd30501cbbbf90724f7ac74225cd5a52d3280022c70ebc1"
   },
   {
     "key": "troll, rattleback",
     "name": "Troll, Rattleback",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Troll, Rattleback, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/troll-rattleback-9df24ae01294.webp",
+    "sha256": "7d77a834be8d49b200e9ad8ea65059e8ce8ce5e32e953713bc576a38dd40a64a"
   },
   {
     "key": "troll, tumor",
     "name": "Troll, Tumor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Troll, Tumor, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/troll-tumor-3c09d1d7a764.webp",
+    "sha256": "e0f2d9393607cda18049d115608e9a936b36ce17732af4da05b4b41bfe697f69"
   },
   {
     "key": "trollkin fire shaman",
