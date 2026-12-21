@@ -635,31 +635,41 @@
     "key": "ice urchin",
     "name": "Ice Urchin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ice Urchin, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ice-urchin-d2e661229e80.webp",
+    "sha256": "325c5a228cfcb7ad40d5265a096518c69f07e1d2376f6887acb706e9393a1959"
   },
   {
     "key": "ice willow",
     "name": "Ice Willow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ice Willow, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ice-willow-97f6ce7d6719.webp",
+    "sha256": "5bd687829ff0f60b2f61206c12196d130ff962b54b864625ad4055d8733bb14a"
   },
   {
     "key": "iceworm",
     "name": "Iceworm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Iceworm, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/iceworm-176db42fb961.webp",
+    "sha256": "a5ae190a2f142c07dbb6248ee5a053ee90f2634db4ab34d493013ddb174ddcd6"
   },
   {
     "key": "ichneumon",
     "name": "Ichneumon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ichneumon, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ichneumon-a1b6b8638170.webp",
+    "sha256": "7b8b15919e8e6d1a42da3eb82d4bde19b2d416d57d46307c1214965549db87e1"
   },
   {
     "key": "ichor ooze",
     "name": "Ichor Ooze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ichor Ooze, creature type ooze, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ichor-ooze-8a215ea9cf2e.webp",
+    "sha256": "515a4a28209c1923cbac9ebe357173f38d3343692b769858663156b85a47c79e"
   },
   {
     "key": "idolic deity",
