@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T19:59:34.582Z",
+  "updatedAt": "2026-12-21T19:59:47.088Z",
   "entries": [
     {
       "name": "Ape, Giant",
@@ -79,6 +79,11 @@
     },
     {
       "name": "Tyrannosaurus Rex",
+      "status": "generation-blocked",
+      "reason": "One or both of Tyrannosaurus Rex and Ulitharid failed in a concurrent image generation request with a provider safety rejection. The failing item was not identified by the batch response. Pending provider review or supplied artwork; no upload made."
+    },
+    {
+      "name": "Ulitharid",
       "status": "generation-blocked",
       "reason": "One or both of Tyrannosaurus Rex and Ulitharid failed in a concurrent image generation request with a provider safety rejection. The failing item was not identified by the batch response. Pending provider review or supplied artwork; no upload made."
     }
