@@ -507,25 +507,33 @@
     "key": "shark, reef",
     "name": "Shark, Reef",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shark, Reef, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shark-reef-288833b89882.webp",
+    "sha256": "25a38c230f1902725d33bf79a0258629fefb8026b3922e8269d92a7eebea52f7"
   },
   {
     "key": "sharkjaw skeleton",
     "name": "Sharkjaw Skeleton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sharkjaw Skeleton, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sharkjaw-skeleton-d62855c4e261.webp",
+    "sha256": "46ae9c58d9dfc5327c7b2d9c68701460f612d92da6b5f9ca1d68bbd7eaabba77"
   },
   {
     "key": "shellycoat",
     "name": "Shellycoat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shellycoat, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shellycoat-755b6794f038.webp",
+    "sha256": "2dfc9b1656e8dbb5bc133fc8c62767bf851380225ad219a6c45193f4783a42c4"
   },
   {
     "key": "shetani",
     "name": "Shetani",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shetani, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shetani-f643423a5cc4.webp",
+    "sha256": "3303440486a4225810157ad16519697330ba1f29a365e2c73d8f0d462fa900e4"
   },
   {
     "key": "shield guardian",
