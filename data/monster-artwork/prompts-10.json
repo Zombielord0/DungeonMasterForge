@@ -1241,25 +1241,33 @@
     "key": "roachling scout",
     "name": "Roachling Scout",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Roachling Scout, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/roachling-scout-8174dc17b2f0.webp",
+    "sha256": "b80997b946b045a093cb30d096183a88c4155fd9acece4f86ce13e625d8a9b40"
   },
   {
     "key": "roachling skirmisher",
     "name": "Roachling Skirmisher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Roachling Skirmisher, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/roachling-skirmisher-5f829cf6e367.webp",
+    "sha256": "bbf5d2bcd4cd54e10b690467335523c7fa6ecbd5381dfe4d19102a482fc5c64e"
   },
   {
     "key": "robot drone",
     "name": "Robot Drone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Robot Drone, creature type construct, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/robot-drone-cf6e2453c3d5.webp",
+    "sha256": "1e52b9466ed78c22f9d04a546ecfb2d759668d1f2da03a3665f71f0f0821ea87"
   },
   {
     "key": "roc",
     "name": "Roc",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Roc, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/roc-cd33ae8c0dd2.webp",
+    "sha256": "cd7bdc30a342d7114f0f4609765276f914b6a9c44f5f14f4c3d9681a0fb71f6c"
   },
   {
     "key": "rochade",
