@@ -1147,25 +1147,33 @@
     "key": "wrackwraith",
     "name": "Wrackwraith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wrackwraith, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wrackwraith-bd54a08fdda8.webp",
+    "sha256": "05d0b4623cea652c3953037750b07ac20b1cb0d3ff575e004d1e26065f66adc7"
   },
   {
     "key": "wraith",
     "name": "Wraith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wraith, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wraith-88d8bd70b9f4.webp",
+    "sha256": "77942a1c15fc8a449b137f4b979a4f3de25bad0d1482c860789b14d0eaa8ce66"
   },
   {
     "key": "wraith bear",
     "name": "Wraith Bear",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wraith Bear, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wraith-bear-312845a1eb0a.webp",
+    "sha256": "1754344e91b57e049af921df3ecfc6c31cab48ad771ee1e91b55c4dc5c2780a3"
   },
   {
     "key": "wraith, oathrot",
     "name": "Wraith, Oathrot",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wraith, Oathrot, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wraith-oathrot-afada88048ad.webp",
+    "sha256": "422f55801cc14babf883439a9bdb16e5bce4257979e776b3919eb60c84f3b8d5"
   },
   {
     "key": "wretched sorrowsworn",
