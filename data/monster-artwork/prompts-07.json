@@ -1043,31 +1043,41 @@
     "key": "intellect devourer",
     "name": "Intellect Devourer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Intellect Devourer, creature type aberration, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/intellect-devourer-75c789adc742.webp",
+    "sha256": "75f1b7b3f58bbb0067e0b5138c0a1013a129201f2c73a98d717c321203bd91a7"
   },
   {
     "key": "invisible stalker",
     "name": "Invisible Stalker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Invisible Stalker, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/invisible-stalker-97a524572a88.webp",
+    "sha256": "706dab203548aa13954641a4e638b9f79fe8cfc058c678dade024c87361c211c"
   },
   {
     "key": "ion slime",
     "name": "Ion Slime",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ion Slime, creature type ooze, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ion-slime-6799a28dea7c.webp",
+    "sha256": "34031e003bdea739a5b788c9f4a7ff028ac895add05dffcbd7e53dc0b3ca2139"
   },
   {
     "key": "irid",
     "name": "Irid",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Irid, creature type celestial, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/irid-a4d1f90eb03e.webp",
+    "sha256": "3c9d752c60ca9f61dca795513fd5465a4885b4a8e2a128e04c575d655fdcc4b1"
   },
   {
     "key": "iron cobra",
     "name": "Iron Cobra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Iron Cobra. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/iron-cobra-01ff46ac0a92.webp",
+    "sha256": "0d3145667f8e2b6f119362e2cbb2ca851c1eedc1fc08275eac811519771e8bf3"
   },
   {
     "key": "iron defender",
