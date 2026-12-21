@@ -1067,25 +1067,33 @@
     "key": "treacle",
     "name": "Treacle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Treacle, creature type ooze, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/treacle-4a6562040804.webp",
+    "sha256": "9b92b1bd32824e37652528fbe0171ac716a4895f56e1caaf51aa92f613307211"
   },
   {
     "key": "treant",
     "name": "Treant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Treant, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/treant-26f0507c3cde.webp",
+    "sha256": "d53c1a42bd3b08dde5bfdc8fb1ac56d860e49a0e7c0052688bc3aa05e85442fc"
   },
   {
     "key": "tree blight",
     "name": "Tree Blight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tree Blight, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tree-blight-88301580f46e.webp",
+    "sha256": "6f347594d2cd0cb9e962691be6a84d7f615bb0f4c6f386a083999cb777796f5b"
   },
   {
     "key": "tree skinner",
     "name": "Tree Skinner",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tree Skinner, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tree-skinner-1208fba665d6.webp",
+    "sha256": "f247437a5e851ff04964fa0535fecea3cd2e1b0a2c30a712a0e17a7e62f28dc8"
   },
   {
     "key": "tribal warrior",
