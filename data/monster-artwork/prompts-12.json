@@ -1511,25 +1511,33 @@
     "key": "undying soldier",
     "name": "Undying Soldier",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Undying Soldier. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/undying-soldier-7557c85469fb.webp",
+    "sha256": "af67a75990b9ac7f10c27091132b10e3ba9413a70e700bf49fa0006b21b1a71e"
   },
   {
     "key": "unhatched",
     "name": "Unhatched",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Unhatched, creature type undead, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/unhatched-bf66c5f60ee0.webp",
+    "sha256": "4d3355cf73aaed358e29ee7da06a1847555947036484c17a52895f541a773ca2"
   },
   {
     "key": "unicorn",
     "name": "Unicorn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Unicorn, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/unicorn-b81ab569c8f3.webp",
+    "sha256": "781c04be17aa6bc06a8b2474e24154959991f238d56398191a925e89f7cddeaa"
   },
   {
     "key": "unska",
     "name": "Unska",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Unska, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/unska-6d88f4c8b06b.webp",
+    "sha256": "f1d462b896b1b2fa2e8a34b3c3c0e8b69a60fd065ae7975ac483a303ad83eca7"
   },
   {
     "key": "unspeakable horror",
