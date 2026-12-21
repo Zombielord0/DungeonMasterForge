@@ -1723,25 +1723,33 @@
     "key": "stone creeper",
     "name": "Stone Creeper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stone Creeper, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stone-creeper-c2ae401679c6.webp",
+    "sha256": "ef8ff888c280e0d490924c78ff07841c8df12ef758caae7d824dbf25bb0c3e2d"
   },
   {
     "key": "stone cursed",
     "name": "Stone Cursed",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stone Cursed. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stone-cursed-5f27df295207.webp",
+    "sha256": "d74a49ba09b924f2d148f7e8882cde30a5e8d7b9f7b67ddb3276411490517602"
   },
   {
     "key": "stone defender",
     "name": "Stone Defender",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stone Defender. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stone-defender-598f5ff003e0.webp",
+    "sha256": "eab7b4f844fff18822ee2dfecfef6a38da10600931400a2a1b97589621f3a89e"
   },
   {
     "key": "stone giant",
     "name": "Stone Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stone Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stone-giant-0c14984d9a54.webp",
+    "sha256": "b5dd52ca8ce2c04b06e70b9e167d6b33fd4f1e99fb36d450c5d1a5ca73046de2"
   },
   {
     "key": "stone giant dreamwalker",
