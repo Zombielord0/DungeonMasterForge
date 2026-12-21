@@ -731,31 +731,41 @@
     "key": "nothic",
     "name": "Nothic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nothic, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nothic-5723fc897773.webp",
+    "sha256": "3af762c7bd23ad2736369eea63af993d57b46a6a8d0bc36282d19a5f0dce28ff"
   },
   {
     "key": "npc: apostle",
     "name": "Npc: Apostle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: Apostle, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-apostle-a0809ba59b21.webp",
+    "sha256": "6f869cc62f48d33beb5226bae5e8734ef983346178428f7ecebb9fc7ce7d32e3"
   },
   {
     "key": "npc: atavist",
     "name": "Npc: Atavist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: Atavist, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-atavist-84ddf1647646.webp",
+    "sha256": "69785d2dde950c7d05f95abd699a992738cbc96d7eaa5ec9ca044d02855ecb9d"
   },
   {
     "key": "npc: breathstealer",
     "name": "Npc: Breathstealer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: Breathstealer, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-breathstealer-baddecacc35e.webp",
+    "sha256": "7b71160c796c8fbbc9cbe20140564fbc65df4ad041f0bc46fe159dd5295316ea"
   },
   {
     "key": "npc: cultist psychophant",
     "name": "Npc: Cultist Psychophant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: Cultist Psychophant, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-cultist-psychophant-cf299dd579e6.webp",
+    "sha256": "e3421741dd34fff09ac76fb94c8e70e9db62eba4f12c5b5d725a377ec9a916be"
   },
   {
     "key": "npc: field commander",
