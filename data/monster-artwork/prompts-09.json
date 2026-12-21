@@ -1051,31 +1051,41 @@
     "key": "ogre, black sun",
     "name": "Ogre, Black Sun",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre, Black Sun, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-black-sun-67bdacd88acc.webp",
+    "sha256": "be36bb3a7f5045f02db6567fe4a891225b4d80f82dc6dd0e32b64ffe4802f984"
   },
   {
     "key": "ogre, cunning artisan",
     "name": "Ogre, Cunning Artisan",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre, Cunning Artisan, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-cunning-artisan-49d4580d958e.webp",
+    "sha256": "78bad41f3b1799e6455b9e04a3a0e878c6c5afa61035af368ed7464d80cb170b"
   },
   {
     "key": "ogre, kadag",
     "name": "Ogre, Kadag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre, Kadag, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-kadag-eb697111950b.webp",
+    "sha256": "def8412ec4bcce66071407333d1f1ece2342f0e249cca2b8c3d8a31e982cdca7"
   },
   {
     "key": "ogre, rainforest",
     "name": "Ogre, Rainforest",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre, Rainforest, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-rainforest-5cdc6c357051.webp",
+    "sha256": "7d5938b89c48f4a5fdf2381865ffac6e2ae7d4730b9b6c615ad58696cf328068"
   },
   {
     "key": "ogre, rockchewer",
     "name": "Ogre, Rockchewer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre, Rockchewer, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-rockchewer-e51fe41b6d1c.webp",
+    "sha256": "bb95e2e2383b71763292936df03f9648af683136c1c2ce1ffd70f4f3d4a73f18"
   },
   {
     "key": "ogre, void blessed",
