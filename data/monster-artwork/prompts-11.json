@@ -347,25 +347,33 @@
     "key": "shadow giant",
     "name": "Shadow Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-giant-da2ecf14815c.webp",
+    "sha256": "eaac1eac9735a382ce8d8de1888eec0f0774fd58346a72f98dbef3fa3346d4e0"
   },
   {
     "key": "shadow goblin",
     "name": "Shadow Goblin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Goblin, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-goblin-d8274737117e.webp",
+    "sha256": "3484ee78d6ecf9ed2fbc0e74776622891b84558813899209f69bb82f60df3af2"
   },
   {
     "key": "shadow horror",
     "name": "Shadow Horror",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Horror. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-horror-4b8cf2c63242.webp",
+    "sha256": "754c6ae68b38e68abbf9bf1d7f1aae9c313d8d5d830f95e0aac7aaee8d9845ac"
   },
   {
     "key": "shadow lurker",
     "name": "Shadow Lurker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Lurker, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-lurker-114245e2e30b.webp",
+    "sha256": "4d7e2293ae7f28fc9602e65b1263167daebf65a2dd1c76c0083679a21f6365f9"
   },
   {
     "key": "shadow mastiff",
