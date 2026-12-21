@@ -107,25 +107,33 @@
     "key": "swarm of corrupted rats",
     "name": "Swarm of Corrupted Rats",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Corrupted Rats, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-corrupted-rats-d86dd97b4433.webp",
+    "sha256": "dd95dbe26573637b61b80f552b17fbe80311193c6d2deb12a64e1b791f6a3d33"
   },
   {
     "key": "swarm of cranium rats",
     "name": "Swarm of Cranium Rats",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Cranium Rats. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-cranium-rats-9da8e3e11fa1.webp",
+    "sha256": "d694739c2a5398778a769ec042bae23a704cd5c7ad10b94214ac097f49f9fab3"
   },
   {
     "key": "swarm of crawling claws",
     "name": "Swarm of Crawling Claws",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Crawling Claws, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-crawling-claws-f4b0cd2083b4.webp",
+    "sha256": "75a75abc471c59709375957848c2e4e96ede646d450420e27c597fe243c2316a"
   },
   {
     "key": "swarm of dretches",
     "name": "Swarm of Dretches",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Dretches, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-dretches-e08fcd5237c9.webp",
+    "sha256": "e19ed859ed443a7136d238494ae3396e9106f4cf1e5433f8744d13515a74a539"
   },
   {
     "key": "swarm of esteron",
