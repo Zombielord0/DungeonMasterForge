@@ -411,25 +411,33 @@
     "key": "quaggoth",
     "name": "Quaggoth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quaggoth, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quaggoth-03e05ed63609.webp",
+    "sha256": "64001fa01f11954bad13124b8460a62cd5b1721db999265b1c7fdebaf83b7982"
   },
   {
     "key": "quaggoth spore servant",
     "name": "Quaggoth Spore Servant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quaggoth Spore Servant. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quaggoth-spore-servant-381f9c410aa4.webp",
+    "sha256": "fa1a2579345602cca3bc57f2ee87228c8c65e9661a8b624f7f6b2979ff7cf43a"
   },
   {
     "key": "quaggoth thonot",
     "name": "Quaggoth Thonot",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quaggoth Thonot, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quaggoth-thonot-f1a1dd3a14b4.webp",
+    "sha256": "96c009b8037c79f9e7ed5a187dede5bc1c3852b2443af70a35e5521840d61741"
   },
   {
     "key": "quandrix apprentice",
     "name": "Quandrix Apprentice",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quandrix Apprentice. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quandrix-apprentice-7b9f38aa9ea2.webp",
+    "sha256": "aeb7f4cb320a7b0e323da91181441a6169a038520d3dc3724917f075567ee5b7"
   },
   {
     "key": "quandrix pledgemage",
