@@ -195,31 +195,41 @@
     "key": "hobgoblin iron shadow",
     "name": "Hobgoblin Iron Shadow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hobgoblin Iron Shadow. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hobgoblin-iron-shadow-e2c28824ab71.webp",
+    "sha256": "1db2006cd59bdee6939df1aabaa2b22ac08c918e03e194b8439355cb386b5a81"
   },
   {
     "key": "hobgoblin warlord",
     "name": "Hobgoblin Warlord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hobgoblin Warlord, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hobgoblin-warlord-1a1862ebe24a.webp",
+    "sha256": "8e9c6c206dd57b355bc2e27ffabc7ab37438e6f163e894d16dd2d995eda3e426"
   },
   {
     "key": "hobgoblin warrior",
     "name": "Hobgoblin Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hobgoblin Warrior, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hobgoblin-warrior-87df8312cccf.webp",
+    "sha256": "2651f621501d2405e13c916553c90130ceca8d139b40398d948c9edd2d687c3f"
   },
   {
     "key": "hodag",
     "name": "Hodag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hodag, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hodag-db66178e2c9c.webp",
+    "sha256": "7591d55250c78b968b790138a026813666b5208e058561ef90ecac4f2880a96e"
   },
   {
     "key": "holler spider",
     "name": "Holler Spider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Holler Spider, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/holler-spider-0d713860bcc0.webp",
+    "sha256": "9908c4776e2eb118398195366f3148c201f0ad5de1acbebc9937b45f981965e9"
   },
   {
     "key": "hollow dragon",
