@@ -1885,13 +1885,17 @@
     "key": "mountain nymph",
     "name": "Mountain Nymph",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mountain Nymph, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mountain-nymph-68f10a15715a.webp",
+    "sha256": "6bd9adc7d20476072d2c6f52695d65f5eccdcccadb7e896a211eb814707bf977"
   },
   {
     "key": "mountain strider",
     "name": "Mountain Strider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mountain Strider, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mountain-strider-ef10e3427848.webp",
+    "sha256": "eb5aea7a1718a226754117194b3e2e8b4a0e5ad53c80350ad8665752b3050866"
   },
   {
     "key": "mouth of grolantor",
