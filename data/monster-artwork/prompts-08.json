@@ -1145,31 +1145,41 @@
     "key": "maw of yeenoghu",
     "name": "Maw of Yeenoghu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Maw of Yeenoghu. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/maw-of-yeenoghu-d0e8bb558ba9.webp",
+    "sha256": "50d2c8f9337b0643a135055c35a1aedad727dc91c2895e4a455fe5b07b069072"
   },
   {
     "key": "mbielu",
     "name": "Mbielu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mbielu, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mbielu-5f6334d8124c.webp",
+    "sha256": "51a63fe7be675d1b0825bf5c9e90521f2d2dbe30c5ee6dcedcea69de12f44788"
   },
   {
     "key": "mead archon",
     "name": "Mead Archon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mead Archon, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mead-archon-9c87e5900490.webp",
+    "sha256": "f53e99125e6d997165e5bbb23d047e0773dfcbfc6960d713dfc7fd7820b432f5"
   },
   {
     "key": "meazel",
     "name": "Meazel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Meazel. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/meazel-4034019f9e81.webp",
+    "sha256": "fdf08ea6a64af95e33ff51e277d8c22fbc0026141ee6a1a8e4a2d5eee533284f"
   },
   {
     "key": "mechanist",
     "name": "Mechanist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mechanist, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mechanist-41284b9d5207.webp",
+    "sha256": "628e3b7eba7c342db6c84c59cf3fcfad44a56c7a967454954df2700091f79593"
   },
   {
     "key": "mechanostrider",
