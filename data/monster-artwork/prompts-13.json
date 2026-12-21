@@ -219,25 +219,33 @@
     "key": "vrock",
     "name": "Vrock",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vrock, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vrock-0e314008a0a5.webp",
+    "sha256": "0c9b3297e66148fc44f714697e8b05dba049f6a8e99f4bc88d3d6b19907afc8e"
   },
   {
     "key": "vulkoori stingblade",
     "name": "Vulkoori Stingblade",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vulkoori Stingblade, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vulkoori-stingblade-ddebf0679f69.webp",
+    "sha256": "715f98f0ab999d3efda00aec23954adaf8d01d70ae9115768dd49cff2aa85c88"
   },
   {
     "key": "vulkoori venom priest",
     "name": "Vulkoori Venom Priest",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vulkoori Venom Priest, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vulkoori-venom-priest-2a6a5464cf85.webp",
+    "sha256": "d1cd805d70d2d44e94599ce8b98132b434d7fc1c1466bb683775f07717cf0454"
   },
   {
     "key": "vulture",
     "name": "Vulture",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vulture, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vulture-375e38f98528.webp",
+    "sha256": "7040ddd7c61d696186f6d0ab3144974a0ab0aaad7f36d925d0acea62347f8cb0"
   },
   {
     "key": "vulture, giant",
