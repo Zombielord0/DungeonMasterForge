@@ -75,25 +75,33 @@
     "key": "swarm of bats",
     "name": "Swarm of Bats",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Bats, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-bats-01c53e07cfae.webp",
+    "sha256": "321673f8c823370293e5c77ef4fe668505a58b252a2c8f4695c6b8aa6512468a"
   },
   {
     "key": "swarm of beetles",
     "name": "Swarm of Beetles",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Beetles, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-beetles-1e4265b3ff17.webp",
+    "sha256": "1882624a21f6b3cd781fab7113a3ad27d764da2f613bf22a98b48d4275718e4e"
   },
   {
     "key": "swarm of centipedes",
     "name": "Swarm of Centipedes",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Centipedes, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-centipedes-42fa5ea4ca44.webp",
+    "sha256": "0bb0ca449a0d314ce51307fc93b7f7c17984edb7b98cec48c95ca01fc71be1b4"
   },
   {
     "key": "swarm of compsognathus",
     "name": "Swarm of Compsognathus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Compsognathus, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-compsognathus-96bb2bdb83a7.webp",
+    "sha256": "6586f4892a3b05a30ce092d205fb22643bc90d6f956dbe307b4fa43752ca4a77"
   },
   {
     "key": "swarm of corrupted rats",
