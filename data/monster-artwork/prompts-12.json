@@ -747,25 +747,33 @@
     "key": "thri-kreen",
     "name": "Thri-kreen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thri-kreen. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thri-kreen-4eec62aa4049.webp",
+    "sha256": "e5268ec372e3b2c3c811b36fe4b5baeec1907f5a552ff64655ab7fce66f034e1"
   },
   {
     "key": "thri-kreen marauder",
     "name": "Thri-kreen Marauder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thri-kreen Marauder, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thri-kreen-marauder-5a23e73d6124.webp",
+    "sha256": "2fc100f41f39e71aed52afd63a108d16b46a21ed4f6c96bd8a89e2a00fdfb23c"
   },
   {
     "key": "thri-kreen psion",
     "name": "Thri-kreen Psion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thri-kreen Psion, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thri-kreen-psion-918d8effab6b.webp",
+    "sha256": "1ea4bfc37d01493c33de148c516d48efe43f03433e126dd2453f145111490fd5"
   },
   {
     "key": "thripper",
     "name": "Thripper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thripper, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thripper-2cefa06d1b97.webp",
+    "sha256": "cdd3b95de62db404704ea4ced45c6a928dc4b894a8d1a3f8d77768c7fb60cd7f"
   },
   {
     "key": "thrummren",
