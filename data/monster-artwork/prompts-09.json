@@ -1701,25 +1701,33 @@
     "key": "pelagic blush worm",
     "name": "Pelagic Blush Worm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pelagic Blush Worm, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pelagic-blush-worm-cde93e36607e.webp",
+    "sha256": "c71679930faf03e3e86c24b186631d53b63c25fc2f6ef0183ca8b25c64f563e7"
   },
   {
     "key": "peluda drake",
     "name": "Peluda Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Peluda Drake, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/peluda-drake-c07d459ceed5.webp",
+    "sha256": "b13edfbaf7a4bd19d74169fdddee3e9405b2bd646e73456dd2c66dcd99f56cf7"
   },
   {
     "key": "pentadrone",
     "name": "Pentadrone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pentadrone. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pentadrone-510b9f476ea3.webp",
+    "sha256": "2c48b6102c1fd2a56bdefd3ef95b07a9ca4b835643906c8ed4010956d0631387"
   },
   {
     "key": "performer",
     "name": "Performer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Performer, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/performer-2905fdf2016a.webp",
+    "sha256": "fb5e658d8774c08170f2a23554bc6a43f9c8d7fc6730b262c52c6eea82e9ebd1"
   },
   {
     "key": "performer legend",
