@@ -3,7 +3,9 @@
     "key": "murloc forager",
     "name": "Murloc Forager",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Murloc Forager, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/murloc-forager-9cf5141bd223.webp",
+    "sha256": "fac079017fde8b47cae7b0fe52ef0429898dccd1781f4311aaab7b694305b4a4"
   },
   {
     "key": "murloc oracle",
