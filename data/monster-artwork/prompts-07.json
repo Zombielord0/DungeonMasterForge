@@ -1227,31 +1227,41 @@
     "key": "jaina proudmoore",
     "name": "Jaina Proudmoore",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jaina Proudmoore, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jaina-proudmoore-01e247c6f889.webp",
+    "sha256": "9549c546e1c774e5960fbfd42cf4f858c6d2cf6e0c966b0167deb6e26b9c5831"
   },
   {
     "key": "jarad vod savo",
     "name": "Jarad Vod Savo",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jarad Vod Savo. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jarad-vod-savo-b9094eaa18ad.webp",
+    "sha256": "990ae1f24cffdcbce15c901ae98807461c5354ca8e53414ed7a82e01b86250ac"
   },
   {
     "key": "jiangshi",
     "name": "Jiangshi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jiangshi, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jiangshi-3fc904e35158.webp",
+    "sha256": "a3fa8020ed53c41d8e406091380b974b400d44bb9e84c8d336e7a3b7c0ebad08"
   },
   {
     "key": "jinmenju",
     "name": "Jinmenju",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jinmenju, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jinmenju-1e35428a4b4c.webp",
+    "sha256": "8dde442255d855884a73c6fa35f5a4fbdeccf12b09236eb47a61e084f744aa5a"
   },
   {
     "key": "jinnborn air pirate",
     "name": "Jinnborn Air Pirate",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jinnborn Air Pirate, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jinnborn-air-pirate-33c732b6981c.webp",
+    "sha256": "3d254b0a8d1d9f14c1845392810ce236be74cb1cfc78d9e03ea184e032bf89b6"
   },
   {
     "key": "jorasco medic",
