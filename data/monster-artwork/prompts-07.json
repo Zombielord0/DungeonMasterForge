@@ -1003,31 +1003,41 @@
     "key": "insect, giant scorpion",
     "name": "Insect, Giant Scorpion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Insect, Giant Scorpion, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/insect-giant-scorpion-d8374b5dca04.webp",
+    "sha256": "1b9a3a75601c016956ad6431eedbd1a7ee3dacc9d7d8f7cc10dbabda494a2950"
   },
   {
     "key": "insect, giant wasp",
     "name": "Insect, Giant Wasp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Insect, Giant Wasp, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/insect-giant-wasp-3e26d90f0146.webp",
+    "sha256": "ff2c7d174201317cbeaf55899ed4793468b27c1c82699b3cedccb6a8b6413e1c"
   },
   {
     "key": "insect, scorpion",
     "name": "Insect, Scorpion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Insect, Scorpion, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/insect-scorpion-35a64dcdae04.webp",
+    "sha256": "1735e100bdb323b69c3dc6ad17050c07a5be51e350205a011cdefe925a4b3418"
   },
   {
     "key": "insect, swarm of insects",
     "name": "Insect, Swarm of Insects",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Insect, Swarm of Insects, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/insect-swarm-of-insects-7895e97db649.webp",
+    "sha256": "909453226fa2b8faa969dc233bbadc818f3709696a370b121aa9be0e8c8019fa"
   },
   {
     "key": "inspired",
     "name": "Inspired",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Inspired. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/inspired-12f997ff5857.webp",
+    "sha256": "e33fae3f723557b4557e204a4fa470c7b3cc3dbbfa068a7a7dd95b73ec71b42f"
   },
   {
     "key": "intellect devourer",
