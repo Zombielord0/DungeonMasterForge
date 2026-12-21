@@ -267,25 +267,33 @@
     "key": "narzugon",
     "name": "Narzugon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Narzugon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/narzugon-23dc1efaf519.webp",
+    "sha256": "a35d258f75a5cfec22c5af0231a024cbe7103373214ec665a21e18ae48c26dfd"
   },
   {
     "key": "nautiloid",
     "name": "Nautiloid",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nautiloid, creature type elemental, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nautiloid-b6eef929f3c6.webp",
+    "sha256": "d28cb4aca479085605680aa89bb8b9816b1b1e2cd6acf8a808114ee5c13e37d1"
   },
   {
     "key": "necrichor",
     "name": "Necrichor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Necrichor, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/necrichor-ba996eac56ae.webp",
+    "sha256": "acde3e564d4594c9ca65dd0b5a115e25612c07bb705e3039549203619fbf7f1d"
   },
   {
     "key": "necrohydra",
     "name": "Necrohydra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Necrohydra, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/necrohydra-f9d8c9ec1465.webp",
+    "sha256": "a4724b17d040e369695c53dc71a6a79e20a5b940723ef13dffdbb27b93266743"
   },
   {
     "key": "necromancer",
