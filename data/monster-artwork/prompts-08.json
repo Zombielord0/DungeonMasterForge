@@ -1279,31 +1279,41 @@
     "key": "merfolk skirmisher",
     "name": "Merfolk Skirmisher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Merfolk Skirmisher, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/merfolk-skirmisher-aeec6e353824.webp",
+    "sha256": "efb1b1480bb511fd7ed5d0aecc0d51759c028fc11d8282603f2f294d3752f137"
   },
   {
     "key": "merfolk wavebender",
     "name": "Merfolk Wavebender",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Merfolk Wavebender, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/merfolk-wavebender-d280a906f5c1.webp",
+    "sha256": "743a9ffa89aeb01dabb0e54220acf3d06a32199a29c302207ebd1fce3d5902ff"
   },
   {
     "key": "merregon",
     "name": "Merregon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Merregon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/merregon-ed8974a15d85.webp",
+    "sha256": "a95c3155527e4cc01cb57b54500da315e948db9235344a894affd2ddee06cbc2"
   },
   {
     "key": "merrenoloth",
     "name": "Merrenoloth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Merrenoloth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/merrenoloth-7620f5b58652.webp",
+    "sha256": "7b0954728508668576a000a73f3b07ea72fb1afcd60caae0b0f59fa0650e6071"
   },
   {
     "key": "merrow",
     "name": "Merrow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Merrow, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/merrow-a6b27f035f1d.webp",
+    "sha256": "02688084d2d6d37579166a0f5bb33089507991dd16c8d229a00269547ad16963"
   },
   {
     "key": "merrow doublespeaker",
