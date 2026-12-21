@@ -475,25 +475,33 @@
     "key": "water elemental",
     "name": "Water Elemental",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Water Elemental, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/water-elemental-4a80b2ad0b1b.webp",
+    "sha256": "0eca522fdcc0a29f47fad9200e3a4fb0042d788c23ef90db247d8351680f81cb"
   },
   {
     "key": "water elemental myrmidon",
     "name": "Water Elemental Myrmidon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Water Elemental Myrmidon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/water-elemental-myrmidon-9fec43cacea8.webp",
+    "sha256": "6b79fa90f8c41175b76e101963219ef4e58ceac01471426891c30da925e10273"
   },
   {
     "key": "water horse",
     "name": "Water Horse",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Water Horse, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/water-horse-0240f189cdff.webp",
+    "sha256": "51df4d11187c68272ec6f15a528e84798b68be986792dbcfa64ea9c6d6709067"
   },
   {
     "key": "water leaper",
     "name": "Water Leaper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Water Leaper, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/water-leaper-3f5ad666df97.webp",
+    "sha256": "f6516834d27857635bb257af8f674fa129d41aaa32a76ba0b12eabb3f9eb751a"
   },
   {
     "key": "water weird",
