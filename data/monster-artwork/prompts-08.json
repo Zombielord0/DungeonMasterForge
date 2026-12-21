@@ -1265,7 +1265,9 @@
     "key": "meletian hoplite",
     "name": "Meletian Hoplite",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Meletian Hoplite. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/meletian-hoplite-992c58ee60a4.webp",
+    "sha256": "775591453a91c12c0ea80471a7e09131187daccfb45919757b69046df68adac7"
   },
   {
     "key": "merfolk",
