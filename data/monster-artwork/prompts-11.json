@@ -731,25 +731,33 @@
     "key": "silverquill pledgemage",
     "name": "Silverquill Pledgemage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Silverquill Pledgemage. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/silverquill-pledgemage-8e7aeff67812.webp",
+    "sha256": "ec30251d2d032503c1ec8d101ea5b8d6f55d49ec714506ec0bfd3d8fe233cb16"
   },
   {
     "key": "silverquill professor of radiance",
     "name": "Silverquill Professor of Radiance",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Silverquill Professor of Radiance. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/silverquill-professor-of-radiance-c8824814065c.webp",
+    "sha256": "77374c69ecd2e6beb96e840607b3214b9c2d88bb1f3cb267a09532f4731b633d"
   },
   {
     "key": "silverquill professor of shadow",
     "name": "Silverquill Professor of Shadow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Silverquill Professor of Shadow. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/silverquill-professor-of-shadow-6e49c0f3ca6a.webp",
+    "sha256": "d5bd408f16c594004de81f43c0de11bcc1fd395c673082370b623e489a9a1e9f"
   },
   {
     "key": "simhamukha",
     "name": "Simhamukha",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Simhamukha, creature type celestial, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/simhamukha-35a6f19ea122.webp",
+    "sha256": "44e780d4b4afecd16e192431d776d4ee7c2b0086f85366f7d528535f3628f82a"
   },
   {
     "key": "simic merfolk",
