@@ -27,31 +27,41 @@
     "key": "lamassu",
     "name": "Lamassu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lamassu, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lamassu-8654d992d3ce.webp",
+    "sha256": "3f4242e6c94663ef3081aa32c643ea790cc83c0e7ccfe09222a689a43331cd80"
   },
   {
     "key": "lambent witchfyre",
     "name": "Lambent Witchfyre",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lambent Witchfyre, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lambent-witchfyre-39fa4198e77c.webp",
+    "sha256": "f747604a0e771a044410672755b5922cc1dc4a27d0ae7927174805742f907fa2"
   },
   {
     "key": "lamia",
     "name": "Lamia",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lamia, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lamia-a775146a3d81.webp",
+    "sha256": "0b92c039f4e467f5140b9a05f6bbaf0cd6b7339fe2bd9df68d62c14d79e87c7d"
   },
   {
     "key": "lampad",
     "name": "Lampad",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lampad. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lampad-3eccc82030a2.webp",
+    "sha256": "772421d1e132614136177cb0e7bc293608a9b23141d84e2dae875ad054309dff"
   },
   {
     "key": "lantern beetle",
     "name": "Lantern Beetle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lantern Beetle, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lantern-beetle-f6410fd924e5.webp",
+    "sha256": "b918c2193554ac130b31d75f28fdc283407c97437d8845e83798bbf23647d092"
   },
   {
     "key": "lantern dragonette",
