@@ -745,31 +745,41 @@
     "key": "lymarien swarm",
     "name": "Lymarien Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lymarien Swarm, creature type fey, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lymarien-swarm-7ca00fcc19a4.webp",
+    "sha256": "a9bf257078c2af55586f247182a8f321529852a5792376349771d3e5d02b15a7"
   },
   {
     "key": "lyrandar scion",
     "name": "Lyrandar Scion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lyrandar Scion, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lyrandar-scion-cc897de48f9e.webp",
+    "sha256": "d3e97f8ed5505c26b3c00b9fdbdb17d8cab49de83a985034e459aba62bfd6b56"
   },
   {
     "key": "lystrosaurus",
     "name": "Lystrosaurus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lystrosaurus, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lystrosaurus-15d1df44e25f.webp",
+    "sha256": "b902a4dd8704da94b8ab31cc64acc9c1fc7b44922ff8c0207873b9794043da18"
   },
   {
     "key": "mad piper",
     "name": "Mad Piper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mad Piper, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mad-piper-9c34347cd4c3.webp",
+    "sha256": "b680c6f3f1cde06b5fe5e95c25f32929b6d8fc42b9bf1a758b1d99920ea6bb5f"
   },
   {
     "key": "madam eva",
     "name": "Madam Eva",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Madam Eva, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/madam-eva-6d8cbac243de.webp",
+    "sha256": "a5f1b8a4225c6f793238523c9a5d3f10c217d29958133a177560db4eb4f69ecc"
   },
   {
     "key": "mage",
