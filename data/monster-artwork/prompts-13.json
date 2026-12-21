@@ -1255,25 +1255,33 @@
     "key": "xhkarsh",
     "name": "Xhkarsh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Xhkarsh, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/xhkarsh-a12c2d175c3e.webp",
+    "sha256": "a7566b3bf8216bcc1648da003fcbc08ea2921a82c5accc4dfcc88cb56d18f471"
   },
   {
     "key": "xing tian",
     "name": "Xing Tian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Xing Tian, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/xing-tian-967b7ef7c847.webp",
+    "sha256": "e313f25bc8edd235a1a475ce1b97ab9243df0eee9df94e5fce98823e63cddf7b"
   },
   {
     "key": "xiphus",
     "name": "Xiphus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Xiphus, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/xiphus-92130564de72.webp",
+    "sha256": "16a3db79d57f4297e068caae0f9eaa68979f7b2159b48e462707dd31c9f7b7cf"
   },
   {
     "key": "xorn",
     "name": "Xorn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Xorn, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/xorn-64dc9f350dc7.webp",
+    "sha256": "3b8da87dafc3c0f1ad27c90cbd8c1e51a364980857af9deb8af696b4310a024e"
   },
   {
     "key": "xvart",
