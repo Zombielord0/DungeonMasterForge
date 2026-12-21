@@ -187,25 +187,33 @@
     "key": "shabti",
     "name": "Shabti",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shabti, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shabti-6467ecccdf53.webp",
+    "sha256": "f2b0bb8b84c21633a59a69a397b86d82758001e146ab4accbf4ada1ce4432eac"
   },
   {
     "key": "shadar-kai gloom weaver",
     "name": "Shadar-kai Gloom Weaver",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadar-kai Gloom Weaver. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadar-kai-gloom-weaver-fdbef9fb0b3b.webp",
+    "sha256": "35bcebe51efc999d4bc65786bb877dd28ce676afdfa66c510fecb15e7be7b1dc"
   },
   {
     "key": "shadar-kai shadow dancer",
     "name": "Shadar-kai Shadow Dancer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadar-kai Shadow Dancer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadar-kai-shadow-dancer-4ef04962b45b.webp",
+    "sha256": "66a379f9e2dd52cb3a5c0b2e147ffaeed099ab322f30c577e46783f31fcd9527"
   },
   {
     "key": "shadar-kai soul monger",
     "name": "Shadar-kai Soul Monger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadar-kai Soul Monger. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadar-kai-soul-monger-b26d00f380f0.webp",
+    "sha256": "ac175fb40e18ded3a04577cbda4998a5548b24810ea68f2029e2a3be75ef6837"
   },
   {
     "key": "shadhavar",
