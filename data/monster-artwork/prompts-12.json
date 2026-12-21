@@ -1799,25 +1799,33 @@
     "key": "vampiric knight",
     "name": "Vampiric Knight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampiric Knight, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampiric-knight-033fa995c91d.webp",
+    "sha256": "addffc35cd5842929ba14b888a74c64de302e949618fb947d11527a785fc0108"
   },
   {
     "key": "vampiric mind flayer",
     "name": "Vampiric Mind Flayer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampiric Mind Flayer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampiric-mind-flayer-5b87b8772210.webp",
+    "sha256": "1d5b2568aed9bd4bb9002bc726c59071e88af76c4bd15c1e0b6cb5ed6be5cebb"
   },
   {
     "key": "vampiric mist",
     "name": "Vampiric Mist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampiric Mist. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampiric-mist-3769fe82c597.webp",
+    "sha256": "3c813c40c87a0ad5cff4122e42c09fac28f3bba02863106b23e0a3b9928a41fe"
   },
   {
     "key": "vampiric vanguard",
     "name": "Vampiric Vanguard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampiric Vanguard, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampiric-vanguard-18376ccf56de.webp",
+    "sha256": "b5e2bd9b77e8578615cdfc3d5d750db12df6799842c0cc771073c9e98186dd61"
   },
   {
     "key": "vanara",
