@@ -1719,31 +1719,41 @@
     "key": "moon weaver",
     "name": "Moon Weaver",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moon Weaver, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moon-weaver-87ab20f88496.webp",
+    "sha256": "140aed8dee9ba304af7945c34c427f5f5c8a57e00ed6f77883d8c36b37b6a64f"
   },
   {
     "key": "moonchild naga",
     "name": "Moonchild Naga",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moonchild Naga, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moonchild-naga-4e92cbcb09c0.webp",
+    "sha256": "59459040e4ed9d2dac006dc58d0187bcca9a322a0fca5865b18a806ca916abb3"
   },
   {
     "key": "moonkin",
     "name": "Moonkin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moonkin, creature type fey, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moonkin-9fb5a93a6509.webp",
+    "sha256": "aee8a94ba5ef59df68adc20d6ddf35a503978cf48ad18f3da8048891f6c83972"
   },
   {
     "key": "moonkite",
     "name": "Moonkite",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moonkite, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moonkite-03496da72799.webp",
+    "sha256": "c8f1f3418ad4af1152dce1f121eda8b40e14b79fffce524550b8cbc9981af6fb"
   },
   {
     "key": "moonless hunter",
     "name": "Moonless Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moonless Hunter, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moonless-hunter-9ea6bddf9bf4.webp",
+    "sha256": "081794d499a9872b596aea29ddb072d920a582c56ce16a8a91abc7bdc250758d"
   },
   {
     "key": "moonlit king",
