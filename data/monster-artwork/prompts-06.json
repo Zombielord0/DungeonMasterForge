@@ -629,31 +629,41 @@
     "key": "githyanki knight",
     "name": "Githyanki Knight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Githyanki Knight, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/githyanki-knight-db65854c63ea.webp",
+    "sha256": "6ff1855f02ec51cc3645c44ab7f40f9d9077e51e7778d866fd7f3d7a4656e977"
   },
   {
     "key": "githyanki supreme commander",
     "name": "Githyanki Supreme Commander",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Githyanki Supreme Commander. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/githyanki-supreme-commander-fc6f1d0af5b0.webp",
+    "sha256": "d869d5136677732623aaf375e11e1a171f2fee6a12cbf1270d5ad70a958838c6"
   },
   {
     "key": "githyanki warrior",
     "name": "Githyanki Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Githyanki Warrior, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/githyanki-warrior-ef58916119e9.webp",
+    "sha256": "67b0ffaacfc19d1a2b96c402365390d65ff66746e11feedf6c9788a3704dac62"
   },
   {
     "key": "githzerai anarch",
     "name": "Githzerai Anarch",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Githzerai Anarch. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/githzerai-anarch-fe9424c57ee7.webp",
+    "sha256": "3d4b2eb2fadaf5fb869dc13dafe70d14783821b834b545eb519a01c2cf8dd394"
   },
   {
     "key": "githzerai enlightened",
     "name": "Githzerai Enlightened",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Githzerai Enlightened. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/githzerai-enlightened-baca69ddfa17.webp",
+    "sha256": "0aa805180a5c39b185e8a0f27a8c5a36cc0eaca8b998db08fe250915ed339e63"
   },
   {
     "key": "githzerai monk",
