@@ -1871,25 +1871,33 @@
     "key": "scarsupial",
     "name": "Scarsupial",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scarsupial, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scarsupial-4aeb2f541af7.webp",
+    "sha256": "0524cd0612d11ddb34299d4035bde1e62ea6b8e21efa1a9d76d096665afe3a18"
   },
   {
     "key": "scheznyki",
     "name": "Scheznyki",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scheznyki, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scheznyki-146bf653a9ee.webp",
+    "sha256": "e357f3cc23657c65652b76b60ccff3b218eb12ff18a1f30ff68b5328a24ab719"
   },
   {
     "key": "scion of grolantor",
     "name": "Scion of Grolantor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scion of Grolantor. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scion-of-grolantor-e2a934cf4c8a.webp",
+    "sha256": "b27bf39129f39b4a15f457d968c05d3358e05175d2cc1290dc19b872867aa5b5"
   },
   {
     "key": "scion of memnor",
     "name": "Scion of Memnor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scion of Memnor. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scion-of-memnor-0287822666e5.webp",
+    "sha256": "a4f9db5688207287a97c6f86c2c464fb09509d74d0127adf92f9c808503eb8db"
   },
   {
     "key": "scion of skoraeus",
