@@ -341,7 +341,9 @@
     "key": "giant scorpion",
     "name": "Giant Scorpion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Scorpion, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-scorpion-5cf0e2e94b81.webp",
+    "sha256": "82f4965a1c6208f25f7b83af6ebbe81bc0a9540afb2bae1c4f8d8c35fd5aa19e"
   },
   {
     "key": "giant sea horse",
