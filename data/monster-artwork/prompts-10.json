@@ -1989,6 +1989,8 @@
     "key": "scout captain",
     "name": "Scout Captain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scout Captain, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scout-captain-3177a277a218.webp",
+    "sha256": "e0236243661c894f31b64380ea5dc74a1e7a1d5552675ed221d2654f350c5463"
   }
 ]
