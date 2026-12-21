@@ -1267,31 +1267,41 @@
     "key": "jorasco medic",
     "name": "Jorasco Medic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jorasco Medic, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jorasco-medic-8f811815972a.webp",
+    "sha256": "95d6d0d1538cffa4aceecf7b54d42927ac61e48eb3be3f1521c7ec3b05699d89"
   },
   {
     "key": "jotun",
     "name": "Jotun",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jotun, creature type giant, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jotun-74f0fe2d47e5.webp",
+    "sha256": "50283f588fae9281ab8bd052ba1f94f52e85f6b140162068011dcfcf8057fb06"
   },
   {
     "key": "jotun giant",
     "name": "Jotun Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jotun Giant, creature type giant, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jotun-giant-013d523b60a6.webp",
+    "sha256": "bad4f0313de2615aca4a659d944794a50bbf1d18d08a575edba5faeed12b8bd2"
   },
   {
     "key": "jubjub bird",
     "name": "Jubjub Bird",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jubjub Bird, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jubjub-bird-c8d4ddb36be7.webp",
+    "sha256": "aec9ccaf21e989baa503cc2613a49960a8d26ee58b7b712cad8b35a430198e9e"
   },
   {
     "key": "juiblex",
     "name": "Juiblex",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Juiblex. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/juiblex-5628d8260e65.webp",
+    "sha256": "7eeba6a7dfe75fea1fe0c2bbff92a592922e3882ed4dacefb5fc06bffe01c26d"
   },
   {
     "key": "juniper sheriff",
