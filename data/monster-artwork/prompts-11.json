@@ -475,25 +475,33 @@
     "key": "shantak",
     "name": "Shantak",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shantak, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shantak-803bca5ad210.webp",
+    "sha256": "abb651bf3e368105f64c7595d14abe43bbf1657dcaeabdb579a60551c2d9e49d"
   },
   {
     "key": "shard swarm",
     "name": "Shard Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shard Swarm, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shard-swarm-3a1379ebe2de.webp",
+    "sha256": "9413fa37d4a1482dd71bf6222acaaeb4beb285c6d3a8466b33ca1871956ba5da"
   },
   {
     "key": "shark, giant",
     "name": "Shark, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shark, Giant, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shark-giant-db5a3a7a7724.webp",
+    "sha256": "cbd5efe7ed6e2903366c126f0e9be35a46403fc71f2c611e2f9c9b494c93122d"
   },
   {
     "key": "shark, hunter",
     "name": "Shark, Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shark, Hunter, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shark-hunter-d1404624b552.webp",
+    "sha256": "612f97e708b4b590f1279acf46b9d92e2aba385bc2cd4da877295c1ce08f2e09"
   },
   {
     "key": "shark, reef",
