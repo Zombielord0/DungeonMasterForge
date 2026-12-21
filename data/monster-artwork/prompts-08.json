@@ -785,31 +785,41 @@
     "key": "mage",
     "name": "Mage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mage, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mage-1e4a7a15859f.webp",
+    "sha256": "c4433164413f77424308a52af05ef65179606b8748430983f6b9f18cd9781465"
   },
   {
     "key": "mage apprentice",
     "name": "Mage Apprentice",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mage Apprentice, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mage-apprentice-0719345bd589.webp",
+    "sha256": "da3c209df307da2df8de79bf7b965b00ca5e4464ba18d099be8e76bd8f7410a5"
   },
   {
     "key": "mage hunter",
     "name": "Mage Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mage Hunter. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mage-hunter-0f1c5b38185d.webp",
+    "sha256": "21f3d502c61e6944978b1f73ab4316551e8cb5e41554106c11ae13cfaca04d12"
   },
   {
     "key": "magewright",
     "name": "Magewright",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Magewright. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/magewright-c661fa66c8ce.webp",
+    "sha256": "8894d36585ec0676e85d6ae2811853597dc8c2cbf37ca18b9c473ccfc961b3ee"
   },
   {
     "key": "magma mephit",
     "name": "Magma Mephit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Magma Mephit, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/magma-mephit-8676f20aa3f8.webp",
+    "sha256": "e6f0a38187df90fd4ba449ff1284f312e1499855b52913c7829c40d6abcb32b6"
   },
   {
     "key": "magma octopus",
