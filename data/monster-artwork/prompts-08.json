@@ -427,31 +427,41 @@
     "key": "living star",
     "name": "Living Star",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Living Star, creature type celestial, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/living-star-c7ab8e6df28e.webp",
+    "sha256": "98b50121390159ce80f648e89813cd779f172a8b5c8fc0075d2d28c0e2e1da0e"
   },
   {
     "key": "living thunderwave",
     "name": "Living Thunderwave",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Living Thunderwave, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/living-thunderwave-41a77b9223e5.webp",
+    "sha256": "245c7a3c174acba5f23cc06cbaf08c99416157bcde29240bc0734604c015995d"
   },
   {
     "key": "living vitriolic sphere",
     "name": "Living Vitriolic Sphere",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Living Vitriolic Sphere, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/living-vitriolic-sphere-2f7933332def.webp",
+    "sha256": "5024b38b8bfc17fb43653eac23cd2202a20f792ec36a9b17cf3418dc58dacf27"
   },
   {
     "key": "living wick",
     "name": "Living Wick",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Living Wick, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/living-wick-17e0c1545d05.webp",
+    "sha256": "1741b1aba82fd12ec8bf376680ffcc30d63d7a72544b4c88d47131847d95dc64"
   },
   {
     "key": "lizard",
     "name": "Lizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lizard, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lizard-9f8bb0c38e12.webp",
+    "sha256": "5b5266563ac5b3cec940ce638c95fe4d0d7037e51ca3b57dda9a8eeea256a868"
   },
   {
     "key": "lizard king",
