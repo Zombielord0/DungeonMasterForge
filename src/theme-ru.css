@@ -1279,6 +1279,10 @@ body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #cha
   background:none;opacity:1!important;mix-blend-mode:normal;border-radius:0;
   border:14px solid transparent;border-image:var(--ru-catalog-rim) 26 stretch;
 }
+/* The Monster Manual's filter panel scrolls, and an ::after frame scrolls away with the filters (owner, 2026-12-21).
+   Its frame is a real border instead: it stays put, holds the scrollbar, and the filters pass underneath. */
+#monSrd #bsForm{border:14px solid transparent;border-image:var(--ru-catalog-rim) 26 stretch;background-origin:border-box;padding:3px}
+#monSrd #bsForm::after{content:none}
 :is(#view-spells,#view-items,#monSrd,#view-homebrew) :is(.btn,.chip,select){
   border:1px solid #a77d4d;border-radius:999px;box-shadow:none;
 }

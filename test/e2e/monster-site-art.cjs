@@ -123,6 +123,10 @@ const server = http.createServer((req, res) => {
     check("Expand all: scrolling to a row brings its picture box", true);
     await p.locator("#bsExpand").click(); await p.locator("#bsQ").fill(""); await p.waitForTimeout(500);
 
+    /* the filter panel's gold frame stays put while the filters scroll (owner, 2026-12-21) */
+    const frame = await p.evaluate(() => { const f = document.querySelector("#bsForm"), c = getComputedStyle(f); return { scrolls: f.scrollHeight > f.clientHeight, own: c.borderImageSource !== "none" && parseFloat(c.borderTopWidth) > 9, after: getComputedStyle(f, "::after").content }; });
+    check("the filter panel scrolls inside its frame", frame.scrolls && frame.own && frame.after === "none", JSON.stringify(frame));
+
     /* only the rows in view are drawn: thousands of hidden rows slowed down every tab (owner, 2026-12-21) */
     const count = () => p.locator("#bsList .sp-row").count();
     check("folded challenge groups draw no rows", await count() === 0, String(await count()));
