@@ -1401,25 +1401,33 @@
     "key": "ruin grinder",
     "name": "Ruin Grinder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ruin Grinder. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ruin-grinder-b79adb113fdf.webp",
+    "sha256": "ad392cd390b1eef1dbee2a3ca39717c0224a7d9883e8c535b82106f376848c6d"
   },
   {
     "key": "rum gremlin",
     "name": "Rum Gremlin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rum Gremlin, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rum-gremlin-4203ba6eb6c7.webp",
+    "sha256": "cae591546adb87e6fcb8554f336df522ccb894efd5e9b4c7dfbbe17c7b2a2d24"
   },
   {
     "key": "rum lord",
     "name": "Rum Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rum Lord, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rum-lord-185d133119f2.webp",
+    "sha256": "3bfc0fa47623e1e7c5038c3e29fd910f8ea51a2178cb9f6c24cedd45ca07e3ee"
   },
   {
     "key": "runeswarm",
     "name": "Runeswarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Runeswarm, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/runeswarm-720f72774bb4.webp",
+    "sha256": "d16acd909343d7aba6a35261fe05d75273bd6ee9541c148721369f9f4b5d5dc6"
   },
   {
     "key": "runic colossus",
