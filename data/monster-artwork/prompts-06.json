@@ -669,31 +669,41 @@
     "key": "githzerai monk",
     "name": "Githzerai Monk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Githzerai Monk, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/githzerai-monk-bfed23bb3f73.webp",
+    "sha256": "cd187a160aeff1a67e771ae3e327ce71ba2103e9924c11ced1570ba9ba5d37d6"
   },
   {
     "key": "githzerai psion",
     "name": "Githzerai Psion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Githzerai Psion, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/githzerai-psion-be41dc0be923.webp",
+    "sha256": "e21a35a971f59d017748f15f9334fabdb21ea24f8c8063f1c009615dee279ec2"
   },
   {
     "key": "githzerai zerth",
     "name": "Githzerai Zerth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Githzerai Zerth, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/githzerai-zerth-7304533d7c54.webp",
+    "sha256": "1a9779455256fda1dc864531640ec91b12e2737a2a5ead3a5e893c1a467d64ac"
   },
   {
     "key": "glabrezu",
     "name": "Glabrezu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Glabrezu, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/glabrezu-002d9538a65b.webp",
+    "sha256": "a3d67caa3624f8af034b70b98223dc47c5cae4e9caa840cb5d4f983112fbe0ca"
   },
   {
     "key": "glacial corrupter",
     "name": "Glacial Corrupter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Glacial Corrupter, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/glacial-corrupter-6aef52a8d393.webp",
+    "sha256": "6885953902bd0400f41a33249d70fc9008075ab081a615c7e44b6bfc34d157af"
   },
   {
     "key": "glacial crawler",
