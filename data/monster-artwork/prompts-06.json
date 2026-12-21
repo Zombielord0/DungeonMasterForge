@@ -1221,31 +1221,41 @@
     "key": "greater rakshasa",
     "name": "Greater Rakshasa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Greater Rakshasa, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/greater-rakshasa-39db40672099.webp",
+    "sha256": "0841f3c828d53afd6fdfacba775e3ec2ff9e2e21ce0cae8f879731bf02b7eb26"
   },
   {
     "key": "greater scrag",
     "name": "Greater Scrag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Greater Scrag, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/greater-scrag-48834ab913b5.webp",
+    "sha256": "684c8096032f96f43bb2a267185ee264fc6b0efe29af515502ebe485e8244c88"
   },
   {
     "key": "greater star spawn emissary",
     "name": "Greater Star Spawn Emissary",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Greater Star Spawn Emissary, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/greater-star-spawn-emissary-e8e53c78d1e9.webp",
+    "sha256": "7cd06ea0f6cfdd2be4da7112e28b4d6fb5c93f030332f4ffa958a7e880f7d6d7"
   },
   {
     "key": "greed swarm",
     "name": "Greed Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Greed Swarm, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/greed-swarm-f65860ccd7e3.webp",
+    "sha256": "53250ef292a0413f54dbd6f28b8c22bb7e802f5be049e508202ac1beadf3fc2d"
   },
   {
     "key": "green abishai",
     "name": "Green Abishai",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Green Abishai. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/green-abishai-1b819b930bbf.webp",
+    "sha256": "d715d5c928cbc6df5889a00e524ac95fc7c97a267cd558b69495a7b6728eda4e"
   },
   {
     "key": "green abyss orc",
