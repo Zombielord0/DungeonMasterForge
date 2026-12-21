@@ -1507,31 +1507,41 @@
     "key": "khargi",
     "name": "Khargi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Khargi, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/khargi-cfed0a923824.webp",
+    "sha256": "6e3e1f072147378bdee6940e9ea9dc5119d134677671e3d63f58bb6a35cac199"
   },
   {
     "key": "khodumodumo",
     "name": "Khodumodumo",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Khodumodumo, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/khodumodumo-90a2bcbb9187.webp",
+    "sha256": "a2286dcf40b5ca1536fc69a4e39f18a46e928bf5be101697398edc42af4c9d0a"
   },
   {
     "key": "ki-rin",
     "name": "Ki-rin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ki-rin. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ki-rin-8fbe87a77336.webp",
+    "sha256": "e9c466664467534b9bedffe10faede886f984b549ec26ca373fcb822f4712495"
   },
   {
     "key": "kikimora",
     "name": "Kikimora",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kikimora, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kikimora-e4353944f021.webp",
+    "sha256": "2ab7d098455c6d584c631b720f04eda4c43332f4ce08830eaaf3da23bd6ddf7c"
   },
   {
     "key": "killer whale",
     "name": "Killer Whale",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Killer Whale, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/killer-whale-54ac198f597b.webp",
+    "sha256": "57a3d178f886d27ff496ca2f6ef05e8b431c8fe10bf52885049c5db65daccdb6"
   },
   {
     "key": "king gordok",
