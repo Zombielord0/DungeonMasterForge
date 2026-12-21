@@ -1261,31 +1261,41 @@
     "key": "green abyss orc",
     "name": "Green Abyss Orc",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Green Abyss Orc, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/green-abyss-orc-ca00b4b1f728.webp",
+    "sha256": "2ecd800b3680a9b8e61d472dba19af5769cdf9ebadabe271606027f92156386d"
   },
   {
     "key": "green dragon wyrmling",
     "name": "Green Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Green Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/green-dragon-wyrmling-e95855f5eb5e.webp",
+    "sha256": "986d5e54095ed350185959d0a1614fe473c25e2ae53aa81e5efb5683ec581753"
   },
   {
     "key": "green dragonflight dragon",
     "name": "Green Dragonflight Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Green Dragonflight Dragon, creature type dragon, size huge or gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/green-dragonflight-dragon-f621c9f7d45e.webp",
+    "sha256": "2e570ea20aa546f5647f24934a48ed4408afda76f36187d0a6a605d279f1dfa8"
   },
   {
     "key": "green dragonflight drake",
     "name": "Green Dragonflight Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Green Dragonflight Drake, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/green-dragonflight-drake-8beec81806d4.webp",
+    "sha256": "fa921b5b3d6b83332c2f32bf2754c820cc10ce056915382367594098abdb935a"
   },
   {
     "key": "green dragonflight whelp",
     "name": "Green Dragonflight Whelp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Green Dragonflight Whelp, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/green-dragonflight-whelp-eeff29851dcc.webp",
+    "sha256": "8549fb47291f14d19db4981e3a71e5c2fdc63376286d581595e37bd97ac3e8f0"
   },
   {
     "key": "green greatwyrm",
