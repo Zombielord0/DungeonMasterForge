@@ -1319,25 +1319,33 @@
     "key": "yaga goo",
     "name": "Yaga Goo",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yaga Goo, creature type ooze, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yaga-goo-35639b6010f7.webp",
+    "sha256": "9d9ba6df475265c794216529115ada4f2180095d1611812124df50dbc5366605"
   },
   {
     "key": "yagnoloth",
     "name": "Yagnoloth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yagnoloth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yagnoloth-500a0d33c163.webp",
+    "sha256": "bf41edc26becf1031cb7168297eaecb703c82419a564de27148cb322c2b82b48"
   },
   {
     "key": "yakirian",
     "name": "Yakirian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yakirian, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yakirian-89f558069454.webp",
+    "sha256": "9a62ba09e9e209c9fffb0f84782bb9ee970638a9c82ed81722ee561dc3aa10dd"
   },
   {
     "key": "yali",
     "name": "Yali",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yali, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yali-e78064655a8f.webp",
+    "sha256": "3df6ffb577d82a3654de9a83219ac24ebed8ca5a15e15c2f6eaf638985235e37"
   },
   {
     "key": "yann-an-oed",
