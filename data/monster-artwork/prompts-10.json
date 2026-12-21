@@ -1433,25 +1433,33 @@
     "key": "runic colossus",
     "name": "Runic Colossus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Runic Colossus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/runic-colossus-a0cdf8a3ed63.webp",
+    "sha256": "26a952c224beb2fd58f8b51a071feae74137d424aaccb7fc1047ed85da3229c6"
   },
   {
     "key": "rusalka",
     "name": "Rusalka",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rusalka, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rusalka-9406be9db08b.webp",
+    "sha256": "975ae8c01340eb4a2fad2e93b21d22e6147add8a26ea625b686663dadb815133"
   },
   {
     "key": "rust drake",
     "name": "Rust Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rust Drake, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rust-drake-effb2a5089a2.webp",
+    "sha256": "b34fca8f4932ce204d7786e062d2aee30461f342bbd6cfec9a1717ed37024726"
   },
   {
     "key": "rust monster",
     "name": "Rust Monster",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rust Monster, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rust-monster-f33333757a5f.webp",
+    "sha256": "537a32aaec24e2e669f3003f45bbdecca9509a619f86c5b08951ab7fd8b6cdcd"
   },
   {
     "key": "rusted behemoth",
