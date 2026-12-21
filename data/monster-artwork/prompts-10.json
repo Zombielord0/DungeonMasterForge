@@ -571,25 +571,33 @@
     "key": "quipper, swarm of quippers",
     "name": "Quipper, Swarm of Quippers",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quipper, Swarm of Quippers, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quipper-swarm-of-quippers-2cfc4c5a6853.webp",
+    "sha256": "baf3eb7e56712da329e62d11263cd968980a72e86d498073ba121ce0bd2331a9"
   },
   {
     "key": "qumdaq",
     "name": "Qumdaq",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Qumdaq, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/qumdaq-e17b6bf145a2.webp",
+    "sha256": "8675d1c4df79abc7c9e873abc080c38b0dd80d2243ca2aa0c9b6c45eeabae617"
   },
   {
     "key": "quoreq",
     "name": "Quoreq",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quoreq, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quoreq-9f07cd083e0d.webp",
+    "sha256": "81dc45e07c8f28bea45fd0568a280b0d036aa75021d9e896df0ff7a90d89a3da"
   },
   {
     "key": "qwyllion",
     "name": "Qwyllion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Qwyllion, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/qwyllion-b4653934d3f4.webp",
+    "sha256": "a3461ec6315f0d33dca371402223be9bb125e29de7cd0f4bcbfbc2671a211e07"
   },
   {
     "key": "radiant idol",
