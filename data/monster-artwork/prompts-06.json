@@ -1781,31 +1781,41 @@
     "key": "hallowed reed",
     "name": "Hallowed Reed",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hallowed Reed, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hallowed-reed-c8059dbcb185.webp",
+    "sha256": "deac6244eb64c99b04fc4f2f8b5065847c0891fa2c7817b344387539d825a6dc"
   },
   {
     "key": "hantu penanggal",
     "name": "Hantu Penanggal",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hantu Penanggal, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hantu-penanggal-dca0809b8da3.webp",
+    "sha256": "f4a18f5ece5f7956182b25b27c8527df5a7312ec3c649c49e694ae6f460cac36"
   },
   {
     "key": "harbinger of wrath",
     "name": "Harbinger of Wrath",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Harbinger of Wrath, creature type construct, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/harbinger-of-wrath-46cb3d196d9b.webp",
+    "sha256": "32c74c6635882a1c138ef5ace501b1471d5c5b91ad4a20941ada9228ea4ad7da"
   },
   {
     "key": "harefolk",
     "name": "Harefolk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Harefolk, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/harefolk-34f011f2f049.webp",
+    "sha256": "15b6545734fa7bdb68fb97ebb0d815256dbac12dea0f8bf83b16eae5353dc669"
   },
   {
     "key": "harkon lukas",
     "name": "Harkon Lukas",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Harkon Lukas, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/harkon-lukas-2aa46f8dc134.webp",
+    "sha256": "edf8f550a5f65ba841c9bfb716a52188b560ec7667a6ac72051a9e3e1f70ff17"
   },
   {
     "key": "harpy",
