@@ -1839,31 +1839,41 @@
     "key": "morphoi",
     "name": "Morphoi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Morphoi, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/morphoi-4a05a2d27a0e.webp",
+    "sha256": "5f84e621932017e34337b73e1b4736caccf87f12bdd0aead8eed2cdaad00c8dd"
   },
   {
     "key": "mortifera",
     "name": "Mortifera",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mortifera, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mortifera-35f0d1073408.webp",
+    "sha256": "c1d6300ddd17d9bcc6ac7701c3071d3416243eb9957ef903a2c8e0d6efa83229"
   },
   {
     "key": "moss lurker",
     "name": "Moss Lurker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moss Lurker, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moss-lurker-000dfa902ab2.webp",
+    "sha256": "c027642451a24ce870325b98ca57f710a3cffdb4f36864d4b123c11430b5907f"
   },
   {
     "key": "mother lorinda",
     "name": "Mother Lorinda",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mother Lorinda, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mother-lorinda-f5a94bae897f.webp",
+    "sha256": "dfcd721e7f94fea237d64347a0b53fa9a3a02d2aee099bf45fc62ef96ebb21bf"
   },
   {
     "key": "mountain dryad",
     "name": "Mountain Dryad",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mountain Dryad, creature type fey, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mountain-dryad-35be6aad3dfd.webp",
+    "sha256": "cb1b57f000287b577b65d862360b6dcd16abbf6676d9b464035fc059286b7c29"
   },
   {
     "key": "mountain giant",
