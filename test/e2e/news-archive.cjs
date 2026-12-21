@@ -15,7 +15,7 @@ const server = createServer((req, res) => { if (block && /\/assets\/news-archive
   let browser;
   try {
     // the source keeps every entry; the build splits them
-    const src = readFileSync(resolve(__dirname, "../../src/app/18-news.js"), "utf8");
+    const src = readFileSync(resolve(__dirname, "../../src/app/18-news.js"), "utf8").replace(/\r\n/g, "\n");
     const from = src.indexOf("const NEWS = [\n"), everything = require("node:vm").runInNewContext("[" + src.slice(from + 15, src.indexOf("\n];", from)) + "\n]");
     const total = everything.length;
     const assets = readdirSync(resolve(root, "assets"));
@@ -24,7 +24,7 @@ const server = createServer((req, res) => { if (block && /\/assets\/news-archive
     const oldest = everything[total - 1].id;
     assert.ok(total > 100, "the source has the whole history");
     assert.ok(!app.includes(oldest) && archive.includes(oldest), "the oldest entry is in the archive file, not the app's code");
-    assert.ok(readFileSync(resolve(root, "sw.js"), "utf8").includes("/assets/news-archive."), "the archive is kept for offline use");
+    assert.ok(!readFileSync(resolve(root, "sw.js"), "utf8").includes("/assets/news-archive."), "the archive isn't downloaded ahead of time by the offline helper (it's kept once the bell has loaded it)");
 
     await new Promise(r => server.listen(0, "127.0.0.1", r));
     browser = await chromium.launch();
