@@ -1941,31 +1941,41 @@
     "key": "hellfire engine",
     "name": "Hellfire Engine",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hellfire Engine. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hellfire-engine-2f6876c928c8.webp",
+    "sha256": "498fdadfa56cbc1ef4036c3952f478221a9f9b07dfc1e8cf461cabe6fa87ba39"
   },
   {
     "key": "helmed horror",
     "name": "Helmed Horror",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Helmed Horror, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/helmed-horror-e87a917e36f4.webp",
+    "sha256": "c683db81ae14805f2343da7eecc6289913a703dbf83c40f79c47f8a05ac9af4d"
   },
   {
     "key": "herald of blood",
     "name": "Herald of Blood",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Herald of Blood, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/herald-of-blood-c4f75e19cdff.webp",
+    "sha256": "bff0779b470bc12702c3ccf61ee1b8f5c23272dd5bdf0e1c54531a755a51a46c"
   },
   {
     "key": "herald of darkness",
     "name": "Herald of Darkness",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Herald of Darkness, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/herald-of-darkness-74e9d0a78177.webp",
+    "sha256": "63578e4d5be43bdbd4d69c13a64073cc30198fc21a9c8d95a743665fb1dd7711"
   },
   {
     "key": "herald of slaughter",
     "name": "Herald of Slaughter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Herald of Slaughter, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/herald-of-slaughter-1863a1f5795b.webp",
+    "sha256": "09248b3f6118217e019ec5c692b2366dc48c3b0306cc0eb3974959fcd4ea198e"
   },
   {
     "key": "herald of the void",
