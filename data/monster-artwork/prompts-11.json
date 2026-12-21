@@ -955,25 +955,33 @@
     "key": "smaragdine golem",
     "name": "Smaragdine Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Smaragdine Golem, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/smaragdine-golem-00c61bf734d6.webp",
+    "sha256": "1ad3351dc840ebfcdab7db6f31466aa039bb1343e3d0f962b5f2e894738a55fb"
   },
   {
     "key": "smoke mephit",
     "name": "Smoke Mephit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Smoke Mephit, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/smoke-mephit-fe3172114d0a.webp",
+    "sha256": "f20104d48e2dbcbfe29d21716f3431441a1c23246af35339887be61b830f5d1c"
   },
   {
     "key": "snake with a hundred mage hands",
     "name": "Snake with a Hundred Mage Hands",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snake with a Hundred Mage Hands, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snake-with-a-hundred-mage-hands-8a1b076a01c0.webp",
+    "sha256": "ac092d294d5b3c53ba9fcba45a187959ea6c08d12226d0c645f3402abfead16d"
   },
   {
     "key": "snake, constrictor",
     "name": "Snake, Constrictor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snake, Constrictor, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snake-constrictor-723a87b9a149.webp",
+    "sha256": "706f77cd0eb08c248a5429fbf9a4606c68c68b71fc0bb3befb8cf6b394d5f10c"
   },
   {
     "key": "snake, flying",
