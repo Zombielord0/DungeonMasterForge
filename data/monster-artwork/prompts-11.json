@@ -1595,25 +1595,33 @@
     "key": "star spawn hulk",
     "name": "Star Spawn Hulk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Star Spawn Hulk. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/star-spawn-hulk-f4c8dcab5697.webp",
+    "sha256": "1edf5e814018795668e7d282f0ae222186ec4b21f3b3f924ed570d19d165d7dd"
   },
   {
     "key": "star spawn larva mage",
     "name": "Star Spawn Larva Mage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Star Spawn Larva Mage. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/star-spawn-larva-mage-6a270f891965.webp",
+    "sha256": "6c128a84e8208a0052ca5cac8fff789e4f12811262ccf2ba93e9b145efc1182b"
   },
   {
     "key": "star spawn mangler",
     "name": "Star Spawn Mangler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Star Spawn Mangler. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/star-spawn-mangler-70d7a60c11d8.webp",
+    "sha256": "5dadcdc1a8993dc470e15653ce6fd3d9ff04de476ba796fcb6259f29aa9083f1"
   },
   {
     "key": "star spawn of cthulhu",
     "name": "Star Spawn of Cthulhu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Star Spawn of Cthulhu, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/star-spawn-of-cthulhu-60532314e741.webp",
+    "sha256": "f199e34ec784d54728c16a5a50832fce2eb37180017a6a7b7b5091413375ab90"
   },
   {
     "key": "star spawn seer",
