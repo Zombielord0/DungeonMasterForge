@@ -1599,31 +1599,41 @@
     "key": "modron monodrone",
     "name": "Modron Monodrone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Modron Monodrone, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/modron-monodrone-77f9cce6823d.webp",
+    "sha256": "81438e6ef36b2ac3c7c98dbe4047a9a5acdb0c3f75bc7bc6ad2e89bb077c2b98"
   },
   {
     "key": "modron pentadrone",
     "name": "Modron Pentadrone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Modron Pentadrone, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/modron-pentadrone-e304db73736b.webp",
+    "sha256": "5d7fb3efa8c681370e0090e7c7c44878647a3e7a237445df7fff00e78682a11d"
   },
   {
     "key": "modron quadrone",
     "name": "Modron Quadrone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Modron Quadrone, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/modron-quadrone-8480de8f88e9.webp",
+    "sha256": "4f7c86d9e3d508426f6881431c2bb936a692131a77c610c84d35ca260678d1ee"
   },
   {
     "key": "modron tridrone",
     "name": "Modron Tridrone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Modron Tridrone, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/modron-tridrone-403a2eaf00fb.webp",
+    "sha256": "16b54aba17c635ea4aa65e51aa3b91ca2ebaad7538f0568fcf76deb964a3276c"
   },
   {
     "key": "mold zombie",
     "name": "Mold Zombie",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mold Zombie, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mold-zombie-b12dd2b38563.webp",
+    "sha256": "57b8b21e8310439aedc321a4141b1efd6f0086bc47a55d7a3891312d28c4057e"
   },
   {
     "key": "moloch",
