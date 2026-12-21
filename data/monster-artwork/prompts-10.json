@@ -1561,25 +1561,33 @@
     "key": "salamander",
     "name": "Salamander",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Salamander, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/salamander-1719e227c8e9.webp",
+    "sha256": "7955f2c2ae987653d14f78fed9bbaffb50d2d6fa59fd5e4a2e856659f025fe54"
   },
   {
     "key": "salamander fire snake",
     "name": "Salamander Fire Snake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Salamander Fire Snake, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/salamander-fire-snake-07a79a05f798.webp",
+    "sha256": "eb26d1eb2feee1e8a6d5157812f99bce4cbf11d91e0ee3ecacfa8e91b1fae6c2"
   },
   {
     "key": "salamander inferno master",
     "name": "Salamander Inferno Master",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Salamander Inferno Master, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/salamander-inferno-master-9874fbe85ceb.webp",
+    "sha256": "fa99ac5b1f9718226ab21ab98ea21bf170ceef164ec6aee71f989cde7222c307"
   },
   {
     "key": "salamander monarch",
     "name": "Salamander Monarch",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Salamander Monarch, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/salamander-monarch-e161e535aa5d.webp",
+    "sha256": "436007d86cc4f385abd56843275a4c5f1a5399da7620ed057354bd820a643fee"
   },
   {
     "key": "salt devil",
