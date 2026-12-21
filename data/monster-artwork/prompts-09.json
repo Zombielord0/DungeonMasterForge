@@ -1989,6 +1989,8 @@
     "key": "pixiu",
     "name": "Pixiu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pixiu, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pixiu-14a42ea0068b.webp",
+    "sha256": "edf7bee9366abb41a38381a390e4738d83b43bbf8fcc0ebf3d08f7fadac71d49"
   }
 ]
