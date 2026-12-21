@@ -1091,31 +1091,41 @@
     "key": "ogre, void blessed",
     "name": "Ogre, Void Blessed",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre, Void Blessed, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-void-blessed-2b48c39209b9.webp",
+    "sha256": "456f171a70cfc4623d941e30480550779d012b57f49f8db671edcfee31ca4a66"
   },
   {
     "key": "ogrepede",
     "name": "Ogrepede",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogrepede, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogrepede-298b26312956.webp",
+    "sha256": "5ea292b11f8be65fe95eda1b50c477d3680bc28a5e040a33fb2d908d57a31dd3"
   },
   {
     "key": "ogrillon ogre",
     "name": "Ogrillon Ogre",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogrillon Ogre, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogrillon-ogre-1a910eb932e0.webp",
+    "sha256": "a838b998746f72816d2492fc61d6127ecab6f093133bf2ce16b4fd0003d88af6"
   },
   {
     "key": "oinoloth",
     "name": "Oinoloth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oinoloth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oinoloth-20ef9f0837fb.webp",
+    "sha256": "a0419d06b82f264c23d00968d73be5f18fc73cebed774e5678420e4d80f1b99a"
   },
   {
     "key": "old salt",
     "name": "Old Salt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Old Salt, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/old-salt-afa394576c24.webp",
+    "sha256": "44ac537ee84a8844e1319a9cd604ad2d43ae057780bf745af3a5471a2cfac01c"
   },
   {
     "key": "oliphaunt",
