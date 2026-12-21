@@ -26,6 +26,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { splitNews } from "./news-split.mjs";
 import { buildSync, transformSync } from "esbuild";
 import { joinSummaries, joinSrdItems } from "./ref-summaries.mjs";
 import { joinStandIns, standInPool } from "./ref-standins.mjs";
@@ -94,8 +95,14 @@ for (const id of portraitDefaultIds) {
 }
 const portraitDefaults = `const RU_DEFAULT_PORTRAITS = new Set(${JSON.stringify(portraitDefaultIds)});`;
 let code = '"use strict";\n' + progressionScript + "\n" + conditionScript + "\n" + portraitDefaults, where = [];
+/* The bell's older entries (2026-12-21). src/app/18-news.js holds every What's new entry, about 270 KB of text that only
+   matters when someone opens the bell. The newest NEWS_RECENT stay in the app's code (the bell's count of new updates
+   needs them at start-up); the rest go to /assets/news-archive.<fingerprint>.js, which the bell loads on first opening.
+   The source's line count is kept, so a syntax error elsewhere in that file is still reported on the right line.
+   The splitting itself is tools/news-split.mjs (test/news-split.test.mjs). */
+let newsArchive = [];
 for (const f of parts) {
-  const text = read(`src/app/${f}`), start = code.split("\n").length;
+  const text = f === "18-news.js" ? (({ text, archive }) => (newsArchive = archive, text))(splitNews(read(`src/app/${f}`))) : read(`src/app/${f}`), start = code.split("\n").length;
   where.push([start, f]);
   code += `\n/*! ======== src/app/${f} ======== */\n` + text;
 }
@@ -259,11 +266,18 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   }
 }
 validateRecoveredCatalogDependencies(approvedRecovery,emittedCatalogs);
-// Coverage report contains only existing public reference metadata, never private recovery payloads.
-writeFileSync(at("public/compendium-coverage.json"), JSON.stringify(recoveryCoverage(emittedCatalogs["book-references"], emittedCatalogs), null, 2));
-writeFileSync(at("public/monster-content-audit.json"), JSON.stringify(monsterContentAudit(emittedCatalogs), null, 2));
-writeFileSync(at("public/spell-content-audit.json"), JSON.stringify(spellContentAudit(emittedCatalogs), null, 2));
-writeFileSync(at("public/item-content-audit.json"), JSON.stringify(itemContentAudit(emittedCatalogs), null, 2));
+// Maintainers' reports go to .dev/reports/ (not in git, not published): players never need them, and together they were
+// 9.6 MB on the live site with every build. The older public copies are removed so a local public/ folder doesn't keep them.
+mkdirSync(at(".dev/reports/"), { recursive: true });
+for (const [file, report] of [
+  ["compendium-coverage.json", recoveryCoverage(emittedCatalogs["book-references"], emittedCatalogs)],
+  ["monster-content-audit.json", monsterContentAudit(emittedCatalogs)],
+  ["spell-content-audit.json", spellContentAudit(emittedCatalogs)],
+  ["item-content-audit.json", itemContentAudit(emittedCatalogs)],
+]) {
+  writeFileSync(at(`.dev/reports/${file}`), JSON.stringify(report, null, 2));
+  try { unlinkSync(at(`public/${file}`)); } catch { /* not there */ }
+}
 // the credits page for the extra books (each book's notice and licence, and the Open Game License text)
 {
   const { ogl } = baseExtraBooks;
@@ -344,6 +358,10 @@ const mapPreviewBundle = buildSync({
 emit("map-preview", "js", `/*!\n${read("node_modules/three/LICENSE")}*/\n${mapPreviewBundle.outputFiles[0].text}`);
 
 emit("entry", "js", read("src/entry.js"));
+{
+  const literal = JSON.stringify(JSON.stringify(newsArchive)).replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029");
+  emit("news-archive", "js", `/* Built from the older entries of src/app/18-news.js by tools/build.mjs. */\n(window.DMDATA = window.DMDATA || {}).newsArchive = ${literal};\n`);
+}
 
 // 3. the page and the service worker point at them
 let html = read("src/index.html");
@@ -362,7 +380,7 @@ const build = fp(JSON.stringify([html, out, swSource, ...versionInputs.map(read)
 writeFileSync(at("public/index.html"), html.replace("__FORGE_BUILD__", build));
 writeFileSync(at("public/forge-version.json"), JSON.stringify({ build }) + "\n");
 const files = Object.values(out).filter(f => !f.endsWith(".webp") || f === pics["/assets/ru-wordmark.webp"]);
-const coreFiles = files.filter(f => !/^\/assets\/(extra-monsters|monster-index|book-references-(2014|2024)|subclass-text)\./.test(f));
+const coreFiles = files.filter(f => !/^\/assets\/(extra-monsters|monster-index|book-references-(2014|2024)|subclass-text|news-archive)\./.test(f));
 const sw = swSource.replace(/^const ASSETS = .*$/m, `const ASSETS = ${JSON.stringify(coreFiles)};`)
   .replace(/^const CACHE = "([\w-]+?)";/m, (_, name) => `const CACHE = "${name}-${fp(files.join())}";`);
 writeFileSync(at("public/sw.js"), "/* Built by tools/build.mjs from src/sw.js. */\n" + sw);
