@@ -755,37 +755,49 @@
     "key": "illyanna ravenoak",
     "name": "Illyanna Ravenoak",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Illyanna Ravenoak, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/illyanna-ravenoak-09779fcd92f3.webp",
+    "sha256": "6409ea9aa841ad222c86cae67f8c08b8c71dae0e1d178fe7f1d3819341e4a7fe"
   },
   {
     "key": "immol'thar",
     "name": "Immol'thar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Immol'thar, creature type fiend, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/immolthar-97fa103952bd.webp",
+    "sha256": "4d437cce1527dea85101bb400532d494a37bd7c43392ba0016b032c4ca32788e"
   },
   {
     "key": "imp",
     "name": "Imp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Imp, creature type fiend, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/imp-9a74a185b516.webp",
+    "sha256": "56228f1d67f626b39bcf24934c48faf63acb90c3eb4b447a98e72706e62ea1f5"
   },
   {
     "key": "imp trickster",
     "name": "Imp Trickster",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Imp Trickster, creature type fiend, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/imp-trickster-18c5e0f1345f.webp",
+    "sha256": "6c98c4a5c95663240f992458750bf6126d2e2eecff4bf3ec91f3be5818fc8324"
   },
   {
     "key": "imperator",
     "name": "Imperator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Imperator, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/imperator-8ab16ef4b8df.webp",
+    "sha256": "66d9444926f85c0736decd5037cb9338c3bea8ac07e3553791db28def82bf349"
   },
   {
     "key": "imperator, penguin swarm",
     "name": "Imperator, Penguin Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Imperator, Penguin Swarm, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/imperator-penguin-swarm-6f783cd2b2bd.webp",
+    "sha256": "cdf6c9e163db27a29072fc3995bf5e1a73480e87f8fe9ca6900fb2b6575be426"
   },
   {
     "key": "imperial dragon wyrmling",
