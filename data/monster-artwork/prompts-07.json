@@ -1307,31 +1307,41 @@
     "key": "juniper sheriff",
     "name": "Juniper Sheriff",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Juniper Sheriff, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/juniper-sheriff-620626490d1b.webp",
+    "sha256": "eab968537cad4f1f5ea14c770445601d9a9ef8e316897ef2327627832a190304"
   },
   {
     "key": "junk shaman",
     "name": "Junk Shaman",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Junk Shaman, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/junk-shaman-94b158af318d.webp",
+    "sha256": "fb51469f92911894115923fd3d2ee7bde1fc913c96860454ba3cd4276a7476b7"
   },
   {
     "key": "juvenile mimic",
     "name": "Juvenile Mimic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Juvenile Mimic. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/juvenile-mimic-d99c318c3e68.webp",
+    "sha256": "006fd00d28e041e74dcaf2d1fb399a12ae14aa5da9af6dd4c812265a102b7711"
   },
   {
     "key": "juvenile shadow dragon",
     "name": "Juvenile Shadow Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Juvenile Shadow Dragon, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/juvenile-shadow-dragon-2066718ad9d0.webp",
+    "sha256": "9beb7edc90125d6126c0d4e1af900a45e94e5d2747463fdb22a75f47a0f24dca"
   },
   {
     "key": "kachlian",
     "name": "Kachlian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kachlian, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kachlian-6c028b73c8e4.webp",
+    "sha256": "d2d3ed48910e3d97612c015ccccf97dc542f3bf8deeeccc2aae175d34bbbe691"
   },
   {
     "key": "kalaraq quori",
