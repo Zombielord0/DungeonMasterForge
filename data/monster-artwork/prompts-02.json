@@ -1035,7 +1035,9 @@
     "key": "blaspheming hand",
     "name": "Blaspheming Hand",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Blaspheming Hand, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/blaspheming-hand-6c911f789060.webp",
+    "sha256": "4d80eab736cd06fe92c0dcc98827f698ead753880dc29b9cd1bba8119cc487ba"
   },
   {
     "key": "bleakheart",
@@ -1881,7 +1883,9 @@
     "key": "bukavac",
     "name": "Bukavac",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Bukavac, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/bukavac-c0a7317c71d9.webp",
+    "sha256": "90430b3bda166616b7371eafdbb6360a0066701a0183d0fd69a279f8066f0e31"
   },
   {
     "key": "bulbous violet",
