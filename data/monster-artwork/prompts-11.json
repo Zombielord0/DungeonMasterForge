@@ -923,25 +923,33 @@
     "key": "slithering tracker",
     "name": "Slithering Tracker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Slithering Tracker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/slithering-tracker-95c9df4e45c1.webp",
+    "sha256": "f4037461f8fcccc5bf25c291fe4f8371ccf68dc41fa1194499177f0b58473eff"
   },
   {
     "key": "slithy tove",
     "name": "Slithy Tove",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Slithy Tove, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/slithy-tove-7036f6040ee2.webp",
+    "sha256": "dfb00467d2640a452becf2627e6adabeb673656054a1ec52cb30e418a889a1c8"
   },
   {
     "key": "slow storm",
     "name": "Slow Storm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Slow Storm, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/slow-storm-9b1cd719eb53.webp",
+    "sha256": "a5c7b782b06082cc487c6fdd038a661a51d2f53287aa37cd50ccda0ce7b51530"
   },
   {
     "key": "sluagh swarm",
     "name": "Sluagh Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sluagh Swarm, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sluagh-swarm-cfe78aea3aae.webp",
+    "sha256": "769fa0a8e83c97fd8120d131aa1f56172aa04e9006fd730193df6c6c43f78e62"
   },
   {
     "key": "smaragdine golem",
