@@ -749,31 +749,41 @@
     "key": "gloamwing",
     "name": "Gloamwing",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gloamwing. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gloamwing-7b3eec5a15f7.webp",
+    "sha256": "127a576fc8f70dff161b9bb275ab7d4eae44b37acce4c9faf1edb9466e86ca89"
   },
   {
     "key": "gloom weaver",
     "name": "Gloom Weaver",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gloom Weaver. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gloom-weaver-c03c7d03c2dd.webp",
+    "sha256": "94f72b1e72967000858d2b74ca1c235930d2d1144802712739e065c899ba7ece"
   },
   {
     "key": "gloomflower",
     "name": "Gloomflower",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gloomflower, creature type plant, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gloomflower-a583b53e0756.webp",
+    "sha256": "30a8267f0995fb63378b53218e0ccb078a0f8f50dbeff3e820c61dfb769520e0"
   },
   {
     "key": "gnarljak",
     "name": "Gnarljak",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnarljak, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnarljak-a72bd809703f.webp",
+    "sha256": "f753683cbafecd68f56ba9b2f7b7cbb54541e39412c495f22ff449b2fe6167c4"
   },
   {
     "key": "gnoll",
     "name": "Gnoll",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnoll, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnoll-c3d4afbf2f3e.webp",
+    "sha256": "2b8313c87485402be56e8163f5a2c6e98e903ca5bd4038a67f610533e5f7ff0f"
   },
   {
     "key": "gnoll demoniac",
