@@ -3,19 +3,25 @@
     "key": "viiret",
     "name": "Viiret",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Viiret, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/viiret-72adaeb62b40.webp",
+    "sha256": "f2304a6c200a96e18b3c9da3e9c8a737d7ee9ac7701d16f9f16687b3725086c9"
   },
   {
     "key": "viktra mordenheim",
     "name": "Viktra Mordenheim",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Viktra Mordenheim, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/viktra-mordenheim-52d7813c813d.webp",
+    "sha256": "b5a72b3d7a92fde742f78c24798185f88a0d53ed2174b4c3d976083b67efae57"
   },
   {
     "key": "vila",
     "name": "Vila",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vila, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vila-6acc71d732a0.webp",
+    "sha256": "be85a78818ee8f3bdd83fb54e34500b21b4b86372f41499944947ab244abfd77"
   },
   {
     "key": "vile barber",
