@@ -539,25 +539,33 @@
     "key": "shield guardian",
     "name": "Shield Guardian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shield Guardian, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shield-guardian-7bc06f9363db.webp",
+    "sha256": "698d3a86619e40cef8a46077dc336f68354e954ba942dbe0e28f9618ff7e7a9b"
   },
   {
     "key": "shifter",
     "name": "Shifter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shifter. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shifter-1f797c800c75.webp",
+    "sha256": "db210782d0201fd4636d69697d83c94681d67ca8e7e88229b116926dd65f02c6"
   },
   {
     "key": "shiftshroom",
     "name": "Shiftshroom",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shiftshroom, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shiftshroom-96de367830ac.webp",
+    "sha256": "4d3e2236313c8d91477dc1b4e0d5e62005d44f80a8516cdbf6a1a137f83180d3"
   },
   {
     "key": "shimmer seal",
     "name": "Shimmer Seal",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shimmer Seal, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shimmer-seal-60e695179f31.webp",
+    "sha256": "7a59f833540c45d38a5c1046c25c0d8bd184f9d21b492343452739108229806e"
   },
   {
     "key": "shivarra",
