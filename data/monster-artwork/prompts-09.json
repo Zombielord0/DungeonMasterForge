@@ -1425,7 +1425,9 @@
     "key": "orphan of the black",
     "name": "Orphan of the Black",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orphan of the Black, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orphan-of-the-black-71cf543335db.webp",
+    "sha256": "f3d2ecbe4d8c396073f29adc9c6cbd4efbe1314def64b37742bf5de7a7d08efb"
   },
   {
     "key": "orthon",
