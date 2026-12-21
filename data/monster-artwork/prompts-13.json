@@ -59,25 +59,33 @@
     "key": "vine golem",
     "name": "Vine Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vine Golem, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vine-golem-71d25b74ea49.webp",
+    "sha256": "686634bc030eb41e5a836809037f8ddcf9a7163cbcb0eeffb647a81dde6f5024"
   },
   {
     "key": "vine lord",
     "name": "Vine Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vine Lord, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vine-lord-d46936047430.webp",
+    "sha256": "51f99ef03aced27d1229e113f3c2172f97d9851b54355317318008e8b8d3bb3c"
   },
   {
     "key": "vine lord's tendril puppet",
     "name": "Vine Lord's Tendril Puppet",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vine Lord's Tendril Puppet, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vine-lords-tendril-puppet-0ac234a8a5f2.webp",
+    "sha256": "0f07d472287b93929968aa565c93f4c8064b5a3f2d1192d2de2b95daab372a41"
   },
   {
     "key": "vine troll skeleton",
     "name": "Vine Troll Skeleton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vine Troll Skeleton, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vine-troll-skeleton-3f2986aaa72a.webp",
+    "sha256": "287a888a742e28da3698ab4c7b9338aea9e966037484beb9b3eda6299b1d1bf3"
   },
   {
     "key": "vines of nemthyr",
