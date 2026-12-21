@@ -203,25 +203,33 @@
     "key": "swarm of maggots",
     "name": "Swarm of Maggots",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Maggots. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-maggots-8c8b124dc227.webp",
+    "sha256": "2baa536bfb585235ad70a7eea96a0d4ff9987d49c70163f0fce0298de09f3ece"
   },
   {
     "key": "swarm of manabane scarabs",
     "name": "Swarm of Manabane Scarabs",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Manabane Scarabs, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-manabane-scarabs-f12e15ba7e5d.webp",
+    "sha256": "26f1fd76f6f30aaeba01f90b8eedd36a1fbc0d7b39ca194f8b15bc700cd431d1"
   },
   {
     "key": "swarm of piranhas",
     "name": "Swarm of Piranhas",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Piranhas, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-piranhas-0fd2442e439a.webp",
+    "sha256": "8d06e38ef84ebaa873636a274e50fe746a22e714f3dcb4bf056fcfdc4063e7ef"
   },
   {
     "key": "swarm of poisonous snakes",
     "name": "Swarm of Poisonous Snakes",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Poisonous Snakes, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-poisonous-snakes-6a9fa5c1633d.webp",
+    "sha256": "dbca688d3f2b99d1057f83025f204120c78172143e10396aa099890509fa2c33"
   },
   {
     "key": "swarm of prismatic beetles",
