@@ -1181,31 +1181,41 @@
     "key": "great gray owl",
     "name": "Great Gray Owl",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Great Gray Owl, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/great-gray-owl-9f97c392b856.webp",
+    "sha256": "27496baea303468844900c4554f4e301f8ba350dbc3947dd2c78715aa6029db3"
   },
   {
     "key": "great mandrake",
     "name": "Great Mandrake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Great Mandrake, creature type plant, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/great-mandrake-f9e989cbae9f.webp",
+    "sha256": "7aef5137e1026a491cecf205c763aeff6c077c0294e3df9489375c78da4757e1"
   },
   {
     "key": "greater death butterfly swarm",
     "name": "Greater Death Butterfly Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Greater Death Butterfly Swarm, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/greater-death-butterfly-swarm-88efc0458b20.webp",
+    "sha256": "072507ad9b3b10e26d79de6b2c49c70d3dba710b1366ee5eb958234ba1c56dc9"
   },
   {
     "key": "greater ghast of leng",
     "name": "Greater Ghast of Leng",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Greater Ghast of Leng, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/greater-ghast-of-leng-4e5451709879.webp",
+    "sha256": "2455d824c7cdaf4c67b7fecd4ddc165b338f71bb4e79cc3f45a64bfde026b9a3"
   },
   {
     "key": "greater lunarchidna",
     "name": "Greater Lunarchidna",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Greater Lunarchidna, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/greater-lunarchidna-97786d68f3a1.webp",
+    "sha256": "2991108929d67697cb9e463a81df01bc30054faf6441dd3ce70ed1c42b007db6"
   },
   {
     "key": "greater rakshasa",
