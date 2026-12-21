@@ -1633,7 +1633,9 @@
     "key": "apprentice wizard",
     "name": "Apprentice Wizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Apprentice Wizard. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/apprentice-wizard-bf55d023ecc3.webp",
+    "sha256": "06530526856382214d0c167939cf7322514aa700bd579b876306b9ef91795283"
   },
   {
     "key": "arachnocrat",
