@@ -389,31 +389,41 @@
     "key": "giant snow beetle",
     "name": "Giant Snow Beetle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Snow Beetle, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-snow-beetle-d88b44bf34d8.webp",
+    "sha256": "0cc15afbb1b8c261019123014f1f9cef1405b32c45456391f7b95ad0609ed9ea"
   },
   {
     "key": "giant spider",
     "name": "Giant Spider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Spider, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-spider-62daa934d817.webp",
+    "sha256": "a21013662b33f7bc682410de48ff516b198ca8ecf8c0039d5431e59cf8e6582a"
   },
   {
     "key": "giant squid",
     "name": "Giant Squid",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Squid, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-squid-9e2604f85283.webp",
+    "sha256": "2a36cb2e8e07e62f072e92b2f6e60bbf0ea11b391c9d62472eb86e9a92da6fcd"
   },
   {
     "key": "giant strider",
     "name": "Giant Strider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Strider. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-strider-65ec4d417f61.webp",
+    "sha256": "24af1c62ed590861d2c31b62de97c612a6a9a46465924352fbaa2de8f81104c0"
   },
   {
     "key": "giant tick",
     "name": "Giant Tick",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Tick. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-tick-8deaf9cc1bcb.webp",
+    "sha256": "2a26c52c05051369de14e40eb7359192e132078db9f756e925d7b3000cc59729"
   },
   {
     "key": "giant toad",
