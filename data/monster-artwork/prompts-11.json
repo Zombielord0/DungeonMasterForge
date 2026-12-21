@@ -987,25 +987,33 @@
     "key": "snake, flying",
     "name": "Snake, Flying",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snake, Flying, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snake-flying-a38f5313dc91.webp",
+    "sha256": "06a0dc99c0117d0b2f984b0e588d3aeacc1967c260020c1e8fa763f264ba54af"
   },
   {
     "key": "snake, giant constrictor",
     "name": "Snake, Giant Constrictor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snake, Giant Constrictor, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snake-giant-constrictor-33e12c7f97f6.webp",
+    "sha256": "420df751605b1d133c5de045d3b6a86acb081e8cf16576003ed0981996151f83"
   },
   {
     "key": "snake, giant poisonous",
     "name": "Snake, Giant Poisonous",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snake, Giant Poisonous, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snake-giant-poisonous-367f6793bcf5.webp",
+    "sha256": "09bc7d470bc7d968e080f7e45e62113a2e833263c46e0d9a1b1bab09cbd9b4aa"
   },
   {
     "key": "snake, poisonous",
     "name": "Snake, Poisonous",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snake, Poisonous, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snake-poisonous-bd8abbf916be.webp",
+    "sha256": "28da5f83b3ee4f90a25fa310e0395c95e3bc65e0ed56d6de33629cda5ca240cb"
   },
   {
     "key": "snake, swarm of poisonous snakes",
