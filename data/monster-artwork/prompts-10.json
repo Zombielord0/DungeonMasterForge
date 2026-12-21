@@ -3,19 +3,25 @@
     "key": "plague spirit",
     "name": "Plague Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Plague Spirit, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/plague-spirit-97cf182d84a0.webp",
+    "sha256": "ef22239e4b6876871e90e8c8a5d65fee846576ff98b2c40423c4cfdb91b9f9ed"
   },
   {
     "key": "planetar",
     "name": "Planetar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Planetar, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/planetar-5d75d014133d.webp",
+    "sha256": "45682f00ea48b02e113eda704d503a1b8f02a103f6d00374da92ed6c439c29fb"
   },
   {
     "key": "planewatcher",
     "name": "Planewatcher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Planewatcher, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/planewatcher-788e6df3f853.webp",
+    "sha256": "0ef903341ef6227d775e557f48a8423fa9c7d72e5e54f3073c50a36509c2064c"
   },
   {
     "key": "plaresh",
