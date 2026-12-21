@@ -955,25 +955,33 @@
     "key": "wintergrim",
     "name": "Wintergrim",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wintergrim, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wintergrim-f825372926f3.webp",
+    "sha256": "5b4309ee6e6e1899923bb610f5c249482fbae678addd9576da37754ed9d99457"
   },
   {
     "key": "wirbeln fungi",
     "name": "Wirbeln Fungi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wirbeln Fungi, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wirbeln-fungi-296df9f46972.webp",
+    "sha256": "5b8512b29012bf083a98f1df28bc9f02435d6ef8c50f328ce9d2da88fa1ff7da"
   },
   {
     "key": "witch queen",
     "name": "Witch Queen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Witch Queen, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/witch-queen-f0e0e026f9cb.webp",
+    "sha256": "1190ab3c3931ae3a85a0e511b068901f086dbfea0183a117836f8cf1adc012f8"
   },
   {
     "key": "witchalder",
     "name": "Witchalder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Witchalder, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/witchalder-c25dce67115c.webp",
+    "sha256": "3448f1cb326d8af206f3bda7f292e2cd21793983fee1915b6669b2e2a5e826b6"
   },
   {
     "key": "witchlight",
