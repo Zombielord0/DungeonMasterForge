@@ -909,31 +909,41 @@
     "key": "goblin boss",
     "name": "Goblin Boss",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goblin Boss, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goblin-boss-f1fce1570a8a.webp",
+    "sha256": "25b9d6ef0e805b1e82e6d98d9ffdf94f2474c8142dc745225c3fcc755a490408"
   },
   {
     "key": "goblin captain",
     "name": "Goblin Captain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goblin Captain, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goblin-captain-19d9601867d7.webp",
+    "sha256": "410ed4c5185f06f4f86445e3551cb9b805f511435dd9c235fb1a528adf2edbbd"
   },
   {
     "key": "goblin hexer",
     "name": "Goblin Hexer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goblin Hexer, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goblin-hexer-ddce45a2a928.webp",
+    "sha256": "19b79d60e43486385ae262f23ca2d06c4b03e4f656f9e23fe4c2fe2cfea4dd3a"
   },
   {
     "key": "goblin minion",
     "name": "Goblin Minion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goblin Minion, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goblin-minion-6472fbb646ef.webp",
+    "sha256": "82351cf4d622e6677ff70b3a98c51371b09faa56f28909aed7dd1a946f994feb"
   },
   {
     "key": "goblin siege engine",
     "name": "Goblin Siege Engine",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goblin Siege Engine, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goblin-siege-engine-1bae18300858.webp",
+    "sha256": "a4fd592aea0eadb0e99d793cff981917c26d272b19ba28d31fe5b1b3341f947c"
   },
   {
     "key": "goblin warrior",
