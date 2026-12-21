@@ -36,6 +36,11 @@
       "name": "Lord Soth of Sithicus",
       "status": "generation-blocked",
       "reason": "Image provider safety system rejected generation. No image produced. Leave pending for authorized review."
+    },
+    {
+      "name": "Merfolk",
+      "status": "generation-blocked",
+      "reason": "Image provider safety system rejected generation. No image produced. Leave pending for authorized review."
     }
   ],
   "verification": {
