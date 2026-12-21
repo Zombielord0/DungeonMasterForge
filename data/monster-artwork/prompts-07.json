@@ -1347,31 +1347,41 @@
     "key": "kalaraq quori",
     "name": "Kalaraq Quori",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kalaraq Quori. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kalaraq-quori-b6a9fd3f395f.webp",
+    "sha256": "a69dbed150572b9b6cccacfbbffbbadc48a0208260f8321b0c31f386fddebeb3"
   },
   {
     "key": "kalashtar",
     "name": "Kalashtar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kalashtar. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kalashtar-b26c50155d36.webp",
+    "sha256": "9190ddc46c808b3a7d8b575223d71605d4af9cb35ccdc44cfa9642040f59905b"
   },
   {
     "key": "kalke",
     "name": "Kalke",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kalke, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kalke-8b4097c66ec3.webp",
+    "sha256": "373bb65324b5717d35250eb824c12a2a07a7a4aa2ede73dbbb6e0070c7030fcd"
   },
   {
     "key": "kallikantzaros",
     "name": "Kallikantzaros",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kallikantzaros, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kallikantzaros-b4ab300a1528.webp",
+    "sha256": "25076419601018509a53e905257b9a2eaae004cd520fdaa200c1187d03a28d1a"
   },
   {
     "key": "kamaitachi",
     "name": "Kamaitachi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kamaitachi, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kamaitachi-7289fc26a88f.webp",
+    "sha256": "c7ffcc2fb698029281eccc7b0f056d62575835337cfd6cff241c5a7fc4ff032d"
   },
   {
     "key": "kapi",
