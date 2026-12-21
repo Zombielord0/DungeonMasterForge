@@ -509,31 +509,41 @@
     "key": "giant, hellfire",
     "name": "Giant, Hellfire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant, Hellfire, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-hellfire-5187573718c3.webp",
+    "sha256": "6f59be6bd74f22b24ca79b90dfb75160c2860a0a16d883da1bbe531efb4d4ad9"
   },
   {
     "key": "giant, lantern",
     "name": "Giant, Lantern",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant, Lantern, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-lantern-6fbaadbe27c7.webp",
+    "sha256": "e126751c4897c43ba3465d6ae131bf31923e160f13d7945795359465324d1c89"
   },
   {
     "key": "giant, shire",
     "name": "Giant, Shire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant, Shire, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-shire-01e7ef32aa3b.webp",
+    "sha256": "00aa3ce173b7b46feb77fbaac13ab644023b2df81e2fddeee0f88819cc59d3a5"
   },
   {
     "key": "giant, thursir armorer",
     "name": "Giant, Thursir Armorer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant, Thursir Armorer, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-thursir-armorer-cfb9279501ba.webp",
+    "sha256": "4653180b4f5d2d6d14de4094a2cc9cbd588c18d17ece4454a76b7e8e7367ceb7"
   },
   {
     "key": "giant, thursir hearth priestess",
     "name": "Giant, Thursir Hearth Priestess",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant, Thursir Hearth Priestess, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-thursir-hearth-priestess-c332221b9806.webp",
+    "sha256": "d8fe4c284ca757aa8f165975eced690e41589bcccfef59650f9072d14f30c90e"
   },
   {
     "key": "gibbering mouther",
