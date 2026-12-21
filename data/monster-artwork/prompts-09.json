@@ -379,31 +379,41 @@
     "key": "neogi hatchling",
     "name": "Neogi Hatchling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Neogi Hatchling. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/neogi-hatchling-9e715367e3e8.webp",
+    "sha256": "daa46935f15349c427aeb82f75e69a08b768cb105147f37c527d01f5d78128e9"
   },
   {
     "key": "neogi master",
     "name": "Neogi Master",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Neogi Master. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/neogi-master-5551f35429c3.webp",
+    "sha256": "b2241fc4fb6b232ffdfee4751bede2b72167eaf1cc38b377d6c5d98a04256bfb"
   },
   {
     "key": "neophron",
     "name": "Neophron",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Neophron, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/neophron-d6253ed1ae5a.webp",
+    "sha256": "38357a8557b0cf6d5597422d8ced53ea560529b89e1270fec0b3805ffc40b1d7"
   },
   {
     "key": "neothelid",
     "name": "Neothelid",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Neothelid. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/neothelid-f9c79f2fe0ad.webp",
+    "sha256": "a9bd60b5936bc2252dabba26189762a6b90e60f58cd8a75779ffc337206fd0f4"
   },
   {
     "key": "nephirron devil",
     "name": "Nephirron Devil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nephirron Devil, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nephirron-devil-84fcf90850bd.webp",
+    "sha256": "cb2562df5fedf58c25acb54c16dc92fae43df6a6e7c292ea467ace7bd1f4e8fa"
   },
   {
     "key": "nerubian crypt fiend",
