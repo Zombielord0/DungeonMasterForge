@@ -76,6 +76,7 @@ Live site: https://realmsunbound-rpg.netlify.app (Netlify site `realmsunbound-rp
 | `data/subclass-text.json` | The book's full text of the playable classes and subclasses with no full book reference (`class|src|Class`, `subclass|src|Class|Sub` → rows), built into a catalogue loaded on first use (`bookFullText` in `07k`) |
 | `data/extra-*.json` | The open-licensed extra books (Kobold Press, Spells That Don't Suck): monsters, spells, magic items and their credits. See `docs/features/extra-books.md`. |
 | `tools/build.mjs` | Builds the page into `public/` (see "How the page is built"). |
+| `tools/news-split.mjs` | Used by the build: keeps the newest What's new entries in the app's code and moves the rest to the archive file the bell loads on first opening. |
 | `src/portal.js` | Sign-in, campaigns, shared characters, the Party tab, chat (DM ↔ player and the players' party chat), homebrew sync. esbuild bundles it into `public/portal.js`. |
 | `src/entry.js` | The start-up script for the public welcome screen: it loads the app's script files (from `#forge-workspace-scripts`) only once the workspace is needed, and never lets a sheet or editor run on a half-loaded ruleset. Built into `public/assets/entry.<fingerprint>.js`. |
 | `src/backdrop/` | The background pictures (`corridor-wide.webp`, `corridor-tall.webp`, and the owner's rooms `room-<name>-wide|tall.webp`, one per group of tabs: `ROOM_OF` in `14-boot.js`), fingerprinted by the build. See `docs/features/layout.md`. |
@@ -166,7 +167,7 @@ Live site: https://realmsunbound-rpg.netlify.app (Netlify site `realmsunbound-rp
 | `15-torch.js` | Live flames on the background picture's torches (`BACKDROPS`), and the header torches: at most 30 frames a second (20 and normal resolution on phones), header torches skipped while the header is away |
 | `16-character-import.js` | Companion App, PDF and Fifth Edition Character Sheet (XML) import, the Import character window |
 | `17-mythweaver.js` | MythWeaver import and the Import campaign window |
-| `18-news.js` | What's new (`NEWS`) and Install app. Every entry stays in this file; the build keeps the newest 30 (`NEWS_RECENT` in `tools/build.mjs`) in the app's code and moves the rest to `/assets/news-archive.<fingerprint>.js`, loaded when the bell first opens (`newsLoadOld`, `newsOld`). Only the newest 30 can count as unread. Check: `test:news` |
+| `18-news.js` | What's new (`NEWS`) and Install app. Every entry stays in this file; the build keeps the newest 30 (`NEWS_RECENT` and `splitNews` in `tools/news-split.mjs`, unit tests in `test/news-split.test.mjs`) in the app's code and moves the rest to `/assets/news-archive.<fingerprint>.js`, loaded when the bell first opens (`newsLoadOld`, `newsOld`). Only the newest 30 can count as unread. Check: `test:news` |
 | `19-fold.js` | Folding list groups and sheet sections (▾ on a `.sec-h`, Fold all), remembered in `dmforge.fold.v2`. Lists start folded; sheets start open |
 | `20-requests.js` | The Requests tab: feature requests (`RQ`, `rqBrief`); see `docs/features/requests.md` |
 | `22-home.js` | **The home page** (2026-12-09): the signed-in home (`renderHome`, `HOME_DM`, `HOME_PC`); the signed-out welcome is `showWelcome` in `portal.js`. See `docs/features/layout.md`, "Home page, rooms and the compact Spells tab" |
