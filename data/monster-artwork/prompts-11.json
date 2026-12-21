@@ -1755,25 +1755,33 @@
     "key": "stone giant dreamwalker",
     "name": "Stone Giant Dreamwalker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stone Giant Dreamwalker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stone-giant-dreamwalker-f1bd20257f69.webp",
+    "sha256": "e6eb4bc4143858e3922b28b6c0ea6834050daac3b665996949abd584bb366e68"
   },
   {
     "key": "stone giant of evil earth",
     "name": "Stone Giant of Evil Earth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stone Giant of Evil Earth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stone-giant-of-evil-earth-4d36c39d4975.webp",
+    "sha256": "8ac0bff43880f5dd3fa127d8dfd33092867c1092379c80d568b516e5f7d64f62"
   },
   {
     "key": "stone giant rockspeaker",
     "name": "Stone Giant Rockspeaker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stone Giant Rockspeaker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stone-giant-rockspeaker-8e99b86f0ad1.webp",
+    "sha256": "b7211649d796ee4fd9d21a68b01ce893fbfbfbd6e87ece441444f83941425a5e"
   },
   {
     "key": "stone golem",
     "name": "Stone Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stone Golem, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stone-golem-373668b66171.webp",
+    "sha256": "607b6316ce412364c42d5e3c59f68a8f7d81abd200a294b33818fd57cddf40ce"
   },
   {
     "key": "stone-eater slime",
