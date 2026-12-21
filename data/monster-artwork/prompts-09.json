@@ -1321,25 +1321,33 @@
     "key": "orc nurtured one of yurtrus",
     "name": "Orc Nurtured One of Yurtrus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orc Nurtured One of Yurtrus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orc-nurtured-one-of-yurtrus-fab2bbfd3fd1.webp",
+    "sha256": "f144c84387742f7f9fa69b844e6aaff823b3469a98f86a931a47278757112d6d"
   },
   {
     "key": "orc red fang of shargaas",
     "name": "Orc Red Fang of Shargaas",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orc Red Fang of Shargaas. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orc-red-fang-of-shargaas-109da16781e9.webp",
+    "sha256": "5e6c8b30e0429e2dac5cdb7b64f6034f8e650919f0a77f665a798a14217b2ee4"
   },
   {
     "key": "orc war chief",
     "name": "Orc War Chief",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orc War Chief. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orc-war-chief-1cefb2635fde.webp",
+    "sha256": "e8c363560a39ac5e1def4377905b323b7b9fbfdb5be42972b48e5d2989903674"
   },
   {
     "key": "orc warlord",
     "name": "Orc Warlord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orc Warlord, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orc-warlord-b0c0a4e5473f.webp",
+    "sha256": "7c52bacc64a043bd461c2385b60d8b3b8b2e42d292f9d0b7e8003f76718ad1c3"
   },
   {
     "key": "orca",
