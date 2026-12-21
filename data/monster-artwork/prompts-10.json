@@ -1657,25 +1657,33 @@
     "key": "sanddrift drake",
     "name": "Sanddrift Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sanddrift Drake, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sanddrift-drake-587b4bc4ab49.webp",
+    "sha256": "9af86ad5a36343cda96bbc639b341327ff14701556ad4393f027cac30ce6cf50"
   },
   {
     "key": "sandman",
     "name": "Sandman",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sandman, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sandman-eb5c894d6cc2.webp",
+    "sha256": "cb50b8bab918e6171a57696d3b227df3bef953d6e00aeaf99b9210a1c9e66568"
   },
   {
     "key": "sandwyrm",
     "name": "Sandwyrm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sandwyrm, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sandwyrm-f8563ea0022a.webp",
+    "sha256": "2c2bcd20f4b447f0e8a3ca002dc06da627262df5a4919e7b206f5f6b1af09471"
   },
   {
     "key": "sap demon",
     "name": "Sap Demon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sap Demon, creature type ooze, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sap-demon-0d20efd39743.webp",
+    "sha256": "38694ff1a0b216e02d74dbe399cd3fee7fd4dedf013daeb6cd13f1d08189e818"
   },
   {
     "key": "sapphire dragon wyrmling",
