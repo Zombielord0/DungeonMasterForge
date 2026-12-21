@@ -507,31 +507,41 @@
     "key": "lizardfolk ruler",
     "name": "Lizardfolk Ruler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lizardfolk Ruler, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lizardfolk-ruler-a9ee37e32fd4.webp",
+    "sha256": "1e58f4e6503bdf724ea33125f8fe4975bdd6d9697a12add7b22b4685aecec393"
   },
   {
     "key": "lizardfolk shaman",
     "name": "Lizardfolk Shaman",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lizardfolk Shaman, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lizardfolk-shaman-d0fff8c92d4b.webp",
+    "sha256": "08148fd7ec230105daeb5255f5b2f82488b6cc2084003bfc3fbd930eac88f12a"
   },
   {
     "key": "lizardfolk sovereign",
     "name": "Lizardfolk Sovereign",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lizardfolk Sovereign, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lizardfolk-sovereign-f0130977cefb.webp",
+    "sha256": "a9d59951d827681e998560315cccbbd932dc60b5cf5d37ef4a38877746b9805f"
   },
   {
     "key": "lizardfolk warden",
     "name": "Lizardfolk Warden",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lizardfolk Warden, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lizardfolk-warden-9241cea02602.webp",
+    "sha256": "e354fae9a2ba266da55f05db5ba27b836c050aca84832e77bd4ebd55b938bdaf"
   },
   {
     "key": "lobe lemur",
     "name": "Lobe Lemur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lobe Lemur, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lobe-lemur-b761857ad6ee.webp",
+    "sha256": "8f019cb7ab6e43f246ecd3bae5df882a3bb0c62892b1f23b891988df133721b8"
   },
   {
     "key": "locksmith",
