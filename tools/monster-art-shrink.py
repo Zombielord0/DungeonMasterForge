@@ -28,7 +28,8 @@ MARKER = "__meta/store-marker.json"
 
 def curl(args, data=None):
     auth = os.environ.get("NETLIFY_AUTH_TOKEN")
-    head = ["-H", f"authorization: Bearer {auth}"] if auth else []
+    # the token goes only to the Netlify API, never to the signed storage address it hands back
+    head = ["-H", f"authorization: Bearer {auth}"] if auth and any(a.startswith(API + "/") for a in args) else []
     r = subprocess.run(["curl", "-sS", "--fail-with-body", "--retry", "3", *head, *args], input=data, capture_output=True)
     if r.returncode: raise RuntimeError(f"curl {args[-1]}: {r.returncode} {r.stdout[:200]!r} {r.stderr[:200]!r}")
     return r.stdout
@@ -70,7 +71,9 @@ def copy(key):
     put(SMALL, key, small, {"sha256": digest, "slug": key[4:-5], "width": w, "height": h, "bytes": len(small),
                             "from": ORIGINALS[5:], "fromSha256": hashlib.sha256(original).hexdigest()}, "image/webp")
     back = curl([f"{API}/{SMALL}/{key}"])
-    if hashlib.sha256(back).hexdigest() != digest: raise RuntimeError(f"{key}: read-back differs")
+    if hashlib.sha256(back).hexdigest() != digest:
+        curl(["-X", "DELETE", f"{API}/{SMALL}/{key}"])   # so the next run copies it again
+        raise RuntimeError(f"{key}: read-back differs; removed")
     return len(original), len(small)
 
 

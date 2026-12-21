@@ -214,3 +214,13 @@ test("the function opens the small store for showing pictures, on every request"
   assert.match(handler, /small = getStore\(smallStoreOptions\)/);
   assert.match(src, /const smallStoreOptions = \{ name: SMALL_STORE_NAME, consistency: "strong" \}/);
 });
+
+test("if the small store can't be opened, pictures are a 503 but status still works", async () => {
+  const originals = memStore();
+  await originals.setJSON(MARKER_KEY, { store: "monster-artwork-v1", reserved: true, schema: 1 });
+  const go = (method, path) => monsterArt(new Request(`https://x.test${path}`, { method }), { store: originals, small: null, registry: reg.entries, env: {} });
+  assert.equal((await go("GET", "/monster-art/v1/index")).status, 503);
+  assert.equal((await go("GET", `/monster-art/v1/art/${slug}`)).status, 503);
+  assert.equal((await go("HEAD", `/monster-art/v1/art/${slug}`)).status, 503);
+  assert.equal((await go("GET", "/monster-art/v1/status")).status, 200);
+});
