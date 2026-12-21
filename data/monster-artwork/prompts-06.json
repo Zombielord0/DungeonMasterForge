@@ -1981,6 +1981,8 @@
     "key": "herald of the void",
     "name": "Herald of the Void",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Herald of the Void, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/herald-of-the-void-d2da5a9664b9.webp",
+    "sha256": "c2e0d722426c9d5d8608bd515892a596c044db2670f185fd3bb942a19685309a"
   }
 ]
