@@ -1667,31 +1667,41 @@
     "key": "kobold scale sorcerer",
     "name": "Kobold Scale Sorcerer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold Scale Sorcerer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-scale-sorcerer-d786c77ae687.webp",
+    "sha256": "bb680db04530893831e2a0f4c03c96f4f5786e8bf8dbb7f9024557cca6bf4037"
   },
   {
     "key": "kobold spellclerk",
     "name": "Kobold Spellclerk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold Spellclerk, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-spellclerk-1038cc3b484b.webp",
+    "sha256": "d2ac4bf72459a7583720e4f15b1826d96487359acc59ed8ecf79d76e56d1fc9f"
   },
   {
     "key": "kobold swiftblade",
     "name": "Kobold Swiftblade",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold Swiftblade, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-swiftblade-5f3a1810acf6.webp",
+    "sha256": "45d653f166b10415cf20909a8436034bdba10b004d3fa49584d838aed7e09f87"
   },
   {
     "key": "kobold trapsmith",
     "name": "Kobold Trapsmith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold Trapsmith, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-trapsmith-b6bc239a5ec2.webp",
+    "sha256": "aa7fb8218ab5ee3dc719fbde766956ffab039e0b219a49c56dcb110f064af568"
   },
   {
     "key": "kobold war machine",
     "name": "Kobold War Machine",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold War Machine, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-war-machine-8de6bf8752c7.webp",
+    "sha256": "d6cb331e4e58376e5dd0bc8348ef7d38f64b255c54be4d012fd1e7432787187c"
   },
   {
     "key": "kobold warrior",
