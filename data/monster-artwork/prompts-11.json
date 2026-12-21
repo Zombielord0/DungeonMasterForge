@@ -1083,25 +1083,33 @@
     "key": "snow terror",
     "name": "Snow Terror",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snow Terror, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snow-terror-0694b9c4e00f.webp",
+    "sha256": "238a719bc22d40d1b9f5c4f50eba3fbd8a483fa7a5be8a2f929f6f776f173c36"
   },
   {
     "key": "sodwose",
     "name": "Sodwose",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sodwose, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sodwose-bb5cd0130ecc.webp",
+    "sha256": "4ce35a92485d69eb161591f86e7e1d88693856a0a69a44f040d1b13d0750ca6c"
   },
   {
     "key": "soil snake",
     "name": "Soil Snake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Soil Snake, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/soil-snake-353ba202d47a.webp",
+    "sha256": "8d5b3cf2ff742de0b574098217a00f07f6b2bfdefcc936280ec37abd8bb49e46"
   },
   {
     "key": "solar",
     "name": "Solar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Solar, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/solar-c9ff39970a29.webp",
+    "sha256": "22a33866a1f426a44e55311fa13a026b0b38e9aa6fc2fbe48171358eaa7ac1c4"
   },
   {
     "key": "soldier",
