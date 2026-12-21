@@ -1341,31 +1341,41 @@
     "key": "grell",
     "name": "Grell",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grell, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grell-068343239df2.webp",
+    "sha256": "db21209475f7169372fe1bccb778e8582836b6bb17e9e8dc48c1ee0849b58a24"
   },
   {
     "key": "gremishka",
     "name": "Gremishka",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gremishka, creature type monstrosity, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gremishka-02ca9fd7af2c.webp",
+    "sha256": "5d919d6baab6777bfb21ae1645cfce3097b3117542f0adacb275d40a6f91c7c6"
   },
   {
     "key": "gremlin, bilge",
     "name": "Gremlin, Bilge",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gremlin, Bilge, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gremlin-bilge-2d775a952257.webp",
+    "sha256": "c7f1f2e3c00e48749e3fa4f096f9748aed75edf2915bf54b118be4772ac2d50e"
   },
   {
     "key": "gremlin, bilge bosun",
     "name": "Gremlin, Bilge Bosun",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gremlin, Bilge Bosun, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gremlin-bilge-bosun-6797d67abdec.webp",
+    "sha256": "8bd8634d0417ad09bfc0caac3df725f93410230be0c29e75aa73a40b40bcdd30"
   },
   {
     "key": "gremlin, rum story keeper",
     "name": "Gremlin, Rum Story Keeper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gremlin, Rum Story Keeper, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gremlin-rum-story-keeper-ace2242fb967.webp",
+    "sha256": "b02b177ea13b176d0bad2c1ad1283d697b8e19dd24d9cd828e373e8d17ec6fe1"
   },
   {
     "key": "greyfur",
