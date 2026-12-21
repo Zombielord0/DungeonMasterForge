@@ -358,8 +358,15 @@ function subclassBookOverview(ed, cls, sub, tuple, exact) {
 function subclassReferenceOverview(ed, entry) {
   const row = label => entry.details?.find(([l]) => l === label)?.[1] || "";
   const cls = row("Parent class") || entry.cls || "";
-  const intro = SUBCLASS_INTROS[entry.src + "|" + cls + "|" + entry.name];
-  const levels = (entry.details || []).filter(([l]) => /^Level \d+$/.test(l)).map(([l, v]) => `${l}: ${v}.`).join(" ");
+  const intro = SUBCLASS_INTROS[entry.src + "|" + cls + "|" + entry.name]
+    || (entry.archiveReference && entry.full ? shortIntro(row("Subclass notes")) : "");
+  const standard = (entry.details || []).filter(([l]) => /^Level \d+$/.test(l)).map(([l, v]) => `${l}: ${v}.`).join(" ");
+  const archiveLevels = [];
+  if (entry.archiveReference && entry.full) for (const [label] of entry.details || []) {
+    const match = /^(.+) \(level ([1-9]|1\d|20)\)$/.exec(label);
+    if (match && Number(match[2]) >= 1 && Number(match[2]) <= 20) (archiveLevels[Number(match[2]) - 1] ||= []).push([match[1]]);
+  }
+  const levels = standard || subclassGivesText(Array.from({ length: archiveLevels.length }, (_, i) => archiveLevels[i] || []));
   if (!intro || !levels) return null;
   return { intro, detailTitle: "What it gives", detail: levels, quoted: true, source: dmBook(entry.src)?.url || "/credits.html",
     sourceLabel: (dmBook(entry.src)?.name || entry.src) + bookPageText(entry.src, entry.page, "subclass", cls) + ": " + entry.name };

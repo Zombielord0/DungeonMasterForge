@@ -13,7 +13,7 @@ const fn = name => {
   const end = src.slice(at + 1).search(/\n(?:function |const |let |\/\/|\/\*)/);
   return src.slice(at, end < 0 ? undefined : at + 1 + end);
 };
-const names = ["artificerGenericPlanEligible", "artificerPlanEligible", "artificerPlanOptions", "artificerKnownPlans",
+const names = ["artificerPlanLimits", "artificerPlanLimitsFor", "artificerGenericPlanEligible", "artificerPlanEligible", "artificerPlanOptions", "artificerKnownPlans",
   "artificerReplicas", "artificerCreateOptions", "artificerTransmuteOptions"];
 
 function setup(n = 400) {
@@ -22,7 +22,7 @@ function setup(n = 400) {
   const ctx = vm.createContext({
     IT: { data: { "2024": items } }, itLoad() {}, edOf: () => "2024", clsLv: () => 10,
     itemRulesIncomplete: () => { counter.scans++; return false; },
-    ARTIFICER_PLAN_TIERS: {}, artificerPlanLimits: () => ({ known: 6, active: 3 }), artificerPlanLimitsFor: () => ({ known: 6, active: 3 }),
+    ARTIFICER_PLAN_TIERS: {},
     choiceOf: () => items.slice(0, 6).map(x => x.id)
   });
   vm.runInContext(names.map(fn).join("\n"), ctx);
@@ -30,8 +30,8 @@ function setup(n = 400) {
   return { ctx, c, n, counter, run: s => vm.runInContext(s, ctx) };
 }
 
-test("Replicate Magic Item options scan the catalogue a fixed number of times, not once per plan", () => {
-  const { c, n, counter, run } = setup();
+for (const size of [400, 1600]) test(`Replicate Magic Item options scan the catalogue a fixed number of times, not once per plan (${size} entries)`, () => {
+  const { c, n, counter, run } = setup(size);
   const create = run("artificerCreateOptions")(c);
   assert.deepEqual(create.map(x => x[0]), ["2024-item-2", "2024-item-3", "2024-item-4", "2024-item-5"], "known plans not already active");
   assert.ok(counter.scans <= 2 * n, `artificerCreateOptions checked ${counter.scans} items for a ${n}-item catalogue`);

@@ -22,7 +22,7 @@ function itemBookScoreRule(n) {
   return null;
 }
 function itemRuleOf(i, ref) {
-  if (!ref || ref.kind === "custom" || ref.referenceOnly || itemRulesIncomplete(ref)) return null;
+  if (!ref || ref.kind === "custom" || ref.archiveManual || ref.referenceOnly || itemRulesIncomplete(ref)) return null;
   const n = String(ref.n || "").trim().toLowerCase(), v = itemVariant(i);
   if (ref.src) return itemBookScoreRule(n);
   let m;
