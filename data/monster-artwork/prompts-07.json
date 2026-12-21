@@ -803,31 +803,41 @@
     "key": "imperial dragon wyrmling",
     "name": "Imperial Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Imperial Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/imperial-dragon-wyrmling-e6f9e6e4d413.webp",
+    "sha256": "59150cf3ef28b251ef4b128e947a9174985b4a9560b408aa8c0c25a4a2a6fe29"
   },
   {
     "key": "imperial ghoul",
     "name": "Imperial Ghoul",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Imperial Ghoul, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/imperial-ghoul-c74c16013e09.webp",
+    "sha256": "8ed5bd64f868e5c1168136490fe386d24e3fb40828b438df347a6a84e8cc860f"
   },
   {
     "key": "imy-ut ushabti",
     "name": "Imy-Ut Ushabti",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Imy-Ut Ushabti, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/imy-ut-ushabti-faf65f107298.webp",
+    "sha256": "c5c50257f5067ee6820c108433159bf428d3dbf1e7e84f6f2e02c4f441869253"
   },
   {
     "key": "incandescent one",
     "name": "Incandescent One",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Incandescent One, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/incandescent-one-318be7494119.webp",
+    "sha256": "ad867212d17860c02bc7fb4e8b72d0a53a180b157b6cc503a489583dc22490ca"
   },
   {
     "key": "incarnate gloom",
     "name": "Incarnate Gloom",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Incarnate Gloom, creature type undead, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/incarnate-gloom-0dcf3cbf8262.webp",
+    "sha256": "792e4f439bcd54a245326bcdf5006e25fced3289c8ca531753bfe3d585fe94f2"
   },
   {
     "key": "incarnation of transience",
