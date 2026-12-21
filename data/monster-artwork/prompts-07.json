@@ -883,31 +883,41 @@
     "key": "infernal",
     "name": "Infernal",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Infernal, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/infernal-a40c4d3777fc.webp",
+    "sha256": "d36e57649b00dc510c35d66f9e5e95ae86aab60b2e51bb7c8e6129a2e00a1de3"
   },
   {
     "key": "infernal centaur",
     "name": "Infernal Centaur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Infernal Centaur, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/infernal-centaur-55a1473b7396.webp",
+    "sha256": "cdbde7fb6a5981c5dcc3917c6defeea34c6115b2516b9b44432801896bf1e968"
   },
   {
     "key": "infernal knight",
     "name": "Infernal Knight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Infernal Knight, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/infernal-knight-b5d258a56d3c.webp",
+    "sha256": "650d00dd2ed53ce917fb1dd22acb9e55a6e9ca0af458020d74ca377c9654d10a"
   },
   {
     "key": "infernal swarm",
     "name": "Infernal Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Infernal Swarm, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/infernal-swarm-f722627b0993.webp",
+    "sha256": "da5712cbf9cd024c6e6b35767a6c3c6d4974054278900d4ed7f248f7a71e24e3"
   },
   {
     "key": "initiate of the elder elementals",
     "name": "Initiate of the Elder Elementals",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Initiate of the Elder Elementals, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/initiate-of-the-elder-elementals-0b893ded434f.webp",
+    "sha256": "766e6f071d7b6307c4a4334b39967b3662793ca8b95f2e33c41f3c8df71f56c7"
   },
   {
     "key": "ink devil",
