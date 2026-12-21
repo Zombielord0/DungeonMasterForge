@@ -891,31 +891,41 @@
     "key": "oaken bolter",
     "name": "Oaken Bolter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oaken Bolter. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oaken-bolter-3472d05e3a29.webp",
+    "sha256": "d58cbd7c4ce731ad3fd36ca72e771b5e41e2da160912426e45b173506525641d"
   },
   {
     "key": "oaken sentinel",
     "name": "Oaken Sentinel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oaken Sentinel, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oaken-sentinel-c288b4d03b92.webp",
+    "sha256": "6ecb6dee24a98bd98ef8809033f3a36540e8db02ea97b0ec05590b761a41bc39"
   },
   {
     "key": "oasis keeper",
     "name": "Oasis Keeper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oasis Keeper, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oasis-keeper-cbd31cb0ec89.webp",
+    "sha256": "331316b0deff326b251099f0923f2251c078fa3b08bd784141f7a0b5d8d5281f"
   },
   {
     "key": "obeleric",
     "name": "Obeleric",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Obeleric, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/obeleric-1763208ebe68.webp",
+    "sha256": "a5c9c8102919af10946c58ce3056b7ab44da8e89180ca0e0a5d6faaf219bc051"
   },
   {
     "key": "oblex spawn",
     "name": "Oblex Spawn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oblex Spawn. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oblex-spawn-9f6d3a306af8.webp",
+    "sha256": "138a74114c81f629eaae9d572195012e0ccbf2fa4c23b2802d8c231e017d25a9"
   },
   {
     "key": "obsidian ophidian",
