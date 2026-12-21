@@ -595,31 +595,41 @@
     "key": "ice bogie",
     "name": "Ice Bogie",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ice Bogie, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ice-bogie-90b8a1bbce5a.webp",
+    "sha256": "d7e93dd2a18116e73f6e80cd5fe8be81ea5c34a04b0c403d4b7218ed83abfe29"
   },
   {
     "key": "ice devil",
     "name": "Ice Devil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ice Devil, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ice-devil-9858f18bed0c.webp",
+    "sha256": "39fcdc38e105a2677a56beab470d7f56721f6ec5679588f52400b2d0ec7bf2af"
   },
   {
     "key": "ice elemental",
     "name": "Ice Elemental",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ice Elemental, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ice-elemental-2058c24e8100.webp",
+    "sha256": "86ef7d1c46037bef0ab860b213bfe5b07a424e707d8145065c4ffefa22431f61"
   },
   {
     "key": "ice maiden",
     "name": "Ice Maiden",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ice Maiden, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ice-maiden-3b7443b3608b.webp",
+    "sha256": "13c5f3a9aea440d3e97f5fdc8b7a22a1f5a5603165d6c7fe2b62ae50321bb6d1"
   },
   {
     "key": "ice mephit",
     "name": "Ice Mephit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ice Mephit, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ice-mephit-30f8e3c2d6d0.webp",
+    "sha256": "c1c17ebfe30eccb8e829a6e7eed64ac6383aa523130bb40eebf1e1262c5e4582"
   },
   {
     "key": "ice urchin",
