@@ -1497,25 +1497,33 @@
     "key": "saber-toothed tiger",
     "name": "Saber-Toothed Tiger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Saber-Toothed Tiger, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/saber-toothed-tiger-11e65f6b938f.webp",
+    "sha256": "23515faaa6446d9d06c792b7fccec42548847333b1b1f497ba6604cdd2b27433"
   },
   {
     "key": "sacred statue",
     "name": "Sacred Statue",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sacred Statue. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sacred-statue-e9968c6aace1.webp",
+    "sha256": "e5858e76b5b11b45154ee4cf0587e13c9931e57863377cfbe24cfb8b9ceac2d4"
   },
   {
     "key": "sahuagin",
     "name": "Sahuagin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sahuagin, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sahuagin-51894c1c05ff.webp",
+    "sha256": "1d345839232c8fd408c6b960526f9016c59631a99e24a35690d6df4a38f2f9d8"
   },
   {
     "key": "sahuagin baron",
     "name": "Sahuagin Baron",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sahuagin Baron, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sahuagin-baron-1e87db5b294e.webp",
+    "sha256": "0e94d37048690952ce6c298a63eea8e27bbb0efef35c79f3911da695acb8e2a5"
   },
   {
     "key": "sahuagin priest",
