@@ -683,25 +683,33 @@
     "key": "thornheart guardian",
     "name": "Thornheart Guardian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thornheart Guardian, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thornheart-guardian-7159ec2065f2.webp",
+    "sha256": "ffb9677c9675cc3c6a970769fc4bd56c236bb412caa5a4f85530c9e01592fe51"
   },
   {
     "key": "thorny",
     "name": "Thorny",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thorny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thorny-d1d95720461a.webp",
+    "sha256": "d77d162e03f8e40b25b891cdd4d24fb56a422fa58a920a241dbd2edb1163a25d"
   },
   {
     "key": "thorny vegepygmy",
     "name": "Thorny Vegepygmy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thorny Vegepygmy. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thorny-vegepygmy-20b64fabcc64.webp",
+    "sha256": "8bb01fc7eef1ad77ff39c2d89381d733548d810046dba9bcac002e4d1d3db3d4"
   },
   {
     "key": "thought spy",
     "name": "Thought Spy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thought Spy. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thought-spy-eb93ffb1bc6e.webp",
+    "sha256": "8cac086486cc08b8703b816af830fa9b5422ad670839f5ced8efecf23f1be432"
   },
   {
     "key": "thrall",
