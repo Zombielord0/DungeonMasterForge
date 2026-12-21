@@ -987,25 +987,33 @@
     "key": "witchlight",
     "name": "Witchlight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Witchlight, creature type construct, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/witchlight-6b8cfd81ebb8.webp",
+    "sha256": "fac865118bbd9a8cb595499f397efbeb064ea7fe5387cace86be753e39805e07"
   },
   {
     "key": "witherbloom apprentice",
     "name": "Witherbloom Apprentice",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Witherbloom Apprentice. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/witherbloom-apprentice-c514ea1614e2.webp",
+    "sha256": "d4b213c1dfe71b34d96bb433bad2bf2351245f25d1c3d9add385c8e7d03b0003"
   },
   {
     "key": "witherbloom pledgemage",
     "name": "Witherbloom Pledgemage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Witherbloom Pledgemage. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/witherbloom-pledgemage-d94a1e5bd0f3.webp",
+    "sha256": "3f2393135113f1a5196c847fd74786aa756895f31415d6d71b3fb92edb8f7ef9"
   },
   {
     "key": "witherbloom professor of decay",
     "name": "Witherbloom Professor of Decay",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Witherbloom Professor of Decay. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/witherbloom-professor-of-decay-aec8aeda30ca.webp",
+    "sha256": "63cfdf9b8f248fb49b75145d9a55d35f2cd7dcf7316bf31c5bb48a2f3c2ca18e"
   },
   {
     "key": "witherbloom professor of growth",
