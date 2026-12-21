@@ -1275,25 +1275,33 @@
     "key": "oracle of strixhaven",
     "name": "Oracle of Strixhaven",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oracle of Strixhaven. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oracle-of-strixhaven-dcf32ab25ca2.webp",
+    "sha256": "0fd1be7d014c8d0a09dc5556efaa0e7eb3d4cffd1222e4d61fe5bfa30fe47d69"
   },
   {
     "key": "orc",
     "name": "Orc",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orc, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orc-fe7a57151004.webp",
+    "sha256": "7ecc8b42558455a8879c030b21ee4ed222242b34b1514299fc7928dc5d50cc79"
   },
   {
     "key": "orc blade of ilneval",
     "name": "Orc Blade of Ilneval",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orc Blade of Ilneval. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orc-blade-of-ilneval-13b90cda8ce8.webp",
+    "sha256": "9f0d93c082497e4b9df041ffc636d622bbafae14a7ba29ac9d1ebc7c0e2c9bda"
   },
   {
     "key": "orc claw of luthic",
     "name": "Orc Claw of Luthic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orc Claw of Luthic. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orc-claw-of-luthic-7dc9601b82bc.webp",
+    "sha256": "cad6c7fde172018d01a52709a3f9046efaa781e9921432ba6ce1b420a1fe3428"
   },
   {
     "key": "orc eye of gruumsh",
