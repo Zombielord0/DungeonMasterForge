@@ -1459,13 +1459,17 @@
     "key": "drow house captain",
     "name": "Drow House Captain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow House Captain. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-house-captain-f3f16694ce0c.webp",
+    "sha256": "660d29285b0364fea86ed5b8d496ccb555e14fed0e728ad26409ccf6839c2b82"
   },
   {
     "key": "drow inquisitor",
     "name": "Drow Inquisitor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow Inquisitor. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-inquisitor-afd72cfe22ed.webp",
+    "sha256": "74a94cba0079c41f0ab41ebd85b892fcfe87c8d545130da1bb70adc53c322a7a"
   },
   {
     "key": "drow mage",
@@ -1479,7 +1483,9 @@
     "key": "drow mage of lolth",
     "name": "Drow Mage of Lolth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow Mage of Lolth, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-mage-of-lolth-0164fed16d09.webp",
+    "sha256": "591dbda24b68fc51e3d11551a9194bd1f01947a3df537f62d86d3fd3a5703e22"
   },
   {
     "key": "drow matron mother",
