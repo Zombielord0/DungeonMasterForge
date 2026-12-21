@@ -459,25 +459,33 @@
     "key": "nian",
     "name": "Nian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nian, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nian-cd4577cce0a5.webp",
+    "sha256": "64f48a8c64132755f40a854ff8f7479392825df6c7b898ac7188c3d7d30f1139"
   },
   {
     "key": "nichny",
     "name": "Nichny",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nichny, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nichny-0a25ff3ed9b3.webp",
+    "sha256": "f72e50fb4563999c802eff531ca6d3aebe23fee2b6644255c4112c6fafc8c652"
   },
   {
     "key": "night hag",
     "name": "Night Hag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Night Hag, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/night-hag-ccccf2153992.webp",
+    "sha256": "fc6291191fabd4d56f4556df33b6d140415d673545e1d3324d500bd7eb12cd11"
   },
   {
     "key": "night scorpion",
     "name": "Night Scorpion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Night Scorpion, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/night-scorpion-c9d81b2788ab.webp",
+    "sha256": "dd52fdf3ad1b4dbbfdd52593b5c9ce4ee86041fe93b03f45542dffa5533f39f1"
   },
   {
     "key": "nightgarm",
