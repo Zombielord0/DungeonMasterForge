@@ -1259,25 +1259,33 @@
     "key": "trollkin reaver",
     "name": "Trollkin Reaver",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Trollkin Reaver, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/trollkin-reaver-582f91e9d6d7.webp",
+    "sha256": "475bd09471ed9eaced8a501a481dfb087a29d2676998a16b68daeaf54f4c5447"
   },
   {
     "key": "trollkin shaman",
     "name": "Trollkin Shaman",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Trollkin Shaman, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/trollkin-shaman-a76debf981cf.webp",
+    "sha256": "eb9ca57adf037c1c25ef7b3cfda189f8b43e961a4e173504c3ab690c2fe0ac00"
   },
   {
     "key": "trollking grunt",
     "name": "Trollking Grunt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Trollking Grunt, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/trollking-grunt-ce8ee2a520d4.webp",
+    "sha256": "8a06f866c5d4c94098bfe13293e97fface4cbdf7e8346d9d48257dabb4367190"
   },
   {
     "key": "tromokratis",
     "name": "Tromokratis",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tromokratis. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tromokratis-3bdf58bf48cd.webp",
+    "sha256": "71328e508e1a8a7352263361c433e6c17034feba6c663d97d499f81831bc6403"
   },
   {
     "key": "trostani",
