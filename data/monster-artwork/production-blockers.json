@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T11:01:50.536Z",
+  "updatedAt": "2026-12-21T11:13:48.751Z",
   "entries": [
     {
       "name": "Ape, Giant",
@@ -44,6 +44,11 @@
     },
     {
       "name": "Orc Eye of Gruumsh",
+      "status": "generation-blocked",
+      "reason": "Image provider rejected the generation request. No artwork was returned. Remains pending for authorized review."
+    },
+    {
+      "name": "Owl Harpy",
       "status": "generation-blocked",
       "reason": "Image provider rejected the generation request. No artwork was returned. Remains pending for authorized review."
     }
