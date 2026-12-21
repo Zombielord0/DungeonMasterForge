@@ -1765,25 +1765,33 @@
     "key": "pescavitus",
     "name": "Pescavitus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pescavitus, creature type celestial, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pescavitus-643ea2199d6e.webp",
+    "sha256": "7b050c471e6c492216fb5097b874e7baf79a6fab7e271486976ec7ef0b030e91"
   },
   {
     "key": "pest mascot",
     "name": "Pest Mascot",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pest Mascot. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pest-mascot-4617b00e906b.webp",
+    "sha256": "2b89e0eaeac35d8638b8d1d5f9794ee84df157ebe889a02a31882813e4fa519e"
   },
   {
     "key": "pestilence swarm",
     "name": "Pestilence Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pestilence Swarm, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pestilence-swarm-e489085395ae.webp",
+    "sha256": "8876d5595c2970e9c0f66ccba3703369f753dba2f3ec18ff1c6b8b78a9601d9e"
   },
   {
     "key": "petrifying death's head",
     "name": "Petrifying Death's Head",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Petrifying Death's Head, creature type undead, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/petrifying-deaths-head-28667a5ad561.webp",
+    "sha256": "dfd4854ae790ce69fe12a363f033b7cd1f484d5f29671c3400d1323fd07ef96d"
   },
   {
     "key": "phaerimm agent",
