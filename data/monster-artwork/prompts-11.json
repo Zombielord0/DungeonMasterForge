@@ -1883,25 +1883,33 @@
     "key": "strife",
     "name": "Strife",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Strife, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/strife-5408cad43eb4.webp",
+    "sha256": "85375d109c456139ac9bf273338cd7d8b0bd580601f9a7d6e5536e66a24df7e0"
   },
   {
     "key": "strigoi",
     "name": "Strigoi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Strigoi, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/strigoi-002b923766d5.webp",
+    "sha256": "db4c89ffe9796446e0c094f44be914a4b2a7fc5d7c5405557f76d38916980e00"
   },
   {
     "key": "strixhaven campus guide",
     "name": "Strixhaven Campus Guide",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Strixhaven Campus Guide. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/strixhaven-campus-guide-844d08913d7d.webp",
+    "sha256": "588af0f47d66d8fa2a05a9686b303bd14d01310b21257e75299e9fe3ce9909ac"
   },
   {
     "key": "strobing fungus",
     "name": "Strobing Fungus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Strobing Fungus, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/strobing-fungus-1ac3cd46e2ac.webp",
+    "sha256": "19f1e12eea36beeac3f315a9d35c690af091f2e391748e9e5ee5fc186294e716"
   },
   {
     "key": "stryx",
