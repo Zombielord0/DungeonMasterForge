@@ -1243,25 +1243,33 @@
     "key": "speaker to the darkness",
     "name": "Speaker to the Darkness",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Speaker to the Darkness, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/speaker-to-the-darkness-c04efae09f47.webp",
+    "sha256": "d67867b28fa7e604ea363b54d3588eee15d9ce3743bd43a5188bdbc080e2d144"
   },
   {
     "key": "spectator",
     "name": "Spectator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spectator, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spectator-6a0a1d18a478.webp",
+    "sha256": "3de5eda062e236614d674c47226e47a6b231e43474957464a7bf445721743158"
   },
   {
     "key": "specter",
     "name": "Specter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Specter, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/specter-3cb1ca97a559.webp",
+    "sha256": "18c72256b7db56ec934c556f889c3bbb03eef44061186ae18cf010d82a4288c0"
   },
   {
     "key": "spectral cloud",
     "name": "Spectral Cloud",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spectral Cloud. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spectral-cloud-a0e203d997fa.webp",
+    "sha256": "90bae253c70fdb365673dcc80dbbf47da7eeb9ddd14ed85bdc31f60d4cf12bea"
   },
   {
     "key": "spectral guardian",
