@@ -347,25 +347,33 @@
     "key": "putrescent slime",
     "name": "Putrescent Slime",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Putrescent Slime, creature type ooze, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/putrescent-slime-24f3cc4b199e.webp",
+    "sha256": "3e7fd48be6d0d745a59f647c936e9ff0c47b7acfd12463bdc8fe6711e71797cc"
   },
   {
     "key": "putrid haunt",
     "name": "Putrid Haunt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Putrid Haunt, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/putrid-haunt-834c708bf2b3.webp",
+    "sha256": "6549a57920c9ca7409a774cba35f42da5de01b37f03899a0bbf72c1d96507df0"
   },
   {
     "key": "pyrite pile",
     "name": "Pyrite Pile",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pyrite Pile, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pyrite-pile-16c05f75dffc.webp",
+    "sha256": "5d51f4cb6ff1995805da62e307465e197fc662c5d3560fe51f88979dadf04772"
   },
   {
     "key": "pyrrhic podthrower",
     "name": "Pyrrhic Podthrower",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pyrrhic Podthrower, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pyrrhic-podthrower-908411ee013b.webp",
+    "sha256": "6d1efd75bae26b5ab93e5975965c61bff30a67bed3ed9ae11d1c3a35bf4c228b"
   },
   {
     "key": "qiqirn",
