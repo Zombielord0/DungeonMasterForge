@@ -1403,25 +1403,33 @@
     "key": "spire walker",
     "name": "Spire Walker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spire Walker, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spire-walker-f9a4656f751b.webp",
+    "sha256": "76c238860ae144be8f443c5a5db19e9e02d77fb1ace502b9d94733c7154943a3"
   },
   {
     "key": "spirit dragon wyrmling",
     "name": "Spirit Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spirit Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spirit-dragon-wyrmling-41cb91fe6794.webp",
+    "sha256": "ec4347fb3e2184281c425bc5f12d238bcd7aa8d5bc7b3abeed52db523af71b9b"
   },
   {
     "key": "spirit lamp",
     "name": "Spirit Lamp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spirit Lamp, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spirit-lamp-f1c402664762.webp",
+    "sha256": "8aac666b9ab9ef260cbf0a82d5683a763cbdf4072d1f96fbff0af59a061be865"
   },
   {
     "key": "spirit naga",
     "name": "Spirit Naga",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spirit Naga, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spirit-naga-7a71d86fcf33.webp",
+    "sha256": "b5b332c98032911f2360d13f60caaaf1101d1b8959437c41c038859060b270ac"
   },
   {
     "key": "spirit statue mascot",
