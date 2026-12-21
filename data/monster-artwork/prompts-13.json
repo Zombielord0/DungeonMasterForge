@@ -507,25 +507,33 @@
     "key": "water weird",
     "name": "Water Weird",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Water Weird, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/water-weird-f75ee5d89c62.webp",
+    "sha256": "38191695c42203bda58ac82955173706a011dc6ba39b536f88c8230d9b8396a7"
   },
   {
     "key": "waterkledde",
     "name": "Waterkledde",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Waterkledde, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/waterkledde-8efbb9ebd8f4.webp",
+    "sha256": "850f7e022e41f262f18c5a54c47812a736f2f77a1ca1b6d7a60440e59f44ef8e"
   },
   {
     "key": "waxwork",
     "name": "Waxwork",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Waxwork, creature type construct, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/waxwork-86c87f4e2278.webp",
+    "sha256": "8244e2c798f0d2fa157b87581aaa49a3fd2242ce6d7bcb0efa7fddd75987e665"
   },
   {
     "key": "weasel",
     "name": "Weasel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Weasel, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/weasel-7d63ab219f94.webp",
+    "sha256": "a7826622a108d741635efdb17c9c33075583a58132512a7ded45dfce76af1356"
   },
   {
     "key": "weasel, giant",
