@@ -547,25 +547,33 @@
     "key": "locksmith",
     "name": "Locksmith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Locksmith, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/locksmith-387e5c2d564a.webp",
+    "sha256": "cbd36f4eeba5c346b5a2cf98a24e2c8b2b4ba091e4e14261934a900e2a20080c"
   },
   {
     "key": "lonely sorrowsworn",
     "name": "Lonely Sorrowsworn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lonely Sorrowsworn. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lonely-sorrowsworn-264322595593.webp",
+    "sha256": "4a99643f50b484cddd02c39adebc4d056c8dcd170c01b494295a3d9c69063f21"
   },
   {
     "key": "lord godfrey",
     "name": "Lord Godfrey",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lord Godfrey, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lord-godfrey-7906254c4e6f.webp",
+    "sha256": "4b68c72852c63d0716cf7e50fee086d5e79b427a88d2d9dbca2ede66b751e883"
   },
   {
     "key": "lord of the hunt",
     "name": "Lord of the Hunt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lord of the Hunt, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lord-of-the-hunt-96e0c33ccef7.webp",
+    "sha256": "43f70c22ed461134bb92922c8e754debab93ff041f5ac266fdaa406b539b54a4"
   },
   {
     "key": "lord soth of sithicus",
