@@ -363,25 +363,33 @@
     "key": "swarm, gryllus",
     "name": "Swarm, Gryllus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm, Gryllus, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-gryllus-eca4d4657b6d.webp",
+    "sha256": "6bf5f3a09a3b89009c8a79cb27a00e59db4d61b7869bfc50b41fa82cf733b031"
   },
   {
     "key": "swarm, ice borers",
     "name": "Swarm, Ice Borers",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm, Ice Borers, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-ice-borers-bea681979507.webp",
+    "sha256": "524dd2eb45fe9fa4a1ca342c58e94fe800fd9d23dc33f3b03734d9d6a538e947"
   },
   {
     "key": "swarm, swamp slirghs",
     "name": "Swarm, Swamp Slirghs",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm, Swamp Slirghs, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-swamp-slirghs-700c3fd979d6.webp",
+    "sha256": "8f898312417f47f37a5f42c6d88570c43724e39b17734adf2bbd0ea69901747b"
   },
   {
     "key": "swarm, vampire blossom",
     "name": "Swarm, Vampire Blossom",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm, Vampire Blossom, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-vampire-blossom-7bd09ac782b8.webp",
+    "sha256": "e59d4b76e6cb51dc3455771efdb076b512ff07faca71cf3e2da8e7e608b9f299"
   },
   {
     "key": "swashbuckler",
