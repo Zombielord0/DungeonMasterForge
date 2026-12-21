@@ -139,25 +139,33 @@
     "key": "swarm of esteron",
     "name": "Swarm of Esteron",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Esteron, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-esteron-0dbc48ec5b4d.webp",
+    "sha256": "23ff779345024ac295162bbd80d53822b0589ba7cf60b0cf8f37ebcbf20c6e5a"
   },
   {
     "key": "swarm of fire dancers",
     "name": "Swarm of Fire Dancers",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Fire Dancers, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-fire-dancers-5775b59d14ea.webp",
+    "sha256": "58e223068d719ac4d4a0e156457b46f733b92bc038fde44af73cd35e67cbd199"
   },
   {
     "key": "swarm of gremishkas",
     "name": "Swarm of Gremishkas",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Gremishkas, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-gremishkas-e2b311d1f76b.webp",
+    "sha256": "57b8b74ab5d7ec5501ac9a11fb8cc4fc8c9261086dc1d354e6162dd373e9cbbb"
   },
   {
     "key": "swarm of hoard scarabs",
     "name": "Swarm of Hoard Scarabs",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Hoard Scarabs. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-hoard-scarabs-f0a041f90812.webp",
+    "sha256": "1aec5dd7c0a1cb962a69629dbeebdba6f9fd0ffaa03af62640fa6a83bdf4bb22"
   },
   {
     "key": "swarm of infesting insects",
