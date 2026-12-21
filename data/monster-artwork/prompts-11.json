@@ -411,25 +411,33 @@
     "key": "shadow river lord",
     "name": "Shadow River Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow River Lord, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-river-lord-69d9a3bc277d.webp",
+    "sha256": "72b05d8120f11db40fd8fdf52b4b13270f28a9829d482bb037146db506e80bfa"
   },
   {
     "key": "shadow skeleton",
     "name": "Shadow Skeleton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Skeleton, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-skeleton-3d69c9c1c6ba.webp",
+    "sha256": "e3b19b883ef0e3d753128b9657f492638b4ccb2bc32fe6009c139f99c73fd4b8"
   },
   {
     "key": "shadow spirit",
     "name": "Shadow Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Spirit. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-spirit-d0f9d06f012e.webp",
+    "sha256": "830eea99db480366a339f7c1351fe73aa9dbf88a99505d27c649c4e76bebbf3d"
   },
   {
     "key": "shadow-marked agent",
     "name": "Shadow-Marked Agent",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow-Marked Agent, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-marked-agent-fb79cc41d907.webp",
+    "sha256": "32e05dd5a33ea48def65360771e9fc78f88b46c0cef9a808f679003a4d67bdaf"
   },
   {
     "key": "shadowmoor giant",
