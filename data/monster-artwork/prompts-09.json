@@ -531,31 +531,41 @@
     "key": "nightwalker",
     "name": "Nightwalker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nightwalker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nightwalker-eca473e1ac54.webp",
+    "sha256": "7e720d5662b10d23122290561260117ef7b75871d486a311171674a3003c770b"
   },
   {
     "key": "nihileth",
     "name": "Nihileth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nihileth, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nihileth-c004790de3b2.webp",
+    "sha256": "d941ed5e7664d0427f872952bc4456c2e55e566875be06cdb3da73088ad92c76"
   },
   {
     "key": "nihilethic dominator",
     "name": "Nihilethic Dominator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nihilethic Dominator, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nihilethic-dominator-c277c1db394e.webp",
+    "sha256": "c6977952b281fe8aa4ddc91f9cb7cea0e712db4cce11caaef0fd8b1e0299e1c9"
   },
   {
     "key": "nihilethic zombie",
     "name": "Nihilethic Zombie",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nihilethic Zombie, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nihilethic-zombie-e498267016fa.webp",
+    "sha256": "1c9a737f63fa737f8f0244f63b2b7e015c67b59397b452cfc1afbd77ed00d3b5"
   },
   {
     "key": "nilbog",
     "name": "Nilbog",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nilbog. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nilbog-72d1f35722f5.webp",
+    "sha256": "bc2a31976fe35852b54ead5951ad49daf12105b3e4d389b4ffd11a0364f25c76"
   },
   {
     "key": "nimblewright guard",
