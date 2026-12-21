@@ -731,25 +731,33 @@
     "key": "ramag",
     "name": "Ramag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ramag, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ramag-99d100a3405e.webp",
+    "sha256": "4dc636ced51c7df07c3dde9e08fe9982f7c0af76622ce18447e2e626a572238d"
   },
   {
     "key": "ramag portal master",
     "name": "Ramag Portal Master",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ramag Portal Master, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ramag-portal-master-b18f64e679ab.webp",
+    "sha256": "015ec4b4932c43fcaa6f11fb82d1ba71d38c9bafad96ff347cddc3e8d5384d36"
   },
   {
     "key": "ramya vasavadan",
     "name": "Ramya Vasavadan",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ramya Vasavadan, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ramya-vasavadan-d083a8e98fd5.webp",
+    "sha256": "b7ef43da9b1176e120d7f174d2cb339c56dde129aa6cfab1072baee14d8f47bd"
   },
   {
     "key": "rat",
     "name": "Rat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rat, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rat-87e70031a82b.webp",
+    "sha256": "410bbf74c8e75a62598e5faaa599aa143deab4eeab66bc2c81e333bc0b6c227b"
   },
   {
     "key": "rat king",
