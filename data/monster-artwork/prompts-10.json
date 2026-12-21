@@ -315,25 +315,33 @@
     "key": "purple slime",
     "name": "Purple Slime",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Purple Slime, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/purple-slime-3842c104624f.webp",
+    "sha256": "8570ca24f8093b2c978eac6b6640b24e6ffbbec803078e056a5134b21609599d"
   },
   {
     "key": "purple worm",
     "name": "Purple Worm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Purple Worm, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/purple-worm-907871814386.webp",
+    "sha256": "6964df76df27f1db64f70240f8a84797dd87d4ed000ff4a9f8ee347ef0cacc24"
   },
   {
     "key": "pustulant monstrosity",
     "name": "Pustulant Monstrosity",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pustulant Monstrosity, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pustulant-monstrosity-543cffa13378.webp",
+    "sha256": "21f80780d450a7de77ba05704f6c428649de44331582cc3fe200247b3627b8e9"
   },
   {
     "key": "pustulent shambler",
     "name": "Pustulent Shambler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pustulent Shambler, creature type ooze, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pustulent-shambler-901761f0d2c5.webp",
+    "sha256": "a1d2a01b393dca69263d5070c19d0318dffcc65037693a5d104fb1dbb0106c73"
   },
   {
     "key": "putrescent slime",
