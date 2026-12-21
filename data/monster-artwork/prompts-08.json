@@ -665,31 +665,41 @@
     "key": "lotus golem",
     "name": "Lotus Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lotus Golem, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lotus-golem-5c7dd3256e46.webp",
+    "sha256": "003c596ac553cb288a4c827b365e013d962fe82ffda1998e2c58ccde884364fa"
   },
   {
     "key": "lou carcolh",
     "name": "Lou Carcolh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lou Carcolh, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lou-carcolh-e022fbb6d70a.webp",
+    "sha256": "34d219d5b76aebef86c0bfc14b720f23f0a16c42417b77894da18c6d79db4997"
   },
   {
     "key": "loup garou",
     "name": "Loup Garou",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Loup Garou, creature type monstrosity, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/loup-garou-6c4458cc349e.webp",
+    "sha256": "a680dc979bfd7c07da928d609a32107e6def035f7443f65d3c6af6956f94b016"
   },
   {
     "key": "loxoda",
     "name": "Loxoda",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Loxoda, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/loxoda-8e86dc19f3bf.webp",
+    "sha256": "68b9136e554c4001e2c28d3a8a61a0a8243f9d1e038a4ac60bef77af4f743546"
   },
   {
     "key": "luck leech",
     "name": "Luck Leech",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Luck Leech, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/luck-leech-26058020f3dd.webp",
+    "sha256": "f98af28c5bc3d60626e89015f39c7e9a1dfd92618c6bf31e2e3185643d18a9ee"
   },
   {
     "key": "lunar devil",
