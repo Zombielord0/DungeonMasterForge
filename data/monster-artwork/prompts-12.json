@@ -171,25 +171,33 @@
     "key": "swarm of infesting insects",
     "name": "Swarm of Infesting Insects",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Infesting Insects, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-infesting-insects-df443fa88b34.webp",
+    "sha256": "bc34710b538b796154a318a0a825da0f7ee12c71265867665c77c38923df1035"
   },
   {
     "key": "swarm of insects",
     "name": "Swarm of Insects",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Insects, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-insects-9418abef2f49.webp",
+    "sha256": "87b7a5a1ff1257d5c8bd28e8d9467d2d9bbbce9365ba7e9fd2445e04e26e5526"
   },
   {
     "key": "swarm of larvae",
     "name": "Swarm of Larvae",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Larvae, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-larvae-0f4fd097b5ee.webp",
+    "sha256": "1f409d80eb603ef515322e21d7216a37804443a7d45edd5623892552aa2758c0"
   },
   {
     "key": "swarm of lemures",
     "name": "Swarm of Lemures",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Lemures, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-lemures-acf6e77cf8b6.webp",
+    "sha256": "cd51ddfd0c5b9a34aa3e8bc8c6fbfd4d62c574c296c2ae299ef18f422ba08f44"
   },
   {
     "key": "swarm of maggots",
