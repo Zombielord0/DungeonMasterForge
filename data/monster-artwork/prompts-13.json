@@ -1115,25 +1115,33 @@
     "key": "wood woad",
     "name": "Wood Woad",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wood Woad. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wood-woad-287ce02000fd.webp",
+    "sha256": "70bec3e54b404e010d2213cf448ccac5177190499186452f1a729726087a99d9"
   },
   {
     "key": "woodwose",
     "name": "Woodwose",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Woodwose, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/woodwose-1b2e0f5ae6e7.webp",
+    "sha256": "0ef175e51ec03eb269a1e9af7f772fa9b18d0258c7fd677484b43d0c31baba5f"
   },
   {
     "key": "worg",
     "name": "Worg",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Worg, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/worg-341f85a9f68c.webp",
+    "sha256": "ab0180b437f3542d5830275bb43f2c831b087ee293df7fde8d727eeb7e929583"
   },
   {
     "key": "wormhearted suffragan",
     "name": "Wormhearted Suffragan",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wormhearted Suffragan, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wormhearted-suffragan-b0912419e5b5.webp",
+    "sha256": "a0b0a48f2495b4fd009af8ffee2f6740ca73c8cc59b30efa144399b56ea7d323"
   },
   {
     "key": "wrackwraith",
