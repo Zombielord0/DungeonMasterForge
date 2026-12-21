@@ -923,25 +923,33 @@
     "key": "winged thrull",
     "name": "Winged Thrull",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Winged Thrull. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/winged-thrull-c8f69801b4ab.webp",
+    "sha256": "af5c22b6958d76d36e08daf1e216d5ef8d0d64f0bc87c5bf1e27c027b5dd856d"
   },
   {
     "key": "winter eladrin",
     "name": "Winter Eladrin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Winter Eladrin. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/winter-eladrin-e9bf5cb411a3.webp",
+    "sha256": "5c21c1f0a21ddf66deee5e72b28f31a2582ab6ff6dcf1703c237876b4ffe6ddc"
   },
   {
     "key": "winter wolf",
     "name": "Winter Wolf",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Winter Wolf, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/winter-wolf-0b457d7018cd.webp",
+    "sha256": "631a360f631451d959faf6945997af2e92389ac07ac8ec05db7786f1600d6223"
   },
   {
     "key": "winterghast",
     "name": "Winterghast",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Winterghast, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/winterghast-1488428291da.webp",
+    "sha256": "b4e82fc56e1c2cbfe8dec86415261033c1f8368aa3cf64f7ef832bb34d2683a6"
   },
   {
     "key": "wintergrim",
