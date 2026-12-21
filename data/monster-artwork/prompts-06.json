@@ -309,19 +309,25 @@
     "key": "giant pufferfish",
     "name": "Giant Pufferfish",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Pufferfish, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-pufferfish-c7a2435960b6.webp",
+    "sha256": "e8c1bd5c023740eab3cc3818a02682f266ff28b4412c6e2b1494e3566d44b467"
   },
   {
     "key": "giant ram",
     "name": "Giant Ram",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Ram. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-ram-215a7e1fa6c5.webp",
+    "sha256": "8a407bb89aad5693e38f5cb346dfce4b954a407a05cb73c265b3235f66e21286"
   },
   {
     "key": "giant rat",
     "name": "Giant Rat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Rat, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-rat-656f97339748.webp",
+    "sha256": "127f4f1750af383f2ee073bcce8818fb97b86fe94d42e877d357965463d2905f"
   },
   {
     "key": "giant rat (diseased)",
