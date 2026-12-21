@@ -795,25 +795,33 @@
     "key": "sire of insanity",
     "name": "Sire of Insanity",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sire of Insanity. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sire-of-insanity-6af3e10d3824.webp",
+    "sha256": "a2aa481027947354128d5a5e8028457ce6759c2fa99c44b8b2192e8f9ef51c86"
   },
   {
     "key": "sivis scribe",
     "name": "Sivis Scribe",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sivis Scribe, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sivis-scribe-0a6873fcb019.webp",
+    "sha256": "e2244186b63d72c8dc6841314ca90a36e1703dbe4474a2d537d27e7251126cb0"
   },
   {
     "key": "skein witch",
     "name": "Skein Witch",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Skein Witch, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/skein-witch-b5dbcd5a50df.webp",
+    "sha256": "1abd3313be9b5062e415f0b6818d4c5dfad53ef6feed9cd02586d775be2f9d40"
   },
   {
     "key": "skeleton",
     "name": "Skeleton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Skeleton, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/skeleton-2dfe106efdb4.webp",
+    "sha256": "3a1e7d573ac1beb70d885836079f7b148b9354690535a4c90f95c6969a5d2855"
   },
   {
     "key": "skin bat",
