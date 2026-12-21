@@ -1461,31 +1461,41 @@
     "key": "grinning cat",
     "name": "Grinning Cat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grinning Cat. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grinning-cat-76bbdc41477f.webp",
+    "sha256": "d9456445fad5ac83bbe2644bbea5c762f0f287ce43eca610681ad58cc57ab438"
   },
   {
     "key": "grivid",
     "name": "Grivid",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grivid, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grivid-49e51d72b70a.webp",
+    "sha256": "45b77e10793dc2042823f1fbd01e477de24fb41d3f29189bea14522ba3397144"
   },
   {
     "key": "groff",
     "name": "Groff",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Groff. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/groff-e257979edde5.webp",
+    "sha256": "6132c6578cb673345737c59cc217a278e41b3879295ea895c587ef12abfead8a"
   },
   {
     "key": "grolar bear",
     "name": "Grolar Bear",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grolar Bear, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grolar-bear-cf246fec459a.webp",
+    "sha256": "aefdc2f7ba38105d9138baa5b60379283c1357c717c8356c9a620974b155a19a"
   },
   {
     "key": "grolar bear alpha",
     "name": "Grolar Bear Alpha",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grolar Bear Alpha, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grolar-bear-alpha-a4c86b07ec36.webp",
+    "sha256": "575eed10b0fd4bf093e0e21c003cf3d68eaf806c45f1fdcee293e4a850a54204"
   },
   {
     "key": "groundling grunt",
