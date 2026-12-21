@@ -1479,31 +1479,41 @@
     "key": "minotaur",
     "name": "Minotaur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Minotaur, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/minotaur-9b0cf31ddfce.webp",
+    "sha256": "82c7785466c70bf0f4297c2854746cfde643dc05ebd3c6509a0b7efba1adba0f"
   },
   {
     "key": "minotaur of baphomet",
     "name": "Minotaur of Baphomet",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Minotaur of Baphomet, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/minotaur-of-baphomet-d96774c9b80f.webp",
+    "sha256": "529758280deaa43d75d5f872a10b81feddfc08b0d90754c382f666499c561704"
   },
   {
     "key": "minotaur skeleton",
     "name": "Minotaur Skeleton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Minotaur Skeleton, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/minotaur-skeleton-62b16bd870fe.webp",
+    "sha256": "38d63a2d671b7dcf3deef4e742db29f06baf13fdf27f516b30f2b973953dcdff"
   },
   {
     "key": "minotaur, ravening",
     "name": "Minotaur, Ravening",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Minotaur, Ravening, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/minotaur-ravening-f1aba3704d18.webp",
+    "sha256": "de4700009aa413842cb6908f49439747ff318e69503dd1617845603084f5bce5"
   },
   {
     "key": "mirager",
     "name": "Mirager",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mirager, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mirager-d5528a1d3eb2.webp",
+    "sha256": "0ba361d8a62233685dde71a5ddfce86158b0eb5dc6cad057355a07177eedfc90"
   },
   {
     "key": "mire fiend",
