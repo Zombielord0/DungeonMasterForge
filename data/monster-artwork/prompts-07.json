@@ -3,25 +3,33 @@
     "key": "herd skulker",
     "name": "Herd Skulker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Herd Skulker, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/herd-skulker-c23ffc5f6023.webp",
+    "sha256": "21a735c5eabe6c67ef7a89191dedcb94e64d951857e1ae15e82160381fe558bc"
   },
   {
     "key": "hezrou",
     "name": "Hezrou",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hezrou, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hezrou-02b894587517.webp",
+    "sha256": "b396a55c1d98b48115866e8138d63a4558986cda340852dfadb9f66f4fc5709a"
   },
   {
     "key": "hierophant lich",
     "name": "Hierophant Lich",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hierophant Lich, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hierophant-lich-713238b2ee29.webp",
+    "sha256": "eb76a0b3385fce38aeb4df13d7ee84590713bad1639df467361c428ed6aae929"
   },
   {
     "key": "high inquisitor sally whitemane",
     "name": "High Inquisitor Sally Whitemane",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of High Inquisitor Sally Whitemane, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/high-inquisitor-sally-whitemane-53e6ddba3630.webp",
+    "sha256": "586a6d936db90b728aa6a470ed9e36f0e63161199fe534cf36fc2f2a06db4012"
   },
   {
     "key": "hill giant",
