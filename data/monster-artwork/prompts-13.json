@@ -699,25 +699,33 @@
     "key": "whisperer in darkness",
     "name": "Whisperer in Darkness",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Whisperer in Darkness, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/whisperer-in-darkness-329ee880a1d0.webp",
+    "sha256": "9eef33c1df98e3ea1125de868a090c3bf7907805c932a7fb0b2c6cacc7195786"
   },
   {
     "key": "white abishai",
     "name": "White Abishai",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of White Abishai. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/white-abishai-4df6d45da73e.webp",
+    "sha256": "757a0a9cdeac49daaee5d82bc5edb315accd789a144fd074e6f5c0e0e6dc10c6"
   },
   {
     "key": "white ape",
     "name": "White Ape",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of White Ape, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/white-ape-f7082f8dc153.webp",
+    "sha256": "bbc95bcf9a15470e6e3bae38efa7624e93fa16dcc750653e88bdc37e5c20721b"
   },
   {
     "key": "white dragon wyrmling",
     "name": "White Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of White Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/white-dragon-wyrmling-9fecfd934d63.webp",
+    "sha256": "c1219b75d8b63197be94c13a675e98fb1364c37d9f5016f16c3f455d61faaed2"
   },
   {
     "key": "white greatwyrm",
