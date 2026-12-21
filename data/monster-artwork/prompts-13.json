@@ -1051,25 +1051,33 @@
     "key": "wolf",
     "name": "Wolf",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wolf, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wolf-0b81babac14c.webp",
+    "sha256": "6ddacf10ea42e3fc8d653f7ad09ca072488dcc50ea27760065d557e7db53bc2a"
   },
   {
     "key": "wolf reaver dwarf",
     "name": "Wolf Reaver Dwarf",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wolf Reaver Dwarf, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wolf-reaver-dwarf-6e31c6ea248e.webp",
+    "sha256": "2680ee12680c322dbd9a61567497f7226637690afd27b3dd2777ccda50a0315f"
   },
   {
     "key": "wolf spirit swarm",
     "name": "Wolf Spirit Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wolf Spirit Swarm, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wolf-spirit-swarm-6cea8062a4e4.webp",
+    "sha256": "0a1bb3f498c3c7d28d4f224552514e81d1dd78fe34022fc6fa55ce10f1d96663"
   },
   {
     "key": "wolf, dire",
     "name": "Wolf, Dire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wolf, Dire, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wolf-dire-a3106d4788fd.webp",
+    "sha256": "5b3ee3988ee48c4bcf4729c5d7431decef32e3e44cfc922c1b3d3f20f6a2b4d3"
   },
   {
     "key": "wolpertinger",
