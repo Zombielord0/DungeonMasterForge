@@ -3,19 +3,25 @@
     "key": "laestrigonian giant",
     "name": "Laestrigonian Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Laestrigonian Giant, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/laestrigonian-giant-9c9365fa9106.webp",
+    "sha256": "37a80c6905e20c47ad63726f074e89c38b047c4c6584bdffa011ac3fe55fb110"
   },
   {
     "key": "lake troll",
     "name": "Lake Troll",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lake Troll, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lake-troll-fe218e4c6c79.webp",
+    "sha256": "a8009444026228775f07b691cbfac174a3c96c38f4a1b6f5190623553f114c66"
   },
   {
     "key": "lakescourge lotus",
     "name": "Lakescourge Lotus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lakescourge Lotus, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lakescourge-lotus-9982837e9b04.webp",
+    "sha256": "4f0d92c7d244a7e556d922efe7ec058fe439614a47fb0faaafe64abc91fbb36d"
   },
   {
     "key": "lamassu",
