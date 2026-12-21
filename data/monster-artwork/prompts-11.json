@@ -1275,25 +1275,33 @@
     "key": "spectral guardian",
     "name": "Spectral Guardian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spectral Guardian, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spectral-guardian-4003207ba6c3.webp",
+    "sha256": "46255718aa87ca76f815928cbb4362772b8f44a890711c9c2d5feb22d4c59d98"
   },
   {
     "key": "spellguard",
     "name": "Spellguard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spellguard, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spellguard-ba24e75678e7.webp",
+    "sha256": "cbc7e7aced9b2e83f31735692c9cd53f8102330184be25181d91de282ec84ac9"
   },
   {
     "key": "spellhound",
     "name": "Spellhound",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spellhound, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spellhound-d282461864c6.webp",
+    "sha256": "0560c8b12ae19a5e97707854e1878c182440a39480db1a679112eed3c196911c"
   },
   {
     "key": "sphinx of judgment",
     "name": "Sphinx of Judgment",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sphinx of Judgment. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sphinx-of-judgment-ce834991b35f.webp",
+    "sha256": "94d0a7ff0cb374164b85edc774d42cf4e9164348123683234de6709b7564d9fe"
   },
   {
     "key": "sphinx of lore",
