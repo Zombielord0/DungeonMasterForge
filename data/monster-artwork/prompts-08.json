@@ -1359,31 +1359,41 @@
     "key": "mi-go",
     "name": "Mi-Go",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mi-Go, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mi-go-92cd86fcebf8.webp",
+    "sha256": "f3dcee7150c24f3c1228e5d3720d0c0252c513c62ccdd9ad731204e180d8cec2"
   },
   {
     "key": "midnight sun",
     "name": "Midnight Sun",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Midnight Sun, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/midnight-sun-503b19fe3368.webp",
+    "sha256": "de9e31358947e581ce46772c5309866fdabb8234fdf754c20125433b631cc882"
   },
   {
     "key": "mighty servant of leuk-o",
     "name": "Mighty Servant of Leuk-o",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mighty Servant of Leuk-o. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mighty-servant-of-leuk-o-36fe48ed4533.webp",
+    "sha256": "bf377c767a32bb67bd7202bc438f94452d65b691c07236c0ffe8ac3baccdc1df"
   },
   {
     "key": "millitaur",
     "name": "Millitaur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Millitaur, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/millitaur-fcf517e87d1a.webp",
+    "sha256": "0ec148c8cc2252dc881e4c2526d366c0b991ad34fad5747cd18ff0b91fd91a9f"
   },
   {
     "key": "mimic",
     "name": "Mimic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mimic, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mimic-8bdfae75d03e.webp",
+    "sha256": "3e9424dedaab8537df93ac2bea903a87c13b6462a25b5dcd42d0b470dc40c833"
   },
   {
     "key": "mind drinker vampire",
