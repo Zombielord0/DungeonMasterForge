@@ -1495,25 +1495,33 @@
     "key": "ouroban",
     "name": "Ouroban",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ouroban, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ouroban-335133d3b1f0.webp",
+    "sha256": "4424348d94ce6f97a698ab8bec65cde717893a330a04d33eb8da2ebe7f3c35b5"
   },
   {
     "key": "ouroboros",
     "name": "Ouroboros",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ouroboros, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ouroboros-41d73e4a92ec.webp",
+    "sha256": "b6c67a4b640e2068b7a7693f3ef88ecff4f7023aa676f7a2b25508808684db9a"
   },
   {
     "key": "overshadow",
     "name": "Overshadow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Overshadow, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/overshadow-0ac9b8c818a7.webp",
+    "sha256": "dd4e06718e9c7be36aff7c20c4cbc6c8b5ccde91fc8adabeda681d98b4fe9ae4"
   },
   {
     "key": "owl",
     "name": "Owl",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Owl, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/owl-108ea5fd556c.webp",
+    "sha256": "58b5b862f22409808b2c4d32902e6640a825e88b93033289813bedd2f3d60648"
   },
   {
     "key": "owl harpy",
