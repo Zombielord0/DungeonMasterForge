@@ -1427,31 +1427,41 @@
     "key": "karrnathi undead soldier",
     "name": "Karrnathi Undead Soldier",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Karrnathi Undead Soldier. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/karrnathi-undead-soldier-4f78c28b3821.webp",
+    "sha256": "1b0d95acfcc3d9adcccadc015d4dc78c56e6c9b74c91808c56ce47283b0099ea"
   },
   {
     "key": "kaveph",
     "name": "Kaveph",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kaveph, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kaveph-eda0bad10a6c.webp",
+    "sha256": "ce28a548431d6a906be3491892a4ba5905ca95a29132a80f338e12ca3a0d6e49"
   },
   {
     "key": "keelbreaker crab",
     "name": "Keelbreaker Crab",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Keelbreaker Crab, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/keelbreaker-crab-3f7765a16a68.webp",
+    "sha256": "2499d171f306bbaff4a01c6717a5b57c18be1dfccef5010dada841ea43826e9c"
   },
   {
     "key": "keg golem",
     "name": "Keg Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Keg Golem, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/keg-golem-f84c3e95a8e7.webp",
+    "sha256": "ad747138fedaf479a177b6dff11594e98fa627b334dca62f5b4ec8d7384e092b"
   },
   {
     "key": "kelp drake",
     "name": "Kelp Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kelp Drake, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kelp-drake-a74b6e43be00.webp",
+    "sha256": "89f178c94608a6fbcb2239cf06bb0357d9a8d5e59c28086fff2326b4716199a7"
   },
   {
     "key": "kelp eel",
