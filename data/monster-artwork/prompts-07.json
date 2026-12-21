@@ -1467,31 +1467,41 @@
     "key": "kelp eel",
     "name": "Kelp Eel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kelp Eel, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kelp-eel-6822ef11d445.webp",
+    "sha256": "f5b07ade317ba5da06a49b1ec8ad45f5d72f15e49f3e6dcf1de2b1f62afa34d8"
   },
   {
     "key": "kenku",
     "name": "Kenku",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kenku, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kenku-2165e062c3ff.webp",
+    "sha256": "3e1f40832a23fe307d5b2195a8cf8de6c4af158d0edf772aa500b6eb53e1de69"
   },
   {
     "key": "keyhole dragonette",
     "name": "Keyhole Dragonette",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Keyhole Dragonette, creature type dragon, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/keyhole-dragonette-13911bb0ccb3.webp",
+    "sha256": "dd7f11d65dc405070e83c5a606f8c99121227c78637bd5b288c894527938a7de"
   },
   {
     "key": "kezai",
     "name": "Kezai",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kezai, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kezai-8afc90d98025.webp",
+    "sha256": "17f7dcee9cefce4886b363a5b5e9c49012f1c1ae445e2f32da3b42248b87a1d6"
   },
   {
     "key": "khamaseen",
     "name": "Khamaseen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Khamaseen, creature type elemental, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/khamaseen-ac2e59d1b936.webp",
+    "sha256": "afd050cfb04a9af95557e89f97069102a0b3eded8d2006849a18f7654cf8b658"
   },
   {
     "key": "khargi",
