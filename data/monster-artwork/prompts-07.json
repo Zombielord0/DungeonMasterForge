@@ -1987,12 +1987,16 @@
     "key": "lady in white",
     "name": "Lady in White",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lady in White, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lady-in-white-b4939c4dd191.webp",
+    "sha256": "1145f6c792bf307cc07f181b826f0a28902a0f9eb156a43ade17f311d57bc95c"
   },
   {
     "key": "lady sarevess",
     "name": "Lady Sarevess",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lady Sarevess, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lady-sarevess-2fa5ba9f2698.webp",
+    "sha256": "8221a8356fcf937ddd8436f9642b9e18338d541dd4b0f827677735c47c5a770b"
   }
 ]
