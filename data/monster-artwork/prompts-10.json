@@ -827,25 +827,33 @@
     "key": "ratfolk warlock",
     "name": "Ratfolk Warlock",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ratfolk Warlock, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ratfolk-warlock-4ed504b5b423.webp",
+    "sha256": "7843ca5c89bd13950ad6e8c220e5b2d6214bb86ca37d5dbdf2c206e820fef623"
   },
   {
     "key": "rattok",
     "name": "Rattok",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rattok, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rattok-f03e3c7dcc43.webp",
+    "sha256": "128f5227162002eeb3d7cc724202c54c829258e8c49cde68b59fed028ef2ae9c"
   },
   {
     "key": "raven",
     "name": "Raven",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Raven, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/raven-6596412c836b.webp",
+    "sha256": "34abf82b2371d9084cbab716aa70c31ec63e592502ff1a73d20c3d8d766d70c5"
   },
   {
     "key": "raven, swarm of ravens",
     "name": "Raven, Swarm of Ravens",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Raven, Swarm of Ravens, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/raven-swarm-of-ravens-3ecc135d7e2e.webp",
+    "sha256": "677388812bddcae4b0877fe453a253262f9f63ca772e365fc37342e8377960c4"
   },
   {
     "key": "ravenala",
