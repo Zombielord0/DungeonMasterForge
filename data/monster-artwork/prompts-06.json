@@ -1421,31 +1421,41 @@
     "key": "grim jester",
     "name": "Grim Jester",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grim Jester, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grim-jester-3ba9e347a9cc.webp",
+    "sha256": "7637062238e8e0d049291bedd7233475e2e216046aa3d03ef38631ccac827c29"
   },
   {
     "key": "grimlock",
     "name": "Grimlock",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grimlock, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grimlock-c3666c057820.webp",
+    "sha256": "3857bc6f1c1ffce39150fa3e983405c8b52b0f91e2496ab932b3a7d91e346585"
   },
   {
     "key": "grimmlet",
     "name": "Grimmlet",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grimmlet, creature type monstrosity, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grimmlet-a321d9eb5fa9.webp",
+    "sha256": "3cbbc705d6b89d1a38851b14c0fae20937c6c6f05a0372a649f939f6277d0ac1"
   },
   {
     "key": "grimmlet swarm",
     "name": "Grimmlet Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grimmlet Swarm, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grimmlet-swarm-9e16501f1865.webp",
+    "sha256": "85ff88389e55e98664617769c7e0a846735892c5d20dccd0c06665cb26d69ec7"
   },
   {
     "key": "grindylow",
     "name": "Grindylow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grindylow, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grindylow-e5dfcf48c29b.webp",
+    "sha256": "f7f099c7034a1908c5e30f449056b5b05cf4cf3481db47068b0489f053520768"
   },
   {
     "key": "grinning cat",
