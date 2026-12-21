@@ -1741,31 +1741,41 @@
     "key": "hair golem",
     "name": "Hair Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hair Golem, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hair-golem-c685fef41910.webp",
+    "sha256": "1df02b477a7a4236e0ad34b10274844335ddafdd045a2ac2ef816d68047a1392"
   },
   {
     "key": "haleshi",
     "name": "Haleshi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Haleshi, creature type fey, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/haleshi-e977e1f0a392.webp",
+    "sha256": "302893ed6fe9e7e51a0053b4d6f749931e530d3b0a3839e2aa2b857b7cc45baa"
   },
   {
     "key": "half-dragon",
     "name": "Half-Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Half-Dragon, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/half-dragon-77b896022d49.webp",
+    "sha256": "7db4de6a117c34f236ed442fe3d322eeac0fffbb7156a8aee44f3052992c14ac"
   },
   {
     "key": "half-ogre (ogrillon)",
     "name": "Half-Ogre (Ogrillon)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Half-Ogre (Ogrillon). Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/half-ogre-ogrillon-70c22eeb63f9.webp",
+    "sha256": "8452bab51ddab17be6eddf22c7463128a40d5d8cbc2389fac6cb6b621f39937d"
   },
   {
     "key": "half-red dragon veteran",
     "name": "Half-Red Dragon Veteran",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Half-Red Dragon Veteran, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/half-red-dragon-veteran-95605e21bc6d.webp",
+    "sha256": "5f9c56a5b5bd1faafa8b1a68868634c066a2002d4f9ba126402985dabc5cd795"
   },
   {
     "key": "hallowed reed",
