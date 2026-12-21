@@ -1113,25 +1113,33 @@
     "key": "returned palamnite",
     "name": "Returned Palamnite",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Returned Palamnite. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/returned-palamnite-159f6b09b938.webp",
+    "sha256": "8aa1169291de491bc72787ffdc50cf3ad4f3a7fe7d91203be72931abfedd8a5a"
   },
   {
     "key": "returned sentry",
     "name": "Returned Sentry",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Returned Sentry. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/returned-sentry-8f601548263e.webp",
+    "sha256": "a0f9abea229210c01752578f20c5d058ad88222f782b53724ced68ccb0d74fb0"
   },
   {
     "key": "revenant",
     "name": "Revenant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Revenant, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/revenant-952b1ab94ca5.webp",
+    "sha256": "3747f8f63a8b7dbcc116d29617155bf9697ec062300e5a7f9eedf139e0d63d4a"
   },
   {
     "key": "rhinoceros",
     "name": "Rhinoceros",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rhinoceros, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rhinoceros-b591afb65a2e.webp",
+    "sha256": "0b0b658b195ea57a8a8378b4e023f84a8210512d7c91161bdd22722e3fae53b7"
   },
   {
     "key": "riding horse",
