@@ -1415,25 +1415,33 @@
     "key": "ulnorya",
     "name": "Ulnorya",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ulnorya, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ulnorya-3857ce87027f.webp",
+    "sha256": "50963a74ef7d1f30cd642de356eaee6777b78284bbe6c81758ffe4795c8d3e7a"
   },
   {
     "key": "ultroloth",
     "name": "Ultroloth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ultroloth, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ultroloth-d455ed24b706.webp",
+    "sha256": "25fc295bcb5f460e23733dec1d8c6dead7cc9077f13deacf30aae332cde0a0d2"
   },
   {
     "key": "umber hulk",
     "name": "Umber Hulk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Umber Hulk, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/umber-hulk-5cbfc6423a45.webp",
+    "sha256": "5ba1816f2f77cd0b17e449ad3ec685581ef84e806b0bf2827e3325d7a54f557b"
   },
   {
     "key": "umbragen shadow walker",
     "name": "Umbragen Shadow Walker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Umbragen Shadow Walker, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/umbragen-shadow-walker-e88e3e5ab00b.webp",
+    "sha256": "387f273f3793b10d6a745d068b8c3cb339c079920f240da270694cd2dcee6684"
   },
   {
     "key": "umbral shambler",
