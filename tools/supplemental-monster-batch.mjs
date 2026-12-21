@@ -81,7 +81,8 @@ function readStats(raw, source, page, ed) {
       if (k === "Saving Throws" || k === "Skills") {
         const list = v.split(", ");
         if (!list.every(x=>simpleBonus.test(x))) throw Error("variable-save-or-skill");
-        fields[k === "Skills" ? "skills" : "saves"] = list;
+        /* the archive writes "Sleight Of Hand"; the Forge uses the book's spelling (test:monsterqa) */
+        fields[k === "Skills" ? "skills" : "saves"] = list.map(x => x.replace(/^Sleight Of Hand\b/, "Sleight of Hand"));
       } else fields[DEFENSES.get(k)] = v;
       continue;
     }
