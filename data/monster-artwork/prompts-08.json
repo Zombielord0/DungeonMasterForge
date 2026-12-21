@@ -1319,31 +1319,41 @@
     "key": "merrow doublespeaker",
     "name": "Merrow Doublespeaker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Merrow Doublespeaker, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/merrow-doublespeaker-0409212db653.webp",
+    "sha256": "5b50d8c85887a8c211af5509c6fcfd0085b536f619cb17d4242e71a11b234ca2"
   },
   {
     "key": "merrow haranguer",
     "name": "Merrow Haranguer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Merrow Haranguer, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/merrow-haranguer-c75cfd6d0b68.webp",
+    "sha256": "0203a13adc66b6bded399cddda95b51c645e107ce0d6807a5e1d92be1ceb2801"
   },
   {
     "key": "metallic peacekeeper",
     "name": "Metallic Peacekeeper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Metallic Peacekeeper. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/metallic-peacekeeper-4f86f7799586.webp",
+    "sha256": "4cf38a41739739a8172a4a1dbb4414a86ac20eb7f14ca72c46e76d4bce1e1ae4"
   },
   {
     "key": "metallic warbler",
     "name": "Metallic Warbler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Metallic Warbler. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/metallic-warbler-5f9cb3b57c73.webp",
+    "sha256": "1efd999f318885142767f6d32761ee423896ba4addb7c8d20c2a21fecd1bd321"
   },
   {
     "key": "mezzoloth",
     "name": "Mezzoloth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mezzoloth, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mezzoloth-c7b58ecfd682.webp",
+    "sha256": "c229f74f9ca6da5aa095ab29d50c72778f07ccc5dca00897bb6e588c05128c0f"
   },
   {
     "key": "mi-go",
