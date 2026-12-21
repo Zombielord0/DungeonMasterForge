@@ -1385,25 +1385,33 @@
     "key": "oriq blood mage",
     "name": "Oriq Blood Mage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oriq Blood Mage. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oriq-blood-mage-d16f82f9a33c.webp",
+    "sha256": "4513cba0d3a9f979348ddda1a0e1af00d2c938f71f12479923a9b94934cc0b0f"
   },
   {
     "key": "oriq recruiter",
     "name": "Oriq Recruiter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oriq Recruiter. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oriq-recruiter-8d333d67f7e2.webp",
+    "sha256": "60bb6bf93f0e4a3294e0701d72b8c707ec04f3a3c80d4b5f86ee26b1a18ffe3f"
   },
   {
     "key": "orniraptor",
     "name": "Orniraptor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orniraptor, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orniraptor-8b447930fa9d.webp",
+    "sha256": "26ceea7d06c9eb86d1a7a45a2364a18a81635918c67c6eec148bfc1fa0d80118"
   },
   {
     "key": "orobas devil",
     "name": "Orobas Devil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orobas Devil, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orobas-devil-103c5d00815a.webp",
+    "sha256": "2c2a0d9bf472d2c4bf92627e395cd6ba05dbb51a18d6311877e286c3ff795127"
   },
   {
     "key": "orog",
