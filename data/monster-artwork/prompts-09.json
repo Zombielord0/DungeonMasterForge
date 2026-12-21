@@ -43,7 +43,9 @@
     "key": "mycolid spore lord",
     "name": "Mycolid Spore Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mycolid Spore Lord, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mycolid-spore-lord-3b0f79477fd6.webp",
+    "sha256": "b591f361d2e6a7ccf2c33ae2d4d4789a4f4b65da77fafed0aa53f4603e999a7e"
   },
   {
     "key": "myconid adult",
