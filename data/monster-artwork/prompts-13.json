@@ -827,25 +827,33 @@
     "key": "will-o'-wisp",
     "name": "Will-o'-Wisp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Will-o'-Wisp, creature type undead, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/will-o-wisp-8be8345a0852.webp",
+    "sha256": "862e9b7c48f49042f88a26f62ba50f6b54cce534b24176c61f5de755f766d4c6"
   },
   {
     "key": "willowhaunt",
     "name": "Willowhaunt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Willowhaunt, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/willowhaunt-15a7fd70e08d.webp",
+    "sha256": "476488a9aec58d04a83417e0e0ea162c9c75a3023acfff8038086c3b4a5065f9"
   },
   {
     "key": "wind demon",
     "name": "Wind Demon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wind Demon, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wind-demon-48af8cb3d557.webp",
+    "sha256": "dd36233d37b69da00659912caf173e9561e08de60242863bd3907db5f51b6619"
   },
   {
     "key": "wind dragon wyrmling",
     "name": "Wind Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wind Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wind-dragon-wyrmling-180c7a7d9947.webp",
+    "sha256": "112138cdbb527a3951b1d57a8a37390bb2358f05c9c6d1725ab4ae68c68e96a3"
   },
   {
     "key": "wind eater",
