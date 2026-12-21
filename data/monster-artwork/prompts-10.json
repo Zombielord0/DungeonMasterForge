@@ -251,25 +251,33 @@
     "key": "pseudodragon",
     "name": "Pseudodragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pseudodragon, creature type dragon, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pseudodragon-4959f6dba61a.webp",
+    "sha256": "ea7b168e256d799bc8e3f3b1de7f21c2a75f01b91e9a1b94530ce3c0686e1325"
   },
   {
     "key": "psoglav",
     "name": "Psoglav",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Psoglav, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/psoglav-cb70e4358516.webp",
+    "sha256": "61fdaef12fa8a9386de2f1ad87d4f4d430de81087dcaee37c661b4be582a5c7e"
   },
   {
     "key": "psoglav demon",
     "name": "Psoglav Demon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Psoglav Demon, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/psoglav-demon-150aa67f3981.webp",
+    "sha256": "d450562fcc5d2376974abb73172cb0de6c77333edfd30bd46e7f57a96bcc2624"
   },
   {
     "key": "psychic gray ooze",
     "name": "Psychic Gray Ooze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Psychic Gray Ooze, creature type ooze, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/psychic-gray-ooze-c8b17518ac1d.webp",
+    "sha256": "a606cbe33cd059a2cf89fe5263ddc8cd8fe780f4948c50a872bb53b1ec6f4568"
   },
   {
     "key": "psychic vampire",
