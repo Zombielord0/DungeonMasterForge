@@ -443,25 +443,33 @@
     "key": "quandrix pledgemage",
     "name": "Quandrix Pledgemage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quandrix Pledgemage. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quandrix-pledgemage-7b15e784e7b5.webp",
+    "sha256": "e7041687072368a05846a594a27d0211a1db2113dbcebfb02584fbdbc8d60bb0"
   },
   {
     "key": "quandrix professor of substance",
     "name": "Quandrix Professor of Substance",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quandrix Professor of Substance. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quandrix-professor-of-substance-776438cc5024.webp",
+    "sha256": "101a2954a87aba1022f4171de3d4f6407383f5717a9d20b95ab2092009e7d8ee"
   },
   {
     "key": "quandrix professor of theory",
     "name": "Quandrix Professor of Theory",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quandrix Professor of Theory. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quandrix-professor-of-theory-bc9584be4d99.webp",
+    "sha256": "333422ae4197080a0040854de96c558cc6763b610c8ce06691c585bd6095df5a"
   },
   {
     "key": "quasit",
     "name": "Quasit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quasit, creature type fiend, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quasit-323fbc0d13ef.webp",
+    "sha256": "da10a092dbec374234ea7daaa1b7dbd4ba6487b80dafc375c01a7b59defb612c"
   },
   {
     "key": "queen forfallen",
