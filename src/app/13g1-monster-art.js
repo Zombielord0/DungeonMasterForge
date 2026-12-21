@@ -61,7 +61,8 @@ function showCompendiumMonster(title, html, trigger, identity, options) {
   /* printed monsters get the site's painted picture until the DM adds their own; the DM's own monsters never do */
   return mountEntityArt(dialog, title, identity, "monster", identity?.[0] === "printing" ? title : null);
 }
-/* The site's painted monster pictures (2026-12-20): the site-wide store "monster-artwork-v1", read through
+/* The site's painted monster pictures (2026-12-20): small 768 px copies in the site-wide store "monster-artwork-v2"
+   (originals in "monster-artwork-v1"; owner, 2026-12-21), read through
    /monster-art/v1/ (netlify/lib/monster-art.mjs). One small index per visit says which names have a picture,
    so a monster without one costs no request. Matched by name, as the store keys them. */
 const SITE_MONSTER_ART = "/monster-art/v1/";
@@ -113,7 +114,7 @@ function mountEntityArt(dialog, title, identity, kind, siteName = null) {
   section.className = "compendium-monster-art";
   section.dataset.artKind = kind;
   section.setAttribute("aria-label", kind === "monster" ? "Personal monster artwork" : "Item artwork");
-  section.innerHTML = '<img alt="" hidden><div class="row"><button class="btn sm" type="button" disabled>Add image</button><button class="btn sm" type="button" hidden>Remove image</button><button class="btn sm" type="button" hidden>Sync browser image</button><span class="muted" data-art-location role="status"></span></div><p class="hint" role="status"></p><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose monster image" hidden>';
+  section.innerHTML = '<img alt="" hidden loading="lazy" decoding="async"><div class="row"><button class="btn sm" type="button" disabled>Add image</button><button class="btn sm" type="button" hidden>Remove image</button><button class="btn sm" type="button" hidden>Sync browser image</button><span class="muted" data-art-location role="status"></span></div><p class="hint" role="status"></p><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose monster image" hidden>';
   const cloudKey = kind === "monster" ? identity : JSON.stringify(identity);
   const [add, remove, migrate] = $$("button", section), img = $("img", section), input = $("input", section), status = $("p[role=status]", section);
   if (kind !== "monster") input.setAttribute("aria-label", "Choose item image");

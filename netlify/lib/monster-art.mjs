@@ -1,4 +1,5 @@
-// Monster artwork storage (site-wide Netlify Blobs store "monster-artwork-v1").
+// Monster artwork storage (site-wide Netlify Blobs stores "monster-artwork-v1", the full-size originals,
+// and "monster-artwork-v2", the small copies the site shows, made by tools/monster-art-shrink.py).
 // Design notes: docs/features/monster-artwork.md
 //
 // Public:  GET|HEAD /monster-art/v1/status, GET /monster-art/v1/key?name=…, GET /monster-art/v1/index, GET|HEAD /monster-art/v1/art/:slug
@@ -8,6 +9,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
 export const STORE_NAME = "monster-artwork-v1";
+export const SMALL_STORE_NAME = "monster-artwork-v2";   // 768 px copies shown on the site (owner, 2026-12-21)
 export const STORE_REGION = "us-east-2";
 export const MARKER_KEY = "__meta/store-marker.json";
 export const KEY_SALT = "monster-artwork-v1\u0000";
@@ -186,9 +188,11 @@ async function readImage(req, store, key, cache) {
 
 /**
  * @param {Request} req
- * @param {{ store: object|null, testStore?: object, registry: Record<string,string>, env: { context?: string, secret?: string } }} deps
+ * `store` holds the originals (uploads, the marker); `small` the copies shown (index, art reads). Without `small`, `store` is shown.
+ * @param {{ store: object|null, small?: object|null, testStore?: object, registry: Record<string,string>, env: { context?: string, secret?: string } }} deps
  */
-export async function monsterArt(req, { store, testStore, registry, env }) {
+export async function monsterArt(req, { store, small, testStore, registry, env }) {
+  const shown = small === undefined ? store : small;
   const url = new URL(req.url);
   const parts = url.pathname.replace(/\/+$/, "").split("/").slice(1); // ["monster-art","v1",route,arg?]
   if (parts[0] !== "monster-art" || parts[1] !== "v1" || parts.length > 4) return fail(404, "Not found");
@@ -214,7 +218,8 @@ export async function monsterArt(req, { store, testStore, registry, env }) {
     }
     if (route === "index" && !arg) {
       if (m !== "GET") return fail(405, "Method not allowed");
-      const names = await artIndex(store, registry);
+      if (!shown) return fail(503, "Artwork storage is unavailable.");
+      const names = await artIndex(shown, registry);
       return Response.json({ count: Object.keys(names).length, names }, { headers: headers({ "cache-control": INDEX_CACHE.browser, "netlify-cdn-cache-control": INDEX_CACHE.cdn }) });
     }
     if (route === "init" && !arg) {
@@ -230,7 +235,7 @@ export async function monsterArt(req, { store, testStore, registry, env }) {
     if (route === "art" && arg) {
       if (!SLUG.test(arg) || !Object.hasOwn(registry, arg)) return fail(404, "Monster is not in the artwork registry");
       const key = artBlobKey(arg);
-      if (m === "GET" || m === "HEAD") return await readImage(req, store, key, ART_CACHE);
+      if (m === "GET" || m === "HEAD") { if (!shown) return fail(503, "Artwork storage is unavailable."); return await readImage(req, shown, key, ART_CACHE); }
       if (m === "PUT") { const gate = writeGate(req, env); if (gate) return gate; return await writeImage(req, store, key, { name: registry[arg].slice(0, 200), slug: arg }); }
       return fail(405, "Method not allowed");
     }

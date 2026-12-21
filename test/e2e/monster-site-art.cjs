@@ -73,6 +73,7 @@ const server = http.createServer((req, res) => {
     await choose(p, "Dire Wolf");
     check("a monster with no painted picture shows Add image and no picture", await button(p, "Add image").isVisible() && !(await art(p).locator("img").isVisible()));
     check("the list of pictures is fetched once per visit (page load), not per monster", before === 2 && calls.index === 2, `${before} then ${calls.index}`);
+    check("pictures load lazily and decode off the main thread (2026-12-21)", await art(p).locator("img").evaluate(i => i.loading === "lazy" && i.decoding === "async"));
     check("only monsters that have a picture are requested", calls.art.length > 0 && calls.art.every(u => u.includes("owlbear")), calls.art.join(", "));
     await close(p);
 

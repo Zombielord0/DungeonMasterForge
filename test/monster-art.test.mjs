@@ -190,3 +190,27 @@ test("the function opens the store on every request (a kept store's Blobs token 
   const handler = src.slice(src.indexOf("export default"));
   assert.match(handler, /let store;[\s\S]*store = getStore\(siteStoreOptions\)/, "the store is made inside the request handler");
 });
+
+test("pictures are shown from the small store; uploads still go to the originals (2026-12-21)", async () => {
+  const originals = memStore(), small = memStore();
+  for (const s of [originals, small]) s.list = async ({ prefix }) => ({ blobs: [...s.m.keys()].filter(k => k.startsWith(prefix)).map(key => ({ key, etag: "e" })) });
+  const call2 = (method, path, opts = {}) => {
+    const h = {}; if (opts.body) { h.authorization = `Bearer ${SECRET}`; h["content-type"] = "image/webp"; h["x-content-sha256"] = sha256(opts.body); }
+    return monsterArt(new Request(`https://x.test${path}`, { method, headers: h, body: opts.body }), { store: originals, small, registry: reg.entries, env: { context: "deploy-preview", secret: SECRET } });
+  };
+  assert.equal((await call2("PUT", `/monster-art/v1/art/${slug}`, { body: lossy })).status, 201);
+  assert.ok(originals.m.has(`art/${slug}.webp`) && !small.m.has(`art/${slug}.webp`), "the upload is an original");
+  assert.equal((await (await call2("GET", "/monster-art/v1/index")).json()).count, 0, "not shown until its small copy exists");
+  assert.equal((await call2("GET", `/monster-art/v1/art/${slug}`)).status, 404);
+  await small.set(`art/${slug}.webp`, lossy, { metadata: { sha256: sha256(lossy) } });
+  assert.equal((await (await call2("GET", "/monster-art/v1/index")).json()).count, 1);
+  assert.equal((await call2("GET", `/monster-art/v1/art/${slug}`)).status, 200);
+  assert.equal((await call2("HEAD", `/monster-art/v1/art/${slug}`)).status, 200);
+});
+
+test("the function opens the small store for showing pictures, on every request", () => {
+  const src = readFileSync(new URL("../netlify/functions/monster-art.mjs", import.meta.url), "utf8");
+  const handler = src.slice(src.indexOf("export default"));
+  assert.match(handler, /small = getStore\(smallStoreOptions\)/);
+  assert.match(src, /const smallStoreOptions = \{ name: SMALL_STORE_NAME, consistency: "strong" \}/);
+});

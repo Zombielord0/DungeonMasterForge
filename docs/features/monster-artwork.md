@@ -5,6 +5,14 @@ No images are generated here; a separate worker uploads finished WebP files.
 
 ## Store
 
+**Two stores (owner, 2026-12-21).** `monster-artwork-v1` keeps the full-size originals the worker uploads (about 1536 × 864, 250 KB).
+`monster-artwork-v2` holds a small copy of each (longest side 768 px, WebP quality 82, about 50 KB) under the same key, and it is the one
+the site shows: `/index` and `GET`/`HEAD /art/<slug>` read v2 (`small` in `monsterArt`); uploads, `/init` and `/status` stay on v1.
+A picture shows only once its small copy exists. `python3 tools/monster-art-shrink.py` (needs Pillow and curl) copies every v1 picture
+missing from v2 and checks each by reading it back; `--check` only counts, `--limit N` copies at most N. It never changes v1. The hourly
+scheduled task runs it, so new uploads reach the site within the hour. The slugs keep the v1 salt, so both stores share keys.
+The picture in the app has `loading="lazy"` and `decoding="async"`.
+
 - Site-wide Netlify Blobs store **`monster-artwork-v1`**, region **`us-east-2`**, strong consistency
   (`netlify/functions/monster-art.mjs`). Credentials come from the Netlify runtime; nothing in code passes a token.
 - Keys: `art/<slug>.webp` for artwork, `__meta/store-marker.json` for the reserved marker (no artwork),
