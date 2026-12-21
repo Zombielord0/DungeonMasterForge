@@ -763,25 +763,33 @@
     "key": "simic merfolk",
     "name": "Simic Merfolk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Simic Merfolk. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/simic-merfolk-b8ea2f729761.webp",
+    "sha256": "4726c4245605d5534267b4850d7b72a08458fa10ebba7b871c169bff8a0fe097"
   },
   {
     "key": "simurg",
     "name": "Simurg",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Simurg, creature type celestial, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/simurg-6cfe126f374c.webp",
+    "sha256": "51ff90a069e81de5e06b628c5a0c604bfa0bd8a508205e1345fed34a6bd8b0ec"
   },
   {
     "key": "sinstar",
     "name": "Sinstar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sinstar, creature type plant, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sinstar-d666c751d021.webp",
+    "sha256": "081b7b8ea55d1a038ba73549b25896cae452f53cbe2c79e7a7b269c45384e76b"
   },
   {
     "key": "sinstar thrall",
     "name": "Sinstar Thrall",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sinstar Thrall, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sinstar-thrall-a8d2adee9fd6.webp",
+    "sha256": "1eefbb38ce6888bea0bff951ac94f9000da8f40be328c868a0f730bfb3da5e4e"
   },
   {
     "key": "sire of insanity",
