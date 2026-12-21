@@ -1211,25 +1211,33 @@
     "key": "ooze, sinkhole",
     "name": "Ooze, Sinkhole",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ooze, Sinkhole, creature type ooze, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ooze-sinkhole-3a4dae3de961.webp",
+    "sha256": "b0837cb0613685dc2863c19534d12347d9ca57d413e1015a3ffa8ac4964bf59e"
   },
   {
     "key": "ooze, sinoper",
     "name": "Ooze, Sinoper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ooze, Sinoper, creature type ooze, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ooze-sinoper-a1fd523dfac6.webp",
+    "sha256": "15302b3803f36b186b71d7979dcc5c00c6bfec8228a32b96ab598ddc8feb5c56"
   },
   {
     "key": "ooze, snow",
     "name": "Ooze, Snow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ooze, Snow, creature type ooze, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ooze-snow-5560f87648ce.webp",
+    "sha256": "747a9f3484bdefbb93401c6b8829a467214efc865545ccf1c9d99912a9eae83d"
   },
   {
     "key": "ophanim",
     "name": "Ophanim",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ophanim, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ophanim-be5c7ec413c0.webp",
+    "sha256": "666465fc0d137dcdb62e88780d030f34de34c8fe70cd6139692e132bb83e8e7c"
   },
   {
     "key": "ophidiotaur",
