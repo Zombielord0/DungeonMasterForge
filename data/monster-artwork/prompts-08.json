@@ -67,31 +67,41 @@
     "key": "lantern dragonette",
     "name": "Lantern Dragonette",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lantern Dragonette, creature type dragon, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lantern-dragonette-91677666ebbc.webp",
+    "sha256": "bb2f45c4dd7ebafbecb183f231ae49c6f51831a7e06b39e388df4e7735610c29"
   },
   {
     "key": "lantern hagfish",
     "name": "Lantern Hagfish",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lantern Hagfish, creature type aberration, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lantern-hagfish-31557c29d650.webp",
+    "sha256": "f729a3128b492a604d6d95ed74447a62543183a27a504e7db0b716cd781771ea"
   },
   {
     "key": "larva",
     "name": "Larva",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Larva, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/larva-4e863ef038f8.webp",
+    "sha256": "ff31d68df456bd98239094bf9b7193c8b099ae83bf747d4042ab17b6b04ae9c0"
   },
   {
     "key": "laurie weathermay-foxgrove",
     "name": "Laurie Weathermay-Foxgrove",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Laurie Weathermay-Foxgrove, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/laurie-weathermay-foxgrove-d65be88753b8.webp",
+    "sha256": "fbaf9ccd2180bf3a8c9b4d567144fc38a2785c9f3f0c18f4617d3c6791909bda"
   },
   {
     "key": "lava keeper",
     "name": "Lava Keeper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lava Keeper, creature type elemental, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lava-keeper-7f4c10aacd0d.webp",
+    "sha256": "a41dfb8137bebb2224312b4ce17599513e626c6df5738b6f3001589d4abeac88"
   },
   {
     "key": "lawmage",
