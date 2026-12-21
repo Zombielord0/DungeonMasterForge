@@ -1787,31 +1787,41 @@
     "key": "koralk (harvester devil)",
     "name": "Koralk (Harvester Devil)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Koralk (Harvester Devil), creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/koralk-harvester-devil-5c623c876481.webp",
+    "sha256": "458d812448da18a6b9ad3f3a37c9175a0403fc027092d87f6519b44a1668cc1d"
   },
   {
     "key": "korex",
     "name": "Korex",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Korex, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/korex-f9d451efc0d7.webp",
+    "sha256": "afb6b60066607777e88a4fa3d24d2625987c45e25986a377d312012f94ff83b3"
   },
   {
     "key": "korred",
     "name": "Korred",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Korred. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/korred-a7874007d83e.webp",
+    "sha256": "1831bc5c13ca11a31f1e07b327c7d0356e4bf639c4259e5e121c31437b0afbb5"
   },
   {
     "key": "korrigan",
     "name": "Korrigan",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Korrigan, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/korrigan-225b834e90ad.webp",
+    "sha256": "9f8fb2eb8880cddf251e2dfd0667b738b92903c79fdb63005301f28def28363d"
   },
   {
     "key": "koschei",
     "name": "Koschei",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Koschei, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/koschei-50042be7ab66.webp",
+    "sha256": "f4f4a1d20e620ac46824fd0db7494f9505488da2b15c20b98a729426bcb69e27"
   },
   {
     "key": "kot bayun",
