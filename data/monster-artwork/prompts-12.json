@@ -1003,25 +1003,33 @@
     "key": "tough",
     "name": "Tough",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tough, creature type humanoid, size medium or small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tough-b181df9a22e9.webp",
+    "sha256": "739a8e480d84436a85411e54c23e5d4e694372d910f51339a951db3344ac2e0f"
   },
   {
     "key": "tough boss",
     "name": "Tough Boss",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tough Boss, creature type humanoid, size medium or small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tough-boss-e9362969d112.webp",
+    "sha256": "54c19739d398b78ed8b16c532f83ef6503600e1b8e77f8f07ab85851bd5da958"
   },
   {
     "key": "transcendent lunarchida",
     "name": "Transcendent Lunarchida",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Transcendent Lunarchida, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/transcendent-lunarchida-65eb5d087e03.webp",
+    "sha256": "f94fb7e171c3374a385ac966bc0c6345de589abe94f868698065869f73f463f8"
   },
   {
     "key": "transmuter",
     "name": "Transmuter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Transmuter. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/transmuter-7eddf7c77cfe.webp",
+    "sha256": "8144ca22984d54d2d5bc3433ccd917fb2a6ba02116798ffaa7c92dac33c9dd01"
   },
   {
     "key": "transmuter archmage",
