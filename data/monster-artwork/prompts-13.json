@@ -1351,19 +1351,25 @@
     "key": "yann-an-oed",
     "name": "Yann-An-Oed",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yann-An-Oed, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yann-an-oed-601ef41354fe.webp",
+    "sha256": "f2a56a078a1f55d40c80a490839dc831a23cb931ed100b052c2b827ba454a4d6"
   },
   {
     "key": "yaojing",
     "name": "Yaojing",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yaojing, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yaojing-934b2f41fb8a.webp",
+    "sha256": "0df914173bfc9f57eb6943ba3d824fce3a64df9ff87f6b1f7cc84878fcfde623"
   },
   {
     "key": "yathon",
     "name": "Yathon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yathon, creature type humanoid, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yathon-0827762bfa75.webp",
+    "sha256": "a6c1f60a6038018f2089fe71ce085826b853bfc7f3f592edd7052ed8d90e5860"
   },
   {
     "key": "yavalnoi",
