@@ -939,25 +939,33 @@
     "key": "tortle",
     "name": "Tortle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tortle. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tortle-597ddca732b7.webp",
+    "sha256": "853a380fcce7b59af3920add2c8b82cbcf36e612ce421cb8e2ea2eb126ccb470"
   },
   {
     "key": "tortle druid",
     "name": "Tortle Druid",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tortle Druid. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tortle-druid-991ac5093ed7.webp",
+    "sha256": "8b5658ff22fbce64bf7de10c1c720b249483c01015c7ddfdf47b5281c1b440ca"
   },
   {
     "key": "tosculi drone",
     "name": "Tosculi Drone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tosculi Drone, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tosculi-drone-c3e0e83e64bf.webp",
+    "sha256": "9b9a80ec22650461e02ca56c931b368d981323062f1c9e077ba71a9aa106662e"
   },
   {
     "key": "tosculi elite bow raider",
     "name": "Tosculi Elite Bow Raider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tosculi Elite Bow Raider, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tosculi-elite-bow-raider-74c6b3f0201b.webp",
+    "sha256": "12160740062241a7bf04f67cc2a67898992c5087b72154bb33491c5413d7a137"
   },
   {
     "key": "tosculi hive queen",
