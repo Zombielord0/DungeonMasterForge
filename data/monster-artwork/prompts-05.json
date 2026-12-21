@@ -1035,7 +1035,9 @@
     "key": "flame dragon wyrmling",
     "name": "Flame Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flame Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flame-dragon-wyrmling-e1e71a866b3c.webp",
+    "sha256": "a4e3ad1e7a466b9678c494e72beb73464cda4c11decbc610065505c5186adae6"
   },
   {
     "key": "flame eater swarm",
