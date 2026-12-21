@@ -283,25 +283,33 @@
     "key": "psychic vampire",
     "name": "Psychic Vampire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Psychic Vampire, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/psychic-vampire-5efca89f21a3.webp",
+    "sha256": "62aca430d205a8634c79f40b5ed825c677099d101138cf48d6a9feaafd67248a"
   },
   {
     "key": "pteranodon",
     "name": "Pteranodon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pteranodon, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pteranodon-c4a8543a4c65.webp",
+    "sha256": "aa90f1bdfc8cbf4a6a162b07130b71c78560f312203580a1775183022ab5021c"
   },
   {
     "key": "púca",
     "name": "Púca",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Púca, creature type fey, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/puca-bf214e22f238.webp",
+    "sha256": "e4667b9cd730b65b77c85340df5cd2cf0bd3214e128660ebb41b01d8661ac0a7"
   },
   {
     "key": "puffinfolk",
     "name": "Puffinfolk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Puffinfolk, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/puffinfolk-8ba42aafcd28.webp",
+    "sha256": "97aef2a6e65557aa232cb4a86072675e5c3980cdd724271535f3febb4f41d7f9"
   },
   {
     "key": "purple slime",
