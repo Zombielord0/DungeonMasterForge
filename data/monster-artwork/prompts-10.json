@@ -923,19 +923,25 @@
     "key": "red dragonflight dragon",
     "name": "Red Dragonflight Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Red Dragonflight Dragon, creature type dragon, size huge or gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/red-dragonflight-dragon-6fc2e98cbb0a.webp",
+    "sha256": "2b1f7c8b285756e8786cf824d4e4d70158b24124d3e2f4e60710ba5e67868ebf"
   },
   {
     "key": "red dragonflight drake",
     "name": "Red Dragonflight Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Red Dragonflight Drake, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/red-dragonflight-drake-ba07891db1ae.webp",
+    "sha256": "f6ddc96685fc65c921a3d7746c3280b160168744fa572bda00b29ffb70597cc0"
   },
   {
     "key": "red dragonflight whelp",
     "name": "Red Dragonflight Whelp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Red Dragonflight Whelp, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/red-dragonflight-whelp-8b6bf2177a56.webp",
+    "sha256": "def406713045d08d6a12ff96ef780e4fc30cc8da41147332b29a1b112810c26e"
   },
   {
     "key": "red greatwyrm",
