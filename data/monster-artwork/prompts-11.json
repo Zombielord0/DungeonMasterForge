@@ -1051,25 +1051,33 @@
     "key": "snow cat",
     "name": "Snow Cat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snow Cat, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snow-cat-50621d4356b1.webp",
+    "sha256": "f1e81de2551ae35132a23eb79529ccfde14871272a316926590586b236b4d81a"
   },
   {
     "key": "snow giant",
     "name": "Snow Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snow Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snow-giant-50829a06187c.webp",
+    "sha256": "198a763dc6d125049dd802da1e11269e143e76db120b27aa609f4e96241cc8c7"
   },
   {
     "key": "snow hag",
     "name": "Snow Hag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snow Hag, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snow-hag-6fdc2959bd57.webp",
+    "sha256": "c9c6381f6643d16819dea0a0da2faa2b7b90fd74291ff6aae84b5971ddc5c1bd"
   },
   {
     "key": "snow queen",
     "name": "Snow Queen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snow Queen, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snow-queen-7beacab5a5b4.webp",
+    "sha256": "dba06cd1feee1357f232075b0b213207080ce224a28db551b9fab4a3132ea8f5"
   },
   {
     "key": "snow terror",
