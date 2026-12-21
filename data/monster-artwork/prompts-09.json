@@ -1353,25 +1353,33 @@
     "key": "orca",
     "name": "Orca",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orca, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orca-9988eea4bf59.webp",
+    "sha256": "c4f6eb806344a7985424a0f2b74cfdac9194f81e9784a64c40401830d01bace6"
   },
   {
     "key": "orcus",
     "name": "Orcus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orcus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orcus-e0d675a38003.webp",
+    "sha256": "dcc9e0eef2a8dd960a67a0cf6f58d2db51bf1e02345270fceeaabad6ca385985"
   },
   {
     "key": "oread",
     "name": "Oread",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oread. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oread-7a362140c629.webp",
+    "sha256": "1e5ac438b4e570387c8005431751e6ff7f8d980198082777b4c5ada58d0c2aa7"
   },
   {
     "key": "orien enforcer",
     "name": "Orien Enforcer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Orien Enforcer, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/orien-enforcer-4fd13a549042.webp",
+    "sha256": "275722d342b2ac32767ddb4613913d2076109627874e8630136944a4c47519c4"
   },
   {
     "key": "oriq blood mage",
