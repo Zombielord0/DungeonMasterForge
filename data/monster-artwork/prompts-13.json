@@ -635,25 +635,33 @@
     "key": "wereraven",
     "name": "Wereraven",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wereraven, creature type monstrosity, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wereraven-51a9d0557249.webp",
+    "sha256": "ac05838f98d55a59de039932a73b521d7afb93677ea2857adc32fa3bd0d46ca5"
   },
   {
     "key": "wereshark",
     "name": "Wereshark",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wereshark, creature type humanoid, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wereshark-80d656077fc0.webp",
+    "sha256": "eaa28994f1b84611e58c1f238d454ab90b7957efb68b16d03be9249f0e458f08"
   },
   {
     "key": "weretiger",
     "name": "Weretiger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Weretiger, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/weretiger-0feb4a722396.webp",
+    "sha256": "c4c0d56218c83fc5857a446c7cbad65b5e2eeebae1c207758f7bd66042dfca94"
   },
   {
     "key": "werewolf",
     "name": "Werewolf",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Werewolf, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/werewolf-c9f648049f63.webp",
+    "sha256": "f121237d6c7680ff9f899ba8be55bbaaa2bfa4c78b8352d20199f5ea13588d54"
   },
   {
     "key": "werewyvern",
