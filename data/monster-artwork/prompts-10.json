@@ -1935,7 +1935,9 @@
     "key": "scitalis",
     "name": "Scitalis",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scitalis, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scitalis-46f04679fb05.webp",
+    "sha256": "3b0625d59496f74f59e1a400d1d7db1db73694adaf20e9cb138abfe753ed466a"
   },
   {
     "key": "scorch drake",
@@ -1947,7 +1949,9 @@
     "key": "scorchbringer guard",
     "name": "Scorchbringer Guard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scorchbringer Guard. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scorchbringer-guard-936367c6b05e.webp",
+    "sha256": "3ae02572e20c4664f7763631696fd2b0e7dc9ccb4eda3298c517a8d0fa0f4416"
   },
   {
     "key": "scorchrunner jackal",
