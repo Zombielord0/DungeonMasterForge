@@ -705,31 +705,41 @@
     "key": "lunar devil",
     "name": "Lunar Devil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lunar Devil, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lunar-devil-b62890d5eef0.webp",
+    "sha256": "c261f59fb2ecca230ce2224d27c92546fd691c1a7943894c14e1edf5535190ea"
   },
   {
     "key": "lunarian",
     "name": "Lunarian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lunarian, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lunarian-0090eb5100fe.webp",
+    "sha256": "f6312956d81e955c044ad8289b5de672d80d41a92d85fd0738358a47a21e817a"
   },
   {
     "key": "lycanthrope, werecrocodile",
     "name": "Lycanthrope, Werecrocodile",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lycanthrope, Werecrocodile, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lycanthrope-werecrocodile-679b99e59457.webp",
+    "sha256": "893e2269e1bf3fd5c88a048f56657da3566ead0efca8f6c05d8c5ae79007d65e"
   },
   {
     "key": "lycanthrope, wereotter",
     "name": "Lycanthrope, Wereotter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lycanthrope, Wereotter, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lycanthrope-wereotter-254bb0f2f2ad.webp",
+    "sha256": "8a26d05b2e0d93b6f679c8b5d97f74a175a7325d2be62247927ec02eba1521da"
   },
   {
     "key": "lymarien",
     "name": "Lymarien",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lymarien, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lymarien-986204a1e7c5.webp",
+    "sha256": "d7523ba55d4e40abb863b37eb32820983617fad4d6f038e5ce418650a311d2fc"
   },
   {
     "key": "lymarien swarm",
