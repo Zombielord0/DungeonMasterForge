@@ -1639,31 +1639,41 @@
     "key": "moloch",
     "name": "Moloch",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moloch. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moloch-8d69a1e8d921.webp",
+    "sha256": "7f1bb9e3ee97618e871fe404fa181498e25095b6a031510458beb058af69dd2e"
   },
   {
     "key": "molydeus",
     "name": "Molydeus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Molydeus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/molydeus-cb980167fbe5.webp",
+    "sha256": "7b9f76394d2087e06495078e9739f0f886808efc4c357c6fd24cc3134ae3006a"
   },
   {
     "key": "monarch skeleton",
     "name": "Monarch Skeleton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Monarch Skeleton, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/monarch-skeleton-e9401fac0885.webp",
+    "sha256": "7f2d99fb2f67da5507b28ccb2b3ec7f8f4a46f0df1506260053a305770c5b0f3"
   },
   {
     "key": "monkey king",
     "name": "Monkey King",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Monkey King, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/monkey-king-f1d80a85422c.webp",
+    "sha256": "aa687d219dff8fe158d31dfc4304dea953dc2939b639c041acb516a929bc39bb"
   },
   {
     "key": "monkey's bane vine",
     "name": "Monkey'S Bane Vine",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Monkey'S Bane Vine, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/monkeys-bane-vine-080c3499517f.webp",
+    "sha256": "5201fe715567fb06d996678fa530bd9eb7681075afa82d8e9c2960e1572296a6"
   },
   {
     "key": "monodrone",
