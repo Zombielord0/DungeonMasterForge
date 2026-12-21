@@ -1543,25 +1543,33 @@
     "key": "unspeakable horror",
     "name": "Unspeakable Horror",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Unspeakable Horror, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/unspeakable-horror-2a3f8b3b76f9.webp",
+    "sha256": "9963589c6a742aa978fc4b5f9f53e95a775338ac00b2468b97644ed59d182687"
   },
   {
     "key": "uraeus",
     "name": "Uraeus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Uraeus, creature type celestial, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/uraeus-525f744d7c0b.webp",
+    "sha256": "4eb6eaa8e9997552b3439ac0e2ffa4a7279ca396ec2fc4976b5eac2a58963f9c"
   },
   {
     "key": "uridimmu",
     "name": "Uridimmu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Uridimmu, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/uridimmu-6103b16e3c17.webp",
+    "sha256": "5928228050bcf2b6f12d59903072acdb9eeae8144262996c24c821fe29a77771"
   },
   {
     "key": "urochar",
     "name": "Urochar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Urochar, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/urochar-dd55ee7deafe.webp",
+    "sha256": "b420465d4805e71ecaa11130164704b470628c2eccf76bad62670ae17f2306d3"
   },
   {
     "key": "urochar (strangling watcher)",
