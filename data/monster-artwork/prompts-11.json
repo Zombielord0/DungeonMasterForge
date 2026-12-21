@@ -827,25 +827,33 @@
     "key": "skin bat",
     "name": "Skin Bat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Skin Bat, creature type undead, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/skin-bat-37985edfb27e.webp",
+    "sha256": "582c591e97fccb75bd7405310d6819de20a05374ba2b59eebbc6bda9c14d210a"
   },
   {
     "key": "skitterhaunt",
     "name": "Skitterhaunt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Skitterhaunt, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/skitterhaunt-f852714532b2.webp",
+    "sha256": "e9a4b3d675d40477a4303cabb02408467392e1c4768a4f31d5f4697843197cb5"
   },
   {
     "key": "skittering horror",
     "name": "Skittering Horror",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Skittering Horror. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/skittering-horror-1849ed41adf9.webp",
+    "sha256": "bdd5c508ea981d834eaaf6f25583a73f4b7c8ce360a1923f2af7e6e523a77726"
   },
   {
     "key": "skulk",
     "name": "Skulk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Skulk. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/skulk-dd3babcf3bae.webp",
+    "sha256": "b8af69bdd1f8feef0b74681e14be097e50530b680e38f0a8c0fa6d6eecb188b9"
   },
   {
     "key": "skull drake",
