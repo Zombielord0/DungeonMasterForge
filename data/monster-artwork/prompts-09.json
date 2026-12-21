@@ -1893,25 +1893,33 @@
     "key": "pillar of the lost magocracy",
     "name": "Pillar of the Lost Magocracy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pillar of the Lost Magocracy, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pillar-of-the-lost-magocracy-1ff2a726f171.webp",
+    "sha256": "bdcfe9597ca9b1a3999fa9530b8c3309f72bf5bf87b4b1127b14c6fe687a19e3"
   },
   {
     "key": "pine doom",
     "name": "Pine Doom",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pine Doom, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pine-doom-545cbe755f48.webp",
+    "sha256": "672de1dfd267e24a27605f2f990b0d4dc41d4b2e26933bddb2e984f613f63c96"
   },
   {
     "key": "piranha",
     "name": "Piranha",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Piranha, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/piranha-253940aa05c0.webp",
+    "sha256": "33385e745e65306bd886daaf259857aed9828f2a4a620c5aaafcccc3e4cec147"
   },
   {
     "key": "pirate",
     "name": "Pirate",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pirate, creature type humanoid, size medium or small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pirate-8e5e4313bc4c.webp",
+    "sha256": "bd1b858a28768846b1cd89a8bd32b5500d3f409a9aa90053ff84f7dd4dbb6916"
   },
   {
     "key": "pirate admiral",
