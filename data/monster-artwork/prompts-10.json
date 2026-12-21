@@ -1593,25 +1593,33 @@
     "key": "salt devil",
     "name": "Salt Devil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Salt Devil, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/salt-devil-551adab8e437.webp",
+    "sha256": "44522fba709543c77c44cc464932f8cfd387866642f3a24f88bd37d00a6451a5"
   },
   {
     "key": "salt golem",
     "name": "Salt Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Salt Golem, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/salt-golem-58b32e32dfb1.webp",
+    "sha256": "d6cf8e75ba4144faeb73ed307c2299a1dab4c799442abed9939da4291f74766f"
   },
   {
     "key": "sammael",
     "name": "Sammael",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sammael, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sammael-d0b79916bc4a.webp",
+    "sha256": "f6d5187fb956f599fa84b2cdc9ca3e9a31e232a4cb272f4a567a8fb795018a8b"
   },
   {
     "key": "sammaster (dracolich form)",
     "name": "Sammaster (Dracolich Form)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sammaster (Dracolich Form), creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sammaster-dracolich-form-32654e850c2e.webp",
+    "sha256": "ce89bed55a77c0be82415947e5e9dcb5e91c13c0da18077eb8827c3e99cebd8b"
   },
   {
     "key": "sammaster (lich form)",
