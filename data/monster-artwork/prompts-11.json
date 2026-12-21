@@ -1339,7 +1339,9 @@
     "key": "spider",
     "name": "Spider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spider, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spider-5ffdc4d94403.webp",
+    "sha256": "f22ce8b05e65e11898b29eb301579b3e1a7a6bc546db82342fe482220028dd36"
   },
   {
     "key": "spider drake",
