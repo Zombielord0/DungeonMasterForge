@@ -1387,31 +1387,41 @@
     "key": "kapi",
     "name": "Kapi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kapi, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kapi-d34eba0b7ccb.webp",
+    "sha256": "520850c301bb8a350d1eaa7424d5f8a8909af58318a6e6c4d2d55232a72cef73"
   },
   {
     "key": "kappa",
     "name": "Kappa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kappa, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kappa-c0fb7655ca6c.webp",
+    "sha256": "539370c012e7d3caa37f4fb02203f413e9795cbbf620aa390b38bc8315ffd0a9"
   },
   {
     "key": "karakura",
     "name": "Karakura",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Karakura, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/karakura-0a8a61f73749.webp",
+    "sha256": "34402cfc54a3b78e5a870d77291fa949e176b350629e840979b186bed7f18abb"
   },
   {
     "key": "karas chembryl",
     "name": "Karas Chembryl",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Karas Chembryl, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/karas-chembryl-acfd170a4822.webp",
+    "sha256": "2c4f14b97bb56ccd5add6ec267e1fb7bd75d4d088013ea5a23f15cd09d3c3866"
   },
   {
     "key": "karkadann",
     "name": "Karkadann",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Karkadann, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/karkadann-d2f0aead9596.webp",
+    "sha256": "aa5c6ca7e399d48de4ebfa3e9b2172f8a4ac1b52f52e72c24432be4f1c41a63a"
   },
   {
     "key": "karrnathi undead soldier",
