@@ -1991,6 +1991,8 @@
     "key": "vexxeh",
     "name": "Vexxeh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vexxeh, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vexxeh-6fc1fb9d8198.webp",
+    "sha256": "6f68914362fa3eed3db7f936c6d833c4307441139b2025099be8b4c5e37ec597"
   }
 ]
