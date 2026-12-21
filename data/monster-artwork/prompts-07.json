@@ -35,31 +35,41 @@
     "key": "hill giant",
     "name": "Hill Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hill Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hill-giant-8f3636b41169.webp",
+    "sha256": "aaa4bebb299e8c4d3ad32d13be7d1a89f085078dfa7c202cde52d510a8116741"
   },
   {
     "key": "hill giant avalancher",
     "name": "Hill Giant Avalancher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hill Giant Avalancher. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hill-giant-avalancher-54dbee422aa8.webp",
+    "sha256": "f9552edf8a4c10b756f0e5983c61c619dfa4cba92be2fe73bd3569c5614c87ea"
   },
   {
     "key": "hinderling",
     "name": "Hinderling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hinderling, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hinderling-0fe18598d1c7.webp",
+    "sha256": "51c3b9be631be4663a0214dafb45bb9dc8819b86c10e1ec57a4a56c8c4417551"
   },
   {
     "key": "hinn",
     "name": "Hinn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hinn, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hinn-a4edcb017ff7.webp",
+    "sha256": "b60edceaf286a34e05ccb114fd9df808a87edda502db3cc18127eb6ad42b0f87"
   },
   {
     "key": "hippocamp",
     "name": "Hippocamp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hippocamp. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hippocamp-859506e9af1e.webp",
+    "sha256": "53c219fa047cd45a4b2a1d7ce7494871ca81f8b1af06998a39dc0822b80a4c6c"
   },
   {
     "key": "hippocampus",
