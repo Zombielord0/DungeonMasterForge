@@ -1807,25 +1807,33 @@
     "key": "savior lumen",
     "name": "Savior Lumen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Savior Lumen, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/savior-lumen-2fbb42f7e9e1.webp",
+    "sha256": "53d5271aa9c563417a6bdd25c0df76b4d7a5df31e4e37443632aa1b562c0bae9"
   },
   {
     "key": "sazakan",
     "name": "Sazakan",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sazakan, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sazakan-f915c46ca411.webp",
+    "sha256": "7f5ee06fad6797a5bf29c6771e16c25c4a84553a6a1c67f7ac2a6b5f0d6e9464"
   },
   {
     "key": "scarab, ruin",
     "name": "Scarab, Ruin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scarab, Ruin, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scarab-ruin-9da54e8f779a.webp",
+    "sha256": "519ddaf176f8289c8e24873edb2af6228f0c7de6e171dec031e0b6c6105047b7"
   },
   {
     "key": "scarab, suncatcher",
     "name": "Scarab, Suncatcher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scarab, Suncatcher, creature type beast, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scarab-suncatcher-c3c01e12b9bb.webp",
+    "sha256": "b6cde0baf0c80298f8ba3eb4400298337e2e9ddae56b4cab6b9980c86fb6e065"
   },
   {
     "key": "scarecrow",
