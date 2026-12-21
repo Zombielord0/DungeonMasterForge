@@ -523,25 +523,33 @@
     "key": "tatzelwurm",
     "name": "Tatzelwurm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tatzelwurm, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tatzelwurm-4c1e3076c1b2.webp",
+    "sha256": "f87cebfd4d89fccff83b8fc36028171ebebe4d6aa91efe68e927dbe4189ac074"
   },
   {
     "key": "tembril",
     "name": "Tembril",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tembril, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tembril-467e78ac07b6.webp",
+    "sha256": "cf9c4cc3f9a75be7ddcfcde3fb1e3790acd8a54c9c99541b86b0823f7cfe64eb"
   },
   {
     "key": "tempest spirit",
     "name": "Tempest Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tempest Spirit. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tempest-spirit-5dc137b1738b.webp",
+    "sha256": "21b47e741bb7928e2dc745cdbf6cb04bf4671001f5ad53c75bccd6f3d1c3a1da"
   },
   {
     "key": "temple dog",
     "name": "Temple Dog",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Temple Dog, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/temple-dog-4d9bc99ca66c.webp",
+    "sha256": "b7741de73faa20ea8ff618477c4dd9ab901ce03c35c027581a3abc520cb967dd"
   },
   {
     "key": "tendril puppet",
