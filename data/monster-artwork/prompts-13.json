@@ -123,25 +123,33 @@
     "key": "virtuoso lich",
     "name": "Virtuoso Lich",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Virtuoso Lich, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/virtuoso-lich-0a8875396970.webp",
+    "sha256": "797e3b49399e11f1442c3b2e4d528c41514666cea2398d7a4548c5e30f2f9357"
   },
   {
     "key": "vladeska drakov",
     "name": "Vladeska Drakov",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vladeska Drakov, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vladeska-drakov-f7a1400f297b.webp",
+    "sha256": "ce61f51f4fffae9302ade5d95b6002d698c3a022280c76e4eb89a5dd88e6ec99"
   },
   {
     "key": "void constructor",
     "name": "Void Constructor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Void Constructor, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/void-constructor-897a5d213816.webp",
+    "sha256": "974f7494e60285c5350ebb5e931944b485b6cd3046e8ca3b7f0647025c3fdde9"
   },
   {
     "key": "void dragon wyrmling",
     "name": "Void Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Void Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/void-dragon-wyrmling-8a512340af5e.webp",
+    "sha256": "ab7758e465bc8755708504be86b17fd63b451357a0534804fd308477fb95d335"
   },
   {
     "key": "void giant",
