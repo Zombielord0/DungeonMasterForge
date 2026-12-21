@@ -1831,25 +1831,33 @@
     "key": "vanara",
     "name": "Vanara",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vanara, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vanara-97edecd992bd.webp",
+    "sha256": "1639d74811c8f6253c6db40ea49c1357c645894ddff023c2c3218be8554d82e4"
   },
   {
     "key": "vangsluagh",
     "name": "Vangsluagh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vangsluagh, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vangsluagh-fd47b73f5486.webp",
+    "sha256": "847f7334452acf82c5d7a253a6b32157f02d59d2dbc1330d9832f13c92861ffe"
   },
   {
     "key": "vapor lynx",
     "name": "Vapor Lynx",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vapor Lynx, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vapor-lynx-e71b961f7aae.webp",
+    "sha256": "37d2ce0a4de55c9318be5a8157e746d743ec205d9f66011072eb009d60c79d54"
   },
   {
     "key": "vargouille",
     "name": "Vargouille",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vargouille. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vargouille-23042a0e6b42.webp",
+    "sha256": "585eb9b8e91ffc44e1cef8117039c015eff83ec69e17dd79f5e6e6e0179250b6"
   },
   {
     "key": "vegepygmy",
