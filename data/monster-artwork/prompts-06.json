@@ -981,31 +981,41 @@
     "key": "gold-forged sentinel",
     "name": "Gold-Forged Sentinel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gold-Forged Sentinel. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gold-forged-sentinel-79a30b6fe785.webp",
+    "sha256": "126a7fe24a4937ae820f59da7f73c94d08863bbadab5ee5da5c42fdb08fac424"
   },
   {
     "key": "golem, barnyard",
     "name": "Golem, Barnyard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Golem, Barnyard, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/golem-barnyard-5ff980e26e6a.webp",
+    "sha256": "e249640dd8c732446029f5bd4dc78db12d5c974f6c04f551ce0c5fbb82eb7837"
   },
   {
     "key": "golem, chain",
     "name": "Golem, Chain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Golem, Chain, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/golem-chain-eed0b9d82cb3.webp",
+    "sha256": "d92e00390102b8146416ea331dcf5fedc4e064ab9aaae85f1f2dc63b45a6e755"
   },
   {
     "key": "golem, ice",
     "name": "Golem, Ice",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Golem, Ice, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/golem-ice-d8baa0bcf2e5.webp",
+    "sha256": "050e3944f29c46b20c33ed6f57654a5fc93d504972a77f47dea7d28ff75826c0"
   },
   {
     "key": "golem, origami",
     "name": "Golem, Origami",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Golem, Origami, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/golem-origami-3245d57f5385.webp",
+    "sha256": "8a6f9c2f8cbc7d91b032a0220f8f61e5b546f2341569b0194e8333db4eba14cb"
   },
   {
     "key": "golem, tar",
