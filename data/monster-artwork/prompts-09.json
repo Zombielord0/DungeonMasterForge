@@ -115,31 +115,41 @@
     "key": "myrmex, young",
     "name": "Myrmex, Young",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Myrmex, Young, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/myrmex-young-d67c16c4af57.webp",
+    "sha256": "9980595d5eea91d54fabd5d31082283e1c824ca96802b011f699348439aa68b8"
   },
   {
     "key": "mystic",
     "name": "Mystic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mystic, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mystic-aa044456c25e.webp",
+    "sha256": "50c269d279799855abdc45db88cd9a60bfb1743d3d9e3aeb091fb25a1bec46ab"
   },
   {
     "key": "mytholabe",
     "name": "Mytholabe",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mytholabe, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mytholabe-9d2997622b8a.webp",
+    "sha256": "a8be8b0d4ace67f353ad166b4e5fe64dfc9a69acab940be590a282d7ef045f84"
   },
   {
     "key": "n'raqi faceless general",
     "name": "N'raqi Faceless General",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of N'raqi Faceless General, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nraqi-faceless-general-13fd7600b7ff.webp",
+    "sha256": "b227ee78a296f08e5ec6b8b701c2d67aa93f187dc61ebc7aa10e713280952199"
   },
   {
     "key": "n'raqi faceless one",
     "name": "N'raqi Faceless One",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of N'raqi Faceless One, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nraqi-faceless-one-9e3b4f32a0fe.webp",
+    "sha256": "d3ae3aa9163b9e12c2f276027102bf0d4464c0d643eff44c68c797b7b2cf866e"
   },
   {
     "key": "nabassu",
