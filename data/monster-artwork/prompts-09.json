@@ -1733,25 +1733,33 @@
     "key": "performer legend",
     "name": "Performer Legend",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Performer Legend, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/performer-legend-fb7d7ba1c3d9.webp",
+    "sha256": "08f340b4c9cbaf82c5531d7696bd3c851a8dc92310f0c9459f2b2437e4d6b58b"
   },
   {
     "key": "performer maestro",
     "name": "Performer Maestro",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Performer Maestro, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/performer-maestro-4695ddc266a1.webp",
+    "sha256": "3f7bdf490dfe168ceb15e11a0151b781783cdcd81d108a1e9b1ab95f6575a0c5"
   },
   {
     "key": "peri",
     "name": "Peri",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Peri, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/peri-227f057f7c88.webp",
+    "sha256": "bc08395438814b9822059dc751795ce35536217e2b08dae1d87a1eb6efc2771d"
   },
   {
     "key": "peryton",
     "name": "Peryton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Peryton, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/peryton-7248c4f08bc6.webp",
+    "sha256": "e7dfa2503a0f491ab06be6e9896d57cbbcdb4a2bb7ef245aa9dbf6ce201df2e3"
   },
   {
     "key": "pescavitus",
