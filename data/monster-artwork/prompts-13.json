@@ -91,25 +91,33 @@
     "key": "vines of nemthyr",
     "name": "Vines of Nemthyr",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vines of Nemthyr, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vines-of-nemthyr-f6bc04232386.webp",
+    "sha256": "3afd95570cb30941da824e696cc313c8a578110db9e3563443d3136d77ceb425"
   },
   {
     "key": "vinx",
     "name": "Vinx",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vinx, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vinx-6eb7fae87eb0.webp",
+    "sha256": "cd107db2f25db7e03504e77b1e5959dd579e5acb046045fbb550d930969f29d1"
   },
   {
     "key": "violet fungus",
     "name": "Violet Fungus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Violet Fungus, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/violet-fungus-dd8454326786.webp",
+    "sha256": "f79652863b2e98adc09edabffc69e5d430f6de1f2c326adc3b89e789648a1cea"
   },
   {
     "key": "violet fungus necrohulk",
     "name": "Violet Fungus Necrohulk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Violet Fungus Necrohulk, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/violet-fungus-necrohulk-2a924b3d8afd.webp",
+    "sha256": "f588c06f225ed31f95adbccf31515ef33e9eea6f9b64ebcfd3ebef03008d2d58"
   },
   {
     "key": "virtuoso lich",
