@@ -971,31 +971,41 @@
     "key": "oculo swarm",
     "name": "Oculo Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oculo Swarm, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oculo-swarm-31c170c2b8f4.webp",
+    "sha256": "42ca8afd36349320e082d9267602eeb03b520f69423611078c8f3015dbf52231"
   },
   {
     "key": "offal walker",
     "name": "Offal Walker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Offal Walker, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/offal-walker-6f12c3b4aef8.webp",
+    "sha256": "0cb17e7acd5c05bc71fbf9d6743c7b35b3abb9546c1df6c054d01e8b7f218e45"
   },
   {
     "key": "ogre",
     "name": "Ogre",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-fef8cc658b7f.webp",
+    "sha256": "b661109d686cf9d1c938b22c0dfa3290a3a2773867bc0c147e7523b677134f63"
   },
   {
     "key": "ogre battering ram",
     "name": "Ogre Battering Ram",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre Battering Ram. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-battering-ram-c0b80692554d.webp",
+    "sha256": "e17694a79c2f74a3bcf50dafeb2e81c718db5669d47d701f1fb50ba850edfc66"
   },
   {
     "key": "ogre bolt launcher",
     "name": "Ogre Bolt Launcher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ogre Bolt Launcher. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ogre-bolt-launcher-7b41b75bd03f.webp",
+    "sha256": "e52ed9059b958c76f1ba4a7620ad9e52b0ce30923e1e85743ee6e959526fdb21"
   },
   {
     "key": "ogre chain brute",
