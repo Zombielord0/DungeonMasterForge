@@ -843,31 +843,41 @@
     "key": "incarnation of transience",
     "name": "Incarnation of Transience",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Incarnation of Transience, creature type fey, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/incarnation-of-transience-759dfbf6e247.webp",
+    "sha256": "d5f97a6267f4c1082e2aafa2d88260df8d764d88c9c51aafe5f1f7b9605344fe"
   },
   {
     "key": "incarnation of vibrance",
     "name": "Incarnation of Vibrance",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Incarnation of Vibrance, creature type fey, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/incarnation-of-vibrance-55e1460f1b5d.webp",
+    "sha256": "12d0408a7019734915fb0701c2ceb492ed0e485558a733aadc415abcb409f429"
   },
   {
     "key": "incinis",
     "name": "Incinis",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Incinis, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/incinis-3d23cb169532.webp",
+    "sha256": "cb3d9df8a6441caa9539018a0b3e003e35edd2c97e982d3add571fb9630e22e9"
   },
   {
     "key": "incubus",
     "name": "Incubus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Incubus, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/incubus-ffea1013dc2a.webp",
+    "sha256": "d27c7fdf837710c54bf8a0fc61454661d5e57c48988081df70978713f42be0e7"
   },
   {
     "key": "indentured spirit",
     "name": "Indentured Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Indentured Spirit. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/indentured-spirit-810f13029940.webp",
+    "sha256": "835deff6b3ba639a77ab52cfc475e14a8c9476f74e3d437c95c64609e4078eb3"
   },
   {
     "key": "infernal",
