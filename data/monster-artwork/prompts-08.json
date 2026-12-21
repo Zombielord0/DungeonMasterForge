@@ -1185,31 +1185,41 @@
     "key": "mechanostrider",
     "name": "Mechanostrider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mechanostrider, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mechanostrider-d86e39a1084c.webp",
+    "sha256": "029ef5c310bc89f2bab02c04dcf1fa1a69253a1ad2a5bec526056699164826c1"
   },
   {
     "key": "mechuiti",
     "name": "Mechuiti",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mechuiti, creature type fiend, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mechuiti-25467d3556bf.webp",
+    "sha256": "23c0fed8cb04f229efdb8d38bf912da22d278b7e6ac1a425d8c345a2b46bffa7"
   },
   {
     "key": "medani inquisitive",
     "name": "Medani Inquisitive",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Medani Inquisitive, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/medani-inquisitive-cf30128013e6.webp",
+    "sha256": "e75c3b2e3343efd04d5e33a084d807735b8f9d0db8f34bfaf5fa8e037c2c6789"
   },
   {
     "key": "medusa",
     "name": "Medusa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Medusa, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/medusa-aae2c681b1cd.webp",
+    "sha256": "a9008752169fe36f9ca58521028123444bf67bb07d7b4fb4cd0cafe2b44469c8"
   },
   {
     "key": "meenlock",
     "name": "Meenlock",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Meenlock. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/meenlock-4d957bfc7c4d.webp",
+    "sha256": "71a3544b5bf802a7b5925e7ece302a132382b8059e9e8c38dd5529b6b89974e8"
   },
   {
     "key": "meerkat",
