@@ -1479,25 +1479,33 @@
     "key": "undercity medusa",
     "name": "Undercity Medusa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Undercity Medusa. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/undercity-medusa-f1e6f739ae2c.webp",
+    "sha256": "d059ef323e9313e27760a0c1bd0460fbdec31057586925000a092447373db167"
   },
   {
     "key": "underworld cerberus",
     "name": "Underworld Cerberus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Underworld Cerberus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/underworld-cerberus-fc5bb10ec522.webp",
+    "sha256": "13a347e16e39184860dabf57fd329ed324243364b9fb5c3c7ac623960edee93b"
   },
   {
     "key": "underworld sentinel",
     "name": "Underworld Sentinel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Underworld Sentinel, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/underworld-sentinel-071d030903fa.webp",
+    "sha256": "52c53ec500817c1cc56004461f2fefc0eb5c0330c74c4f9620499c936576d296"
   },
   {
     "key": "undying councilor",
     "name": "Undying Councilor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Undying Councilor. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/undying-councilor-8f41171a8b99.webp",
+    "sha256": "7686b54166c42a7b0940a078faee58b9177fda972cd68fcff09406833e640ed0"
   },
   {
     "key": "undying soldier",
