@@ -235,31 +235,41 @@
     "key": "hollow dragon",
     "name": "Hollow Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hollow Dragon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hollow-dragon-c60fb90a6aad.webp",
+    "sha256": "018622e069576ee314fa4934005b9bf7b8eb61f1fc57089239b72927a07ed4e0"
   },
   {
     "key": "homunculus",
     "name": "Homunculus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Homunculus, creature type construct, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/homunculus-ed71fd49db27.webp",
+    "sha256": "4ff7a52a6f6f773fff7a75114ffb5d23f0fc2d649ef1fd27769867940206481a"
   },
   {
     "key": "homunculus servant",
     "name": "Homunculus Servant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Homunculus Servant. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/homunculus-servant-6a9b0bd9fbe8.webp",
+    "sha256": "b713ab1f582913e5d4ae1fcb9ebafa3c1f4aad4dc11f13c1e2b4163f50a0aeb9"
   },
   {
     "key": "hongaek",
     "name": "Hongaek",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hongaek, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hongaek-760fcd366a97.webp",
+    "sha256": "39ced5c9c59fee184a89e01db52aa620a720d153c954fb736b9a6535ff2a06d8"
   },
   {
     "key": "hooden horse",
     "name": "Hooden Horse",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hooden Horse, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hooden-horse-203d954fe2fc.webp",
+    "sha256": "1a4c65ef11ace6a5e6a777fc4475690531b93d0ae57e63ce8dcf105ed6ed33a3"
   },
   {
     "key": "hook horror",
