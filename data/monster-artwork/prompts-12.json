@@ -1671,25 +1671,33 @@
     "key": "valkruung",
     "name": "Valkruung",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Valkruung, creature type monstrosity, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/valkruung-2470e336a921.webp",
+    "sha256": "462ce96b54301b396835a34b0033889158b0e8a21e2532c0a3aadf9626e49227"
   },
   {
     "key": "valkyrie",
     "name": "Valkyrie",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Valkyrie, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/valkyrie-48d9d0d48405.webp",
+    "sha256": "726d65acd3cf38ae5ba0361b04ab4c59bb50fa46d513deecaba4a5cc08dae6c5"
   },
   {
     "key": "vallowex",
     "name": "Vallowex",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vallowex, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vallowex-ce032f38e9ef.webp",
+    "sha256": "9027b1db3f2b9654b0f12a47077fbc8629acff5e5a952f15c287cc8f14458c71"
   },
   {
     "key": "vampire",
     "name": "Vampire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-50b95ada6b1b.webp",
+    "sha256": "5976b15e69cc25be9ac0b95d5c24f66f16d0f3efdd69763c69a6bf09d365494a"
   },
   {
     "key": "vampire familiar",
