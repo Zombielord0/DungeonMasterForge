@@ -1637,25 +1637,33 @@
     "key": "young sea dragon",
     "name": "Young Sea Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Sea Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-sea-dragon-d503ff3d0bfe.webp",
+    "sha256": "025aaa2a8219800527f8ddd84ae385c1b34fd18317bf65c863fc0eae0af8a2d1"
   },
   {
     "key": "young sea serpent",
     "name": "Young Sea Serpent",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Sea Serpent. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-sea-serpent-6cb325ba3665.webp",
+    "sha256": "8f01fe1a1b2a217743904525e007bb7c013f21134e2a237fa0494b034b9bd3e5"
   },
   {
     "key": "young silver dragon",
     "name": "Young Silver Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Silver Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-silver-dragon-83d3d3e14300.webp",
+    "sha256": "85ae8766acb9f1434cff5328a2297d2962e5ef3fde2e8799bf15307dde1c74d8"
   },
   {
     "key": "young spinosaurus",
     "name": "Young Spinosaurus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Spinosaurus, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-spinosaurus-98ca1b3ab2c5.webp",
+    "sha256": "16fda932eb01fbfd13a78adbd847bac1e8a556aa209fa556894813ad06800d35"
   },
   {
     "key": "young spirit dragon",
