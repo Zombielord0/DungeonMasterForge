@@ -571,31 +571,41 @@
     "key": "nimblewright guard",
     "name": "Nimblewright Guard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nimblewright Guard, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nimblewright-guard-6f6624dc9f4b.webp",
+    "sha256": "a9a9dbeda08f8c17dbe17f5e76fc19b4c3012105f0f013158c576867d4010c7f"
   },
   {
     "key": "nimblewright hulk",
     "name": "Nimblewright Hulk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nimblewright Hulk, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nimblewright-hulk-301ff2df1dfd.webp",
+    "sha256": "fea69083824145e682497220217737ded7fed72d37b1f0fcce148961ed3169ab"
   },
   {
     "key": "nimblewright steed",
     "name": "Nimblewright Steed",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nimblewright Steed, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nimblewright-steed-e8fdd00155de.webp",
+    "sha256": "d8e96f82689a361d7819b9fd5cbcb84261c775a8cc326fa41f8a2dc1245e0c13"
   },
   {
     "key": "ningyo",
     "name": "Ningyo",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ningyo, creature type aberration, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ningyo-2b0d2ac01b77.webp",
+    "sha256": "d42ad14f913b8bb262c773694ac2498ea2f285200151c6bb29ca759d7d8beb71"
   },
   {
     "key": "niv-mizzet",
     "name": "Niv-Mizzet",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Niv-Mizzet. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/niv-mizzet-858c96be47d4.webp",
+    "sha256": "e3992a9e1152606fc168b8bb947789285dbc838cbf132b16c2a1b382edd7f1a1"
   },
   {
     "key": "nivix cyclops",
