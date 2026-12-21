@@ -1639,25 +1639,33 @@
     "key": "valenar hawk",
     "name": "Valenar Hawk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Valenar Hawk. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/valenar-hawk-79aa426f6e32.webp",
+    "sha256": "30147342c8e8ee42c16112ce15394e75ac6e4806fd5fbde7e468b3ae1964e713"
   },
   {
     "key": "valenar hound",
     "name": "Valenar Hound",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Valenar Hound. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/valenar-hound-fab42bfc70ec.webp",
+    "sha256": "73dff435a58ef7e29499e21a4908f1257775f8e33c930aeeabb6d260483232c5"
   },
   {
     "key": "valenar steed",
     "name": "Valenar Steed",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Valenar Steed. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/valenar-steed-c68b1c959685.webp",
+    "sha256": "ada123255ae9520b0dc819deb6cfc748f19085403a412edd42448f858983986a"
   },
   {
     "key": "valindra shadowmantle",
     "name": "Valindra Shadowmantle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Valindra Shadowmantle, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/valindra-shadowmantle-46592b8dbb60.webp",
+    "sha256": "4f5cc55d2baa124429b754bc4d3b90b22ca8716520b70137069e5de120987d86"
   },
   {
     "key": "valkruung",
