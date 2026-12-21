@@ -1163,25 +1163,33 @@
     "key": "troll",
     "name": "Troll",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Troll, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/troll-0c9151fe4367.webp",
+    "sha256": "c068cb83cf2a3f78b6f0dc6452e51fa9228e0e223b1b283cc8262bc1b4df6ec9"
   },
   {
     "key": "troll amalgam",
     "name": "Troll Amalgam",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Troll Amalgam. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/troll-amalgam-c0b16874db65.webp",
+    "sha256": "badc5bb8b397d08089ba7cc75a2bad3d7ec2c6147d22bd3ed4e30a803a8dccc8"
   },
   {
     "key": "troll limb",
     "name": "Troll Limb",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Troll Limb, creature type giant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/troll-limb-ed05dc84237c.webp",
+    "sha256": "fa33e81ef2e6239302db7a0a62a85c718d3e70d2256a777aadd04bd643b85da8"
   },
   {
     "key": "troll mutate",
     "name": "Troll Mutate",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Troll Mutate. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/troll-mutate-36a6d82bb23f.webp",
+    "sha256": "95adb7babfbe3ef46bce3e657f4c5867cb67d3fc45923325fd9afa834b63c929"
   },
   {
     "key": "troll, breakwater",
