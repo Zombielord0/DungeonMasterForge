@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T13:12:25.015Z",
+  "updatedAt": "2026-12-21T14:24:07.937Z",
   "entries": [
     {
       "name": "Ape, Giant",
@@ -61,6 +61,11 @@
       "name": "Red Greatwyrm",
       "status": "generation-blocked",
       "reason": "Image provider rejected the generation request. No artwork was returned. Remains pending for authorized review."
+    },
+    {
+      "name": "Sarrukh Tyrant",
+      "status": "generation-blocked",
+      "reason": "Image generation provider rejected the request on safety grounds. Awaiting approved alternative artwork or provider review."
     }
   ],
   "verification": {
