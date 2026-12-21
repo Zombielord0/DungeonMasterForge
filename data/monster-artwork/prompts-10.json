@@ -1529,25 +1529,33 @@
     "key": "sahuagin priest",
     "name": "Sahuagin Priest",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sahuagin Priest, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sahuagin-priest-50410a8ab360.webp",
+    "sha256": "84155219fcb67764087d29777a3e4ac1142c52c0080ac552b271fcf4222a5619"
   },
   {
     "key": "sahuagin priestess",
     "name": "Sahuagin Priestess",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sahuagin Priestess. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sahuagin-priestess-255dd7b8389f.webp",
+    "sha256": "60f45d9380ea0371fa569598ead60a91b04405b5495c3fb9032ab026a469a332"
   },
   {
     "key": "sahuagin warrior",
     "name": "Sahuagin Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sahuagin Warrior, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sahuagin-warrior-482e8ebc8867.webp",
+    "sha256": "c3f1f6d1bf5234c9d096f1f27f4692a097a53930308fa0312eff4dd50fb1f21d"
   },
   {
     "key": "saidra d'honaire",
     "name": "Saidra d'Honaire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Saidra d'Honaire, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/saidra-dhonaire-1791cf3a5ec5.webp",
+    "sha256": "560d7327214b754a12d1393df07088761c473cb168d48ef331752d7491804bf8"
   },
   {
     "key": "salamander",
