@@ -186,6 +186,7 @@ To find a function, search `src/app/` (for example `grep -n "function pcLevelTo"
   - `public/assets/spells|monsters|items.<fingerprint>.js` from `data/*.json` (each sets `DMDATA.<key>` to the JSON as text), and `extra-*.<fingerprint>.js` from the extra books;
   - `public/credits.html` (the extra books' credits and licences) from `data/extra-books.json`;
   - `public/index.html` from `src/index.html`, and `public/sw.js` from `src/sw.js`, pointing at those names.
+  - `.dev/reports/` (not in git, not published): the maintainers' reports `compendium-coverage.json` and `monster|spell|item-content-audit.json`. They were in `public/` until 2026-12-21.
 - **These are build output and aren't in git.** Edit `src/` and `data/`. Every `npm run test:…` and `npm run dev` builds first, so tests always run the current code.
 - The fingerprint is a short code made from the file's contents. Netlify serves `/assets/*` with a one-year cache, and the service worker keeps those files without asking the server again, so repeat visits only fetch the small page. When a file changes, its name changes, so updates still show at once.
 - The build checks the joined code for syntax errors first and names the file and line, so a typo can't blank the page.
