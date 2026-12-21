@@ -1819,25 +1819,33 @@
     "key": "storm giant tempest caller",
     "name": "Storm Giant Tempest Caller",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Storm Giant Tempest Caller. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/storm-giant-tempest-caller-f702244a6148.webp",
+    "sha256": "527574a830d0a4e4083211043d9435f924fc7d0d7fb0b67c2d7d27106ee5b948"
   },
   {
     "key": "storm herald",
     "name": "Storm Herald",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Storm Herald. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/storm-herald-bb89cc8a2205.webp",
+    "sha256": "a8f69ea58a3a1217efa7bc5a419a1a302ea3490c5b08d28a8c41631588cc981d"
   },
   {
     "key": "storm lord",
     "name": "Storm Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Storm Lord, creature type elemental, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/storm-lord-0ac436d2e8b8.webp",
+    "sha256": "428a27e34a9602ee3ec17ab698ceaa8320b28b141c70ae4efa04ca66c6fa75c7"
   },
   {
     "key": "storm maiden",
     "name": "Storm Maiden",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Storm Maiden, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/storm-maiden-8a768a6a56bd.webp",
+    "sha256": "fd80da94c4dc6f10b0e7f35406e54c22abb9e837e17adbbf3d218f526cd7727e"
   },
   {
     "key": "storm spirit",
