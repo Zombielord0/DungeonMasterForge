@@ -1901,31 +1901,41 @@
     "key": "heavy cavalry",
     "name": "Heavy Cavalry",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Heavy Cavalry, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/heavy-cavalry-62a0df8bb220.webp",
+    "sha256": "f0d7fb6808b2c735aa393c550ecbb15379ddd037f0a8e99661f22ed81b05afc4"
   },
   {
     "key": "hebi-doku",
     "name": "Hebi-Doku",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hebi-Doku, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hebi-doku-93d377d398e2.webp",
+    "sha256": "84584ed6be8497dc5608156bddfaa2f8d52d65e860fd708f1ce5c5de3c275b6a"
   },
   {
     "key": "heggarna",
     "name": "Heggarna",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Heggarna, creature type aberration, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/heggarna-f6cd329c4c70.webp",
+    "sha256": "dbb28f7f79bf6f083ca2dcf1c5e3d134e1fbea561a1d716d06161e362a6e0d06"
   },
   {
     "key": "helashruu",
     "name": "Helashruu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Helashruu, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/helashruu-b221d3d4e4f8.webp",
+    "sha256": "e7353ec43909162d4afee7aa6d1494b3c70ce17658e42856774fd1d2827bf614"
   },
   {
     "key": "hell hound",
     "name": "Hell Hound",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hell Hound, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hell-hound-2912aa7888b7.webp",
+    "sha256": "06c00ae1c2bebbabc951b4dc8f01142e5ed6af015476b24c2afecbba093c7286"
   },
   {
     "key": "hellfire engine",
