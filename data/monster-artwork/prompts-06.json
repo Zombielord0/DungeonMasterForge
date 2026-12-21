@@ -429,31 +429,41 @@
     "key": "giant toad",
     "name": "Giant Toad",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Toad, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-toad-1e4580f02271.webp",
+    "sha256": "78e75f32a735cb9b1a74e53cf965b04d74f0dc6390ce47ad9f12ff3825a2055e"
   },
   {
     "key": "giant vampire bat",
     "name": "Giant Vampire Bat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Vampire Bat, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-vampire-bat-f15d0f01aab2.webp",
+    "sha256": "0cefb927e12097665b20324b185c371d2ea1ac177c6762d007b3b74d803e2dfd"
   },
   {
     "key": "giant venomous snake",
     "name": "Giant Venomous Snake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Venomous Snake, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-venomous-snake-d00323438f7c.webp",
+    "sha256": "f3eac3fb504c341235c5ffdc62e7fdcbd60d2e48ba71013fa993517f86c38306"
   },
   {
     "key": "giant vulture",
     "name": "Giant Vulture",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Vulture, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-vulture-45c1849f811f.webp",
+    "sha256": "b1accab0319e6b42a82d0e9b9b12e5744f6079e5c938f2a48cc905978477a5e9"
   },
   {
     "key": "giant walking stick",
     "name": "Giant Walking Stick",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Walking Stick, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-walking-stick-46f8cdc67f4d.webp",
+    "sha256": "bd8bfac8f1103138a01dbd3d2fb03d7965bed9ddd5b7904b4d7808e9a67029dd"
   },
   {
     "key": "giant wasp",
