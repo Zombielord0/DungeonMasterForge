@@ -953,25 +953,33 @@
     "key": "red guard drake",
     "name": "Red Guard Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Red Guard Drake. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/red-guard-drake-ec08fcfa0966.webp",
+    "sha256": "2dca04605e13bb5746213b6fdcc2876aa49ae911da8cf11257c78d04556b63dd"
   },
   {
     "key": "red hag",
     "name": "Red Hag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Red Hag, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/red-hag-3a88a9e8fec9.webp",
+    "sha256": "b927aa80cc9324a8bb525f69c9560853ef9f4b840312ee8021d60db9bca46e33"
   },
   {
     "key": "red slaad",
     "name": "Red Slaad",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Red Slaad, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/red-slaad-a8d4d6b69adc.webp",
+    "sha256": "8bebd0c9a84ac1da8fdcb439bcf206d0ebe4bea5d67d979aeb9391837b429a61"
   },
   {
     "key": "red-banded line spider",
     "name": "Red-Banded Line Spider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Red-Banded Line Spider, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/red-banded-line-spider-36b17fe647fd.webp",
+    "sha256": "1b84d912c56e135aef91e608af4a51b015930ebc5740381e08fec8b1b78e7e70"
   },
   {
     "key": "redcap",
