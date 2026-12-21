@@ -59,25 +59,33 @@
     "key": "polar bear",
     "name": "Polar Bear",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Polar Bear, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/polar-bear-4f29e9325a70.webp",
+    "sha256": "31b2ddcb283614192819f937f3ce8f4a4edb79fcac0e2acbde460ad408ad880b"
   },
   {
     "key": "polar serpent",
     "name": "Polar Serpent",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Polar Serpent, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/polar-serpent-a1f17424169a.webp",
+    "sha256": "b0963d94f0565b006e688ed4eeb78dfd1ffed36c6a3965dc49714633583e161d"
   },
   {
     "key": "poltergeist",
     "name": "Poltergeist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Poltergeist, creature type undead, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/poltergeist-fedd7459c94f.webp",
+    "sha256": "eedde4e3ce8efb022d0e3b1737537f44ae73aab88899e7d7a09f523ad5143b7d"
   },
   {
     "key": "polukranos",
     "name": "Polukranos",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Polukranos. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/polukranos-91503e1e09c5.webp",
+    "sha256": "3dba9b4a01ff0e4cc25477c9472c69fb84d4bf6de1dfd60fc4aa4f8aa5a6e8b5"
   },
   {
     "key": "pombero",
