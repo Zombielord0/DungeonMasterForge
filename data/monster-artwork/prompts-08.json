@@ -1943,19 +1943,25 @@
     "key": "mule",
     "name": "Mule",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mule, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mule-46e3f04101b9.webp",
+    "sha256": "a654db10cf6cbaf04042db991b7bd5fbfac1bce7027ecdb3acb0fc5e18bb3ba3"
   },
   {
     "key": "mummy",
     "name": "Mummy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mummy, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mummy-f2b1fea2f82f.webp",
+    "sha256": "d674c60e850f4e14ddf30b53fd64bdd9f9a9c33531aea861dbf28d0ffa77d42f"
   },
   {
     "key": "mummy lord",
     "name": "Mummy Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mummy Lord, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mummy-lord-e083920f6a68.webp",
+    "sha256": "b4206243342f70849e7fa3bbebd513ea635e3b9c6bdc754c38e0e44eacd28d5a"
   },
   {
     "key": "mummy, peat",
