@@ -12,6 +12,8 @@ session the network proxy adds the saved api.netlify.com token. Elsewhere set NE
   python3 tools/monster-art-shrink.py            copy every missing picture
   python3 tools/monster-art-shrink.py --limit 3  copy at most 3 (a trial run)
   python3 tools/monster-art-shrink.py --check    only count what's missing
+  python3 tools/monster-art-shrink.py --verify 3 copy what's missing, then re-check every picture whose original or
+                                                 copy changed in the last 3 hours (any copy that fails is made again)
 """
 import base64, hashlib, io, json, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -36,11 +38,12 @@ def curl(args, data=None):
 
 
 def keys(store):
-    found, cursor = set(), None
+    """key -> last_modified for every picture in the store"""
+    found, cursor = {}, None
     while True:
         extra = ["--data-urlencode", f"cursor={cursor}"] if cursor else []
         page = json.loads(curl(["-G", f"{API}/{store}", "--data-urlencode", "prefix=art/", *extra]))
-        found |= {b["key"] for b in page.get("blobs", []) if KEY.match(b["key"])}
+        found.update({b["key"]: b.get("last_modified", "") for b in page.get("blobs", []) if KEY.match(b["key"])})
         cursor = page.get("next_cursor")
         if not cursor: return found
 
@@ -80,7 +83,7 @@ def copy(key):
 def main():
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
     have, want = keys(SMALL), keys(ORIGINALS)
-    missing = sorted(want - have)
+    missing = sorted(set(want) - set(have))
     print(f"originals {len(want)}, small copies {len(have)}, missing {len(missing)}")
     if "--check" in sys.argv: return
     marker = {"store": SMALL[5:], "reserved": True, "schema": 1, "smallCopiesOf": ORIGINALS[5:], "side": SIDE, "quality": QUALITY,
@@ -95,8 +98,47 @@ def main():
             done += 1; before += res[0]; after += res[1]
             if done % 100 == 0: print(f"  {done}/{len(todo)} copied", flush=True)
     print(f"copied {done}: {before/1e6:.1f} MB -> {after/1e6:.1f} MB; failed {len(failed)}")
+    if "--verify" in sys.argv: failed += verify(float(sys.argv[sys.argv.index("--verify") + 1]), want)
     for f in failed[:20]: print("  FAILED", f)
     sys.exit(1 if failed else 0)
+
+
+def problem(key, original_sha):
+    """what's wrong with a small copy, or None: read with its stored details through a signed address"""
+    signed = json.loads(curl(["-H", "accept: application/json;type=signed-url", f"{API}/{SMALL}/{key}"]))["url"]
+    with tempfile.NamedTemporaryFile() as head, tempfile.NamedTemporaryFile() as body:
+        curl(["-D", head.name, "-o", body.name, signed])
+        meta = next((l.split(":", 1)[1].strip() for l in open(head.name, errors="replace") if l.lower().startswith("x-amz-meta-user:")), "")
+        data = open(body.name, "rb").read()
+    try: m = json.loads(base64.b64decode(meta[4:])) if meta.startswith("b64;") else {}
+    except ValueError: m = {}
+    if m.get("sha256") != hashlib.sha256(data).hexdigest(): return "checksum doesn't match"
+    if m.get("fromSha256") != original_sha: return "made from a different original"
+    try: im = Image.open(io.BytesIO(data)); im.load()
+    except Exception: return "not a readable picture"
+    if im.format != "WEBP" or max(im.size) > SIDE or len(data) > 400_000: return f"wrong format or size ({im.format} {im.size} {len(data)} bytes)"
+    return None
+
+
+def verify(hours, originals):
+    """Second look (owner, 2026-12-21): re-check recent pictures, make any bad copy again, list stray copies."""
+    since = (datetime.now(timezone.utc).timestamp() - hours * 3600)
+    when = lambda t: datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp() if t else 0
+    copies = keys(SMALL)
+    stray = sorted(set(copies) - set(originals))
+    recent = sorted(k for k in originals if k in copies and max(when(originals[k]), when(copies[k])) >= since)
+    def one(key):
+        sha = hashlib.sha256(curl([f"{API}/{ORIGINALS}/{key}"])).hexdigest()
+        bad = problem(key, sha)
+        if bad:
+            curl(["-X", "DELETE", f"{API}/{SMALL}/{key}"]); copy(key)
+            again = problem(key, hashlib.sha256(curl([f"{API}/{ORIGINALS}/{key}"])).hexdigest())
+            return f"{key}: {bad}; " + (f"still wrong after copying again: {again}" if again else "fixed by copying again")
+    with ThreadPoolExecutor(8) as pool: notes = [n for n in pool.map(lambda k: _try(one, k), recent) if n]
+    print(f"verified {len(recent)} pictures from the last {hours:g} h; problems {len(notes)}; copies with no original {len(stray)}")
+    for n in notes: print("  ", n)
+    for k in stray[:20]: print("   NO ORIGINAL", k)
+    return [n for n in notes if "fixed" not in n]
 
 
 def _try(fn, k):

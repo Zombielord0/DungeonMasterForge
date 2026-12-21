@@ -11,6 +11,10 @@ the site shows: `/index` and `GET`/`HEAD /art/<slug>` read v2 (`small` in `monst
 A picture shows only once its small copy exists. `python3 tools/monster-art-shrink.py` (needs Pillow and curl) copies every v1 picture
 missing from v2 and checks each by reading it back; `--check` only counts, `--limit N` copies at most N. It never changes v1. The hourly
 scheduled task runs it, so new uploads reach the site within the hour. The slugs keep the v1 salt, so both stores share keys.
+`--verify H` also re-checks every picture whose original or copy changed in the last H hours (checksum, made from the current
+original, a readable WebP of at most 768 px) and makes any bad copy again. The upload job does replace originals now and then (Urochar,
+2026-12-21), which the plain copy step can't see, so a second scheduled task, "Monster pictures: double check", runs `--verify 3` every
+hour at :46, half an hour after the copy-and-report task (:16).
 The picture in the app has `loading="lazy"` and `decoding="async"`.
 
 - Site-wide Netlify Blobs store **`monster-artwork-v1`**, region **`us-east-2`**, strong consistency
