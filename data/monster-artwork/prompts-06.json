@@ -1501,31 +1501,41 @@
     "key": "groundling grunt",
     "name": "Groundling Grunt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Groundling Grunt, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/groundling-grunt-41c6f607ac4a.webp",
+    "sha256": "25f57bc035ebad101dd0a536a43b9820e638a919ed07911a71fbdf0669dc6c24"
   },
   {
     "key": "groundling slayer",
     "name": "Groundling Slayer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Groundling Slayer, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/groundling-slayer-1d0df1ef0d40.webp",
+    "sha256": "4e3346d6f54a9c3a84f6e131318b247ecdb01c81dbd5a992feea84638456eadc"
   },
   {
     "key": "groundling stalker",
     "name": "Groundling Stalker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Groundling Stalker, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/groundling-stalker-74f386994152.webp",
+    "sha256": "7ef585496eb5ace69644a70acc6118879f1308990759889b9d9c6f0068ad0d81"
   },
   {
     "key": "grove bear",
     "name": "Grove Bear",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grove Bear, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grove-bear-556b7a95daa4.webp",
+    "sha256": "cb35eae4dd913f73432bd0fe35b14c9434a2b5d391e36f774f6e9eefb1cf0e5f"
   },
   {
     "key": "grung",
     "name": "Grung",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grung. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grung-e64dbd14e4d5.webp",
+    "sha256": "fd99b1d5d28ab90225a5773ae3b7e3aaea0dd16a6ef14d21fa778f64c7761bec"
   },
   {
     "key": "grung elite warrior",
