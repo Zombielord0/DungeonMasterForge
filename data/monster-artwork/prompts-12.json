@@ -1387,7 +1387,9 @@
     "key": "typhon",
     "name": "Typhon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Typhon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/typhon-47b42b636579.webp",
+    "sha256": "d5f8f44879ea3cc4e55be66407013254c7e1d5d02d114a97bc6c1cc7c4ce58de"
   },
   {
     "key": "tyrannosaurus rex",
@@ -1399,7 +1401,9 @@
     "key": "tzepharion",
     "name": "Tzepharion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tzepharion, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tzepharion-174058159550.webp",
+    "sha256": "00f08b7861a09a0cebf2146328867eb6334b0980dbe4b8d9a66d08972ac586a8"
   },
   {
     "key": "ulitharid",
