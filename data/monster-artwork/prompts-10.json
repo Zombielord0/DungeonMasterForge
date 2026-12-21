@@ -1209,25 +1209,33 @@
     "key": "ring servant",
     "name": "Ring Servant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ring Servant, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ring-servant-2c38f7a9e902.webp",
+    "sha256": "fe3409418b108c1df8a3978c7956c2448e8a8e9910d9cadbe4c8f712b7f98560"
   },
   {
     "key": "risen reaver",
     "name": "Risen Reaver",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Risen Reaver, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/risen-reaver-e953a6e93004.webp",
+    "sha256": "e9728b3220d3a1b36a38d201712f91b06a274019a2f7b7eeb2f9c6867e2e0ba3"
   },
   {
     "key": "river king",
     "name": "River King",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of River King, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/river-king-5d74335d00ea.webp",
+    "sha256": "42a32ea930d4f9eba1eb01218d89769c070fe1e12715fda4e139b9ce2265a69a"
   },
   {
     "key": "roachling lord",
     "name": "Roachling Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Roachling Lord, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/roachling-lord-44dd768d6865.webp",
+    "sha256": "695672b5722b4a371a0baa7be7eff07c03e64a2bd662f5a54cbd98d30adcd0f8"
   },
   {
     "key": "roachling scout",
