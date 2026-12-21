@@ -475,25 +475,33 @@
     "key": "queen forfallen",
     "name": "Queen Forfallen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Queen Forfallen, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/queen-forfallen-d6d726988347.webp",
+    "sha256": "86b87dbda972723ef63f580d2d990dd6d246dce515f8b21dbe132fa4042afe5d"
   },
   {
     "key": "queen of night and magic",
     "name": "Queen of Night and Magic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Queen of Night and Magic, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/queen-of-night-and-magic-1cc3c4a50267.webp",
+    "sha256": "d31f89484bb219b2807ba9c7d22949f1814e3375a323ae065083eeb70099d659"
   },
   {
     "key": "queen of witches",
     "name": "Queen of Witches",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Queen of Witches, creature type fey, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/queen-of-witches-a601aab4b898.webp",
+    "sha256": "ea5bda12eeff2b4cf17151631d5fa0680549ea86616fe424448cf2f71d3654a5"
   },
   {
     "key": "questing knight",
     "name": "Questing Knight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Questing Knight, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/questing-knight-8a584f4cba13.webp",
+    "sha256": "c2f0e026151222cdbf5b0838e3c3906e87dd926a8edeba077c1ee9f740bcc16b"
   },
   {
     "key": "quetzalcoatlus",
