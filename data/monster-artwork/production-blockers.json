@@ -1,76 +1,115 @@
 {
-  "updatedAt": "2026-12-21T22:45:12.610Z",
+  "updatedAt": "2026-12-21T23:43:44.421Z",
   "entries": [
     {
       "name": "Ape, Giant",
       "status": "pending-approval",
-      "reason": "Automatic review rejected write twice for suspected source identity mismatch. Separate source hashes and visual inspection confirmed distinct images. Await explicit approval before write."
+      "reason": "Automatic review rejected write twice for suspected source identity mismatch. Separate source hashes and visual inspection confirmed distinct images. Await explicit approval before write.",
+      "assetKey": "art/ape-giant-be1f109788a1.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.417Z"
     },
     {
       "name": "Astral Snapper",
       "status": "generation-blocked",
-      "reason": "Image provider safety system rejected generation. Leave pending for authorized review."
+      "reason": "Image provider safety system rejected generation. Leave pending for authorized review.",
+      "assetKey": "art/astral-snapper-b7b0a2dfa41a.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Demodragon",
       "status": "generation-unresolved",
-      "reason": "Concurrent generation batch returned a provider safety rejection without identifying the failed request. No usable output was returned for this entry. Hold for authorized review."
+      "reason": "Concurrent generation batch returned a provider safety rejection without identifying the failed request. No usable output was returned for this entry. Hold for authorized review.",
+      "assetKey": "art/demodragon-c51d9504f7a0.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Demogorgon",
       "status": "generation-unresolved",
-      "reason": "Concurrent generation batch returned a provider safety rejection without identifying the failed request. No usable output was returned for this entry. Hold for authorized review."
+      "reason": "Concurrent generation batch returned a provider safety rejection without identifying the failed request. No usable output was returned for this entry. Hold for authorized review.",
+      "assetKey": "art/demogorgon-b316c0c422d6.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Demon, Balbazu",
       "status": "generation-unresolved",
-      "reason": "Concurrent generation batch returned a provider safety rejection without identifying the failed request. No usable output was returned for this entry. Hold for authorized review."
+      "reason": "Concurrent generation batch returned a provider safety rejection without identifying the failed request. No usable output was returned for this entry. Hold for authorized review.",
+      "assetKey": "art/demon-balbazu-0c3342b6e16a.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Demogorgon Spawn",
       "status": "pending-approval",
       "sourceSha256": "4a4e795a838df4332138cd8b6842f056c14971d18361022d3575146a7ce7f4ea",
-      "reason": "Automatic review rejected upload from partially rejected generation batch due to identity risk. Explicit approval requested for the inspected source."
+      "reason": "Automatic review rejected upload from partially rejected generation batch due to identity risk. Explicit approval requested for the inspected source.",
+      "assetKey": "art/demogorgon-spawn-b8de7aeaa445.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Lord Soth of Sithicus",
       "status": "generation-blocked",
-      "reason": "Image provider safety system rejected generation. No image produced. Leave pending for authorized review."
+      "reason": "Image provider safety system rejected generation. No image produced. Leave pending for authorized review.",
+      "assetKey": "art/lord-soth-of-sithicus-9e71b604dcca.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Merfolk",
       "status": "generation-blocked",
-      "reason": "Image provider safety system rejected generation. No image produced. Leave pending for authorized review."
+      "reason": "Image provider safety system rejected generation. No image produced. Leave pending for authorized review.",
+      "assetKey": "art/merfolk-6edc7cf2573a.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Orc Eye of Gruumsh",
       "status": "generation-blocked",
-      "reason": "Image provider rejected the generation request. No artwork was returned. Remains pending for authorized review."
+      "reason": "Image provider rejected the generation request. No artwork was returned. Remains pending for authorized review.",
+      "assetKey": "art/orc-eye-of-gruumsh-377edb832b0d.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Owl Harpy",
       "status": "generation-blocked",
-      "reason": "Image provider rejected the generation request. No artwork was returned. Remains pending for authorized review."
+      "reason": "Image provider rejected the generation request. No artwork was returned. Remains pending for authorized review.",
+      "assetKey": "art/owl-harpy-627eb87be002.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Pustulent Shambler",
-      "status": "generation-blocked",
+      "status": "replacement-approval-pending",
       "reason": "Identity review pending. Existing verified storage checksum a1d2a01b393dca69263d5070c19d0318dffcc65037693a5d104fb1dbb0106c73 depicts an undead humanoid; registry specifies gargantuan ooze. Scoped replacement requested."
     },
     {
       "name": "Red Greatwyrm",
       "status": "generation-blocked",
-      "reason": "Image provider rejected the generation request. No artwork was returned. Remains pending for authorized review."
+      "reason": "Image provider rejected the generation request. No artwork was returned. Remains pending for authorized review.",
+      "assetKey": "art/red-greatwyrm-5c87e4e15b88.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Sarrukh Tyrant",
       "status": "generation-blocked",
-      "reason": "Image generation provider rejected the request on safety grounds. Awaiting approved alternative artwork or provider review."
+      "reason": "Image generation provider rejected the request on safety grounds. Awaiting approved alternative artwork or provider review.",
+      "assetKey": "art/sarrukh-tyrant-0abaa4e62f0d.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Scorch Drake",
       "status": "generation-blocked",
-      "reason": "Image generation provider rejected the request on safety grounds. Awaiting approved alternative artwork or provider review."
+      "reason": "Image generation provider rejected the request on safety grounds. Awaiting approved alternative artwork or provider review.",
+      "assetKey": "art/scorch-drake-ee5a8551ba32.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Sammael",
@@ -80,17 +119,34 @@
     {
       "name": "Tyrannosaurus Rex",
       "status": "generation-blocked",
-      "reason": "One or both of Tyrannosaurus Rex and Ulitharid failed in a concurrent image generation request with a provider safety rejection. The failing item was not identified by the batch response. Pending provider review or supplied artwork; no upload made."
+      "reason": "One or both of Tyrannosaurus Rex and Ulitharid failed in a concurrent image generation request with a provider safety rejection. The failing item was not identified by the batch response. Pending provider review or supplied artwork; no upload made.",
+      "assetKey": "art/tyrannosaurus-rex-dd21050d88ba.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Ulitharid",
       "status": "generation-blocked",
-      "reason": "One or both of Tyrannosaurus Rex and Ulitharid failed in a concurrent image generation request with a provider safety rejection. The failing item was not identified by the batch response. Pending provider review or supplied artwork; no upload made."
+      "reason": "One or both of Tyrannosaurus Rex and Ulitharid failed in a concurrent image generation request with a provider safety rejection. The failing item was not identified by the batch response. Pending provider review or supplied artwork; no upload made.",
+      "assetKey": "art/ulitharid-a278c5a42e72.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     },
     {
       "name": "Yavalnoi",
       "status": "generation-blocked",
-      "reason": "Image provider safety rejection (HTTP 400); pending authorized artwork."
+      "reason": "Image provider safety rejection (HTTP 400); pending authorized artwork.",
+      "assetKey": "art/yavalnoi-3e66378a8175.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
+    },
+    {
+      "name": "Giant Ape",
+      "status": "pending-approval",
+      "reason": "Automatic review rejected the distinct Giant Ape upload over identity concerns. Explicit scoped approval requested.",
+      "assetKey": "art/giant-ape-82f1c0cec489.webp",
+      "previewHeadStatus": 404,
+      "checkedAt": "2026-12-21T23:43:44.421Z"
     }
   ],
   "verification": {
