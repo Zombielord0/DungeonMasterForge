@@ -1369,25 +1369,33 @@
     "key": "rubezahl",
     "name": "Rubezahl",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rubezahl, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rubezahl-01b5f8eed6f8.webp",
+    "sha256": "ae505072dfe4f1d64882fa3720f5ed8e2cac2544d3795d068ec7b6e84fb9b7b1"
   },
   {
     "key": "ruby ooze",
     "name": "Ruby Ooze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ruby Ooze, creature type ooze, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ruby-ooze-1a4341c2223e.webp",
+    "sha256": "036db26927e924971fa1ef6ff08e26c60e288a287c9c53375ce6f4d4c720bb3c"
   },
   {
     "key": "rudolph van richten",
     "name": "Rudolph van Richten",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rudolph van Richten, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rudolph-van-richten-4421e7b75fc6.webp",
+    "sha256": "b4fe68ce9836c392a771d23c91fd5b4b4168d0014ed14be812cd8692e7a53ff7"
   },
   {
     "key": "rug of smothering",
     "name": "Rug of Smothering",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rug of Smothering, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rug-of-smothering-0a7cc0d160ff.webp",
+    "sha256": "e2ae4fd29eeec8f199667dd0ec55351e2a9626ae89b5d151d2e4487ee153fec8"
   },
   {
     "key": "ruin grinder",
