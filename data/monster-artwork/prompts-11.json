@@ -1179,25 +1179,33 @@
     "key": "spark",
     "name": "Spark",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spark, creature type elemental, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spark-cd8b00624afa.webp",
+    "sha256": "0fe87ed0b580ef748ccdf55eaaba324c8bcf873e8510caa1c378d27355b6c758"
   },
   {
     "key": "spawn of akyishigal",
     "name": "Spawn of Akyishigal",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spawn of Akyishigal, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spawn-of-akyishigal-87adc1ec20aa.webp",
+    "sha256": "bc954736024cbe2d83cb658d7d76d3f04135205e38de99073ae1a7291693ed2c"
   },
   {
     "key": "spawn of alquam",
     "name": "Spawn of Alquam",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spawn of Alquam, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spawn-of-alquam-f51a45e742cd.webp",
+    "sha256": "6832164f749e1c5284f37a8499f82c0524b7c7e8e52f37f753168c374594b301"
   },
   {
     "key": "spawn of arbeyach",
     "name": "Spawn of Arbeyach",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spawn of Arbeyach, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spawn-of-arbeyach-0a922192a9c9.webp",
+    "sha256": "3b667e552288002e2ab9af198d34236adc2873ca15d0fc40d8c0739edf666199"
   },
   {
     "key": "spawn of chernobog",
