@@ -1767,25 +1767,33 @@
     "key": "vampire thrall",
     "name": "Vampire Thrall",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire Thrall, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-thrall-8528e7cd3adc.webp",
+    "sha256": "c4104527fde95f27bd945af76b86a0f96486562aca098273374485845a138264"
   },
   {
     "key": "vampire umbral lord",
     "name": "Vampire Umbral Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire Umbral Lord, creature type undead, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-umbral-lord-7c63a8bd7076.webp",
+    "sha256": "b68e83c389e3a3aa98e29e0244b1c76aae454917ff075b07e0d28c9175e5cea6"
   },
   {
     "key": "vampire warlock - variant",
     "name": "Vampire Warlock - Variant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire Warlock - Variant, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-warlock-variant-ef0bc396d771.webp",
+    "sha256": "bc049330d98e07f9e8122d6515fd8ea593574a61ab658a8c0f3693523cc9d840"
   },
   {
     "key": "vampire warrior",
     "name": "Vampire Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire Warrior. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-warrior-60b11a370a83.webp",
+    "sha256": "b4f671cf3c480e7b6301ffbc88912e47c3e11feb05aaadf62f6b3090a59c5313"
   },
   {
     "key": "vampiric knight",
