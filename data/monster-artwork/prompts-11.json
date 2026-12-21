@@ -1659,25 +1659,33 @@
     "key": "steam golem",
     "name": "Steam Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Steam Golem, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/steam-golem-1eef94e58856.webp",
+    "sha256": "c520829889f1bb2ddf69180a275ac0f9b9852baf27366eb771d748ad57b1f442"
   },
   {
     "key": "steam mephit",
     "name": "Steam Mephit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Steam Mephit, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/steam-mephit-785fe5712cf9.webp",
+    "sha256": "27538bbf5a93b962f9dbf01a8dbabec9cecb6eb97606eae0a8620413a202fb47"
   },
   {
     "key": "steel defender",
     "name": "Steel Defender",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Steel Defender. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/steel-defender-a653388600a8.webp",
+    "sha256": "c7abb3564b0fa4715f3b8c658392df067d1d6f32af4034f6226398dd2b55f086"
   },
   {
     "key": "steel predator",
     "name": "Steel Predator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Steel Predator. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/steel-predator-110f7c71ef25.webp",
+    "sha256": "c937a39eeb2bddcb5403a9e13a182934a0fc4751ca5915217a38f06d06ef5312"
   },
   {
     "key": "stegosaurus",
