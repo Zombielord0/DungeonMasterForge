@@ -507,25 +507,33 @@
     "key": "quetzalcoatlus",
     "name": "Quetzalcoatlus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quetzalcoatlus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quetzalcoatlus-9fe632dce9a4.webp",
+    "sha256": "b59afe54d890e5a4f2d4858b11fceb65b545ba69532bd131484d25fc2aa8ad56"
   },
   {
     "key": "quickling",
     "name": "Quickling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quickling. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quickling-a3a92bbc3b88.webp",
+    "sha256": "060187246103cf3e1014ed0d1472b0fbb3e8faaadbb5ace3278f59652b159f35"
   },
   {
     "key": "quickserpent",
     "name": "Quickserpent",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quickserpent, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quickserpent-16ab287c95ad.webp",
+    "sha256": "3543220a91162725097a9e21248f63d341847453338872069c50abdae9b816e6"
   },
   {
     "key": "quicksilver siege orb",
     "name": "Quicksilver Siege Orb",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quicksilver Siege Orb, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quicksilver-siege-orb-130faf826cc6.webp",
+    "sha256": "9e72b2862075dc271ca89af87385de640efaea4579ba9a6a1c824c71617518b0"
   },
   {
     "key": "quickstep",
