@@ -619,25 +619,33 @@
     "key": "the hungry",
     "name": "The Hungry",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of The Hungry. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/the-hungry-671f582a89f4.webp",
+    "sha256": "bf4366a881f922fa17ceaee8cf5021966fd31e6f4dc15f229c2836d735cd9e38"
   },
   {
     "key": "the lonely",
     "name": "The Lonely",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of The Lonely. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/the-lonely-bd051328065b.webp",
+    "sha256": "aa000a93597232a6a6d287670c4903c25a4c6eaa1c3bfa36d2aa4dc3a633f460"
   },
   {
     "key": "the lord of blades",
     "name": "The Lord of Blades",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of The Lord of Blades. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/the-lord-of-blades-0b8794a4a2d1.webp",
+    "sha256": "4f37e775847458e850ded27b8fa4481c2ffe78dca99ec6c8cb07dfd1951aa8d0"
   },
   {
     "key": "the lost",
     "name": "The Lost",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of The Lost. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/the-lost-dbcd6e3a1ecf.webp",
+    "sha256": "e03c2d954aba6730ed93d5c35e4da9026e3bda226daa8f0cec1933bcbf28d061"
   },
   {
     "key": "the wretched",
