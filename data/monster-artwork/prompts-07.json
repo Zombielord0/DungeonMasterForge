@@ -963,31 +963,41 @@
     "key": "inquisitor of the sword",
     "name": "Inquisitor of the Sword",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Inquisitor of the Sword, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/inquisitor-of-the-sword-bbce6b41daeb.webp",
+    "sha256": "ccb65c51327d8e8a38ebe22a8b03fe2670605f90d328f0700143a46d3d2833eb"
   },
   {
     "key": "inquisitor of the tome",
     "name": "Inquisitor of the Tome",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Inquisitor of the Tome, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/inquisitor-of-the-tome-f459bb6a0889.webp",
+    "sha256": "0410e8987ec931001725e597c67ffca75337528145a17ca6e6cb260b135f296c"
   },
   {
     "key": "insatiable brood",
     "name": "Insatiable Brood",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Insatiable Brood, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/insatiable-brood-874db2895a4f.webp",
+    "sha256": "64bcd115cd2f6931809eca8a53c9216e2b7d5a976fb0cc3c6ceeecc69ec6ed07"
   },
   {
     "key": "insect, giant centipede",
     "name": "Insect, Giant Centipede",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Insect, Giant Centipede, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/insect-giant-centipede-706f15f84c79.webp",
+    "sha256": "0cc0254a882d24c54a0c3ebbbe8cb77839b7520620b456f7bc8d2750b67b97a2"
   },
   {
     "key": "insect, giant fire beetle",
     "name": "Insect, Giant Fire Beetle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Insect, Giant Fire Beetle, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/insect-giant-fire-beetle-fb93b0dcef55.webp",
+    "sha256": "6ba690bf27fc0b9b1e5ef853d6e7038817caf733821ea08f8c9f9a34ef27649b"
   },
   {
     "key": "insect, giant scorpion",
