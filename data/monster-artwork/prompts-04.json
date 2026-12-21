@@ -443,19 +443,25 @@
     "key": "desert troll",
     "name": "Desert Troll",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Desert Troll, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/desert-troll-9c4fbb5a48e8.webp",
+    "sha256": "4b2e90911b5dea25e6634e7ffd125b481efbe454f387b8a85a67a13362a9c5c5"
   },
   {
     "key": "despair and anger",
     "name": "Despair And Anger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Despair And Anger, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/despair-and-anger-98c7ff6411ed.webp",
+    "sha256": "434fdf2713b8643753a5bbe6e01f8a689c13a6f8585ac685b0d59ca2675ce055"
   },
   {
     "key": "destroyer",
     "name": "Destroyer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Destroyer, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/destroyer-cf095206bbce.webp",
+    "sha256": "877829e140a31756d3fe4d06ac84b8ed4cc10a9efdecdd1c025dfa5635395caa"
   },
   {
     "key": "deva",
@@ -1437,13 +1443,17 @@
     "key": "drow elite warrior of lolth",
     "name": "Drow Elite Warrior of Lolth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow Elite Warrior of Lolth, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-elite-warrior-of-lolth-85a0c65395a8.webp",
+    "sha256": "e4838f6ec9af16e51d401e48b3d32de3369f88fa62dad1192bd1b05a32e751cb"
   },
   {
     "key": "drow favored consort",
     "name": "Drow Favored Consort",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Drow Favored Consort. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/drow-favored-consort-efef32d45c85.webp",
+    "sha256": "5255ee87de85f0b1e75936457528cb0007ea57e9c116ac0b1f34f35ee4913691"
   },
   {
     "key": "drow house captain",
