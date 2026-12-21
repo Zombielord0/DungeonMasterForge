@@ -75,31 +75,41 @@
     "key": "hippocampus",
     "name": "Hippocampus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hippocampus, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hippocampus-f6ecdd2828a7.webp",
+    "sha256": "79bb465a3be084707d895dd70e3b12bad484795183a9151d3f011ca2de7b462f"
   },
   {
     "key": "hippogriff",
     "name": "Hippogriff",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hippogriff, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hippogriff-645541bc0229.webp",
+    "sha256": "c0e4b593b52fe7d20ad96be6ee3a0f00485758e8b4983d4cbc2fb2c6b566bcf7"
   },
   {
     "key": "hippopotamus",
     "name": "Hippopotamus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hippopotamus, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hippopotamus-04d0b345b768.webp",
+    "sha256": "cf411caac7a2a0836a250ded0393ec8b2bed69e0336b6713a194c48290d7d7f9"
   },
   {
     "key": "hippopotamus, sacred",
     "name": "Hippopotamus, Sacred",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hippopotamus, Sacred, creature type celestial, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hippopotamus-sacred-053ebd81e642.webp",
+    "sha256": "86b547c52f2798506bd8387d8ff102cdf37369e199b62e9dbdc61bed0ad765db"
   },
   {
     "key": "hirudine stalker",
     "name": "Hirudine Stalker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hirudine Stalker, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hirudine-stalker-f4af7d1b67e8.webp",
+    "sha256": "a454671bf23b917d3465b1d918b5f8c91d98bc1ecb46b5e9f9e8336c35212d16"
   },
   {
     "key": "hivebound",
