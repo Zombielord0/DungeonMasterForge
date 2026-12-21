@@ -467,31 +467,41 @@
     "key": "lizard king",
     "name": "Lizard King",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lizard King. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lizard-king-efc4670fdac3.webp",
+    "sha256": "0ae56269859c8c1bf43e8b8059aa9b3e098b5c318bcdabbda3589bb897786f64"
   },
   {
     "key": "lizard queen",
     "name": "Lizard Queen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lizard Queen. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lizard-queen-2dd83320a381.webp",
+    "sha256": "d3ac926fe96df7ceaf40b8e21b2a46a787efca3b358fdffd17822482d2317cb6"
   },
   {
     "key": "lizard, giant",
     "name": "Lizard, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lizard, Giant, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lizard-giant-21977e25ff3e.webp",
+    "sha256": "c5bd58502d06c2a8f4bddfaa0f475d6d32550c8c35e9b55c7d480dd2b6cc4f36"
   },
   {
     "key": "lizardfolk",
     "name": "Lizardfolk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lizardfolk, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lizardfolk-31d1109e72c5.webp",
+    "sha256": "905f56ebdc2d7480d909d64ae2ea7f315042da5a767f42ff09b28c8cb62794a7"
   },
   {
     "key": "lizardfolk geomancer",
     "name": "Lizardfolk Geomancer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lizardfolk Geomancer, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lizardfolk-geomancer-75fe6fb521a1.webp",
+    "sha256": "24a67fb94b81a9450c038c6537323f194cce89ccc1d74d4c05b0cb012af7ae1d"
   },
   {
     "key": "lizardfolk ruler",
