@@ -891,25 +891,33 @@
     "key": "razorleaf",
     "name": "Razorleaf",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Razorleaf, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/razorleaf-b3645e2763a1.webp",
+    "sha256": "1b7e29c2746415aaaa4f38b0acb66c22b28862079ae6464aa8528e96a71c8c08"
   },
   {
     "key": "reckoner",
     "name": "Reckoner",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Reckoner. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/reckoner-f90cc01f0a71.webp",
+    "sha256": "34a9b12359d41e8a054a5066da6d9b1ca66fb2cf9e4d56386ec8915864888c14"
   },
   {
     "key": "red abishai",
     "name": "Red Abishai",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Red Abishai. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/red-abishai-a05b17b75c7d.webp",
+    "sha256": "ee439b87108f666f26581f2e712b596a60df5c00efad082bf477eb05610ba04f"
   },
   {
     "key": "red dragon wyrmling",
     "name": "Red Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Red Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/red-dragon-wyrmling-909dd0717606.webp",
+    "sha256": "532b6596e8f034ccea9d9fe6065aa463085e8e13de556ba4e15950d04db313b7"
   },
   {
     "key": "red dragonflight dragon",
