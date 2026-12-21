@@ -1145,25 +1145,33 @@
     "key": "riding horse",
     "name": "Riding Horse",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Riding Horse, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/riding-horse-3030a0993531.webp",
+    "sha256": "315dd05e55d8ea77115678141a881feb16a91e4c09615640cd5c94d00fbfd15f"
   },
   {
     "key": "rift swine",
     "name": "Rift Swine",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rift Swine, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rift-swine-41a14164b092.webp",
+    "sha256": "817c55ffdd4346e4d2a9aab969b40861a2d7f23e0c554e5bd72f48b9ab9d62f5"
   },
   {
     "key": "righteous sentinel",
     "name": "Righteous Sentinel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Righteous Sentinel, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/righteous-sentinel-f35f58157aa3.webp",
+    "sha256": "bf45e73fc714834b240613a3bbe70bc29950df995af7c355e4ea7f629b310b37"
   },
   {
     "key": "rilly june",
     "name": "Rilly June",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rilly June, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rilly-june-bbff09403fe9.webp",
+    "sha256": "57b114baedbb0cc92050c2ef83403be32347133a07021cd8d0dd056d3e30da16"
   },
   {
     "key": "rime hulk",
