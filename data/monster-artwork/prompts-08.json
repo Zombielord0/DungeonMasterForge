@@ -1065,31 +1065,41 @@
     "key": "mask wight",
     "name": "Mask Wight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mask Wight, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mask-wight-76699e0d8e30.webp",
+    "sha256": "e69838e38d791bcd4e3272c077995280b7a7b004c914e37df396be2769867be5"
   },
   {
     "key": "massive malleable",
     "name": "Massive Malleable",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Massive Malleable, creature type aberration, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/massive-malleable-fc3b76bab27d.webp",
+    "sha256": "74e5921834d1a944df2b33d1dad9aa489a5a5c5219bda60e6424a9533da62171"
   },
   {
     "key": "master alchemist",
     "name": "Master Alchemist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Master Alchemist, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/master-alchemist-66ea5b8e7412.webp",
+    "sha256": "37acbd9fc0932799a1ac56c9f4cb350ec7c2deb7a08452938dfc5f84f12543cf"
   },
   {
     "key": "master of cruelties",
     "name": "Master of Cruelties",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Master of Cruelties. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/master-of-cruelties-df94373d792c.webp",
+    "sha256": "fe07774735497d9d3ef87c830d9fa466e1ee6a3631dd4c1779307b31c6ef1dfe"
   },
   {
     "key": "master thief",
     "name": "Master Thief",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Master Thief. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/master-thief-90588d193303.webp",
+    "sha256": "89e519b8dd357489aa07437505bdaa8c0f312fcec7d3fb4ba2160f2f963d5eac"
   },
   {
     "key": "mastiff",
