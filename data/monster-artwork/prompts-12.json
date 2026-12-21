@@ -3,7 +3,9 @@
     "key": "sunset raptor",
     "name": "Sunset Raptor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sunset Raptor, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sunset-raptor-351f58756256.webp",
+    "sha256": "422bd23d0a86d182540a4db02c036c5a7054c78c2a746b46245a3d816979e4c1"
   },
   {
     "key": "suppurating ooze",
