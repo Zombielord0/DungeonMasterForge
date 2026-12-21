@@ -625,31 +625,41 @@
     "key": "lorehold professor of order",
     "name": "Lorehold Professor of Order",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lorehold Professor of Order. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lorehold-professor-of-order-edda99f8420b.webp",
+    "sha256": "be3c564e1325f7cf5ff7230bb7a35ca2efb884ed05a2324be3a31cfe62ebe90a"
   },
   {
     "key": "lorelei",
     "name": "Lorelei",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lorelei, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lorelei-b4f930266e28.webp",
+    "sha256": "face73b608cdf18d0a233d17b817af0916dbea72b69734f170ac419ee68d54e2"
   },
   {
     "key": "lorwyn giant",
     "name": "Lorwyn Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lorwyn Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lorwyn-giant-c2f520df57bb.webp",
+    "sha256": "e94760fed8877752c5dfdbc7d6dc1981eedac276f63def48f735704a4fe10e10"
   },
   {
     "key": "lost minotaur",
     "name": "Lost Minotaur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lost Minotaur, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lost-minotaur-73785a7f48b8.webp",
+    "sha256": "a8363ca8955e565568567bdd4b2df35b5f8e10a45b2d5de38dcf7e7ff0db791f"
   },
   {
     "key": "lost sorrowsworn",
     "name": "Lost Sorrowsworn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lost Sorrowsworn. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lost-sorrowsworn-a8ec84eb6d05.webp",
+    "sha256": "3a6e53b9f277f11254321d80710b4cc458b8731ae3f047e8990c154768ef72e1"
   },
   {
     "key": "lotus golem",
