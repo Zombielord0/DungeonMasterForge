@@ -427,25 +427,33 @@
     "key": "sylvanas windrunner",
     "name": "Sylvanas Windrunner",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sylvanas Windrunner, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sylvanas-windrunner-f18bd07a6343.webp",
+    "sha256": "d5095cbb64b0c8ebfddeb4bff910ccbe1e80a2f913705c77fabaf62549a8c066"
   },
   {
     "key": "szass tam",
     "name": "Szass Tam",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Szass Tam, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/szass-tam-f7e3afd072c4.webp",
+    "sha256": "c8c64ec2f3d44b6036abfe9a245bec1c3538abe5e63754e651de04aa4c332a71"
   },
   {
     "key": "taisus",
     "name": "Taisus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Taisus, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/taisus-dc5e9566d80d.webp",
+    "sha256": "61848b1bbc8296820f643c8b2b27fc5badcb8b319e2ec9ebfb0b35532890e567"
   },
   {
     "key": "talus flow",
     "name": "Talus Flow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Talus Flow, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/talus-flow-7cc1dd50538b.webp",
+    "sha256": "1855e9f3ecc480ac7773ef6170d1e68169087fa7df3a4a9fee8b6d4f2e29eff7"
   },
   {
     "key": "tanarukk",
