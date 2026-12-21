@@ -187,31 +187,41 @@
     "key": "leshy",
     "name": "Leshy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Leshy, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/leshy-ad3472bd12e8.webp",
+    "sha256": "50b1d04f7f98cfacc2c93824587afc2af01ac2c41ca6ada0c7243b82158d058f"
   },
   {
     "key": "lesser lunarchidna",
     "name": "Lesser Lunarchidna",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lesser Lunarchidna, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lesser-lunarchidna-926aab80b216.webp",
+    "sha256": "234bcec488973c15d5183ec86bf84fc7e1887fac3ab142f13c490f0f2bb5c63e"
   },
   {
     "key": "lesser scrag",
     "name": "Lesser Scrag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lesser Scrag, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lesser-scrag-934e21b715fe.webp",
+    "sha256": "67a39fab6676629ea0f46fc65824308d5dc51ba721600eac29244efed91fca9e"
   },
   {
     "key": "lesser star spawn emissary",
     "name": "Lesser Star Spawn Emissary",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lesser Star Spawn Emissary, creature type aberration, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lesser-star-spawn-emissary-cff43c65dec2.webp",
+    "sha256": "34706d5627ce948901e54d39e72e9a5e7ddbed9c38e7e956a71154cd56bd4f11"
   },
   {
     "key": "leucrotta",
     "name": "Leucrotta",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Leucrotta. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/leucrotta-aa6048a5b278.webp",
+    "sha256": "16916c30760cbeb3c8eee245dd3d32267a21cf991481b422dfb208d0a2bf35f2"
   },
   {
     "key": "leviathan",
