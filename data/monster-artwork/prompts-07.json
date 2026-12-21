@@ -355,31 +355,41 @@
     "key": "hound of tindalos",
     "name": "Hound of Tindalos",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hound of Tindalos, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hound-of-tindalos-ec6ad1471bda.webp",
+    "sha256": "16f4e856c506773973702274894ec42c5f5626829d5aea13bfaad2c96406f779"
   },
   {
     "key": "houndmaster loksey",
     "name": "Houndmaster Loksey",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Houndmaster Loksey, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/houndmaster-loksey-13ace07cff09.webp",
+    "sha256": "838168a8f763b5d2f8985121e66b11ec0ecb05483f8eaae5744e046cfb1911d2"
   },
   {
     "key": "howler",
     "name": "Howler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Howler. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/howler-7cb1136c2e6a.webp",
+    "sha256": "65869da29d602c7299d7669686479360c29c02077d7e0c7c5e1f76c9c4961e7f"
   },
   {
     "key": "howler baboon",
     "name": "Howler Baboon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Howler Baboon, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/howler-baboon-a74dbd4df8bb.webp",
+    "sha256": "e5664d5b65c9e4c0ea49fcf70da8888dcbc7de3306676d0f3f83dbf28b36dd2d"
   },
   {
     "key": "howler of the hill",
     "name": "Howler Of The Hill",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Howler Of The Hill, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/howler-of-the-hill-6c130c1a9709.webp",
+    "sha256": "6d94941d6e9e164a5fff4d9ef49a28bb12cd7f21dadd36495deb3cf5bc6da848"
   },
   {
     "key": "hraesvelgr",
