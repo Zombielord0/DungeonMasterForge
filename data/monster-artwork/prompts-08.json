@@ -1225,31 +1225,41 @@
     "key": "meerkat",
     "name": "Meerkat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Meerkat, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/meerkat-4f5d7e7df5b2.webp",
+    "sha256": "bb0358e5b4b35c110e7a21af1d7e30e1c6da3ed7acae847714e54c78c432c357"
   },
   {
     "key": "meerkats, swarm",
     "name": "Meerkats, Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Meerkats, Swarm, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/meerkats-swarm-bb9530c4d963.webp",
+    "sha256": "6d4275439de71e1e526db188891e0ab47134d493f85ab9a2721f14a880762bca"
   },
   {
     "key": "megantereon",
     "name": "Megantereon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Megantereon, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/megantereon-03dc10e7fec9.webp",
+    "sha256": "2af62d49298aa7c66c06772f1c38bc9aa9df9206a04ad9559bdaf7609d3517ff"
   },
   {
     "key": "megapede",
     "name": "Megapede",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Megapede, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/megapede-d635cb2e83ae.webp",
+    "sha256": "f482f6b4693ff7931126422879248998e9a3d8d54367fb3d4efe09043b563c3b"
   },
   {
     "key": "mei jiao shou",
     "name": "Mei Jiao Shou",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mei Jiao Shou, creature type beast, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mei-jiao-shou-d5a6a284ab4a.webp",
+    "sha256": "bf87be91b55b849a294586c20e96cd67a3ce84a9f65701d074838ae5a099279a"
   },
   {
     "key": "meletian hoplite",
