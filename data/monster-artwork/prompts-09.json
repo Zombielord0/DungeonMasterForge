@@ -11,25 +11,33 @@
     "key": "murloc oracle",
     "name": "Murloc Oracle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Murloc Oracle, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/murloc-oracle-17aacdb24412.webp",
+    "sha256": "ed5d01005cea527983a268b82f1f2c69e32e12f5c26846af8a835182aa698db4"
   },
   {
     "key": "musk deer",
     "name": "Musk Deer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Musk Deer, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/musk-deer-8760a617e684.webp",
+    "sha256": "7c0e3b288f946e18128219ad1c655d330fa0265f19ab1238fba269399ae11c3e"
   },
   {
     "key": "musk deer, swarm",
     "name": "Musk Deer, Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Musk Deer, Swarm, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/musk-deer-swarm-dd0721b46f51.webp",
+    "sha256": "fe93959ffd9e15e0ed5b007d21907b98992e63f36573d2aee1f5e105bcde2b68"
   },
   {
     "key": "mycolid commoner",
     "name": "Mycolid Commoner",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mycolid Commoner, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mycolid-commoner-06616478cce6.webp",
+    "sha256": "fdf576aeb1aaf1fe5bc1e4f68231bc1533d38e6349c3ea1487304a91be0a5e03"
   },
   {
     "key": "mycolid spore lord",
