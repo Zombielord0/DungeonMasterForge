@@ -1879,7 +1879,9 @@
     "key": "mountain giant",
     "name": "Mountain Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mountain Giant, creature type giant, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mountain-giant-009e8bff7cbb.webp",
+    "sha256": "bdbbe36a5fb0c38f2f395e0b1a898ae8e13631770ac61715940e28839f7b25e5"
   },
   {
     "key": "mountain nymph",
@@ -1901,25 +1903,33 @@
     "key": "mouth of grolantor",
     "name": "Mouth of Grolantor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mouth of Grolantor. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mouth-of-grolantor-1e3fa6b917a3.webp",
+    "sha256": "8e3cdd6651005fb5fe6f23aa34c305f47db8827a3f591d2483953e5e2920e63e"
   },
   {
     "key": "mud golem",
     "name": "Mud Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mud Golem, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mud-golem-26691fc09562.webp",
+    "sha256": "72b3b8fcb3c9f76e61f6f44533662b9d77b418d74083a4846a6aac5334c4f03e"
   },
   {
     "key": "mud hulk",
     "name": "Mud Hulk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mud Hulk. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mud-hulk-17fb39d451d6.webp",
+    "sha256": "8ec16e0fe8e6f8ce5e3ef6146de0616040c11f4fcc8b2aeb010489da1f39fafb"
   },
   {
     "key": "mud mephit",
     "name": "Mud Mephit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mud Mephit, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mud-mephit-5db060d25b5f.webp",
+    "sha256": "0941105223c817467772ef917b1ef53a225197818b49cffbfc47592b87a70709"
   },
   {
     "key": "mudmutt",
