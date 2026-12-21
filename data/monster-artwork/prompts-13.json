@@ -1733,25 +1733,33 @@
     "key": "yuan-ti anathema",
     "name": "Yuan-ti Anathema",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Anathema. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-anathema-9af83bbcfb5a.webp",
+    "sha256": "328ede32510a5ba7970b6a0c8220ea6ea77bd09139b8afe4a2b98f8f5acf4390"
   },
   {
     "key": "yuan-ti broodguard",
     "name": "Yuan-ti Broodguard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Broodguard. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-broodguard-0b95dd708bf8.webp",
+    "sha256": "39053fe7fc27be21bf2ef485ce370bb5289e0f60d08c2de847c0d417802e76fd"
   },
   {
     "key": "yuan-ti infiltrator",
     "name": "Yuan-ti Infiltrator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Infiltrator, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-infiltrator-aa3a454397e5.webp",
+    "sha256": "9db40357e5397472853b5279611f43ae6a8775410605970409bf3d7c6efe3893"
   },
   {
     "key": "yuan-ti malison (type 1)",
     "name": "Yuan-ti Malison (Type 1)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Malison (Type 1), creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-malison-type-1-eca98f8a7d4f.webp",
+    "sha256": "0b7cf8d06d55b57b15d0e0251e7d276f883980400963fa43b0b36efba9bdf647"
   },
   {
     "key": "yuan-ti malison (type 2)",
