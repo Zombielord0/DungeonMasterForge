@@ -1105,31 +1105,41 @@
     "key": "mastiff",
     "name": "Mastiff",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mastiff, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mastiff-5aeb09fe8f71.webp",
+    "sha256": "2fc0c0e3db7766b2509cbc935e3a4f27e5725374300bd08578a7e8aa37fae902"
   },
   {
     "key": "matriarch serpentine lamia",
     "name": "Matriarch Serpentine Lamia",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Matriarch Serpentine Lamia, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/matriarch-serpentine-lamia-bde2fa824d7c.webp",
+    "sha256": "5c45f42de33b5b8b32c162db5bb3f989b0d0d2c3786bd25128344dfb9696f14e"
   },
   {
     "key": "maurezhi",
     "name": "Maurezhi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Maurezhi. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/maurezhi-7d743e8772eb.webp",
+    "sha256": "e3cb50b702a330b133ad763f7ea4847c5c0dd33d25b7d3dd5c2de521c8088364"
   },
   {
     "key": "mavka",
     "name": "Mavka",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mavka, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mavka-55183d60ce0e.webp",
+    "sha256": "751fe4c353ac6e6886fa80fa40a46324540570974b68ed34d64a07fa5cb23039"
   },
   {
     "key": "maw demon",
     "name": "Maw Demon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Maw Demon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/maw-demon-a18713dd7ed1.webp",
+    "sha256": "ce5fe0295aff73673e54a645845b7e2845bf91fdbd14ad0f88207b4f297cf648"
   },
   {
     "key": "maw of yeenoghu",
