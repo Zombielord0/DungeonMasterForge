@@ -339,31 +339,41 @@
     "key": "necrotech reaver",
     "name": "Necrotech Reaver",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Necrotech Reaver, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/necrotech-reaver-cf3721d8f48c.webp",
+    "sha256": "01a13fad5f1c12736c4a47f91948432a9d688f37281e9f45f5ed21151f8ba6a9"
   },
   {
     "key": "necrotech thunderer",
     "name": "Necrotech Thunderer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Necrotech Thunderer, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/necrotech-thunderer-1483b64809be.webp",
+    "sha256": "9aac14e385026130275e4debe2d53a890db86f97e1924452f2ab84c5046dfc2d"
   },
   {
     "key": "necrotic tick",
     "name": "Necrotic Tick",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Necrotic Tick, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/necrotic-tick-cbaf01a2a7ad.webp",
+    "sha256": "8e4bc3640edc54e659f688598f613972d1f4c96863d69f11e9ee677a8c299700"
   },
   {
     "key": "needle blight",
     "name": "Needle Blight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Needle Blight, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/needle-blight-00d2b7ebea79.webp",
+    "sha256": "e0bcb9f431284dd09f90741318c6f932e4bb3ff6d1490aa9211d874a2f0f76d9"
   },
   {
     "key": "neogi",
     "name": "Neogi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Neogi. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/neogi-9f3645e0b26a.webp",
+    "sha256": "b935bca65a351d38ada7cd81095808cd531b10869ab49ce6686c2871080d8765"
   },
   {
     "key": "neogi hatchling",
