@@ -875,25 +875,33 @@
     "key": "titanothere",
     "name": "Titanothere",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Titanothere. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/titanothere-6c4576d6aad3.webp",
+    "sha256": "346d0f4c7d0f93e7336192b352d0a5d3c6573b6c1f8dbd966717ff2154a9e31b"
   },
   {
     "key": "titivilus",
     "name": "Titivilus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Titivilus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/titivilus-f01bdb26b9ec.webp",
+    "sha256": "042a26de342f67e8556dde34247d0971d760a64462281d43f351cf53b772b1cd"
   },
   {
     "key": "tlincalli",
     "name": "Tlincalli",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tlincalli. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tlincalli-796cbdd38b32.webp",
+    "sha256": "f69afd68bb885b640c690c617f1374ec4372e6f39ab23966c23340cab7e46618"
   },
   {
     "key": "topaz dragon wyrmling",
     "name": "Topaz Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Topaz Dragon Wyrmling. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/topaz-dragon-wyrmling-c6c26b9f963c.webp",
+    "sha256": "ff568c63d7027bab8d9d66a188bc42e23b9da622ca818797907f0cc44d99b7cd"
   },
   {
     "key": "topaz greatwyrm",
