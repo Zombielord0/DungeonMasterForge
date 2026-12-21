@@ -1465,25 +1465,33 @@
     "key": "rusted behemoth",
     "name": "Rusted Behemoth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rusted Behemoth, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rusted-behemoth-76e598837d85.webp",
+    "sha256": "8cbc4324f04bd4dbf260fdbf28ac5254cc1f9876ab21d03b146687eb50f3b6ec"
   },
   {
     "key": "rusted berserker",
     "name": "Rusted Berserker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rusted Berserker, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rusted-berserker-376e03c9e9f3.webp",
+    "sha256": "99a3e638b6a54c0f2243c425fef699f08156cde7ad231483e9bfea0ad162f901"
   },
   {
     "key": "rusted wyrm",
     "name": "Rusted Wyrm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rusted Wyrm, creature type construct, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rusted-wyrm-b6a0393454f5.webp",
+    "sha256": "3d017287154df3d122ba2c68347969fb3229bf302a252ffc6c888d6ca79bd616"
   },
   {
     "key": "rutterkin",
     "name": "Rutterkin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rutterkin. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rutterkin-7975aa6969f8.webp",
+    "sha256": "5b009249c172663ed3a967867d8afde039bc292c9007971af0c06bf3cff4e5b6"
   },
   {
     "key": "saber-toothed tiger",
