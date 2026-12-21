@@ -1821,31 +1821,41 @@
     "key": "harpy",
     "name": "Harpy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Harpy, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/harpy-39deecc018cd.webp",
+    "sha256": "c0ee85b4ad94bf2d1799bc89dc28cfb0b93d7f94cfd302637331e1e29fae20c0"
   },
   {
     "key": "harpy, plague",
     "name": "Harpy, Plague",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Harpy, Plague, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/harpy-plague-fd4d507f1bdb.webp",
+    "sha256": "b5de80de46d56527ea1e1ab63382abd41d27cc17e1c0e3d48c915bf72e8168cb"
   },
   {
     "key": "harvest horse",
     "name": "Harvest Horse",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Harvest Horse, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/harvest-horse-8a77d6f50826.webp",
+    "sha256": "a08cb2eae17eb2c88305cb0c21dc67225c906f98ca443128afa3b3e7d6312eb8"
   },
   {
     "key": "hashalaq quori",
     "name": "Hashalaq Quori",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hashalaq Quori. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hashalaq-quori-e364fd04010a.webp",
+    "sha256": "57264bf3af9b1cb5c36097b2b51369534366ce33d552c023575b61632362d387"
   },
   {
     "key": "haugbui",
     "name": "Haugbui",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Haugbui, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/haugbui-4f72eda65c3b.webp",
+    "sha256": "bf9f6ef871a3a25f4d3c94431d4e3b2c89da181073bfdf50dea8f5dc18fd9d8d"
   },
   {
     "key": "haunted giant",
