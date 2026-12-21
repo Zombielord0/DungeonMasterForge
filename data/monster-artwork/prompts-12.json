@@ -1703,25 +1703,33 @@
     "key": "vampire familiar",
     "name": "Vampire Familiar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire Familiar, creature type humanoid, size medium or small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-familiar-f28357bcea74.webp",
+    "sha256": "27469791e70536d253192b100476b40fcf6e37e7e0659fa8312a5a5540cccdc3"
   },
   {
     "key": "vampire mind flayer",
     "name": "Vampire Mind Flayer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire Mind Flayer, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-mind-flayer-d5ced6427c68.webp",
+    "sha256": "056893d5fbe0fc1d66ae7d27d6dd1087bf863315121da3562d3b8495726101b5"
   },
   {
     "key": "vampire nightbringer",
     "name": "Vampire Nightbringer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire Nightbringer, creature type undead, size medium or small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-nightbringer-e3bf2e288007.webp",
+    "sha256": "8d5ab827874646d69c935d11f2b584679a60c3d596487d69303e22eefb547dbf"
   },
   {
     "key": "vampire nosferatu",
     "name": "Vampire Nosferatu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vampire Nosferatu, creature type undead, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vampire-nosferatu-63099fe04c30.webp",
+    "sha256": "6f66a00fe24ee1890333dd55633f977045647a68b382e1f8a1f6da005260cb8a"
   },
   {
     "key": "vampire patrician",
