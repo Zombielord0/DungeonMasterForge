@@ -1573,25 +1573,33 @@
     "key": "pact vampire",
     "name": "Pact Vampire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pact Vampire, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pact-vampire-05477d517ed1.webp",
+    "sha256": "dd21d3258260edbf66c3a72b654e4698311b84845969304c0a89faa461a88731"
   },
   {
     "key": "painted phantasm",
     "name": "Painted Phantasm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Painted Phantasm, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/painted-phantasm-04333b8ec73a.webp",
+    "sha256": "aa511a6b62edcbc725c01a065ece747a3e1a4bf65dc1e6f7fb9c8975d68996c4"
   },
   {
     "key": "pal-rai-yuk",
     "name": "Pal-Rai-Yuk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pal-Rai-Yuk, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pal-rai-yuk-1b1cebc6cf61.webp",
+    "sha256": "37be48b04e6212437b979fa5604d849fd6512fc95d042f07c718a70a1d1d294d"
   },
   {
     "key": "pale screamer",
     "name": "Pale Screamer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pale Screamer, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pale-screamer-d4d46d0db954.webp",
+    "sha256": "393e2baf8fd9d38e2f12ba39d9f2f173dec741d4d2d3bb57181d834bcf78eea4"
   },
   {
     "key": "pandarian dragon turtle",
