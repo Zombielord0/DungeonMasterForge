@@ -1381,25 +1381,33 @@
     "key": "ychen bannog",
     "name": "Ychen Bannog",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ychen Bannog, creature type beast, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ychen-bannog-27f5326c019c.webp",
+    "sha256": "67b55bc67d14e7ada52a05ec580c8084a10bd18da2b6744acfe5c9a77cd3fd50"
   },
   {
     "key": "yeenoghu",
     "name": "Yeenoghu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yeenoghu. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yeenoghu-227e5efb4bcc.webp",
+    "sha256": "de147dfa3a9dd5732733b4b317ee221a25b33cd24f89e47be4cefc63ee773bf4"
   },
   {
     "key": "yek",
     "name": "Yek",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yek, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yek-0040d1510cdf.webp",
+    "sha256": "2042be7ca61a2735a65b74fc6fd3b907ddf1c578d3f7ae2b069c02e6ccdfbe35"
   },
   {
     "key": "yeth hound",
     "name": "Yeth Hound",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yeth Hound. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yeth-hound-50b7c319d59c.webp",
+    "sha256": "fd49c4ed495932cb6c13d882e926802dd744a2d95189b201d43ea448ccda7061"
   },
   {
     "key": "yeti",
