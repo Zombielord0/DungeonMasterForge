@@ -1861,31 +1861,41 @@
     "key": "haunted giant",
     "name": "Haunted Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Haunted Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/haunted-giant-6b9743cc04db.webp",
+    "sha256": "ea0810c029573d6d325bbb241871ec1365e0b5da6e2963ad0414380325ec5ea2"
   },
   {
     "key": "haunting revenant",
     "name": "Haunting Revenant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Haunting Revenant, creature type undead, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/haunting-revenant-dd43dd37747e.webp",
+    "sha256": "08f1a53557f97588e29356663f336dbef2e264d85d4d645905e0eb96ca5828ab"
   },
   {
     "key": "hawk",
     "name": "Hawk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hawk, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hawk-c22f12e7c63a.webp",
+    "sha256": "43d7b6f05460390f792ab045c522ad6415e4f403ddb55af379b49ffe9ec05add"
   },
   {
     "key": "hawk, blood",
     "name": "Hawk, Blood",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hawk, Blood, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hawk-blood-fe68bbfde9fd.webp",
+    "sha256": "29a6fce485037f8057e798259ecf15db5908c35e8655276ac023962f49c3c39a"
   },
   {
     "key": "hazlik",
     "name": "Hazlik",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hazlik, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hazlik-f79214115e01.webp",
+    "sha256": "ad2ee7ca47fe92bf09ccd11b05199b576f08b170c3c4bbece82e8068a4a8f029"
   },
   {
     "key": "heavy cavalry",
