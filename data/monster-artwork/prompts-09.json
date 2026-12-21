@@ -1797,25 +1797,33 @@
     "key": "phaerimm agent",
     "name": "Phaerimm Agent",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Phaerimm Agent, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/phaerimm-agent-72b7fdce6fdd.webp",
+    "sha256": "4715cc3bde29853ab6cbabb59e22d82f1b74d4cf71254401abfef928619cc885"
   },
   {
     "key": "phaerimm hatchling",
     "name": "Phaerimm Hatchling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Phaerimm Hatchling, creature type aberration, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/phaerimm-hatchling-7403cf7f59a4.webp",
+    "sha256": "808db89c87ff1b5bcd0dac129677825bfc7af6360509d27c2e8c575b9342d4a5"
   },
   {
     "key": "phantom",
     "name": "Phantom",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Phantom, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/phantom-3fd7c9b02b5b.webp",
+    "sha256": "7cddd5898f5237704d13e3965afd6ee4da44a576c980cadbb614b41eac4e637f"
   },
   {
     "key": "phase giant",
     "name": "Phase Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Phase Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/phase-giant-ddb30cd71683.webp",
+    "sha256": "a9aa4523168c7650349154bd36fce86fc37178d93af1686b4884e00baba2d9ba"
   },
   {
     "key": "phase spider",
