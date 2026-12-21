@@ -1147,25 +1147,33 @@
     "key": "sootwing",
     "name": "Sootwing",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sootwing, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sootwing-b00894433ac9.webp",
+    "sha256": "8ee4d6fec7b90cf8a5e37758a8c68d1e52364f38c284c3ed807d79db4a48bd84"
   },
   {
     "key": "sooze",
     "name": "Sooze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sooze, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sooze-8fefdc743c71.webp",
+    "sha256": "dc83a32918e3c8b7e5b7789296ef68ca1c8fb9698d3bcb850a44328b7806d7c3"
   },
   {
     "key": "soul eater",
     "name": "Soul Eater",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Soul Eater, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/soul-eater-813d47776ba9.webp",
+    "sha256": "60308fd43bb2f2a87c0b151eac6b4db49131d5985d3a0844d7c52d28a9abc8e5"
   },
   {
     "key": "soul monger",
     "name": "Soul Monger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Soul Monger. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/soul-monger-ab5aa4b3a0a2.webp",
+    "sha256": "f5b29621bf4b3c80e3a17bc34b7f997c50370560eff8e5c1e7c6ae0961144475"
   },
   {
     "key": "spark",
