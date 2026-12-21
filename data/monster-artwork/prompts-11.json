@@ -443,25 +443,33 @@
     "key": "shadowmoor giant",
     "name": "Shadowmoor Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadowmoor Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadowmoor-giant-9b30bce7c245.webp",
+    "sha256": "3960a9cf4385105be6612f5001ab76b45680051035b00b2b09151d2974737dae"
   },
   {
     "key": "shadowstalker satyr",
     "name": "Shadowstalker Satyr",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadowstalker Satyr, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadowstalker-satyr-35d0de40e6e1.webp",
+    "sha256": "b575240fcbe5ca366d860bbe58fa5f2f8c8cdda12b7c59fede52de66d66a81fe"
   },
   {
     "key": "shadrix silverquill",
     "name": "Shadrix Silverquill",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadrix Silverquill. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadrix-silverquill-e66bac9df223.webp",
+    "sha256": "593931d6bffa6679cf5cfe165dc2296822a1160e9369f5809ecf043c783df4cb"
   },
   {
     "key": "shambling mound",
     "name": "Shambling Mound",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shambling Mound, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shambling-mound-2e239781e331.webp",
+    "sha256": "af9c4ab6958fd133ff039f0e39e207972b6c6402dba61de73355f5793a31f983"
   },
   {
     "key": "shantak",
