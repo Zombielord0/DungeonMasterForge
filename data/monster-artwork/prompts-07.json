@@ -1867,31 +1867,41 @@
     "key": "kraul warrior",
     "name": "Kraul Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kraul Warrior. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kraul-warrior-7235543335c5.webp",
+    "sha256": "d971c0c5c859cbd8b4508041907745715a23b3539ad368e3a200f5ac9916d7bb"
   },
   {
     "key": "krik'thir the gatewatcher",
     "name": "Krik'thir the Gatewatcher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Krik'thir the Gatewatcher, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/krikthir-the-gatewatcher-7c967c462191.webp",
+    "sha256": "75833229b3fde28364e60c75f41252ab412f2a3d1fc7085d6c664129fe5392a3"
   },
   {
     "key": "kruthik hive lord",
     "name": "Kruthik Hive Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kruthik Hive Lord. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kruthik-hive-lord-970a6ab485c9.webp",
+    "sha256": "992a51b105f77f5ace9473f2df7778bbd5aee0793abf7975c47f6056a4d5121f"
   },
   {
     "key": "kryt",
     "name": "Kryt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kryt, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kryt-778615dc2621.webp",
+    "sha256": "a98ab9185e85c65ffcaae1af1825b864d0827ed9e66089d434b5d27a301b790e"
   },
   {
     "key": "külmking",
     "name": "Külmking",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Külmking, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kulmking-a8ca2053e85b.webp",
+    "sha256": "8299f74298868967d5a59b27e458a804b1f67c836673eb96318dbc18c595c1cc"
   },
   {
     "key": "kundarak warden",
