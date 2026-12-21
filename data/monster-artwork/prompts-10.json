@@ -1081,25 +1081,33 @@
     "key": "resinous frog",
     "name": "Resinous Frog",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Resinous Frog, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/resinous-frog-eea5225f3fd6.webp",
+    "sha256": "fdaffd743a175a5c4b4825ce5d0fc6394b93995200ac753d6a28c000277c7137"
   },
   {
     "key": "retriever",
     "name": "Retriever",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Retriever. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/retriever-67923b251716.webp",
+    "sha256": "98beb6b5ce230e7973c98db1233b1d4fd04d89a98424b7a91d6ff07fae1edef1"
   },
   {
     "key": "returned drifter",
     "name": "Returned Drifter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Returned Drifter. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/returned-drifter-ad6f190e03da.webp",
+    "sha256": "95bfcefd4b0b7d5fa9e3e87a40eadaf0ff412bdfe537ff0cd4dc762e03725293"
   },
   {
     "key": "returned kakomantis",
     "name": "Returned Kakomantis",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Returned Kakomantis. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/returned-kakomantis-98e37db8401a.webp",
+    "sha256": "d4cfbc3706a9d3377da48d710ff9ee1aba141b4c5623adb2f0972791320a188e"
   },
   {
     "key": "returned palamnite",
