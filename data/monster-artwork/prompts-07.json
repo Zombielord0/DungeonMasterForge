@@ -1827,31 +1827,41 @@
     "key": "kot bayun",
     "name": "Kot Bayun",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kot Bayun, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kot-bayun-615641d1e98f.webp",
+    "sha256": "92c43be411575712af8c06a64f0e9d926bd7f1418cb454bac6b11f445dcf65ae"
   },
   {
     "key": "krake spawn",
     "name": "Krake Spawn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Krake Spawn, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/krake-spawn-ef1d2cb13ffc.webp",
+    "sha256": "0fb6ad4fb5eaa650f755a55fbf36a77475d464eb95f245993f9876f68557382b"
   },
   {
     "key": "kraken",
     "name": "Kraken",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kraken, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kraken-1cfc19f93d3c.webp",
+    "sha256": "4d64a6e02577104fd246f5956d0d99730df46d4f827885ed7c6cf46ba54769c5"
   },
   {
     "key": "kraken priest",
     "name": "Kraken Priest",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kraken Priest. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kraken-priest-ab5e904ac8a1.webp",
+    "sha256": "8503dc5eb176b13ffaaef3e20173b1221423562c4d29fb7c05219f11a2a6d28f"
   },
   {
     "key": "kraul death priest",
     "name": "Kraul Death Priest",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kraul Death Priest. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kraul-death-priest-551434bc93b9.webp",
+    "sha256": "640de71591905b81fa63659dcc2e0fbeea3c8d860fcc40425d72aacb9a1e7138"
   },
   {
     "key": "kraul warrior",
