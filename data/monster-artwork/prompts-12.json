@@ -395,25 +395,33 @@
     "key": "swashbuckler",
     "name": "Swashbuckler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swashbuckler. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swashbuckler-e6b555e125b6.webp",
+    "sha256": "ef12d3b055288298d10a7da7e9634ae028fb73a9d39262ffec8d04b22fd2d996"
   },
   {
     "key": "swolbold",
     "name": "Swolbold",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swolbold, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swolbold-0177b2583f31.webp",
+    "sha256": "ba772460c0ab8959b02678fbaf0f69f02948745a44c4785783ed22902cc46c85"
   },
   {
     "key": "sword wraith commander",
     "name": "Sword Wraith Commander",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sword Wraith Commander. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sword-wraith-commander-e4955d356025.webp",
+    "sha256": "1d8e607693cc34bcc745d2cae2b7ffd7b05965c0b241c04e239d997c12b8e1be"
   },
   {
     "key": "sword wraith warrior",
     "name": "Sword Wraith Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sword Wraith Warrior. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sword-wraith-warrior-efad3ae207ce.webp",
+    "sha256": "0b9ec504e22f8a977e1992a7a671917630a7fa95ee2575bb636761dcf8ed9551"
   },
   {
     "key": "sylvanas windrunner",
