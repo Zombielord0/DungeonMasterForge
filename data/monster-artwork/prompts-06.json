@@ -1381,31 +1381,41 @@
     "key": "greyfur",
     "name": "Greyfur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Greyfur, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/greyfur-862301ca0dc0.webp",
+    "sha256": "0571d7fee667bd9818e5e586960d5b7d4793ead6f5d7b3bfb0f459dba388d595"
   },
   {
     "key": "grick",
     "name": "Grick",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grick, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grick-7d34e0b6445b.webp",
+    "sha256": "981efed0a30009a17e60d2e0dfc7f760bedc6084024d0a4b2e5eb2ca01e91933"
   },
   {
     "key": "grick alpha",
     "name": "Grick Alpha",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grick Alpha. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grick-alpha-1ce0841f0b05.webp",
+    "sha256": "dc6c8c16723e457e73f788278a40794f6367f30c6fa5304bd4b7d5bb58850753"
   },
   {
     "key": "grick ancient",
     "name": "Grick Ancient",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grick Ancient, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grick-ancient-a7244487668b.webp",
+    "sha256": "5ed2da4b81ae1c9b8292b455a50a5df6958ea3fcf3f724ebb63de10c63cea36b"
   },
   {
     "key": "griffon",
     "name": "Griffon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Griffon, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/griffon-427b159423ad.webp",
+    "sha256": "f274da3ac4d091924927d60287802dbdf88c2647f2a0bd916127efc360504c65"
   },
   {
     "key": "grim jester",
