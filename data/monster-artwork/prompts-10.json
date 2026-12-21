@@ -667,25 +667,33 @@
     "key": "rakdos performer, blade juggler",
     "name": "Rakdos Performer, Blade Juggler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rakdos Performer, Blade Juggler. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rakdos-performer-blade-juggler-b97f03b0812b.webp",
+    "sha256": "7d0c03f5f21513a7f29da2ef2c99cb06c96a4ad74eb5688eec27f06fb5612451"
   },
   {
     "key": "rakdos performer, fire eater",
     "name": "Rakdos Performer, Fire Eater",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rakdos Performer, Fire Eater. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rakdos-performer-fire-eater-23d83ba22c82.webp",
+    "sha256": "2da650a2d06cf8533f18b10f993f5b23e7b16e657fb122ea5ad5644473a37690"
   },
   {
     "key": "rakdos performer, high-wire acrobat",
     "name": "Rakdos Performer, High-Wire Acrobat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rakdos Performer, High-Wire Acrobat. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rakdos-performer-high-wire-acrobat-1f43dcd28bd7.webp",
+    "sha256": "f967d2c0c418e3f4865486b53cf08b74f7bfdf51b0c698a03f1ba57397f83dc9"
   },
   {
     "key": "rakshasa",
     "name": "Rakshasa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rakshasa, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rakshasa-f2ee91525d07.webp",
+    "sha256": "0c87ac604e9e5d4bfa4e8da6c1861ae62ab468161f97103325e5eaadfab13a0a"
   },
   {
     "key": "rakshasa, myrmidon",
