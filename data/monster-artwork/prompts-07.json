@@ -923,31 +923,41 @@
     "key": "ink devil",
     "name": "Ink Devil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ink Devil, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ink-devil-30493cebffbf.webp",
+    "sha256": "ce463799f376be7460b977dff773ec2f75159cca0c0ad454268007613dc7ed33"
   },
   {
     "key": "ink guardian",
     "name": "Ink Guardian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ink Guardian, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ink-guardian-93f87c4004e8.webp",
+    "sha256": "a976ab7e8af1ef02b7051346807177b2269e0748bad1c3d3fafd0d15dcf45ab6"
   },
   {
     "key": "inkling",
     "name": "Inkling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Inkling, creature type construct, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/inkling-44e75c513398.webp",
+    "sha256": "8ee80ddc36c582d99ff0b840f513e391b1ae6f2f91058fd7252df8cf5cd12973"
   },
   {
     "key": "inkling mascot",
     "name": "Inkling Mascot",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Inkling Mascot. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/inkling-mascot-b2ce47d7d9e3.webp",
+    "sha256": "f2a6656501b3ff932ffec0dc05168868f45bb9193387dae3bc97918d50483b83"
   },
   {
     "key": "inquisitor of the mind fire",
     "name": "Inquisitor of the Mind Fire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Inquisitor of the Mind Fire, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/inquisitor-of-the-mind-fire-618b795725a0.webp",
+    "sha256": "8dcbdd5d8341103ebce15d2c1843d7d2c776b1ab650f1f8360260086c1ee78da"
   },
   {
     "key": "inquisitor of the sword",
