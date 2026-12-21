@@ -349,31 +349,41 @@
     "key": "giant sea horse",
     "name": "Giant Sea Horse",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Sea Horse, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-sea-horse-eab9119230f9.webp",
+    "sha256": "2c68b73980b11b1862a0438ed3bcf966f3c8dbb71bdeaf7ac5500456ec3db713"
   },
   {
     "key": "giant seahorse",
     "name": "Giant Seahorse",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Seahorse, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-seahorse-e4fa81210ef8.webp",
+    "sha256": "b2deaa507871e8c6736edd59c478fa58660bf4428198acb8da496315b9504a5c"
   },
   {
     "key": "giant shark",
     "name": "Giant Shark",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Shark, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-shark-6701219b01e9.webp",
+    "sha256": "45ad306bb6dfe9a88b519323036b860bc8c361c9cc2a3d93919d49cce43af83a"
   },
   {
     "key": "giant shark bowl",
     "name": "Giant Shark Bowl",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Shark Bowl, creature type ooze, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-shark-bowl-4441af102649.webp",
+    "sha256": "e0a9cf2d6eacbebb062d96081b1db54f3c575d98727b92f1f410ba17c0626ee1"
   },
   {
     "key": "giant sloth",
     "name": "Giant Sloth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Sloth, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-sloth-8a0490b7ee9f.webp",
+    "sha256": "adf7df21a17466b12641c45945777b85d21ce27d80a444cb3ca2c5aef0750a15"
   },
   {
     "key": "giant snow beetle",
