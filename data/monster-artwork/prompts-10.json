@@ -1689,25 +1689,33 @@
     "key": "sapphire dragon wyrmling",
     "name": "Sapphire Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sapphire Dragon Wyrmling. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sapphire-dragon-wyrmling-1b5e1f28a186.webp",
+    "sha256": "31c0cd2ecd901727bf21adb1e6ae466c5c4c74a883927ccf7bec72715616cd2d"
   },
   {
     "key": "sapphire greatwyrm",
     "name": "Sapphire Greatwyrm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sapphire Greatwyrm. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sapphire-greatwyrm-11b1455a5286.webp",
+    "sha256": "f18fc19b2411343ac77b9edfdb30956c35465e63d1ace4a66fa2c71e24929f00"
   },
   {
     "key": "sapphire jelly",
     "name": "Sapphire Jelly",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sapphire Jelly, creature type ooze, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sapphire-jelly-52c9af17d0d2.webp",
+    "sha256": "1d33d67f9328791b27348a63e3e528acde94ca3544c6e25c43aa4bf4ab0a637b"
   },
   {
     "key": "sarcophagus slime",
     "name": "Sarcophagus Slime",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sarcophagus Slime, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sarcophagus-slime-7756b80f33d4.webp",
+    "sha256": "775c953ed2d24d4eabc3ccea285e0b9afd1ab73dc5e1cb07e5bab443f44a379a"
   },
   {
     "key": "sarrukh tyrant",
