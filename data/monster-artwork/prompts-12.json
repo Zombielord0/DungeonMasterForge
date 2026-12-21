@@ -1291,25 +1291,33 @@
     "key": "trostani",
     "name": "Trostani",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Trostani. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/trostani-0fe421480285.webp",
+    "sha256": "87cea7f5985b1db738dac59bed98aadd99d607f646474d23aca04d4535169fd3"
   },
   {
     "key": "truant devourer",
     "name": "Truant Devourer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Truant Devourer, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/truant-devourer-25405b5d8bfe.webp",
+    "sha256": "8f2144fe0335d9a73448fdbf6675e8adfd2bcad73fe52b9f517ae6041f694f36"
   },
   {
     "key": "tsucora quori",
     "name": "Tsucora Quori",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tsucora Quori. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tsucora-quori-2d9d2b3548c5.webp",
+    "sha256": "f04c9c12638d4caf8756fa68d358d2399be25ad0c60a88c2231659de6b0c3073"
   },
   {
     "key": "tuberkith",
     "name": "Tuberkith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tuberkith, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tuberkith-7c4a5cd03d70.webp",
+    "sha256": "715ebe531bb115025f2debd1596a593e2a2155506b72ecad0c72bc65431b24ac"
   },
   {
     "key": "tulpa",
