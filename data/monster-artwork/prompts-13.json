@@ -347,25 +347,33 @@
     "key": "warforged colossus",
     "name": "Warforged Colossus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warforged Colossus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warforged-colossus-3cd03688f7a2.webp",
+    "sha256": "01e6084640e6e662575b1886e06f220d23de264928b0dcff7fbee852aba08482"
   },
   {
     "key": "warforged soldier",
     "name": "Warforged Soldier",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warforged Soldier. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warforged-soldier-9c0ac8db7d68.webp",
+    "sha256": "87754f3285ca7dab39c24486a7cb1739729d0c8faf40224b8f1671c3f4de0508"
   },
   {
     "key": "warforged titan",
     "name": "Warforged Titan",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warforged Titan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warforged-titan-abe003eee384.webp",
+    "sha256": "b2538ad87afc961336dc19360a203fcf0e6cca8fb1019104369a2c58c0fe30ce"
   },
   {
     "key": "warhorse",
     "name": "Warhorse",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warhorse, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warhorse-cba915d98550.webp",
+    "sha256": "0fa010906d9cb38dd94bcde77dcf6706d8a74883e5a7d4f597cf73f380f4533e"
   },
   {
     "key": "warhorse skeleton",
