@@ -491,25 +491,33 @@
     "key": "tarkanan assassin",
     "name": "Tarkanan Assassin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tarkanan Assassin. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tarkanan-assassin-e4eb4eb90929.webp",
+    "sha256": "3ba971b3825e36ccd0653c8939f487f51880d1061ef20587f484d2459a85b7e0"
   },
   {
     "key": "tarkanan marauder",
     "name": "Tarkanan Marauder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tarkanan Marauder, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tarkanan-marauder-e44e4775e6d5.webp",
+    "sha256": "033edf0d89803063149e11f7e7565842d29b63ec6984d275e060db266ae4e4a8"
   },
   {
     "key": "tarkanan ruffian",
     "name": "Tarkanan Ruffian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tarkanan Ruffian, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tarkanan-ruffian-b9afdbb021c3.webp",
+    "sha256": "caa83037c90aab95aad958691ccc62bffd7fce4850c8d33a558ec090f0c45531"
   },
   {
     "key": "tarrasque",
     "name": "Tarrasque",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tarrasque, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tarrasque-937a7150cbf9.webp",
+    "sha256": "a6045916d79853d1cb786cad8433d146bd8f1adad75e80e1ad14dcaffaad61cb"
   },
   {
     "key": "tatzelwurm",
