@@ -1861,25 +1861,33 @@
     "key": "zaratan",
     "name": "Zaratan",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zaratan, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zaratan-353895742a76.webp",
+    "sha256": "9b988eaa776e025f3363d0d402071febe31b744fb17134db69805449f246b924"
   },
   {
     "key": "zariel",
     "name": "Zariel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zariel. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zariel-59d00c600167.webp",
+    "sha256": "f3857a08f95a34bc4efc4de142dfc107628fd1d41a0588427fa5f6167291fe76"
   },
   {
     "key": "zegana",
     "name": "Zegana",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zegana. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zegana-f8d25ff51bf0.webp",
+    "sha256": "420460f67985b1cf8774c0b63fada50bc9af3e2ab2f50faeac99395f26ec47dd"
   },
   {
     "key": "zeitgeist",
     "name": "Zeitgeist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zeitgeist, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zeitgeist-fef4138bb475.webp",
+    "sha256": "091e2f404d2b4ba021c36d13fe9099968ed5d99686934840aaf5ce3be7ae6b82"
   },
   {
     "key": "zhentilar paladin of bane",
