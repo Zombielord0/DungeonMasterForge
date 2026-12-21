@@ -789,31 +789,41 @@
     "key": "gnoll demoniac",
     "name": "Gnoll Demoniac",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnoll Demoniac, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnoll-demoniac-3707d6c92cde.webp",
+    "sha256": "999baf266c711ab131bc3bb3a2ca55050dd388684500d9524018cedd1c46b4cd"
   },
   {
     "key": "gnoll fang of yeenoghu",
     "name": "Gnoll Fang of Yeenoghu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnoll Fang of Yeenoghu, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnoll-fang-of-yeenoghu-9828944e456b.webp",
+    "sha256": "5db833d11a09affc25b7bdbb7a3fef9d00f729d7c1d897158ee012fa73ada96a"
   },
   {
     "key": "gnoll flesh gnawer",
     "name": "Gnoll Flesh Gnawer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnoll Flesh Gnawer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnoll-flesh-gnawer-de3affa47da1.webp",
+    "sha256": "3f67d2f9975e23942096593c4db7766eb7dd3fe8cbfa89c02891c7874d3960ad"
   },
   {
     "key": "gnoll havoc runner",
     "name": "Gnoll Havoc Runner",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnoll Havoc Runner, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnoll-havoc-runner-8cdc15ce954e.webp",
+    "sha256": "4f4dc58a2d93a5c608bcba8fc5064c84c2ce1325aff7740329c3eed1db0eab42"
   },
   {
     "key": "gnoll hunter",
     "name": "Gnoll Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnoll Hunter. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnoll-hunter-aeca509790b3.webp",
+    "sha256": "977e81b859beeae868e941a9cab8cd2aaa942d1b1a6f3a1f4c3263b54152e449"
   },
   {
     "key": "gnoll pack lord",
