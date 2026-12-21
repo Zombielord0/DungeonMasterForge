@@ -894,6 +894,7 @@ function renderBestiary() {
 /* called by foldSet for a challenge group: draw the first rows when it opens, drop them when it folds */
 function bsFold(sec, folded) {
   if (!folded) { bsFill(sec); return; }
+  sec.querySelectorAll(".sp-detail").forEach(el => bsSeen.unobserve(el)); /* Expand all rows still waiting for their picture */
   sec.querySelectorAll(":scope > :not(.sec-h)").forEach(el => { bsSeen.unobserve(el); el.remove(); });
 }
 function bsFill(sec) { if (!sec.querySelector(":scope > .sp-row")) bsMore(sec); }
@@ -932,9 +933,10 @@ function bsArtMount(detail) {
   const identity = bsArtIdentity(m);
   if (identity) mountEntityArt(detail, m.n, identity, "monster", identity[0] === "custom" ? null : m.n);
 }
+let bsPicsRun = 0;
 async function bsPics(root) {
   const rows = [...root.querySelectorAll(".sp-row:not(.open):not([data-pic])")]; if (!rows.length) return;
-  rows.forEach(r => { r.dataset.pic = ""; });
+  const run = String(++bsPicsRun); rows.forEach(r => { r.dataset.pic = run; });
   const scope = compendiumArtScope(); if (!scope) return;
   const own = new Set(await compendiumArtIO("readonly", s => s.getAllKeys()).catch(() => []));
   for (const row of rows) {
@@ -942,11 +944,17 @@ async function bsPics(root) {
     const key = entityArtKey(scope, identity, "monster");
     let src = own.has(key) ? await compendiumArtIO("readonly", s => s.get(key)).catch(() => null) : null;
     if (!compendiumArtValid(src)) src = identity[0] === "custom" ? null : await siteMonsterArtUrl(m.n);
-    if (!src || !row.isConnected || compendiumArtScope() !== scope) continue;
+    if (!src || !row.isConnected || compendiumArtScope() !== scope || row.dataset.pic !== run) continue; /* a newer run has this row */
     const img = document.createElement("img");
     img.className = "ru-catalog-photo"; img.loading = "lazy"; img.decoding = "async"; img.alt = ""; img.src = src;
     row.prepend(img);
   }
+}
+/* a monster's picture was added, replaced or removed (here or in the Compendium): fill the tiles again */
+function bsPicsRefresh() {
+  const list = $("#bsList");
+  list.querySelectorAll(".sp-row[data-pic]").forEach(r => { r.removeAttribute("data-pic"); r.querySelector(":scope > .ru-catalog-photo")?.remove(); });
+  bsPics(list);
 }
 let bsTimer = null;
 const bsRerender = () => { clearTimeout(bsTimer); bsTimer = setTimeout(renderBestiary, 110); };
@@ -986,7 +994,7 @@ const bsRerender = () => { clearTimeout(bsTimer); bsTimer = setTimeout(renderBes
     else { BS.open.has(m.id) ? BS.open.delete(m.id) : BS.open.add(m.id); if (BS.expandAll && !BS.open.has(m.id)) { BS.expandAll = false; $("#bsExpand").textContent = "Expand all"; } }
     const row = $(`#bsList .sp-row[data-id="${m.id}"]`); if (row) { const n = row.querySelector("input") && row.querySelector("input").value; row.outerHTML = bsRow(m); const i = $(`#bsN-${m.id}`); if (i && n) i.value = n; const fresh = $(`#bsList .sp-row[data-id="${m.id}"]`); if (fresh) bsArt(fresh.parentElement); }
   };
-  $("#bsList").addEventListener("click", e => { const more = e.target.closest("[data-bsmore]"); if (more) bsMore(more.closest(".sec")); else act(e); });
+  $("#bsList").addEventListener("click", e => { const more = e.target.closest("[data-bsmore]"), pic = e.target.closest(".sp-row > .ru-catalog-photo"); if (more) bsMore(more.closest(".sec")); else if (pic) pic.parentElement.querySelector(".sp-head").click(); else act(e); });
   $("#bsList").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".sp-head")) { e.preventDefault(); act(e); } });
 })();
 

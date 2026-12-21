@@ -73,8 +73,8 @@ async function siteMonsterArtUrl(name) {
   if (!key) return null;
   siteMonsterArtIndex ??= fetch(SITE_MONSTER_ART + "index", { credentials: "omit" })
     .then(r => r.ok ? r.json() : null)
-    .then(j => j && j.names && typeof j.names === "object" ? j.names : (siteMonsterArtIndex = null, {}))
-    .catch(() => (siteMonsterArtIndex = null, {}));
+    .then(j => { if (!j || !j.names || typeof j.names !== "object") throw Error("no picture list"); return j.names; })
+    .catch(() => { setTimeout(() => { siteMonsterArtIndex = null; }, 60000); return {}; }); /* ask again in a minute, not once per monster */
   const names = await siteMonsterArtIndex, slug = Object.hasOwn(names, key) ? names[key] : null;
   return typeof slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{12}$/.test(slug) ? SITE_MONSTER_ART + "art/" + slug : null;
 }
@@ -152,7 +152,7 @@ function mountEntityArt(dialog, title, identity, kind, siteName = null) {
     status.textContent = message;
     try { await action(); }
     catch (error) { if (current()) status.textContent = error.message || "Couldn't save that image."; }
-    finally { busy = add.disabled = remove.disabled = migrate.disabled = false; if (kind === "monster" && typeof tokArtChanged === "function") tokArtChanged(); }
+    finally { busy = add.disabled = remove.disabled = migrate.disabled = false; if (kind === "monster") { if (typeof tokArtChanged === "function") tokArtChanged(); bsPicsRefresh(); } }
   }
   add.onclick = () => { if (current()) input.click(); };
   input.onchange = () => {

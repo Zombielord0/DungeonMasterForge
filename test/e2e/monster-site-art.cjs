@@ -103,6 +103,16 @@ const server = http.createServer((req, res) => {
     const tilePic = tile.locator(":scope > img.ru-catalog-photo[data-photo-ready]");
     await tilePic.waitFor();
     check("a closed Monster Manual tile shows the DM's own picture", /^data:image\//.test(await tilePic.getAttribute("src")));
+    /* changing the picture in the Compendium updates the tile */
+    await p.evaluate(() => { location.hash = "compendium"; });
+    await choose(p, "Owlbear"); await button(p, "Remove image").click();
+    await art(p).getByText("Image removed.", { exact: true }).waitFor(); await close(p);
+    await p.evaluate(() => { location.hash = "monsters"; });
+    const painted = tile.locator(':scope > img.ru-catalog-photo[data-photo-ready][src$="owlbear-a3574eed1c6b"]');
+    check("a closed tile shows the painted picture, as soon as the DM's own is removed elsewhere", await painted.waitFor({ timeout: 5000 }).then(() => true, () => false) && await tile.locator(":scope > img.ru-catalog-photo").count() === 1);
+    await tile.locator(":scope > img.ru-catalog-photo").click();
+    check("clicking a tile's picture opens the monster", await tile.locator(".sp-detail").waitFor({ timeout: 3000 }).then(() => true, () => false));
+    await tile.locator(".sp-head").click();
     await p.locator("#bsExpand").click();
     await p.locator("#bsList .sp-row.open").first().waitFor();
     await p.waitForTimeout(500);
@@ -129,6 +139,11 @@ const server = http.createServer((req, res) => {
     const off = await page({ index: false });
     await choose(off.p, "Owlbear");
     check("with no picture store (offline or local), entries show Add image as before", await button(off.p, "Add image").isVisible() && !(await art(off.p).locator("img").isVisible()) && off.calls.art.length === 0);
+    await off.p.evaluate(() => { document.querySelector("#characterReference[open]")?.close(); location.hash = "monsters"; });
+    let asked = 0; off.p.on("request", r => { if (r.url().includes("/monster-art/v1/index")) asked++; });
+    await off.p.locator('label.opt:has(input[name="monMode"][value="srd"])').click();
+    await off.p.locator("#bsQ").fill("bear"); await off.p.locator("#bsList .sp-row").first().waitFor(); await off.p.waitForTimeout(1200);
+    check("a picture list that fails isn't asked for again for every monster", asked <= 1, String(asked));
     await off.ctx.close();
   } catch (e) { check("no unexpected error", false, e.message.split("\n")[0]); }
   check("no page errors", errs.length === 0, errs.join(" | "));
