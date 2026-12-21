@@ -1131,31 +1131,41 @@
     "key": "oliphaunt",
     "name": "Oliphaunt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oliphaunt, creature type beast, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oliphaunt-c81e9480aa40.webp",
+    "sha256": "c67df20a7dc84dd25c26e84b91ebae4a2fc765fec959ea44342202e2fecfa260"
   },
   {
     "key": "one-headed clockwork dragon",
     "name": "One-Headed Clockwork Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of One-Headed Clockwork Dragon, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/one-headed-clockwork-dragon-3b1a4125e42c.webp",
+    "sha256": "56af5d775653c039453f23b6ea111ba44983fea7b52a55f95fc275e842bd2812"
   },
   {
     "key": "one-horned ogre",
     "name": "One-Horned Ogre",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of One-Horned Ogre, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/one-horned-ogre-7cfe2ec4a802.webp",
+    "sha256": "86ae623a0e1e5f135a92069996b0d9bbc8f7306abeea0fa9947a0ed84da0d77d"
   },
   {
     "key": "oni",
     "name": "Oni",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oni, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oni-f6521349d120.webp",
+    "sha256": "f0702a45adf62750e35b72ad4f14ed1924ffd9dc81190e7ff185069db11efd1a"
   },
   {
     "key": "onyx magistrate",
     "name": "Onyx Magistrate",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Onyx Magistrate, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/onyx-magistrate-a8f720b0dbff.webp",
+    "sha256": "17dc517e915e158e0ecedcec03d21622b9f8fecdb56069a178c1995c070335c2"
   },
   {
     "key": "oozasis",
