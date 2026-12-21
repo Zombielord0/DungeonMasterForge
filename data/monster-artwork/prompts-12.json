@@ -1927,25 +1927,33 @@
     "key": "venom troll",
     "name": "Venom Troll",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Venom Troll. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/venom-troll-a8843098984f.webp",
+    "sha256": "d17df3a35c051b0a96f047e55f9c4673e93251a4da6c12bbff872cc6ae7937f4"
   },
   {
     "key": "venomous mummy",
     "name": "Venomous Mummy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Venomous Mummy, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/venomous-mummy-c79c4345183c.webp",
+    "sha256": "bf1913d1d5dce8ac449e00ff328174ef80ecc3a32c3a33e742862d3506556f21"
   },
   {
     "key": "venomous snake",
     "name": "Venomous Snake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Venomous Snake, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/venomous-snake-95661ae0b024.webp",
+    "sha256": "aebb98566bb93b0f6e5bfba861bf66686050f5edab4c804b2a8a00acd1cf5174"
   },
   {
     "key": "vent linnorm",
     "name": "Vent Linnorm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vent Linnorm, creature type dragon, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vent-linnorm-4727110ad21c.webp",
+    "sha256": "7e009d16876ececd1c9e810c14d096016107edf9f74c0b009d25ccb37594548b"
   },
   {
     "key": "veritigibbet",
