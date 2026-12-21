@@ -435,31 +435,41 @@
     "key": "hundred-handed one",
     "name": "Hundred-Handed One",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hundred-Handed One. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hundred-handed-one-0915a75bd314.webp",
+    "sha256": "bd0a1f0383cd47965c029fb1847d5daf0c7188174b1a74573868a3c2e82626b1"
   },
   {
     "key": "hundun",
     "name": "Hundun",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hundun, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hundun-d427262d3c45.webp",
+    "sha256": "71c327e2e379471f37c07411d0fe7e73e91aa6f8ac841ff4b22bfeedb69a8555"
   },
   {
     "key": "hungry sorrowsworn",
     "name": "Hungry Sorrowsworn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hungry Sorrowsworn. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hungry-sorrowsworn-edae83cd5f3f.webp",
+    "sha256": "e2125b328e07e8d0218eb216fa6a72eb6e5e4a2f3cba6bf4fc4fc288352aeca5"
   },
   {
     "key": "hunter shark",
     "name": "Hunter Shark",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hunter Shark, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hunter-shark-f5b0fde8d0c9.webp",
+    "sha256": "aee2f2e979bb4c330ce1865a32e17221a546ebda5f3f9bf10515a6400ce1b00b"
   },
   {
     "key": "husk demon",
     "name": "Husk Demon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Husk Demon, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/husk-demon-676bf3310334.webp",
+    "sha256": "a50bd2e813ddc0d85048d5eaa8895bda9ef9539da34ce7e38aa928b2e6ed0b91"
   },
   {
     "key": "hutijin",
