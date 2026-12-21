@@ -1895,25 +1895,33 @@
     "key": "velomachus lorehold",
     "name": "Velomachus Lorehold",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Velomachus Lorehold. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/velomachus-lorehold-c612cd1c0fc6.webp",
+    "sha256": "da24a8b6377b70927b1cb664cb60a63e99c2bc2fb81e1edc8be2619b3f9d296f"
   },
   {
     "key": "venger",
     "name": "Venger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Venger, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/venger-406408b2fc2f.webp",
+    "sha256": "06c52f02179bdb65e82f404c9cd4d711c84697e927023f5669ce9c774a0e0d09"
   },
   {
     "key": "venom elemental",
     "name": "Venom Elemental",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Venom Elemental, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/venom-elemental-51bb04dacfdb.webp",
+    "sha256": "c87ea41cb3c605622aa31311e2dd0071be6e96b7b968f0bbfae4faba6277aac8"
   },
   {
     "key": "venom maw hydra",
     "name": "Venom Maw Hydra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Venom Maw Hydra, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/venom-maw-hydra-0b84ecc8b348.webp",
+    "sha256": "339ed41a5f7270682d5bbd53ee5b59d83ef372faccb09400ff942cae477e06ac"
   },
   {
     "key": "venom troll",
