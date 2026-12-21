@@ -1413,25 +1413,33 @@
     "key": "yeti",
     "name": "Yeti",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yeti, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yeti-093a58101e7e.webp",
+    "sha256": "64b20ec02dcab58cf52abf650030b839783c274b2b3f802f4f166832a8e9ec34"
   },
   {
     "key": "yithian",
     "name": "Yithian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yithian, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yithian-29a5f8490c2a.webp",
+    "sha256": "bbfe31a46954bff0a70b21512dfa2b2a93ca2585fd79100445313770a4055974"
   },
   {
     "key": "yochlol",
     "name": "Yochlol",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yochlol, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yochlol-3642f26330f4.webp",
+    "sha256": "3c887576c9f6aae37333dfdbdca94c7c9450d092ba83b764ee41bc2dde0cfd23"
   },
   {
     "key": "young amethyst dragon",
     "name": "Young Amethyst Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Amethyst Dragon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-amethyst-dragon-efcc99127701.webp",
+    "sha256": "1479e85c9b0ab2b28890a166a010d97615b9069369f195186b80ba6f01b01ec3"
   },
   {
     "key": "young black dragon",
