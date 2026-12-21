@@ -155,25 +155,33 @@
     "key": "priest acolyte",
     "name": "Priest Acolyte",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Priest Acolyte, creature type humanoid, size medium or small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/priest-acolyte-095473c1c7a0.webp",
+    "sha256": "d801bc8548f6d3bddf564b3fdf54bb1c19e9957f43a963a68462dec6f0a4b983"
   },
   {
     "key": "priest of osybus",
     "name": "Priest of Osybus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Priest of Osybus, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/priest-of-osybus-3e142390a28b.webp",
+    "sha256": "09bf836d006aeaec6485f932be41083e2a6ccd49d9d3643d5f74df58489b60bd"
   },
   {
     "key": "primal oozer",
     "name": "Primal Oozer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Primal Oozer, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/primal-oozer-a94c46cd0a65.webp",
+    "sha256": "ac34d3b11e524b81bfa0a9abf15cd055727eb69bdc0647fdcece9a72bef2bd0c"
   },
   {
     "key": "primeval owlbear",
     "name": "Primeval Owlbear",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Primeval Owlbear, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/primeval-owlbear-b5f188fbff6e.webp",
+    "sha256": "d14d894bacd24303e7d82e754e5397696520ad2c6f7fc36c22ba74fc7a76203c"
   },
   {
     "key": "primordial matriarch",
