@@ -763,25 +763,33 @@
     "key": "wickerman",
     "name": "Wickerman",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wickerman, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wickerman-3a5e47fe768a.webp",
+    "sha256": "3fd71fe9c7a2c62e28aa25af38298d3293c032bafa9852dca867a28e8807ca8b"
   },
   {
     "key": "wight",
     "name": "Wight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wight, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wight-7afc057787e5.webp",
+    "sha256": "1e463cdcce07641db18c8c58077cf497ee6ca5b95508ce7bec2f79332d5f2659"
   },
   {
     "key": "wight lifedrinker",
     "name": "Wight Lifedrinker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wight Lifedrinker, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wight-lifedrinker-c0f8994d504d.webp",
+    "sha256": "900dd4319d02875a1d5dd89e25ce177f57a2c58f79d5c5f991bcef4f9cfeeb9e"
   },
   {
     "key": "wild sirocco",
     "name": "Wild Sirocco",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wild Sirocco, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wild-sirocco-63334699cc7a.webp",
+    "sha256": "65361db7de39a6daf9f02998ec8e3ff8d9648a355d93eec015696959629afc5a"
   },
   {
     "key": "wild warrior",
