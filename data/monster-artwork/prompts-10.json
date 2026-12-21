@@ -795,25 +795,33 @@
     "key": "ratatosk warlord",
     "name": "Ratatosk Warlord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ratatosk Warlord, creature type celestial, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ratatosk-warlord-d752696a86cf.webp",
+    "sha256": "ba1a5bba6953e7e15b0cb6d7945f820db6d137f5de9784e54473a8514d1a8fae"
   },
   {
     "key": "ratfolk",
     "name": "Ratfolk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ratfolk, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ratfolk-f023f73c1dad.webp",
+    "sha256": "18511a8a8653e4f8d945f1b368284bcb81168868cc239133765e516487dbd13d"
   },
   {
     "key": "ratfolk mercenary",
     "name": "Ratfolk Mercenary",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ratfolk Mercenary, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ratfolk-mercenary-a94be45f77af.webp",
+    "sha256": "9af846c4bddd30f4bd1f9900bbc2d1dbf37e720217e6fa5bc5cabc532992f36d"
   },
   {
     "key": "ratfolk rogue",
     "name": "Ratfolk Rogue",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ratfolk Rogue, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ratfolk-rogue-a327f6a89e99.webp",
+    "sha256": "34b32959fc2db8cdaba6b5d64b7f59d01ed305c3fc4b3ecedc2bb973bffc20fe"
   },
   {
     "key": "ratfolk warlock",
