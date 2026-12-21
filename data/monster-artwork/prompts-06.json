@@ -1301,31 +1301,41 @@
     "key": "green greatwyrm",
     "name": "Green Greatwyrm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Green Greatwyrm. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/green-greatwyrm-bac9110c95a0.webp",
+    "sha256": "f0d47c3de7afb3f9911036fc4810b03a983803444fcfa629eea6f1a6b7aaf9cc"
   },
   {
     "key": "green guard drake",
     "name": "Green Guard Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Green Guard Drake. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/green-guard-drake-8f62b19d9801.webp",
+    "sha256": "326cb596a1bc938fd9e61f97f38aa3201368853eedc1e1d0d6eae0166773b2ac"
   },
   {
     "key": "green hag",
     "name": "Green Hag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Green Hag, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/green-hag-f4be8e8f3bc1.webp",
+    "sha256": "d637cb20bbe7115c4365b4e51fffd5baab118cd47a633a2dcc15da7684b7411b"
   },
   {
     "key": "green knight of the woods",
     "name": "Green Knight of the Woods",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Green Knight of the Woods, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/green-knight-of-the-woods-c36b1b1beea3.webp",
+    "sha256": "0c37fbff1df59c4dc031c2519ecf77567e49b63d9f82993a013bf72719f48c0e"
   },
   {
     "key": "green slaad",
     "name": "Green Slaad",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Green Slaad, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/green-slaad-2438ff785f09.webp",
+    "sha256": "8ec1dc9f969f1adc0a0d66160df5b11a77c010c119c62432b7a7758c8e6006fb"
   },
   {
     "key": "grell",
