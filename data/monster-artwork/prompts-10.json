@@ -635,25 +635,33 @@
     "key": "ragnaros",
     "name": "Ragnaros",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ragnaros, creature type elemental, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ragnaros-f2b778a19096.webp",
+    "sha256": "821a170526785a9df03bc6555d8edb47ba73795b25197e5bea0784bcffcca044"
   },
   {
     "key": "rak tulkhesh",
     "name": "Rak Tulkhesh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rak Tulkhesh. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rak-tulkhesh-a82371d68348.webp",
+    "sha256": "05787cfd341eca78f9b71b2f908bc66ddfaeb2a32c0422d3e914c7a4971a063f"
   },
   {
     "key": "rakdos",
     "name": "Rakdos",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rakdos. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rakdos-bbef882c1539.webp",
+    "sha256": "ad61e012822fad4ce96083040d60db0be8af85a0e91b9c7500742b624a577329"
   },
   {
     "key": "rakdos lampooner",
     "name": "Rakdos Lampooner",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rakdos Lampooner. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rakdos-lampooner-c1ec2456bef5.webp",
+    "sha256": "8bc979d1f849c3f5b4c7b26956008e6dd7f413b60207dea7993210a552e8005e"
   },
   {
     "key": "rakdos performer, blade juggler",
