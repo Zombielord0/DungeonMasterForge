@@ -1177,25 +1177,33 @@
     "key": "rime hulk",
     "name": "Rime Hulk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rime Hulk. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rime-hulk-85ddf75c3eeb.webp",
+    "sha256": "95a8c73ed66fba500cedf4632f63df85782953019d25dd187e92fe66682adb0f"
   },
   {
     "key": "rime worm",
     "name": "Rime Worm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rime Worm, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rime-worm-3bd09b1a39d3.webp",
+    "sha256": "f7d95399523b310648286343702a23740ba70d6203ee01e6e7c7689e91be06a0"
   },
   {
     "key": "rime worm grub",
     "name": "Rime Worm Grub",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rime Worm Grub, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rime-worm-grub-1463c313b0da.webp",
+    "sha256": "c34c1466100a1121af6126f78d5650a99bffff1d236f233ea38af34acfcab808"
   },
   {
     "key": "rimewing",
     "name": "Rimewing",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rimewing, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rimewing-5a5edc8ee967.webp",
+    "sha256": "9fc3e70c42cdf9830ff61d13bf253f91d065d7579273b5039cbb79f874a74497"
   },
   {
     "key": "ring servant",
