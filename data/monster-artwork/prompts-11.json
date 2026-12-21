@@ -379,25 +379,33 @@
     "key": "shadow mastiff",
     "name": "Shadow Mastiff",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Mastiff. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-mastiff-051105397d86.webp",
+    "sha256": "4405ce78b34ff59563ec75caea0a9563fb58cb55aa876e6d19d037f1d3d3355e"
   },
   {
     "key": "shadow mastiff alpha",
     "name": "Shadow Mastiff Alpha",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Mastiff Alpha. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-mastiff-alpha-ea5cc5bed924.webp",
+    "sha256": "70f1b8ee73b56f676173842e2be6063ad7f236f1445ac760e76a8f001a44550f"
   },
   {
     "key": "shadow of death",
     "name": "Shadow of Death",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow of Death, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-of-death-ad01de7585ea.webp",
+    "sha256": "fe17a968269e78517bc0d77859721ac3f020052bef976332e7a4e04d34ccd562"
   },
   {
     "key": "shadow ooze",
     "name": "Shadow Ooze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Ooze, creature type ooze, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-ooze-777c1c492743.webp",
+    "sha256": "26baba35f6c05ecee002d801aafcac52a79c9b3d9f9812cd55233166b43c4b65"
   },
   {
     "key": "shadow river lord",
