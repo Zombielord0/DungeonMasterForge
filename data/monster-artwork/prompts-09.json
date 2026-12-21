@@ -931,31 +931,41 @@
     "key": "obsidian ophidian",
     "name": "Obsidian Ophidian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Obsidian Ophidian, creature type elemental, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/obsidian-ophidian-e60e1af2cb42.webp",
+    "sha256": "159f0d2960c50105935431e9458cc102400ba01a911d14aab363710c5dc283e1"
   },
   {
     "key": "obzedat ghost",
     "name": "Obzedat Ghost",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Obzedat Ghost. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/obzedat-ghost-d35ccde4a9cb.webp",
+    "sha256": "7bfcb06369629343b7f2778d3f3e7c8cdb0a453089637ac4692958b9cb1a0942"
   },
   {
     "key": "ochre jelly",
     "name": "Ochre Jelly",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ochre Jelly, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ochre-jelly-67e01aedccec.webp",
+    "sha256": "6989c636da85878457cc12de69cecea02e6094d55a855c0061f2eeb1c54f0fd4"
   },
   {
     "key": "octopus",
     "name": "Octopus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Octopus, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/octopus-dc970c91235c.webp",
+    "sha256": "5a18d4106806660d3b300fa07b5e2b6b7702d9bf86d946cc839b4e3f16acafd8"
   },
   {
     "key": "octopus, giant",
     "name": "Octopus, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Octopus, Giant, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/octopus-giant-bfc98f71c763.webp",
+    "sha256": "a187653568d57cf10fb94913faf68ca4be8666bfaec57505a1fee1c1f32738ee"
   },
   {
     "key": "oculo swarm",
