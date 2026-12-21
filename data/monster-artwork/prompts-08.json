@@ -1679,31 +1679,41 @@
     "key": "monodrone",
     "name": "Monodrone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Monodrone. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/monodrone-e28cb6b39ef3.webp",
+    "sha256": "0d2b00c699906478f2886a288c2804b847a56147ce63535c9e5c01bc1d04391b"
   },
   {
     "key": "monolith champion",
     "name": "Monolith Champion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Monolith Champion, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/monolith-champion-64e88fde2766.webp",
+    "sha256": "34079b4d38489a21a6f7390cc6355faeca55a813a3ecd94bda8d7abfca6032c5"
   },
   {
     "key": "monolith footman",
     "name": "Monolith Footman",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Monolith Footman, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/monolith-footman-c1e232e483d9.webp",
+    "sha256": "e5ec18758f776a5b527cfca8704384035a3c5e45665df5f8fdff9ac08792a564"
   },
   {
     "key": "moon drake",
     "name": "Moon Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moon Drake, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moon-drake-98384e905b45.webp",
+    "sha256": "117e2fa5438dc0672a85d2ba74c8a335290816b41fcc8b501364d1b31ee99d44"
   },
   {
     "key": "moon nymph",
     "name": "Moon Nymph",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moon Nymph, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moon-nymph-1b6ff7c685c8.webp",
+    "sha256": "3e8d22982be6487b29e04d27bf293a55287b4fb00932fa01a40c2a4da96d8ae0"
   },
   {
     "key": "moon weaver",
