@@ -379,25 +379,33 @@
     "key": "warhorse skeleton",
     "name": "Warhorse Skeleton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warhorse Skeleton, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warhorse-skeleton-49465cccb33c.webp",
+    "sha256": "0c78be48e49d882464a154eaa8c80d15e31534672bce074982e148088150bc65"
   },
   {
     "key": "warlock of the archfey",
     "name": "Warlock of the Archfey",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warlock of the Archfey. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warlock-of-the-archfey-7f25f5330483.webp",
+    "sha256": "b393d7144e3465bb287cfdf1e22b2090626fee835d31c51cd0555470d33c4aac"
   },
   {
     "key": "warlock of the fiend",
     "name": "Warlock of the Fiend",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warlock of the Fiend. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warlock-of-the-fiend-38ad935578cb.webp",
+    "sha256": "4052da85c775ec7e79059a8a89dff58b8a0e778a045be67148828bb3b4ba2aed"
   },
   {
     "key": "warlock of the great old one",
     "name": "Warlock of the Great Old One",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warlock of the Great Old One. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warlock-of-the-great-old-one-5e0caaa42c94.webp",
+    "sha256": "62297ca7b37aa10b33180e518573e85e79a506fa5a32d3328a2eb00d26cf6dc8"
   },
   {
     "key": "warlock's trumpetbloom",
