@@ -187,25 +187,33 @@
     "key": "primordial matriarch",
     "name": "Primordial Matriarch",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Primordial Matriarch, creature type elemental, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/primordial-matriarch-ffcb285cf54e.webp",
+    "sha256": "a22f0eb654c3852cfadb0d5d4fe4d4326221361d7bf9779058b05d287660efef"
   },
   {
     "key": "primordial surge",
     "name": "Primordial Surge",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Primordial Surge, creature type elemental, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/primordial-surge-b865f21ef4cd.webp",
+    "sha256": "3a0d8655f30640e6d99bf4582037ad59c661d028a4f7dd78f55d53e7ad577300"
   },
   {
     "key": "prince tortheldrin",
     "name": "Prince Tortheldrin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Prince Tortheldrin, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/prince-tortheldrin-e177fc8e7b1c.webp",
+    "sha256": "9dc6645e6f662504463dc8f16599d55487c984ba78ec03e4ca87f91797f6a6a4"
   },
   {
     "key": "prismari apprentice",
     "name": "Prismari Apprentice",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Prismari Apprentice. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/prismari-apprentice-da8fa9e37279.webp",
+    "sha256": "ee4ee29a794a56fe94dfcdcdb742e6fe13efc80c266fa40c9137ac89c94dad3e"
   },
   {
     "key": "prismari pledgemage",
