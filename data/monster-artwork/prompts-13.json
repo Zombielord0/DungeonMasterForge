@@ -1893,25 +1893,33 @@
     "key": "zhentilar paladin of bane",
     "name": "Zhentilar Paladin of Bane",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zhentilar Paladin of Bane, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zhentilar-paladin-of-bane-5d90879f8b69.webp",
+    "sha256": "5ab0f71e707ea6d89e50b59f4c5c8c2a3c3b9bf65fa3449c6780a1252dc8290b"
   },
   {
     "key": "zhentilar soldier",
     "name": "Zhentilar Soldier",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zhentilar Soldier, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zhentilar-soldier-5164b93be1a0.webp",
+    "sha256": "497a309aaf08e8d1b66b3c38139ee0b35cb6bbd9bb433f6fbf795da766d428c2"
   },
   {
     "key": "zilaq",
     "name": "Zilaq",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zilaq, creature type dragon, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zilaq-4a3b88f77103.webp",
+    "sha256": "79d788091ecdb8930804e993baa0f93a44fa995b2875b9bfddafa780a17637e8"
   },
   {
     "key": "zimwi",
     "name": "Zimwi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zimwi, creature type giant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zimwi-7d134b2072cd.webp",
+    "sha256": "9c6353a643641c1d0b9b0e746a878e0be9c9009bbee323ee5950da753408e808"
   },
   {
     "key": "ziphius",
