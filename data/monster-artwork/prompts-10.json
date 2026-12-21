@@ -859,25 +859,33 @@
     "key": "ravenala",
     "name": "Ravenala",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ravenala, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ravenala-2b3e178f5a87.webp",
+    "sha256": "55240972aa930f6985a45d120fa63105af3d57ef4dd2d1dac0e559d13767c4b5"
   },
   {
     "key": "ravenfolk doom croaker",
     "name": "Ravenfolk Doom Croaker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ravenfolk Doom Croaker, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ravenfolk-doom-croaker-c2c477562f20.webp",
+    "sha256": "5ef1399c6489c81356dac73de95a7b81e13f9fb23f87f4779b237a9bcee9d709"
   },
   {
     "key": "ravenfolk scout",
     "name": "Ravenfolk Scout",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ravenfolk Scout, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ravenfolk-scout-1ce19217b95b.webp",
+    "sha256": "7723fd1208aa0c72ee5d9f4b3b9035f2846a7ff39493fe7b07b7366a3b38c588"
   },
   {
     "key": "ravenfolk warrior",
     "name": "Ravenfolk Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ravenfolk Warrior, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ravenfolk-warrior-79975c353307.webp",
+    "sha256": "c421da12cc6fc03d3e23c46757221ebab837939c395290b34748db5f85d4f63c"
   },
   {
     "key": "razorleaf",
