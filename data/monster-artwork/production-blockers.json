@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T14:53:53.551Z",
+  "updatedAt": "2026-12-21T19:59:34.582Z",
   "entries": [
     {
       "name": "Ape, Giant",
@@ -76,6 +76,11 @@
       "name": "Sammael",
       "status": "replacement-approval-pending",
       "reason": "Existing verified image depicts a conventional white-winged angel; source describes pale humanoid wrapped in black mist robes. Scoped replacement requested. Existing SHA256 f6d5187fb956f599fa84b2cdc9ca3e9a31e232a4cb272f4a567a8fb795018a8b."
+    },
+    {
+      "name": "Tyrannosaurus Rex",
+      "status": "generation-blocked",
+      "reason": "One or both of Tyrannosaurus Rex and Ulitharid failed in a concurrent image generation request with a provider safety rejection. The failing item was not identified by the batch response. Pending provider review or supplied artwork; no upload made."
     }
   ],
   "verification": {
