@@ -635,25 +635,33 @@
     "key": "shroud",
     "name": "Shroud",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shroud, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shroud-91b7487f44fa.webp",
+    "sha256": "c108820a4fbe4f942bba80ef8d483db03498aad02deee791501369423db0e997"
   },
   {
     "key": "shukankor",
     "name": "Shukankor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shukankor, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shukankor-175b99298da0.webp",
+    "sha256": "ef9cc42aeb734e6b6c3b45bbafcebd53ee682ef52c567d14cbca769373b0ca21"
   },
   {
     "key": "shurale",
     "name": "Shurale",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shurale, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shurale-55d622a06d7d.webp",
+    "sha256": "192f0a228ef98bacde65ce17b4192544a27f736aa24888958b5695b83f523390"
   },
   {
     "key": "sibriex",
     "name": "Sibriex",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sibriex. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sibriex-dd55e5258791.webp",
+    "sha256": "9c2f11de6732c85a9b906d22815e8aef2d7a248e69a27272ebdbcceab0797bfa"
   },
   {
     "key": "sigilian",
