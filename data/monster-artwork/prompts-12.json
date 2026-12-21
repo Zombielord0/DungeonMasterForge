@@ -1099,25 +1099,33 @@
     "key": "tribal warrior",
     "name": "Tribal Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tribal Warrior, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tribal-warrior-de2c1f1bc4ac.webp",
+    "sha256": "9feb5d4493f2f3f1eaf5748eeca5e9fa9ea6dff9f8b758f515357b68baeeaa57"
   },
   {
     "key": "tricenatorus",
     "name": "Tricenatorus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tricenatorus, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tricenatorus-816c67c21847.webp",
+    "sha256": "8a93295ea0952d3d4e421c34d8adc15f6866924613913bed567deb39b1739414"
   },
   {
     "key": "triceratops",
     "name": "Triceratops",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Triceratops, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/triceratops-99d14eac7adb.webp",
+    "sha256": "48734b4a41e8345523dee902d91b9815fbaed2f62db6874869b8f3f15f792a42"
   },
   {
     "key": "tridrone",
     "name": "Tridrone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tridrone. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tridrone-68149b4fe5df.webp",
+    "sha256": "763c735b3778a3cf7327f1ff3da64ed129b1e151bc0764ad7bd85cb8240301d5"
   },
   {
     "key": "tripwire patch",
