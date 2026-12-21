@@ -985,31 +985,41 @@
     "key": "mangrove treant",
     "name": "Mangrove Treant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mangrove Treant, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mangrove-treant-6b086ac5ad73.webp",
+    "sha256": "c1f60b0ac026d47cc401e051840de0d7d0ccc91a2d29939269c988c5db7a8fb1"
   },
   {
     "key": "manshoon",
     "name": "Manshoon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Manshoon, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/manshoon-c859583d86ee.webp",
+    "sha256": "01a2d918b6d83dedee581bc13f1ff9d1f0588113fae996dcf4dda17107f289ef"
   },
   {
     "key": "manticore",
     "name": "Manticore",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Manticore, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/manticore-74576221d514.webp",
+    "sha256": "042da851f09448a7bf2cca12e90aeb334ceed08baabb1691f82c9b7b32bda01d"
   },
   {
     "key": "map mimic",
     "name": "Map Mimic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Map Mimic, creature type monstrosity, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/map-mimic-7ea908eb8764.webp",
+    "sha256": "3af9e80189c536a246ee2cafa3cfcabf7088e9d7c02921aa2fd0c51d88b087db"
   },
   {
     "key": "mari lwyd",
     "name": "Mari Lwyd",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mari Lwyd, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mari-lwyd-82fb4d7572a1.webp",
+    "sha256": "7472f2c283dcdd860f097e97a6b89268c73bb5530b4e66ccfe50e18b6c309227"
   },
   {
     "key": "marid",
