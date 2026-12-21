@@ -379,25 +379,33 @@
     "key": "qiqirn",
     "name": "Qiqirn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Qiqirn, creature type monstrosity, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/qiqirn-5a0e6f0fabb8.webp",
+    "sha256": "3e9ecef1818389936f6201cff84c71722cba0aa3c5802b655be52f6d95c6aa63"
   },
   {
     "key": "qorgeth",
     "name": "Qorgeth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Qorgeth, creature type fiend, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/qorgeth-f2f7e09c11e0.webp",
+    "sha256": "d9c4bdd55d7f4628736540d69137d7118d4c90367238002d3925952730ffd8c2"
   },
   {
     "key": "quadrone",
     "name": "Quadrone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quadrone. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quadrone-fb9813b4db33.webp",
+    "sha256": "cb1860e690a4011d19d7070d9733929d9033f349cea5a1445466c1d2d62fb721"
   },
   {
     "key": "quagga",
     "name": "Quagga",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quagga, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quagga-31e79967e819.webp",
+    "sha256": "a4e27b1c9c433df4c234b75b1f69de97e1295eb8d7211811ad17cb5450c6cf21"
   },
   {
     "key": "quaggoth",
