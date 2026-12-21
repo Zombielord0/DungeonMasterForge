@@ -1187,31 +1187,41 @@
     "key": "jack of strings",
     "name": "Jack of Strings",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jack of Strings, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jack-of-strings-87aac34a6896.webp",
+    "sha256": "4c118336eac6fa82362c18c26ab2d91e929d588c15a6b7b98a5ed157952a4307"
   },
   {
     "key": "jackal",
     "name": "Jackal",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jackal, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jackal-3b6fd3bd6002.webp",
+    "sha256": "ff850c0ff0a0e0850dc2003d2ac8d73b5e5b70314765e19f0d39d6b006c7a0b3"
   },
   {
     "key": "jackalwere",
     "name": "Jackalwere",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jackalwere, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jackalwere-206b58b9e08a.webp",
+    "sha256": "fd97bf8a06437465f2771c329e3000cbb95d2e8dfa56194a1aad5ff3ef2034af"
   },
   {
     "key": "jacko",
     "name": "Jacko",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jacko, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jacko-93581e85006d.webp",
+    "sha256": "d580054b317b69a54dfcc25e138aa096b87cec7829ed4ccb1db998223538aac4"
   },
   {
     "key": "jaculus",
     "name": "Jaculus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jaculus, creature type dragon, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jaculus-7f2b3fde368b.webp",
+    "sha256": "9de24d5754f09a62524bb7bfa5f9b0137e074d585985891b7423810faab9799a"
   },
   {
     "key": "jaina proudmoore",
