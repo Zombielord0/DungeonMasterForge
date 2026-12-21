@@ -395,31 +395,41 @@
     "key": "hraesvelgr",
     "name": "Hraesvelgr",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hraesvelgr, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hraesvelgr-0e34c0ad0867.webp",
+    "sha256": "fff61eb26277081fc71701bab580b23b6333143643f1f98bf1eb205b76c9007d"
   },
   {
     "key": "hraesvelgr the corpse swallower",
     "name": "Hraesvelgr The Corpse Swallower",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hraesvelgr The Corpse Swallower, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hraesvelgr-the-corpse-swallower-bf53ee4a586f.webp",
+    "sha256": "9cb1d5e964d36140109e04fbd26a28a3a38c7b3ff39d31f5e3ba1155ac99ab5b"
   },
   {
     "key": "huecambra",
     "name": "Huecambra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Huecambra, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/huecambra-449434a9afc3.webp",
+    "sha256": "9d794ad39d5dc03028c40fd8f01783766325ad3e003e334d5a600b4757274f8c"
   },
   {
     "key": "huli jing",
     "name": "Huli Jing",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Huli Jing, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/huli-jing-d91ea92b71a5.webp",
+    "sha256": "e070475209f4df511e1688772b208bc910727dd1e26c8b6dc99c6fe8f8ddfd83"
   },
   {
     "key": "hulking whelp",
     "name": "Hulking Whelp",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hulking Whelp, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hulking-whelp-01871ef28a02.webp",
+    "sha256": "9e5c6dc00112e1bc2395ae4c4fb25c90285e1e1564ad6a2a4c24b30841a49788"
   },
   {
     "key": "hundred-handed one",
