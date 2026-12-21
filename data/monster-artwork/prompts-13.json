@@ -1925,25 +1925,33 @@
     "key": "ziphius",
     "name": "Ziphius",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ziphius, creature type aberration, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ziphius-1389660dd094.webp",
+    "sha256": "78358664c62e81d9737dee743f6cc98b1ce5fc91bfc1405713710ba9a6f7b27f"
   },
   {
     "key": "zlan",
     "name": "Zlan",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zlan, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zlan-3e64f373ab20.webp",
+    "sha256": "fd654e50a85a3fae22ae9711ed7e8f1b74555f1d4955cf253faa8b8461c090bc"
   },
   {
     "key": "zmey",
     "name": "Zmey",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zmey, creature type dragon, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zmey-fb0857e31fd6.webp",
+    "sha256": "7a9c33b7247bc07a1402f20ca504374403b8017cce0d33e3981fedc7adddfe3c"
   },
   {
     "key": "zmey headling",
     "name": "Zmey Headling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zmey Headling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zmey-headling-27e11f117243.webp",
+    "sha256": "885785514fa287577a76d45f7fd0457b6a8bb77edd0cd697d5c1503d2cfb8494"
   },
   {
     "key": "zombie",
