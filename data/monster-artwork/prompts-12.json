@@ -43,7 +43,9 @@
     "key": "swamp naga",
     "name": "Swamp Naga",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swamp Naga, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swamp-naga-7b2584e34ff7.webp",
+    "sha256": "a0422bf6c453f44a077fc1d9cb500103bc8e0ce43daeb879bded728ec7577649"
   },
   {
     "key": "swampgas bubble",
