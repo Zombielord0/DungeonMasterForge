@@ -1587,31 +1587,41 @@
     "key": "kishi demon",
     "name": "Kishi Demon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kishi Demon, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kishi-demon-b136cbe3ef26.webp",
+    "sha256": "4ed52859e156e982f0f6cbe264305109de0a4c01d8924c7a30dbaf23872c6327"
   },
   {
     "key": "kitsune",
     "name": "Kitsune",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kitsune, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kitsune-2092f89211a9.webp",
+    "sha256": "0fe57a0d0da291b8ea181a338c1402fadb5dba88b8697226fc8e4a799d6019fc"
   },
   {
     "key": "knight",
     "name": "Knight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Knight, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/knight-a845a4fc0e73.webp",
+    "sha256": "d567558f5ebf17e4c47bf227a32c69b213fad0b9a47a4ccec41676a209b8ffd1"
   },
   {
     "key": "knight ab-errant",
     "name": "Knight Ab-errant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Knight Ab-errant, creature type humanoid, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/knight-ab-errant-82540a8d7340.webp",
+    "sha256": "7a24af6071a22416a17b39691ea09acba9a7ed077369b62c75bda6421536f31f"
   },
   {
     "key": "knight of the road",
     "name": "Knight of the Road",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Knight of the Road, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/knight-of-the-road-019fd9d1c5a7.webp",
+    "sha256": "2cc0b766a9ed715a623a5485c9f959cf5db9386ce5f459a4196fed999045c303"
   },
   {
     "key": "kobold",
