@@ -1839,25 +1839,33 @@
     "key": "scarecrow",
     "name": "Scarecrow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scarecrow, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scarecrow-e0560fbe6154.webp",
+    "sha256": "15ec9c1e5da2df66902ffdcaf90c6ec87111b5de59324d642803b474a932ff8f"
   },
   {
     "key": "scarlet champion herod",
     "name": "Scarlet Champion Herod",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scarlet Champion Herod, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scarlet-champion-herod-57db21cedb44.webp",
+    "sha256": "ea72202add9660a24c96f4890afeb4ac8cdd325792c1a741c5269878b648e60d"
   },
   {
     "key": "scarlet commander mograine",
     "name": "Scarlet Commander Mograine",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scarlet Commander Mograine, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scarlet-commander-mograine-6efd5ae0b70d.webp",
+    "sha256": "b31a385cff55a387958c2ff94d33119a44ec6841404349c9d634617e97f1a4b3"
   },
   {
     "key": "scarlet ibis",
     "name": "Scarlet Ibis",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scarlet Ibis, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scarlet-ibis-86d483344c88.webp",
+    "sha256": "32c96b568d7a1d847f0fc7eaeb1e494470c6346a03152ab8af8da332082e2c0f"
   },
   {
     "key": "scarsupial",
