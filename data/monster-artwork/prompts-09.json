@@ -771,31 +771,41 @@
     "key": "npc: field commander",
     "name": "Npc: Field Commander",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: Field Commander, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-field-commander-fb37bbb88c06.webp",
+    "sha256": "360c5f28dc7d7f27faf1fe7df158fd20fbd72503c44661c665e82353dfb36c02"
   },
   {
     "key": "npc: first servant",
     "name": "Npc: First Servant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: First Servant, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-first-servant-d5a47f036caf.webp",
+    "sha256": "3213ad5d58cc06e4a9822220846a5b3125558e1104c91482e4aa42e1e0bea3a1"
   },
   {
     "key": "npc: fixer",
     "name": "Npc: Fixer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: Fixer, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-fixer-b4f3cab78114.webp",
+    "sha256": "9f865e1bc77404a4e743f59d1797594bfb7e1c4fe9fd480c2c2eaed183867517"
   },
   {
     "key": "npc: frost-afflicted",
     "name": "Npc: Frost-Afflicted",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: Frost-Afflicted, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-frost-afflicted-5ea151c96d48.webp",
+    "sha256": "b8667d278a13e63dc1e8ba3fde2c3cac09141b2b9a8c56e5aa83fb4d8e0cbe91"
   },
   {
     "key": "npc: infested duelist",
     "name": "Npc: Infested Duelist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: Infested Duelist, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-infested-duelist-50739ea08109.webp",
+    "sha256": "2a05170977ad018b593752b617498ccd9577f9aae9757e6d927df8c7006875ba"
   },
   {
     "key": "npc: infiltrator",
