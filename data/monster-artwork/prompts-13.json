@@ -1541,25 +1541,33 @@
     "key": "young flame dragon",
     "name": "Young Flame Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Flame Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-flame-dragon-d5e2c884413e.webp",
+    "sha256": "4bd1fadd024b8528147501a00041c7ef12ca297eff1243825debb1cac4543591"
   },
   {
     "key": "young gold dragon",
     "name": "Young Gold Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Gold Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-gold-dragon-538409c7b57f.webp",
+    "sha256": "35fb6dca2ab196522caaf91930b425f11beedef25a93fc82cef41aeb380db0b8"
   },
   {
     "key": "young green dragon",
     "name": "Young Green Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Green Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-green-dragon-3b3d5adcb15d.webp",
+    "sha256": "9fddeca3005cc0d7c7acf82715a1de19b19430e6c92e8e4b4e9ef81c02cc7be4"
   },
   {
     "key": "young imperial dragon",
     "name": "Young Imperial Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Imperial Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-imperial-dragon-b7b46848d40a.webp",
+    "sha256": "b12b5f347732a2b2f0898d5c920099660fea3fcef62305963c35137ea08500d4"
   },
   {
     "key": "young kruthik",
