@@ -985,25 +985,33 @@
     "key": "redcap",
     "name": "Redcap",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Redcap, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/redcap-22a2af08702e.webp",
+    "sha256": "670627abcbafa3e2750429caeda3b928d7f35ebd7c2729533ca4ed5953521d0a"
   },
   {
     "key": "reef shark",
     "name": "Reef Shark",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Reef Shark, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/reef-shark-58ecc7a007de.webp",
+    "sha256": "f043b9f659f0a92d7333c5ec49be4c9851af79b6e64249106494afc1313b8966"
   },
   {
     "key": "reflection",
     "name": "Reflection",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Reflection. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/reflection-bb425710e09d.webp",
+    "sha256": "5b73001aae766894779f885810f72c4fa7fef80d927db2a001e57888e9decfe5"
   },
   {
     "key": "regisaur",
     "name": "Regisaur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Regisaur. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/regisaur-d7e1e6abce76.webp",
+    "sha256": "457a2b6624cc5daa7cbfca06f8a759b63e5a70aeab007e9ad322ee7ed70e7c65"
   },
   {
     "key": "relentless hound",
