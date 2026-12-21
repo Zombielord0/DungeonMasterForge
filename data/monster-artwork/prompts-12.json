@@ -459,25 +459,33 @@
     "key": "tanarukk",
     "name": "Tanarukk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tanarukk. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tanarukk-b880ca7a0962.webp",
+    "sha256": "e2928e7f516469b58e060c08fc4009025ba29a5d3f871838b872d542182c99d0"
   },
   {
     "key": "tanazir quandrix",
     "name": "Tanazir Quandrix",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tanazir Quandrix. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tanazir-quandrix-fb7335a1b308.webp",
+    "sha256": "48174c2cbf50809a78cfbf80d0664b025978cf0a1d008fb2cfab443a5cec160a"
   },
   {
     "key": "tar ghoul",
     "name": "Tar Ghoul",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tar Ghoul, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tar-ghoul-152aab1d4964.webp",
+    "sha256": "f4cf5103bdf94ab285ec855d9a7fc372326a751da2ade78242ce6fce6f70340d"
   },
   {
     "key": "tar ooze",
     "name": "Tar Ooze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tar Ooze, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tar-ooze-cc50429d1a54.webp",
+    "sha256": "61d9f26d2b7e978a270eaffcab3855d26598e3b6c4b3684425be64de77fc5c9c"
   },
   {
     "key": "tarkanan assassin",
