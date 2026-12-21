@@ -1307,25 +1307,33 @@
     "key": "sphinx of lore",
     "name": "Sphinx of Lore",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sphinx of Lore, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sphinx-of-lore-a55326a02f38.webp",
+    "sha256": "3e436180c802d40c3d4fce15b833884a99178a649af5c71a25c6b5711118b2ee"
   },
   {
     "key": "sphinx of secrets",
     "name": "Sphinx of Secrets",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sphinx of Secrets, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sphinx-of-secrets-68173c3c7c7f.webp",
+    "sha256": "57092652a3702df3ad38ca0b81f2beebc5a7f667aaf13f8866b733d1dd858757"
   },
   {
     "key": "sphinx of valor",
     "name": "Sphinx of Valor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sphinx of Valor, creature type celestial, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sphinx-of-valor-1a95b830df61.webp",
+    "sha256": "deb9b3fe468c95821db94ef316e00a5775c7b88f00f05aade7d1f46cdc787d27"
   },
   {
     "key": "sphinx of wonder",
     "name": "Sphinx of Wonder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sphinx of Wonder, creature type celestial, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sphinx-of-wonder-5adcc0332ed9.webp",
+    "sha256": "c194424120120d8abb8a44b2d1e29592cc11bee84fc4fe0d73a1711739bcb199"
   },
   {
     "key": "spider",
