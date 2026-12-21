@@ -1627,25 +1627,33 @@
     "key": "star spawn seer",
     "name": "Star Spawn Seer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Star Spawn Seer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/star-spawn-seer-98f4ae1579c9.webp",
+    "sha256": "3f040e35537f5650ae7a20910847ca0005c81db9c93a2572303a92775e657a6a"
   },
   {
     "key": "star-nosed diopsid",
     "name": "Star-Nosed Diopsid",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Star-Nosed Diopsid, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/star-nosed-diopsid-93b5433173ec.webp",
+    "sha256": "f255a684658a99f75717a7c8a94b39dd1b5bfb34b65a85599197e4796b1809d4"
   },
   {
     "key": "stargazer",
     "name": "Stargazer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stargazer, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stargazer-ed257be5680a.webp",
+    "sha256": "0bf96d9a6112246b496f024fd8a2a5be65bfc244e2db69f86aa1eb2953bdddd3"
   },
   {
     "key": "starving specter",
     "name": "Starving Specter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Starving Specter, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/starving-specter-589278239cea.webp",
+    "sha256": "58e3315c4c17c161dc2ac25cf357c34c4894905bb0cc8e0781d52f9305ebc023"
   },
   {
     "key": "steam golem",
