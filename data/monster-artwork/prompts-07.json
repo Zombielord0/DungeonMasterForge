@@ -555,31 +555,41 @@
     "key": "hyena",
     "name": "Hyena",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hyena, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hyena-4c7266fc4af2.webp",
+    "sha256": "aa7f192374420e5ee98825235bafd1a303997147853df75f6b13a044e4efab57"
   },
   {
     "key": "hyena, giant",
     "name": "Hyena, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hyena, Giant, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hyena-giant-b414ce386d30.webp",
+    "sha256": "786ffdb2790bdd7570734de7e83ea93e8bf42ed0b12f7c5a5a5268455c6f381f"
   },
   {
     "key": "hythonia",
     "name": "Hythonia",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hythonia. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hythonia-ee9a906c68e4.webp",
+    "sha256": "bd4d27f950be16dba36c37a803f8fbea641ed0ae3e2bcc507ba991fbf47680b7"
   },
   {
     "key": "ia'affrat",
     "name": "Ia'Affrat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ia'Affrat, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/iaaffrat-f0fbf8e331be.webp",
+    "sha256": "9dbc0654cca678ee3da41d38825c41e30abd5f821b0bf9477c397764d4d43b1d"
   },
   {
     "key": "ibexian",
     "name": "Ibexian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ibexian, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ibexian-179a88756022.webp",
+    "sha256": "ff603b1d102bcd549a35a2320ccbba57c17f064cedfedb02cd7401d7371373ec"
   },
   {
     "key": "ice bogie",
