@@ -589,31 +589,41 @@
     "key": "gilnid",
     "name": "Gilnid",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gilnid, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gilnid-9c2c902660b9.webp",
+    "sha256": "80e3e511f2ba87330b100e2acb7f2fb9cf9f673272a285e7372bd418d6d6dc5e"
   },
   {
     "key": "girallon",
     "name": "Girallon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Girallon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/girallon-5ae6380085ab.webp",
+    "sha256": "892873720ed0f0212abdba965bd83761aeb4bff8d39cda1624bc9ed0cbc1e057"
   },
   {
     "key": "githyanki dracomancer",
     "name": "Githyanki Dracomancer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Githyanki Dracomancer, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/githyanki-dracomancer-29ae60f959e9.webp",
+    "sha256": "55d4e4cff135a56be5b713f0bd96002cb7a51c93915b6aa198fe0cea36ccdcf3"
   },
   {
     "key": "githyanki gish",
     "name": "Githyanki Gish",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Githyanki Gish. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/githyanki-gish-145375b9c482.webp",
+    "sha256": "ece262f2bde4e6cb4c2287bee985012bb01ce11683238ca7ef54305c2508154f"
   },
   {
     "key": "githyanki kith'rak",
     "name": "Githyanki Kith'rak",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Githyanki Kith'rak. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/githyanki-kithrak-4c18546605fa.webp",
+    "sha256": "413d9e07211c6aa616ddd52d9ab8f2babc4717f671a538af6ab2f00aedfd37e4"
   },
   {
     "key": "githyanki knight",
