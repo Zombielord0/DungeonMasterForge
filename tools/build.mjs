@@ -259,11 +259,18 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   }
 }
 validateRecoveredCatalogDependencies(approvedRecovery,emittedCatalogs);
-// Coverage report contains only existing public reference metadata, never private recovery payloads.
-writeFileSync(at("public/compendium-coverage.json"), JSON.stringify(recoveryCoverage(emittedCatalogs["book-references"], emittedCatalogs), null, 2));
-writeFileSync(at("public/monster-content-audit.json"), JSON.stringify(monsterContentAudit(emittedCatalogs), null, 2));
-writeFileSync(at("public/spell-content-audit.json"), JSON.stringify(spellContentAudit(emittedCatalogs), null, 2));
-writeFileSync(at("public/item-content-audit.json"), JSON.stringify(itemContentAudit(emittedCatalogs), null, 2));
+// Maintainers' reports go to .dev/reports/ (not in git, not published): players never need them, and together they were
+// 9.6 MB on the live site with every build. The older public copies are removed so a local public/ folder doesn't keep them.
+mkdirSync(at(".dev/reports/"), { recursive: true });
+for (const [file, report] of [
+  ["compendium-coverage.json", recoveryCoverage(emittedCatalogs["book-references"], emittedCatalogs)],
+  ["monster-content-audit.json", monsterContentAudit(emittedCatalogs)],
+  ["spell-content-audit.json", spellContentAudit(emittedCatalogs)],
+  ["item-content-audit.json", itemContentAudit(emittedCatalogs)],
+]) {
+  writeFileSync(at(`.dev/reports/${file}`), JSON.stringify(report, null, 2));
+  try { unlinkSync(at(`public/${file}`)); } catch { /* not there */ }
+}
 // the credits page for the extra books (each book's notice and licence, and the Open Game License text)
 {
   const { ogl } = baseExtraBooks;
