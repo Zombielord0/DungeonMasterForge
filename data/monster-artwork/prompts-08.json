@@ -1559,31 +1559,41 @@
     "key": "mist wanderer",
     "name": "Mist Wanderer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mist Wanderer, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mist-wanderer-be7ee5a55798.webp",
+    "sha256": "0b20637702e49b29e5bdeae27bd06310d76a8b38b85f184708b2a176ea93f969"
   },
   {
     "key": "mithral dragon wyrmling",
     "name": "Mithral Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mithral Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mithral-dragon-wyrmling-f4d32a068f9e.webp",
+    "sha256": "59a75c456ebfc1e445c1f6421e611a7eacfab2b5aee241d66415b4a12a3292ad"
   },
   {
     "key": "mngwa",
     "name": "Mngwa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mngwa, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mngwa-1ec442fef5a3.webp",
+    "sha256": "5184dac156a3452e7a595a1b7062f05b2fc19e61ef748a23a405534a1f42b1f7"
   },
   {
     "key": "moderate malleable",
     "name": "Moderate Malleable",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Moderate Malleable, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/moderate-malleable-4f727c16bb93.webp",
+    "sha256": "6efea0438f2e617aabbe9fbceb6430fd0216c1311cbc369c304d0f63f95ce15d"
   },
   {
     "key": "modron duodrone",
     "name": "Modron Duodrone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Modron Duodrone, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/modron-duodrone-ca5993611e26.webp",
+    "sha256": "1baa9e9c0f432652f06be9cdf3e897d5befe06048e0401d465aac7b28e6d98df"
   },
   {
     "key": "modron monodrone",
