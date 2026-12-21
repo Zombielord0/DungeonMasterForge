@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T23:43:44.421Z",
+  "updatedAt": "2026-12-21T23:45:29.454Z",
   "entries": [
     {
       "name": "Ape, Giant",
@@ -48,7 +48,9 @@
       "reason": "Automatic review rejected upload from partially rejected generation batch due to identity risk. Explicit approval requested for the inspected source.",
       "assetKey": "art/demogorgon-spawn-b8de7aeaa445.webp",
       "previewHeadStatus": 404,
-      "checkedAt": "2026-12-21T23:43:44.421Z"
+      "checkedAt": "2026-12-21T23:43:44.421Z",
+      "candidateWebpSha256": "2442c9dc72dfcde2503d498e3adbc04f8c1bcc9e77410767695fa574833275d8",
+      "localCandidate": "output/monster-artwork/candidate-demogorgon-spawn-2442c9dc72df.webp"
     },
     {
       "name": "Lord Soth of Sithicus",
@@ -85,7 +87,9 @@
     {
       "name": "Pustulent Shambler",
       "status": "replacement-approval-pending",
-      "reason": "Identity review pending. Existing verified storage checksum a1d2a01b393dca69263d5070c19d0318dffcc65037693a5d104fb1dbb0106c73 depicts an undead humanoid; registry specifies gargantuan ooze. Scoped replacement requested."
+      "reason": "Identity review pending. Existing verified storage checksum a1d2a01b393dca69263d5070c19d0318dffcc65037693a5d104fb1dbb0106c73 depicts an undead humanoid; registry specifies gargantuan ooze. Scoped replacement requested.",
+      "candidateWebpSha256": "1da3fc9b1a8bda847c02204bda1f4379175a3f5350964c8b2680dc6c2c364abd",
+      "localCandidate": "output/monster-artwork/candidate-pustulent-shambler-1da3fc9b1a8b.webp"
     },
     {
       "name": "Red Greatwyrm",
@@ -114,7 +118,9 @@
     {
       "name": "Sammael",
       "status": "replacement-approval-pending",
-      "reason": "Existing verified image depicts a conventional white-winged angel; source describes pale humanoid wrapped in black mist robes. Scoped replacement requested. Existing SHA256 f6d5187fb956f599fa84b2cdc9ca3e9a31e232a4cb272f4a567a8fb795018a8b."
+      "reason": "Existing verified image depicts a conventional white-winged angel; source describes pale humanoid wrapped in black mist robes. Scoped replacement requested. Existing SHA256 f6d5187fb956f599fa84b2cdc9ca3e9a31e232a4cb272f4a567a8fb795018a8b.",
+      "candidateWebpSha256": "6f8276a0eb808bf439b3989ba0e08de4029957d66322a535da584d8fae96b92c",
+      "localCandidate": "output/monster-artwork/candidate-sammael-6f8276a0eb80.webp"
     },
     {
       "name": "Tyrannosaurus Rex",
