@@ -1775,25 +1775,33 @@
     "key": "satyr reveler",
     "name": "Satyr Reveler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Satyr Reveler. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/satyr-reveler-f1f9583ed9c7.webp",
+    "sha256": "4b5ac7b1ea0b32572700409fa74c401ac82943a62e78ea67ee5170803de4a384"
   },
   {
     "key": "satyr revelmaster",
     "name": "Satyr Revelmaster",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Satyr Revelmaster, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/satyr-revelmaster-194ab43c81dc.webp",
+    "sha256": "d522501ce0d808f67049f01782e6ad88f2f466d97a3a9cfab3ee37ad60e93361"
   },
   {
     "key": "satyr thornbearer",
     "name": "Satyr Thornbearer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Satyr Thornbearer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/satyr-thornbearer-4e2e3c910ec7.webp",
+    "sha256": "a11930db517a965c668bf4c2daa9f51c17771d9ecbeac4e94ce60cac2db44381"
   },
   {
     "key": "savager",
     "name": "Savager",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Savager, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/savager-bf53f840980e.webp",
+    "sha256": "01e9da7fb338dcc3401f379c428952455f29089c383e33d4105808c576397781"
   },
   {
     "key": "savior lumen",
