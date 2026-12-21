@@ -219,25 +219,33 @@
     "key": "shadhavar",
     "name": "Shadhavar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadhavar, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadhavar-ca4467244efc.webp",
+    "sha256": "2d275e9afd353e55c9aa17dd0f1185f07b2ff3aa86acdd3db97799182a9f5be4"
   },
   {
     "key": "shadow",
     "name": "Shadow",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-5614f0761caf.webp",
+    "sha256": "a774d6f816ce7fe4b334ec8f4e3d75928bfada925b7c99376da7ec213c245f68"
   },
   {
     "key": "shadow antipaladin",
     "name": "Shadow Antipaladin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Antipaladin, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-antipaladin-5f5801c48c08.webp",
+    "sha256": "2b75caed0d91fa65ea8c30ac1a57548a57f098866407aa5bcf0a20eb09080a66"
   },
   {
     "key": "shadow beast",
     "name": "Shadow Beast",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Beast, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-beast-513bebe32d6e.webp",
+    "sha256": "9eccd054fa97dce1dacdda7d9b5c9392944dac57796d66e621cd35fa5cd751f5"
   },
   {
     "key": "shadow blight",
