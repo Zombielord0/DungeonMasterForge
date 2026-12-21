@@ -1061,31 +1061,41 @@
     "key": "gorao-ka",
     "name": "Gorao-Ka",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gorao-Ka, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gorao-ka-9d1053f22339.webp",
+    "sha256": "694a7d2cf280170241b2bf365d19f79636963a35a1cff96b1ce4c92344a33a73"
   },
   {
     "key": "goreling",
     "name": "Goreling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goreling, creature type undead, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goreling-2084c457a47f.webp",
+    "sha256": "cae8513292fdb1378d3b5373b7a7abd869b8740aa38de7fed5a61a552d9b44b9"
   },
   {
     "key": "gorgon",
     "name": "Gorgon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gorgon, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gorgon-1473b0ff02cf.webp",
+    "sha256": "05767f4e6901314a492e0ef9dff0eb84931a794914ca52771aaf0b17c3bdf8a1"
   },
   {
     "key": "goristro",
     "name": "Goristro",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goristro, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goristro-2324cf2de739.webp",
+    "sha256": "ef3a76fb117c0f3456c85f3df280d7da3e95f2297659802308e1f7e9951fc560"
   },
   {
     "key": "graknork",
     "name": "Graknork",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Graknork, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/graknork-fe16e2147f08.webp",
+    "sha256": "61f8ec09e4b62538f5cc4372943e667025a4b499aa87e903eb78c65954f73ca8"
   },
   {
     "key": "grave behemoth",
