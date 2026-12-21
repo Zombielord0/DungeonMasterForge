@@ -155,31 +155,41 @@
     "key": "hoarfrost drake",
     "name": "Hoarfrost Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hoarfrost Drake, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hoarfrost-drake-961c2fd99cab.webp",
+    "sha256": "a3762953db14e752762c78e861ef4784622ddcc72ee606ff1e6b7d91445da0a1"
   },
   {
     "key": "hobgoblin",
     "name": "Hobgoblin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hobgoblin, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hobgoblin-228bd542d8e6.webp",
+    "sha256": "ee1b9ef080f0eaabdeea76f51004d580df896323185f0b085485943e283f84e9"
   },
   {
     "key": "hobgoblin captain",
     "name": "Hobgoblin Captain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hobgoblin Captain, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hobgoblin-captain-ccadd5d20343.webp",
+    "sha256": "0bd0314015cd50c41cc691f2543e70decdf29949fc8e4ad3e34c096dc2bd2201"
   },
   {
     "key": "hobgoblin commander",
     "name": "Hobgoblin Commander",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hobgoblin Commander, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hobgoblin-commander-5476b650a420.webp",
+    "sha256": "c20dc922eecacd79a97e9e31db0035a1bf1e0afb33159a6f87226f70c1baf404"
   },
   {
     "key": "hobgoblin devastator",
     "name": "Hobgoblin Devastator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hobgoblin Devastator. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hobgoblin-devastator-c9cbc383f378.webp",
+    "sha256": "e34f6f39e0fe6e73c957462cefd3072bab9e322b0dae1f75a14b1887745f3195"
   },
   {
     "key": "hobgoblin iron shadow",
