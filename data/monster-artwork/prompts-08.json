@@ -1983,7 +1983,9 @@
     "key": "murgaxor",
     "name": "Murgaxor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Murgaxor. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/murgaxor-f5ecca154d7f.webp",
+    "sha256": "56dfe77e917d28873bbf46923ddb9f497fe6aa509d88800e7aea4123c651d175"
   },
   {
     "key": "murgrik",
