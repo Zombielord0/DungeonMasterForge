@@ -905,31 +905,41 @@
     "key": "malphas (storm crow)",
     "name": "Malphas (Storm Crow)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Malphas (Storm Crow), creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/malphas-storm-crow-dbaf69cf843c.webp",
+    "sha256": "85cc474c96eccc3032ed0eb675ab78b2efcb07b394dfe304c70a70578d5359a0"
   },
   {
     "key": "mammoth",
     "name": "Mammoth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mammoth, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mammoth-33855a6b0b54.webp",
+    "sha256": "c1cc6a61300a783b508d3dd786cee30a6884d48e5901710f10ef3afa101337c5"
   },
   {
     "key": "mamura",
     "name": "Mamura",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mamura, creature type aberration, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mamura-d539a1f5b526.webp",
+    "sha256": "b16d008faa19c1bf14a3cdbc701b50c6b356be7bb5e623d6d9aa7392b0260911"
   },
   {
     "key": "manabane scarab swarm",
     "name": "Manabane Scarab Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Manabane Scarab Swarm, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/manabane-scarab-swarm-976dd1e5c4ed.webp",
+    "sha256": "d5dd2ba581b4684c993889e6a60ec198824370183e01c94f09fb97fb61a80e9b"
   },
   {
     "key": "manastorm golem",
     "name": "Manastorm Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Manastorm Golem, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/manastorm-golem-1541a46db3c8.webp",
+    "sha256": "6118cd1e0d4c37620777d6fe0ce1a54e3f31bdb060f2b50f5008659c02dc0e8f"
   },
   {
     "key": "mandrake",
