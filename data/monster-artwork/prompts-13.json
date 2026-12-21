@@ -1287,25 +1287,33 @@
     "key": "xvart",
     "name": "Xvart",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Xvart. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/xvart-e47c37f69323.webp",
+    "sha256": "84589626ca679875ca3455b610ad5d9468f958daac4d2707dd8c3be29329a765"
   },
   {
     "key": "xvart speaker",
     "name": "Xvart Speaker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Xvart Speaker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/xvart-speaker-243aace25f94.webp",
+    "sha256": "182144ab21cd435b75f2a592073d24016b7a7c789bae247374c38f9d9194f96a"
   },
   {
     "key": "xvart warlock of raxivort",
     "name": "Xvart Warlock of Raxivort",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Xvart Warlock of Raxivort. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/xvart-warlock-of-raxivort-b8f19ca1934a.webp",
+    "sha256": "ea4d971b7b462594fa5bcbcacbff2317bca65ab59dd8300f0dbc69c8a7cbf28b"
   },
   {
     "key": "y'demi",
     "name": "Y'demi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Y'demi. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ydemi-4776c30c8690.webp",
+    "sha256": "aee121daeb226822e0903714cd5bc6e0a728a0d76cb1c1e92ed7386fa9e17a50"
   },
   {
     "key": "yaga goo",
