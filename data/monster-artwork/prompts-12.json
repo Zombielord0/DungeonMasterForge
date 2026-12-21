@@ -267,25 +267,33 @@
     "key": "swarm of ravens",
     "name": "Swarm of Ravens",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Ravens, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-ravens-93990dbd2874.webp",
+    "sha256": "c2b4b350b0624dc69e32bb580ce904870887be57e2e0e8d1d8a9dc3f11b577f3"
   },
   {
     "key": "swarm of rot grubs",
     "name": "Swarm of Rot Grubs",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Rot Grubs. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-rot-grubs-b2534c192550.webp",
+    "sha256": "daa5659b7551b0d0f320317d1f609a76f1528be0a989d52911e302d01d573b8b"
   },
   {
     "key": "swarm of scarabs",
     "name": "Swarm of Scarabs",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Scarabs. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-scarabs-2f824cb7b800.webp",
+    "sha256": "c553570d23d61c579c04c49c52bb6d18a1416d497e8bcae1d8f32293cc623674"
   },
   {
     "key": "swarm of sluaghs",
     "name": "Swarm of Sluaghs",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Sluaghs, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-sluaghs-3cb9b671b35e.webp",
+    "sha256": "c52e249088c78b36155bae47114ee9502a06fc2805654102171ae816c88f1706"
   },
   {
     "key": "swarm of spiders",
