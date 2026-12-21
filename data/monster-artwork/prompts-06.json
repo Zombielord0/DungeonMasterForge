@@ -1581,31 +1581,41 @@
     "key": "guardian",
     "name": "Guardian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Guardian, creature type humanoid, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/guardian-77cbd19cd56e.webp",
+    "sha256": "c5062e3d8361cbb3b7e7210c6c0b61588a0df57fc9a43a4305971628cb94b9af"
   },
   {
     "key": "guardian giant",
     "name": "Guardian Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Guardian Giant. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/guardian-giant-c7735712fa0e.webp",
+    "sha256": "d444ce2e1abaf425666ce4f89ff3b166e20c277df6fad1a532b8056b6d105c16"
   },
   {
     "key": "guardian naga",
     "name": "Guardian Naga",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Guardian Naga, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/guardian-naga-9766066670bc.webp",
+    "sha256": "6615a9f075ca78f471ec579a220e0db2df12e0fa807002df1b83233785548daa"
   },
   {
     "key": "gug",
     "name": "Gug",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gug, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gug-35f928e46061.webp",
+    "sha256": "7091acea2d74850e95dbf2fc218588c25464470dd906a1819377cdd52de157e5"
   },
   {
     "key": "gugalanna",
     "name": "Gugalanna",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gugalanna, creature type celestial, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gugalanna-0ffd7b7258e7.webp",
+    "sha256": "99d8eb04bef29d96765f53b698bbc17eb3d3cd546e82afda96f27c0f9a2d5d97"
   },
   {
     "key": "gullkin",
