@@ -1519,31 +1519,41 @@
     "key": "mire fiend",
     "name": "Mire Fiend",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mire Fiend, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mire-fiend-9bccbd0dae0e.webp",
+    "sha256": "10fa4aa809285e4d8e9a7b67af9355672239aaf1d7e571c237c04ae59275ff1a"
   },
   {
     "key": "miremal",
     "name": "Miremal",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Miremal, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/miremal-187439e6177a.webp",
+    "sha256": "04e1c018c43c459a300f8d009e2a8ef12d3a7f09e5e69f0c5585eb6073c87112"
   },
   {
     "key": "mirror hag",
     "name": "Mirror Hag",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mirror Hag, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mirror-hag-d783b2dc6b99.webp",
+    "sha256": "c1c20ce087656bf2c05c78e22dbe1ccfa8283164f5104de4e9a93d8a2bce5eb2"
   },
   {
     "key": "mist horror",
     "name": "Mist Horror",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mist Horror, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mist-horror-a957e46d277f.webp",
+    "sha256": "dabbc0db13c0d14006fa599570d58ca3ec05ba90a001107473caa2302a44749f"
   },
   {
     "key": "mist hulk",
     "name": "Mist Hulk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mist Hulk. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mist-hulk-c1b22bd081c0.webp",
+    "sha256": "d75a6c4128e9b0ed001c4b0cd617e5b60046aa5c6cafb0e65fe6442efeeb0d82"
   },
   {
     "key": "mist wanderer",
