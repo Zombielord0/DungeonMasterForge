@@ -1787,25 +1787,33 @@
     "key": "stone-eater slime",
     "name": "Stone-Eater Slime",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stone-Eater Slime, creature type ooze, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stone-eater-slime-d72197e86b77.webp",
+    "sha256": "1d979e325db43bd516a8900b9b5d5dbee5b25940602eeeb882d08e3e2d297466"
   },
   {
     "key": "storm crab",
     "name": "Storm Crab",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Storm Crab. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/storm-crab-c0fc14b38ef9.webp",
+    "sha256": "da37192da072291990841b38f94ee2168da04c01f1b4cfe3983d53dd4d3cdb60"
   },
   {
     "key": "storm giant",
     "name": "Storm Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Storm Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/storm-giant-0e4271bb8184.webp",
+    "sha256": "1b6b15b68ce5a3af2003d65089b795083a3701a2a6f40be5c2de417f54938860"
   },
   {
     "key": "storm giant quintessent",
     "name": "Storm Giant Quintessent",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Storm Giant Quintessent. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/storm-giant-quintessent-c080a8e4ee66.webp",
+    "sha256": "5b2c627e1dd75c1987c1d91803964cc6902bcec476eb109e770def979032e60e"
   },
   {
     "key": "storm giant tempest caller",
