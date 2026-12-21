@@ -585,31 +585,41 @@
     "key": "lord walden",
     "name": "Lord Walden",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lord Walden, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lord-walden-4af72d3def3d.webp",
+    "sha256": "14745ce17b75f5dd57734f079f9ed5bda814c2c5c0c512e322147c3ec6941c43"
   },
   {
     "key": "lord zombie",
     "name": "Lord Zombie",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lord Zombie, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lord-zombie-a36bfa3830aa.webp",
+    "sha256": "eaf9791ab72834cb217ad2fd097516a26aaf9eb303d83da18336b6803ae00ac1"
   },
   {
     "key": "lorehold apprentice",
     "name": "Lorehold Apprentice",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lorehold Apprentice. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lorehold-apprentice-142bb7944474.webp",
+    "sha256": "dee83be83563957b7577082eb0e0c8e57bd0034b5125a0eee9d8d1415293448c"
   },
   {
     "key": "lorehold pledgemage",
     "name": "Lorehold Pledgemage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lorehold Pledgemage. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lorehold-pledgemage-b420676302cb.webp",
+    "sha256": "10efff083ae4b75d639b220ec9d30c8a1562ccb9eb5985f1ccd0d00e8fbfc0c8"
   },
   {
     "key": "lorehold professor of chaos",
     "name": "Lorehold Professor of Chaos",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lorehold Professor of Chaos. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lorehold-professor-of-chaos-d010dd72f256.webp",
+    "sha256": "063dc90922420fdbc23fff69ebdd16a02848ef69bd7b0595176068f177c0b053"
   },
   {
     "key": "lorehold professor of order",
