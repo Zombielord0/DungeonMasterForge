@@ -1915,25 +1915,33 @@
     "key": "stryx",
     "name": "Stryx",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stryx, creature type monstrosity, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stryx-a0ddba820bcd.webp",
+    "sha256": "3799ae0e04052a75580330a92f11709d02c7ae482d74afce40882ff5ee497598"
   },
   {
     "key": "stuhac",
     "name": "Stuhac",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stuhac, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stuhac-7cca315030bf.webp",
+    "sha256": "e7a89f4680414503ddc9587a7bbc18129498ade7690401c5c6739cbca4fbfe19"
   },
   {
     "key": "stygian fat-tailed scorpion",
     "name": "Stygian Fat-Tailed Scorpion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stygian Fat-Tailed Scorpion, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stygian-fat-tailed-scorpion-7945ffaf78f3.webp",
+    "sha256": "d126a5623e17375095a4da40e8ecd3738e14c640c5c5c546249d1cbe2cf9ccab"
   },
   {
     "key": "subek",
     "name": "Subek",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Subek, creature type humanoid, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/subek-430935f27bba.webp",
+    "sha256": "52a3c8bed7895af6b060918526d909d483209fe8703e5d4ea18d2a8163634a75"
   },
   {
     "key": "succubus",
