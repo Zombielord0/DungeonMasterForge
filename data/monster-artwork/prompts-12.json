@@ -11,25 +11,33 @@
     "key": "suppurating ooze",
     "name": "Suppurating Ooze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Suppurating Ooze, creature type ooze, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/suppurating-ooze-2c513a429f0f.webp",
+    "sha256": "6633be6caaafcc3248ba15463c97943e01d277c5b4fd5d113a2301c2ae171826"
   },
   {
     "key": "suturefly",
     "name": "Suturefly",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Suturefly, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/suturefly-bd6c1b7db508.webp",
+    "sha256": "7ec35d759a4f8331c864d52ee333dc49b49e8d2fccfd8e65aa132f7ad84653f4"
   },
   {
     "key": "swamp adder",
     "name": "Swamp Adder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swamp Adder, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swamp-adder-8cba0dacad35.webp",
+    "sha256": "31434d59d1596c619627beeb36f3e55b654e81487a2c515c4e328328cfd2ac42"
   },
   {
     "key": "swamp lily",
     "name": "Swamp Lily",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swamp Lily, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swamp-lily-210646fd921a.webp",
+    "sha256": "c63786be297cd9a7322b4a809e2c0d16ac2436fadcf33718208f4f2efc5eedbf"
   },
   {
     "key": "swamp naga",
