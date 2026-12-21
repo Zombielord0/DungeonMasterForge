@@ -1607,25 +1607,33 @@
     "key": "ushabti royal guard",
     "name": "Ushabti Royal Guard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ushabti Royal Guard, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ushabti-royal-guard-d9ae521c5fec.webp",
+    "sha256": "f2cc8772a8ea84fa3b919fdd99374759e6651eb7753c9baa1dad1996a2178112"
   },
   {
     "key": "vadalis heir",
     "name": "Vadalis Heir",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vadalis Heir, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vadalis-heir-0219cf94f8e9.webp",
+    "sha256": "33ac50f7b125caba9673ba4eff86e836271b4974129c8f47f567a556987476df"
   },
   {
     "key": "vaettir",
     "name": "Vaettir",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vaettir, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vaettir-c435e9a760da.webp",
+    "sha256": "4861100f85c27813291f2876fd14b5b3f2d53deca283ea8fd8c2556be6c8677c"
   },
   {
     "key": "vættir",
     "name": "Vættir",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vættir, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/v-ttir-baf4ca14372a.webp",
+    "sha256": "a7ab8691f3f17ebe279890cd3dfba74fc8ce6a65838cff72eea1c6e185db7030"
   },
   {
     "key": "valenar hawk",
