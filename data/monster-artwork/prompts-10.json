@@ -1957,25 +1957,33 @@
     "key": "scorchrunner jackal",
     "name": "Scorchrunner Jackal",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scorchrunner Jackal, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scorchrunner-jackal-c7133f717e86.webp",
+    "sha256": "781703d0db43c7986df53fb0640948bded6c90e79d478651ffd636baca614710"
   },
   {
     "key": "scorpion",
     "name": "Scorpion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scorpion, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scorpion-156fd0520ec1.webp",
+    "sha256": "4f2326af82f07a5e2fa61272cfddef1d386cfeca814ec5632db6f27fa18d5444"
   },
   {
     "key": "scorpion cultist",
     "name": "Scorpion Cultist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scorpion Cultist, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scorpion-cultist-1660e543c578.webp",
+    "sha256": "ef2516bd8d90d4827d968feb43503912f4e938fcaa51b8016b5313791b0fca2b"
   },
   {
     "key": "scout",
     "name": "Scout",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scout, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scout-45f9c7988313.webp",
+    "sha256": "d130f55ba0747f46b01b579079d7e0a020210819d629b189945ae3bcb29fb88a"
   },
   {
     "key": "scout captain",
