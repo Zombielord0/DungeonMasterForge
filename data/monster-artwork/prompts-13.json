@@ -1223,25 +1223,33 @@
     "key": "xanka",
     "name": "Xanka",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Xanka, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/xanka-cccc9699b77e.webp",
+    "sha256": "1cff974ef5367639e78dc031e96d72ca671c7c0fb75cdb403c66368d9d2c9920"
   },
   {
     "key": "xecha",
     "name": "Xecha",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Xecha, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/xecha-851b7b479939.webp",
+    "sha256": "4c43ec14653e4daa36161a4ad88b1664287ccf0534d89370cf242875222e04dd"
   },
   {
     "key": "xelnene thrul",
     "name": "Xelnene Thrul",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Xelnene Thrul, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/xelnene-thrul-3f50ebf18ca6.webp",
+    "sha256": "e4057805e6b96f5cfce9c101e9a014a8350d29d92de1833eb4f5135dd3db37e4"
   },
   {
     "key": "xenabsorber",
     "name": "Xenabsorber",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Xenabsorber, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/xenabsorber-75899fd4241b.webp",
+    "sha256": "ddc05223dc19c6ec93cb34c66ffb5085cd0576a9f54256e15582bb25011b054e"
   },
   {
     "key": "xhkarsh",
