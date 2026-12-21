@@ -333,7 +333,9 @@
     "key": "giant rat (diseased)",
     "name": "Giant Rat (Diseased)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Rat (Diseased), creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-rat-diseased-2d8438c34fd1.webp",
+    "sha256": "1ed6d7b86a120e63adf50db27c047c33bfbcc0518e3e8e65870a5690afd2e2ce"
   },
   {
     "key": "giant scorpion",
