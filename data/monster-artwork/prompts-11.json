@@ -667,25 +667,33 @@
     "key": "sigilian",
     "name": "Sigilian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sigilian, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sigilian-14c4ec62cf58.webp",
+    "sha256": "44b8c457adf7042f5fd1f6c39ec76f7acf1d90efd663e5d57fac51f8309c9d64"
   },
   {
     "key": "sila",
     "name": "Sila",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sila, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sila-0efa73fb6486.webp",
+    "sha256": "40153508f7b8d3321c36bb2f687aa9cc80e5e46074ba8e473c45a53be171bf1a"
   },
   {
     "key": "silenal",
     "name": "Silenal",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Silenal, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/silenal-973158fa76f3.webp",
+    "sha256": "00c4d5bbc23eca56579fbf0a062ad1fd3cffef5680563225ad584b7b4bcfe0c7"
   },
   {
     "key": "silent crier",
     "name": "Silent Crier",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Silent Crier, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/silent-crier-fae5bee7b21c.webp",
+    "sha256": "6aeaac8ac4536e162bab63cd11ba377f86dd243b9d8de5e32a2dbb96a5ed1547"
   },
   {
     "key": "silver dragon wyrmling",
