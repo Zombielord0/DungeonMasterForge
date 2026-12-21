@@ -155,25 +155,33 @@
     "key": "servant of yig",
     "name": "Servant of Yig",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Servant of Yig, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/servant-of-yig-b6c2f562a7f6.webp",
+    "sha256": "e1d242cab8b5b230294dacaea1ee86d82afbf4544f84621e78f7d860a7704c63"
   },
   {
     "key": "servitor thrull",
     "name": "Servitor Thrull",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Servitor Thrull. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/servitor-thrull-5d01aebdc90a.webp",
+    "sha256": "ebcb5ffe8a037eafa1fd977c612feeff0d8078b1f19d30a1a067ff8b45215e7a"
   },
   {
     "key": "setessan hoplite",
     "name": "Setessan Hoplite",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Setessan Hoplite. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/setessan-hoplite-3f78d029d5b6.webp",
+    "sha256": "2faa5349ecd941da82124e328645625beb5f7a921f14e35c5ec073b6a96f3ead"
   },
   {
     "key": "sewer weird",
     "name": "Sewer Weird",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sewer Weird, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sewer-weird-4b1ac960451c.webp",
+    "sha256": "30ba79c5c248078961101ff90169051c228708b6e3391e5cad6c7abefcc4cecb"
   },
   {
     "key": "shabti",
