@@ -1021,31 +1021,41 @@
     "key": "golem, tar",
     "name": "Golem, Tar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Golem, Tar, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/golem-tar-753d5de9e04d.webp",
+    "sha256": "d6a8d834b5436ff0ffb7e93ebc5a4d96edcefd54f2116ddb58cbf2a84d4f9e5d"
   },
   {
     "key": "golgari shaman",
     "name": "Golgari Shaman",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Golgari Shaman. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/golgari-shaman-d5717310363e.webp",
+    "sha256": "cddb60a6c7f5316944998a2b0ac6b1a7dc7637140e295559b1c2f6620d98357e"
   },
   {
     "key": "goliath giant-kin",
     "name": "Goliath Giant-Kin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goliath Giant-Kin. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goliath-giant-kin-551fea00e09b.webp",
+    "sha256": "184c597b73297b89708f3665a97a3404b5fbee9d3d89ba98360464cfcd89fabc"
   },
   {
     "key": "goliath longlegs",
     "name": "Goliath Longlegs",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goliath Longlegs, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goliath-longlegs-dcbda912fd7a.webp",
+    "sha256": "01d8ad81c78bceb859a71c8522e899bada164a5d33f2c6485792309cc4d3db34"
   },
   {
     "key": "golmana",
     "name": "Golmana",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Golmana, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/golmana-30801481281a.webp",
+    "sha256": "c9c76dd592c3a38fbe68fd94909975e4796fc37a467b2ad8af250d0a4e5cf505"
   },
   {
     "key": "gorao-ka",
