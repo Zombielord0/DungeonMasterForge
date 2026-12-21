@@ -571,25 +571,33 @@
     "key": "weirding scroll",
     "name": "Weirding Scroll",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Weirding Scroll, creature type construct, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/weirding-scroll-135f5147fdbc.webp",
+    "sha256": "b95b5ea3b3c7649d89e8ba0ed51e156de0828f0cfabe9b3215e807016e75b85d"
   },
   {
     "key": "wendigo",
     "name": "Wendigo",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wendigo, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wendigo-678f82fc674b.webp",
+    "sha256": "7aa927291dc5009c005f56415a2138edd3d2d1195ce2c53e025261cc712d9331"
   },
   {
     "key": "werebat",
     "name": "Werebat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Werebat, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/werebat-f93c163163eb.webp",
+    "sha256": "35bfba420fa78289cdd5c63912a53ece13e1bb9d7093c12e50804c66a8490ca1"
   },
   {
     "key": "werebear",
     "name": "Werebear",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Werebear, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/werebear-a14a8663e413.webp",
+    "sha256": "276e15c629a49d3ab4cfc27d08f12843ab3d71a6b2d40b607adbccf9603583dc"
   },
   {
     "key": "wereboar",
