@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T17:18:17.588Z",
+  "updatedAt": "2026-12-21T11:01:50.536Z",
   "entries": [
     {
       "name": "Ape, Giant",
@@ -41,9 +41,14 @@
       "name": "Merfolk",
       "status": "generation-blocked",
       "reason": "Image provider safety system rejected generation. No image produced. Leave pending for authorized review."
+    },
+    {
+      "name": "Orc Eye of Gruumsh",
+      "status": "generation-blocked",
+      "reason": "Image provider rejected the generation request. No artwork was returned. Remains pending for authorized review."
     }
   ],
   "verification": {
-    "reason": "Preview #50 /art public reads return 503; SDK readback succeeded for journaled assets. Retry public checksum verification before marking verified."
+    "reason": "Verified assets are recorded only after authenticated storage and public checksum readback. Pending entries remain unverified."
   }
 }
