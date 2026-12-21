@@ -1747,31 +1747,41 @@
     "key": "kobold, leviathan hunter",
     "name": "Kobold, Leviathan Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold, Leviathan Hunter, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-leviathan-hunter-2807ee9d10bb.webp",
+    "sha256": "0f1c5222d50c724c82c2b517329e65a0d95fdcc1fbeb87f055b169e470b757e0"
   },
   {
     "key": "kobold, planes hunter",
     "name": "Kobold, Planes Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold, Planes Hunter, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-planes-hunter-eea9fbbd3503.webp",
+    "sha256": "4df05b662b414c85c892248deda92eb79967ea4822b263467dd15d0030c04a05"
   },
   {
     "key": "kobold, sapper",
     "name": "Kobold, Sapper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold, Sapper, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-sapper-38245c618c1f.webp",
+    "sha256": "9f45c90c11127e42acf3a10155ca0219b1006e6d05a3b0edb96c7924ef3b9770"
   },
   {
     "key": "kongamato",
     "name": "Kongamato",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kongamato, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kongamato-0826e5612d27.webp",
+    "sha256": "3dddbac835099064a61bdc77611d1ccb6042872eb53045522ef754bc1325809b"
   },
   {
     "key": "koralk",
     "name": "Koralk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Koralk, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/koralk-d3db3c1828ec.webp",
+    "sha256": "80001dc458bf9c6fabdc264870c232c1fd5d718175aafa2ebe7fde066878e2ca"
   },
   {
     "key": "koralk (harvester devil)",
