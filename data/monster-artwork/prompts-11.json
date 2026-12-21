@@ -699,25 +699,33 @@
     "key": "silver dragon wyrmling",
     "name": "Silver Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Silver Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/silver-dragon-wyrmling-a7b971d19445.webp",
+    "sha256": "6090966a833b0e2bc16b7180889d763d117ea004d0b80dc62244532df051e815"
   },
   {
     "key": "silver dragon wyrmling skeleton",
     "name": "Silver Dragon Wyrmling Skeleton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Silver Dragon Wyrmling Skeleton, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/silver-dragon-wyrmling-skeleton-2543749ab8ed.webp",
+    "sha256": "f618bcdaa24b8e9067ad94cac3864e17d1b712fbd1340efb9e378b1482dda6ee"
   },
   {
     "key": "silver greatwyrm",
     "name": "Silver Greatwyrm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Silver Greatwyrm. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/silver-greatwyrm-063ba6d70bbc.webp",
+    "sha256": "d3d3c1cc776e984d85fbc525bad10662f73a2f6ece7cadb3365e58421a502504"
   },
   {
     "key": "silverquill apprentice",
     "name": "Silverquill Apprentice",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Silverquill Apprentice. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/silverquill-apprentice-2a68bc83f169.webp",
+    "sha256": "bf72cab768b3fa0d2ad33862e037c8db4780cbb2331d384a8c5990ec3b295f89"
   },
   {
     "key": "silverquill pledgemage",
