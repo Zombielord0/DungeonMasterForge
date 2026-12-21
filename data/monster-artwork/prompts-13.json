@@ -283,25 +283,33 @@
     "key": "wandering haze",
     "name": "Wandering Haze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wandering Haze, creature type ooze, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wandering-haze-a43f6daf8d21.webp",
+    "sha256": "62866b9c29ecbb7c70631bc18a35d06d2ee3028927db08e6a2ce5d75fd368231"
   },
   {
     "key": "wanyudo",
     "name": "Wanyudo",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wanyudo, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wanyudo-0439c44e7008.webp",
+    "sha256": "b4cc0bc3e1708440cc10f769c17eaf963e63eb70838755d2923ea8bfb9e5d4e6"
   },
   {
     "key": "war horse skeleton",
     "name": "War Horse Skeleton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of War Horse Skeleton, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/war-horse-skeleton-3107ae37cc95.webp",
+    "sha256": "9333a1919cbc01d5ccde8776e191b880b2b568b2cb364bb33f7c0f3ca7e0603a"
   },
   {
     "key": "war machine golem",
     "name": "War Machine Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of War Machine Golem, creature type construct, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/war-machine-golem-1489b507170f.webp",
+    "sha256": "9f82fd7a6b7b2fecc13383b9e309431a080c014b9062053d8a07b45eb878da1b"
   },
   {
     "key": "war ostrich",
