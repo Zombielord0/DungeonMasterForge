@@ -1959,25 +1959,33 @@
     "key": "veritigibbet",
     "name": "Veritigibbet",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Veritigibbet, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/veritigibbet-e12b58410b6b.webp",
+    "sha256": "0b761186d805b388d09d5f794f1b1863b72673c33b88cb6b1287ae11dd244e18"
   },
   {
     "key": "vesiculosa",
     "name": "Vesiculosa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vesiculosa, creature type plant, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vesiculosa-d0c18812e6fa.webp",
+    "sha256": "83e0d95dda3b2373c0c5fc9af6c65186b3119b17faf22a2077b13780b0fba452"
   },
   {
     "key": "veteran",
     "name": "Veteran",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Veteran, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/veteran-e2f75697ef5b.webp",
+    "sha256": "a2dd5a8b8c8586336ef4e3375fc5e47bc4f6e2ca3a7a487401860388423817a0"
   },
   {
     "key": "veteran swordbreaker skeleton",
     "name": "Veteran Swordbreaker Skeleton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Veteran Swordbreaker Skeleton, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/veteran-swordbreaker-skeleton-709210ad8a45.webp",
+    "sha256": "1257927305ef83ddae522311c9a634c5bb05138e51a6359898198476789ded23"
   },
   {
     "key": "vexxeh",
