@@ -1141,31 +1141,41 @@
     "key": "gray orc",
     "name": "Gray Orc",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gray Orc, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gray-orc-1f80b3ff7241.webp",
+    "sha256": "eff1f1390c8a452ac295eef6060ccbb7f75d52cba76332c72d263a43854797e3"
   },
   {
     "key": "gray render",
     "name": "Gray Render",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gray Render. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gray-render-ae4cb73f6f2e.webp",
+    "sha256": "11a65a20e6c641d745c95ea7347625d65989370af7aafbac9997358c1fa72389"
   },
   {
     "key": "gray slaad",
     "name": "Gray Slaad",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gray Slaad, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gray-slaad-69d14ec15293.webp",
+    "sha256": "753789329f187baa5599d303e2d16eccf92e57d295bffec9e9bdd30467fb2595"
   },
   {
     "key": "gray thirster",
     "name": "Gray Thirster",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gray Thirster, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gray-thirster-a6db9f60ab77.webp",
+    "sha256": "3bbfa846eaf136e99b6158a1df94c417b5442a305612586c9a3ad304354dca9d"
   },
   {
     "key": "graz'zt",
     "name": "Graz'zt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Graz'zt. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grazzt-5e89eda63dfd.webp",
+    "sha256": "dc6d372188b719a2002d24c8fb6592cbfc88c435db9e19a9de44f74e99939239"
   },
   {
     "key": "great gray owl",
