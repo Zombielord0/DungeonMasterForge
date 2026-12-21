@@ -1337,25 +1337,33 @@
     "key": "rotsam",
     "name": "Rotsam",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rotsam, creature type ooze, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rotsam-5ecaff97381d.webp",
+    "sha256": "d0a97dd7a47ee3d265c5a6584f8175842523adfbb30b9f90f9bb3a8c20e8977e"
   },
   {
     "key": "rotsam swarm",
     "name": "Rotsam Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rotsam Swarm, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rotsam-swarm-bc784a22b6ab.webp",
+    "sha256": "a7a7da195be28a5638a019468d84ec2317545e660e81e3690285d0bd0c4f7a4f"
   },
   {
     "key": "rotting wind",
     "name": "Rotting Wind",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rotting Wind, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rotting-wind-ac50f4f744a4.webp",
+    "sha256": "53c45ba53cd4acf99c729d4253b429f378c9f22449dc2b741896f9514076490d"
   },
   {
     "key": "rubblebelt stalker",
     "name": "Rubblebelt Stalker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rubblebelt Stalker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rubblebelt-stalker-7dc0e14ae520.webp",
+    "sha256": "4b5164f9f7df05306298d53eb6995b7581971b37a53967aef586fa0b4c58ddcd"
   },
   {
     "key": "rubezahl",
