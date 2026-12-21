@@ -51,25 +51,33 @@
     "key": "myconid adult",
     "name": "Myconid Adult",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Myconid Adult, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/myconid-adult-846b66425949.webp",
+    "sha256": "038ea63b499102a30328cef557de3ee14a16017ee0b57d2cd52468c928f5c2e7"
   },
   {
     "key": "myconid sovereign",
     "name": "Myconid Sovereign",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Myconid Sovereign, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/myconid-sovereign-25b657166e93.webp",
+    "sha256": "d599013bd59e7bb6ca1cce7479688b9b32ecd08d97be8afc43621c95691bfe3d"
   },
   {
     "key": "myconid spore servant",
     "name": "Myconid Spore Servant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Myconid Spore Servant, creature type plant, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/myconid-spore-servant-1bd4f722d70f.webp",
+    "sha256": "29288404017ddb36c3ccb8d3cb4dba32ba37abe780d299f49b3ad1656e96d332"
   },
   {
     "key": "myconid sprout",
     "name": "Myconid Sprout",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Myconid Sprout, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/myconid-sprout-283bda0452a7.webp",
+    "sha256": "c572300cfcc51fafbc8ab6d03acc5d7bb9ee9c0f9c989c3e0a85ce51a5db791e"
   },
   {
     "key": "mydnari",
