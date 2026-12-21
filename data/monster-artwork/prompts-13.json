@@ -1573,25 +1573,33 @@
     "key": "young kruthik",
     "name": "Young Kruthik",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Kruthik. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-kruthik-9ba461700388.webp",
+    "sha256": "2a7be05fcc296e7c855e1f2b716f73af5d5f4c2be31413985a2f70b8bfff14f4"
   },
   {
     "key": "young light dragon",
     "name": "Young Light Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Light Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-light-dragon-fad208a5f1c8.webp",
+    "sha256": "950576cfc658d62e0447c06dd0032bd127ad32fbdf3671af4d915d3cc0919b35"
   },
   {
     "key": "young mithral dragon",
     "name": "Young Mithral Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Mithral Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-mithral-dragon-7b57b8c04ecf.webp",
+    "sha256": "cecfcd56d0bfc11039c6839c2ca5e1a6e31c13b91cf763e9aaa5047f80bdf5ae"
   },
   {
     "key": "young moonstone dragon",
     "name": "Young Moonstone Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Moonstone Dragon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-moonstone-dragon-554b7282351b.webp",
+    "sha256": "0bd6935a4e6314efb9103bf1b9f38f38be9a529fb737d610643995ab843b3df3"
   },
   {
     "key": "young red dragon",
