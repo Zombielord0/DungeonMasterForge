@@ -865,31 +865,41 @@
     "key": "malakbel",
     "name": "Malakbel",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Malakbel, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/malakbel-397e835401fd.webp",
+    "sha256": "3808b2570e86214f0cc984b34df7089c6e514407200756c38459c3ead32f45ed"
   },
   {
     "key": "male steeder",
     "name": "Male Steeder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Male Steeder. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/male-steeder-40526ad43de7.webp",
+    "sha256": "593d678f89454fbbb5b3dcf44486f9ef1690665d072152cae915727d7729f479"
   },
   {
     "key": "mallqui",
     "name": "Mallqui",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mallqui, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mallqui-799f595fb656.webp",
+    "sha256": "f10fb5cca545ec248ddd2823bdf8f21b4d3fc6a22b3191fa45bf9fcc3db25587"
   },
   {
     "key": "malmbjorn",
     "name": "Malmbjorn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Malmbjorn, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/malmbjorn-5fce1f729a38.webp",
+    "sha256": "6b8b79dfc12b9802d53687bfad5e8ac1ae22cff781d6724677e4be4ac1ffe86f"
   },
   {
     "key": "malphas",
     "name": "Malphas",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Malphas, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/malphas-5ed5a4199d2d.webp",
+    "sha256": "fc0c62e42d044b9da837234a01ecfc867d4a987eb2f094536a9d49398c54f348"
   },
   {
     "key": "malphas (storm crow)",
