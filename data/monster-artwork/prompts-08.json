@@ -1399,31 +1399,41 @@
     "key": "mind drinker vampire",
     "name": "Mind Drinker Vampire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mind Drinker Vampire. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mind-drinker-vampire-0e9a5c15f013.webp",
+    "sha256": "babfa80a062fa94c9272c68524feb810b73f5269e63f2d29982e5dae19a85fc0"
   },
   {
     "key": "mind flayer",
     "name": "Mind Flayer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mind Flayer, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mind-flayer-f36519cd4745.webp",
+    "sha256": "473120961f47c8f93fda017121546c7b9540a56696b18225b5ba9c5b996def2d"
   },
   {
     "key": "mind flayer arcanist",
     "name": "Mind Flayer Arcanist",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mind Flayer Arcanist, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mind-flayer-arcanist-ff7bdca39cc2.webp",
+    "sha256": "45ccb9c544118b14a04ff5462c632abba778c7540abb0b7c2abf1e32c9fee9da"
   },
   {
     "key": "mind flayer psion",
     "name": "Mind Flayer Psion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mind Flayer Psion. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mind-flayer-psion-b54ae89b5908.webp",
+    "sha256": "d003f6d84af8c166818e13fe938c1d8346b5643f84d7f9fb469ec467d1385777"
   },
   {
     "key": "mind mage",
     "name": "Mind Mage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mind Mage. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mind-mage-ede76e7ada35.webp",
+    "sha256": "b271ccbf28c5877075fb1e601126ea818df17d600ae1bbdea8ba360e07a58427"
   },
   {
     "key": "mindrot thrall",
