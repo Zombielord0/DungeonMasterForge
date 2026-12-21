@@ -98,10 +98,32 @@ const server = http.createServer((req, res) => {
     await row.locator(".sp-head").click(); /* close it */
     await p.locator("#bsQ").fill("bear");
     await p.waitForTimeout(300);
+    /* a closed tile shows the painted picture (or the DM's own) in its picture strip (owner, 2026-12-21) */
+    const tile = p.locator('#bsList .sp-row').filter({ has: p.locator(".sp-name", { hasText: /^Owlbear$/ }) }).first();
+    const tilePic = tile.locator(":scope > img.ru-catalog-photo[data-photo-ready]");
+    await tilePic.waitFor();
+    check("a closed Monster Manual tile shows the DM's own picture", /^data:image\//.test(await tilePic.getAttribute("src")));
     await p.locator("#bsExpand").click();
     await p.locator("#bsList .sp-row.open").first().waitFor();
-    await p.waitForTimeout(300);
-    check("Expand all doesn't load a picture for every monster", await p.locator("#bsList .compendium-monster-art").count() === 0);
+    await p.waitForTimeout(500);
+    const near = await p.evaluate(() => { const r = [...document.querySelectorAll("#bsList .sp-row.open")]; return { rows: r.length, first: !!r[0].querySelector(".compendium-monster-art"), boxes: r.filter(x => x.querySelector(".compendium-monster-art")).length }; });
+    check("Expand all: the rows in view get their picture box, the ones further down don't yet", near.first && near.boxes > 0 && near.boxes < near.rows, JSON.stringify(near));
+    const last = p.locator("#bsList .sp-row.open").last(); await last.scrollIntoViewIfNeeded();
+    await last.locator(".compendium-monster-art").waitFor();
+    check("Expand all: scrolling to a row brings its picture box", true);
+    await p.locator("#bsExpand").click(); await p.locator("#bsQ").fill(""); await p.waitForTimeout(500);
+
+    /* only the rows in view are drawn: thousands of hidden rows slowed down every tab (owner, 2026-12-21) */
+    const count = () => p.locator("#bsList .sp-row").count();
+    check("folded challenge groups draw no rows", await count() === 0, String(await count()));
+    const group = p.locator("#bsList .sec.foldable").filter({ has: p.locator("h3", { hasText: /^Challenge 2$/ }) });
+    await group.locator(".fold-btn").click(); await group.locator(".sp-row").first().waitFor();
+    const total = await p.evaluate(() => bsFiltered().filter(m => m.cr === 2).length), drawn = await count();
+    check("opening a group draws its first rows, not all of them", drawn > 0 && drawn < total, `${drawn} of ${total}`);
+    for (let i = 0; i < 40 && await group.locator("[data-bsmore]").count(); i++) { await group.locator("[data-bsmore]").scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(120); }
+    check("scrolling draws the rest of the group", await group.locator(".sp-row").count() === total, `${await group.locator(".sp-row").count()} of ${total}`);
+    await group.locator(".fold-btn").click(); await p.waitForTimeout(100);
+    check("folding the group clears its rows again", await count() === 0);
     await ctx.close();
 
     const off = await page({ index: false });

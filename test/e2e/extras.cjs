@@ -230,11 +230,12 @@ const X = { sp: data("extra-spells"), mon: data("extra-monsters"), it: data("ext
   check("monsters: the SRD monsters keep their ids", mon.first === SRD.mon["2014"][0].n && mon.first24 === SRD.mon["2024"][0].n);
   check("monsters: Book filter lists the Tomes of Beasts", ["tob-2023", "tob2", "tob3", "ccdx", "bfrd", "srd"].every(b => mon.books.includes(b)), mon.books.join());
   await p.selectOption("#bsBook", "tob3"); await p.waitForTimeout(400);
-  const mf = await p.evaluate(() => ({ n: bsFiltered().length, all: bsFiltered().every(m => m.src === "tob3"), rows: $$("#bsList .sp-row").length, tags: $$("#bsList .tag.book").length }));
+  /* the list draws its rows as they come into view, so the groups' own lists are counted, not the drawn rows */
+  const mf = await p.evaluate(() => ({ n: bsFiltered().length, all: bsFiltered().every(m => m.src === "tob3"), rows: BS.groups.flat().length, tags: $$("#bsList .tag.book").length }));
   check("monsters: Book filter shows only that book", mf.all && mf.n === X.mon.filter(m => m.src === "tob3").length && mf.rows === mf.n, JSON.stringify(mf));
   const tob3 = X.mon.find(m => m.src === "tob3").n;
   await p.fill("#bsQ", tob3); await p.waitForTimeout(400);
-  await p.click("#bsList .sp-head[data-bs=toggle]"); await p.waitForTimeout(200);
+  await p.locator("#bsList .sp-head[data-bs=toggle]").first().click(); await p.waitForTimeout(200);
   const sb = await p.evaluate(() => ({ name: ($("#bsList .sb-name") || {}).textContent, line: ($("#bsList .book-line") || {}).textContent || "" }));
   check("monsters: an extra monster's stat block opens with its book", !!sb.name && /Tome of Beasts 3/.test(sb.line), JSON.stringify(sb));
   await p.click("#bsReset"); await p.waitForTimeout(200);
