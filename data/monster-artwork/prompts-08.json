@@ -267,31 +267,41 @@
     "key": "lich king arthas",
     "name": "Lich King Arthas",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lich King Arthas, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lich-king-arthas-aea193359df1.webp",
+    "sha256": "1bec04d57732323dd05f4b184f2d146047c37b04fda62c906035584d3f4917fe"
   },
   {
     "key": "life broker",
     "name": "Life Broker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Life Broker, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/life-broker-7801b8ea7cb4.webp",
+    "sha256": "45d9fb23e10c96043053da96566a43509093e0830b9cb400d9a1fc4fa03a6213"
   },
   {
     "key": "light cavalry",
     "name": "Light Cavalry",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Light Cavalry, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/light-cavalry-988551be775e.webp",
+    "sha256": "ebcec8be6d85e5f5add6d9fd81066c9f6b0881d071498acdf5713f26fcaa26c4"
   },
   {
     "key": "light dragon wyrmling",
     "name": "Light Dragon Wyrmling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Light Dragon Wyrmling, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/light-dragon-wyrmling-39a6a5fbebeb.webp",
+    "sha256": "8515b41026c462785fe98641b718412f3477ae7d295de136e2ea50fec9bd998b"
   },
   {
     "key": "light drake",
     "name": "Light Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Light Drake, creature type dragon, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/light-drake-e50d0131d68b.webp",
+    "sha256": "9a224a087a963f700383567fc56de00cb9e54c83736d7782634c273ea9a6d211"
   },
   {
     "key": "light eater",
