@@ -811,25 +811,33 @@
     "key": "thursir giant",
     "name": "Thursir Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thursir Giant, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thursir-giant-630961b9f738.webp",
+    "sha256": "a5e260939f756e2fc738b812316c027e3f3f2728483b076d54747e77bb1da582"
   },
   {
     "key": "tidehunter",
     "name": "Tidehunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tidehunter, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tidehunter-0057f7cedae8.webp",
+    "sha256": "d3d70247b99cae330e5a36a3408448fb8f5a42029e05f477caa4a236149b9eb3"
   },
   {
     "key": "tigebra",
     "name": "Tigebra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tigebra, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tigebra-efc5c2e35ee8.webp",
+    "sha256": "6d8956dedde5832d786fd1718b479fe1048b34d7ec6a15d6959e1193774923b7"
   },
   {
     "key": "tiger",
     "name": "Tiger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tiger, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tiger-028dbb8286c4.webp",
+    "sha256": "d123045dcb57a80f842ed172e86142b96a147d8972b7838aeeaf525d569c6bb5"
   },
   {
     "key": "tiger, saber-toothed",
