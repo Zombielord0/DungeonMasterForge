@@ -163,25 +163,33 @@
     "key": "nachzehrer",
     "name": "Nachzehrer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nachzehrer, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nachzehrer-0d42f2cb554e.webp",
+    "sha256": "68497d2c71edb49c6d59b56eb0dd34dfef777f8857100464150a106ef21b47b1"
   },
   {
     "key": "naga myrmidon",
     "name": "Naga Myrmidon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Naga Myrmidon, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/naga-myrmidon-31e42b202336.webp",
+    "sha256": "d2abfdb598543cc5f46ee19d96c27b5d2d024fb4edb91c0e4e816d5f3bb23a63"
   },
   {
     "key": "naga sea witch",
     "name": "Naga Sea Witch",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Naga Sea Witch, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/naga-sea-witch-fda14b626c8c.webp",
+    "sha256": "dd267b2f52ed3c89a0a7a04a53976a00ca424c286093b05a92c2a556ebf54ac1"
   },
   {
     "key": "naga siren",
     "name": "Naga Siren",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Naga Siren, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/naga-siren-f206d910e9ae.webp",
+    "sha256": "c1e36b578ff6bad95d81fa863bbf41fe0e97e6f6401e36ab9db2be483146a56a"
   },
   {
     "key": "nagpa",
