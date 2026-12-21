@@ -571,25 +571,33 @@
     "key": "shivarra",
     "name": "Shivarra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shivarra, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shivarra-9ecfc4c4f8e7.webp",
+    "sha256": "3965b165f652b152f2fbc24e2c8e8b12fc31a47a00110b5c72c013453bc5cf33"
   },
   {
     "key": "shockwing",
     "name": "Shockwing",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shockwing, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shockwing-4d4ef6dd3b99.webp",
+    "sha256": "305b23a98f3ad04d6148314acc297dba75cbc5a9c2bf68f3d734aa79ef395604"
   },
   {
     "key": "shoggoth",
     "name": "Shoggoth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shoggoth, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shoggoth-c97b4da5ff25.webp",
+    "sha256": "7b7a67e0cb160b2f8ec40bed9d31b5f5a8d0c09115d9cc09aeda031f80b37cf2"
   },
   {
     "key": "shoosuva",
     "name": "Shoosuva",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shoosuva. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shoosuva-bd0d0febd4d7.webp",
+    "sha256": "c9e57acfd47cf3efc133ef9dea495891209cbcab487baae7041667b02ae3ff19"
   },
   {
     "key": "shoreline scrapper",
