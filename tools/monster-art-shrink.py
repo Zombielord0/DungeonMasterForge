@@ -98,8 +98,8 @@ def main():
             done += 1; before += res[0]; after += res[1]
             if done % 100 == 0: print(f"  {done}/{len(todo)} copied", flush=True)
     print(f"copied {done}: {before/1e6:.1f} MB -> {after/1e6:.1f} MB; failed {len(failed)}")
-    if "--verify" in sys.argv: failed += verify(float(sys.argv[sys.argv.index("--verify") + 1]), want)
     for f in failed[:20]: print("  FAILED", f)
+    if "--verify" in sys.argv: failed += verify(float(sys.argv[sys.argv.index("--verify") + 1]), want)
     sys.exit(1 if failed else 0)
 
 
@@ -112,6 +112,7 @@ def problem(key, original_sha):
         data = open(body.name, "rb").read()
     try: m = json.loads(base64.b64decode(meta[4:])) if meta.startswith("b64;") else {}
     except ValueError: m = {}
+    if not isinstance(m, dict): m = {}
     if m.get("sha256") != hashlib.sha256(data).hexdigest(): return "checksum doesn't match"
     if m.get("fromSha256") != original_sha: return "made from a different original"
     try: im = Image.open(io.BytesIO(data)); im.load()
@@ -121,24 +122,30 @@ def problem(key, original_sha):
 
 
 def verify(hours, originals):
-    """Second look (owner, 2026-12-21): re-check recent pictures, make any bad copy again, list stray copies."""
-    since = (datetime.now(timezone.utc).timestamp() - hours * 3600)
-    when = lambda t: datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp() if t else 0
+    """Second look (owner, 2026-12-21): re-check recent pictures, make any bad copy again, list stray copies.
+    Returns the problems that are still unresolved. A picture with a missing or unreadable timestamp is always checked."""
+    since = datetime.now(timezone.utc).timestamp() - hours * 3600
+    def recent_enough(*stamps):
+        try: return max(datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp() for t in stamps) >= since
+        except (ValueError, AttributeError): return True
     copies = keys(SMALL)
     stray = sorted(set(copies) - set(originals))
-    recent = sorted(k for k in originals if k in copies and max(when(originals[k]), when(copies[k])) >= since)
+    recent = sorted(k for k in originals if k in copies and recent_enough(originals[k], copies[k]))
     def one(key):
-        sha = hashlib.sha256(curl([f"{API}/{ORIGINALS}/{key}"])).hexdigest()
-        bad = problem(key, sha)
-        if bad:
+        """None if the copy is fine, else (note, still unresolved)"""
+        try:
+            bad = problem(key, hashlib.sha256(curl([f"{API}/{ORIGINALS}/{key}"])).hexdigest())
+            if not bad: return None
             curl(["-X", "DELETE", f"{API}/{SMALL}/{key}"]); copy(key)
             again = problem(key, hashlib.sha256(curl([f"{API}/{ORIGINALS}/{key}"])).hexdigest())
-            return f"{key}: {bad}; " + (f"still wrong after copying again: {again}" if again else "fixed by copying again")
-    with ThreadPoolExecutor(8) as pool: notes = [n for n in pool.map(lambda k: _try(one, k), recent) if n]
+            return (f"{key}: {bad}; still wrong after copying again: {again}", True) if again else (f"{key}: {bad}; fixed by copying again", False)
+        except Exception as e:
+            return (f"{key}: {e}", True)
+    with ThreadPoolExecutor(8) as pool: notes = [n for n in pool.map(one, recent) if n]
     print(f"verified {len(recent)} pictures from the last {hours:g} h; problems {len(notes)}; copies with no original {len(stray)}")
-    for n in notes: print("  ", n)
+    for note, _ in notes: print("  ", note)
     for k in stray[:20]: print("   NO ORIGINAL", k)
-    return [n for n in notes if "fixed" not in n]
+    return [note for note, unresolved in notes if unresolved]
 
 
 def _try(fn, k):
