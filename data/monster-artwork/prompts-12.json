@@ -1227,25 +1227,33 @@
     "key": "trollkin fire shaman",
     "name": "Trollkin Fire Shaman",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Trollkin Fire Shaman, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/trollkin-fire-shaman-fd501da7765b.webp",
+    "sha256": "7c0703a7c5ab3200f3a530f02584f2ab868e28972903268600a0dadda93da574"
   },
   {
     "key": "trollkin ironmonger",
     "name": "Trollkin Ironmonger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Trollkin Ironmonger, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/trollkin-ironmonger-eb1ab389caf9.webp",
+    "sha256": "5ae246cfdb9ee914cec267c9e88349ec04f62585f1951e9208c528748d21715e"
   },
   {
     "key": "trollkin ragecaster",
     "name": "Trollkin Ragecaster",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Trollkin Ragecaster, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/trollkin-ragecaster-552fcdd60f3e.webp",
+    "sha256": "ee74dd91240714826f7a468e84abd7ed4020a087f0bfe915a14ac6fcf0c0052a"
   },
   {
     "key": "trollkin raider",
     "name": "Trollkin Raider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Trollkin Raider, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/trollkin-raider-82b03750dafe.webp",
+    "sha256": "d6a48d1d7f7d5862cb897a948c50a3afb208732a1a4ab0f03fd9a459ef140f27"
   },
   {
     "key": "trollkin reaver",
