@@ -123,25 +123,33 @@
     "key": "pral",
     "name": "Pral",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pral, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pral-b7900109a68a.webp",
+    "sha256": "b2d7e1dd469cb6b7ad2a89c64bfb54ab57e4b4e793e0197b91ba1251153c556c"
   },
   {
     "key": "precognitive mage",
     "name": "Precognitive Mage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Precognitive Mage. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/precognitive-mage-68342ce30098.webp",
+    "sha256": "4be0c021970180c9504a7c9e3f81d00c1fd6613d84ac8e3daa0de86b67216a9f"
   },
   {
     "key": "preta",
     "name": "Preta",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Preta, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/preta-d37936676365.webp",
+    "sha256": "31d87d772dc14d1489b84320a4603aa329cc986e64fc64839f39958dec22dcae"
   },
   {
     "key": "priest",
     "name": "Priest",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Priest, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/priest-fa6286530a54.webp",
+    "sha256": "4ec4b8cd8b1a1c1ab156370fdc80d4909f24165f1a77b8646c8484c2f6711dc5"
   },
   {
     "key": "priest acolyte",
