@@ -539,25 +539,33 @@
     "key": "quickstep",
     "name": "Quickstep",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quickstep, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quickstep-2b003bf1f02b.webp",
+    "sha256": "8d3712dcfb3445d7bdd68770a87b4871b4f6874699b1178ee63be129536e3bbb"
   },
   {
     "key": "quiet soul",
     "name": "Quiet Soul",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quiet Soul, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quiet-soul-ed43791ca0dc.webp",
+    "sha256": "b6a7d5be65b40722ee84fa609470a199d33f24abef8946cc338676d2171f09e4"
   },
   {
     "key": "quilboar thornweaver",
     "name": "Quilboar Thornweaver",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quilboar Thornweaver, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quilboar-thornweaver-616cc6423175.webp",
+    "sha256": "88bf1053f069446fc3db2129a94b293441b77d248dc7b2d817b70bb72aad163f"
   },
   {
     "key": "quipper",
     "name": "Quipper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Quipper, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/quipper-a805c1ad32dc.webp",
+    "sha256": "2f8d6244f3b58cbad8770d8acd7f844b2c3e55b38497a8613df0b9902246d1fd"
   },
   {
     "key": "quipper, swarm of quippers",
