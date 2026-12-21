@@ -699,25 +699,33 @@
     "key": "rakshasa, myrmidon",
     "name": "Rakshasa, Myrmidon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rakshasa, Myrmidon, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rakshasa-myrmidon-8927ac37db6c.webp",
+    "sha256": "6a392a72e198edecfa7e8290f3b05cd1d846f9b5df70248405ee7b9bf6070c76"
   },
   {
     "key": "rakshasa, pustakam",
     "name": "Rakshasa, Pustakam",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rakshasa, Pustakam, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rakshasa-pustakam-ed8a95f19187.webp",
+    "sha256": "58925d7e9b5b090444141f5a74d05e2dd22bb2a9519d65ee6e77fac1df0b7b37"
   },
   {
     "key": "rakshasa, servitor",
     "name": "Rakshasa, Servitor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rakshasa, Servitor, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rakshasa-servitor-0de416a64b1a.webp",
+    "sha256": "444e7387206c18d38d9abd78e7dc984143d874ff5cfa08753aa8b5db3efd1afe"
   },
   {
     "key": "rakshasa, slayer",
     "name": "Rakshasa, Slayer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rakshasa, Slayer, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rakshasa-slayer-4b4d12cf47cf.webp",
+    "sha256": "f3478fe6e7b0012e2ef803a179781c196d29d5c2656c18a5cbf0b52927e1c404"
   },
   {
     "key": "ramag",
