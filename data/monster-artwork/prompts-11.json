@@ -1947,25 +1947,33 @@
     "key": "succubus",
     "name": "Succubus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Succubus, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/succubus-b6cdc7e182be.webp",
+    "sha256": "a0a6a53b7c04d8b8fe3ec937f0d9b8759c10970b1ff731b051b0cdb183adb89a"
   },
   {
     "key": "succubus/incubus",
     "name": "Succubus/Incubus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Succubus/Incubus, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/succubus-incubus-af58d55575fd.webp",
+    "sha256": "c24b3c48155c834019c71ecc1760c68af53d19cd83c85638becc9d3907bc6a01"
   },
   {
     "key": "sul khatesh",
     "name": "Sul Khatesh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sul Khatesh. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sul-khatesh-0e92ac3db00a.webp",
+    "sha256": "98ef2b5a34e174d987faa587baeb1aa2402e945de1b588699b012c77171938b7"
   },
   {
     "key": "sulsha",
     "name": "Sulsha",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sulsha, creature type humanoid, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sulsha-9d0366249c18.webp",
+    "sha256": "52adbdab2d176ca6e65df4449a9ca298c31243ea9fb7039761c2b76b10027d7d"
   },
   {
     "key": "summer eladrin",
