@@ -667,25 +667,33 @@
     "key": "werewyvern",
     "name": "Werewyvern",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Werewyvern, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/werewyvern-2b2bfc339485.webp",
+    "sha256": "799c351ce975facbba2427ac84b74110ff6e2b09ebe5d0413d5762044a3b2a8f"
   },
   {
     "key": "werynax",
     "name": "Werynax",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Werynax, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/werynax-4cd350537c75.webp",
+    "sha256": "a864363d9e932c68680160e2b812b25d5f5458cc2648174b614ecba2246c5b8a"
   },
   {
     "key": "wharfling",
     "name": "Wharfling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wharfling, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wharfling-b156893179a2.webp",
+    "sha256": "91ae1d68550c8b41de0764cf6e72b7788402c22513afa02b76b92730e0575bb8"
   },
   {
     "key": "wharfling swarm",
     "name": "Wharfling Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wharfling Swarm, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wharfling-swarm-8e9d995831dc.webp",
+    "sha256": "ded6f795801311bf9fb292e9a0c5422a05183881cd9d501ecd3f18e5f6f1ba93"
   },
   {
     "key": "whisperer in darkness",
