@@ -1707,31 +1707,41 @@
     "key": "kobold warrior",
     "name": "Kobold Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold Warrior, creature type dragon, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-warrior-a41dfa5a6b84.webp",
+    "sha256": "c0f0bb71ddd6d5d005b4e873b429fe85db696d608950caf526eca151c9163842"
   },
   {
     "key": "kobold witch",
     "name": "Kobold Witch",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold Witch, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-witch-f032ec29f546.webp",
+    "sha256": "2708086306d56254db808372b37d9cb4b4020a5f7f4777565952b14819e5dea2"
   },
   {
     "key": "kobold, drake rider",
     "name": "Kobold, Drake Rider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold, Drake Rider, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-drake-rider-de724902ca1e.webp",
+    "sha256": "095e624081048284f810bb49af652b078190fab7d08493826c131412cd30bba6"
   },
   {
     "key": "kobold, empyrean",
     "name": "Kobold, Empyrean",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold, Empyrean, creature type celestial, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-empyrean-a72a6fb58e00.webp",
+    "sha256": "b612fc6222d9a23f16e1d26c5c16e89a60d4bb4d1cc0c4a2b8d8174f28137a23"
   },
   {
     "key": "kobold, ghost hunter",
     "name": "Kobold, Ghost Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kobold, Ghost Hunter, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kobold-ghost-hunter-d99671c3824a.webp",
+    "sha256": "5ca826209f5d0f03959b95ab30767b97b12cf908da60049bf23c70913d3da83e"
   },
   {
     "key": "kobold, leviathan hunter",
