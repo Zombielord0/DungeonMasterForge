@@ -387,13 +387,17 @@
     "key": "derro shadow antipaladin",
     "name": "Derro Shadow Antipaladin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Derro Shadow Antipaladin, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/derro-shadow-antipaladin-e0d279cf62e7.webp",
+    "sha256": "4212318595f801371c320c57cd690590d079026120cbe21c1b2ba44bfcb089b5"
   },
   {
     "key": "derro shadowseeker",
     "name": "Derro Shadowseeker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Derro Shadowseeker, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/derro-shadowseeker-a3e623b456bc.webp",
+    "sha256": "08e9d8fc45fb6035fa75f7589678d74ede9773b3b2d3f8e2800471582df21d2c"
   },
   {
     "key": "derro, abysswalker",
