@@ -1083,25 +1083,33 @@
     "key": "wolpertinger",
     "name": "Wolpertinger",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wolpertinger, creature type monstrosity, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wolpertinger-05ccab48c91a.webp",
+    "sha256": "bca5f5abbef7ab8a1e08c6d2a474c6914ca8e2d2e530e0217feb17fc97d0f6e5"
   },
   {
     "key": "wood golem",
     "name": "Wood Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wood Golem, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wood-golem-7998ed41e7a0.webp",
+    "sha256": "8d3911fa8a285eba2127c192a8aeb9c537e74523590c66d84cc9b46e9b6e5503"
   },
   {
     "key": "wood herald",
     "name": "Wood Herald",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wood Herald, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wood-herald-7eae57cea066.webp",
+    "sha256": "d498b6684d13d50608487b3c438218d9c0b9745923575a79c45f64f8892c3286"
   },
   {
     "key": "wood ward",
     "name": "Wood Ward",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wood Ward, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wood-ward-c2abd6a97a8d.webp",
+    "sha256": "3ff60fcfbd56551d8bc87cf9f445544b969d2cf78f9f54c757093ab385b365cf"
   },
   {
     "key": "wood woad",
