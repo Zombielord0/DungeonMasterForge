@@ -1439,31 +1439,41 @@
     "key": "mindrot thrall",
     "name": "Mindrot Thrall",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mindrot Thrall, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mindrot-thrall-916ec74e365b.webp",
+    "sha256": "d8d78c0c1ab2fbb147763e34a10d1a2c00028845c8d077750f1ccd8f3605b524"
   },
   {
     "key": "mindshard",
     "name": "Mindshard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mindshard, creature type aberration, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mindshard-697306370a0f.webp",
+    "sha256": "971e9ae284d33fa238019b0189f63c390a18770c8505151cfe4462a32818d8ec"
   },
   {
     "key": "mindwitness",
     "name": "Mindwitness",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mindwitness. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mindwitness-fdb7f2eda1cd.webp",
+    "sha256": "9a8b75856588c7ee4e6334a2cbc5a3f7220e5fe865132a807d6d622ab8a5dc3e"
   },
   {
     "key": "mineral ooze",
     "name": "Mineral Ooze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mineral Ooze, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mineral-ooze-294386e2ed69.webp",
+    "sha256": "c931eb21bf40d6667ab1eeb24a3bd2bdf3595c335ba6ff9af3ecedf69d7f4d8d"
   },
   {
     "key": "minor malleable",
     "name": "Minor Malleable",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Minor Malleable, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/minor-malleable-5ac23b969f82.webp",
+    "sha256": "a2b2eaf4538c86514f0894afedcd0cca233fb898e3af2bfac1f9de0412c00458"
   },
   {
     "key": "minotaur",
