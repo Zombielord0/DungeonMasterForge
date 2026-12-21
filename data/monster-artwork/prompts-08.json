@@ -1025,31 +1025,41 @@
     "key": "marid",
     "name": "Marid",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Marid, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/marid-9f6e49dc6666.webp",
+    "sha256": "b4ba9a1472769c7d919762f7a7931e5c49661b2e5fe374dc03bbdfd4c8ad9b57"
   },
   {
     "key": "marilith",
     "name": "Marilith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Marilith, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/marilith-f662e194b2cd.webp",
+    "sha256": "acf5ef53663cf1b4984151c5a47f02c5c653235f87453a33a9a248e88ea5533e"
   },
   {
     "key": "marsh dire",
     "name": "Marsh Dire",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Marsh Dire, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/marsh-dire-d5c9bfa946b9.webp",
+    "sha256": "23d971b6a741a0aef9f896e271fcf99f4c8a9a534bffeea158257655675ed06e"
   },
   {
     "key": "martial arts adept",
     "name": "Martial Arts Adept",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Martial Arts Adept. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/martial-arts-adept-4bde4a745d24.webp",
+    "sha256": "0d068bb41bd6ecbf642114b140b94dbda2b9416ed73885f109780676cab78da2"
   },
   {
     "key": "marut",
     "name": "Marut",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Marut. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/marut-5066d230fbcc.webp",
+    "sha256": "c6fefd03939089a1758cd552680ae9a8d7d5c669412cf5f2fb02530ae79f6fd2"
   },
   {
     "key": "mask wight",
