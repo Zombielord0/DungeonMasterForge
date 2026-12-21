@@ -549,31 +549,41 @@
     "key": "gibbering mouther",
     "name": "Gibbering Mouther",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gibbering Mouther, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gibbering-mouther-ad5b126926d2.webp",
+    "sha256": "e661b673b65840ccbdd48ee6da3f5cf0b99b87aa0ce50fd40a94c220fa3592a4"
   },
   {
     "key": "giff",
     "name": "Giff",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giff. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giff-a4db7103cd6c.webp",
+    "sha256": "01cb91ca8d1b5decc7623eba70acb5535036ffa17a4a1be304288f1e6c61e67d"
   },
   {
     "key": "gigant",
     "name": "Gigant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gigant. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gigant-a18c798a0b64.webp",
+    "sha256": "477cecbb921ec7cea07c3680122668abdde0acbc4b7147e3ac342cba821b6086"
   },
   {
     "key": "gigantura",
     "name": "Gigantura",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gigantura, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gigantura-e9fc56f2f625.webp",
+    "sha256": "8e4f5c81df481803e1c32df93b2ae55ab1f895944e2bdbe5e639d7f445ad7b7e"
   },
   {
     "key": "gilded devil",
     "name": "Gilded Devil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gilded Devil, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gilded-devil-aa94cbb0ad13.webp",
+    "sha256": "fe0c950d65356f8e33c99cf38328ddb7c77b99c4b51f4a66f540aa054b077239"
   },
   {
     "key": "gilnid",
