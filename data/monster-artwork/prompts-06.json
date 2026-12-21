@@ -869,31 +869,41 @@
     "key": "gnyan",
     "name": "Gnyan",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnyan, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnyan-6103bb299a12.webp",
+    "sha256": "e8a044352d757f5dd7b23f132d898e47c1a46cdf96f866e22e6f2a47bc9f9f8b"
   },
   {
     "key": "goat",
     "name": "Goat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goat, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goat-22240d39d722.webp",
+    "sha256": "89750944f6f1e7693b650269bcbc45f1df144988c037e93bb40444a587b982df"
   },
   {
     "key": "goat-man",
     "name": "Goat-Man",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goat-Man, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goat-man-ce8a2a055d08.webp",
+    "sha256": "5a60ae52b516453e7a26c3495a572c95215af3f0f4e2c6d0ea63a523f86d07fb"
   },
   {
     "key": "goat, giant",
     "name": "Goat, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goat, Giant, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goat-giant-36e42b6c2dd9.webp",
+    "sha256": "a3ffca8ef28f1a50e4870ceb56c95b4356ef5286b09d5404903b3fdbf9925539"
   },
   {
     "key": "goblin",
     "name": "Goblin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Goblin, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/goblin-bb2e178eee97.webp",
+    "sha256": "374815a2cf9ff9a71861d535a7a7e92b6721f151f91620f3bfb1058e4aa7b34b"
   },
   {
     "key": "goblin boss",
