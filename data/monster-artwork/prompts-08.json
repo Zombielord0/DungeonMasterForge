@@ -107,31 +107,41 @@
     "key": "lawmage",
     "name": "Lawmage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lawmage. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lawmage-c1e0d8e4d3e8.webp",
+    "sha256": "353d699db4b7e91d3f81c72177a3f5c0d3e5b1bb82be850ac58e1f3816e88cb5"
   },
   {
     "key": "lazav",
     "name": "Lazav",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lazav. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lazav-7b75f7b4eb96.webp",
+    "sha256": "ea99b378be4d829825a995263f466234d53fd94c35f12aa90b40a8e6c710cd40"
   },
   {
     "key": "lazavik",
     "name": "Lazavik",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lazavik, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lazavik-c0ffa6a8f381.webp",
+    "sha256": "3a739cad2b7cba03fc9410006e5f16f2615c996dad3534ea346ddc57daaaf4fd"
   },
   {
     "key": "leashed lesion",
     "name": "Leashed Lesion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Leashed Lesion, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/leashed-lesion-78ce6c961f2b.webp",
+    "sha256": "99845f22e48bac7280cff9907e2cd00cae7eebf9c53c1c52aaecafa37b33f9e4"
   },
   {
     "key": "leech swarm",
     "name": "Leech Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Leech Swarm, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/leech-swarm-e4a586f6851b.webp",
+    "sha256": "7b0b8d33666aebbaa1d8c5d5bbc161adb228ad40579ec9aef92e93b79bdd539a"
   },
   {
     "key": "lemure",
