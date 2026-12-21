@@ -219,25 +219,33 @@
     "key": "prismari pledgemage",
     "name": "Prismari Pledgemage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Prismari Pledgemage. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/prismari-pledgemage-d0ae3fd4a3fe.webp",
+    "sha256": "f560179d072971f16d4e5ecb8aa1a1b9b67889f3bfc55bf10570be051d9fd813"
   },
   {
     "key": "prismari professor of expression",
     "name": "Prismari Professor of Expression",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Prismari Professor of Expression. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/prismari-professor-of-expression-837848853f7d.webp",
+    "sha256": "9f7ae7cd5b6ec9a66242a2b06cb293700b9fe8aa6b3269a6127385bcb5c2118b"
   },
   {
     "key": "prismari professor of perfection",
     "name": "Prismari Professor of Perfection",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Prismari Professor of Perfection. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/prismari-professor-of-perfection-a23e9e8c3e3a.webp",
+    "sha256": "2bc96d7d4ec96f3caa21d721964da25bc0e8811b0185bc9684d29ab742c93117"
   },
   {
     "key": "prismatic beetle swarm",
     "name": "Prismatic Beetle Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Prismatic Beetle Swarm, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/prismatic-beetle-swarm-f70925837aed.webp",
+    "sha256": "2a86da73d09a627f51b20108810d651b56ac08a9e58a82d2f3871ae810f59e44"
   },
   {
     "key": "pseudodragon",
