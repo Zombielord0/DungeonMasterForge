@@ -971,25 +971,33 @@
     "key": "tosculi hive queen",
     "name": "Tosculi Hive Queen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tosculi Hive Queen, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tosculi-hive-queen-b0b1e4dc2cbe.webp",
+    "sha256": "7d62afc205b8eda9c4d49fc7be0bd89ab44830b7d710182e992417812e9a7d33"
   },
   {
     "key": "tosculi hive-queen",
     "name": "Tosculi Hive-Queen",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tosculi Hive-Queen, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tosculi-hive-queen-3972d68e331c.webp",
+    "sha256": "3c567e319209fae5b241030a866ef44c5949124ba10f7409a5c16078b110dd8a"
   },
   {
     "key": "tosculi jeweled drone",
     "name": "Tosculi Jeweled Drone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tosculi Jeweled Drone, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tosculi-jeweled-drone-c301b025c6e7.webp",
+    "sha256": "4d4221c653ad9b44ee57b3055d56d9c0e92f8abe564afa4cbccc1dc2ee3d67ac"
   },
   {
     "key": "tosculi warrior",
     "name": "Tosculi Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tosculi Warrior, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tosculi-warrior-15eb05296fe1.webp",
+    "sha256": "25a3318a3143887ea129037300d24564beb8af873153187d13f896f354701fc7"
   },
   {
     "key": "tough",
