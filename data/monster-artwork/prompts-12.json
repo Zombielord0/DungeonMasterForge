@@ -51,19 +51,25 @@
     "key": "swampgas bubble",
     "name": "Swampgas Bubble",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swampgas Bubble, creature type ooze, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swampgas-bubble-d1b48e58534e.webp",
+    "sha256": "547666f6882dd4c447311a0b10dd48e5bafd779f0dac3415caa8ec284c971234"
   },
   {
     "key": "swampgas shade",
     "name": "Swampgas Shade",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swampgas Shade, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swampgas-shade-d74a7c36d879.webp",
+    "sha256": "18ab811c547b6557eed4a9a60292c6defc3afcafd66a20abf9f9bd2d56785a20"
   },
   {
     "key": "swanmay",
     "name": "Swanmay",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swanmay, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swanmay-3dc2f9c83143.webp",
+    "sha256": "0ca3107e1528b24389bbb5126be639ab4f4c19aa4c448a79ec773e2219a97819"
   },
   {
     "key": "swarm of bats",
