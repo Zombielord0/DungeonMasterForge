@@ -1467,25 +1467,33 @@
     "key": "sporous crab",
     "name": "Sporous Crab",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sporous Crab, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sporous-crab-f8dd1e8b7cb7.webp",
+    "sha256": "11b59067754466425c0ebeebbfb0e78aa98a7d43dcf9696c3df585f9c8d7cba3"
   },
   {
     "key": "spotted lion",
     "name": "Spotted Lion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spotted Lion. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spotted-lion-198b50d85018.webp",
+    "sha256": "d60581511d10cccfe5b5a072f4f04848db4b8a06a720169c469c1a74eb860371"
   },
   {
     "key": "spree",
     "name": "Spree",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spree, creature type fiend, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spree-675a365d50e9.webp",
+    "sha256": "51c2727f134a823097098243ec0d8ada2901a5f6d741bb10c5135b1c9560e51a"
   },
   {
     "key": "spring eladrin",
     "name": "Spring Eladrin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spring Eladrin. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spring-eladrin-f621acecdde3.webp",
+    "sha256": "6cfb1d7de5c044cdfd4d35f0122a79daa3836b5bf7cc979216ac7275c734b551"
   },
   {
     "key": "springvale's specter",
