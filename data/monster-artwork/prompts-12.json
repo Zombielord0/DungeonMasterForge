@@ -779,25 +779,33 @@
     "key": "thrummren",
     "name": "Thrummren",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thrummren, creature type celestial, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thrummren-164572d03fdd.webp",
+    "sha256": "2c1cdde3bf37ba136d6bf944dd48660c7500dacbc7a82f3fedaff1040f2fa665"
   },
   {
     "key": "thuellai",
     "name": "Thuellai",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thuellai, creature type elemental, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thuellai-04e832c9d5d7.webp",
+    "sha256": "2aa5767a9c6940b25362257d6a5e97fdb5c3289bf77820a929537eb25ab1ce6e"
   },
   {
     "key": "thug",
     "name": "Thug",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thug, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thug-aef3ac0f691b.webp",
+    "sha256": "c5be93b26f0b66b1e77bef0bda431771c726b044aabbb1e12680694e23cfd34c"
   },
   {
     "key": "thursir",
     "name": "Thursir",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Thursir, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/thursir-e6b2ad516766.webp",
+    "sha256": "8abeb89165ac96c8e190a4109f07bbc53bff9608b3cf72ff49e060409f63a920"
   },
   {
     "key": "thursir giant",
