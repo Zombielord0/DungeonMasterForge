@@ -851,31 +851,41 @@
     "key": "nupperibo",
     "name": "Nupperibo",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nupperibo. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nupperibo-2646b1217a44.webp",
+    "sha256": "52f6504b1f9c379d7f0acda7035eed801805692cc551c9787ccb22548b5020a1"
   },
   {
     "key": "nycaloth",
     "name": "Nycaloth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nycaloth, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nycaloth-aa700bc345af.webp",
+    "sha256": "2a34c1d9b5bcb941c969361f29e57e6569e958fbfded5c4332e98e94f88f32ef"
   },
   {
     "key": "nyctli",
     "name": "Nyctli",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nyctli, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nyctli-457cba6c9178.webp",
+    "sha256": "271fae97b946127ea9293b233fd13149ecbf31b4d38849cad623e1d69f3ef50e"
   },
   {
     "key": "nyctli swarm",
     "name": "Nyctli Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nyctli Swarm, creature type fey, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nyctli-swarm-372d0b7948c0.webp",
+    "sha256": "990ea054786a301837e1aecc0430eaea69156f73d9c7c82643545f566bacfe15"
   },
   {
     "key": "nyx-fleece ram",
     "name": "Nyx-Fleece Ram",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nyx-Fleece Ram. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nyx-fleece-ram-790674f5b214.webp",
+    "sha256": "9593e9b70ac76ec428d3e88e188a6376f01f6638dd2987df6d3f4a4498b5c7bf"
   },
   {
     "key": "oaken bolter",
