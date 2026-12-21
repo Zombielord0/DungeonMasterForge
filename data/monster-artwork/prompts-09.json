@@ -491,31 +491,41 @@
     "key": "nightgarm",
     "name": "Nightgarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nightgarm, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nightgarm-3d2a018059ea.webp",
+    "sha256": "8feaae40e1dfe0a70037bd65d46929cf560259419658bd2d09a11c2983f746ad"
   },
   {
     "key": "nightgaunt",
     "name": "Nightgaunt",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nightgaunt, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nightgaunt-3699d4198d2e.webp",
+    "sha256": "7ad9c23c892894b8b1af994936176cd9cfb499d5ef0a3c4e19719b3b5711197e"
   },
   {
     "key": "nightmare",
     "name": "Nightmare",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nightmare, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nightmare-f1079e4d832b.webp",
+    "sha256": "f35d741cd34e7d7651f4bc568d3512e34ee68967f74d9ade18a38605d0249f11"
   },
   {
     "key": "nightmare shepherd",
     "name": "Nightmare Shepherd",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nightmare Shepherd. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nightmare-shepherd-798cd7324fde.webp",
+    "sha256": "666c9147d51f1111d0da54a8caf864d63e1fbe590380d6764774e08a0da9e436"
   },
   {
     "key": "nightveil specter",
     "name": "Nightveil Specter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nightveil Specter. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nightveil-specter-e736fd55851e.webp",
+    "sha256": "fce001f7b1f9c54c72dafcb1a4a8d082ae4fe4cb3722722672cdd64cbe045b6f"
   },
   {
     "key": "nightwalker",
