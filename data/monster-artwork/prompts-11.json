@@ -315,25 +315,33 @@
     "key": "shadow fey enchantress",
     "name": "Shadow Fey Enchantress",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Fey Enchantress, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-fey-enchantress-dca93c8812cb.webp",
+    "sha256": "cd63b8ebf1cb79a7edde0572951f3fd149d5ee11fd33e71902bfb7e935a2249c"
   },
   {
     "key": "shadow fey forest hunter",
     "name": "Shadow Fey Forest Hunter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Fey Forest Hunter, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-fey-forest-hunter-9b2aec8dc788.webp",
+    "sha256": "e400b1376923f3c107c0064ad74dd9fd1a6a751f621cc85bcf4bb7c87d0b1262"
   },
   {
     "key": "shadow fey guardian",
     "name": "Shadow Fey Guardian",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Fey Guardian, creature type humanoid, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-fey-guardian-54dbcebe61c8.webp",
+    "sha256": "6808cad9a161af6b8e23ff2f1b6a01ff30ee1a6cd9b4b932576baaee561a65f4"
   },
   {
     "key": "shadow fey poisoner",
     "name": "Shadow Fey Poisoner",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Shadow Fey Poisoner, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/shadow-fey-poisoner-b6f4112910d4.webp",
+    "sha256": "78a6ce825539e30adfd864c87187e28649f9f575123e2eb94e98d13bb36ac6b4"
   },
   {
     "key": "shadow giant",
