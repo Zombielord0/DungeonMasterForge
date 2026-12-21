@@ -1925,25 +1925,33 @@
     "key": "pirate admiral",
     "name": "Pirate Admiral",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pirate Admiral, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pirate-admiral-b8144e73f034.webp",
+    "sha256": "f52ddb09e0fae79152c97790c510f027a7fd0f868e1686b00fcf1abaeae93b26"
   },
   {
     "key": "pirate captain",
     "name": "Pirate Captain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pirate Captain, creature type humanoid, size medium or small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pirate-captain-ff45904cf82a.webp",
+    "sha256": "f0d6ee13dec3358b64a027e0173017c83fba63b6ecb9119d0848fe437b5ca3ea"
   },
   {
     "key": "pishacha",
     "name": "Pishacha",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pishacha, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pishacha-4596f1ffad58.webp",
+    "sha256": "3d0807c28cbefd760c349d1ffd5331e6ec3166c3eac44b1f199abd408be891c9"
   },
   {
     "key": "pit fiend",
     "name": "Pit Fiend",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pit Fiend, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pit-fiend-fa753439d785.webp",
+    "sha256": "976cd4831cee4cf093ae8628be83efd6115c5c061586784b9cd95f175fff16f3"
   },
   {
     "key": "pit lord",
