@@ -235,25 +235,33 @@
     "key": "swarm of prismatic beetles",
     "name": "Swarm of Prismatic Beetles",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Prismatic Beetles, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-prismatic-beetles-bb13a5928e06.webp",
+    "sha256": "4f4c859b54f1aa32ee8a2f7f617fdd1b1353871f9d0360964aafcf8acc3fa054"
   },
   {
     "key": "swarm of quippers",
     "name": "Swarm of Quippers",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Quippers, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-quippers-072419699884.webp",
+    "sha256": "ba310967deaacd4da7452ac806aaa0b99f9121beb97b686f9e25c1ef3a9f9fcd"
   },
   {
     "key": "swarm of rats",
     "name": "Swarm of Rats",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Rats, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-rats-0df1b25ed1da.webp",
+    "sha256": "a6a20cd12c27d949b352c37fe8e5c6f51fb46ccd77a0fccbc294337695506576"
   },
   {
     "key": "swarm of ravenous insects",
     "name": "Swarm of Ravenous Insects",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Ravenous Insects, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-ravenous-insects-25dd9b3baf70.webp",
+    "sha256": "df4c159024ff2bf81885260ffa8aa8fd6e133e4c0409bdb51754a56ddd88458e"
   },
   {
     "key": "swarm of ravens",
