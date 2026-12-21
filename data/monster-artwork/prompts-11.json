@@ -1979,18 +1979,24 @@
     "key": "summer eladrin",
     "name": "Summer Eladrin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Summer Eladrin. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/summer-eladrin-fc5515829008.webp",
+    "sha256": "284466d933510a7603e2d2d3fffb66d2efc87c2a86ff672128f8d3fe86203c4f"
   },
   {
     "key": "sunder shaman",
     "name": "Sunder Shaman",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sunder Shaman. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sunder-shaman-08a8b06b16ad.webp",
+    "sha256": "7e45982974a76a8cca7aaef6ca5cfc764fa63d487c00390f8d8c7e8af148f1f9"
   },
   {
     "key": "sunflower sprite",
     "name": "Sunflower Sprite",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sunflower Sprite, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sunflower-sprite-041c0660a82f.webp",
+    "sha256": "b19267ba7e659d7625ba1ada87319dcc277703095a13a9d317c7e2af315aa449"
   }
 ]
