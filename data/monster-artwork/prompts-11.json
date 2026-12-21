@@ -1019,25 +1019,33 @@
     "key": "snake, swarm of poisonous snakes",
     "name": "Snake, Swarm of Poisonous Snakes",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snake, Swarm of Poisonous Snakes, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snake-swarm-of-poisonous-snakes-3f4ca091bd8a.webp",
+    "sha256": "db1b719d30fc6b374ce90eb05888dccb5001bf0418a4f7b683421718c022c5c1"
   },
   {
     "key": "snallygaster",
     "name": "Snallygaster",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snallygaster, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snallygaster-0d0fa0c034d1.webp",
+    "sha256": "6a1a8ca506d66729e457664d5d97e86282842562b54069ed08c38a3d9fafc49e"
   },
   {
     "key": "snatch bat",
     "name": "Snatch Bat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Snatch Bat, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/snatch-bat-9db3354fd20c.webp",
+    "sha256": "cc3da495a5b86dc78f25a6d1ae94b2417181854ac7536d12687f903de30c4c7e"
   },
   {
     "key": "sneed's shredder",
     "name": "Sneed's Shredder",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sneed's Shredder, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sneeds-shredder-e7c53f3bfe70.webp",
+    "sha256": "467824f9d6f967a405c822c36274182e3008ec61134b56563dbe09480063eb52"
   },
   {
     "key": "snow cat",
