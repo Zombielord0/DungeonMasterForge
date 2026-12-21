@@ -69,7 +69,7 @@ const probe = sel => {
     // stone, with the book font: spells, items, the Monster Manual, a character sheet, the Journal
     await p.goto(URL + "#spells"); await p.waitForFunction(() => document.querySelector("#spList .compendium-entry"));
     await p.goto(URL + "#items"); await p.waitForFunction(() => document.querySelector("#itList .compendium-entry"));
-    await p.goto(URL + "#monsters"); await p.click('label.opt:has(input[value="srd"])'); await p.waitForFunction(() => document.querySelector("#bsList .sp-row"));
+    await p.goto(URL + "#monsters"); await p.click('label.opt:has(input[value="srd"])'); await p.waitForFunction(() => document.querySelector("#bsList .sec"));
     await p.goto(URL + "#roster"); await p.waitForFunction(() => typeof generateCharacter === "function");
     await p.evaluate(() => { const c = generateCharacter({ cls: "Wizard", level: 5, ed: "2014", seed: "book-stone" }); c.id = "pc-book-stone"; PCS.roster.unshift(c); RC.id = c.id; renderRosterTab(); });
     await p.waitForTimeout(400);

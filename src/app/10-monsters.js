@@ -882,25 +882,79 @@ function renderBestiary() {
   $("#bsCount").innerHTML = `Showing <b>${list.length}</b> of ${total} ${BS.ed === "custom" ? "custom monsters" : `${BS.ed} monsters (SRD ${BS.ed === "2024" ? "5.2" : "5.1"} and extra books)`}`;
   if (!total && BS.ed === "custom") { $("#bsList").innerHTML = `<div class="card empty"><h2>No custom monsters yet</h2><p>Build one in “✎ Build a monster”, or open any monster here and press “Edit a copy”.</p></div>`; return; }
   if (!list.length) { $("#bsList").innerHTML = `<div class="card empty"><h2>No monsters found</h2><p>Loosen a filter or clear them all.</p></div>`; return; }
+  /* Only headers are drawn here. A group's rows are drawn when it opens, a batch at a time as they scroll into view, and
+     cleared when it folds: 2,400 hidden rows made the browser slower on every tab (owner, 2026-12-21). */
   const byCR = $("#bsSort").value === "cr";
-  let h = "", last = null;
-  for (const m of list) {
-    if (byCR && m.cr !== last) { if (last !== null) h += `</div>`; h += `<div class="sec sp-group"><div class="sec-h"><h3>Challenge ${crLabel(m.cr)}</h3><span class="sp"></span><span class="muted" style="font-size:14px">${m.cr===0?"0–10":xpOf(m.cr).toLocaleString()} XP · ${list.filter(x => x.cr === m.cr).length}</span></div>`; last = m.cr; }
-    h += bsRow(m);
-  }
-  $("#bsList").innerHTML = byCR ? h + `</div>` : `<div class="sec sp-group">${h}</div>`;
-  bsArt($("#bsList"));
+  BS.groups = byCR ? [] : [list];
+  if (byCR) for (const m of list) { const g = BS.groups.at(-1); if (g && g[0].cr === m.cr) g.push(m); else BS.groups.push([m]); }
+  bsSeen.disconnect();
+  $("#bsList").innerHTML = BS.groups.map((g, i) => `<div class="sec sp-group" data-bsg="${i}">${byCR ? `<div class="sec-h"><h3>Challenge ${crLabel(g[0].cr)}</h3><span class="sp"></span><span class="muted" style="font-size:14px">${g[0].cr===0?"0–10":xpOf(g[0].cr).toLocaleString()} XP · ${g.length}</span></div>` : ""}</div>`).join("");
+  if (!byCR) bsFill($("#bsList").firstElementChild); /* challenge groups are filled by foldSet (19-fold.js) as it opens them */
 }
+/* called by foldSet for a challenge group: draw the first rows when it opens, drop them when it folds */
+function bsFold(sec, folded) {
+  if (!folded) { bsFill(sec); return; }
+  sec.querySelectorAll(".sp-detail").forEach(el => bsSeen.unobserve(el)); /* Expand all rows still waiting for their picture */
+  sec.querySelectorAll(":scope > :not(.sec-h)").forEach(el => { bsSeen.unobserve(el); el.remove(); });
+}
+function bsFill(sec) { if (!sec.querySelector(":scope > .sp-row")) bsMore(sec); }
+function bsMore(sec) {
+  const g = BS.groups[+sec.dataset.bsg]; if (!g) return;
+  const from = sec.querySelectorAll(":scope > .sp-row").length, to = Math.min(g.length, from + (BS.expandAll ? 8 : 40));
+  const old = sec.querySelector(":scope > .bs-more"), focused = old && old.contains(document.activeElement);
+  if (old) { bsSeen.unobserve(old); old.remove(); }
+  sec.insertAdjacentHTML("beforeend", g.slice(from, to).map(bsRow).join("") + (to < g.length ? `<div class="bs-more"><button class="btn sm" type="button" data-bsmore>Show more (${g.length - to} left)</button></div>` : ""));
+  const more = sec.querySelector(":scope > .bs-more"); if (more) bsSeen.observe(more);
+  if (focused) sec.querySelectorAll(":scope > .sp-row > .sp-head")[from]?.focus({ preventScroll: true });
+  bsArt(sec);
+}
+/* a "Show more" line or an Expand all row coming into view: draw the next rows, or that row's picture */
+const bsSeen = new IntersectionObserver(entries => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    bsSeen.unobserve(target);
+    if (!target.isConnected) continue;
+    if (target.matches(".bs-more")) bsMore(target.parentElement); else bsArtMount(target);
+  }
+}, { rootMargin: "400px 0px" });
 /* The monster's picture at the top of each open row: the DM's own (shared with its Compendium entry), else the site's
-   painted one for printed monsters, with Add / Use my own / Replace / Remove image (13g1-monster-art.js, 2026-12-20). */
+   painted one for printed monsters, with Add / Use my own / Replace / Remove image (13g1-monster-art.js, 2026-12-20).
+   Expand all rows get theirs as they come into view. Closed tiles show it in their picture strip (bsPics). */
 function bsArt(root) {
   for (const detail of root.querySelectorAll(".sp-row.open > .sp-detail")) {
-    const m = bsFind(detail.parentElement.dataset.id), ed = m?.id.split("-")[0];
-    /* rows opened one by one only: Expand all would load every monster's picture at once */
-    if (!m || !BS.open.has(m.id) || detail.querySelector(".compendium-monster-art")) continue;
-    const identity = ed === "custom" ? m.key && ["custom", m.key] : ["printing", bsPrintingRef(m, ed)];
-    if (identity) mountEntityArt(detail, m.n, identity, "monster", ed === "custom" ? null : m.n);
+    if (detail.querySelector(".compendium-monster-art")) continue;
+    if (BS.open.has(detail.parentElement.dataset.id)) bsArtMount(detail); else bsSeen.observe(detail);
   }
+  bsPics(root);
+}
+const bsArtIdentity = m => m.id.startsWith("custom-") ? (m.key ? ["custom", m.key] : null) : ["printing", bsPrintingRef(m, m.id.split("-")[0])];
+function bsArtMount(detail) {
+  const m = bsFind(detail.parentElement.dataset.id); if (!m || detail.querySelector(".compendium-monster-art")) return;
+  const identity = bsArtIdentity(m);
+  if (identity) mountEntityArt(detail, m.n, identity, "monster", identity[0] === "custom" ? null : m.n);
+}
+let bsPicsRun = 0;
+async function bsPics(root) {
+  const rows = [...root.querySelectorAll(".sp-row:not(.open):not([data-pic])")]; if (!rows.length) return;
+  const run = String(++bsPicsRun); rows.forEach(r => { r.dataset.pic = run; });
+  const scope = compendiumArtScope(); if (!scope) return;
+  const own = new Set(await compendiumArtIO("readonly", s => s.getAllKeys()).catch(() => []));
+  for (const row of rows) {
+    const m = row.isConnected && bsFind(row.dataset.id), identity = m && bsArtIdentity(m); if (!identity) continue;
+    const key = entityArtKey(scope, identity, "monster");
+    let src = own.has(key) ? await compendiumArtIO("readonly", s => s.get(key)).catch(() => null) : null;
+    if (!compendiumArtValid(src)) src = identity[0] === "custom" ? null : await siteMonsterArtUrl(m.n);
+    if (!src || !row.isConnected || compendiumArtScope() !== scope || row.dataset.pic !== run) continue; /* a newer run has this row */
+    const img = document.createElement("img");
+    img.className = "ru-catalog-photo"; img.loading = "lazy"; img.decoding = "async"; img.alt = ""; img.src = src;
+    row.prepend(img);
+  }
+}
+/* a monster's picture was added, replaced or removed (here or in the Compendium): fill the tiles again */
+function bsPicsRefresh() {
+  const list = $("#bsList");
+  list.querySelectorAll(".sp-row[data-pic]").forEach(r => { r.removeAttribute("data-pic"); r.querySelector(":scope > .ru-catalog-photo")?.remove(); });
+  bsPics(list);
 }
 let bsTimer = null;
 const bsRerender = () => { clearTimeout(bsTimer); bsTimer = setTimeout(renderBestiary, 110); };
@@ -940,7 +994,7 @@ const bsRerender = () => { clearTimeout(bsTimer); bsTimer = setTimeout(renderBes
     else { BS.open.has(m.id) ? BS.open.delete(m.id) : BS.open.add(m.id); if (BS.expandAll && !BS.open.has(m.id)) { BS.expandAll = false; $("#bsExpand").textContent = "Expand all"; } }
     const row = $(`#bsList .sp-row[data-id="${m.id}"]`); if (row) { const n = row.querySelector("input") && row.querySelector("input").value; row.outerHTML = bsRow(m); const i = $(`#bsN-${m.id}`); if (i && n) i.value = n; const fresh = $(`#bsList .sp-row[data-id="${m.id}"]`); if (fresh) bsArt(fresh.parentElement); }
   };
-  $("#bsList").addEventListener("click", act);
+  $("#bsList").addEventListener("click", e => { const more = e.target.closest("[data-bsmore]"), pic = e.target.closest(".sp-row > .ru-catalog-photo"); if (more) bsMore(more.closest(".sec")); else if (pic) pic.parentElement.querySelector(".sp-head").click(); else act(e); });
   $("#bsList").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".sp-head")) { e.preventDefault(); act(e); } });
 })();
 

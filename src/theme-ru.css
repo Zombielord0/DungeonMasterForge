@@ -1724,6 +1724,13 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
   position:absolute;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none;
 }
 :is(#view-npc,#view-world,#view-party)[data-ru-collection] :is(.npc-lib-row,.party-card,.wname):has(>.ru-catalog-photo[data-photo-ready])::before{display:none}
+/* Monster Manual tiles: the monster's own picture fills the strip (Grid only; List's strip is too thin). An open row
+   shows the full picture inside, so it needs no strip. */
+#bsList .sp-row{position:relative}
+#bsList .sp-row.open::before,[data-ru-collection="grid"] #bsList .sp-row:has(>.ru-catalog-photo[data-photo-ready])::before{display:none}
+[data-ru-collection="grid"] #bsList .sp-row>.ru-catalog-photo[data-photo-ready]{height:auto;aspect-ratio:16/9;cursor:pointer}
+[data-ru-collection="list"] #bsList .sp-row>.ru-catalog-photo{display:none}
+#bsList .bs-more{text-align:center;padding:10px}
 [data-ru-collection] :is(.ru-npc-entries,.ru-hb-entries,.rq-list){
   display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
 }
