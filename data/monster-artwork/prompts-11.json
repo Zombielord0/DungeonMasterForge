@@ -3,19 +3,25 @@
     "key": "scribe devil",
     "name": "Scribe Devil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scribe Devil, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scribe-devil-9a11ad1ed15f.webp",
+    "sha256": "5617a47226e6d8177ccda8abf0d0f636e83b5dbba4915f016e08345387aec92a"
   },
   {
     "key": "scrofin",
     "name": "Scrofin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scrofin, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scrofin-755d3de9af4c.webp",
+    "sha256": "5b3220ce0a7bb9ee6bd2c4d393fbdba056054916ba8533251e00c863941448f2"
   },
   {
     "key": "scroll mummy",
     "name": "Scroll Mummy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Scroll Mummy, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/scroll-mummy-0f5b7af7f9dc.webp",
+    "sha256": "23739d299a125775232602f1ec20f2bad0c09d48ca7cc310e91b1f192b4d4c04"
   },
   {
     "key": "scufflecup teacup",
