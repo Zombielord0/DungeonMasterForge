@@ -1083,19 +1083,25 @@
     "key": "iron defender",
     "name": "Iron Defender",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Iron Defender. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/iron-defender-c3241f978fe3.webp",
+    "sha256": "86585b00a731cf0efb75f3fc71ad97d84ae549ee9bb95992d1b630bc522bd4f9"
   },
   {
     "key": "iron ghoul",
     "name": "Iron Ghoul",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Iron Ghoul, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/iron-ghoul-01afab396cb5.webp",
+    "sha256": "ab030d1e6e1ef5dc549ea33d469e814e2e29c7a52172e7c8e419158dc87d909b"
   },
   {
     "key": "iron golem",
     "name": "Iron Golem",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Iron Golem, creature type construct, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/iron-golem-466d2952344b.webp",
+    "sha256": "7d1e21ec58b2d270813b30495780b7f6bdf0641ca598a675ee1037927908ca06"
   },
   {
     "key": "iron sphere",
