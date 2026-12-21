@@ -1547,31 +1547,41 @@
     "key": "king gordok",
     "name": "King Gordok",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of King Gordok, creature type giant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/king-gordok-dfc670387ae3.webp",
+    "sha256": "5119e9fd4d1710037c918ed108ed9c3ca7f1a183f71d3b92eea1012786dd63be"
   },
   {
     "key": "king kobold",
     "name": "King Kobold",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of King Kobold, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/king-kobold-518671ca5330.webp",
+    "sha256": "be439eea32280f867153a277325b3bf52b4b0ece77cd54a41f74efc2bcc9a731"
   },
   {
     "key": "kinnara",
     "name": "Kinnara",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kinnara, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kinnara-bbbd7616f9db.webp",
+    "sha256": "d4a0a3b327e98726ad66cd49b4790df06473e2cf1ca5cf2115a2c0b0ebb299e8"
   },
   {
     "key": "kirikari",
     "name": "Kirikari",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kirikari, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kirikari-5c74b3d94f44.webp",
+    "sha256": "fdac9d453692aeb624daab4038354e683f255b40a5b79131eac2a0deaa6b7dbc"
   },
   {
     "key": "kishi",
     "name": "Kishi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Kishi, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/kishi-50360c97da75.webp",
+    "sha256": "8ee3dd544ef79cae14fa939741472c80068fb8f9d74e9e81300a6991c632d2d8"
   },
   {
     "key": "kishi demon",
