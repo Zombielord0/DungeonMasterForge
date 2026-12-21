@@ -475,31 +475,41 @@
     "key": "hutijin",
     "name": "Hutijin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hutijin. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hutijin-0229d60976e3.webp",
+    "sha256": "4807d45619cd6d12cd1bb26e94db1adb8a88ccf4c18574c9c4385fc3ba72e571"
   },
   {
     "key": "hvalfiskr",
     "name": "Hvalfiskr",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hvalfiskr, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hvalfiskr-fa2df0f6fc14.webp",
+    "sha256": "804be02b55ac065ceb4ce57ccdeb083c5d1996cf2115d6863bba71bb1bc56257"
   },
   {
     "key": "hverhuldra",
     "name": "Hverhuldra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hverhuldra, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hverhuldra-8e6f8f81ba58.webp",
+    "sha256": "3da2215c439bd1977e80d9712ac9c9ce65aac7ff27bcfdada232adc586e0ab61"
   },
   {
     "key": "hybrid brute",
     "name": "Hybrid Brute",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hybrid Brute. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hybrid-brute-639e0e49dd44.webp",
+    "sha256": "54f8507c794fc83a004dfaa5ccee1bbba2803760e9e360c91ee86674bb0ea64e"
   },
   {
     "key": "hybrid flier",
     "name": "Hybrid Flier",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hybrid Flier. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hybrid-flier-d4d60dd798e8.webp",
+    "sha256": "f9bbaf4953937a59a5545ef6428a55c465ebd7233e82a183bb3786bce18c306b"
   },
   {
     "key": "hybrid poisoner",
