@@ -1273,25 +1273,33 @@
     "key": "rochade",
     "name": "Rochade",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rochade, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rochade-22f7c0f89926.webp",
+    "sha256": "6be16e794c6646b6c9af26303bf2d90c557b481e735013f5c4006f3e4aa30951"
   },
   {
     "key": "rock roach",
     "name": "Rock Roach",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rock Roach, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rock-roach-99a4875b04b8.webp",
+    "sha256": "66114793c021a9dffb6057f898f37607db2c912aeed8bc36be4ffe230bd9c210"
   },
   {
     "key": "rock salamander",
     "name": "Rock Salamander",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rock Salamander, creature type elemental, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rock-salamander-de37b1675067.webp",
+    "sha256": "bd8dcadf5493e625941ec714618f1770a48119926e18f4a9748c1db901b92583"
   },
   {
     "key": "rockwood",
     "name": "Rockwood",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rockwood, creature type elemental, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rockwood-f1169e1d725e.webp",
+    "sha256": "3c2fc76f2bb63087094d488dfee73374b47408172beeaf0a06c9df1f250db0a1"
   },
   {
     "key": "roggenwolf",
