@@ -1637,25 +1637,33 @@
     "key": "paper golem swarm",
     "name": "Paper Golem Swarm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Paper Golem Swarm, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/paper-golem-swarm-fd510d2c789f.webp",
+    "sha256": "49323865a73e1247ca7ee695d109a0271547acd7c5a321490fbfc78724cd83cb"
   },
   {
     "key": "parzz'val",
     "name": "Parzz'val",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Parzz'val, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/parzzval-8d54866a3854.webp",
+    "sha256": "cd7349c8ef316e8adb8b17fe7487d9fcc6f70bd624406a77e84bde59afbdd048"
   },
   {
     "key": "pattern dancer",
     "name": "Pattern Dancer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pattern Dancer, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pattern-dancer-a3e997f0d23d.webp",
+    "sha256": "3fb79586bb79873048bd009809de52b5464d7c893bef501ff7351d1749cbccfc"
   },
   {
     "key": "peat mammoth",
     "name": "Peat Mammoth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Peat Mammoth, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/peat-mammoth-1a980364539a.webp",
+    "sha256": "40ee1f137eb7840b0f4f7f80ed0217ac26517a2fd16239ad10f87b3032f3e5e6"
   },
   {
     "key": "pech",
