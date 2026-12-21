@@ -1509,25 +1509,33 @@
     "key": "young crystal dragon",
     "name": "Young Crystal Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Crystal Dragon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-crystal-dragon-3f9e64a04935.webp",
+    "sha256": "284dc1fbb5d9a0811108b7bca113ceffb0539f9cbee34824cbaea1a231bff843"
   },
   {
     "key": "young deep dragon",
     "name": "Young Deep Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Deep Dragon, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-deep-dragon-083471652bcf.webp",
+    "sha256": "2f1aa80efaea69a699d588a947ed633c31e942a9b2e8078e1e7eb547e78a45d1"
   },
   {
     "key": "young dragon turtle",
     "name": "Young Dragon Turtle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Dragon Turtle. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-dragon-turtle-b34133ef432d.webp",
+    "sha256": "8d2c9b238b76c2b068235b0fe0f266f7697d595bb90fac583f74108c6d95fe7d"
   },
   {
     "key": "young emerald dragon",
     "name": "Young Emerald Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Young Emerald Dragon. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/young-emerald-dragon-c7f802b9c520.webp",
+    "sha256": "32a5d9f08dcc592c68e489cf4b560b3b716b2bdcb48f991ba2574b7ce7ed0251"
   },
   {
     "key": "young flame dragon",
