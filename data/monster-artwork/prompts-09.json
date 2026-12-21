@@ -1463,25 +1463,33 @@
     "key": "ostinato",
     "name": "Ostinato",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ostinato, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ostinato-b89f775ab1a8.webp",
+    "sha256": "27014008776c0fcc75251bb1758eb87a0c347f50994841e8b8907691a9f458a6"
   },
   {
     "key": "oth",
     "name": "Oth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Oth, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/oth-549bffd8e64b.webp",
+    "sha256": "27268b093e2ba3edaa07b8c0949da5104fbfb502abbed5f24359d18a9aa765d7"
   },
   {
     "key": "otterfolk",
     "name": "Otterfolk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Otterfolk, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/otterfolk-f2bbb192aa71.webp",
+    "sha256": "b2c62a123f149020f633415304341d89217d3a9d559f64c027e34e6d65cc56de"
   },
   {
     "key": "otyugh",
     "name": "Otyugh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Otyugh, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/otyugh-eed4752bee7d.webp",
+    "sha256": "a986845e16458f69b8289282bc52e6c566eb33c029997898e08d69c6d7fe6cde"
   },
   {
     "key": "ouroban",
