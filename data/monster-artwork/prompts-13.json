@@ -1829,25 +1829,33 @@
     "key": "yumerai",
     "name": "Yumerai",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yumerai, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yumerai-1e2911912f53.webp",
+    "sha256": "54062978c076347506d1a5fa94f4adfbbcfb61a1420856d512064d9623683150"
   },
   {
     "key": "zakya rakshasa",
     "name": "Zakya Rakshasa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zakya Rakshasa. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zakya-rakshasa-0bc509d4c7d2.webp",
+    "sha256": "8bac99d11ea7dd41388a49d9f798ac4489c7bb82a7f5df8d1d41849a4129c348"
   },
   {
     "key": "zalikum",
     "name": "Zalikum",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zalikum, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zalikum-d373da7fd4b8.webp",
+    "sha256": "7e6a3781b563e2086c0b418157ede2c22a1c7aebbbb81caf4d372373f42c9459"
   },
   {
     "key": "zanskaran viper",
     "name": "Zanskaran Viper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zanskaran Viper, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zanskaran-viper-042dc22b4286.webp",
+    "sha256": "668f4fa8da96efe48feaac337fdb9ea45781a31ad84fd620a33c0492d9cee223"
   },
   {
     "key": "zaratan",
