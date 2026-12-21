@@ -515,31 +515,41 @@
     "key": "hybrid poisoner",
     "name": "Hybrid Poisoner",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hybrid Poisoner. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hybrid-poisoner-9451aa1f4cda.webp",
+    "sha256": "91b10a066d507f90ebf02203edaa41196a01b0dc4fd5e626116185fdb0d01549"
   },
   {
     "key": "hybrid shocker",
     "name": "Hybrid Shocker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hybrid Shocker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hybrid-shocker-7238a3de996a.webp",
+    "sha256": "1728cb545abb4c5af1b8b3b9a4391bff6336bff5fea25ffd872f3c8488ad95b7"
   },
   {
     "key": "hybrid spy",
     "name": "Hybrid Spy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hybrid Spy. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hybrid-spy-d49f45c6253e.webp",
+    "sha256": "06a16cb9691467f04911560d6d96e2dbb551ff01cbdb59b2b3610f829bd1cf8d"
   },
   {
     "key": "hydra",
     "name": "Hydra",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hydra, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hydra-e6e7f72c1f52.webp",
+    "sha256": "9dd6fa6337a9d1d3ce1eb1be99960054a77c28f48c575776324cd06c55228695"
   },
   {
     "key": "hydroloth",
     "name": "Hydroloth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hydroloth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hydroloth-6d47a8daed84.webp",
+    "sha256": "73bf55b53ef505b3e987369a0a4339ff713a53f2ed6f2eee8b1422807ec9e7ef"
   },
   {
     "key": "hyena",
