@@ -299,25 +299,33 @@
     "key": "swarm of spiders",
     "name": "Swarm of Spiders",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Spiders, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-spiders-5e724d04cf01.webp",
+    "sha256": "2695bf36304a0dda111d43e870972e38e1e652087e08874224132dbadfccb2be"
   },
   {
     "key": "swarm of stirges",
     "name": "Swarm of Stirges",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Stirges, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-stirges-823d99638bd0.webp",
+    "sha256": "c3f5314147bd157a5e083b096e7bf773641537167951d344db1688c315b66b07"
   },
   {
     "key": "swarm of venomous snakes",
     "name": "Swarm of Venomous Snakes",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Venomous Snakes, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-venomous-snakes-47e611834841.webp",
+    "sha256": "3cdc8d71c6febd177054915a1a94daa3946795bf3966bc3aaf6fabfff64bbfa0"
   },
   {
     "key": "swarm of wasps",
     "name": "Swarm of Wasps",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Wasps, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-wasps-6669f35ef8e7.webp",
+    "sha256": "e36f9935e68f6d0dd4335e68a60f767307a93e63e37d004265ab77140a63909b"
   },
   {
     "key": "swarm of wharflings",
