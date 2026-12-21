@@ -299,31 +299,41 @@
     "key": "necromancer",
     "name": "Necromancer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Necromancer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/necromancer-0b8ea8c33ddc.webp",
+    "sha256": "21a9a530b931332e8ae91dec15f237b313b8bee27ca31a15ab2960449a704328"
   },
   {
     "key": "necromancer archmage",
     "name": "Necromancer Archmage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Necromancer Archmage, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/necromancer-archmage-61829c928002.webp",
+    "sha256": "f9d5159bcc03f011ccf1bd2ac286411b4fff78fbf016bc51b80bb9e0d94d7ad6"
   },
   {
     "key": "necromancer wizard",
     "name": "Necromancer Wizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Necromancer Wizard. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/necromancer-wizard-821d5c42ebd1.webp",
+    "sha256": "122f969956b8f1add7b26e096e6c340f44e27e022d61d5b506876f2821302e8e"
   },
   {
     "key": "necrophage ghast",
     "name": "Necrophage Ghast",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Necrophage Ghast, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/necrophage-ghast-1589250c733d.webp",
+    "sha256": "cf81f190ae004fec6c4245cdc6f0ede939f40c04141c397460d92bdb1bde052b"
   },
   {
     "key": "necrotech bonecage constrictor",
     "name": "Necrotech Bonecage Constrictor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Necrotech Bonecage Constrictor, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/necrotech-bonecage-constrictor-8e2b2980f8d7.webp",
+    "sha256": "01da3d08e6a8264da816841ccbdbe0b002a1c95a1d0c06548d3360f1400a8d0c"
   },
   {
     "key": "necrotech reaver",
