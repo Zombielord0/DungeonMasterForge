@@ -811,31 +811,41 @@
     "key": "npc: infiltrator",
     "name": "Npc: Infiltrator",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: Infiltrator, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-infiltrator-60e00b7d909b.webp",
+    "sha256": "af447c6708aaf15f96e79593df774774d39bb9214ba0425c7cd760290e475bf6"
   },
   {
     "key": "npc: merchant captain",
     "name": "Npc: Merchant Captain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: Merchant Captain, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-merchant-captain-b9dae23e057d.webp",
+    "sha256": "1f403f51ec31b15c1caa7f5704acfa61d127958461c3a6cb01a3365ada5d8a31"
   },
   {
     "key": "npc: warlock of the genie lord",
     "name": "Npc: Warlock Of The Genie Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: Warlock Of The Genie Lord, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-warlock-of-the-genie-lord-fde8fcf8c73d.webp",
+    "sha256": "6493e54a9480eefa2803fbf33b3c88aea64980a7362deffb4d628c5fa7d75f8f"
   },
   {
     "key": "npc: wind acolyte",
     "name": "Npc: Wind Acolyte",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Npc: Wind Acolyte, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/npc-wind-acolyte-c364b9890242.webp",
+    "sha256": "3359d0006c617428b8d61f8176f7b6e614efdf45e78bdc07a55f534603ce232b"
   },
   {
     "key": "nullicorn",
     "name": "Nullicorn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nullicorn, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nullicorn-f823a6c5b30d.webp",
+    "sha256": "69455bdc62680ff7201ee96a044cf70b7bcbf4604f21653c29082998ee573694"
   },
   {
     "key": "nupperibo",
