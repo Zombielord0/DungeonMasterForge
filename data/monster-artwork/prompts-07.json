@@ -675,31 +675,41 @@
     "key": "idolic deity",
     "name": "Idolic Deity",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Idolic Deity, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/idolic-deity-55349fe74148.webp",
+    "sha256": "4a2f09326beae0e321899ab2ff7bda2323bd55877fed0894d007b8f278c2e0bf"
   },
   {
     "key": "ijiraq",
     "name": "Ijiraq",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ijiraq, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ijiraq-93030a9e9225.webp",
+    "sha256": "8c1176ca250ff1ba2f4a9dcb39d01dacffb60332202ea0116992af24bcffd084"
   },
   {
     "key": "ikuchi",
     "name": "Ikuchi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ikuchi, creature type elemental, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ikuchi-cbe5feefc9a6.webp",
+    "sha256": "c2451c5fd55c7837022dc0afcf9dba62016db68370e6eb52150e0fa2c53217b1"
   },
   {
     "key": "illhveli, kembingur",
     "name": "Illhveli, Kembingur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Illhveli, Kembingur, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/illhveli-kembingur-ba47d3542952.webp",
+    "sha256": "103b060fe3dee428ff763efd01d6287b06ee2ff60a862e7f8c0456abbdbf2e94"
   },
   {
     "key": "illhveli, nauthveli",
     "name": "Illhveli, Nauthveli",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Illhveli, Nauthveli, creature type monstrosity, size gargantuan. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/illhveli-nauthveli-d8e8038279ba.webp",
+    "sha256": "0e526d2568fc89f7ea78d1edeaa1b242a57504b3c57d3aefefc8f60162da5daa"
   },
   {
     "key": "illidan stormrage",
