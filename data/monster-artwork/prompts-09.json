@@ -155,7 +155,9 @@
     "key": "nabassu",
     "name": "Nabassu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nabassu. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nabassu-ceb34e6f40a0.webp",
+    "sha256": "b924fcb91debaa246628c9c87b3e43fc0a0f5bff1bb38d781678616b4e9a2b1c"
   },
   {
     "key": "nachzehrer",
