@@ -1541,31 +1541,41 @@
     "key": "grung elite warrior",
     "name": "Grung Elite Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grung Elite Warrior. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grung-elite-warrior-a230bf9bc6f2.webp",
+    "sha256": "e36e1a8fe6e4525c92587189f0812ca366dee9a29f1a2263fe86893f61236854"
   },
   {
     "key": "grung wildling",
     "name": "Grung Wildling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grung Wildling. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grung-wildling-f25e29761b6f.webp",
+    "sha256": "07040192eb328288e42e9afb927109432671993b307ab7fca2acfe0033e0e28f"
   },
   {
     "key": "guard",
     "name": "Guard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Guard, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/guard-901228af2f5d.webp",
+    "sha256": "a690654e51359a1dadde6b05afc14e9822c2368d291bb9d20ea0bf7bae02f89c"
   },
   {
     "key": "guard captain",
     "name": "Guard Captain",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Guard Captain, creature type humanoid, size medium or small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/guard-captain-c258b2e7c287.webp",
+    "sha256": "45e1ede542efd2154d8161db10eac1e8b0cf4f9c438cb07b045717d4edda3433"
   },
   {
     "key": "guard drake",
     "name": "Guard Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Guard Drake. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/guard-drake-de53891a6877.webp",
+    "sha256": "3068a2f6f24853517390b395d8e9bdec0e86b424029afb23cfe6d6fd99ecd4be"
   },
   {
     "key": "guardian",
