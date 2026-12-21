@@ -331,25 +331,33 @@
     "key": "swarm of wharflings",
     "name": "Swarm of Wharflings",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Wharflings, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-wharflings-16631568d72c.webp",
+    "sha256": "ee6be8953673d5193008f324c3a4a4a5c0a80d1dcaa8d948e0972527c22e47e6"
   },
   {
     "key": "swarm of wolf spirits",
     "name": "Swarm of Wolf Spirits",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Wolf Spirits, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-wolf-spirits-974223d3b7e8.webp",
+    "sha256": "9d028549d944e9754b09ecfb2fae02301bdc1721a8dbf9baf7975d6dcb4300c6"
   },
   {
     "key": "swarm of zombie limbs",
     "name": "Swarm of Zombie Limbs",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm of Zombie Limbs, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-of-zombie-limbs-cbce369cb50d.webp",
+    "sha256": "ce2b5e3143691dcd8f54fcba7265676a14736ff6044862019646690da3786231"
   },
   {
     "key": "swarm, biting gnat",
     "name": "Swarm, Biting Gnat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Swarm, Biting Gnat, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/swarm-biting-gnat-4c6c017e7291.webp",
+    "sha256": "a1858b9d07e131143391291a3671eb516505efc9e6a6846104cc9538c556cd75"
   },
   {
     "key": "swarm, gryllus",
