@@ -1957,25 +1957,33 @@
     "key": "pit lord",
     "name": "Pit Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pit Lord, creature type fiend, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pit-lord-435f8110af61.webp",
+    "sha256": "db6d8164a550fc230f4d002acc544c28a63a5f2e3428535490b285bd41bd1493"
   },
   {
     "key": "pixie",
     "name": "Pixie",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pixie, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pixie-bd66d4be5eaa.webp",
+    "sha256": "305ab1e1a250adf5606ef40293fecf69c31fa54b25c7237b2e59ced6316575a9"
   },
   {
     "key": "pixie wonderbringer",
     "name": "Pixie Wonderbringer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pixie Wonderbringer, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pixie-wonderbringer-6f1effb0209f.webp",
+    "sha256": "595f98b89c0e359769ecc1b050f6a37bbd0a998817b1e1e914fcd718b3d78cf3"
   },
   {
     "key": "pixie's umbrella",
     "name": "Pixie's Umbrella",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Pixie's Umbrella, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/pixies-umbrella-9768c896cd59.webp",
+    "sha256": "088705ba61f92a02908765881fab2adc3575d50b60cc3fd339ffc0495554e443"
   },
   {
     "key": "pixiu",
