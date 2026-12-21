@@ -795,25 +795,33 @@
     "key": "wild warrior",
     "name": "Wild Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wild Warrior, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wild-warrior-3024602206a6.webp",
+    "sha256": "a0e624a046354220a865264a51b2925af4208fad1d4ba7eeac6374c0105d0bde"
   },
   {
     "key": "wilderness crone",
     "name": "Wilderness Crone",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wilderness Crone, creature type fey, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wilderness-crone-b5a68b04790a.webp",
+    "sha256": "65a15ab8170c0c71e81e6241f48d528b4e8074c4aa1c92def101dc05f15da4ff"
   },
   {
     "key": "wildfire spirit",
     "name": "Wildfire Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wildfire Spirit. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wildfire-spirit-e1a1fa21073f.webp",
+    "sha256": "526acbd4b8f0c3ae4e8052720033feebc6be2b9bcc89844fde8cbf2e23a3f720"
   },
   {
     "key": "wilfred godefroy",
     "name": "Wilfred Godefroy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wilfred Godefroy, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wilfred-godefroy-607a22267449.webp",
+    "sha256": "bd681f6825a4ff9b77d359c6ff026497aaf76ba7bb4555ea9af9fe89cef9c26c"
   },
   {
     "key": "will-o'-wisp",
