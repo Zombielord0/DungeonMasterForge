@@ -1355,25 +1355,33 @@
     "key": "twig blight",
     "name": "Twig Blight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Twig Blight, creature type plant, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/twig-blight-316993a1e6fb.webp",
+    "sha256": "b27708369596c9ce223776bed90ed516fe7982e2857e363bbacb088699cc3204"
   },
   {
     "key": "twilight lord kelris",
     "name": "Twilight Lord Kelris",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Twilight Lord Kelris, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/twilight-lord-kelris-4f8e97848102.webp",
+    "sha256": "dee05e2abcc10bc8a3ab071a073f9a921020022c4fc77b44c78c9de614ddfd17"
   },
   {
     "key": "two-headed cerberus",
     "name": "Two-Headed Cerberus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Two-Headed Cerberus. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/two-headed-cerberus-9e441c71a6bf.webp",
+    "sha256": "1f1b66bb88f11d35f5360993c0ada29b714d53ab8b40e2cc234f3287efaf0329"
   },
   {
     "key": "two-headed eagle",
     "name": "Two-Headed Eagle",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Two-Headed Eagle, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/two-headed-eagle-1195998c62e9.webp",
+    "sha256": "950029e9444c79524b10a780421d8b71a7094a852b3ed6b726f249d994a79c40"
   },
   {
     "key": "typhon",
