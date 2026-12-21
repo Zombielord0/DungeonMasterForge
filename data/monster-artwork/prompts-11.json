@@ -1851,25 +1851,33 @@
     "key": "storm spirit",
     "name": "Storm Spirit",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Storm Spirit, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/storm-spirit-0195e97cc954.webp",
+    "sha256": "001b09a685bfe70ebf909c003e9271b4572b125c441e5172e0506061667fd1fd"
   },
   {
     "key": "stormboar",
     "name": "Stormboar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Stormboar, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/stormboar-06fb4120d0f3.webp",
+    "sha256": "53d4a5a9549ea242a459cd412d737cab4e69d9515e53faa567ab611991dbf393"
   },
   {
     "key": "strahd skeleton",
     "name": "Strahd Skeleton",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Strahd Skeleton, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/strahd-skeleton-805e8d85e83b.webp",
+    "sha256": "f372d0fb02ba179964fd33cb41a0cd1a30d69d4a0ed5f5955b8171e25d72e69c"
   },
   {
     "key": "strahd von zarovich",
     "name": "Strahd von Zarovich",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Strahd von Zarovich, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/strahd-von-zarovich-930ade7507d6.webp",
+    "sha256": "6a815477edada489cc15aedc51660e5eea4b5da7ff8d8fd8ac001683e02da125"
   },
   {
     "key": "strife",
