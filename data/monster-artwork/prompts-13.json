@@ -1217,7 +1217,9 @@
     "key": "wyvern knight",
     "name": "Wyvern Knight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wyvern Knight, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wyvern-knight-1638da6e9c91.webp",
+    "sha256": "5a19bd404865f0df04c29d65fb6bdad4e2804f4aeae0f8da4a24cdaaac3f390a"
   },
   {
     "key": "xanka",
