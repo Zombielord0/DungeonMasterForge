@@ -265,13 +265,17 @@
     "key": "giant mole lizard",
     "name": "Giant Mole Lizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Mole Lizard, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-mole-lizard-5f8b1ad36400.webp",
+    "sha256": "031a4a08d829e8f7042ddaefecdc27f8e58bedb9ec463f90f6f63dddc2d7275f"
   },
   {
     "key": "giant mongoose",
     "name": "Giant Mongoose",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Mongoose, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-mongoose-026d940cf1f6.webp",
+    "sha256": "ac11dfb86390a32633630ea1c62d6e2b6b09c0d1456dcf2184c4c7061b25e62c"
   },
   {
     "key": "giant moth",
