@@ -411,25 +411,33 @@
     "key": "warlock's trumpetbloom",
     "name": "Warlock's Trumpetbloom",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warlock's Trumpetbloom, creature type plant, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warlocks-trumpetbloom-e0268cb8d9e7.webp",
+    "sha256": "42f8e17dbcfff35a4accd448aa8e1dceff951ca92571ab01b1204ca51bb9e248"
   },
   {
     "key": "warlord",
     "name": "Warlord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warlord. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warlord-a253044964a6.webp",
+    "sha256": "f404d1d464abf9de7902e33d75d02d9e16c64832e2a404596cedaa87665371e8"
   },
   {
     "key": "warmth thief",
     "name": "Warmth Thief",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warmth Thief, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warmth-thief-75c90209fd86.webp",
+    "sha256": "34a3108abd5f022390a213cd8e73246bf440c7b30e5750828d549208e1b9ea8d"
   },
   {
     "key": "warrior commander",
     "name": "Warrior Commander",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Warrior Commander, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/warrior-commander-4b0169341191.webp",
+    "sha256": "b0dd247d6ffdec42a749b40a2eee2813be1181faf34686ef8f301e7e7345ce93"
   },
   {
     "key": "warrior infantry",
