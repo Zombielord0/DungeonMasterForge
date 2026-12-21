@@ -1131,25 +1131,33 @@
     "key": "tripwire patch",
     "name": "Tripwire Patch",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tripwire Patch, creature type plant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tripwire-patch-2de9a5664993.webp",
+    "sha256": "6af49e42b3a20987e5729cdf3d7e03f7dd6c59865027028f89c7af8643a04790"
   },
   {
     "key": "triton master of waves",
     "name": "Triton Master of Waves",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Triton Master of Waves. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/triton-master-of-waves-7d7262ce9508.webp",
+    "sha256": "acf3a5aa5578b88fc705b51934617cbec02a28682e3b0392d89b1c3104e28716"
   },
   {
     "key": "triton shorestalker",
     "name": "Triton Shorestalker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Triton Shorestalker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/triton-shorestalker-8863e6e8ac0f.webp",
+    "sha256": "fff3694df4e15c85364345145ca51cf40a37af6683ce07df276c97372b1a3626"
   },
   {
     "key": "troglodyte",
     "name": "Troglodyte",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Troglodyte, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/troglodyte-17a6f92827f1.webp",
+    "sha256": "71de9b4087e50c9fc4f4a37d87eddc431a2cfc4a2e5709b2ef75b1a4ba67ce2b"
   },
   {
     "key": "troll",
