@@ -147,31 +147,41 @@
     "key": "lemure",
     "name": "Lemure",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lemure, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lemure-e72efba95f89.webp",
+    "sha256": "b69a13c58cd68e5e7caffe417acedde55f83f0f3b3e43d3f61492cc8b81869f1"
   },
   {
     "key": "lemurfolk",
     "name": "Lemurfolk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lemurfolk, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lemurfolk-251101835e7d.webp",
+    "sha256": "d5642e7f6512779c302f2e0bb04a088f2ecef0fc271342c4ed58a1af69e9bd70"
   },
   {
     "key": "lemurfolk greyfur",
     "name": "Lemurfolk Greyfur",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Lemurfolk Greyfur, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/lemurfolk-greyfur-c991d89f56f0.webp",
+    "sha256": "9913014a51bc6c7f54b20b91f159820bf56c8fdd5f030128c2b12e8e829f56de"
   },
   {
     "key": "leonin iconoclast",
     "name": "Leonin Iconoclast",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Leonin Iconoclast. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/leonin-iconoclast-9ada01ef1ac3.webp",
+    "sha256": "d8a8a2764104ffd593e29c2dfc1c62ee9cf01cf6b113261ff802c48a3c99da27"
   },
   {
     "key": "leonino",
     "name": "Leonino",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Leonino, creature type beast, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/leonino-06ea6f0d59bc.webp",
+    "sha256": "f69d0545eb78027773475645b4b0f5a195c25948561291c466d34f28bbf3c104"
   },
   {
     "key": "leshy",
