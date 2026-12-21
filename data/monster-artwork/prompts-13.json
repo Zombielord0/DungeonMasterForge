@@ -27,25 +27,33 @@
     "key": "vile barber",
     "name": "Vile Barber",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vile Barber, creature type fey, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vile-barber-a1e250806fcc.webp",
+    "sha256": "860381010406b6293e10aa12174efbd2d2a8dc3afaf9ffe179a33b90077b5645"
   },
   {
     "key": "vine blight",
     "name": "Vine Blight",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vine Blight, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vine-blight-fd38679a5bd3.webp",
+    "sha256": "78c1f74a14e7672a51f4608a854695f5314702a65bf549ddb300fad2d4e29f24"
   },
   {
     "key": "vine blight tangler",
     "name": "Vine Blight Tangler",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vine Blight Tangler, creature type plant, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vine-blight-tangler-721ea264d512.webp",
+    "sha256": "2bb865eae06569240953a9f017a71ef5d9ac87e786b5103ab0debb493a113e65"
   },
   {
     "key": "vine drake",
     "name": "Vine Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Vine Drake, creature type dragon, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/vine-drake-4d79947f4d0e.webp",
+    "sha256": "f0c4e26587657c8497c2ce70e05327ead9cea2a3d7ab0b02197149948cdd9cd8"
   },
   {
     "key": "vine golem",
