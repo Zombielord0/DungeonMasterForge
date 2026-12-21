@@ -1101,31 +1101,41 @@
     "key": "grave behemoth",
     "name": "Grave Behemoth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Grave Behemoth, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/grave-behemoth-6dfe7797d4b2.webp",
+    "sha256": "1b041e95cc5904a6ea96dee340d5e9019452385f5ffb20412ffd705de64d658a"
   },
   {
     "key": "graveyard dragon",
     "name": "Graveyard Dragon",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Graveyard Dragon, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/graveyard-dragon-b993a12c0e9c.webp",
+    "sha256": "22ea0134feac47b31b639376f1accc53a40a15443ecd4935c800e96b1e045b57"
   },
   {
     "key": "graveyard revenant",
     "name": "Graveyard Revenant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Graveyard Revenant, creature type undead, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/graveyard-revenant-c3146dc4c42f.webp",
+    "sha256": "4cb0fe358ab1a430a79d05bea3d9da7c296a309ff30e764071f692ed3ec01b5f"
   },
   {
     "key": "gray ooze",
     "name": "Gray Ooze",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gray Ooze, creature type ooze, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gray-ooze-c52d6b4c0c49.webp",
+    "sha256": "36b2289f7803b44fbbf6bad2abebf300629edb4730ee00b3d7852f76e882cdb4"
   },
   {
     "key": "gray ooze glob",
     "name": "Gray Ooze Glob",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gray Ooze Glob, creature type ooze, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gray-ooze-glob-bb7316a064a1.webp",
+    "sha256": "e186b0ccc7c0b9f468a4f8d54f524b8c65ba1bed114f7992b0f2d76931a09a41"
   },
   {
     "key": "gray orc",
