@@ -1147,31 +1147,41 @@
     "key": "ivan dilisnya",
     "name": "Ivan Dilisnya",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ivan Dilisnya, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ivan-dilisnya-63e103972732.webp",
+    "sha256": "c0bfc4647ffef1ed8e17db1da7599affd047f974f81046d398d21202828c4cb0"
   },
   {
     "key": "ivana boritsi",
     "name": "Ivana Boritsi",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ivana Boritsi, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ivana-boritsi-6e858a465e38.webp",
+    "sha256": "8e762154170a699bef76f1a091703b942068ad0e9e7f312433fcf4d96be4ccc4"
   },
   {
     "key": "ivlis",
     "name": "Ivlis",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ivlis, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ivlis-d5b556035bd8.webp",
+    "sha256": "6525f6fb9f19d9d03eca26dea6a4a1ce8ffb24775694e7bf392b3b1d75ec537d"
   },
   {
     "key": "j'ba fofi spider",
     "name": "J'ba Fofi Spider",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of J'ba Fofi Spider, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jba-fofi-spider-453fe7b743f2.webp",
+    "sha256": "e784779f7bcbea41c5beb0b7d844c419a496545a28c8e225ee4b70922b8538e6"
   },
   {
     "key": "jaanavar jal",
     "name": "Jaanavar Jal",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Jaanavar Jal, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/jaanavar-jal-7a0f2087762d.webp",
+    "sha256": "7a337b8d46736edbd789f1deb3fa44053f8ed51fb7007ade7abbbbac0a86db5f"
   },
   {
     "key": "jack of strings",
