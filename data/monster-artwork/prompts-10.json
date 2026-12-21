@@ -763,25 +763,33 @@
     "key": "rat king",
     "name": "Rat King",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rat King, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rat-king-eaeb3e973275.webp",
+    "sha256": "386870d0ad9c320a5f233053704e9548db65024005c47676578470a0265f26e2"
   },
   {
     "key": "rat, giant",
     "name": "Rat, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rat, Giant, creature type beast, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rat-giant-faf71d7338a2.webp",
+    "sha256": "61655d4d78c112739819fda1915b98b7325cdf50aa39a4804cd27c74a8fc67bb"
   },
   {
     "key": "rat, swarm of rats",
     "name": "Rat, Swarm of Rats",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rat, Swarm of Rats, creature type beast, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rat-swarm-of-rats-d714204d8ca8.webp",
+    "sha256": "8979c807e24dea95f1bf543a20c0bbc69af1cf74c353a9be5dff9a7618c0d5d5"
   },
   {
     "key": "ratatosk",
     "name": "Ratatosk",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ratatosk, creature type celestial, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ratatosk-951f7a3a67e5.webp",
+    "sha256": "7e90704147238c9fb3c542c4f1d62b2bd73ffa648bd43bc4bf7a1cf3940279b3"
   },
   {
     "key": "ratatosk warlord",
