@@ -825,31 +825,41 @@
     "key": "magma octopus",
     "name": "Magma Octopus",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Magma Octopus, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/magma-octopus-420d865c8f64.webp",
+    "sha256": "9c5bb44ea7926468b0be8a91950583f0e15e349ed57bf36c195e8ede6e2f22c8"
   },
   {
     "key": "magmin",
     "name": "Magmin",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Magmin, creature type elemental, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/magmin-1ecd23a1e915.webp",
+    "sha256": "dae5cf6a8a7003d9e2a12ac07d826cfbeb4a627b373c93846eaafb6e8318176a"
   },
   {
     "key": "magnetic elemental",
     "name": "Magnetic Elemental",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Magnetic Elemental, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/magnetic-elemental-8bdabf041bc0.webp",
+    "sha256": "24b3330fa20c0702592d5419282f2071d3e3b17babdadbacac18922448cf74bd"
   },
   {
     "key": "mahoru",
     "name": "Mahoru",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mahoru, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mahoru-978b45921f40.webp",
+    "sha256": "bbb9a348b7332114fb4de60e074576fe8ba8ff440162873a21a8a762b8c1aa0c"
   },
   {
     "key": "major malleable",
     "name": "Major Malleable",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Major Malleable, creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/major-malleable-95a1831246f9.webp",
+    "sha256": "e0b9e55945b52087de7351f5d68a3841ee4885ce3d25fd88d47af3df558c18ae"
   },
   {
     "key": "malakbel",
