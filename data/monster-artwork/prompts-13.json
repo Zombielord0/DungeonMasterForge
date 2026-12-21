@@ -1797,25 +1797,33 @@
     "key": "yuan-ti mind whisperer",
     "name": "Yuan-ti Mind Whisperer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Mind Whisperer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-mind-whisperer-78157e5d33bd.webp",
+    "sha256": "70d8ce1faf025ad109784e931fe235b898cc78f843e09cd57932076cee3f0729"
   },
   {
     "key": "yuan-ti nightmare speaker",
     "name": "Yuan-ti Nightmare Speaker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Nightmare Speaker. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-nightmare-speaker-6cfaf990ed66.webp",
+    "sha256": "e8487a460792ec8e575f58b522799339d02b35ba56baa9d48206855e25085741"
   },
   {
     "key": "yuan-ti pit master",
     "name": "Yuan-ti Pit Master",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Pit Master. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-pit-master-350b60be5cf1.webp",
+    "sha256": "15b21ccd34ef015f7860217212c3576f01f6fd7e8045f57830cdb208154bc2c9"
   },
   {
     "key": "yuan-ti pureblood",
     "name": "Yuan-ti Pureblood",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Yuan-ti Pureblood. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/yuan-ti-pureblood-4471647a51a9.webp",
+    "sha256": "e22cc2d9c702e10a5efb9e8ee6d01b97df0aeaa2487c20885474453e0a017b78"
   },
   {
     "key": "yumerai",
