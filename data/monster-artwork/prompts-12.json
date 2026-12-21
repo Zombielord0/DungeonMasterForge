@@ -1035,25 +1035,33 @@
     "key": "transmuter archmage",
     "name": "Transmuter Archmage",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Transmuter Archmage, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/transmuter-archmage-79108bd5de6d.webp",
+    "sha256": "1c0748cdc064ce30842cbd7bf9a228d4d2da7e2d52baa3e3a39d007eff839a39"
   },
   {
     "key": "transmuter wizard",
     "name": "Transmuter Wizard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Transmuter Wizard. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/transmuter-wizard-70d5d016b78e.webp",
+    "sha256": "c1ee54113450d8d9d44dd9c0fc036e1d07631a8fb88640650de576eb16776fc7"
   },
   {
     "key": "trapper",
     "name": "Trapper",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Trapper. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/trapper-6a85fe95b29a.webp",
+    "sha256": "b91b87b52a8547dad8b3b9746d3c267f81df270b8967553114825e11a0127a98"
   },
   {
     "key": "trapsmith",
     "name": "Trapsmith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Trapsmith, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/trapsmith-42fa6dcd8e12.webp",
+    "sha256": "7dacd6d6f6878eea1b9e3516423f019c9e8f2d9b39b820491eb0b3de8b47049b"
   },
   {
     "key": "treacle",
