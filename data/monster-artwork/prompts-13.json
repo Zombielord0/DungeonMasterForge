@@ -603,25 +603,33 @@
     "key": "wereboar",
     "name": "Wereboar",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wereboar, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wereboar-11f710bdba93.webp",
+    "sha256": "6bed573218baf598f5f3b2432dfe3cdc789cf95bbd06b1d91653e917d76ac58e"
   },
   {
     "key": "werehyena",
     "name": "Werehyena",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Werehyena, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/werehyena-4f7b2367ae5b.webp",
+    "sha256": "d6bdad4e6d3d4fb95bd5ac5385e4c7031d447198875e11cfff26a9a6b97af24b"
   },
   {
     "key": "wereowl",
     "name": "Wereowl",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wereowl, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wereowl-8f6994002494.webp",
+    "sha256": "207a5bdf3b9bd139073965515ee282e8fd52ff9a9e00266290c3b1351d4caf2e"
   },
   {
     "key": "wererat",
     "name": "Wererat",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Wererat, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/wererat-9a91d6d40764.webp",
+    "sha256": "a2299b286ca35f3263c267e5f3dc563ce3c82c5430a3681ec95dc209b4077f4e"
   },
   {
     "key": "wereraven",
