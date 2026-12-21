@@ -403,31 +403,41 @@
     "key": "derro, abysswalker",
     "name": "Derro, Abysswalker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Derro, Abysswalker, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/derro-abysswalker-d83df07f4d2d.webp",
+    "sha256": "eb35e76b3c36c3165b87202519b33d582842ba4bfed0196aad9d86408dbbae45"
   },
   {
     "key": "derro, hellforged",
     "name": "Derro, Hellforged",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Derro, Hellforged, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/derro-hellforged-20574057dd67.webp",
+    "sha256": "bd8ce4f8e00999edf9e7f2c036a55ba1aef59346a919e1477e1bf8ef048efd06"
   },
   {
     "key": "derro, voidwarped",
     "name": "Derro, Voidwarped",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Derro, Voidwarped, creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/derro-voidwarped-29b331d1d735.webp",
+    "sha256": "e19ad89dffc594e2f13c235c1b9caeaf8f12d5fab143029eac43df9f1e7b03f5"
   },
   {
     "key": "desert giant",
     "name": "Desert Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Desert Giant, creature type giant, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/desert-giant-316620663293.webp",
+    "sha256": "8496eb129592a58e6ab38d9417ec0e39c787d1f40c985d0b9e7cdf1e5e81b74e"
   },
   {
     "key": "desert slime",
     "name": "Desert Slime",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Desert Slime, creature type ooze, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/desert-slime-7b1084db39ee.webp",
+    "sha256": "b1b5e43e16a03a7ff3978f604576067dbf1e8ee7a88c85f4c23c5c967497cd91"
   },
   {
     "key": "desert troll",
