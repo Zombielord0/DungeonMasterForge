@@ -1049,25 +1049,33 @@
     "key": "relic sloth",
     "name": "Relic Sloth",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Relic Sloth. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/relic-sloth-ccbc6f74760f.webp",
+    "sha256": "4302b800a9e8b7e0eb78182a0fa1d178b1ae72585383dc75932247fda1e8d776"
   },
   {
     "key": "remorhaz",
     "name": "Remorhaz",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Remorhaz, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/remorhaz-1d414f3b1893.webp",
+    "sha256": "320be19090c94021e961d3ad9d4533faf1c4d2c1f6b62948f42555abf7029c05"
   },
   {
     "key": "rendelith",
     "name": "Rendelith",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Rendelith, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/rendelith-c3a3273bbc3e.webp",
+    "sha256": "cd9442f4bb552afa77da82d9e0473de4e0c7d87056b1841eb29ed58fe781225c"
   },
   {
     "key": "repository",
     "name": "Repository",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Repository, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/repository-bb0b7538bdf8.webp",
+    "sha256": "dc3cc3fd41afec3aac3740e9ef987635c75a3cf4f5cf1574cc8db767508dcb8a"
   },
   {
     "key": "resinous frog",
