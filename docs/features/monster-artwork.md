@@ -46,7 +46,7 @@ strong consistency and its SHA-256 compared with the body and the stored metadat
 `MONSTER_ART_WORKER_SECRET` set in the shell (PowerShell: `$env:MONSTER_ART_WORKER_SECRET="…"`), it also uploads,
 reads back and deletes one `__test/<uuid>` image in the deploy-specific test store. It never writes a test image to the persistent site-wide store.
 
-The existing deployment target for integration is Deploy Preview #50 (branch `live/token-pictures`). Do not send the worker secret to another origin or publish production to test the pipeline.
+The deployment target for integration is the one open pull request's Deploy Preview (since 2026-12-21, PR 52, branch `claude/perf-memory-storage`; PR 50 was merged into it and closed). Do not send the worker secret to another origin or publish production to test the pipeline.
 
 ## Reading the store (2026-12-20)
 
