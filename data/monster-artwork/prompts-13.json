@@ -891,25 +891,33 @@
     "key": "windy wailer",
     "name": "Windy Wailer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Windy Wailer, creature type undead, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/windy-wailer-1e82f900437c.webp",
+    "sha256": "1c5a1373d2a8923ff9e175efd27d6d30e2f1f3899d51ce26cd535fe19e8e925d"
   },
   {
     "key": "winged bull",
     "name": "Winged Bull",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Winged Bull. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/winged-bull-29e1a05e24e0.webp",
+    "sha256": "4fe45fad8d126b76a7f52085a5d7270c74292815887d20e9c2e31c76058301c4"
   },
   {
     "key": "winged kobold",
     "name": "Winged Kobold",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Winged Kobold, creature type dragon, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/winged-kobold-9fabdec17878.webp",
+    "sha256": "ae96811e71bc754f63c74f2c5842bdd1c5d87ff302595293d3f072e9d8508983"
   },
   {
     "key": "winged lion",
     "name": "Winged Lion",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Winged Lion. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/winged-lion-c5e98cb2f25f.webp",
+    "sha256": "4ce8550669ae7b81d0acef749fa00637707a826b92d46dea339092efdfa8f848"
   },
   {
     "key": "winged thrull",
