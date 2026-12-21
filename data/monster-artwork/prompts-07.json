@@ -275,31 +275,41 @@
     "key": "hook horror",
     "name": "Hook Horror",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Hook Horror, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/hook-horror-6c72d3f7a720.webp",
+    "sha256": "4d8943199c0bdc34435f96ff355baca04d9583f115990ad44f20ecac854d279d"
   },
   {
     "key": "horakh",
     "name": "Horakh",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Horakh, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/horakh-09034b73993c.webp",
+    "sha256": "62175c618e1152b80bc1cefa2fa1053e0c79a6b8e952306b5c92806d79c967a2"
   },
   {
     "key": "horncaller",
     "name": "Horncaller",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Horncaller. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/horncaller-27c9f79e77f5.webp",
+    "sha256": "fd965283155ab055ff7491c14997c915b39b1209cdfab6c2ccecd377de072897"
   },
   {
     "key": "horned devil",
     "name": "Horned Devil",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Horned Devil, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/horned-devil-593da21ec966.webp",
+    "sha256": "f444a14c815b7db8aa3527c48c26d5621f4cf9960b41d55394c729f6271cc134"
   },
   {
     "key": "horned serpent",
     "name": "Horned Serpent",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Horned Serpent, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/horned-serpent-fa8193c4a35d.webp",
+    "sha256": "9a19a66f67a2e83482a38a62b5f4d5dddf5b25ea5a6da1c878d0c8d5725f602b"
   },
   {
     "key": "horse, draft",
