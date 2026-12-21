@@ -94,8 +94,35 @@ for (const id of portraitDefaultIds) {
 }
 const portraitDefaults = `const RU_DEFAULT_PORTRAITS = new Set(${JSON.stringify(portraitDefaultIds)});`;
 let code = '"use strict";\n' + progressionScript + "\n" + conditionScript + "\n" + portraitDefaults, where = [];
+/* The bell's older entries (2026-12-21). src/app/18-news.js holds every What's new entry, about 270 KB of text that only
+   matters when someone opens the bell. The newest NEWS_RECENT stay in the app's code (the bell's count of new updates
+   needs them at start-up); the rest go to /assets/news-archive.<fingerprint>.js, which the bell loads on first opening.
+   The source's line count is kept, so a syntax error elsewhere in that file is still reported on the right line. */
+const NEWS_RECENT = 30;
+let newsArchive = [];
+function splitNews(text) {
+  const open = "const NEWS = [\n", from = text.indexOf(open), to = text.indexOf("\n];", from);
+  if (from < 0 || to < 0) throw new Error("src/app/18-news.js: couldn't find the NEWS list (const NEWS = [ … ];)");
+  const body = text.slice(from + open.length, to);
+  let all;
+  try { all = vm.runInNewContext("[" + body + "\n]"); } catch (e) { return text; /* the syntax check below names the file and line */ }
+  const ids = new Set();
+  for (const x of all) {
+    const ok = x && typeof x.id === "string" && typeof x.date === "string" && typeof x.title === "string" && Array.isArray(x.items) && x.items.every(i => typeof i === "string") && (x.go === undefined || typeof x.go === "string");
+    if (!ok) throw new Error(`src/app/18-news.js: a What's new entry needs id, date, title and items as plain text (near "${x && x.id}")`);
+    const extra = Object.keys(x).filter(k => !["id", "date", "title", "items", "go"].includes(k));
+    if (extra.length) throw new Error(`src/app/18-news.js: entry "${x.id}" has a field the build doesn't know: ${extra.join(", ")}`);
+    if (ids.has(x.id)) throw new Error(`src/app/18-news.js: two What's new entries share the id "${x.id}"`);
+    ids.add(x.id);
+  }
+  newsArchive = all.slice(NEWS_RECENT);
+  const safe = t => t.replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029").replaceAll("<", "\\u003c");
+  const recent = all.slice(0, NEWS_RECENT).map(x => "  " + safe(JSON.stringify(x)) + ",").join("\n");
+  const pad = "\n".repeat(Math.max(0, body.split("\n").length - recent.split("\n").length));
+  return text.slice(0, from + open.length) + recent + pad + text.slice(to);
+}
 for (const f of parts) {
-  const text = read(`src/app/${f}`), start = code.split("\n").length;
+  const text = f === "18-news.js" ? splitNews(read(`src/app/${f}`)) : read(`src/app/${f}`), start = code.split("\n").length;
   where.push([start, f]);
   code += `\n/*! ======== src/app/${f} ======== */\n` + text;
 }
@@ -351,6 +378,10 @@ const mapPreviewBundle = buildSync({
 emit("map-preview", "js", `/*!\n${read("node_modules/three/LICENSE")}*/\n${mapPreviewBundle.outputFiles[0].text}`);
 
 emit("entry", "js", read("src/entry.js"));
+{
+  const literal = JSON.stringify(JSON.stringify(newsArchive)).replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029");
+  emit("news-archive", "js", `/* Built from the older entries of src/app/18-news.js by tools/build.mjs. */\n(window.DMDATA = window.DMDATA || {}).newsArchive = ${literal};\n`);
+}
 
 // 3. the page and the service worker point at them
 let html = read("src/index.html");

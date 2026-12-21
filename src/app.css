@@ -1185,6 +1185,7 @@ nav a[hidden]{display:none}
 .news-list{overflow:auto;padding:4px 12px 12px}
 .news-item{padding:10px 0;border-top:1px solid rgba(0,0,0,.45)}
 .news-item:first-child{border-top:none}
+.news-more{padding:10px 0;border-top:1px solid rgba(0,0,0,.45);font-size:14px;color:var(--muted)}
 .news-item h4{font-size:14.5px;color:#e9dcc2;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .news-item .news-date{font-family:"Crimson Pro",serif;font-weight:400;font-size:13px;color:var(--muted);letter-spacing:0}
 .news-item .news-new{font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;background:#c0392b;border-radius:3px;padding:3px 5px;text-transform:uppercase}

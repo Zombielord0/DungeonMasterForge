@@ -1,7 +1,11 @@
 /* 18-news.js: What's new (the bell) and Install app.
-   When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs. */
+   When a change ships, add an entry to the top of NEWS with a new id, in plain words for players and DMs.
+   Every entry stays in this file. The build (tools/build.mjs, "the bell's older entries") keeps the newest NEWS_RECENT in
+   the app's code and moves the rest into /assets/news-archive.<fingerprint>.js, which loads when the bell is first
+   opened (newsLoadOld). Only the newest entries count as unread; older ones are just history. */
 
 const NEWS = [
+  { id:"2026-12-21-bell-history", date:"2026-12-21", title:"A lighter first visit", go:"home", items:["The site's first download is a little smaller: the long history in this What's new list now loads when you open the bell, instead of every time the site starts. The newest updates still show at once, and the older ones appear under them a moment later."] },
   { id:"2026-12-21-safety-headers", date:"2026-12-21", title:"Behind the scenes: safer and lighter", go:"home", items:["Other websites can no longer show Realms Unbound inside a hidden frame, a trick used to fool people into clicking things. Nothing looks or works differently.","The site no longer publishes four large internal report files with every update, which makes each update lighter."] },
   { id:"2026-12-21-smaller-monster-pictures", date:"2026-12-21", title:"Monster pictures load faster", go:"compendium", items:["The painted monster pictures are now about a fifth of their old download size, so they appear much faster, especially on phones. They look the same at the size they're shown.","A picture now only downloads when its monster's entry is opened and the picture is about to come into view."] },
   { id:"2026-12-21-home-logo-rename", date:"2026-12-21", title:"Home page logo and campaign names", go:"home", items:["On a laptop the home page now scrolls like a normal page: the room and the Realms Unbound picture move up together, so the picture stays in its stone archway instead of sliding off it.","Renaming a campaign in the Campaign Tracker now renames the campaign itself even when a different campaign is open, so the Switch campaign list in the account menu shows the new name."] },
@@ -1641,6 +1645,19 @@ $("#approvalInbox").addEventListener("change",async e=>{
   }catch{ if(approvalScope()===owner)s.status="Couldn't save the preference."; }
   finally{ if(approvalScope()===owner){input.value=s.emailMode;input.disabled=false;approvalRender();} }
 });
+/* The bell's older entries: /assets/news-archive.<fingerprint>.js, built from the NEWS list above, loaded on first use. */
+let newsOld = null, newsOldTask = null;
+function newsLoadOld() {
+  if (newsOldTask) return newsOldTask;
+  return newsOldTask = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = document.querySelector('meta[name="forge-news-archive"]').content;
+    script.onload = () => { script.remove(); resolve(); };
+    script.onerror = () => { script.remove(); reject(new Error("Older updates are unavailable")); };
+    document.head.append(script);
+  }).then(() => { newsOld = JSON.parse(window.DMDATA.newsArchive); delete window.DMDATA.newsArchive; })
+    .catch(e => { newsOldTask = null; throw e; }); /* a later opening of the bell tries again */
+}
 function newsBadge() {
   const seen = newsSeen(), n = NEWS.filter(x => !seen.has(x.id)).length, btn = document.getElementById("newsBtn"), b = document.getElementById("newsN");
   const approvals=approvalScope() && approvalInbox.owner===approvalScope() ? approvalInbox.count : 0;
@@ -1656,7 +1673,12 @@ function newsOpen(open) {
   void loadApprovalInbox(true); approvalRender();
   const seen = newsSeen(), e = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
   const day = d => new Date(d + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
-  document.getElementById("newsList").innerHTML = NEWS.map(x => `<div class="news-item ${seen.has(x.id) ? "" : "unread"}"><h4>${e(x.title)} <span class="news-date">${day(x.date)}</span>${seen.has(x.id) ? "" : `<span class="news-new">New</span>`}</h4><ul>${x.items.map(i => `<li>${e(i)}</li>`).join("")}</ul>${x.go && !document.querySelector(`nav a[data-view="${x.go}"]`)?.hidden ? `<button class="btn sm" type="button" data-newsgo="${x.go}">Show me →</button>` : ""}</div>`).join("");
+  const item = (x, old) => `<div class="news-item ${(old || seen.has(x.id)) ? "" : "unread"}"><h4>${e(x.title)} <span class="news-date">${day(x.date)}</span>${(old || seen.has(x.id)) ? "" : `<span class="news-new">New</span>`}</h4><ul>${x.items.map(i => `<li>${e(i)}</li>`).join("")}</ul>${x.go && !document.querySelector(`nav a[data-view="${x.go}"]`)?.hidden ? `<button class="btn sm" type="button" data-newsgo="${x.go}">Show me →</button>` : ""}</div>`;
+  const list = document.getElementById("newsList"), more = '<p class="news-more" role="status">';
+  list.innerHTML = NEWS.map(x => item(x)).join("") + (newsOld ? newsOld.map(x => item(x, true)).join("") : more + "Loading older updates…</p>");
+  /* older entries arrive once (tools/build.mjs splits them off); they're never "New", because newsSeen only tracks NEWS */
+  if (!newsOld) newsLoadOld().then(() => { const m = list.querySelector(".news-more"); if (m) { m.insertAdjacentHTML("beforebegin", newsOld.map(x => item(x, true)).join("")); m.remove(); } },
+    () => { const m = list.querySelector(".news-more"); if (m) m.textContent = "Older updates couldn't load. Open the bell again when you're online."; });
   document.documentElement.classList.remove("hdr-away");
   // under the bell; if the phone header is sliding back in, measure from where it ends up, not where it is right now
   const head = document.querySelector("header"), r = btn.getBoundingClientRect(), shift = head.getBoundingClientRect().top;
