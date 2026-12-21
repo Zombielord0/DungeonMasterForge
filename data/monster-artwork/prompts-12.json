@@ -1575,25 +1575,33 @@
     "key": "urochar (strangling watcher)",
     "name": "Urochar (Strangling Watcher)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Urochar (Strangling Watcher), creature type aberration, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/urochar-strangling-watcher-7fccbc4b9590.webp",
+    "sha256": "c755b079e696a58a9561ea9fd7cf1ef6f09c839a5187b430f4491d2af6669f63"
   },
   {
     "key": "ursa polaris",
     "name": "Ursa Polaris",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ursa Polaris, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ursa-polaris-2d5446839f0e.webp",
+    "sha256": "a2acaf520a358801c23f17651008412d84dbf7d45a1dad8e086014961a5c3ac3"
   },
   {
     "key": "urushi constrictor",
     "name": "Urushi Constrictor",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Urushi Constrictor, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/urushi-constrictor-c9faa70be288.webp",
+    "sha256": "582233fc75bc48c385279fb5eb39428a636f5e7ae1ab8692dd480cc8a9c6f55f"
   },
   {
     "key": "ushabti",
     "name": "Ushabti",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ushabti, creature type construct, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ushabti-ad6c0de6eae8.webp",
+    "sha256": "e6fb361d1d84d82969da1da4a1f766e745e921202801e1558be1910da267a6ea"
   },
   {
     "key": "ushabti royal guard",
