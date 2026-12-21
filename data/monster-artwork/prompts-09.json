@@ -651,31 +651,41 @@
     "key": "nkosi pridelord",
     "name": "Nkosi Pridelord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nkosi Pridelord, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nkosi-pridelord-88b8be850136.webp",
+    "sha256": "8dacb7ab56d1057fec5d71e33a0b9c5ad41d3beaf32371c3fcf08ea022d344ac"
   },
   {
     "key": "nkosi war ostrich",
     "name": "Nkosi War Ostrich",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Nkosi War Ostrich, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/nkosi-war-ostrich-a67d9779a488.webp",
+    "sha256": "4d9237c29612ad380d4749666c0214f2110ed99acdf42a4e5f5f56c779fe4600"
   },
   {
     "key": "noble",
     "name": "Noble",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Noble, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/noble-821d0298e3d5.webp",
+    "sha256": "32c69a61906619e0a39d3e6fccd069eed5030a0b5e3eb4068a3c5247fde34bee"
   },
   {
     "key": "noble prodigy",
     "name": "Noble Prodigy",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Noble Prodigy, creature type humanoid, size small or medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/noble-prodigy-6c210bc35cae.webp",
+    "sha256": "89134bfc5bb98d51a2d4dc4922122ec5237c5a5275ff3b2dbc30cc283738dbae"
   },
   {
     "key": "noctiny",
     "name": "Noctiny",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Noctiny, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/noctiny-ea9976bbd80d.webp",
+    "sha256": "59e919587a3a5cc373bf04efd4c409b84b4f4c4ae54eb0b964d900d1c7bfe02d"
   },
   {
     "key": "nodosaurus",
