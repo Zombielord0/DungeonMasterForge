@@ -1347,19 +1347,25 @@
     "key": "spider drake",
     "name": "Spider Drake",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spider Drake, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spider-drake-702efe8e8eb2.webp",
+    "sha256": "2b073747c47e092c288ec2f26443ad0c356926155516ac1be9d1e81b74f60078"
   },
   {
     "key": "spider of leng",
     "name": "Spider of Leng",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spider of Leng, creature type aberration, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spider-of-leng-242f7c3a5086.webp",
+    "sha256": "2c6d87642a4fe860680fe6f6a04fbc501bc5c9bdf1103bde9e589d963396a888"
   },
   {
     "key": "spider thief",
     "name": "Spider Thief",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spider Thief, creature type construct, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spider-thief-73bd703eedc4.webp",
+    "sha256": "e31b84199e708267709d32d979d16ce9053a2c7e122ad6ac3a9b239f7fd628a1"
   },
   {
     "key": "spider, giant",
