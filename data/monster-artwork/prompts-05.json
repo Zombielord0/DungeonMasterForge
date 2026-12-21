@@ -859,7 +859,9 @@
     "key": "firbolg wanderer",
     "name": "Firbolg Wanderer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Firbolg Wanderer. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/firbolg-wanderer-014ba1777c47.webp",
+    "sha256": "6a8d19e6bda0e00a45134962fa5e8ab55ceb32beb3f9b3fd09fc85f8f5f65488"
   },
   {
     "key": "fire dancer swarm",
@@ -1025,7 +1027,9 @@
     "key": "flail snail",
     "name": "Flail Snail",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Flail Snail. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/flail-snail-cd3160d5ae89.webp",
+    "sha256": "0e8c6cb4300b03abc5adfe58951d6f96481683893cb8471129bca9f27cf2320a"
   },
   {
     "key": "flame dragon wyrmling",
