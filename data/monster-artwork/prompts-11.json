@@ -123,25 +123,33 @@
     "key": "serpentine lamia",
     "name": "Serpentine Lamia",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Serpentine Lamia, creature type monstrosity, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/serpentine-lamia-8760001ad71a.webp",
+    "sha256": "798e7ff736e6fa1cda5eff9bbb2461062d6fa82e9bd47b41664fc15022df6914"
   },
   {
     "key": "serpopard",
     "name": "Serpopard",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Serpopard, creature type monstrosity, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/serpopard-46baa98bfe34.webp",
+    "sha256": "0939803feaad694c1a7449fe7362580a8996fcea14cf7ca1a2db43fd20a559a4"
   },
   {
     "key": "servant of the unsated god",
     "name": "Servant of the Unsated God",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Servant of the Unsated God, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/servant-of-the-unsated-god-1d9594f0b243.webp",
+    "sha256": "7a5cca7d74843b3619124f4e2f01dada01e5cfd4efbdfc020e29e30c55e94013"
   },
   {
     "key": "servant of the vine",
     "name": "Servant of the Vine",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Servant of the Vine, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/servant-of-the-vine-cbf511f20785.webp",
+    "sha256": "af3ac2db72393ed16a70e5dbecd38eb1105c661f26dbc20631be631e59196976"
   },
   {
     "key": "servant of yig",
