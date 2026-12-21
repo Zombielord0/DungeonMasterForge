@@ -3,19 +3,25 @@
     "key": "zoog",
     "name": "Zoog",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zoog, creature type aberration, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zoog-fd92a10d090b.webp",
+    "sha256": "b46467d7df789e2869bb882f4b10254db0055159cb5470900d294fda9c05938b"
   },
   {
     "key": "zoryas",
     "name": "Zoryas",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zoryas, creature type celestial, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zoryas-e83e0acfca52.webp",
+    "sha256": "8924ecdcbdc5779546c7a098d2339392fa9f8abafff3d81f3db6e5985e767e8e"
   },
   {
     "key": "zouyu",
     "name": "Zouyu",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Zouyu, creature type monstrosity, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/zouyu-48641743e98c.webp",
+    "sha256": "e98464487544b353d078bf3a1c81e7ac560814a54d3afe2f44f5a195996aeaf4"
   },
   {
     "key": "zuggtmoy",
