@@ -829,31 +829,41 @@
     "key": "gnoll pack lord",
     "name": "Gnoll Pack Lord",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnoll Pack Lord, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnoll-pack-lord-5edebf271c8a.webp",
+    "sha256": "9b87e87a91c87480dee6dbc93c3e37943307bbaae9bce500a29d0f7ba5c03836"
   },
   {
     "key": "gnoll slaver",
     "name": "Gnoll Slaver",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnoll Slaver, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnoll-slaver-5f92167e0156.webp",
+    "sha256": "26b1a28dc401eb26b2a663d78a589b9147922242b2782165b8e7f8a16d6f6152"
   },
   {
     "key": "gnoll warrior",
     "name": "Gnoll Warrior",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnoll Warrior, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnoll-warrior-e51568acee2d.webp",
+    "sha256": "3ea61c9814153f1a825f592e9755967954eab43f91d38761c80a0d30c588a593"
   },
   {
     "key": "gnoll witherling",
     "name": "Gnoll Witherling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnoll Witherling. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnoll-witherling-dd3fa43eb5cd.webp",
+    "sha256": "df980fa6d4339c55985dd294ed410913050f4e482d677eefdf8418aff67433c2"
   },
   {
     "key": "gnome, deep (svirfneblin)",
     "name": "Gnome, Deep (Svirfneblin)",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Gnome, Deep (Svirfneblin), creature type humanoid, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/gnome-deep-svirfneblin-4de7e6022d50.webp",
+    "sha256": "78af7c687454bb529d4911d6a0fa2ec7bd1ff9ecdccc3de2b960744981b809dc"
   },
   {
     "key": "gnyan",
