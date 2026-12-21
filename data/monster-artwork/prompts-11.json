@@ -1499,25 +1499,33 @@
     "key": "springvale's specter",
     "name": "Springvale's Specter",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Springvale's Specter, creature type undead, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/springvales-specter-84fc2e16bfed.webp",
+    "sha256": "3e8dbdba64c1ceda292504fb6b4a98e77aa8e2f3f83c2eb16e17c3f5a22728d2"
   },
   {
     "key": "sprite",
     "name": "Sprite",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sprite, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sprite-b07284057c22.webp",
+    "sha256": "e3c8ba552514e26ffc912ad6cf2ff88c2e6079415871b052d4184185ee0e3d12"
   },
   {
     "key": "sprite skirmisher",
     "name": "Sprite Skirmisher",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Sprite Skirmisher, creature type fey, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/sprite-skirmisher-47b6251c7549.webp",
+    "sha256": "2b2abb22a5417245f53169eea602bebc9ad6b6fac5e15e02c40316b32e497491"
   },
   {
     "key": "spurred water skate",
     "name": "Spurred Water Skate",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Spurred Water Skate, creature type beast, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/spurred-water-skate-59d6b56ec03e.webp",
+    "sha256": "2a879d70716877cc8244f29ccd9d723d15ad642cdcb5b669f15a692e6e2d5a4a"
   },
   {
     "key": "spy",
