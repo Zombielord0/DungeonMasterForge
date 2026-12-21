@@ -1861,25 +1861,33 @@
     "key": "phoenixborn sorcerer",
     "name": "Phoenixborn Sorcerer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Phoenixborn Sorcerer, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/phoenixborn-sorcerer-8f0ff6a8172b.webp",
+    "sha256": "d7ef50290d56e391c5cc9517a4fb65bc1cedeb500a4018ef6f6b84ffeb3c71b6"
   },
   {
     "key": "phylaskia",
     "name": "Phylaskia",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Phylaskia. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/phylaskia-80fdc0471d5f.webp",
+    "sha256": "865c1f437e4d52d9906509baa44a8b16b059a3493109cd32eef17bf17499acdc"
   },
   {
     "key": "piasa",
     "name": "Piasa",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Piasa, creature type dragon, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/piasa-6c41fdb41d4f.webp",
+    "sha256": "580cc09a026884752ca5f4b61dc0403de1aefc3ddf0bfca39c980911c03f6500"
   },
   {
     "key": "piercer",
     "name": "Piercer",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Piercer, creature type aberration, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/piercer-efe2e4f1c5ad.webp",
+    "sha256": "84dc70fdd02a11e6c479cc3403beddb914d7a7d4f82c3c84c74bfb9a43dc28f4"
   },
   {
     "key": "pillar of the lost magocracy",
