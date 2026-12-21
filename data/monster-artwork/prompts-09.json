@@ -83,25 +83,33 @@
     "key": "mydnari",
     "name": "Mydnari",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Mydnari, creature type humanoid, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/mydnari-bc1e13101df5.webp",
+    "sha256": "4cd135a925713e6c760d87e1917c1fb8b08e69c88c2d47ca5c08de00ab3fcbb1"
   },
   {
     "key": "myling",
     "name": "Myling",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Myling, creature type undead, size small. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/myling-872390abe0f4.webp",
+    "sha256": "17f953877c3142707be3bc4b7ee677dfe516e409da63e623de894a500b95fcf3"
   },
   {
     "key": "myrmex",
     "name": "Myrmex",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Myrmex, creature type elemental, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/myrmex-a013fcd6c137.webp",
+    "sha256": "39fac80f9b7266a1f4aa8c1d10eeef98068a04ef84de8d6fc852492ab08336c9"
   },
   {
     "key": "myrmex speaker",
     "name": "Myrmex Speaker",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Myrmex Speaker, creature type elemental, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/myrmex-speaker-ab8e5d43b1cc.webp",
+    "sha256": "6adc67b4dc8e5cc2bf6739b43a6afc8c9409f156e2ecb3bab2a57bdc4ecc93a6"
   },
   {
     "key": "myrmex, young",
