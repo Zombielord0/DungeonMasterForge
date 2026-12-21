@@ -907,25 +907,33 @@
     "key": "topaz greatwyrm",
     "name": "Topaz Greatwyrm",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Topaz Greatwyrm. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/topaz-greatwyrm-5af6b6b94f8e.webp",
+    "sha256": "e23bf9f7c1b8652a8c71b5844d58671bba228574ba1760023b26ec64368ebc11"
   },
   {
     "key": "tophet",
     "name": "Tophet",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tophet, creature type construct, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tophet-64cc1e3869e9.webp",
+    "sha256": "98862535903ea9b65d6a308d08efad456bd8c63cefd555aa25de80654cd153b7"
   },
   {
     "key": "torch mimic",
     "name": "Torch Mimic",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Torch Mimic, creature type monstrosity, size tiny. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/torch-mimic-3230b14da635.webp",
+    "sha256": "bf27c25b49aca91553c2df3ca3ca84e6f9e357765291615a5387277a75034f04"
   },
   {
     "key": "tormented qiqirn",
     "name": "Tormented Qiqirn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Tormented Qiqirn, creature type fiend, size large. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/tormented-qiqirn-d09fa9999f35.webp",
+    "sha256": "4de6890ed9ea5475b2eddbd1a287b218f92efa7a91e572d49980888a89b1d5a9"
   },
   {
     "key": "tortle",
