@@ -161,6 +161,30 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
     const tv = await dm.evaluate(() => { const d = currentMap; const f = liveTvFog(d); return f && f.length === d.W * d.H; });
     check("TV: with lighting on the TV gets the party's own fog mask", tv === true);
 
+    // the torch button and the flame marks on the DM's map (2026-12-22)
+    {
+      const J = JSON.stringify;
+      const tb = await dm.evaluate(() => ({ text: $("#liveDmLight").textContent.trim(), kind: $("#liveLightKind").value, kinds: [...$("#liveLightKind").options].map(o => o.value).join(), hint: $("#liveLightBody").textContent, sw: $("#liveLightOn").closest("label").textContent.trim() }));
+      check("torch: the DM's button reads Place torch, Torch is the kind it starts on, and the Lighting switch keeps its name", tb.text === "🔥 Place torch" && tb.kind === "torch" && /candle/.test(tb.kinds) && /custom/.test(tb.kinds) && /Place torch/.test(tb.hint) && !/Place light/.test(tb.hint) && /Lighting/.test(tb.sw), J(tb));
+      await dm.evaluate(() => { const L = liveLightOf(); L.on = true; L.lights = []; liveToolSet(null); liveLightChanged(); }); await dm.waitForTimeout(700);
+      const flame = sq => dm.evaluate(([x, y]) => { const ov = $("#mapOverlay"), d = currentMap, k = ov.width / (d.W * CS), px = ov.getContext("2d").getImageData(Math.floor(x * CS * k), Math.floor((TOP + y * CS) * k), Math.ceil(CS * k), Math.ceil(CS * k)).data; let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] > 200 && px[i + 1] > 90 && px[i + 1] < 235 && px[i + 2] < 110 && px[i + 3] > 200) n++; return n; }, sq);
+      const sq = await dm.evaluate(() => { const d = currentMap; for (let y = 2; y < d.H - 2; y++) for (let x = 2; x < d.W - 2; x++) if (d.grid[y * d.W + x] > 0 && !HOST.tokens.some(t => Math.abs(t.x - x) < 2 && Math.abs(t.y - y) < 2) && !liveDoorList(d).some(o => Math.abs(o.dr.x - x) < 2 && Math.abs(o.dr.y - y) < 2)) return [x, y]; return null; });
+      const pt = () => dm.evaluate(([x, y]) => { const cv = $("#mapCanvas"), d = currentMap, w = $("#mapWrap"), fx = (x + .5) * CS / (d.W * CS), fy = (TOP + (y + .5) * CS) / (d.H * CS + TOP); const r0 = cv.getBoundingClientRect(), wr = w.getBoundingClientRect(); w.scrollLeft += r0.left + fx * r0.width - (wr.left + wr.width / 2); w.scrollTop += r0.top + fy * r0.height - (wr.top + wr.height / 2); const r = cv.getBoundingClientRect(); return [r.left + fx * r.width, r.top + fy * r.height]; }, sq);
+      const before = await pl.evaluate(() => ({ keys: Object.keys(window.scene).sort().join(), n: window.nScene })), f0 = await flame(sq);
+      await dm.click("#liveDmLight"); let [x, y] = await pt(); await dm.mouse.click(x, y); await dm.waitForTimeout(200);
+      const placed = await dm.evaluate(() => liveLightOf().lights.map(l => [l.x, l.y, l.b, l.d]));
+      check("torch: with Place torch on, a click on the map still places a light there (a torch: 20 / 20)", placed.length === 1 && J(placed[0]) === J([sq[0], sq[1], 20, 20]), J([sq, placed]));
+      await dm.click("#liveDmLight"); await dm.waitForTimeout(250);
+      const f1 = await flame(sq), off = await dm.evaluate(() => MAPUI.liveTool || null);
+      check("torch: the placed light shows as a small flame on its square of the DM's map, with the tool put away too", f0 === 0 && f1 >= 6 && off === null, J([f0, f1, off]));
+      await pl.waitForFunction(n => window.nScene > n, before.n, { timeout: 8000 }).catch(() => {}); await pl.waitForTimeout(300);
+      const after = await pl.evaluate(() => ({ keys: Object.keys(window.scene).sort().join(), txt: JSON.stringify(window.scene) }));
+      check("torch: the scene a player gets is the same shape as before: no light positions, nothing about the mark", after.keys === before.keys && !/"lights"|"flame"|"torch"/.test(after.txt) && !Object.keys(JSON.parse(after.txt)).some(k => /light|torch/i.test(k)), J([before.keys, after.keys]));
+      await dm.click("#liveDmLight"); [x, y] = await pt(); await dm.mouse.click(x, y); await dm.waitForTimeout(200); await dm.click("#liveDmLight"); await dm.waitForTimeout(250);
+      const gone = await dm.evaluate(() => liveLightOf().lights.length), f2 = await flame(sq);
+      check("torch: clicking it again with Place torch on removes the light, and its flame goes", gone === 0 && f2 === 0, J([gone, f2]));
+    }
+
     check("no page errors", errs.length === 0, errs.join(" | "));
     if (errs.length) console.log(errs.join("\n"));
   } finally { await browser.close(); srv.kill(); }

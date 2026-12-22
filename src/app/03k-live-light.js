@@ -135,9 +135,23 @@ function liveLightDraw(g) {
     g.font = "600 " + Math.round(CS * .7) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     for (const o of liveDoorList(d)) { const e = mapDoorEdge(o.dr), isOpen = open.has(o.k); g.strokeStyle = isOpen ? "#6fd18c" : "#e0524a"; g.lineWidth = 4; g.beginPath(); g.moveTo(e[0].x * CS, e[0].y * CS); g.lineTo(e[1].x * CS, e[1].y * CS); g.stroke();
       if (locked.has(o.k)) { g.fillStyle = "#fff"; g.fillText("🔒", (e[0].x + e[1].x) / 2 * CS, (e[0].y + e[1].y) / 2 * CS); } }
-    g.font = "600 " + Math.round(CS * .8) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-    for (const l of L.lights) { g.fillStyle = "rgba(255,200,80,.18)"; g.beginPath(); g.arc((l.x + .5) * CS, (l.y + .5) * CS, (l.b + l.d) / 5 * CS, 0, 7); g.fill(); g.fillStyle = "#fff"; g.fillText("💡", (l.x + .5) * CS, (l.y + .5) * CS); }
+    for (const l of L.lights) { g.fillStyle = "rgba(255,200,80,.18)"; g.beginPath(); g.arc((l.x + .5) * CS, (l.y + .5) * CS, (l.b + l.d) / 5 * CS, 0, 7); g.fill(); } /* how far each placed light reaches */
   }
+  /* every placed light is a small flame on its square, whatever its kind (a saved light is only its square and its
+     reach). Smaller and in the corner when a token stands there. This is the DM's overlay: never sent, never exported. */
+  if (L.on && L.lights.length) {
+    const toks = mapCampaignTokens();
+    for (const l of L.lights) { const busy = toks.some(t => t.x === l.x && t.y === l.y); if (busy) liveFlameDraw(g, (l.x + .8) * CS, (l.y + .24) * CS, CS * .42); else liveFlameDraw(g, (l.x + .5) * CS, (l.y + .5) * CS, CS * .8); }
+  }
+  g.restore();
+}
+/* a torch flame s tall, centred on (cx, cy): an orange drop with a dark edge and a yellow heart, drawn as shapes so it
+   looks the same on every device and stays readable when the map is zoomed out */
+function liveFlameDraw(g, cx, cy, s) {
+  const drop = (h, w, base) => { const top = base - h; g.beginPath(); g.moveTo(cx, top); g.bezierCurveTo(cx + w * 1.5, base - h * .45, cx + w, base, cx, base); g.bezierCurveTo(cx - w, base, cx - w * 1.5, base - h * .45, cx, top); g.closePath(); };
+  g.save(); g.lineJoin = "round";
+  drop(s, s * .36, cy + s / 2); g.lineWidth = s * .14; g.strokeStyle = "rgba(45,16,2,.9)"; g.stroke(); g.fillStyle = "#f97316"; g.fill();
+  drop(s * .52, s * .19, cy + s / 2 - s * .06); g.fillStyle = "#fde047"; g.fill();
   g.restore();
 }
 function liveLightUi() {
