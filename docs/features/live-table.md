@@ -464,6 +464,7 @@ Only with dynamic lighting on.
   3. puts the heroes by the linked stairs (`tokFree`), with their token ids, lights and markers, and reveals that room if it was hidden;
   4. a live table follows by the usual map change (`liveSyncPeer`: a new map header, picture and scene). No new message.
 - **Players never learn a link exists:** no scene, picture or message carries `links`, the other map's id or its name before the DM uses the stairs. It also works with no table live.
+- **Exits (2026-12-22):** a link's end can also be an exit the DM placed on a saved map (`exits: [{ id, x, y, name }]` on the entry, read through `mapExitsOf`), for maps with no stairs and imported pictures. Run's button reads "Take the party to “map” (exit name)" and uses the same `mapFloorTake`. **Nothing about exits is ever sent:** not their squares, names or ids, in no scene, picture, patch, handout or TV picture. The DM's numbered marker is drawn on the DM's own overlay canvas only (`mapExitsDraw`). Check: `npm run test:exits` (port 8875). See `docs/features/dungeon-map.md`, "Exits".
 
 ### Choices made where the design left them open
 

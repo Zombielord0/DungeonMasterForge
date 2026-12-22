@@ -6,7 +6,15 @@
    moves the hero tokens to the linked stairs on the other map and opens that map in Run; a live table follows by the usual
    map change. Nothing about links is ever sent to a player or the TV: they only see the new map once the DM uses one.
    Links are always read through mapLinksOf, which ignores anything malformed, a missing map and missing stairs, and
-   mapLinksPrune removes those for good when a map is deleted or a link is set. Check: npm run test:live5c. */
+   mapLinksPrune removes those for good when a map is deleted or a link is set. Check: npm run test:live5c.
+
+   Exits (2026-12-22, docs/superpowers/specs/2026-12-22-map-exits-design.md): a place the DM marks on a saved map so maps
+   can be linked where there are no stairs (a dungeon too big for one map, an imported picture).
+     c.maps[i].exits = [{ id, x, y, name }]     at most MAP_EXIT_MAX, always read through mapExitsOf
+   A link's end is a "place": a staircase or an exit on that square (mapPlacesOfEntry). The Build box is "Linked maps":
+   Add an exit, then click a square (MAPEXIT, mapExitPick); rename, Move, Delete; the same picker stairs have. The DM sees
+   a numbered marker on their own map only (mapExitsDraw, on the overlay canvas). Exits belong to the saved entry, are
+   never part of the open map, and are never sent to a player, the TV or a file. Check: npm run test:exits. */
 const MAP_STAIR_CACHE = new Map(); /* a generated map's key -> its stairs (the dungeon is rebuilt from its settings once) */
 const MAP_ROOM_CAP = { small: 10, medium: 16, large: 24 };
 /* a saved map's key as the open map has it (fogKey of what opening it makes: the seed in capitals, the rooms that fit) */
@@ -44,6 +52,80 @@ function mapStairsOfEntry(m) {
   } catch { /* a saved map that can't be rebuilt has no stairs to link */ }
   return out;
 }
+/* ---- exits ---- */
+const MAP_EXIT_MAX = 24, MAP_EXIT_NAME_MAX = 40;
+function mapExitName(v) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, MAP_EXIT_NAME_MAX).trim() : ""; }
+/* how many squares a saved map has: [W, H], or null when its entry doesn't say */
+function mapEntryDims(m) {
+  if (!m || typeof m !== "object") return null;
+  if (m.kind === "drawn" || m.kind === "image") return Number.isInteger(m.W) && Number.isInteger(m.H) && m.W > 0 && m.H > 0 && m.W <= 1000 && m.H <= 1000 ? [m.W, m.H] : null;
+  const s = typeof m.size === "string" && Object.prototype.hasOwnProperty.call(MAP_SIZES, m.size) ? MAP_SIZES[m.size] : null;
+  return s ? [s[0], s[1]] : null;
+}
+/* a saved map's exits, cleaned: [{ id, x, y, name }]. Anything else in the save is ignored: a wrong shape, a square off the
+   map, an id or a square used twice, more than MAP_EXIT_MAX. Names are cut to MAP_EXIT_NAME_MAX. */
+function mapExitsOf(m) {
+  const dims = mapEntryDims(m); if (!dims || !Array.isArray(m.exits)) return [];
+  const out = [], ids = new Set(), at = new Set();
+  for (const e of m.exits.slice(0, 200)) {
+    if (out.length >= MAP_EXIT_MAX) break;
+    if (!e || typeof e !== "object" || typeof e.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9-]{0,39}$/.test(e.id) || !Number.isInteger(e.x) || !Number.isInteger(e.y) || e.x < 0 || e.y < 0 || e.x >= dims[0] || e.y >= dims[1]) continue;
+    const k = e.x + "," + e.y; if (ids.has(e.id) || at.has(k)) continue;
+    ids.add(e.id); at.add(k); out.push({ id: e.id, x: e.x, y: e.y, name: mapExitName(e.name) || "Exit" });
+  }
+  return out;
+}
+/* everything on a saved map a link can end at: its stairs, then its exits. { x, y, kind: "stairs" | "exit", dir, room, id, name } */
+function mapPlacesOfEntry(m) {
+  const ex = mapExitsOf(m), at = new Set(ex.map(e => e.x + "," + e.y));
+  return [...mapStairsOfEntry(m).filter(s => !at.has(s.x + "," + s.y)).map(s => ({ x: s.x, y: s.y, kind: "stairs", dir: s.dir, room: s.room, id: "", name: "" })), ...ex.map(e => ({ x: e.x, y: e.y, kind: "exit", dir: "", room: 0, id: e.id, name: e.name }))];
+}
+function mapPlaceText(p) { return p.kind === "exit" ? "Exit “" + p.name + "”" : mapStairText(p); }
+/* add an exit to a saved map at a square: the exit, or null (off the map, stairs or an exit already there, the map is full) */
+function mapExitAdd(c, m, x, y, name) {
+  const dims = mapEntryDims(m), ex = mapExitsOf(m);
+  if (!c || !dims || ex.length >= MAP_EXIT_MAX || !Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= dims[0] || y >= dims[1]) return null;
+  if (ex.some(e => e.x === x && e.y === y) || mapStairsOfEntry(m).some(s => s.x === x && s.y === y)) return null;
+  let n = ex.length + 1; while (ex.some(e => e.name === "Exit " + n)) n++;
+  const e = { id: uid("x"), x, y, name: mapExitName(name) || "Exit " + n };
+  m.exits = [...ex, e]; Store.save(c); return e;
+}
+function mapExitRename(c, m, id, name) {
+  const ex = mapExitsOf(m), e = ex.find(q => q.id === id), nm = mapExitName(name); if (!c || !e || !nm) return false;
+  e.name = nm; m.exits = ex; Store.save(c); return true;
+}
+/* move an exit to another square; a link it has goes with it, at both ends */
+function mapExitMove(c, m, id, x, y) {
+  const dims = mapEntryDims(m), ex = mapExitsOf(m), e = ex.find(q => q.id === id);
+  if (!c || !e || !dims || !Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= dims[0] || y >= dims[1]) return false;
+  if (ex.some(q => q !== e && q.x === x && q.y === y) || mapStairsOfEntry(m).some(s => s.x === x && s.y === y)) return false;
+  const ox = e.x, oy = e.y; mapLinksPrune(c); /* only links that hold are moved */
+  for (const l of Array.isArray(m.links) ? m.links : []) {
+    if (l.x !== ox || l.y !== oy) continue;
+    const o = c.maps.find(q => q && q.id === l.to);
+    for (const b of o && Array.isArray(o.links) ? o.links : []) if (b.to === m.id && b.tx === ox && b.ty === oy) { b.tx = x; b.ty = y; }
+    l.x = x; l.y = y;
+  }
+  e.x = x; e.y = y; m.exits = ex; Store.save(c); return true;
+}
+/* delete an exit; its link goes at both ends */
+function mapExitDelete(c, m, id) {
+  const ex = mapExitsOf(m), e = ex.find(q => q.id === id); if (!c || !e) return false;
+  mapLinkSet(c, m, e.x, e.y, null);
+  const rest = ex.filter(q => q !== e); if (rest.length) m.exits = rest; else delete m.exits;
+  mapLinksPrune(c); Store.save(c); return true;
+}
+/* why the square the DM clicked can't hold an exit ("" when it can). d: the map on screen, for its floor */
+function mapExitNo(m, d, x, y, skipId) {
+  const dims = mapEntryDims(m), ex = mapExitsOf(m);
+  if (!dims || x < 0 || y < 0 || x >= dims[0] || y >= dims[1] || x >= d.W || y >= d.H) return "Click a square on the map.";
+  if (d.kind !== "image" && !(d.grid[y * d.W + x] > 0)) return "An exit has to be on a floor square.";
+  if (mapStairsOfEntry(m).some(s => s.x === x && s.y === y) || (d.rooms || []).some(o => (o.icons || []).some(i => (i.m === "up" || i.m === "down") && i.x === x && i.y === y))) return "There are stairs on that square. Link the stairs themselves.";
+  if (ex.some(e => e.id !== skipId && e.x === x && e.y === y)) return "There is already an exit on that square.";
+  if (!skipId && ex.length >= MAP_EXIT_MAX) return "A map can have " + MAP_EXIT_MAX + " exits.";
+  return "";
+}
+
 /* the campaign's saved entry for the map that is open. Several entries can be the same map (a duplicate, the same dungeon
    at another level): the one the DM opened or saved last, then the one with the open map's name, then one that has links */
 function mapEntryFor(c, d) {
@@ -61,7 +143,11 @@ function mapEntryFor(c, d) {
    Returns { links: next's links, lost: the names of the maps whose link was removed } for the caller to tell the DM. */
 function mapLinksCarry(c, old, next) {
   const out = { links: [], lost: [] }; if (!c || !old || !Array.isArray(old.links)) return out;
-  const before = mapStairsOfEntry(old), after = mapStairsOfEntry(next), used = new Set(), at = s => s.x + "," + s.y, good = mapLinksOf(c, old), place = new Map();
+  const before = mapStairsOfEntry(old), after = mapStairsOfEntry(next), used = new Set(), at = s => s.x + "," + s.y, all = mapLinksOf(c, old), place = new Map();
+  /* an exit never moves by itself: its link stays on its square while the exit is still there, and is never given to a
+     staircase. Only links at stairs follow stairs. */
+  const exits = mapExitsOf(next), good = all.filter(l => l.kind !== "exit");
+  for (const l of all) if (l.kind === "exit") { const e = exits.find(t => t.x === l.x && t.y === l.y); if (e) place.set(l, e); }
   for (const l of good) { const s = after.find(t => t.x === l.x && t.y === l.y && t.dir === l.dir); if (s) { place.set(l, s); used.add(at(s)); } }
   const was = t => before.some(b => b.x === t.x && b.y === t.y && b.dir === t.dir); /* a staircase that was there already is not a moved one */
   /* moved inside its room: the staircases of that direction in that room, the nearest pairs first */
@@ -72,13 +158,13 @@ function mapLinksCarry(c, old, next) {
   /* any other move (along a corridor, into or out of a room, to another room): only when, on the whole map, exactly one
      staircase of that direction left its place (linked or not) and exactly one new place of that direction is free.
      Anything else is unclear, and the link is removed rather than guessed. */
-  const moved = new Set([...place.keys()].map(l => l.x + "," + l.y));
+  const moved = new Set([...place.keys()].filter(l => l.kind !== "exit").map(l => l.x + "," + l.y));
   for (const l of good) {
     if (place.has(l)) continue;
     const free = after.filter(t => t.dir === l.dir && !used.has(at(t)) && !was(t)), left = before.filter(b => b.dir === l.dir && !moved.has(at(b)) && !after.some(t => t.x === b.x && t.y === b.y && t.dir === b.dir));
     if (free.length === 1 && left.length === 1 && left[0].x === l.x && left[0].y === l.y) { place.set(l, free[0]); used.add(at(free[0])); moved.add(at(l)); }
   }
-  for (const l of good) {
+  for (const l of all) {
     const s = place.get(l);
     const back = (Array.isArray(l.target.links) ? l.target.links : []).find(q => q && q.to === old.id && q.x === l.tx && q.y === l.ty);
     if (s) { out.links.push({ x: s.x, y: s.y, to: l.to, tx: l.tx, ty: l.ty }); if (back) { back.tx = s.x; back.ty = s.y; } }
@@ -86,16 +172,17 @@ function mapLinksCarry(c, old, next) {
   }
   return out;
 }
-/* a saved map's links that still hold: well-formed, the other map is still in this campaign (and is another map), and both
-   staircases still exist. One link a staircase. Each comes with the other map's entry and this staircase's direction. */
+/* a saved map's links that still hold: well-formed, the other map is still in this campaign (and is another map), and a
+   staircase or an exit still exists at both ends. One link a place. Each comes with the other map's entry, what this end
+   is (kind "stairs" with its direction, or "exit" with its name) and what the other end is. */
 function mapLinksOf(c, m) {
   if (!c || !m || typeof m !== "object" || !Array.isArray(m.links) || !Array.isArray(c.maps)) return [];
-  const out = [], seen = new Set(), mine = mapStairsOfEntry(m), int = v => Number.isInteger(v) && v >= 0 && v < 1000;
+  const out = [], seen = new Set(), mine = mapPlacesOfEntry(m), int = v => Number.isInteger(v) && v >= 0 && v < 1000;
   for (const l of m.links.slice(0, 60)) {
     if (!l || typeof l !== "object" || !int(l.x) || !int(l.y) || !int(l.tx) || !int(l.ty) || typeof l.to !== "string" || !l.to || l.to.length > 80 || l.to === m.id || seen.has(l.x + "," + l.y)) continue;
     const target = c.maps.find(o => o && typeof o === "object" && o.id === l.to && o !== m), here = mine.find(s => s.x === l.x && s.y === l.y); if (!target || !here) continue;
-    const there = mapStairsOfEntry(target).find(s => s.x === l.tx && s.y === l.ty); if (!there) continue;
-    seen.add(l.x + "," + l.y); out.push({ x: l.x, y: l.y, to: l.to, tx: l.tx, ty: l.ty, target, dir: here.dir, room: here.room, toRoom: there.room });
+    const there = mapPlacesOfEntry(target).find(s => s.x === l.tx && s.y === l.ty); if (!there) continue;
+    seen.add(l.x + "," + l.y); out.push({ x: l.x, y: l.y, to: l.to, tx: l.tx, ty: l.ty, target, dir: here.dir, room: here.room, toRoom: there.room, kind: here.kind, name: here.name, toKind: there.kind, toName: there.name });
   }
   return out;
 }
@@ -111,8 +198,8 @@ function mapLinksPrune(c) {
   }
   return changed;
 }
-/* link the stairs at (x,y) on map a to the stairs at (tx,ty) on map b, both ways; b null takes the link away. A staircase
-   leads to one place, so older links at either staircase go first, with their way back. */
+/* link the place (stairs or an exit) at (x,y) on map a to the place at (tx,ty) on map b, both ways; b null takes the link
+   away. A place leads to one place, so older links at either end go first, with their way back. */
 function mapLinkSet(c, a, x, y, b, tx, ty) {
   if (!c || !a) return false;
   const cut = (m, sx, sy) => {
@@ -121,7 +208,7 @@ function mapLinkSet(c, a, x, y, b, tx, ty) {
     const o = c.maps.find(q => q && q.id === old.to); if (o && Array.isArray(o.links)) o.links = o.links.filter(l => !(l && l.to === m.id && l.x === old.tx && l.y === old.ty));
   };
   cut(a, x, y);
-  if (b && b !== a && mapStairsOfEntry(a).some(s => s.x === x && s.y === y) && mapStairsOfEntry(b).some(s => s.x === tx && s.y === ty)) {
+  if (b && b !== a && mapPlacesOfEntry(a).some(s => s.x === x && s.y === y) && mapPlacesOfEntry(b).some(s => s.x === tx && s.y === ty)) {
     cut(b, tx, ty);
     a.links = [...(Array.isArray(a.links) ? a.links : []), { x, y, to: b.id, tx, ty }];
     b.links = [...(Array.isArray(b.links) ? b.links : []), { x: tx, y: ty, to: a.id, tx: x, ty: y }];
@@ -131,56 +218,125 @@ function mapLinkSet(c, a, x, y, b, tx, ty) {
 }
 function mapStairText(s) { return "Stairs " + s.dir + (s.room ? " in room " + s.room : " at " + s.x + ", " + s.y); }
 
-/* ---- Build: the Floors box under Save to campaign ---- */
+/* ---- Build: the Linked maps box under Save to campaign ---- */
 let mapFloorsTimer = 0;
+const MAPEXIT = { mode: null }; /* picking a square on the map: { kind: "add" } or { kind: "move", id }, Build only */
 function mapFloorsSoon() { if (typeof MAPMODE === "undefined" || MAPMODE.m !== "build") return; clearTimeout(mapFloorsTimer); mapFloorsTimer = setTimeout(mapFloorsUi, 200); }
+function mapExitMode(mode) {
+  MAPEXIT.mode = mode || null; $("#mapWrap").classList.toggle("exit-pick", !!MAPEXIT.mode);
+  $("#mapFloors").dataset.sig = ""; mapFloorsUi(); mapOverlayDraw();
+}
 function mapFloorsUi() {
   const box = $("#mapFloors"); if (!box) return;
   const d = currentMap, c = curCampForMap();
-  const set = html => { box.hidden = !html; if (box.dataset.sig !== html) { box.dataset.sig = html; box.innerHTML = html; } };
-  if (!d || !c || d.kind === "image" || Store.readOnly) return set("");
-  const entry = mapEntryFor(c, d), head = `<div class="lbl">Floors</div>`;
-  if (!entry) { /* only worth a line when this map has stairs at all */
-    const has = d.kind === "drawn" ? (d.rec.icons || []).length || d.rooms.some(o => (o.icons || []).some(i => i.m === "up" || i.m === "down")) : d.rooms.some(o => (o.icons || []).some(i => i.m === "up" || i.m === "down"));
-    return set(has ? head + `<p class="hint" style="margin:0">Save this map to the campaign, and you can link its stairs to the stairs on another of the campaign's saved maps.</p>` : "");
-  }
-  const stairs = mapStairsOfEntry(entry); if (!stairs.length) return set("");
-  const others = c.maps.filter(m => m && typeof m === "object" && typeof m.id === "string" && m !== entry && mapEntryKey(m) !== mapEntryKey(entry)).map(m => ({ m, st: mapStairsOfEntry(m) })).filter(o => o.st.length).slice(0, 40);
-  if (!others.length) return set(head + `<p class="hint" style="margin:0">Save another map with stairs to “${esc(c.name)}” to link this map's stairs to it.</p>`);
+  const set = html => { box.hidden = !html; if (box.dataset.sig !== html || (!html && box.firstChild)) { box.dataset.sig = html; box.innerHTML = html; } }; /* an empty box holds nothing, hidden or not */
+  if (!d || !c || Store.readOnly) return set("");
+  const entry = mapEntryFor(c, d), head = `<div class="lbl">Linked maps</div>`;
+  if (!entry) return set(head + `<p class="hint" style="margin:0">Save this map to “${esc(c.name)}” first. Then you can add exits to it here, and link its exits and stairs to another of the campaign's saved maps.</p>`);
+  const places = mapPlacesOfEntry(entry), exits = places.filter(p => p.kind === "exit"), pick = MAPEXIT.mode;
+  const others = c.maps.filter(m => m && typeof m === "object" && typeof m.id === "string" && m !== entry && mapEntryKey(m) !== mapEntryKey(entry)).map(m => ({ m, st: mapPlacesOfEntry(m) })).filter(o => o.st.length).slice(0, 40);
   const links = mapLinksOf(c, entry);
-  const rows = stairs.map((s, i) => {
+  const picker = (s, i, label) => {
+    if (!others.length) return "";
     const l = links.find(q => q.x === s.x && q.y === s.y), cur = l ? `${l.to}|${l.tx}|${l.ty}` : "";
-    const opts = others.map(o => o.st.map(t => { const v = `${o.m.id}|${t.x}|${t.y}`; return `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(o.m.name || "Untitled map")}: ${esc(mapStairText(t).toLowerCase())}</option>`; }).join("")).join("");
-    return `<div class="map-floor-row"><label for="mapFloor${i}">${esc(mapStairText(s))} lead to</label><select id="mapFloor${i}" data-floor="${s.x},${s.y}" aria-label="${esc(mapStairText(s))} lead to" autocomplete="off"><option value="">Not linked</option>${opts}</select></div>`;
+    const opts = others.map(o => o.st.map(t => { const v = `${o.m.id}|${t.x}|${t.y}`; return `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(o.m.name || "Untitled map")}: ${esc(t.kind === "exit" ? "exit “" + t.name + "”" : mapStairText(t).toLowerCase())}</option>`; }).join("")).join("");
+    return `<select id="mapFloor${i}" data-floor="${s.x},${s.y}" aria-label="${esc(label)}" autocomplete="off"><option value="">Not linked</option>${opts}</select>`;
+  };
+  const rows = places.map((s, i) => {
+    if (s.kind !== "exit") { const sel = picker(s, i, mapStairText(s) + " lead to"); return sel ? `<div class="map-floor-row"><label for="mapFloor${i}">${esc(mapStairText(s))} lead to</label>${sel}</div>` : ""; }
+    const n = exits.indexOf(s) + 1, sel = picker(s, i, "Exit " + n + ", “" + s.name + "”, leads to");
+    return `<div class="map-floor-row map-exit-row"><label for="mapExitName${n}"><span class="map-exit-num" aria-hidden="true">${n}</span> Exit ${n}: its name</label><input type="text" id="mapExitName${n}" data-exit-name="${esc(s.id)}" value="${esc(s.name)}" maxlength="${MAP_EXIT_NAME_MAX}" autocomplete="off">${sel ? `<label for="mapFloor${i}">Leads to</label>${sel}` : ""}<div class="map-exit-acts"><button class="btn sm" type="button" data-exit-move="${esc(s.id)}" aria-pressed="${pick && pick.kind === "move" && pick.id === s.id ? "true" : "false"}" title="Then click the square on the map it should be on. A link it has is kept.">Move</button><button class="btn sm" type="button" data-exit-del="${esc(s.id)}" title="Removes this exit, and its link at both ends">Delete</button></div></div>`;
   }).join("");
+  const foot = pick
+    ? `<p class="hint map-exit-pick" role="status" style="margin:0 0 6px">Click a square on the map ${pick.kind === "move" ? "to move the exit there" : "for the new exit"}.</p><button class="btn" type="button" id="mapExitCancel">Cancel</button>`
+    : `<button class="btn" type="button" id="mapExitAdd"${exits.length >= MAP_EXIT_MAX ? " disabled" : ""} title="For a way on to another map where there are no stairs: a corridor that runs off the map, a cave mouth. Press this, then click its square on the map.">＋ Add an exit</button>`;
   /* a generated map's stairs move with the party's level and size: the box shows the saved entry's, so say when the map on screen differs */
-  const moved = d.kind !== "drawn" && (+entry.level !== +d.params.level || +entry.party !== +d.params.party);
-  set(head + rows + `<p class="hint" style="margin:0">${moved ? "These are the stairs as this map was last saved. Save it again to link the stairs as they are now. " : ""}Linked stairs give you a “Take the party” button in Run. Players never see the links.</p>`);
+  const moved = d.kind !== "drawn" && d.kind !== "image" && mapStairsOfEntry(entry).length > 0 && (+entry.level !== +d.params.level || +entry.party !== +d.params.party);
+  const none = places.length && !others.length ? `Save another map to “${esc(c.name)}” to link this map's ${exits.length ? "exits" : "stairs"}${exits.length && exits.length < places.length ? " and stairs" : ""} to its exits or stairs. ` : "";
+  set(head + rows + foot + `<p class="hint" style="margin:6px 0 0">${moved ? "These are the stairs as this map was last saved. Save it again to link the stairs as they are now. " : ""}${none}A linked exit or staircase gives you a “Take the party” button in Run. Only you see exits and links: players and the TV never do.</p>`);
+}
+/* the map on screen was pressed while an exit's square is being picked: true when the press was used */
+function mapExitPick(e) {
+  const mode = MAPEXIT.mode; if (!mode) return false;
+  if (typeof MAPMODE === "undefined" || MAPMODE.m !== "build" || !currentMap) { MAPEXIT.mode = null; $("#mapWrap").classList.remove("exit-pick"); return false; }
+  if (e.button !== 0) return false;
+  const d = currentMap, c = curCampForMap(), entry = c && !Store.readOnly ? mapEntryFor(c, d) : null, cell = canvasCell(e);
+  if (!entry) { mapExitMode(null); return true; }
+  const no = !cell || !cell.inGrid ? "Click a square on the map." : mapExitNo(entry, d, cell.x, cell.y, mode.kind === "move" ? mode.id : "");
+  if (no) { toast(no); return true; }
+  if (mode.kind === "move") {
+    const ok = mapExitMove(c, entry, mode.id, cell.x, cell.y); mapExitMode(null); liveFloorUi();
+    toast(ok ? "Exit moved." + (mapLinksOf(c, entry).some(l => l.x === cell.x && l.y === cell.y) ? " Its link is kept." : "") : "Couldn't move that exit.");
+    return true;
+  }
+  const ex = mapExitAdd(c, entry, cell.x, cell.y, ""); mapExitMode(null);
+  if (!ex) { toast("Couldn't add an exit there."); return true; }
+  toast("Exit added. Give it a short name, such as “East corridor”.");
+  /* after the press has finished, so the click itself doesn't take the focus away again */
+  setTimeout(() => { const inp = [...$("#mapFloors").querySelectorAll("[data-exit-name]")].find(el => el.dataset.exitName === ex.id); if (inp) { inp.focus(); inp.select(); } }, 30);
+  return true;
+}
+/* the DM's own markers for this map's exits, on the overlay canvas over the map (never on a picture that is sent or saved) */
+function mapExitsDraw(g) {
+  const d = currentMap; if (!d || typeof MAPMODE === "undefined" || MAPMODE.m === "list") return;
+  const c = curCampForMap(), entry = c ? mapEntryFor(c, d) : null, ex = entry ? mapExitsOf(entry) : []; if (!ex.length) return;
+  g.save(); g.font = "bold 11px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 3;
+  ex.forEach((e, i) => {
+    if (e.x >= d.W || e.y >= d.H) return;
+    const cx = e.x * CS + CS / 2, cy = TOP + e.y * CS + CS / 2, moving = MAPEXIT.mode && MAPEXIT.mode.kind === "move" && MAPEXIT.mode.id === e.id;
+    g.beginPath(); g.arc(cx, cy, CS * .42, 0, 7); g.fillStyle = moving ? "#e8a33d" : "#12324a"; g.fill(); g.lineWidth = 1.5; g.strokeStyle = "#fff"; g.stroke();
+    g.fillStyle = moving ? "#12324a" : "#fff"; g.fillText(String(i + 1), cx, cy + .5);
+  });
+  g.restore();
 }
 $("#mapFloors").addEventListener("change", e => {
+  const c = curCampForMap(), entry = c && currentMap ? mapEntryFor(c, currentMap) : null;
+  const inp = e.target.closest("input[data-exit-name]");
+  if (inp) {
+    if (entry && !mapExitRename(c, entry, inp.dataset.exitName, inp.value)) toast("An exit needs a name.");
+    $("#mapFloors").dataset.sig = ""; mapFloorsUi(); liveFloorUi(); return;
+  }
   const s = e.target.closest("select[data-floor]"); if (!s) return;
-  const c = curCampForMap(), entry = c && currentMap ? mapEntryFor(c, currentMap) : null; if (!entry) { mapFloorsUi(); return; }
+  if (!entry) { mapFloorsUi(); return; }
   const [x, y] = s.dataset.floor.split(",").map(Number), v = s.value.split("|"), ty = +v.pop(), tx = +v.pop(), to = v.join("|");
   const target = s.value ? c.maps.find(m => m && m.id === to) : null;
   mapLinkSet(c, entry, x, y, target || null, tx, ty);
   $("#mapFloors").dataset.sig = ""; mapFloorsUi(); liveFloorUi();
-  toast(target && mapLinksOf(c, entry).some(l => l.x === x && l.y === y) ? `Linked to “${target.name || "Untitled map"}”, both ways.` : "Stairs not linked.");
+  toast(target && mapLinksOf(c, entry).some(l => l.x === x && l.y === y) ? `Linked to “${target.name || "Untitled map"}”, both ways.` : "Not linked now.");
   if (typeof activeId !== "undefined" && activeId === c.id && typeof renderTracker === "function" && ($("section.view.active") || {}).id === "view-tracker") renderTracker();
 });
-$("#mapCampaign").addEventListener("change", () => { mapFloorsUi(); liveFloorUi(); });
-$("#mapSave").addEventListener("click", () => { mapFloorsUi(); liveFloorUi(); }); /* after the save itself (registered later) */
+$("#mapFloors").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest("input[data-exit-name]")) { e.preventDefault(); e.target.blur(); } });
+$("#mapFloors").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "mapExitAdd") { mapExitMode({ kind: "add" }); const k = $("#mapExitCancel"); if (k) k.focus(); return; }
+  if (b.id === "mapExitCancel") { mapExitMode(null); const a = $("#mapExitAdd"); if (a) a.focus(); return; }
+  const c = curCampForMap(), entry = c && currentMap ? mapEntryFor(c, currentMap) : null; if (!entry) { mapFloorsUi(); return; }
+  if (b.dataset.exitMove) { const on = MAPEXIT.mode && MAPEXIT.mode.kind === "move" && MAPEXIT.mode.id === b.dataset.exitMove; mapExitMode(on ? null : { kind: "move", id: b.dataset.exitMove }); return; }
+  if (b.dataset.exitDel) {
+    const was = mapLinksOf(c, entry).length; if (MAPEXIT.mode) MAPEXIT.mode = null;
+    if (mapExitDelete(c, entry, b.dataset.exitDel)) toast("Exit deleted." + (mapLinksOf(c, entry).length < was ? " Its link was removed at both ends." : ""));
+    mapExitMode(null); liveFloorUi();
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && MAPEXIT.mode) mapExitMode(null); });
+$("#mapCampaign").addEventListener("change", () => { MAPEXIT.mode = null; $("#mapWrap").classList.remove("exit-pick"); mapFloorsUi(); liveFloorUi(); });
+$("#mapSave").addEventListener("click", () => { mapFloorsUi(); liveFloorUi(); mapOverlayDraw(); }); /* after the save itself (registered later) */
 
-/* ---- Run: Take the party down / up ---- */
+/* ---- Run: Take the party down / up, or through an exit ---- */
 let mapFloorBusy = false;
 function liveFloorUi() {
   const box = $("#liveFloorBox"); if (!box) return;
   const d = currentMap, c = curCampForMap(), run = typeof MAPMODE !== "undefined" && MAPMODE.m === "run";
-  const entry = run && d && c && d.kind !== "image" ? mapEntryFor(c, d) : null, links = entry ? mapLinksOf(c, entry).slice(0, 12) : [];
-  const html = links.map((l, i) => `<button class="btn" type="button" data-live-floor="${i}" title="Moves the heroes' tokens to the linked stairs and opens that map here. Players at a live table follow.">🪜 Take the party ${l.dir === "up" ? "up" : "down"} to “${esc(l.target.name || "Untitled map")}”${links.length > 1 ? esc(" (" + mapStairText(l).toLowerCase() + ")") : ""}</button>`).join("");
+  if (MAPEXIT.mode && run) { MAPEXIT.mode = null; $("#mapWrap").classList.remove("exit-pick"); } /* picking a square is Build's */
+  const entry = run && d && c ? mapEntryFor(c, d) : null, links = entry ? mapLinksOf(c, entry).slice(0, 12) : [];
+  const html = links.map((l, i) => `<button class="btn" type="button" data-live-floor="${i}" title="Moves the heroes' tokens to the linked place and opens that map here. Players at a live table follow.">${l.kind === "exit"
+    ? `🚪 Take the party to “${esc(l.target.name || "Untitled map")}” (${esc(l.name)})`
+    : `🪜 Take the party ${l.dir === "up" ? "up" : "down"} to “${esc(l.target.name || "Untitled map")}”${links.length > 1 ? esc(" (" + mapStairText(l).toLowerCase() + ")") : ""}`}</button>`).join("");
   box.hidden = !html; if (box.dataset.sig !== html) { box.dataset.sig = html; box.innerHTML = html; }
 }
-/* The heroes leave this map and stand by the linked stairs on the other one, which opens in Run. Their tokens keep their
-   ids (so movement permissions and this turn's movement stay theirs), lights, markers and facing. */
+/* The heroes leave this map and stand by the linked stairs or exit on the other one, which opens in Run. Their tokens keep
+   their ids (so movement permissions and this turn's movement stay theirs), lights, markers and facing. They arrive
+   together at the place, not in formation. */
 async function mapFloorTake(i) {
   const d = currentMap, c = curCampForMap(); if (mapFloorBusy || !d || !c || MAPMODE.m !== "run") return false;
   const entry = mapEntryFor(c, d), l = entry ? mapLinksOf(c, entry)[i] : null; if (!l) { liveFloorUi(); return false; }
@@ -199,10 +355,18 @@ async function mapFloorTake(i) {
     }
     mapMode("run"); hostLoad(currentMap);
     const nd = currentMap, same = (a, b) => a.id === b.id || (a.partyId !== undefined && a.partyId === b.partyId) || (a.partyId === undefined && b.partyId === undefined && a.name === b.name);
+    const tx = Math.min(l.tx, nd.W - 1), ty = Math.min(l.ty, nd.H - 1);
     HOST.tokens = HOST.tokens.filter(t => !(t.kind === "pc" && heroes.some(h => same(h, t)))); /* an older copy of a hero left on that map */
-    for (const h of heroes) { const [x, y] = tokFree(l.tx, l.ty); HOST.tokens.push({ ...h, x, y, campaignId: c.id }); }
-    /* the place they arrive is shown, as a new map's entrance is */
-    if (HOST.fog && HOST.fog[l.ty * nd.W + l.tx] !== 1) { fogSnap(); fogRevealRoom(nd, HOST.fog, l.tx, l.ty); HOST.fog[l.ty * nd.W + l.tx] = 1; }
+    let first = null;
+    for (const h of heroes) { const [x, y] = tokFree(tx, ty); first = first || [x, y]; HOST.tokens.push({ ...h, x, y, campaignId: c.id }); }
+    /* the place they arrive is shown, as a new map's entrance is: the room or stretch of corridor it is in; on an imported
+       picture the area its walls enclose, or a small circle. An exit on a square that is no longer floor shows where the
+       heroes ended up instead. */
+    if (HOST.fog && HOST.fog[ty * nd.W + tx] !== 1) {
+      fogSnap();
+      if (!fogRevealRoom(nd, HOST.fog, tx, ty) && first) fogRevealRoom(nd, HOST.fog, first[0], first[1]);
+      HOST.fog[ty * nd.W + tx] = 1;
+    }
     LIVE_LC = null; tokChanged(); liveUi();
     toast(`The party is on “${l.target.name || "Untitled map"}” now.` + (LIVE.role === "dm" ? " The players' screens follow." : ""));
     return true;

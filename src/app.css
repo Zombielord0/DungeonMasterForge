@@ -205,7 +205,13 @@ ul.plain{margin:4px 0 0;padding-left:20px}
 .live-floors{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .live-floors[hidden],.map-floors[hidden]{display:none}
 .map-floors .map-floor-row{display:grid;gap:4px;margin:0 0 8px}
-.map-floors select{width:100%;min-width:0}
+.map-floors select,.map-floors input[type=text]{width:100%;min-width:0;box-sizing:border-box}
+.map-floors .map-exit-row{padding:8px;border:1px solid rgba(232,163,61,.25);border-radius:6px}
+.map-floors .map-exit-acts{display:flex;flex-wrap:wrap;gap:6px}
+.map-floors .map-exit-num{display:inline-block;min-width:1.5em;padding:0 .3em;border-radius:1em;background:#12324a;border:1px solid #fff;color:#fff;font-weight:700;text-align:center;line-height:1.5}
+.map-wrap.exit-pick,.map-wrap.exit-pick canvas{cursor:crosshair}
+.map-floors input[type=text]{font-family:"Crimson Pro",Georgia,serif;letter-spacing:0;text-transform:none;font-size:16px}
+@media (pointer:coarse){.map-floors .btn{min-height:44px}}
 @media (pointer:coarse){.live-floors .btn{min-height:44px}}
 .live-shapes{display:flex;flex-wrap:wrap;gap:6px}
 .live-num{display:inline-flex;align-items:center;gap:4px}

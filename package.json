@@ -117,6 +117,7 @@
     "test:live5a": "node tools/build.mjs --quiet && node test/e2e/live-table5a.cjs",
     "test:live5b": "node tools/build.mjs --quiet && node test/e2e/live-table5b.cjs",
     "test:live5c": "node tools/build.mjs --quiet && node test/e2e/live-table5c.cjs",
+    "test:exits": "node tools/build.mjs --quiet && node test/e2e/map-exits.cjs",
     "test:live-qa": "node tools/build.mjs --quiet && node test/e2e/live-qa.cjs",
     "test:pulse": "node tools/build.mjs --quiet && node test/e2e/pulse.cjs",
     "test:fight": "node tools/build.mjs --quiet && node test/e2e/fight.cjs",

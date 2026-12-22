@@ -1,0 +1,348 @@
+// Map exits: linking maps without stairs (docs/superpowers/specs/2026-12-22-map-exits-design.md).
+// Run with:  npm run test:exits
+// The DM hosts Velmor with one player, Pia. The DM adds exits to saved maps (a generated one, a drawn one, an imported
+// picture), links them to exits and to stairs on other saved maps, and takes the party through them. Everything the DM's
+// page sends to the player, the picture made for players, the TV's picture and the exported files are checked to hold
+// nothing about an exit.
+// Builds the portal with the stand-in sign-in and starts the local copy on port 8875.
+const { spawn } = require("child_process"), path = require("path");
+const { chromium } = require("playwright");
+const ROOT = path.join(__dirname, "..", ".."), PORT = 8875, URL = `http://localhost:${PORT}/`;
+let fails = 0;
+const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
+const j = v => JSON.stringify(v);
+(async () => {
+  require("esbuild").buildSync({ absWorkingDir: ROOT, entryPoints: ["src/portal.js"], bundle: true, format: "esm", alias: { "@netlify/identity": "./test/e2e/fake-identity.js" }, outfile: ".dev/portal-exits.js", logLevel: "warning" });
+  const srv = spawn(process.execPath, ["test/e2e/server.mjs", ".dev/portal-exits.js", String(PORT)], { cwd: ROOT });
+  await new Promise((res, rej) => { srv.stdout.on("data", d => { if (/running/.test(String(d))) res(); }); srv.on("exit", c => rej(new Error("server exited " + c))); setTimeout(() => rej(new Error("server didn't start")), 20000); });
+  const browser = await chromium.launch(), errs = [];
+  try {
+    const mkCtx = () => browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+    const watch = (p, tag) => p.on("pageerror", e => errs.push(tag + ": " + e.message));
+    const ready = p => p.waitForFunction(() => typeof renderTracker === "function" && window.Portal);
+    const signUp = async (p, name, email) => {
+      await p.goto(URL); await ready(p); await p.click("#ruHomeSignIn"); await p.waitForSelector("#gate.open");
+      await p.click("text=New here? Create an account");
+      await p.fill("#gName", name); await p.fill("#gEmail", email); await p.fill("#gPass", "password123");
+      await p.click("#gateForm button[type=submit]");
+    };
+    const when = (p, fn, arg, ms = 8000) => p.waitForFunction(fn, arg, { timeout: ms }).then(() => true).catch(() => false);
+    const section = async (name, fn) => { try { await fn(); } catch (e) { check(name + ": ran to the end", false, String(e && e.message || e).slice(0, 500)); } };
+    const dmCtx = await mkCtx(), dm = await dmCtx.newPage(); watch(dm, "dm");
+    /* everything the DM's page sends over a live table's data channels, as text, and every file it saves */
+    await dm.addInitScript(() => {
+      window.sentAll = []; window.filesOut = [];
+      const send = RTCDataChannel.prototype.send;
+      RTCDataChannel.prototype.send = function (v) { if (typeof v === "string") window.sentAll.push(v); return send.call(this, v); };
+    });
+    await signUp(dm, "Kit", "kit@example.com"); await dm.waitForSelector("#dmForm");
+    await dm.fill("#dCamp", "Velmor"); await dm.click("#dmForm button[type=submit]");
+    await dm.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 });
+    const code = await dm.evaluate(async () => (await (await fetch("/api/me")).json()).campaigns[0].code);
+    const pctx = await mkCtx(), pia = await pctx.newPage(); watch(pia, "pia");
+    await signUp(pia, "Pia", "pia@example.com"); await pia.waitForSelector("#jCode");
+    await pia.fill("#jCode", code); await pia.fill("#jName", "Pia"); await pia.click("#joinForm button[type=submit]"); await pia.click('#partyPick [data-pick="later"]');
+    await pia.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
+    const piaId = await pia.evaluate(async () => (await (await fetch("/api/me")).json()).user.id);
+    await dm.waitForTimeout(2000);
+    await dm.evaluate(a => { Portal.ownerOf = id => ({ pcPia: a })[id] || null; window.toastLog = []; const t0 = window.toast; window.toast = (m, ...r) => { toastLog.push(String(m)); return t0(m, ...r); }; }, piaId);
+    const toasts = () => dm.evaluate(() => toastLog.splice(0).join(" | "));
+    /* click the middle of a map square with the real mouse */
+    const clickCell = async (x, y) => {
+      const pt = await dm.evaluate(([x, y]) => {
+        const cv = $("#mapCanvas"), d = currentMap; cv.scrollIntoView({ block: "center" });
+        const w = $("#mapWrap"), r0 = cv.getBoundingClientRect(), fx = (x + .5) * CS / (d.W * CS), fy = (TOP + (y + .5) * CS) / (d.H * CS + TOP);
+        /* bring the square into the visible part of the scrolling map */
+        const wr = w.getBoundingClientRect(); w.scrollLeft += r0.left + fx * r0.width - (wr.left + wr.width / 2); w.scrollTop += r0.top + fy * r0.height - (wr.top + wr.height / 2);
+        const r = cv.getBoundingClientRect(); let px = r.left + fx * r.width, py = r.top + fy * r.height;
+        if (py < 80 || py > innerHeight - 10) { scrollBy(0, py - innerHeight / 2); const r2 = cv.getBoundingClientRect(); px = r2.left + fx * r2.width; py = r2.top + fy * r2.height; }
+        return [px, py];
+      }, [x, y]);
+      await dm.mouse.click(pt[0], pt[1]); await dm.waitForTimeout(120);
+    };
+    /* is anything drawn on the DM's overlay in the middle of a square? */
+    const marked = (x, y) => dm.evaluate(([x, y]) => { mapOverlayDraw(); const ov = $("#mapOverlay"), d = currentMap, k = ov.width / (d.W * CS), g = ov.getContext("2d"); const px = g.getImageData(Math.round((x * CS + CS / 2 - 8) * k), Math.round((TOP + y * CS + CS / 2 - 8) * k), Math.max(1, Math.round(16 * k)), Math.max(1, Math.round(16 * k))).data; let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 40) n++; return n; }, [x, y]);
+    const NAME = "Zqx corridor", NAME2 = "Wvk gate";
+
+    // ---- map A on the table, not saved yet
+    const M = await dm.evaluate(() => {
+      const c = Store.get(Portal.linkedTrackerId());
+      c.party = [{ id: "pa", name: "Pia", pcId: "pcPia" }]; Store.save(c); renderCampList();
+      location.hash = "map"; $("#mapName").value = "Upper halls"; $("#mapSeed").value = "EXITS1"; renderMap(); selectMapCampaign(c.id); mapMode("build"); mapFloorsUi();
+      const d = currentMap, b = $("#mapFloors");
+      const floor = []; for (let y = 0; y < d.H; y++) for (let x = 0; x < d.W; x++) if (d.grid[y * d.W + x] > 0 && !d.rooms.some(r => (r.icons || []).some(i => i.x === x && i.y === y)) && !d.rooms.some(r => r.cx === x && r.cy === y)) floor.push([x, y]);
+      let wall = null; for (let y = 0; y < d.H && !wall; y++) for (let x = 0; x < d.W && !wall; x++) if (!d.grid[y * d.W + x]) wall = [x, y];
+      return { cid: c.id, key: fogKey(d.params), W: d.W, H: d.H, floor, wall, box: { hidden: b.hidden, text: b.textContent, add: !!$("#mapExitAdd"), label: b.getAttribute("aria-label") } };
+    });
+    await section("build", async () => {
+      check("build: the box is called Linked maps, and for a map that isn't saved yet it says to save it first (no Add an exit)", !M.box.hidden && /Linked maps/.test(M.box.text) && /[Ss]ave this map/.test(M.box.text) && !M.box.add && M.box.label === "Linked maps", j(M.box));
+      await dm.evaluate(() => { $("#mapSave").click(); mapFloorsUi(); });
+      const A = await dm.evaluate(k => { const c = Store.get(Portal.linkedTrackerId()), a = c.maps.find(m => fogKey(m) === k); const btn = $("#mapExitAdd"); return { id: a && a.id, add: !!btn, type: btn && btn.type, text: btn && btn.textContent.trim(), stairs: a ? mapStairsOfEntry(a) : [] }; }, M.key);
+      M.a = A.id; M.stairs = A.stairs;
+      check("build: a saved map has an Add an exit button", A.add && A.type === "button" && /Add an exit/.test(A.text), j(A));
+      // press it, click a wall: refused; click a floor square: an exit
+      await dm.click("#mapExitAdd");
+      const picking = await dm.evaluate(() => ({ mode: MAPEXIT.mode && MAPEXIT.mode.kind, cancel: !!$("#mapExitCancel"), text: $("#mapFloors").textContent }));
+      check("build: pressing it asks for a square on the map, with a Cancel", picking.mode === "add" && picking.cancel && /[Cc]lick/.test(picking.text), j(picking));
+      await toasts(); await clickCell(M.wall[0], M.wall[1]);
+      const no = await dm.evaluate(a => ({ n: mapExitsOf(Store.get(Portal.linkedTrackerId()).maps.find(m => m.id === a)).length, mode: !!MAPEXIT.mode }), M.a);
+      check("build: a wall square is refused with a reason, and the DM can click again", no.n === 0 && no.mode && /floor/.test(await toasts()), j(no));
+      const p1 = M.floor[Math.floor(M.floor.length / 3)], p2 = M.floor[Math.floor(M.floor.length * 2 / 3)], p3 = M.floor[Math.floor(M.floor.length / 2)];
+      M.p1 = p1; M.p2 = p2; M.p3 = p3;
+      await clickCell(p1[0], p1[1]);
+      const one = await dm.evaluate(a => { const c = Store.get(Portal.linkedTrackerId()), E = mapExitsOf(c.maps.find(m => m.id === a)), inp = $("#mapFloors").querySelector("[data-exit-name]"); return { exits: E, raw: c.maps.find(m => m.id === a).exits, mode: !!MAPEXIT.mode, focus: !!inp && document.activeElement === inp, label: inp && (inp.getAttribute("aria-label") || (inp.labels && inp.labels[0] && inp.labels[0].textContent)), max: inp && inp.maxLength }; }, M.a);
+      check("build: clicking a floor square adds the exit there, saved on the campaign's map entry", one.exits.length === 1 && one.exits[0].x === p1[0] && one.exits[0].y === p1[1] && typeof one.exits[0].id === "string" && Array.isArray(one.raw) && !one.mode, j(one));
+      check("build: its name box is ready to type in, labelled and limited in length", one.focus && !!one.label && one.max > 0 && one.max <= 40, j(one));
+      M.e1 = one.exits[0] && one.exits[0].id;
+      await dm.keyboard.press("Control+A"); await dm.keyboard.type(NAME); await dm.keyboard.press("Enter"); await dm.waitForTimeout(150);
+      const named = await dm.evaluate(a => mapExitsOf(Store.get(Portal.linkedTrackerId()).maps.find(m => m.id === a))[0].name, M.a);
+      check("build: typing a name and pressing Enter names the exit", named === NAME, named);
+      check("build: the DM's map shows a marker on the exit's square", (await marked(p1[0], p1[1])) > 20 && (await marked(M.wall[0], M.wall[1])) === 0, "");
+      // not on another exit, not on stairs, not off the map; the pick can be cancelled
+      const rules = await dm.evaluate(([a, p1, st]) => { const c = Store.get(Portal.linkedTrackerId()), A = c.maps.find(m => m.id === a), n0 = mapExitsOf(A).length;
+        const r = { same: mapExitAdd(c, A, p1[0], p1[1], "x"), off: mapExitAdd(c, A, 999, 2, "x"), neg: mapExitAdd(c, A, -1, 2, "x"), frac: mapExitAdd(c, A, 2.5, 2, "x"), stairs: st ? mapExitAdd(c, A, st.x, st.y, "x") : null, n: mapExitsOf(A).length - n0 };
+        $("#mapExitAdd").click(); const on = !!MAPEXIT.mode; $("#mapExitCancel").click(); r.cancel = on && !MAPEXIT.mode && !!$("#mapExitAdd"); return r; }, [M.a, p1, M.stairs[0] || null]);
+      check("build: no exit on another exit, on stairs or off the map; Cancel leaves things as they were", !rules.same && !rules.off && !rules.neg && !rules.frac && !rules.stairs && rules.n === 0 && rules.cancel, j(rules));
+      // a second exit, then a lower map with an exit of its own and (if it has them) stairs
+      await dm.click("#mapExitAdd"); await clickCell(p2[0], p2[1]); await dm.keyboard.press("Control+A"); await dm.keyboard.type(NAME2); await dm.keyboard.press("Tab"); await dm.waitForTimeout(150);
+      const B = await dm.evaluate(([a]) => {
+        const c = Store.get(Portal.linkedTrackerId()); let b = null, dB = null;
+        for (let i = 0; i < 40 && !b; i++) { const p = { ...readMapForm(), name: "Lower crypt", seed: "EXITSB" + i }, cap = { small: 10, medium: 16, large: 24 }[p.size]; dB = generateDungeon({ ...p, rooms: Math.min(p.rooms, cap) }); const e = { ...dB.params, id: uid("m"), saved: Date.now() }; if (mapStairsOfEntry(e).length) b = e; }
+        c.maps.push(b); const fl = []; for (let y = 0; y < dB.H; y++) for (let x = 0; x < dB.W; x++) if (dB.grid[y * dB.W + x] > 0 && !mapStairsOfEntry(b).some(s => s.x === x && s.y === y)) fl.push([x, y]);
+        const q = fl[Math.floor(fl.length / 2)], ex = mapExitAdd(c, b, q[0], q[1], "West door"); Store.save(c);
+        $("#mapFloors").dataset.sig = ""; mapFloorsUi();
+        const A = c.maps.find(m => m.id === a), E = mapExitsOf(A), sel = id => { const x = E.find(e => e.id === id); return $("#mapFloors").querySelector(`select[data-floor="${x.x},${x.y}"]`); };
+        const s1 = sel(E[0].id);
+        return { b: b.id, bKey: fogKey(b), bx: ex, st: mapStairsOfEntry(b), nA: E.length, name2: E[1] && E[1].name, opts: s1 ? [...s1.options].map(o => o.textContent) : null, label: s1 && s1.getAttribute("aria-label"), stairRows: [...$("#mapFloors").querySelectorAll("select[data-floor]")].length };
+      }, [M.a]);
+      M.b = B.b; M.bKey = B.bKey; M.bx = B.bx; M.bst = B.st[0];
+      check("build: a second exit is added and named the same way", B.nA === 2 && B.name2 === NAME2, j([B.nA, B.name2]));
+      check("build: each exit has a named picker listing the other map's exits and stairs", !!B.opts && B.opts[0] === "Not linked" && B.opts.some(t => /Lower crypt/.test(t) && /West door/.test(t)) && B.opts.some(t => /Lower crypt/.test(t) && /stairs/i.test(t)) && !!B.label && B.stairRows === 2 + M.stairs.length, j(B));
+      // link exit 1 <-> B's exit, exit 2 <-> B's stairs
+      const pickOpt = (ex, val) => dm.evaluate(([a, ex, val]) => { const c = Store.get(Portal.linkedTrackerId()), x = mapExitsOf(c.maps.find(m => m.id === a)).find(e => e.id === ex), s = $("#mapFloors").querySelector(`select[data-floor="${x.x},${x.y}"]`); s.value = val; s.dispatchEvent(new Event("change", { bubbles: true })); }, [M.a, ex, val]);
+      M.e2 = await dm.evaluate(a => mapExitsOf(Store.get(Portal.linkedTrackerId()).maps.find(m => m.id === a))[1].id, M.a);
+      await pickOpt(M.e1, `${M.b}|${M.bx.x}|${M.bx.y}`); await pickOpt(M.e2, `${M.b}|${M.bst.x}|${M.bst.y}`);
+      const L = await dm.evaluate(([a, b]) => { const c = Store.get(Portal.linkedTrackerId()), A = c.maps.find(m => m.id === a), Bm = c.maps.find(m => m.id === b); return { a: mapLinksOf(c, A).map(l => [l.x, l.y, l.to, l.tx, l.ty, l.kind].join()), b: mapLinksOf(c, Bm).map(l => [l.x, l.y, l.to, l.tx, l.ty, l.kind].join()), rawA: A.links, shape: Object.keys(A.links[0]).sort().join() }; }, [M.a, M.b]);
+      check("build: an exit links to an exit on another saved map, both ways", L.a.includes([p1[0], p1[1], M.b, M.bx.x, M.bx.y, "exit"].join()) && L.b.includes([M.bx.x, M.bx.y, M.a, p1[0], p1[1], "exit"].join()), j(L));
+      check("build: an exit links to a staircase on another saved map, both ways", L.a.includes([p2[0], p2[1], M.b, M.bst.x, M.bst.y, "exit"].join()) && L.b.includes([M.bst.x, M.bst.y, M.a, p2[0], p2[1], "stairs"].join()) && L.shape === "to,tx,ty,x,y", j(L));
+      // one place leads to one place: linking exit 2 to B's exit takes exit 1's link away, at both ends
+      await pickOpt(M.e2, `${M.b}|${M.bx.x}|${M.bx.y}`);
+      const one1 = await dm.evaluate(([a, b]) => { const c = Store.get(Portal.linkedTrackerId()); return { a: mapLinksOf(c, c.maps.find(m => m.id === a)).map(l => [l.x, l.y, l.tx, l.ty].join()), b: mapLinksOf(c, c.maps.find(m => m.id === b)).map(l => [l.x, l.y, l.tx, l.ty].join()) }; }, [M.a, M.b]);
+      check("build: one place leads to one place (a new link replaces the older ones at both ends)", j(one1.a) === j([[p2[0], p2[1], M.bx.x, M.bx.y].join()]) && j(one1.b) === j([[M.bx.x, M.bx.y, p2[0], p2[1]].join()]), j(one1));
+      await pickOpt(M.e1, `${M.b}|${M.bx.x}|${M.bx.y}`); await pickOpt(M.e2, `${M.b}|${M.bst.x}|${M.bst.y}`);
+      // rename keeps the link; move keeps the link and updates both ends
+      await dm.evaluate(([e1]) => { const inp = $("#mapFloors").querySelector(`[data-exit-name="${e1}"]`); inp.value = "   " + "Q".repeat(90); inp.dispatchEvent(new Event("change", { bubbles: true })); }, [M.e1]);
+      const long = await dm.evaluate(([a, e1]) => { const c = Store.get(Portal.linkedTrackerId()), A = c.maps.find(m => m.id === a); const n = mapExitsOf(A).find(e => e.id === e1).name; const inp = $("#mapFloors").querySelector(`[data-exit-name="${e1}"]`); inp.value = "   "; inp.dispatchEvent(new Event("change", { bubbles: true })); const n2 = mapExitsOf(Store.get(c.id).maps.find(m => m.id === a)).find(e => e.id === e1).name; return { n, n2, links: mapLinksOf(c, A).length }; }, [M.a, M.e1]);
+      check("build: a long name is cut to 40 characters, an empty one keeps the old name, and renaming keeps the links", long.n === "Q".repeat(40) && long.n2 === long.n && long.links === 2, j(long));
+      await dm.evaluate(([e1, nm]) => { const inp = $("#mapFloors").querySelector(`[data-exit-name="${e1}"]`); inp.value = nm; inp.dispatchEvent(new Event("change", { bubbles: true })); $("#mapFloors").querySelector(`[data-exit-move="${e1}"]`).click(); }, [M.e1, NAME]);
+      const mv0 = await dm.evaluate(() => MAPEXIT.mode && MAPEXIT.mode.kind);
+      await clickCell(p3[0], p3[1]);
+      const mv = await dm.evaluate(([a, b, e1]) => { const c = Store.get(Portal.linkedTrackerId()), A = c.maps.find(m => m.id === a), Bm = c.maps.find(m => m.id === b), x = mapExitsOf(A).find(e => e.id === e1); return { at: [x.x, x.y], name: x.name, a: mapLinksOf(c, A).map(l => [l.x, l.y, l.tx, l.ty].join()), b: mapLinksOf(c, Bm).map(l => [l.x, l.y, l.tx, l.ty].join()), mode: !!MAPEXIT.mode }; }, [M.a, M.b, M.e1]);
+      check("build: Move and a click on another square moves the exit; its link follows at both ends", mv0 === "move" && j(mv.at) === j(p3) && mv.name === NAME && mv.a.includes([p3[0], p3[1], M.bx.x, M.bx.y].join()) && mv.b.includes([M.bx.x, M.bx.y, p3[0], p3[1]].join()) && mv.a.length === 2 && !mv.mode, j(mv));
+      check("build: the marker moved with it", (await marked(p3[0], p3[1])) > 20 && (await marked(p1[0], p1[1])) === 0, "");
+      // names are shown as text, never as HTML
+      const xss = await dm.evaluate(([a, e2]) => { const c = Store.get(Portal.linkedTrackerId()), A = c.maps.find(m => m.id === a); mapExitRename(c, A, e2, '<img src=x id="xssExit">"\'&'); $("#mapFloors").dataset.sig = ""; mapFloorsUi(); mapMode("run"); liveFloorUi(); const r = { img: !!document.querySelector("#xssExit"), val: $("#mapFloors").querySelector(`[data-exit-name="${e2}"]`).value, run: $("#liveFloorBox").textContent.includes("<img") }; mapMode("build"); return r; }, [M.a, M.e2]);
+      check("build: an exit's name is always shown as plain text", !xss.img && xss.val.startsWith("<img") && xss.run, j(xss));
+      await dm.evaluate(([a, e2, n]) => { const c = Store.get(Portal.linkedTrackerId()); mapExitRename(c, c.maps.find(m => m.id === a), e2, n); $("#mapFloors").dataset.sig = ""; mapFloorsUi(); }, [M.a, M.e2, NAME2]);
+      // a phone: the box fits
+      await dm.setViewportSize({ width: 390, height: 800 }); await dm.waitForTimeout(200);
+      const ph = await dm.evaluate(() => { const b = $("#mapFloors"); b.scrollIntoView(); return { fits: b.scrollWidth <= b.clientWidth + 1 && [...b.querySelectorAll("input,select,button")].every(el => { const r = el.getBoundingClientRect(), br = b.getBoundingClientRect(); return r.right <= br.right + 1 && r.left >= br.left - 1; }), n: b.querySelectorAll("button").length }; });
+      await dm.setViewportSize({ width: 1280, height: 900 }); await dm.waitForTimeout(200);
+      check("build: on a phone the box's fields and buttons stay inside it", ph.fits && ph.n >= 5, j(ph));
+    });
+
+    await section("data", async () => {
+      const D = await dm.evaluate(([a, b]) => {
+        const c = Store.get(Portal.linkedTrackerId()), A = c.maps.find(m => m.id === a), good = A.exits.slice(), goodLinks = A.links.slice(), n0 = mapExitsOf(A).length, r = {};
+        const proto = JSON.parse('{"id":"__proto__","x":1,"y":1,"name":"p"}');
+        A.exits = [...good, null, "x", 7, { id: "k1" }, { id: "k2", x: -1, y: 2, name: "n" }, { id: "k3", x: 2, y: 9999, name: "n" }, { id: "k4", x: 1.5, y: 2, name: "n" }, { id: good[0].id, x: 3, y: 3, name: "same id" }, { id: "k5", x: good[0].x, y: good[0].y, name: "same square" }, { id: 12, x: 4, y: 4, name: "n" }, { id: "x".repeat(200), x: 4, y: 4, name: "n" }, { id: "k<6>", x: 5, y: 5, name: "n" }, proto, { id: "k7", x: 6, y: 6, name: { toString() { return "obj"; } } }, { id: "k8", x: 7, y: 7, name: "  " + "N".repeat(300) }];
+        const read = mapExitsOf(A); r.read = read.length - n0; r.k7 = (read.find(e => e.id === "k7") || {}).name; r.k8 = (read.find(e => e.id === "k8") || {}).name; r.plain = read.every(e => Object.keys(e).sort().join() === "id,name,x,y");
+        A.exits = Array.from({ length: 60 }, (_, i) => ({ id: "c" + i, x: i % 20, y: 1 + Math.floor(i / 20), name: "E" + i })); r.cap = mapExitsOf(A).length; r.full = mapExitAdd(c, A, 19, 19, "over");
+        A.exits = "nonsense"; r.junk = mapExitsOf(A).length; A.exits = { length: 3, 0: { id: "a", x: 1, y: 1, name: "n" } }; r.obj = mapExitsOf(A).length;
+        r.none = mapExitsOf(null).length + mapExitsOf("x").length + mapExitsOf({ kind: "drawn", W: "big", H: 3, exits: [{ id: "a", x: 1, y: 1, name: "n" }] }).length + mapExitsOf({ size: "constructor", exits: [{ id: "a", x: 1, y: 1, name: "n" }] }).length;
+        A.exits = good;
+        /* links: an end with neither a staircase nor an exit is ignored and pruned */
+        A.links = [...goodLinks, { x: 0, y: 0, to: b, tx: 0, ty: 0 }, { x: good[0].x, y: good[0].y, to: "m-gone", tx: 1, ty: 1 }];
+        r.links = mapLinksOf(c, A).length; mapLinksPrune(c); r.pruned = A.links.length; Store.save(c);
+        return r;
+      }, [M.a, M.b]);
+      check("data: damaged exits in a save are ignored: wrong shapes, off the map, a repeated id or square, odd ids", D.read === 2 && D.plain && D.none === 0 && D.junk === 0 && D.obj === 0, j(D));
+      check("data: a name that isn't text gets a plain default, a long one is cut, and a map reads at most 24 exits (no more can be added)", typeof D.k7 === "string" && D.k7 !== "obj" && D.k8 === "N".repeat(40) && D.cap === 24 && !D.full, j(D));
+      check("data: a link is only read when each end has a staircase or an exit, and the rest are pruned", D.links === 2 && D.pruned === 2, j(D));
+      // a level change (the stairs may move): the exits and their links stay exactly where they are
+      const lv = await dm.evaluate(async ([a, b]) => {
+        const cid = Portal.linkedTrackerId(), c = Store.get(cid), A = c.maps.find(m => m.id === a), before = { ex: JSON.stringify(mapExitsOf(A)), l: mapLinksOf(c, A).map(l => [l.x, l.y, l.to, l.tx, l.ty].join()).sort().join(";"), n: c.maps.length, lvl: A.level };
+        await mapOpenSaved(A, cid); mapMode("build");
+        $("#mapLevel").value = String(A.level >= 15 ? 2 : +A.level + 9); renderMap(); $("#mapSave").click();
+        const c2 = Store.get(cid), A2 = c2.maps.find(m => m.id === a), Bm = c2.maps.find(m => m.id === b);
+        return { same: !!A2 && c2.maps.length === before.n, lvl: [before.lvl, A2 && A2.level], ex: A2 && JSON.stringify(mapExitsOf(A2)) === before.ex, l: A2 && mapLinksOf(c2, A2).map(l => [l.x, l.y, l.to, l.tx, l.ty].join()).sort().join(";") === before.l, back: mapLinksOf(c2, Bm).filter(l => l.to === a).length, toast: toastLog.splice(0).join("|") };
+      }, [M.a, M.b]);
+      check("data: saving the map again at another level keeps its exits and their links, at both ends", lv.same && lv.lvl[0] !== lv.lvl[1] && lv.ex && lv.l && lv.back === 2 && !/removed/.test(lv.toast), j(lv));
+      const carry = await dm.evaluate(() => {
+        /* by hand: a drawn map with one linked staircase and one linked exit is saved again with the staircase gone */
+        const mk = (id, name, icons, exits) => ({ id, kind: "drawn", name, W: 30, H: 30, rooms: [], icons, exits });
+        const old = mk("o", "Old", [{ m: "down", x: 2, y: 2 }], [{ id: "e", x: 5, y: 5, name: "Gap" }]), t = mk("t", "Deep", [{ m: "up", x: 1, y: 1 }], [{ id: "f", x: 8, y: 8, name: "Hole" }]);
+        old.links = [{ x: 2, y: 2, to: "t", tx: 1, ty: 1 }, { x: 5, y: 5, to: "t", tx: 8, ty: 8 }]; t.links = [{ x: 1, y: 1, to: "o", tx: 2, ty: 2 }, { x: 8, y: 8, to: "o", tx: 5, ty: 5 }];
+        const c = { maps: [old, t] }, r = {};
+        const k1 = mapLinksCarry(c, old, mk("o", "Old", [{ m: "down", x: 20, y: 20 }, { m: "down", x: 22, y: 22 }], old.exits)); r.kept = k1.links.map(l => [l.x, l.y, l.tx, l.ty].join()); r.lost = k1.lost; r.back = t.links.map(l => [l.x, l.y, l.tx, l.ty].join());
+        /* the exit itself gone from the new entry: its link goes, at both ends */
+        const old2 = mk("o", "Old", [], [{ id: "e", x: 5, y: 5, name: "Gap" }]); old2.links = [{ x: 5, y: 5, to: "t", tx: 8, ty: 8 }]; t.links = [{ x: 8, y: 8, to: "o", tx: 5, ty: 5 }];
+        const c2 = { maps: [old2, t] }, k2 = mapLinksCarry(c2, old2, mk("o", "Old", [{ m: "down", x: 5, y: 6 }], [])); r.gone = [k2.links.length, k2.lost.join(), t.links.length];
+        return r;
+      });
+      check("data: an exit's link is never moved to a staircase or dropped when the stairs change; only a missing exit loses its link", j(carry.kept) === j(["5,5,8,8"]) && j(carry.lost) === j(["Deep"]) && j(carry.back) === j(["8,8,5,5"]) && j(carry.gone) === j([0, "Deep", 0]), j(carry));
+    });
+
+    // ---- the live table: nothing about exits reaches the player or the TV
+    await section("players", async () => {
+      await dm.evaluate(async ([a]) => { const cid = Portal.linkedTrackerId(), c = Store.get(cid); await mapOpenSaved(c.maps.find(m => m.id === a), cid); mapMode("run"); tokAdd("Pia", "pc", null, { partyId: "pa" }); HOST.fog.fill(1); tokChanged(); }, [M.a]);
+      await dm.click("#liveGo");
+      await when(dm, () => LIVE.role === "dm" && !$("#liveEnd").hidden, null, 10000);
+      await pia.evaluate(() => { window.nScene = 0; window.scenes = []; window.scene = null; liveOn("scene", m => { window.scene = m; window.nScene++; scenes.push(JSON.stringify(m)); }); });
+      const jr = await pia.evaluate(() => liveJoin());
+      await when(pia, () => window.nScene > 0, null, 20000);
+      check("players: the player joins the DM's table", jr === true, j(jr));
+      await pia.evaluate(() => { location.hash = "live"; });
+      await when(pia, () => liveVisible() && LIVEV.mapImg && window.scene);
+      const run = await dm.evaluate(() => { liveUi(); liveFloorUi(); const b = $("#liveFloorBox"); return { shown: !b.hidden, texts: [...b.querySelectorAll("[data-live-floor]")].map(x => x.textContent.trim()), types: [...b.querySelectorAll("[data-live-floor]")].every(x => x.type === "button") }; });
+      check("players: Run names each linked exit on its button: Take the party to “map” (exit name)", run.shown && run.types && run.texts.length === 2 && run.texts.some(t => t.includes("Take the party to “Lower crypt” (" + NAME + ")")) && run.texts.some(t => t.includes("(" + NAME2 + ")")), j(run));
+      check("players: the DM's map shows the exit markers in Run too", (await marked(M.p3[0], M.p3[1])) > 20 && (await marked(M.p2[0], M.p2[1])) > 20, "");
+      const pic = await dm.evaluate(([a]) => {
+        const c = Store.get(Portal.linkedTrackerId()), A = c.maps.find(m => m.id === a), d = currentMap, keep = A.exits, keepL = A.links;
+        const live = () => liveSafeCanvas(d, HOST.fog, 20).toDataURL(), tv = () => hostFrameCanvas().toDataURL(), exp = () => { const cv = document.createElement("canvas"); drawDungeon(cv, d, true, { player: true, fog: HOST.fog, found: HOST.found, scale: 1, tokens: [] }); return cv.toDataURL(); };
+        const w = [live(), tv(), exp()], w2 = [live(), tv(), exp()];
+        delete A.exits; delete A.links; mapOverlayDraw();
+        const wo = [live(), tv(), exp()]; A.exits = keep; A.links = keepL; mapOverlayDraw();
+        return { steady: w.every((v, i) => v === w2[i]), live: w[0] === wo[0], tv: w[1] === wo[1], exp: w[2] === wo[2], big: w.every(v => v.length > 2000) };
+      }, [M.a]);
+      check("players: the picture made for players is the same with and without exits (nothing of them is drawn on it)", pic.steady && pic.big && pic.live && pic.exp, j(pic));
+      check("players: the TV's picture is the same with and without exits", pic.steady && pic.tv, j(pic));
+      await dm.evaluate(() => { liveRefresh(); }); await dm.waitForTimeout(900);
+      const sc = await pia.evaluate(() => ({ n: scenes.length, keys: Object.keys(window.scene).sort().join(), all: scenes.join("\n") }));
+      const sent0 = await dm.evaluate(() => sentAll.join("\n"));
+      const clean = t => !t.includes("Zqx") && !t.includes("Wvk") && !t.includes("West door") && !/"exits?"|"links"|"tx"/.test(t) && !t.includes(M.e1) && !t.includes(M.e2) && !t.includes(M.b);
+      check("players: no scene the player received says anything about an exit, a link or the other map", sc.n > 0 && clean(sc.all), sc.keys);
+      check("players: nothing the DM's page sent over the table does either", sent0.length > 100 && clean(sent0), "");
+      // exported files hold no exits
+      const files = await dm.evaluate(async () => { const out = [], keep = window.saveFile; window.saveFile = async (n, data) => { out.push(n + "\n" + (typeof data === "string" ? data : "")); }; try { $("#mapExportFile").click(); await new Promise(r => setTimeout(r, 600)); } finally { window.saveFile = keep; } return out; });
+      check("players: the exported map file holds no exits or links", files.length === 1 && files[0].length > 200 && clean(files[0]), j(files.map(f => f.slice(0, 80))));
+
+      // Take the party through the exit
+      await pia.evaluate(() => { window.nScene = 0; window.mapVer0 = LIVEV.mapVer; });
+      await dm.evaluate(n => { [...$("#liveFloorBox").querySelectorAll("[data-live-floor]")].find(b => b.textContent.includes(n)).click(); }, NAME);
+      await when(dm, k => currentMap && liveMapId(currentMap) === k && MAPMODE.m === "run", M.bKey);
+      const moved = await dm.evaluate(([a, lk]) => { const d = currentMap, P = HOST.tokens.filter(t => t.kind === "pc"), old = fogStoreRead()[a];
+        return { name: d.params.name, live: LIVE.role === "dm" && LIVE.mapId === liveMapId(d), heroes: P.map(t => [t.name, t.x, t.y]), near: P.every(t => Math.max(Math.abs(t.x - lk.x), Math.abs(t.y - lk.y)) <= 3), floor: P.every(t => d.grid[t.y * d.W + t.x] > 0), oldHas: (old && old.k || []).filter(t => t.kind === "pc").length, shown: HOST.fog[lk.y * d.W + lk.x] === 1, some: HOST.fog.reduce((s, v) => s + v, 0) < d.W * d.H, toast: toastLog.splice(0).join("|") }; }, [M.key, M.bx]);
+      check("players: Take the party opens the linked map in Run, the table still live", moved.name === "Lower crypt" && moved.live, j(moved));
+      check("players: the hero stands at the linked exit on a floor square, is gone from the old map, and the place is revealed (not the whole map)", moved.heroes.length === 1 && moved.near && moved.floor && moved.oldHas === 0 && moved.shown && moved.some, j(moved));
+      const follow = await when(pia, k => window.scene && scene.map.id === k && LIVEV.mapImgId === k && LIVEV.mapVer > window.mapVer0 && scene.tokens.filter(t => t.mine).length === 1, M.bKey, 15000);
+      const after = await pia.evaluate(() => ({ name: window.scene.map.name, mine: window.scene.tokens.filter(t => t.mine).map(t => [t.x, t.y]) }));
+      check("players: the player's table follows to the new map with their hero where the DM's page put it", follow && after.name === "Lower crypt" && after.mine.length === 1 && after.mine[0].join() === moved.heroes[0].slice(1).join(), j([after, moved.heroes]));
+      // back: B's exit leads to A's exit; B's stairs lead to A's other exit
+      const backBtns = await dm.evaluate(() => { liveUi(); liveFloorUi(); return [...$("#liveFloorBox").querySelectorAll("[data-live-floor]")].map(b => b.textContent.trim()); });
+      check("players: on the other map the exit's button names it, and the stairs keep their up / down wording", backBtns.length === 2 && backBtns.some(t => t.includes("Take the party to “Upper halls” (West door)")) && backBtns.some(t => /Take the party (up|down) to “Upper halls”/.test(t)), j(backBtns));
+      await dm.evaluate(() => { [...$("#liveFloorBox").querySelectorAll("[data-live-floor]")].find(b => /Take the party (up|down)/.test(b.textContent)).click(); });
+      await when(dm, k => currentMap && liveMapId(currentMap) === k && MAPMODE.m === "run", M.key);
+      const home = await dm.evaluate(([p]) => { const P = HOST.tokens.filter(t => t.kind === "pc"); return { n: P.length, near: P.every(t => Math.max(Math.abs(t.x - p[0]), Math.abs(t.y - p[1])) <= 3), at: P.map(t => [t.x, t.y]) }; }, [M.p2]);
+      check("players: stairs linked to an exit take the party to that exit", home.n === 1 && home.near, j([home, M.p2]));
+      await when(pia, k => window.scene && scene.map.id === k && LIVEV.mapImgId === k, M.key, 15000);
+      await dm.waitForTimeout(600);
+      const sc2 = await pia.evaluate(() => scenes.join("\n")), sent1 = await dm.evaluate(() => sentAll.join("\n"));
+      const clean2 = t => !t.includes("Zqx") && !t.includes("Wvk") && !t.includes("West door") && !/"exits?"|"links"|"tx"/.test(t) && !t.includes(M.e1) && !t.includes(M.e2);
+      check("players: after both journeys, still nothing about exits or links was ever sent", clean2(sc2) && clean2(sent1), "");
+    });
+
+    // ---- an imported picture
+    await section("picture", async () => {
+      const I = await dm.evaluate(async () => {
+        const cid = Portal.linkedTrackerId(), cv = document.createElement("canvas"); cv.width = 700; cv.height = 560; const g = cv.getContext("2d"); g.fillStyle = "#6a5a40"; g.fillRect(0, 0, 700, 560); g.fillStyle = "#222"; g.fillRect(100, 100, 300, 200);
+        await MAPIMG.put("img-exits-test", await canvasBlob(cv));
+        imgUse(imageMapBuild({ imgId: "img-exits-test", name: "Cave picture", px: 70 }, cv)); selectMapCampaign(cid); mapMode("build"); mapFloorsUi();
+        const b = $("#mapFloors"), r = { before: { hidden: b.hidden, add: !!$("#mapExitAdd"), text: b.textContent.slice(0, 80) } };
+        $("#mapSave").click(); mapFloorsUi();
+        const c = Store.get(cid), E = c.maps.find(m => m.kind === "image" && m.imgId === "img-exits-test");
+        r.id = E && E.id; r.key = fogKey(currentMap.params); r.W = currentMap.W; r.H = currentMap.H; r.add = !!$("#mapExitAdd"); r.hidden = b.hidden; r.stairs = E ? mapStairsOfEntry(E).length : -1;
+        return r;
+      });
+      check("picture: a saved imported picture has the Linked maps box with Add an exit", !I.before.hidden && !I.before.add && !!I.id && !I.hidden && I.add && I.stairs === 0, j(I));
+      await dm.click("#mapExitAdd"); await clickCell(7, 5); await dm.keyboard.press("Control+A"); await dm.keyboard.type("Cave mouth"); await dm.keyboard.press("Enter"); await dm.waitForTimeout(150);
+      const pe = await dm.evaluate(([id, a, e2]) => { const c = Store.get(Portal.linkedTrackerId()), E = c.maps.find(m => m.id === id), ex = mapExitsOf(E), A = c.maps.find(m => m.id === a), x2 = mapExitsOf(A).find(e => e.id === e2);
+        const s = ex[0] && $("#mapFloors").querySelector(`select[data-floor="${ex[0].x},${ex[0].y}"]`); const r = { ex, opts: s ? [...s.options].map(o => o.textContent) : null };
+        if (s) { s.value = `${a}|${x2.x}|${x2.y}`; s.dispatchEvent(new Event("change", { bubbles: true })); }
+        const c2 = Store.get(c.id); r.l = mapLinksOf(c2, c2.maps.find(m => m.id === id)).map(l => [l.x, l.y, l.to, l.tx, l.ty].join()); r.a = mapLinksOf(c2, c2.maps.find(m => m.id === a)).map(l => [l.x, l.y, l.to].join()); return r; }, [I.id, M.a, M.e2]);
+      check("picture: clicking a square of the picture's grid adds an exit there, with a picker of the other maps' places", pe.ex.length === 1 && pe.ex[0].x === 7 && pe.ex[0].y === 5 && pe.ex[0].name === "Cave mouth" && !!pe.opts && pe.opts.some(t => /Upper halls/.test(t) && t.includes(NAME2)), j(pe));
+      check("picture: it links to an exit on a generated map, both ways (that exit's older link to the stairs is replaced)", j(pe.l) === j([[7, 5, M.a, M.p2[0], M.p2[1]].join()]) && pe.a.includes([M.p2[0], M.p2[1], I.id].join()) && pe.a.length === 2, j(pe));
+      check("picture: the DM's map shows the marker on the picture", (await marked(7, 5)) > 20 && (await marked(2, 2)) === 0, "");
+      // from the generated map to the picture and back, the player following
+      await dm.evaluate(async ([a]) => { const cid = Portal.linkedTrackerId(), c = Store.get(cid); await mapOpenSaved(c.maps.find(m => m.id === a), cid); mapMode("run"); liveUi(); liveFloorUi(); liveRefresh(); }, [M.a]);
+      await when(pia, k => window.scene && scene.map.id === k, M.key, 15000);
+      const btns = await dm.evaluate(() => [...$("#liveFloorBox").querySelectorAll("[data-live-floor]")].map(b => b.textContent.trim()));
+      await pia.evaluate(() => { window.mapVer0 = LIVEV.mapVer; });
+      await dm.evaluate(() => { [...$("#liveFloorBox").querySelectorAll("[data-live-floor]")].find(b => b.textContent.includes("Cave picture")).click(); });
+      await when(dm, k => currentMap && currentMap.kind === "image" && liveMapId(currentMap) === k && MAPMODE.m === "run", I.key, 10000);
+      const there = await dm.evaluate(() => { const d = currentMap, P = HOST.tokens.filter(t => t.kind === "pc"), n = HOST.fog.reduce((s, v) => s + v, 0); liveUi(); liveFloorUi(); return { kind: d.kind, heroes: P.map(t => [t.x, t.y]), near: P.every(t => Math.max(Math.abs(t.x - 7), Math.abs(t.y - 5)) <= 2), shown: HOST.fog[5 * d.W + 7] === 1, n, all: d.W * d.H, back: [...$("#liveFloorBox").querySelectorAll("[data-live-floor]")].map(b => b.textContent.trim()) }; });
+      check("picture: Take the party to the picture's exit opens it in Run with the hero at the exit", btns.some(t => t.includes("Take the party to “Cave picture” (" + NAME2 + ")")) && there.kind === "image" && there.heroes.length === 1 && there.near, j([btns, there]));
+      check("picture: a small area round the exit is revealed, not the whole picture", there.shown && there.n >= 9 && there.n < there.all, j([there.n, there.all]));
+      const pf = await when(pia, k => window.scene && scene.map.id === k && LIVEV.mapImgId === k && LIVEV.mapVer > window.mapVer0 && scene.tokens.filter(t => t.mine).length === 1, I.key, 15000);
+      check("picture: the player follows to the picture", pf, "");
+      check("picture: the way back is offered from the picture's exit", there.back.length === 1 && there.back[0].includes("Take the party to “Upper halls” (Cave mouth)"), j(there.back));
+      await dm.evaluate(() => $("#liveFloorBox").querySelector("[data-live-floor]").click());
+      await when(dm, k => currentMap && liveMapId(currentMap) === k && MAPMODE.m === "run", M.key, 10000);
+      const home = await dm.evaluate(([p]) => { const P = HOST.tokens.filter(t => t.kind === "pc"); return { n: P.length, near: P.every(t => Math.max(Math.abs(t.x - p[0]), Math.abs(t.y - p[1])) <= 3) }; }, [M.p2]);
+      check("picture: and it takes the party back", home.n === 1 && home.near, j(home));
+      await when(pia, k => window.scene && scene.map.id === k, M.key, 15000); await dm.waitForTimeout(500);
+      const sc = await pia.evaluate(() => scenes.join("\n")), sent = await dm.evaluate(() => sentAll.join("\n"));
+      check("picture: nothing about the picture's exit was sent either", !sc.includes("Cave mouth") && !sent.includes("Cave mouth") && !/"exits?"|"links"/.test(sent), "");
+      M.img = I.id;
+    });
+
+    // ---- delete, copies, a drawn map
+    await section("care", async () => {
+      // Delete an exit from the box: its link goes at both ends
+      await dm.evaluate(() => { mapMode("build"); mapFloorsUi(); });
+      const del = await dm.evaluate(([a, e2, img]) => { const b = $("#mapFloors").querySelector(`[data-exit-del="${e2}"]`), type = b && b.type; if (b) b.click(); const c = Store.get(Portal.linkedTrackerId()), A = c.maps.find(m => m.id === a), I = c.maps.find(m => m.id === img); return { type, exits: mapExitsOf(A).map(e => e.id), links: mapLinksOf(c, A).length, raw: (A.links || []).length, img: (I.links || []).length, row: !!$("#mapFloors").querySelector(`[data-exit-del="${e2}"]`) }; }, [M.a, M.e2, M.img]);
+      check("care: Delete on an exit removes it and its link at both ends", del.type === "button" && j(del.exits) === j([M.e1]) && del.links === 1 && del.raw === 1 && del.img === 0 && !del.row, j(del));
+      check("care: its marker is gone from the DM's map", (await marked(M.p2[0], M.p2[1])) === 0 && (await marked(M.p3[0], M.p3[1])) > 20, "");
+      // Duplicate: the copy has the exits and no links
+      const dup = await dm.evaluate(([a]) => { const c = Store.get(Portal.linkedTrackerId()); mapMode("list"); const i = MAPMODE.lib.findIndex(x => x.m.id === a); document.querySelector(`#mapLibGrid [data-mapdup="${i}"]`).click(); const c2 = Store.get(c.id), copy = c2.maps.find(m => /copy$/.test(m.name || "")); const r = { copy: !!copy, exits: copy ? mapExitsOf(copy).length : -1, links: copy ? copy.links : "none", orig: mapLinksOf(c2, c2.maps.find(m => m.id === a)).length }; c2.maps = c2.maps.filter(m => m !== copy); Store.save(c2); mapMode("build"); return r; }, [M.a]);
+      check("care: a duplicated map starts with the exits and no links", dup.copy && dup.exits === 1 && dup.links === undefined && dup.orig === 1, j(dup));
+      // a drawn map: exits on the saved entry survive saving again; saved under a new name the copy has exits, no links
+      const dr = await dm.evaluate(([b, bx]) => {
+        const cid = Portal.linkedTrackerId(); mapMode("build"); medOpen(drawnFromGen(currentMap)); $("#mapName").value = "Drawn halls"; $("#mapName").dispatchEvent(new Event("input", { bubbles: true })); $("#mapName").dispatchEvent(new Event("change", { bubbles: true }));
+        $("#mapSave").click(); mapFloorsUi();
+        const c = Store.get(cid), E = c.maps.find(m => m.kind === "drawn"), d = currentMap; if (!E) return { err: "no drawn entry" };
+        let fl = null; for (let y = 0; y < d.H && !fl; y++) for (let x = 0; x < d.W && !fl; x++) if (d.grid[y * d.W + x] > 0 && !mapStairsOfEntry(E).some(s => s.x === x && s.y === y)) fl = [x, y];
+        return { id: E.id, name: E.name, fl, add: !!$("#mapExitAdd") };
+      }, [M.b, M.bx]);
+      check("care: a saved drawn map has Add an exit", !dr.err && dr.add, j(dr));
+      await dm.click("#mapExitAdd"); await clickCell(dr.fl[0], dr.fl[1]); await dm.keyboard.press("Control+A"); await dm.keyboard.type("Drawn gap"); await dm.keyboard.press("Enter"); await dm.waitForTimeout(150);
+      const dr2 = await dm.evaluate(([id, b, bx]) => {
+        const cid = Portal.linkedTrackerId(), c = Store.get(cid), E = c.maps.find(m => m.id === id), ex = mapExitsOf(E), r = { ex: ex.map(e => [e.x, e.y, e.name]), medOn: MED.on, undo: MED.undo.length };
+        if (!ex.length) return r;
+        mapLinkSet(c, E, ex[0].x, ex[0].y, c.maps.find(m => m.id === b), bx.x, bx.y); r.linked = mapLinksOf(c, E).length;
+        $("#mapSave").click(); const c2 = Store.get(cid), E2 = c2.maps.find(m => m.id === id); r.again = { n: c2.maps.filter(m => m.kind === "drawn").length, exits: mapExitsOf(E2).length, links: mapLinksOf(c2, E2).length };
+        $("#mapName").value = "Drawn halls two"; $("#mapName").dispatchEvent(new Event("input", { bubbles: true })); $("#mapName").dispatchEvent(new Event("change", { bubbles: true })); $("#mapSave").click();
+        const c3 = Store.get(cid), copy = c3.maps.find(m => m.kind === "drawn" && m.id !== id), E3 = c3.maps.find(m => m.id === id);
+        r.copy = copy ? { name: copy.name, exits: mapExitsOf(copy).map(e => [e.x, e.y, e.name]), links: copy.links } : null; r.orig = E3 ? { exits: mapExitsOf(E3).length, links: mapLinksOf(c3, E3).length } : null;
+        return r;
+      }, [dr.id, M.b, M.bx]);
+      check("care: an exit is added to a drawn map with a click, without drawing on it", dr2.ex.length === 1 && dr2.ex[0].join() === [dr.fl[0], dr.fl[1], "Drawn gap"].join(), j(dr2));
+      check("care: saving the drawn map again keeps its exits and links", !!dr2.again && dr2.again.n === 1 && dr2.again.exits === 1 && dr2.again.links === 1 && dr2.linked === 1, j(dr2));
+      check("care: saved under a new name, the new map starts with the exits and no links; the first keeps both", !!dr2.copy && dr2.copy.exits.length === 1 && dr2.copy.links === undefined && !!dr2.orig && dr2.orig.exits === 1 && dr2.orig.links === 1, j(dr2));
+      // deleting a map removes links to its exits; the exits on the other maps stay
+      const gone = await dm.evaluate(async ([a, b]) => {
+        const cid = Portal.linkedTrackerId(), c = Store.get(cid); mapMode("list"); const i = MAPMODE.lib.findIndex(x => x.m.id === b); const keep = window.confirmBox; window.confirmBox = async () => true;
+        try { document.querySelector(`#mapLibGrid [data-mapdel="${i}"]`).click(); await new Promise(r => setTimeout(r, 300)); } finally { window.confirmBox = keep; }
+        const c2 = Store.get(cid), A = c2.maps.find(m => m.id === a); return { gone: !c2.maps.some(m => m.id === b), exits: mapExitsOf(A).length, links: (A.links || []).length, any: c2.maps.reduce((n, m) => n + (m.links || []).filter(l => l.to === b).length, 0) };
+      }, [M.a, M.b]);
+      check("care: deleting a map removes every link to it and leaves the other maps' exits", gone.gone && gone.exits === 1 && gone.links === 0 && gone.any === 0, j(gone));
+      // a read-only campaign view offers nothing to change
+      const ro = await dm.evaluate(async ([a]) => { const cid = Portal.linkedTrackerId(), c = Store.get(cid); await mapOpenSaved(c.maps.find(m => m.id === a), cid); mapMode("build"); const keep = Store.readOnly; Store.readOnly = true; $("#mapFloors").dataset.sig = ""; mapFloorsUi(); const r = { add: !!$("#mapExitAdd"), inputs: $("#mapFloors").querySelectorAll("input,select,button").length }; Store.readOnly = keep; $("#mapFloors").dataset.sig = ""; mapFloorsUi(); return r; }, [M.a]);
+      check("care: a read-only campaign view has no exit controls", !ro.add && ro.inputs === 0, j(ro));
+      await dm.waitForTimeout(900);
+    });
+
+    check("no page errors", errs.length === 0, errs.join(" | "));
+  } finally { await browser.close(); srv.kill(); }
+  console.log(fails ? `\n${fails} FAILED` : "\nAll map exit checks passed"); process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

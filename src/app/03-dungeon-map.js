@@ -809,7 +809,7 @@ $("#mapSave").addEventListener("click", () => {
   const id = $("#mapCampaign").value; const c = Store.get(id);
   if (!c || !currentMap) { toast("Create a campaign first"); return; }
   c.maps = c.maps || [];
-  let entry = mapEntryNow(c), same = -1;
+  let entry = mapEntryNow(c), same = -1, from = null; /* from: the saved map a new copy came from (its exits go with it) */
   /* names are compared as a map keeps them (MAP_NAME_MAX), so an older, longer saved name is still the same map */
   const d = currentMap, drawn = d.kind === "drawn" && typeof d.id === "string" && !!d.id, name = mapNameKey(entry.name);
   if (drawn) {
@@ -819,15 +819,18 @@ $("#mapSave").addEventListener("click", () => {
     const mine = c.maps.findIndex(x => x && x.id === d.id);
     if (mine < 0) entry = { ...entry, id: d.id };
     else if (c.maps[mine].kind === "drawn" && mapNameKey(c.maps[mine].name) === name) same = mine;
-    else mapDrawnReId(d, entry.id, c.maps[mine]);
+    else { from = c.maps[mine]; mapDrawnReId(d, entry.id, c.maps[mine]); }
   } else {
     /* of several saved copies with this name, the one that was opened or saved last */
     const match = x => x && fogKey(x) === fogKey(entry) && mapNameKey(x.name) === name;
     same = c.maps.findIndex(x => match(x) && x.id === MAPSAVED.id); if (same < 0) same = c.maps.findIndex(match);
+    if (same < 0) from = mapEntryFor(c, d);
   }
   /* the same map saved again updates its entry (with the fog and tokens now) instead of piling up copies (QA 2026-12-19) */
   if (same >= 0) {
-    const old = c.maps[same], next = { ...entry, id: old.id }, kept = mapLinksCarry(c, old, next); /* links follow stairs that moved */
+    const old = c.maps[same], next = { ...entry, id: old.id };
+    const exits = mapExitsOf({ ...next, exits: old.exits }); if (exits.length) next.exits = exits; /* its exits stay on it, where they are */
+    const kept = mapLinksCarry(c, old, next); /* links follow stairs that moved; an exit's link stays with the exit */
     if (kept.links.length) next.links = kept.links;
     if (!drawn && typeof old.name === "string" && old.name.length > name.length) next.name = old.name; /* an older, longer name is kept as it is */
     c.maps[same] = next; mapLinksPrune(c); Store.save(c); mapSavedIs(next);
@@ -835,6 +838,8 @@ $("#mapSave").addEventListener("click", () => {
     toast(`Map updated in “${c.name}”.` + (lost.length ? ` The stairs moved, so the link${lost.length > 1 ? "s" : ""} to ${lost.map(n => `“${n}”`).join(" and ")} ${lost.length > 1 ? "were" : "was"} removed.` : ""));
     if (activeId === id) renderTracker(); return;
   }
+  /* a map saved under a new name starts with the exits of the map it came from, and none of its links (as a duplicate does) */
+  if (from) { const exits = mapExitsOf({ ...entry, exits: from.exits }); if (exits.length) entry.exits = exits; }
   c.maps.unshift(entry); mapSavedIs(entry);
   Store.save(c); toast(`Map saved to “${c.name}”`); if (activeId === id) renderTracker();
 });
@@ -1079,6 +1084,7 @@ function mapOverlayDraw() {
   ov.width = cv.width; ov.height = cv.height; const g = ov.getContext("2d"), k = cv.width / (d.W * CS); g.setTransform(k, 0, 0, k, 0, 0);
   g.save(); const room = mapOverlayRoom(g, d); g.restore();
   if (room !== "image" && MED.on) medOverlay();
+  g.setTransform(k, 0, 0, k, 0, 0); mapExitsDraw(g); /* the DM's own markers for this saved map's exits (03n): this canvas is never sent or exported */
   if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveLightDraw(g); g.setTransform(k, 0, 0, k, 0, 0); liveAreasDraw(g); liveDrawsDraw(g); liveRulersDraw(g); liveBubblesDraw(g); liveBringDraw(g); } /* the live table's spell areas, rulers and dice bubbles: the DM's own and the players' */
 }
 function mapOverlayRoom(g, d) {
@@ -1107,6 +1113,9 @@ $("#mapCanvas").addEventListener("pointermove", e => {
   const o = mapRoomAt(canvasCell(e)); mapSetHover(o ? o.num : null);
 });
 $("#mapCanvas").addEventListener("pointerleave", () => { if (!MAPUI.pan) mapSetHover(null); });
+/* Build's Add an exit and Move (03n-map-floors.js): the next press on the map picks the square. Registered before every
+   other press on the map (the editor's included), so the press does nothing else. */
+$("#mapCanvas").addEventListener("pointerdown", e => { if (mapExitPick(e)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 $("#mapCanvas").addEventListener("pointerdown", e => {
   if (hostOn() || e.button !== 0) return; // while hosting, the mouse paints fog instead
   if (imgPlaceOn()) { imgDown(e); return; }

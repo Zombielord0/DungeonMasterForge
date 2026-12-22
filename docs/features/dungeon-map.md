@@ -150,17 +150,19 @@ The owner found the tab too busy and picked, from three mockups, "your maps firs
 
 ## Several floors (Live table stage 5C, 2026-12-22)
 
-Code: `src/app/03n-map-floors.js`. Check: `npm run test:live5c` (the "floors" lines). The Run side and the player rules are in `docs/features/live-table.md`, "Several floors".
+Since 2026-12-22 this is **linked maps: stairs and exits**. The box in Build is called Linked maps, and a link's end can be a staircase or an exit the DM placed. The stairs rules below still hold; exits are in "Exits" at the end of this section.
+
+Code: `src/app/03n-map-floors.js`. Checks: `npm run test:live5c` (the "floors" lines) and `npm run test:exits`. The Run side and the player rules are in `docs/features/live-table.md`, "Several floors".
 
 - **What is saved:** `links: [{ x, y, to, tx, ty }]` on a campaign's saved map entry (`c.maps[i]`): the stairs at `x,y` on this map lead to the stairs at `tx,ty` on the saved map whose id is `to`. `mapLinkSet` writes both ends and saves the campaign. No new storage key: the campaign's data, its account copy and backups carry it.
-- **The Floors box** (`#mapFloors`, `mapFloorsUi`) sits under Save to campaign in Build. It shows when the map on screen is one of the chosen campaign's saved maps (`mapEntryFor`: the same `fogKey`) and has stairs.
+- **The Linked maps box** (`#mapFloors`, `mapFloorsUi`; called Floors until exits) sits under Save to campaign in Build. It shows whenever a map is open and a campaign is chosen; its rows are for the saved entry of the map on screen (`mapEntryFor`: the same `fogKey`).
   - One row per staircase (`mapStairsOfEntry`: "Stairs down in room 3"), with a picker of every staircase on the campaign's other saved maps, and "Not linked".
-  - A map that isn't saved yet gets a line saying to save it first; with no other map with stairs, a line saying so. Imported pictures have no stairs, so no box.
+  - A map that isn't saved yet gets a line saying to save it first; with no other map to link to, a line saying so. Imported pictures have no stairs, only exits.
   - A staircase leads to one place: picking a new one takes the old link away at both ends.
 - **Stairs** are the up and down icons: a generated map's `rooms[].icons` (the dungeon is rebuilt from its saved settings once and remembered), a drawn map's `icons` and its rooms' icons.
   - **A generated map's stairs depend on the party's level and size**, not only on the seed: the encounters are rolled from the same random numbers before the stairs are placed, and the stairs down in the last room are a coin toss after them. So what is remembered (`MAP_STAIR_CACHE`) is keyed by seed, theme, size, rooms, **level and party**: everything `generateDungeon` reads.
 - **Which entry is the open map** (`mapEntryFor`): several saved entries can be the same map (a Duplicate, the same dungeon at another level). The order is: the entry the DM opened or saved last (`MAPSAVED`, set by `mapOpenSaved` and `#mapSave`), then the entry with the open map's name, then one that has links. So a copy of a linked map shows and edits its own links.
-  - When the map on screen has another level or party size than its saved entry, the Floors box says its stairs are the saved ones and to save again.
+  - When the map on screen has another level or party size than its saved entry, the box says its stairs are the saved ones and to save again.
 - **Kept tidy:** `mapLinksOf` reads links and ignores bad shapes, a missing map, the map itself and missing stairs; `mapLinksPrune` deletes those when a map is deleted (the card's Delete, the Tracker's Maps list), a link is set or a map is saved again. Rename keeps links (they go by id). Duplicate's copy has none.
 - **Save again keeps links, and they follow the stairs** (`mapLinksCarry`, called by `#mapSave` when it updates an entry):
   - stairs that are where they were keep their link;
@@ -179,3 +181,24 @@ Code: `src/app/03n-map-floors.js`. Check: `npm run test:live5c` (the "floors" li
 - **Several saved copies with one name:** Save updates the one that was opened or saved last (`MAPSAVED`), not the first in the list.
   - A drawn map saved to a campaign that doesn't have it yet is added with its own id.
 - **Run:** "Take the party down / up" (`liveFloorUi`, `mapFloorTake`) moves the heroes' tokens to the linked stairs and opens the other map. Players are never sent anything about links.
+
+### Exits: linking maps without stairs (2026-12-22)
+
+The owner: "We should be able to link maps without stair cases as well in case rooms dont all fit on one map." Design: `docs/superpowers/specs/2026-12-22-map-exits-design.md`; plan: `docs/superpowers/plans/2026-12-22-map-exits.md`. Check: `npm run test:exits` (`test/e2e/map-exits.cjs`, port 8875).
+
+- **What an exit is:** a named square the DM marks on a saved map: a corridor that runs off the map, a cave mouth, the edge of an imported picture. It works on generated maps, drawn maps and imported pictures.
+- **What is saved:** `exits: [{ id, x, y, name }]` on the campaign's saved map entry (`c.maps[i]`), next to `links`. No new storage key: the campaign's data, its account copy and backups carry it. Exits belong to the saved entry, not to the open map: a drawn map's record, a map file and a World place's map never hold them.
+  - Always read through `mapExitsOf(m)`: at most 24 (`MAP_EXIT_MAX`), an id of letters, digits and dashes that is unique on the map, whole squares inside the map (`mapEntryDims`), one exit a square, a name of at most 40 characters (`MAP_EXIT_NAME_MAX`; anything that isn't text becomes "Exit"). Everything else in a save is ignored.
+- **Links** keep their shape, `{ x, y, to, tx, ty }`. An end is valid when a staircase **or** an exit is on that square (`mapPlacesOfEntry`: the stairs, then the exits). So an exit links to an exit or to a staircase; `mapLinksOf` says what each end is (`kind`, `name`, `toKind`, `toName`). One place leads to one place.
+- **The Linked maps box** (`#mapFloors`, `mapFloorsUi`) now shows for every map of the chosen campaign, imported pictures and maps with no stairs included.
+  - A map that isn't saved yet gets one line: save it first. Exits can only be added to a saved map, so nothing waits in memory that could be lost.
+  - **Add an exit** (`#mapExitAdd`), then a click on the map (`MAPEXIT`, `mapExitPick`: a press listener on the map registered before every other, so the press paints, pans and draws nothing). Cancel or Escape stops it. The new exit is called "Exit N" and its name box takes the focus.
+  - Where it may go (`mapExitNo`): on a generated or drawn map only on a floor square; on an imported picture any square of its grid; never on stairs (link the stairs) or on another exit.
+  - Each exit's row has its name box, the same picker stairs have, **Move** (then a click on the map; its link goes with it, at both ends: `mapExitMove`) and **Delete** (its link is removed at both ends: `mapExitDelete`).
+- **The marker:** a small numbered circle on the DM's map in Build and Run (`mapExitsDraw`, called by `mapOverlayDraw`). It is drawn on the overlay canvas over the map only, never by `drawDungeon`, so it can't be in a picture for players, the TV, a handout, an exported picture or a VTT file.
+- **Saving again:** the entry keeps its exits (`#mapSave`). `mapLinksCarry` never moves an exit's link and never gives it to a staircase: it stays on its square while the exit is there. So a generated map saved at another level keeps its exits and their links even when its stairs move.
+- **Copies:** a Duplicate, and a map saved under a new name, start with the exits and no links (as with stairs).
+- **Deleting a map** removes every link to its exits (`mapLinksPrune`); the other maps keep their exits.
+- **Run:** an exit's button reads "Take the party to “map” (exit name)"; stairs keep "down / up". The heroes arrive together at the exit and the free squares round it (not in formation: the accepted limit), and the room or stretch of corridor it is in is revealed; on an imported picture the area its walls enclose, or a small circle when it has no walls.
+- **Players and the TV never see an exit** or learn that a link exists before the DM uses it: `liveSceneFor`, the pictures and patches for players, the TV's picture and the exported files hold nothing about them (`test:exits` compares the pictures with and without exits and reads everything the DM's page sends).
+- **Not done:** exits on a World place's map, exits in map files, formation on arrival.
