@@ -490,9 +490,11 @@ liveOn("scene", m => {
    A patch that doesn't fit (another map or picture, out of order, off the map, the wrong size) is dropped, and the DM is
    asked for a whole picture again. */
 const LIVE_PATCH_OK = /^[a-z0-9]{1,16}$/, LIVE_PIC_SIDE = 4096;
-/* at most this many pictures wait to be decoded (a whole picture is asked for again when a patch is turned away), and no
-   decoded picture is kept past its kind's size: maps and token pictures 4,096 px a side, handouts 4,000 (liveHandoutClean) */
-const LIVE_PIC_QUEUE = 16, LIVE_HANDOUT_SIDE = 4000;
+/* at most this many pictures wait to be decoded (a whole picture is asked for again when a map picture or patch is turned
+   away). The DM marks a token picture or handout as sent once, so the limit sits above the largest honest burst: a join sends
+   the map, the handout and up to LIVE_PIC_MAXN token pictures while the map is still decoding. Only a flood is cut.
+   No decoded picture is kept past its kind's size: maps and token pictures 4,096 px a side, handouts 4,000 (liveHandoutClean) */
+const LIVE_PIC_QUEUE = LIVE_PIC_MAXN + 16, LIVE_HANDOUT_SIDE = 4000;
 liveOn("map", m => {
   if (LIVE.role !== "player" || !m || typeof m.id !== "string" || m.id.length > 400) return;
   if (LIVEV.mapImgId !== m.id) LIVEV.mapImg = null;

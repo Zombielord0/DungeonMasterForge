@@ -148,20 +148,26 @@ const counts = p => p.evaluate(() => ({ whole: pics.filter(b => b.id.startsWith(
     const cR2 = await counts(pia), rR2 = await counts(rex), recB = await pia.evaluate(B => ({ mean: meanAt(B.x, B.y, B.w, B.h), n: LIVEV.mapN, last: patches[patches.length - 1].n }), B);
     check("player: a patch out of order is refused, the page asks again, and a whole picture brings it up to date", cR2.whole === cR.whole + 1 && cR2.patch === cR.patch + 1 && recB.last > 3 && recB.n === 0 && recB.mean > 30, JSON.stringify([cR, cR2, recB]));
     check("player: the other player, whose patches were in order, just gets the patch", rR2.whole === rR.whole && rR2.patch === rR.patch + 1, JSON.stringify([rR, rR2]));
-    // ---- the player's page bounds what it decodes: at most 16 pictures waiting, and no oversized picture is kept
+    // ---- the player's page bounds what it decodes: a join's worth of token pictures all arrive, only a flood is cut, and no oversized picture is kept
     const q = await pia.evaluate(async () => {
       const mk = (w, h) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; return new Promise(r => cv.toBlob(r, "image/png")); };
       const small = await mk(4, 4), big = await mk(5000, 2), settle = async () => { await LIVEV.picQ; await new Promise(r => setTimeout(r, 150)); await LIVEV.picQ; };
       await settle();
-      for (let i = 0; i < 40; i++) liveFire("blob", { t: "blob", id: "tq" + i, blob: small }, "dm");
+      /* a big table: 60 token pictures land together and every one is kept */
+      for (let i = 0; i < 60; i++) liveFire("blob", { t: "blob", id: "tq" + i, blob: small }, "dm");
       await settle();
       const kept = [...LIVEV.pics.keys()].filter(k => k.startsWith("tq")).length;
+      for (const k of [...LIVEV.pics.keys()]) if (/^tq\d+$/.test(k)) LIVEV.pics.delete(k);
+      /* a flood: never more than the limit waiting at once */
+      let most = 0; for (let i = 0; i < 400; i++) { liveFire("blob", { t: "blob", id: "tf" + i, blob: small }, "dm"); most = Math.max(most, LIVEV.picWait); }
+      await settle();
+      for (const k of [...LIVEV.pics.keys()]) if (/^tf\d+$/.test(k)) LIVEV.pics.delete(k);
       liveFire("blob", { t: "blob", id: "tbig", blob: big }, "dm"); liveFire("blob", { t: "blob", id: "tok", blob: small }, "dm"); await settle();
-      const out = { kept, big: LIVEV.pics.has("tbig"), ok: LIVEV.pics.has("tok"), wait: LIVEV.picWait };
+      const out = { kept, most, limit: LIVE_PIC_QUEUE, big: LIVEV.pics.has("tbig"), ok: LIVEV.pics.has("tok"), wait: LIVEV.picWait };
       for (const k of [...LIVEV.pics.keys()]) if (/^t(q\d+|big|ok)$/.test(k)) LIVEV.pics.delete(k);
       return out;
     });
-    check("player: at most 16 pictures wait to be decoded, an oversized picture is not kept, and the queue empties", q.kept === 16 && q.big === false && q.ok === true && q.wait === 0, JSON.stringify(q));
+    check("player: 60 token pictures arriving together are all kept, a flood of 400 never queues past the limit, an oversized picture is not kept, and the queue empties", q.kept === 60 && q.limit === 96 && q.most === 96 && q.big === false && q.ok === true && q.wait === 0, JSON.stringify(q));
     // ---- an imported picture's grid alignment is part of what makes a picture whole
     const al = await dm.evaluate(() => { const f = { kind: "image", params: { kind: "image", imgId: "t5a", W: 10, H: 10, name: "T" }, W: 10, H: 10, px: 50, ox: 0, oy: 0 }, a = livePicBase(f); f.ox = 7; const b = livePicBase(f); f.ox = 0; f.oy = 3; const c = livePicBase(f); f.oy = 0; f.px = 48; const e = livePicBase(f); f.px = 50; return { ox: a !== b, oy: a !== c, px: a !== e, back: livePicBase(f) === a }; });
     check("whole picture: re-aligning an imported map's grid (square size or offset) changes the base, so a whole picture is sent", al.ox && al.oy && al.px && al.back, JSON.stringify(al));
@@ -341,6 +347,21 @@ const counts = p => p.evaluate(() => ({ whole: pics.filter(b => b.id.startsWith(
     const said = await dm.waitForFunction(() => /didn't come back/.test(document.getElementById("toast").textContent), null, { timeout: 45000 }).then(() => true).catch(() => false);
     check("resume: when the table can't come back (a request failed) the DM is told, and nothing is left to resume", said && await dm.evaluate(() => LIVE.role === null && !liveResumeKeys().length));
     await dm.unroute(/\/api\/campaigns\/[^/]+\/live$/);
+
+    // ---- a drawn map comes back from the editor's draft only when the draft is what was live
+    await dm.waitForFunction(() => Portal.cloud && Portal.isDM() && Cloud.on && Store.get(Portal.linkedTrackerId()), null, { timeout: 20000 }).catch(() => { });
+    const dr = await dm.evaluate(async () => {
+      const c = Store.get(Portal.linkedTrackerId()), saved = drawnBlank({ ...readMapForm(), name: "Saved copy" });
+      c.maps = c.maps || []; c.maps.push(saved);
+      localStorage.setItem("dmforge.mapdraft.v1", JSON.stringify({ owner: medOwner(), rec: { ...JSON.parse(JSON.stringify(saved)), name: "Older draft" } }));
+      const id = "drawn|" + saved.id, name = () => currentMap && currentMap.params ? currentMap.params.name : null, out = {};
+      out.okPlain = await liveResumeOpenMap({ map: id, tracker: c.id }); out.plain = name(); out.plainIsDraft = medDraftOf === currentMap;
+      out.okDraft = await liveResumeOpenMap({ map: id, tracker: c.id, draft: true }); out.draft = name(); out.draftIsDraft = medDraftOf === currentMap;
+      await liveResumeOpenMap({ map: id, tracker: c.id }); medSaveDraft(); out.afterEdit = medDraftOf === currentMap;
+      c.maps.pop(); localStorage.removeItem("dmforge.mapdraft.v1"); medStop(); renderMap();
+      return out;
+    });
+    check("resume: a drawn map reopens from the saved copy unless the editor's draft is what was live", dr.okPlain && dr.plain === "Saved copy" && dr.plainIsDraft === false && dr.okDraft && dr.draft === "Older draft" && dr.draftIsDraft === true && dr.afterEdit === true, JSON.stringify(dr));
 
     // ---- signing out while hosting ends the table and leaves nothing to resume
     await dm.waitForFunction(() => Portal.cloud && Portal.isDM() && Cloud.on && Store.get(Portal.linkedTrackerId()), null, { timeout: 20000 }).catch(() => { });

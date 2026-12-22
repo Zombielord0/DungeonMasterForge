@@ -50,7 +50,9 @@ function medStop() { if (!MED.on) return; MED.on = false; MED.sel = null; MED.po
 /* the draft belongs to whoever is signed in to the account (or to the browser, with no account): Cloud.release deletes an
    account's draft on signing out, and a draft is only offered back to its owner */
 const medOwner = () => { try { return (Cloud.on && Cloud.uid) || null; } catch { return null; } }; // Cloud (04-storage.js) loads after this file
-function medSaveDraft() { const d = currentMap; if (d && d.kind === "drawn") try { localStorage.setItem(MED_LS, JSON.stringify({ owner: medOwner(), rec: drawnRecord(d) })); } catch { /* full: the campaign save still works */ } medResumeUI(); }
+/* medDraftOf: the open map whose drawing the draft holds (a saved map opened and not yet edited is not the draft) */
+let medDraftOf = null;
+function medSaveDraft() { const d = currentMap; if (d && d.kind === "drawn") try { localStorage.setItem(MED_LS, JSON.stringify({ owner: medOwner(), rec: drawnRecord(d) })); medDraftOf = d; } catch { /* full: the campaign save still works */ } medResumeUI(); }
 function medDraft() { try { const v = JSON.parse(localStorage.getItem(MED_LS) || "null"); return v && v.rec && (v.owner || null) === medOwner() ? v.rec : null; } catch { return null; } }
 function medResumeUI() { const b = $("#medResume"); if (b) b.hidden = !medDraft() || (currentMap && currentMap.kind === "drawn"); }
 function medChange(fn) {
@@ -229,7 +231,7 @@ function medOverlay() {
   const p = medEl(); if (!p) return;
   $("#medTools").innerHTML = MED_TOOLS.map(([k, ic, l]) => `<button type="button" class="chip" data-medtool="${k}" aria-pressed="false" title="${l}"><span aria-hidden="true">${ic}</span> ${l}</button>`).join("");
   $("#medEdit").addEventListener("click", medStart); $("#medNew").addEventListener("click", medNew);
-  $("#medResume").addEventListener("click", () => { const rec = medDraft(); if (!rec) { toast("No drawing to go back to"); medResumeUI(); return; } medOpen(rec, "Your last drawing is back."); medStart(); });
+  $("#medResume").addEventListener("click", () => { const rec = medDraft(); if (!rec) { toast("No drawing to go back to"); medResumeUI(); return; } medOpen(rec, "Your last drawing is back."); medDraftOf = currentMap; medStart(); });
   setTimeout(medResumeUI, 0); // after start-up, once the account code has loaded
   p.addEventListener("click", e => {
     const tb = e.target.closest("[data-medtool]"); if (tb) { MED.tool = tb.dataset.medtool; if (MED.tool !== "shape") MED.poly = []; if (MED.tool !== "select") MED.sel = null; medUI(); medOverlayRedraw(); return; }

@@ -906,6 +906,10 @@ function liveResumeSnap() {
   const s = { v: 1, camp: LIVE.camp, tracker: LIVE.tracker, map, locked: !!LIVE.locked, enforce: !!LIVE.enforce, blackout: !!LIVE.blackout, grants: [], areas: [], removed: [] };
   for (const [u, name] of LIVE_REMOVED) if (s.removed.length < 100) s.removed.push({ uid: u, name });
   if (liveResumeGen && liveResumeGen.map === map) s.gen = liveResumeGen.gen;
+  /* a drawn map with edits since it was opened lives in the editor's draft; an untouched saved one doesn't */
+  if (d.kind === "drawn" && typeof medDraftOf !== "undefined" && medDraftOf === d) s.draft = true;
+  /* a World place's map keeps its place, so "Save to a World place" still points at it */
+  if (MAPLINK.place && typeof wp === "function" && wp(MAPLINK.place)) s.place = String(MAPLINK.place);
   for (const [tok, players] of LIVE_MOVE_GRANTS) for (const u of players) if (s.grants.length < 60) s.grants.push({ tok, uid: u, name: LIVE_PLAYER_NAMES.get(u) || "Player" });
   for (const a of LIVE_AREAS) if (a.owner === "dm" || a.pin) s.areas.push({ ...liveAreaShown(a), map: a.map, owner: a.owner, stamp: a.stamp || null, pin: !!a.pin });
   return s;
@@ -960,8 +964,9 @@ async function liveResumeOpenMap(s) {
     mapShowBuild(); medStop();
     setMapForm({ style: t(g.style, 40), name: t(g.name, 60), theme: t(g.theme, 40), size: t(g.size, 20), rooms: +g.rooms || 10, level: +g.level || 1, party: +g.party || 4, seed: t(g.seed, 60) });
     HOST.key = null; renderMap();
+    if (typeof s.place === "string" && s.place.length <= 80 && typeof wp === "function" && wp(s.place)) { MAPLINK.place = s.place; mapPlaceFill(); }
   }
-  else if (draft && draft.kind === "drawn" && idOf(draft) === s.map) medOpen(draft);
+  else if (s.draft === true && draft && draft.kind === "drawn" && idOf(draft) === s.map) { medOpen(draft); medDraftOf = currentMap; }
   else {
     const own = "c:" + s.tracker, pick = mapLibAll().filter(x => idOf(x.m) === s.map).sort((a, b) => (b.from === own) - (a.from === own))[0];
     if (pick) await pick.open();
