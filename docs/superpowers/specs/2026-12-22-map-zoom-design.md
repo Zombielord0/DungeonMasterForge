@@ -29,9 +29,9 @@ Owner: "There should be a zoom in and out option for the dungeon maps", on the D
 
 ## The players' view (added the same day: "add zoom buttons to the players' view too")
 
-The players' live table (`#live`, `03h-live-player.js`) already had pinch and the wheel (`LIVEV.zoom`, `liveClamp`). It gains **+**, a readout, **−** and **Fit** (`#liveZoom`), a small column in the bottom right corner of the map, where it clears the table tools under the map on a 360 px wide phone. All 44 px.
+The players' live table (`#live`, `03h-live-player.js`) already had pinch and the wheel (`LIVEV.zoom`, `liveClamp`). It gains **−**, a readout, **+** and **Fit** (`#liveZoom`), a short row in the bottom right corner of the map's box, where it clears the table tools under the map on a 360 px wide phone. On a phone held upright a whole map leaves an empty band there, so the row covers none of the map (a column was tried first and lay over the map's corner, where it took a token's touch in `test:live2`). All 44 px.
 
-- `liveZoomStep(dir)` steps about the middle of the view through 60, 75, 100, 150, 200, 300, 400, 600, 800% **of the whole-map fit** (`LIVE_ZOOMS`), inside `liveClamp`'s range; `liveZoomFit()` is the view a map opens with; `liveZoomUi()` (from `liveDraw` and `liveOverlay`) writes the readout (`#liveZoomVal`, `aria-live="polite"`), switches the buttons off at the ends and hides the column while there is no scene or the cover is up.
+- `liveZoomStep(dir)` steps about the middle of the view through 60, 75, 100, 150, 200, 300, 400, 600, 800% **of the whole-map fit** (`LIVE_ZOOMS`), inside `liveClamp`'s range; `liveZoomFit()` is the view a map opens with; `liveZoomUi()` (from `liveDraw` and `liveOverlay`) writes the readout (`#liveZoomVal`, `aria-live="polite"`), switches the buttons off at the ends and hides the row while there is no scene or the cover is up.
 - The readout is against the fit, so 100% is "the whole map", unlike the DM's, where 100% is "as wide as the map area". The two screens are different views and the numbers are not compared anywhere.
 - Purely local: no message, nothing in a scene. Bring everyone here still keeps the player's zoom (`liveLookApply` is unchanged). Checks: in `test:live5b` (it has the players' table and the Bring everyone here checks on one server).
 

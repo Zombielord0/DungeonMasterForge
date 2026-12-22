@@ -2487,12 +2487,13 @@ html.live-open{overflow:hidden}
 .live-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .live-dist{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(20,16,10,.92);color:var(--gold2);border:1px solid #c9a24b;border-radius:6px;padding:4px 12px;font:700 17px Cinzel,serif;pointer-events:none}
 .live-dist[hidden]{display:none}
-/* the players' zoom buttons: a small column in the corner of the map, clear of the table tools under it; the cover (.live-paused, after it) lies over it */
-.live-zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px;align-items:stretch}
+/* the players' zoom buttons: a short row in the bottom corner of the map's box, clear of the table tools under it. On a phone held upright
+   a whole map leaves an empty band there, so the row covers none of it. The cover (.live-paused, after it) lies over it */
+.live-zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;align-items:center}
 .live-zoom[hidden]{display:none}
 .live-zoom .btn{min-width:44px;min-height:44px;padding:0 6px;justify-content:center;font-size:17px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .live-zoom .btn:disabled{opacity:.45;cursor:default}
-.live-zoomval{text-align:center;font:600 13px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#f3e3b8;background:rgba(7,8,13,.82);border-radius:4px;padding:4px 2px}
+.live-zoomval{text-align:center;font:600 13px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#f3e3b8;background:rgba(7,8,13,.82);border-radius:4px;padding:6px 2px;min-width:44px}
 .live-dist.over{color:#ef4444;border-color:#ef4444}
 .live-paused{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(7,8,13,.82);color:#f3e3b8;font:600 18px Cinzel,serif;text-align:center;padding:20px}
 .live-paused[hidden]{display:none}

@@ -200,7 +200,7 @@ const settle = p => p.waitForTimeout(380);
     await pinch(pcx, pcy, 220, 60);
     const q2 = await st(q);
     check("phone: two fingers moving together zoom out again", q2.z < q1.z * .5, j([q1.z, q2.z]));
-    await q.evaluate(() => { mapZoom(2); $("#mapCanvas").scrollIntoView({ block: "start" }); scrollBy(0, 160); }); await q.waitForTimeout(700);
+    await q.evaluate(() => { mapZoom(2); $("#mapCanvas").scrollIntoView({ block: "start" }); scrollBy(0, 400); }); await q.waitForTimeout(700);
     const prow = await q.evaluate(() => { const b = $("#mapZoomIn").getBoundingClientRect(), el = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2), cv = $("#mapCanvas").getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), on: el === $("#mapZoomIn"), cvTop: Math.round(cv.top), y: Math.round(scrollY) }; });
     check("phone, Build: scrolled down a zoomed map, the zoom buttons are still in view and not under the header", prow.cvTop < 0 && prow.t >= 0 && prow.b < 200 && prow.on, j(prow));
     await q.evaluate(() => mapZoom(1));
