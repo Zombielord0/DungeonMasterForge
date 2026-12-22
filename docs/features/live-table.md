@@ -70,9 +70,9 @@ One record per campaign in the `live` blob store: `{ sid, dm, at, beat, offers, 
 
 **The DM's page checks every message from a player** (stage 2, `liveWire` in `03f-live-net.js`):
 - a text message over 2,048 characters (`LIVE_IN_MAX`) is dropped unread;
-- the DM's own types (`LIVE_DM_ONLY`: `scene`, `map`, `patch`, `nope`, `pulse`, `replaced`, `removed`, `bubble`, `rulers`, and since stage 5B `look` and `dark`) and picture headers or chunks from players are dropped;
+- the DM's own types (`LIVE_DM_ONLY`: `scene`, `map`, `patch`, `nope`, `pulse`, `replaced`, `removed`, `bubble`, `rulers`, since stage 5B `look` and `dark`, and since stage 5C `marks`) and picture headers or chunks from players are dropped;
 - handlers are looked up as the table's own keys only, so a type such as `constructor` or `__proto__` finds nothing (2026-12-16);
-- rate limits, one bucket per player and type (`liveRate`, `LIVE_LIMITS`): `hello` 2 then 1 every 2 s, `move` 8 a second, `ping` 1 every 400 ms, `ruler` 15 a second, `area` 3 then 1 every 2 s, `areaDel` 5 then 2 a second, `roll` 3 then 1 a second, `dash` 2 then 1 a second, `endTurn` 1 every 1.5 s (stage 5B), and 60 a second for all types together. A dropped `move` gets one `nope` `blocked` at most once a second;
+- rate limits, one bucket per player and type (`liveRate`, `LIVE_LIMITS`): `hello` 2 then 1 every 2 s, `move` 8 a second, `ping` 1 every 400 ms, `ruler` 15 a second, `area` 3 then 1 every 2 s, `areaDel` 5 then 2 a second, `roll` 3 then 1 a second, `dash` 2 then 1 a second, `endTurn` 1 every 1.5 s (stage 5B), `door` 2 then 1 a second and `draw` 6 then 1 every 700 ms (stage 5C), and 60 a second for all types together. A dropped `move` gets one `nope` `blocked` at most once a second;
 - each handler checks its own fields (whole numbers on the map, known shapes, lengths), and text from players has control characters removed and is cut short before it's relayed (`liveCleanText`).
 
 
@@ -405,3 +405,62 @@ Design: `docs/superpowers/specs/2026-12-21-live-table-stage5-design.md` (Stage B
 - End turn is refused during Blackout and while a lair action waits for the DM.
 - End turn works for a hero with no token on the map: it goes by the turn order and who owns the sheet.
 - The connection test is the DM's only; players get the reasons on their cover.
+
+## Stage 5C: doing more on the map (2026-12-22)
+
+Design: `docs/superpowers/specs/2026-12-21-live-table-stage5-design.md` (Stage C). Plan: `docs/superpowers/plans/2026-12-22-live-table-stage5c.md`. Check: `npm run test:live5c` (port 8876). Code: `03m-live-more.js` (doors and drawing, both sides), `03n-map-floors.js` (floors), the stroke rules in `03i-live-marks.js`, the lock and `liveDoorSet` in `03k-live-light.js`.
+
+### Players open doors (`liveDoorsFor`, `liveOnDoor`, `03m-live-more.js`)
+
+Only with dynamic lighting on.
+
+- **The DM's switch:** "Players open doors" (`#liveDoorsOn`, `LIVE.doors`), **on by default**; Go live and End set it on again (`liveMoveReset`). It is in the reload snapshot as `doors` (a snapshot without the field means on).
+- **Locking a door:** 🔒 Lock doors in the Lighting box (`#liveDmLock`, `MAPUI.liveTool === "lock"`). A click on a door locks or unlocks it. Locks are `HOST.light.locked` (door keys `"x,y"`, the same as `open`), saved with the map's lighting settings in the fog store (`l.locked`) and cleaned by `liveLightSettings`. A locked door refuses players; the DM's own Doors tool, Open all and Close all still work on it. The DM's map shows 🔒 on it while a lighting tool is on.
+- **One function changes a door:** `liveDoorSet(k, open)` (`03k`). The DM's Doors tool and a player's request both go through it, so sight changes the same way for everyone (`liveLightChanged`: the players' scenes and patches, the TV).
+- **The scene** carries `doors: [{ id, x, y, open }]` (at most 12, nearest first; `x`, `y` are the middle of the door, in squares) only for the doors that player **can use right now**:
+  - the switch is on, lighting is on and movement isn't locked;
+  - the door is on the DM's own list (`liveDoorList`): never a secret door nobody has found;
+  - one of the door's two side squares is seen right now by that player's heroes (their `lit` mask) and is within one square of their **own** hero (`Portal.ownerOf`; a hero the DM has hidden doesn't count, and a granted token doesn't either).
+  - A locked door is listed exactly like any other. With no usable door the scene has no `doors` field at all.
+- **The message:** `{ t: "door", map, id, open }` (`open`: the state asked for, a real true or false).
+- **The DM's page checks** every request (`liveOnDoor`): the player's connection is open; the rate limit (`door: [2, 1000]`); the table is showing this map and isn't blacked out; the switch; no movement lock; lighting on; the message's shapes and map; the door is in that player's own list (built again at that moment); the door isn't locked. A request for the state the door already has is allowed and changes nothing.
+- **Every refusal is the same answer:** `{ t: "nope", id: "", why: "blocked", what: "door" }` (over the rate limit, at most one a second: `liveMoreNope`). Locked, secret, unseen, too far, someone else's hero, no such door, the switch, lighting off and Blackout can't be told apart. The player's page says "You can't open or close that door right now."
+- **The player's page:** a round mark on each usable door (green when open; a tap in Move mode presses it, `liveDoorTap`, unless a token's middle is nearer), and a 🚪 Open door / Close door button on the bar for the nearest one (`#liveDoor`). The page keeps only well-formed doors and their four fields (`liveSceneMore`), and waits a second between presses.
+- The DM gets a toast: "Pia opened a door."
+
+### Drawing on the map (`LIVE_DRAWS`, `liveDrawAdd`, `liveMarksSync`)
+
+- **A stroke** is a colour (its number in the fixed palette `LIVE_DRAW_COLORS`, 0 to 5) and a list of points `p`, x then y, in **whole tenths of a square**. `liveDrawClean` (`03i`) checks it on both sides: 2 to 64 points (`LIVE_DRAW_PTS`), every number a whole one on the map, and no step longer than 2 squares (`LIVE_DRAW_STEP`), so a stroke is at most 126 squares long.
+- **The DM** always can draw while live: ✏ Draw in the live tools row (`#liveDmDraw`, `MAPUI.liveTool === "draw"`), a colour row (`#liveDmDrawPanel`), and **Clear drawings** (`#liveDrawClear`, `liveDrawClear`). A long drag becomes several strokes.
+- **Players** only while the DM's switch "Players can draw" is on (`#liveDrawOn`, `LIVE.draw`, **off by default**, in the reload snapshot as `draw`). The scene then carries `draw: true` and their bar shows ✏ Draw (`#liveDraw`), a mode like Measure and Area: one finger draws, two still pinch.
+- **A player's message:** `{ t: "draw", map, c, p }`. `liveOnDraw` checks: connection open; the rate limit (`draw: [6, 700]`); the table showing this map, no Blackout; the switch; the stroke is sound; the player's hero isn't hidden by the DM; and **every part of the stroke lies on squares its author can see** (their own fog, lighting included: `liveDrawSegOk` looks at every square a step passes through). Anything else is refused whole with `{ t: "nope", id: "", why: "blocked", what: "draw" }`, the same answer for every reason.
+- **Limits:** 8 strokes a player (`LIVE_DRAW_EACH`), 20 for the DM, 60 on the table; the oldest goes. A removed player's strokes go with them.
+- **What each player is sent** (`liveMarksSync`, called from `liveSyncPeer` after their scene): `{ t: "marks", add: [{ id, k, c, p, age }] }`.
+  - Each stroke once, never to its own author, never during Blackout.
+  - **Only the runs of whole steps that lie on squares in that player's own picture** (`liveDrawClip`); a stroke that shows them nothing isn't sent. The DM's own strokes follow the same rule. A stroke is not sent again when the fog opens later.
+  - `k` is the author's random per-session key (`liveRulerKey`, the rulers' one), never an account id or a name. `age` is how old the stroke already is.
+  - `{ t: "marks", del: [ids] }` when strokes go early, `{ t: "marks", clear: true }` for Clear drawings. `marks` is in `LIVE_DM_ONLY`.
+- **The player's page** checks each mark again (`liveDrawClean`, the id's shape, only from the DM), keeps at most 80, and draws them **under the fog**, so no mark shows on a covered square. Its own strokes show at once (`own: true`).
+- **30 seconds** (`LIVE_DRAW_MS`): each side counts it itself and fades a stroke over its last 5 seconds.
+- **Nothing is saved:** not in the map, the campaign, the fog store, backups or the reload snapshot. Go live, End and a map change empty the list. The TV never shows drawings.
+
+### Several floors (`03n-map-floors.js`)
+
+- **Saved:** `links: [{ x, y, to, tx, ty }]` on a campaign's saved map entry (`c.maps[i]`): the stairs at `x,y` lead to the stairs at `tx,ty` on the saved map with id `to`. Both ends are written (`mapLinkSet`), so it is in the campaign's own data: backups and the account copy carry it with no new key.
+- **Build:** the Floors box under Save to campaign (`#mapFloors`, `mapFloorsUi`) lists the saved map's stairs (`mapStairsOfEntry`: up and down stairs of a generated or drawn map; imported pictures have none), each with a picker of the stairs on the campaign's other saved maps. A staircase leads to one place. See `docs/features/dungeon-map.md`, "Several floors".
+- **Reading links:** always through `mapLinksOf(c, entry)`, which ignores anything malformed, a link to a missing map or to the map itself, and stairs that no longer exist. `mapLinksPrune(c)` removes those for good when a map is deleted (its card in Your maps, the Tracker's Maps list), a link is set or a map is saved again. Duplicate gives the copy no links.
+- **Run:** "🪜 Take the party down / up to …" in the Live table box (`#liveFloorBox`, `liveFloorUi`), one button per linked staircase of the map on screen. `mapFloorTake`:
+  1. takes the hero tokens off this map (the foes stay) and saves its fog and tokens;
+  2. opens the linked saved map (`mapOpenSaved`) in Run; if it doesn't open, the heroes are put back;
+  3. puts the heroes by the linked stairs (`tokFree`), with their token ids, lights and markers, and reveals that room if it was hidden;
+  4. a live table follows by the usual map change (`liveSyncPeer`: a new map header, picture and scene). No new message.
+- **Players never learn a link exists:** no scene, picture or message carries `links`, the other map's id or its name before the DM uses the stairs. It also works with no table live.
+
+### Choices made where the design left them open
+
+- Doors: a player must own the hero (a granted token doesn't count); the hero must be within one square of a side of the door that they see right now; a player can close doors as well as open them; no door requests while movement is locked or during Blackout; a hidden hero's player gets no doors.
+- Doors: locking is its own tool next to Doors, and the lock is saved with the map's lighting settings (it is the map's, not the session's).
+- Drawing: a player's stroke that touches a square they can't see is refused whole (not cut); what others receive is cut to whole steps on squares they see; a stroke isn't sent again when a recipient's fog opens later.
+- Drawing: tenths of a square, 64 points and 2-square steps; six colours; drawings are not shown on the TV (the design doesn't ask for it).
+- Floors: links are between saved maps of one campaign; only maps with stairs on them (not imported pictures); arriving reveals the room the stairs are in; no confirm before Take the party (the button on the other map takes them back).
+- Floors: a drawn map's saved entry now keeps the drawn map's own id, so saving it again updates that entry instead of adding a copy (generated maps already did).

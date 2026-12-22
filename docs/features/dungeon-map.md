@@ -147,3 +147,17 @@ The owner found the tab too busy and picked, from three mockups, "your maps firs
 
   On phones it's one column. Esc or Done returns to where Run was opened from (`MAPMODE.from`). Leaving the tab leaves Run (`mapLeave` in `route()`).
 - **Which mode the tab opens in** (`mapEnter`): Your maps if anything is saved, otherwise Build. Within a visit it stays where you left it. Anything that opens a particular map (`mapOpenSaved`, `imgUse`, `medOpen`, the Adventure tab's and the World's Generate a map, loading a map file) calls `mapShowBuild()` first.
+
+## Several floors (Live table stage 5C, 2026-12-22)
+
+Code: `src/app/03n-map-floors.js`. Check: `npm run test:live5c` (the "floors" lines). The Run side and the player rules are in `docs/features/live-table.md`, "Several floors".
+
+- **What is saved:** `links: [{ x, y, to, tx, ty }]` on a campaign's saved map entry (`c.maps[i]`): the stairs at `x,y` on this map lead to the stairs at `tx,ty` on the saved map whose id is `to`. `mapLinkSet` writes both ends and saves the campaign. No new storage key: the campaign's data, its account copy and backups carry it.
+- **The Floors box** (`#mapFloors`, `mapFloorsUi`) sits under Save to campaign in Build. It shows when the map on screen is one of the chosen campaign's saved maps (`mapEntryFor`: the same `fogKey`) and has stairs.
+  - One row per staircase (`mapStairsOfEntry`: "Stairs down in room 3"), with a picker of every staircase on the campaign's other saved maps, and "Not linked".
+  - A map that isn't saved yet gets a line saying to save it first; with no other map with stairs, a line saying so. Imported pictures have no stairs, so no box.
+  - A staircase leads to one place: picking a new one takes the old link away at both ends.
+- **Stairs** are the up and down icons: a generated map's `rooms[].icons` (the dungeon is rebuilt from its saved settings once and remembered), a drawn map's `icons` and its rooms' icons.
+- **Kept tidy:** `mapLinksOf` reads links and ignores bad shapes, a missing map, the map itself and missing stairs; `mapLinksPrune` deletes those when a map is deleted (the card's Delete, the Tracker's Maps list), a link is set or a map is saved again. Rename keeps links (they go by id). Duplicate's copy has none.
+- **Save again keeps links:** `#mapSave` updating an entry keeps its `links`. A drawn map's saved entry now keeps the drawn map's own id (when no other map of the campaign has it), so the map on screen is that entry and saving it again updates it instead of adding a copy.
+- **Run:** "Take the party down / up" (`liveFloorUi`, `mapFloorTake`) moves the heroes' tokens to the linked stairs and opens the other map. Players are never sent anything about links.
