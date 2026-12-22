@@ -511,6 +511,8 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
   border-image:url("/assets/ru-home-antique-frame.svg") 26 / 14px stretch;
 }
 #view-roster.active #pcSide::after{content:none}
+/* As thick as the drawn frame, so a long forge form stops at it (the paddings make up for the thicker border). */
+#view-roster.active #pcSide{border-width:14px;padding:2px;background-origin:border-box!important}
 #view-roster.active #sheetTableTabs{position:relative}
 
 /* The shared Gestalt overview replaces the duplicate title and wide jump
@@ -1280,8 +1282,8 @@ body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #cha
   border:14px solid transparent;border-image:var(--ru-catalog-rim) 26 stretch;
 }
 /* The Monster Manual's filter panel scrolls, and an ::after frame scrolls away with the filters (owner, 2026-12-21).
-   Its frame is a real border instead: it stays put, holds the scrollbar, and the filters pass underneath. */
-#monSrd #bsForm{border:14px solid transparent;border-image:var(--ru-catalog-rim) 26 stretch;background-origin:border-box;padding:3px}
+   Its frame is a real border instead, like every scrolling side panel's. */
+#monSrd #bsForm{border:14px solid transparent;border-image:var(--ru-catalog-rim) 26 stretch;background-origin:border-box!important;padding:3px}
 #monSrd #bsForm::after{content:none}
 :is(#view-spells,#view-items,#monSrd,#view-homebrew) :is(.btn,.chip,select){
   border:1px solid #a77d4d;border-radius:999px;box-shadow:none;
@@ -1340,6 +1342,7 @@ body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #cha
 }
 @media(max-width:600px){
   :is(#view-spells,#view-items,#monSrd,#view-homebrew) :is(.card,.sp-group)::after{border-width:11px}
+  #monSrd #bsForm{border-width:11px;padding:6px 3px}
 }
 
 /* Text controls may shrink with a custom panel, but the label must wrap
@@ -1645,7 +1648,13 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 }
 [data-ru-workspace] .card.side {
   background: linear-gradient(160deg,#21180ed9,#120c08ef),var(--ru-stone) center/256px !important;
+  background-origin: border-box !important;
+  /* Side panels scroll. The frame is as thick as the border, so contents stop at it instead of sliding over it. */
+  border: var(--ru-workspace-edge) solid transparent;
+  border-image: var(--ru-workspace-frame) 26 stretch;
+  padding: 4px;
 }
+[data-ru-workspace] .card.side::after {content: none} /* the grain overlay scrolled away with the contents and left a seam */
 [data-ru-workspace] :is(.sec-h,.map-lib-h) {
   border-bottom: 1px solid var(--ru-line);
   padding-bottom: .35rem;

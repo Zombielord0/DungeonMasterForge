@@ -263,6 +263,16 @@ async function characterSetup(p) {
       await ctx.close();
     }
     check("the Generate side panel stays still when you hover its level boxes", flips === 0, `${flips} jumps`);
+    /* a scrolling side panel's gold frame is its own border, as thick as the picture, so contents stop at it (owner, 2026-12-22) */
+    const ctx = await b2.newContext({ viewport: { width: 1536, height: 560 }, serviceWorkers: "block" });
+    await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
+    const p = await ctx.newPage(); await p.goto(URL + "#generate"); await p.waitForTimeout(800);
+    const mon = v => p.locator(`label:has(input[name="monMode"][value="${v}"])`).click();
+    for (const [tab, sel, pre] of [["generate", "#genForm"], ["map", "#mapForm", () => p.evaluate(() => mapMode("build"))], ["world", "#worldSide"], ["tracker", "#view-tracker .card.side"], ["monsters", "#fgForm", () => mon("forge")], ["monsters", "#bsForm", () => mon("srd")], ["character", "#pcSide"]]) {
+      await p.evaluate(t => { location.hash = t; }, tab); await p.waitForTimeout(700); if (pre) { await pre(); await p.waitForTimeout(500); }
+      const f = await p.locator(sel).first().evaluate(e => { const c = getComputedStyle(e), edge = parseFloat(c.borderTopWidth), w = parseFloat(c.borderImageWidth); return { art: c.borderImageSource !== "none", edge, drawn: c.borderImageWidth.endsWith("px") ? w : w * edge, after: getComputedStyle(e, "::after").content, wide: e.scrollWidth - e.clientWidth }; });
+      check(`${sel}: the gold frame stays put and nothing slides over it`, f.art && f.edge >= 9 && f.drawn <= f.edge && f.after === "none" && f.wide <= 0, JSON.stringify(f));
+    }
     await b2.close();
   }
   server.close();
