@@ -10,7 +10,8 @@ const LIVE_BLOCK_OK = new Set(); /* removed players the current server session h
 const LIVE_REMOVED = new Map(); /* uid -> name of players the DM removed this session (the server refuses their offers); cleared on Go live and End */
 /* token id -> { stamp, ft, dash }: feet moved by players and Dashes taken in the turn named by stamp. The DM's own drags never count */
 const LIVE_MOVED = new Map();
-function liveMoveReset() { LIVE.enforce = false; LIVE_MOVED.clear(); LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); LIVE_BLOCK_OK.clear(); liveRulersReset(); liveAreasReset(); liveBubblesReset(); }
+let LIVE_BRING = null; /* stage 5B: the last "Bring everyone here" spot { map, x, y, at }, for the ring on the DM's own map */
+function liveMoveReset() { LIVE.enforce = false; LIVE.endTurn = true; LIVE_BRING = null; LIVE_MOVED.clear(); LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); LIVE_BLOCK_OK.clear(); liveRulersReset(); liveAreasReset(); liveBubblesReset(); }
 /* the one clean-up point for a player who is removed: everything this session holds for them, their rulers and areas included */
 function liveForget(uid) {
   uid = String(uid);
@@ -165,6 +166,8 @@ function liveSceneFor(uid) {
   const sentById = new Map(sc.tokens.map(x => [x.id, x]));
   const fight = ft ? liveFightFor(uid, ft, mapCampaignTokens(), sentById) : null; if (fight) sc.fight = fight;
   const ho = liveHandoutScene(); if (ho) sc.handout = ho;
+  /* stage 5B: only the player whose own hero's turn it is may end it (a yes, nothing else), while the DM's switch is on */
+  if (ft && LIVE.endTurn !== false && liveTurnOwner(ft) === String(uid)) sc.endTurn = true;
   return sc;
 }
 
@@ -343,6 +346,69 @@ liveOn("move", (m, uid) => {
 liveOn("ping", (m, uid) => { if (LIVE.role === "dm") liveOnPing(uid, m); });
 liveOn("dash", (m, uid) => { if (LIVE.role !== "dm" || LIVE.peers.get(uid)?.state !== "open" || !liveRate(uid, "dash")) return; liveOnDash(uid, m); });
 
+/* ---- stage 5B (2026-12-22): End turn from a player's screen, and Bring everyone here ---- */
+/* the account whose hero's turn it is in this fight, or null (a foe's or an ally's turn, a hero with no sheet or no owner) */
+function liveTurnOwner(f) {
+  const key = liveFightTurnKey(f); if (!key || !f.c || !window.Portal || !Portal.ownerOf) return null;
+  if ((f.e.enemies || []).some(m => String(m.id) === key)) return null;
+  const p = (f.c.party || []).find(x => String(x.id) === key);
+  const owner = p && p.pcId ? Portal.ownerOf(p.pcId) : null;
+  return owner ? String(owner) : null;
+}
+/* { t:"endTurn" }: the DM's switch is on, the table is showing, a fight is running and it is the turn of this player's own hero.
+   Then the fight moves on exactly as the DM's Next turn does (encNextTurn: save reminders, conditions, the undo record). */
+function liveOnEndTurn(uid) {
+  uid = String(uid);
+  if (!liveHostCurrent() || LIVE.blackout || LIVE.endTurn === false || Store.readOnly) return false;
+  const f = liveTableFight(); if (!f || f.e.status !== "Active" || liveTurnOwner(f) !== uid) return false;
+  if (f.e.bossKit && f.e.bossKit.state && f.e.bossKit.state.pending) return false; /* a lair action is waiting for the DM */
+  const hero = (f.c.party || []).find(x => String(x.id) === liveFightTurnKey(f)), who = liveCleanText(LIVE.peers.get(uid)?.name || LIVE_PLAYER_NAMES.get(uid) || "Player", 40) || "Player";
+  const went = encNextTurn(f.c, f.e); if (went === "none") return false;
+  toast(went === "gate" ? who + " ended their turn. Resolve the lair action to carry on." : who + " ended " + liveCleanText(hero && hero.name || "their hero", 60) + "'s turn.");
+  liveRefresh();
+  return true;
+}
+/* every refusal is the same answer, so it tells a player nothing; over the rate limit at most one answer a second */
+const LIVE_TURN_NOPE_AT = new Map();
+liveOn("endTurn", (m, uid) => {
+  if (LIVE.role !== "dm" || LIVE.peers.get(uid)?.state !== "open") return;
+  const no = () => liveSend(uid, { t: "nope", id: "", why: "blocked", what: "turn" });
+  if (!liveRate(uid, "endTurn")) {
+    const now = Date.now(); if (now - (LIVE_TURN_NOPE_AT.get(uid) || 0) < 1000) return;
+    if (LIVE_TURN_NOPE_AT.size > 200) LIVE_TURN_NOPE_AT.clear();
+    LIVE_TURN_NOPE_AT.set(uid, now); no(); return;
+  }
+  if (!liveOnEndTurn(uid)) no();
+});
+/* Bring everyone here: each connected player whose own fog shows this square is sent { t:"look", map, x, y } and their view
+   centres on it. It only moves the camera: a player who can't see the square is sent nothing, so it tells them nothing.
+   Returns how many views moved, or -1 when nothing could be sent. */
+function liveBring(x, y) {
+  const d = currentMap; if (LIVE.role !== "dm" || !d) return -1;
+  if (!liveHostCurrent()) { toast("Open this table's map in Run first."); return -1; }
+  if (LIVE.blackout) { toast("End the blackout first: nothing is sent to players while it is on."); return -1; }
+  if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= d.W || y >= d.H) return -1;
+  hostLoad(d);
+  const id = liveMapId(d), k = y * d.W + x; let n = 0, all = 0;
+  for (const [uid, p] of [...LIVE.peers]) {
+    if (p.state !== "open") continue;
+    all++;
+    if (!liveSceneFor(uid)) continue; /* works out this player's fog as it is now (lighting included) */
+    const fog = LIVE_FOGS.get(uid); if (!fog || fog.length !== d.W * d.H || fog[k] !== 1) continue;
+    liveSend(uid, { t: "look", map: id, x, y }); n++;
+  }
+  LIVE_BRING = { map: id, x, y, at: Date.now() }; mapOverlayDraw(); setTimeout(() => { if (currentMap) mapOverlayDraw(); }, 2300);
+  liveRefresh(); /* a scene that hasn't gone out yet follows at once (the player's page waits for it if the square is new to it) */
+  toast(!all ? "Nobody is at the table yet." : !n ? "No player can see that spot yet, so nobody's view moved. Reveal it first." : n === all ? (n === 1 ? "The player's view moved there." : "All " + n + " players' views moved there.") : n + " of " + all + " players' views moved there. The others can't see that spot.");
+  return n;
+}
+/* the ring on the DM's own map for 2.2 s (map units, the grid starting at TOP) */
+function liveBringDraw(g) {
+  const b = LIVE_BRING, d = currentMap; if (LIVE.role !== "dm" || !b || !d || b.map !== liveMapId(d) || Date.now() - b.at > 2200) return;
+  const cx = (b.x + .5) * CS, cy = TOP + (b.y + .5) * CS;
+  g.save(); g.lineWidth = CS / 8; g.strokeStyle = "#f6bd62"; g.beginPath(); g.arc(cx, cy, CS * .9, 0, 7); g.stroke(); g.beginPath(); g.arc(cx, cy, CS * .15, 0, 7); g.fillStyle = "#f6bd62"; g.fill(); g.restore();
+}
+
 /* ---- the movement limit (stage 2): a hero's speed, the count over its turn in a fight, Dash ---- */
 /* the party entry a hero token stands for, or null */
 function livePartyOf(t, c) {
@@ -450,11 +516,18 @@ function liveToolUi() {
   ar.setAttribute("aria-pressed", String(placing)); ar.classList.toggle("primary", placing);
   $("#liveDmAreaPanel").hidden = !(on && placing); $("#liveDmAreaHint").hidden = !placing;
   if (placing) liveDmAreaPanel();
+  const br = $("#liveDmBring"), bringing = MAPUI.liveTool === "bring";
+  if (br) { br.setAttribute("aria-pressed", String(bringing)); br.classList.toggle("primary", bringing); $("#liveDmBringHint").hidden = !bringing; }
   liveAreasUi(); liveLightUi();
 }
 /* the hosting pointerdown in 03-dungeon-map.js calls this first while MAPUI.liveTool is set; true = the press is taken */
 function liveToolDown(e) {
   if (MAPUI.liveTool === "area") { liveDmAreaDown(e); return true; }
+  if (MAPUI.liveTool === "bring") { /* one click picks the spot, then the tool puts itself away */
+    const d = currentMap, c = canvasCell(e);
+    if (d && c && c.x >= 0 && c.y >= 0 && c.x < d.W && c.y < d.H) { liveBring(c.x, c.y); liveToolSet(null); }
+    return true;
+  }
   if (MAPUI.liveTool === "door" || MAPUI.liveTool === "light") return liveLightToolDown(e, MAPUI.liveTool);
   if (MAPUI.liveTool !== "measure") return false;
   const d = currentMap, c = canvasCell(e); if (!d || !c) return true;
@@ -499,6 +572,7 @@ $("#mapCanvas").addEventListener("pointermove", e => {
 const liveDmRulerUp = e => { if (LIVE_DM_RULER && e.pointerId === LIVE_DM_RULER.id) liveDmRulerEnd(); };
 $("#mapCanvas").addEventListener("pointerup", liveDmRulerUp); $("#mapCanvas").addEventListener("pointercancel", liveDmRulerUp);
 $("#liveDmMeasure").addEventListener("click", () => liveToolSet(MAPUI.liveTool === "measure" ? null : "measure"));
+$("#liveDmBring").addEventListener("click", () => liveToolSet(MAPUI.liveTool === "bring" ? null : "bring"));
 $("#liveDmRulerShare").addEventListener("change", () => { if (LIVE_DM_RULER) liveDmRulerPush(); });
 /* ---- spell areas (stage 2): players' areas are checked here, the DM's own area tool, and what the TV shows ---- */
 /* every area on the table this session, oldest first: { id, map, shape, x, y, dir, size, width (lines), by, owner (uid or "dm"), stamp, pin } */
@@ -747,6 +821,7 @@ function liveUi() {
   if (typeof hostTools === "function") { hostTools(); if (currentMap) drawMapDM(); }
   $("#liveGo").hidden = on; $("#liveEnd").hidden = !on; $("#liveLock").hidden = !on; $("#liveBlackout").hidden = !on; $("#liveBlackout").textContent = LIVE.blackout ? "End blackout" : "Blackout"; $("#liveBlackout").setAttribute("aria-pressed", String(!!LIVE.blackout)); $("#liveEnforce").hidden = !on;
   $("#liveEnforce").setAttribute("aria-pressed", String(!!LIVE.enforce)); $("#liveEnforce").classList.toggle("primary", !!LIVE.enforce);
+  const et = $("#liveEndTurnOn"), etOn = LIVE.endTurn !== false; et.hidden = !on; et.setAttribute("aria-pressed", String(etOn)); et.classList.toggle("primary", etOn);
   $("#liveLock").textContent = LIVE.locked ? "Unlock player movement" : "Lock player movement"; $("#liveLock").setAttribute("aria-pressed", String(!!LIVE.locked));
   const n = [...LIVE.peers.values()].filter(p => p.state === "open").length;
   $("#liveStatus").textContent = on ? "You're live. " + (n ? "" : "Nobody has joined yet. ") + "Players only see what you reveal." : "Signed-in players join from their own screens and move their own heroes. You keep the fog.";
@@ -887,11 +962,24 @@ $("#liveEnd").addEventListener("click", async () => { await liveHostStop(); LIVE
 $("#liveLock").addEventListener("click", () => { LIVE.locked = !LIVE.locked; liveUi(); liveRefresh(); });
 $("#liveBlackout").addEventListener("click", () => { LIVE.blackout = !LIVE.blackout; liveUi(); liveRefresh(); });
 $("#liveEnforce").addEventListener("click", () => { LIVE.enforce = !LIVE.enforce; liveUi(); liveRefresh(); });
+$("#liveEndTurnOn").addEventListener("click", () => { LIVE.endTurn = LIVE.endTurn === false; liveUi(); liveRefresh(); toast(LIVE.endTurn ? "Players can end their own turn from their screens." : "Only you end turns now."); });
+/* Test my connection (stage 5B): works with or without a table, and starts none */
+$("#liveTest").addEventListener("click", async () => {
+  const b = $("#liveTest"), out = $("#liveTestOut"); if (b.disabled) return;
+  b.disabled = true; out.hidden = false; out.replaceChildren(); out.removeAttribute("data-direct"); out.removeAttribute("data-relay"); out.dataset.state = "testing";
+  const wait = document.createElement("li"); wait.textContent = "Testing… this takes a few seconds."; out.appendChild(wait);
+  let t = null; try { t = await liveConnTest(); } catch (e) { console.error("live test", e); }
+  out.replaceChildren();
+  for (const line of liveConnTestText(t)) { const li = document.createElement("li"); li.textContent = line; out.appendChild(li); }
+  out.dataset.state = t && t.ok ? "done" : "failed";
+  if (t && t.ok) { out.dataset.direct = t.direct; out.dataset.relay = t.relay; }
+  b.disabled = false;
+});
 /* ---- resume after a reload (stage 5A, 2026-12-21) ----
    A reload ends the table (the connections die with the page). This tab keeps a small snapshot in sessionStorage, so the same
    tab, back within 3 minutes as the same DM of the same campaign, opens the same map in Run and goes live again by itself;
    the players' pages rejoin by themselves. The one-session settings come back with it: the movement lock, Enforce speed,
-   Blackout, movement grants, and the spell areas that are the DM's or pinned (a player's pinned area keeps its owner).
+   Blackout, the End turn switch (stage 5B), movement grants, and the spell areas that are the DM's or pinned (a player's pinned area keeps its owner).
    The removed players come back too: the server's list belongs to the old session, so the new one is told again before
    any offer is answered (liveBlockSync). The DM's End, a closed table, a takeover and signing out remove the snapshot: a
    DM who pressed End never resumes. Tab-only state: never in backups. */
@@ -903,7 +991,7 @@ function liveResumeSnap() {
   const map = LIVE.mapId || liveMapId(d);
   /* a generated map is rebuilt from its settings, so one that was never saved can still be opened again */
   if (liveMapId(d) === map && d.kind !== "image" && d.kind !== "drawn") liveResumeGen = { map, gen: { ...d.params } };
-  const s = { v: 1, camp: LIVE.camp, tracker: LIVE.tracker, map, locked: !!LIVE.locked, enforce: !!LIVE.enforce, blackout: !!LIVE.blackout, grants: [], areas: [], removed: [] };
+  const s = { v: 1, camp: LIVE.camp, tracker: LIVE.tracker, map, locked: !!LIVE.locked, enforce: !!LIVE.enforce, blackout: !!LIVE.blackout, endTurn: LIVE.endTurn !== false, grants: [], areas: [], removed: [] };
   for (const [u, name] of LIVE_REMOVED) if (s.removed.length < 100) s.removed.push({ uid: u, name });
   if (liveResumeGen && liveResumeGen.map === map) s.gen = liveResumeGen.gen;
   /* a drawn map with edits since it was opened lives in the editor's draft; an untouched saved one doesn't */
@@ -936,6 +1024,7 @@ function liveResumeRead(k) {
 function liveResumeApply(s) {
   const d = currentMap; if (!d) return;
   LIVE.locked = s.locked === true; LIVE.enforce = s.enforce === true; LIVE.blackout = s.blackout === true;
+  LIVE.endTurn = s.endTurn !== false; /* stage 5B: on unless the DM switched it off (a snapshot from before 5B has no field: on) */
   const toks = mapCampaignTokens(), str = (v, n) => typeof v === "string" && v.length > 0 && v.length <= n;
   /* removed players stay removed: the new session is told before any offer is answered (liveHostStart, liveBlockSync) */
   /* ids of at most 64 characters, the server's own limit for /live/block: a longer one would be refused there on every heartbeat */

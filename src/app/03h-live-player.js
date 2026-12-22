@@ -2,6 +2,7 @@
    #live shows the DM's map full screen: the map picture, the DM's fog as black, tokens (drawn with tokenDraw), names as canvas text only.
    Messages in: scene (with the spell areas), map + its picture, patch + its picture (stage 5A), token pictures, ping, nope, rulers (others' shared rulers), bubble (dice).
    Messages out: move (squares), ping (fractions 0-1), hello, ruler (squares, only with Share on and while held), area, areaDel, roll.
+   Stage 5B: look in (the DM's Bring everyone here: the view centres on a square this page can already see), endTurn out.
    Nothing here puts text from the table into HTML. Check: npm run test:live. */
 const LIVEV = { scene: null, mapImg: null, mapImgId: null, mapNext: null, mapRev: null, mapPx: 0, mapN: 0, mapVer: 0, patches: new Map(), picQ: Promise.resolve(), picWait: 0, picAsked: 0, pics: new Map(), zoom: 1, panX: 0, panY: 0, fitted: "", drag: null, mode: "move", showNames: false, hover: null, pointers: new Map(), pending: null, pings: [], had: false, raf: 0, hold: 0, pinch: null,
   ruler: null, rulers: new Map(), share: false, rulerOut: { last: 0, timer: 0, keep: 0, sent: false },
@@ -146,6 +147,15 @@ function liveDraw() {
     if (p.by) { g.font = "600 13px Georgia, serif"; g.textAlign = "center"; g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 4; g.strokeText(p.by, x, y - 18); g.fillStyle = "#f3e3b8"; g.fillText(p.by, x, y - 18); }
     g.globalAlpha = 1;
   }
+  /* stage 5B: the DM's "Bring everyone here" ring, 2.6 s */
+  const lk = LIVEV.look;
+  if (lk && now - lk.at < 2600) {
+    const k = (now - lk.at) / 2600, x = (lk.x + .5) * gm.ppg * LIVEV.zoom + LIVEV.panX, y = (lk.y + .5) * gm.ppg * LIVEV.zoom + LIVEV.panY;
+    g.globalAlpha = 1 - k * .8; g.lineWidth = 4; g.strokeStyle = "#f6bd62";
+    for (const r of [26 + (k * 3 % 1) * 30, 14]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); }
+    g.font = "700 14px Cinzel, Georgia, serif"; g.textAlign = "center"; g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 4; g.strokeText("The DM points here", x, y - 34); g.fillStyle = "#f3e3b8"; g.fillText("The DM points here", x, y - 34);
+    g.globalAlpha = 1;
+  } else if (lk) LIVEV.look = null;
   /* rulers: everyone else's shared ones, then the player's own on top */
   const sq = (x, y) => ({ x: (x + .5) * gm.ppg * LIVEV.zoom + LIVEV.panX, y: (y + .5) * gm.ppg * LIVEV.zoom + LIVEV.panY });
   for (const r of LIVEV.rulers.values()) liveRulerDraw(g, sq(r.x0, r.y0), sq(r.x1, r.y1), liveRulerLabel(r), "#7dd3fc");
@@ -156,7 +166,7 @@ function liveDraw() {
     const texts = LIVEV.bubbles.filter(b => b.id === t.id).map(b => b.text); if (!texts.length) continue;
     const c = liveTokC(t); liveBubbleDraw(g, c.x, c.y, liveTokR(t), texts);
   }
-  if (LIVEV.pings.length && !LIVEV.raf) LIVEV.raf = requestAnimationFrame(() => { LIVEV.raf = 0; liveDraw(); });
+  if ((LIVEV.pings.length || LIVEV.look) && !LIVEV.raf) LIVEV.raf = requestAnimationFrame(() => { LIVEV.raf = 0; liveDraw(); });
 }
 /* ---- measuring (stage 2): a ruler from square centre to square centre, 5 ft a square (liveFeetSq) ---- */
 /* "25 ft", or "25 ft · Pia" for someone else's; the name is canvas text only */
@@ -413,9 +423,24 @@ function liveAreaMineUi() {
 const LIVE_WHY_TEXT = {
   joining: "Joining the table…", dropped: "The DM left, waiting…",
   off: "The DM's table has closed. You'll rejoin when the DM goes live again.",
-  failed: "Couldn't connect to the DM's table. This can happen on phone data or a strict network. Try Wi-Fi, then press Retry.",
-  removed: "The DM removed you from this table.", replaced: "The table is open on your other screen."
+  removed: "The DM removed you from this table.", replaced: "The table is open on your other screen.",
+  /* stage 5B: a join that failed says why, as far as this page can tell */
+  notin: "You're not in this campaign, so you can't join its table. Open the campaign you joined, or ask the DM for its code.",
+  noanswer: "The DM's browser didn't answer. The DM's page may be closed, asleep or offline. Ask the DM to check it's still live, then press Try again.",
+  nortc: "This browser can't make the connection the table needs. A VPN, a privacy extension or a browser setting may be blocking it. Turn that off or try another browser, then press Try again."
 };
+/* "failed": the DM's browser answered, but the link between the two never opened. Whether the site has a relay changes the advice;
+   only that yes or no is used here, never a server's address */
+function liveFailText() {
+  return liveHasRelay(LIVE.ice)
+    ? "Couldn't connect to the DM's table, even through the site's relay. Your network or the DM's is blocking the connection. Try Wi-Fi or another network, then press Try again."
+    : "Couldn't connect to the DM's table. Your network or the DM's blocked a direct connection, and this site has no relay set up to get around that. Phone data and strict school or office networks often do this: try Wi-Fi or another network, then press Try again.";
+}
+/* a join that takes long says what it is waiting for */
+function liveJoinText() {
+  if (!LIVE.joining || Date.now() - (LIVE.joinAt || 0) < LIVE_SLOW_MS) return LIVE_WHY_TEXT.joining;
+  return LIVE.joinStep === "link" ? "Still joining: connecting to the DM's browser. A slow or strict network can take a while…" : LIVE.joinStep === "answer" ? "Still joining: waiting for the DM's browser to answer…" : "Still joining…";
+}
 function liveOverlay() {
   const o = document.getElementById("livePaused"), tx = document.getElementById("livePausedText"), b = document.getElementById("liveRetry"); if (!o) return;
   const p = LIVE.peers.get("dm"), conn = !!(p && p.state === "open" && LIVE.role === "player");
@@ -425,12 +450,13 @@ function liveOverlay() {
   if (conn && !dark) return;
   if (dark) { tx.textContent = "The DM has paused the table."; b.hidden = true; return; }
   const dm = !!(Portal.isDM && Portal.isDM()), why = dm ? null : LIVE.why || (LIVE.joining ? "joining" : null);
-  const text = dm ? "This is the players' view." : LIVE_WHY_TEXT[why] || (LIVEV.had ? "The DM's table is paused." : "The DM isn't live yet.");
+  const text = dm ? "This is the players' view." : why === "failed" ? liveFailText() : why === "joining" ? liveJoinText() : LIVE_WHY_TEXT[why] || (LIVEV.had ? "The DM's table is paused." : "The DM isn't live yet.");
   if (why === "dropped") { /* the last dots pulse (still with reduced motion) */
     const s = document.createElement("span"); s.className = "live-dots"; s.textContent = "…";
     tx.replaceChildren(text.slice(0, -1), s);
   } else tx.textContent = text;
-  b.hidden = dm || why === "joining" || why === "removed" || why === "replaced";
+  b.hidden = dm || why === "joining" || why === "removed" || why === "replaced" || why === "notin";
+  o.dataset.why = dm ? "" : why || "";
 }
 function liveHud() {
   const sc = LIVEV.scene, nm = document.getElementById("liveName"); if (nm) nm.textContent = sc ? String(sc.map.name || "The table") + (sc.locked ? " · movement locked" : "") : "The table";
@@ -447,13 +473,15 @@ function liveHud() {
   const h = document.getElementById("liveHint"); if (h) h.textContent = LIVEV.mode === "ping" ? "Tap the map to point something out to everyone." : LIVEV.mode === "measure" ? "Drag from a token or square to measure. With Share on, the table sees it while you hold." : LIVEV.mode === "area" ? "Press where the spell starts, drag to aim, let go to place it." : "Drag a token you’re allowed to move. Drag the map to look around." + (sc && sc.enforce ? " The DM enforces speed." : "");
   liveStatusUi(); liveDiceUi();
   const ds = document.getElementById("liveDash"), dt = liveDashToken();
+  const et = document.getElementById("liveEndTurn"), myTurn = !!(sc && sc.endTurn === true && LIVE.role === "player");
+  if (et) { et.hidden = !myTurn; et.disabled = myTurn && Date.now() < (LIVEV.endTurnAt || 0) + 1500; }
   if (ds) { ds.hidden = !dt; ds.disabled = !!(dt && dt.move.dash >= 2); ds.textContent = dt && dt.move.dash ? `Dash (${dt.move.dash})` : "Dash"; }
 }
 function liveViewRoute(v) {
   document.documentElement.classList.toggle("live-open", v === "live");
   if (v !== "live") return;
   liveBanner(false); liveHud(); liveOverlay();
-  requestAnimationFrame(() => { LIVEV.fitted = ""; liveDraw(); });
+  requestAnimationFrame(() => { LIVEV.fitted = ""; liveDraw(); const w = LIVEV.lookWait; if (w && Date.now() - w.at < 15000) liveLookApply(w); });
   if (Portal.isDM && Portal.isDM()) return;
   const p = LIVE.peers.get("dm");
   if (!(p && p.state === "open") && !LIVE.joining) { const j = liveJoin(); liveOverlay(); j.then(liveOverlay); }
@@ -476,12 +504,41 @@ liveOn("scene", m => {
     if (t.cid !== undefined && (typeof t.cid !== "string" || t.cid.length > 64)) delete t.cid;
     t.turn = t.turn === true;
   }
+  m.endTurn = m.endTurn === true;
   const old = LIVEV.scene; LIVEV.scene = m; LIVEV.pending = null; LIVEV.had = true;
   LIVEV.markHint = null; clearTimeout(LIVEV.markHintT);
   if (!old || old.map.id !== m.map.id) { LIVEV.fitted = ""; if (LIVEV.mapImgId !== m.map.id) { LIVEV.mapImg = null; } liveRulersClear(); if (old) liveRulerEnd(); LIVEV.areaDraft = null; LIVEV.bubbles = []; }
   liveAreaMineUi();
   if (LIVEV.drag && !m.tokens.some(t => t.id === LIVEV.drag.id)) LIVEV.drag = null;
+  LIVEV.endTurnAt = 0;
   liveHud(); liveTurnsUi(); liveHandoutUi(); liveRedraw();
+  /* a "look" that came just before the scene that shows its square */
+  const lw = LIVEV.lookWait; if (lw) { if (Date.now() - lw.at < 15000) liveLookApply(lw); else LIVEV.lookWait = null; }
+});
+/* ---- stage 5B (2026-12-22): Bring everyone here ----
+   { t:"look", map, x, y } from the DM: this map, whole numbers on the map, and a square this page's own scene already shows.
+   Then the view centres there (the zoom is kept) and a ring marks the spot; the player can pan away at once. It moves only the
+   camera. A look for a square not shown yet waits (15 s at most) for the scene that shows it, or for the table to be opened. */
+function liveLookApply(m) {
+  const sc = LIVEV.scene, gm = liveGeom();
+  if (!sc || !gm || sc.map.id !== m.map) return false;
+  if (m.x >= gm.W || m.y >= gm.H) { LIVEV.lookWait = null; return true; } /* off the map: dropped */
+  let fog = null; try { fog = fogDecode(sc.fog, gm.W * gm.H); } catch { fog = null; }
+  if (!fog || fog[m.y * gm.W + m.x] !== 1) return false;
+  const st = document.getElementById("liveStage");
+  if (!liveVisible() || !st || !liveSize()) return false; /* the table isn't on screen: applied when it opens */
+  const r = st.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return false;
+  LIVEV.lookWait = null;
+  LIVEV.panX = r.width / 2 - (m.x + .5) * gm.ppg * LIVEV.zoom; LIVEV.panY = r.height / 2 - (m.y + .5) * gm.ppg * LIVEV.zoom; liveClamp();
+  LIVEV.look = { x: m.x, y: m.y, at: performance.now() };
+  liveRedraw();
+  return true;
+}
+liveOn("look", (m, uid) => {
+  if (LIVE.role !== "player" || uid !== "dm" || !m || typeof m.map !== "string" || !m.map || m.map.length > 400) return;
+  if (!Number.isInteger(m.x) || !Number.isInteger(m.y) || m.x < 0 || m.y < 0 || m.x >= LIVE_PIC_SIDE || m.y >= LIVE_PIC_SIDE) return;
+  const w = { map: m.map, x: m.x, y: m.y, at: Date.now() };
+  LIVEV.lookWait = w; liveLookApply(w);
 });
 /* ---- the map picture and its patches (stage 5A, 2026-12-21) ----
    The first picture for a map comes whole ({ t:"map", id, px, rev } then the picture "map:<id>") and is kept on a canvas.
@@ -554,6 +611,8 @@ liveOn("ping", m => {
 });
 liveOn("nope", m => {
   if (LIVE.role !== "player") return;
+  /* stage 5B: an End turn the DM's page refused (one answer for every reason) */
+  if (m && m.what === "turn") { LIVEV.endTurnAt = 0; liveHud(); if (typeof toast === "function") toast("You can't end the turn right now."); return; }
   LIVEV.pending = null; LIVEV.drag = null; liveRedraw();
   /* an area refused (its id is empty) soon after one was sent */
   const area = !!(m && m.id === "" && LIVEV.areaAt && Date.now() - LIVEV.areaAt < 5000); if (area) LIVEV.areaAt = 0;
@@ -709,6 +768,11 @@ liveCvEl.addEventListener("wheel", e => {
 $("#liveMove").addEventListener("click", () => { LIVEV.mode = "move"; LIVEV.areaDraft = null; liveRulerEnd(); liveHud(); liveRedraw(); });
 $("#livePing").addEventListener("click", () => { LIVEV.mode = "ping"; LIVEV.areaDraft = null; liveRulerEnd(); liveHud(); liveRedraw(); });
 $("#liveMeasure").addEventListener("click", () => { LIVEV.mode = "measure"; LIVEV.drag = null; LIVEV.areaDraft = null; liveHud(); liveRedraw(); });
+$("#liveEndTurn").addEventListener("click", () => {
+  const sc = LIVEV.scene; if (LIVE.role !== "player" || !sc || sc.endTurn !== true || Date.now() < (LIVEV.endTurnAt || 0) + 1500) return;
+  LIVEV.endTurnAt = Date.now(); liveSend("dm", { t: "endTurn" }); liveHud();
+  setTimeout(liveHud, 1600); /* the button comes back if no new scene took it away */
+});
 $("#liveDash").addEventListener("click", () => { const t = liveDashToken(); if (t && LIVE.role === "player") liveSend("dm", { t: "dash", id: t.id }); });
 $("#liveStatusBtn").addEventListener("click", () => { LIVEV.statusOpen = !LIVEV.statusOpen; if (LIVEV.statusOpen) { LIVEV.dice.open = false; liveDiceUi(); } liveStatusUi(); });
 $("#liveStatusPanel").addEventListener("click", e => {

@@ -63,14 +63,16 @@ One record per campaign in the `live` blob store: `{ sid, dm, at, beat, offers, 
 | `dash` | player | `{ id }`: Dash for a hero you can move, in a fight |
 | `roll` | player | `{ cid, text }`: a shared roll, for a bubble over that character's token |
 | `bubble` | DM | `{ id, text }`: a roll bubble over token `id` |
+| `look` | DM | stage 5B: Bring everyone here, `{ map, x, y }` (a square). Sent only to players who can see that square; the player's view centres on it |
+| `endTurn` | player | stage 5B: `{}`: "my hero's turn is over". Refused with `nope` `{ id: "", why: "blocked", what: "turn" }` unless it is that player's own hero's turn, the DM's switch is on and a fight is running |
 
 `peer` and `leave` are built-in events for a channel opening or closing, and `unsteady`/`steady` for a shaky connection (stage 2); a sender can't pose as them or as `blob`.
 
 **The DM's page checks every message from a player** (stage 2, `liveWire` in `03f-live-net.js`):
 - a text message over 2,048 characters (`LIVE_IN_MAX`) is dropped unread;
-- the DM's own types (`LIVE_DM_ONLY`: `scene`, `map`, `patch`, `nope`, `pulse`, `replaced`, `removed`, `bubble`, `rulers`) and picture headers or chunks from players are dropped;
+- the DM's own types (`LIVE_DM_ONLY`: `scene`, `map`, `patch`, `nope`, `pulse`, `replaced`, `removed`, `bubble`, `rulers`, and since stage 5B `look` and `dark`) and picture headers or chunks from players are dropped;
 - handlers are looked up as the table's own keys only, so a type such as `constructor` or `__proto__` finds nothing (2026-12-16);
-- rate limits, one bucket per player and type (`liveRate`, `LIVE_LIMITS`): `hello` 2 then 1 every 2 s, `move` 8 a second, `ping` 1 every 400 ms, `ruler` 15 a second, `area` 3 then 1 every 2 s, `areaDel` 5 then 2 a second, `roll` 3 then 1 a second, `dash` 2 then 1 a second, and 60 a second for all types together. A dropped `move` gets one `nope` `blocked` at most once a second;
+- rate limits, one bucket per player and type (`liveRate`, `LIVE_LIMITS`): `hello` 2 then 1 every 2 s, `move` 8 a second, `ping` 1 every 400 ms, `ruler` 15 a second, `area` 3 then 1 every 2 s, `areaDel` 5 then 2 a second, `roll` 3 then 1 a second, `dash` 2 then 1 a second, `endTurn` 1 every 1.5 s (stage 5B), and 60 a second for all types together. A dropped `move` gets one `nope` `blocked` at most once a second;
 - each handler checks its own fields (whole numbers on the map, known shapes, lengths), and text from players has control characters removed and is cut short before it's relayed (`liveCleanText`).
 
 
@@ -312,7 +314,7 @@ Design: `docs/superpowers/specs/2026-12-21-live-table-stage5-design.md` (Stage A
 
 A reload still ends the table on the server (the connections die with the page; the `pagehide` goodbye is what tells players the DM left). The same tab can go live again by itself:
 
-- **The snapshot:** `sessionStorage["dmforge.liveResume.v1.<user id>"]` = `{ v: 1, camp, tracker, map, gen, at, locked, enforce, blackout, grants, areas, removed }`.
+- **The snapshot:** `sessionStorage["dmforge.liveResume.v1.<user id>"]` = `{ v: 1, camp, tracker, map, gen, at, locked, enforce, blackout, endTurn, grants, areas, removed }` (`endTurn` since stage 5B).
   - `map` is the live map's id (`liveMapId`); `gen` is a generated map's own settings, so one that was never saved can be opened again.
   - `grants` are `{ tok, uid, name }`; `areas` are the DM's areas and pinned ones (a player's pinned area keeps its owner). A player's unpinned areas are not kept.
   - Blackout is kept as well, so a paused table doesn't show the map for a moment after a reload.
@@ -350,3 +352,51 @@ A reload still ends the table on the server (the connections die with the page; 
   - **The map that comes back:** a drawn map reopens from the editor's draft only when the draft is what was live (`medDraftOf`, the snapshot's `draft`); otherwise the saved copy. A World place's generated map keeps its place (`place`), so "Save to a World place" still points at it.
   - `LIVEV.mapVer` counts every picture or patch drawn (the checks wait on it).
 - **Limits:** a reveal on both sides of the map makes one wide rectangle (a whole picture when it is over half the map); patches are lossy WebP like the pictures, so a faint seam can show at a patch's edge; the player-safe canvas (up to 4,096 px a side) is rebuilt for each round of sending and dropped after it.
+
+## Stage 5B: table tools (2026-12-22)
+
+Design: `docs/superpowers/specs/2026-12-21-live-table-stage5-design.md` (Stage B). Plan: `docs/superpowers/plans/2026-12-21-live-table-stage5b.md`. Check: `npm run test:live5b` (port 8877).
+
+### Bring everyone here (`liveBring`, `03g-live-scene.js`)
+
+- **The DM's tool:** 🎯 Bring everyone here (`#liveDmBring`, `MAPUI.liveTool === "bring"`) in the live tools row. The next click on the map picks the square (`liveToolDown`), then the tool puts itself away. A ring shows on the DM's own map for 2.2 s (`LIVE_BRING`, `liveBringDraw`). The TV doesn't change.
+- **The message:** `{ t: "look", map, x, y }` (the map's id and a square, whole numbers). `look` is in `LIVE_DM_ONLY`, so the DM's page drops one sent by a player before any handler sees it.
+- **Who is sent it:** for each connected player `liveBring` works out that player's fog as it is now (`liveSceneFor`, then `LIVE_FOGS`, so lighting counts) and sends the message **only when that player can see the square**. A player who can't is sent nothing, so the tool tells nobody about a square they couldn't already see. It only moves the camera; the fog stays as it is.
+- **Not sent** during Blackout, or while the table is paused on another map (`liveHostCurrent`). A toast tells the DM how many views moved.
+- **The player's page** (`liveLookApply`, `03h-live-player.js`) checks it again: from the DM, this map, whole numbers on the map, and a square its own scene shows. Then the view centres there, **the zoom is kept**, and a ring with "The DM points here" shows for 2.6 s (`LIVEV.look`). The player can pan away at once.
+  - A look for a square the page doesn't show yet (the scene that reveals it is a moment behind), or one that arrives while the table isn't on screen, waits in `LIVEV.lookWait` for 15 s at most.
+
+### End turn (`liveOnEndTurn`, `03g-live-scene.js`)
+
+- **The DM's switch:** "Players end their turn" (`#liveEndTurnOn`, `LIVE.endTurn`), **on by default**; Go live and End set it on again (`liveMoveReset`). It is in the reload snapshot as `endTurn` (a snapshot without the field means on).
+- **The scene** carries `endTurn: true` only for the player who owns the hero whose turn it is (`liveTurnOwner`: the turn is a party entry, its character's owner through `Portal.ownerOf`), while the switch is on and a fight is running. Everyone else's scene has no such field. The player's page takes only a real `true` as yes.
+- **The player's button:** **End turn** (`#liveEndTurn`) in the table's bar, shown only then. It sends `{ t: "endTurn" }` (no fields) and waits 1.5 s before it can be pressed again.
+- **The DM's page checks** every request: the player's connection is open; the rate limit (`endTurn: [1, 1500]`, one every 1.5 s); the table is showing this map and isn't blacked out; the switch is on; a fight is running (`liveTableFight`); the turn belongs to that player's own hero; no lair action is waiting.
+- **Every refusal is the same answer:** `{ t: "nope", id: "", why: "blocked", what: "turn" }` (over the rate limit, at most one a second). The player's page says "You can't end the turn right now."
+- **Advancing:** `encNextTurn(c, e)` (`05-tracker.js`), which runs `encNextCore`, the same code the DM's Next turn button runs (the `next` branch of `encClick` calls it too). So `fightOnTurn` raises the save reminders, conditions end as usual, the undo record gets "Advanced turn", the campaign is saved, and the fight window, the TV's turn order and the players' scenes follow. A lair action stops it as it stops the DM (the DM's fight window opens to resolve it).
+- The DM gets a toast: "Pia ended Aria's turn."
+
+### Connection help
+
+- **Why a join failed** (`LIVE.why`, set in `liveJoin`; the cover's text in `liveOverlay`, `#livePaused` also carries `data-why`):
+  - `notin`: `GET /live` answered 403. "You're not in this campaign…" (no Try again).
+  - no table: "The DM isn't live yet." / `off`: "The DM's table has closed…" (also when the offer is refused with 409).
+  - `removed`: "The DM removed you from this table." (as before).
+  - `nortc`: this browser has no `RTCPeerConnection`, or gathered no way in at all (no `a=candidate` line in its offer). "This browser can't make the connection the table needs…"
+  - `noanswer`: no answer from the DM's page within 30 s. "The DM's browser didn't answer…"
+  - `failed`: the DM's page answered, but the link never opened (15 s): a blocked network. The text depends on whether the site handed out a relay (`liveHasRelay(LIVE.ice)`, a yes or no only): with none it says the site has no relay set up and to try Wi-Fi or another network; with one, that even the relay couldn't get through.
+- **A join that takes long:** after 8 s (`LIVE_SLOW_MS`) the cover says what it is waiting for (`LIVE.joinStep`: `answer` "waiting for the DM's browser to answer…", `link` "connecting to the DM's browser…").
+- **Test my connection** (`#liveTest`, `liveConnTest`, `03f-live-net.js`), in the Live table box with or without a table; it starts none and adds no server route.
+  1. It reads `GET /api/live/ice` (the same servers a table would use).
+  2. A throwaway `RTCPeerConnection` gathers its own candidates for at most 5 s, then is closed.
+  3. The result (`#liveTestOut`, `data-direct`, `data-relay`; wording in `liveConnTestText`):
+     - **Direct:** `yes` (a `srflx` candidate: reachable from outside), `lan` (only `host` candidates: the same network only), `no` (none).
+     - **Relay:** `ok` (a `relay` candidate), `unreachable` (the site has one, this network couldn't reach it), `none` (the site has no relay: players on phone data or strict networks may fail, ask them to use Wi-Fi; the site's owner can add one, see "Setting up the relay").
+  - Only those yes-or-no facts are shown. **No server address, user name or credential is ever put on the page**, on the DM's side or the player's.
+
+### Choices made where the design left them open
+
+- Bring: one click per press of the tool; a click, not the current view centre (the DM's Run map has no single view centre the players share).
+- End turn is refused during Blackout and while a lair action waits for the DM.
+- End turn works for a hero with no token on the map: it goes by the turn order and who owns the sheet.
+- The connection test is the DM's only; players get the reasons on their cover.

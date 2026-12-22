@@ -9,7 +9,9 @@ const LIVE_CHUNK = 16 * 1024, LIVE_GATHER_MS = 3000, LIVE_ANSWER_MS = 30000, LIV
    drop a player tries to rejoin 2, 6, 20 and 60 s later, then waits for the change counter (nothing polls) */
 const LIVE_GRACE_MS = 8000, LIVE_REJOIN_MS = [2000, 6000, 20000, 60000];
 /* LIVE.why, the player's state for the cover over the map: "joining", "dropped" (the DM left, waiting), "off" (the table
-   closed), "removed", "replaced" (open on another screen), or null (connected, or never live) */
+   closed), "removed", "replaced" (open on another screen), or null (connected, or never live). Stage 5B: a join that fails says
+   why as far as this page can tell: "notin" (not in this campaign), "noanswer" (the DM's browser never answered), "failed" (it
+   answered but the link never opened: a blocked network), "nortc" (this browser can't make the connection at all) */
 const LIVE_WHY_STOP = ["off", "removed", "replaced"];
 const livePath = (x, cid = LIVE.camp ?? Portal.campId()) => `campaigns/${cid}/live${x || ""}`;
 function liveHostCurrent() {
@@ -28,8 +30,8 @@ function liveOnLiveMap() {
    A string over LIVE_IN_MAX is dropped unread, the DM's own types are refused, and each type has a token bucket,
    [burst, ms per token], with "any" covering every message (liveRate). Handlers call liveRate(uid, m.t) themselves. */
 const LIVE_IN_MAX = 2048;
-const LIVE_DM_ONLY = ["scene", "map", "patch", "nope", "pulse", "replaced", "removed", "bubble", "rulers"];
-const LIVE_LIMITS = { hello: [2, 2000], move: [8, 125], ping: [1, 400], ruler: [15, 67], area: [3, 2000], areaDel: [5, 500], roll: [3, 1000], dash: [2, 1000], any: [60, 17] };
+const LIVE_DM_ONLY = ["scene", "map", "patch", "nope", "pulse", "replaced", "removed", "bubble", "rulers", "look", "dark"];
+const LIVE_LIMITS = { hello: [2, 2000], move: [8, 125], ping: [1, 400], ruler: [15, 67], area: [3, 2000], areaDel: [5, 500], roll: [3, 1000], dash: [2, 1000], endTurn: [1, 1500], any: [60, 17] };
 const LIVE_RATE = new Map(); /* uid -> Map<type, { n, at }> */
 const LIVE_NOPE_AT = new Map(); /* uid -> when a rate-limited move last got its "nope" (at most one a second) */
 function liveRate(uid, type) {
@@ -222,18 +224,22 @@ async function liveAnswer(o) {
 }
 async function liveJoin() {
   if (LIVE.joining) return false;
-  LIVE.joining = true;
+  LIVE.joining = true; LIVE.joinAt = Date.now(); LIVE.joinStep = "start";
+  /* stage 5B: a join that takes long says what it is waiting for (liveOverlay reads joinAt and joinStep) */
+  const slow = setTimeout(() => { if (LIVE.joining && typeof liveOverlay === "function") liveOverlay(); }, LIVE_SLOW_MS + 50);
   const was = LIVE.why === "dropped"; /* a rejoin after a drop keeps "The DM left, waiting…" even when it fails */
   if (LIVE.why !== "dropped" && LIVE.why !== "removed") LIVE.why = "joining"; /* a rejoin after a drop keeps "The DM left, waiting…" */
   try {
     LIVE.selfLeave = true; try { liveLeave(); } finally { LIVE.selfLeave = false; } /* a clean start: not the player's own Leave */
     const cid=Portal.campId();
     const s = await Portal.api(livePath("",cid));
+    if (s.status === 403 && !was) LIVE.why = "notin"; /* stage 5B: not a member of this campaign */
     if (s.ok && s.data && !s.data.on) { LIVE.why = LIVE.sawOn ? "off" : null; liveBanner(false); } /* the table went while we weren't looking */
     if (s.ok && s.data && s.data.removed) { LIVE.why = "removed"; LIVE.auto = false; liveBanner(false); return false; } /* the DM removed us: no offer */
     if (s.ok && s.data && LIVE.why === "removed") LIVE.why = "joining"; /* a new Go live (or Let back in) */
     if (!s.ok || !s.data.on || Portal.campId()!==cid) return false;
     LIVE.sawOn = true;
+    if (typeof RTCPeerConnection !== "function") { if (!was) LIVE.why = "nortc"; return false; }
     const pc = new RTCPeerConnection({ iceServers: await liveIceServers() });
     const peer = { pc, dc: null, name: "DM", state: "connecting" };
     LIVE.peers.set("dm", peer); LIVE.role = "player"; LIVE.sid = s.data.sid; LIVE.camp=cid;
@@ -241,9 +247,13 @@ async function liveJoin() {
     const opened = new Promise(res => { const dc = pc.createDataChannel("table", { ordered: true }); liveWire("dm", peer, dc); const prev = dc.onopen; dc.onopen = () => { prev(); res(true); }; });
     await pc.setLocalDescription(await pc.createOffer());
     await liveGathered(pc);
+    /* no way out of this browser at all (WebRTC switched off, a blocking extension): the DM could never reach it */
+    if (!/^a=candidate:/m.test(pc.localDescription.sdp || "")) { if (!was) LIVE.why = "nortc"; liveDrop("dm", peer); return false; }
+    LIVE.joinStep = "answer";
     const put = await Portal.api(livePath("/offer",cid), { method: "PUT", body: { sid: s.data.sid, sdp: pc.localDescription.sdp } });
     if (!put.ok) {
       if (put.status === 403 && put.data && put.data.removed) { LIVE.why = "removed"; LIVE.auto = false; }
+      else if (put.status === 409 && !was) LIVE.why = "off"; /* the table closed or started again while we were getting ready */
       liveDrop("dm", peer); return false;
     }
     const t0 = Date.now(); let sdp = null;
@@ -253,14 +263,58 @@ async function liveJoin() {
       if (a.ok && a.data && a.data.sdp) sdp = a.data.sdp;
       else if (a.ok && a.data && a.data.closed) { LIVE.why = "off"; break; } /* the table closed: don't wait out the 30 s */
     }
-    if (!sdp || Portal.campId()!==cid || LIVE.peers.get("dm")!==peer) { liveDrop("dm", peer); return false; }
+    if (!sdp || Portal.campId()!==cid || LIVE.peers.get("dm")!==peer) { if (!sdp && LIVE.why === "joining" && !was && Portal.campId() === cid) LIVE.why = "noanswer"; liveDrop("dm", peer); return false; }
+    LIVE.joinStep = "link";
     await pc.setRemoteDescription({ type: "answer", sdp });
     const ok = await Promise.race([opened, new Promise(r => setTimeout(() => r(false), 15000))]);
     if (!ok) { if (!was) LIVE.why = "failed"; liveDrop("dm", peer); return false; }
     liveBanner(false); LIVE.auto = true; LIVE.why = null; liveRejoinStop(); /* from now on the table is rejoined by itself when the DM comes back */
     return true;
   } catch (e) { console.error("live join", e); if (LIVE.why === "joining" && !was) LIVE.why = "failed"; return false; }
-  finally { LIVE.joining = false; if (LIVE.why === "joining") LIVE.why = null; }
+  finally { clearTimeout(slow); LIVE.joining = false; LIVE.joinStep = null; if (LIVE.why === "joining") LIVE.why = null; }
+}
+/* ---- stage 5B (2026-12-22): connection help ----
+   Whether the site handed out a relay (a TURN server) with its connection servers: a yes or no, never an address or a key. */
+const LIVE_SLOW_MS = 8000;
+const liveHasRelay = list => (Array.isArray(list) ? list : []).some(sv => [].concat(sv && sv.urls || []).some(u => typeof u === "string" && /^turns?:/i.test(u)));
+/* Test my connection (the DM's button; it starts no table). Asks the site for its connection servers, then lets a throwaway
+   connection gather its own ways in for at most 5 s and sorts them: "host" (this network only), "srflx" (reachable directly
+   from outside) and "relay" (through the site's relay). Returns { ok, direct: "yes" | "lan" | "no", relay: "ok" | "unreachable" | "none" }
+   or { ok: false, why: "site" | "rtc" }. */
+async function liveConnTest() {
+  let r; try { r = await Portal.api("live/ice"); } catch { r = null; }
+  if (!r || !r.ok || !r.data || !Array.isArray(r.data.iceServers)) return { ok: false, why: "site" };
+  if (typeof RTCPeerConnection !== "function") return { ok: false, why: "rtc" };
+  const servers = r.data.iceServers, hasRelay = liveHasRelay(servers), seen = new Set();
+  let pc = null;
+  try {
+    pc = new RTCPeerConnection({ iceServers: servers });
+    const done = new Promise(res => {
+      const t = setTimeout(res, 5000);
+      pc.onicecandidate = ev => {
+        const c = ev && ev.candidate;
+        if (!c || !c.candidate) { if (!c) { clearTimeout(t); res(); } return; }
+        const m = / typ (host|srflx|prflx|relay)\b/.exec(String(c.candidate)); if (m) seen.add(m[1]);
+        if (seen.has("srflx") && (seen.has("relay") || !hasRelay)) { clearTimeout(t); res(); } /* everything there is to learn */
+      };
+    });
+    pc.createDataChannel("test");
+    await pc.setLocalDescription(await pc.createOffer());
+    await done;
+  } catch { return { ok: false, why: "rtc" }; }
+  finally { try { if (pc) { pc.onicecandidate = null; pc.close(); } } catch { } }
+  return { ok: true, direct: seen.has("srflx") || seen.has("prflx") ? "yes" : seen.has("host") ? "lan" : "no", relay: !hasRelay ? "none" : seen.has("relay") ? "ok" : "unreachable" };
+}
+/* the result in plain words: [line, line] for the DM */
+function liveConnTestText(t) {
+  if (!t || !t.ok) return [t && t.why === "rtc" ? "This browser can't make the connections a live table needs (WebRTC is switched off or blocked). Try another browser, or turn off any extension or VPN that blocks it." : "Couldn't reach the site to check. Make sure you're online and signed in, then try again."];
+  const direct = t.direct === "yes" ? "Direct connections: yes. Players on most home Wi-Fi can connect to this browser."
+    : t.direct === "lan" ? "Direct connections: only on this network. Players on the same Wi-Fi can connect; players elsewhere need the relay."
+    : "Direct connections: no. This browser or network blocks them (a VPN, a privacy extension or a strict firewall can do that).";
+  const relay = t.relay === "ok" ? "Relay: working. Players on phone data or strict networks can connect through it."
+    : t.relay === "unreachable" ? "Relay: set up on this site, but this network couldn't reach it. Try another network."
+    : "Relay: not set up on this site. Players on phone data or strict school and office networks may not be able to connect: ask them to use Wi-Fi. The site's owner can add a relay in the site's settings.";
+  return [direct, relay];
 }
 /* the bounded rejoin after an unplanned drop: one schedule at a time, tries at LIVE_REJOIN_MS after the drop, each starting
    with liveJoin's one GET live; it stops on success, when the table is off, or when the player was removed or replaced */
