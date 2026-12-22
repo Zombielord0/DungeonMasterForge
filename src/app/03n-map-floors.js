@@ -324,7 +324,7 @@ function mapExitPlace(x, y, byKey) {
   if (mode.kind === "move") {
     const ok = mapExitMove(c, entry, mode.id, x, y); mapExitMode(null); liveFloorUi();
     toast(ok ? "Exit moved." + (mapLinksOf(c, entry).some(l => l.x === x && l.y === y) ? " Its link is kept." : "") : "Couldn't move that exit.");
-    mapExitMoveFocus(mode.id, !byKey);
+    if (byKey) mapExitMoveFocus(mode.id, false); else setTimeout(() => mapExitMoveFocus(mode.id, true), 30); /* a tap: after the press has finished (see below), and without scrolling off the map */
     return;
   }
   const ex = mapExitAdd(c, entry, x, y, ""); mapExitMode(null);
@@ -349,6 +349,10 @@ function mapExitPick(e) {
   if (!MAPEXIT.mode || !mapExitCheck()) return true;
   if (Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 8) return true;
   const cell = canvasCell(e);
+  /* On a phone Cancel still has the focus here (a touch's mouse events come after its pointer-up). Let it go first, or the
+     box's redraw would hand the focus on inside the box and scroll the page off the map, and the rest of this tap would
+     land on whatever is under the finger then. */
+  const box = $("#mapFloors"), act = document.activeElement; if (act && box.contains(act)) act.blur();
   if (!cell || !cell.inGrid) toast("Click a square on the map."); else mapExitPlace(cell.x, cell.y, false);
   return true;
 }

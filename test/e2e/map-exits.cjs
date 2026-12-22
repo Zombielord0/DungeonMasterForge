@@ -534,13 +534,50 @@ const j = v => JSON.stringify(v);
         // a long list: a mouse Delete near the top doesn't scroll the DM down to Add an exit
         const sc = await dm.evaluate(([a, fl]) => { const cid = Portal.linkedTrackerId(), c = Store.get(cid), A = c.maps.find(m => m.id === a); let i = 0; for (const q of fl) { if (mapExitsOf(A).length >= 14) break; if (i++ % 5 === 0) mapExitAdd(c, A, q[0], q[1], ""); }
           $("#mapFloors").dataset.sig = ""; mapFloorsUi(); const b = $("#mapFloors").querySelector("[data-exit-del]"); b.scrollIntoView({ block: "center" });
-          window.scrollers = []; for (let el = b.parentElement; el; el = el.parentElement) window.scrollers.push(el); const add = $("#mapExitAdd").getBoundingClientRect();
-          return { n: mapExitsOf(A).length, id: b.dataset.exitDel, tops: [...scrollers.map(el => el.scrollTop), scrollY].join(), addOut: add.top > innerHeight || add.bottom < 0 }; }, [M.a, M.floor]);
+          window.scrollers = []; for (let el = b.parentElement; el; el = el.parentElement) window.scrollers.push(el); const add = $("#mapExitAdd").getBoundingClientRect(); /* where things are at the moment of the press itself (the click may first scroll the button into view) */ document.addEventListener("pointerdown", () => { window.atPress = { tops: scrollers.map(el => el.scrollTop).join(), boxTop: Math.round($("#mapFloors").getBoundingClientRect().top) }; }, { capture: true, once: true });
+          return { n: mapExitsOf(A).length, id: b.dataset.exitDel, tops: scrollers.map(el => el.scrollTop).join(), boxTop: Math.round($("#mapFloors").getBoundingClientRect().top), addOut: add.top > innerHeight || add.bottom < 0 }; }, [M.a, M.floor]);
         await dm.click(`#mapFloors [data-exit-del="${sc.id}"]`); await dm.waitForTimeout(150);
-        const sc2 = await dm.evaluate(a => ({ n: mapExitsOf(Store.get(Portal.linkedTrackerId()).maps.find(m => m.id === a)).length, tops: [...scrollers.map(el => el.scrollTop), scrollY].join(), focus: document.activeElement && document.activeElement.id }), M.a);
-        check("review3 2: a mouse Delete near the top of a long list deletes it without scrolling down to Add an exit (which still gets the focus)", sc.n === 14 && sc.addOut && sc2.n === 13 && sc2.tops === sc.tops && sc2.focus === "mapExitAdd", j([sc, sc2]));
+        const sc2 = await dm.evaluate(a => ({ n: mapExitsOf(Store.get(Portal.linkedTrackerId()).maps.find(m => m.id === a)).length, tops: scrollers.map(el => el.scrollTop).join(), boxTop: Math.round($("#mapFloors").getBoundingClientRect().top), addOut: (r => r.top > innerHeight || r.bottom < 0)($("#mapExitAdd").getBoundingClientRect()), focus: document.activeElement && document.activeElement.id, at: window.atPress }), M.a);
+        if (sc2.at) { sc.tops = sc2.at.tops; sc.boxTop = sc2.at.boxTop; }
+        check("review3 2: a mouse Delete near the top of a long list deletes it without scrolling down to Add an exit (which still gets the focus)", sc.n === 14 && sc.addOut && sc2.n === 13 && sc2.tops === sc.tops && Math.abs(sc2.boxTop - sc.boxTop) <= 2 && sc2.addOut && sc2.focus === "mapExitAdd", j([sc, sc2]));
       }
       await dm.waitForTimeout(900);
+    });
+
+    // ---- a phone with a touch screen: a tap on the map that moves an exit doesn't jump the page off the map
+    await section("phone", async () => {
+      const pc = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, serviceWorkers: "block" }), ph = await pc.newPage(); watch(ph, "phone");
+      await signUp(ph, "Moe", "moe@example.com"); await ph.waitForSelector("#dmForm");
+      await ph.fill("#dCamp", "Pocket"); await ph.click("#dmForm button[type=submit]");
+      await ph.waitForFunction(() => Portal.cloud && Portal.isDM(), null, { timeout: 15000 }); await ph.waitForTimeout(1500);
+      const P = await ph.evaluate(() => { const c = Store.get(Portal.linkedTrackerId()); location.hash = "map"; $("#mapName").value = "Pocket halls"; $("#mapSeed").value = "EXITS1"; renderMap(); selectMapCampaign(c.id); mapMode("build"); $("#mapSave").click(); mapFloorsUi(); return { add: !!$("#mapExitAdd"), touch: navigator.maxTouchPoints > 0 }; });
+      await ph.waitForTimeout(400);
+      /* bring the map into view, pick a floor square that is really under the finger, and say where everything is scrolled */
+      const aim = skip => ph.evaluate(skip => {
+        const cv = $("#mapCanvas"), d = currentMap; cv.scrollIntoView({ block: "center" }); const r = cv.getBoundingClientRect(), c = Store.get(Portal.linkedTrackerId()), E = mapEntryFor(c, d);
+        let pick = null;
+        for (let y = 0; y < d.H && !pick; y++) for (let x = 0; x < d.W && !pick; x++) {
+          if (!(d.grid[y * d.W + x] > 0) || mapExitNo(E, d, x, y, skip || "") || mapExitsOf(E).some(e => e.x === x && e.y === y)) continue;
+          const px = r.left + (x + .5) * CS / (d.W * CS) * r.width, py = r.top + (TOP + (y + .5) * CS) / (d.H * CS + TOP) * r.height, el = px > 4 && py > 4 && px < innerWidth - 4 && py < innerHeight - 4 ? document.elementFromPoint(px, py) : null;
+          if (el && (el.id === "mapCanvas" || el.id === "mapOverlay")) pick = { x, y, px, py };
+        }
+        window.scrollers = []; for (let el = $("#mapFloors"); el; el = el.parentElement) scrollers.push(el);
+        const b = $("#mapFloors").getBoundingClientRect();
+        return { pick, tops: [...scrollers.map(el => el.scrollTop)].join() + "|" + Math.round(cv.getBoundingClientRect().top), boxOut: b.top > innerHeight || b.bottom < 0, focus: document.activeElement && document.activeElement.id };
+      }, skip);
+      const after = () => ph.evaluate(() => { const c = Store.get(Portal.linkedTrackerId()), E = mapEntryFor(c, currentMap), cv = $("#mapCanvas").getBoundingClientRect(), el = document.activeElement; return { exits: mapExitsOf(E).map(e => [e.id, e.x, e.y]), tops: [...scrollers.map(s => s.scrollTop)].join() + "|" + Math.round(cv.top), mapIn: cv.bottom > 0 && cv.top < innerHeight, mode: !!MAPEXIT.mode, focus: el ? (el.id || "") + "|" + (el.dataset.exitMove || "") + "|" + (el.dataset.exitName || "") : "" }; });
+      await ph.tap("#mapExitAdd"); await ph.waitForTimeout(100);
+      const a0 = await aim(""); await ph.touchscreen.tap(a0.pick.px, a0.pick.py); await ph.waitForTimeout(300);
+      const a1 = await after();
+      check("phone: a tap on the map adds the exit on a touch screen, and its name box takes the focus", P.add && P.touch && a0.focus === "mapExitCancel" && a1.exits.length === 1 && a1.exits[0][1] === a0.pick.x && a1.exits[0][2] === a0.pick.y && a1.focus.endsWith("|" + a1.exits[0][0]), j([a0, a1]));
+      const id = a1.exits[0][0];
+      await ph.evaluate(() => document.activeElement && document.activeElement.blur());
+      await ph.tap(`#mapFloors [data-exit-move="${id}"]`); await ph.waitForTimeout(100);
+      const m0 = await aim(id); await ph.touchscreen.tap(m0.pick.px, m0.pick.py); await ph.waitForTimeout(300);
+      const m1 = await after();
+      check("phone: a tap on the map moves the exit", m0.focus === "mapExitCancel" && m0.boxOut && m1.exits.length === 1 && m1.exits[0][1] === m0.pick.x && m1.exits[0][2] === m0.pick.y && !m1.mode, j([m0, m1]));
+      check("phone: and the map stays where it was on the screen: nothing scrolls to the Linked maps box (the focus still goes to the exit's Move button)", Math.abs(+m1.tops.split("|")[1] - +m0.tops.split("|")[1]) <= 4 && m1.mapIn && m1.focus.split("|")[1] === id, j([m0.tops, m1.tops, m1.focus]));
+      await pc.close();
     });
 
     check("no page errors", errs.length === 0, errs.join(" | "));
