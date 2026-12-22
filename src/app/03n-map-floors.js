@@ -315,7 +315,8 @@ function mapFloorsUi() {
 }
 /* the focus goes (back) to an exit's Move button: after its move was placed or cancelled */
 function mapExitMoveFocus(id, quiet) { const b = [...$("#mapFloors").querySelectorAll("[data-exit-move]")].find(el => el.dataset.exitMove === id); if (b) b.focus({ preventScroll: !!quiet }); }
-/* put an exit on (or move one to) a square, by a tap on the map or the keyboard's cursor */
+/* put an exit on (or move one to) a square, by a tap on the map or the keyboard's cursor.
+   byKey: true for the keyboard, false for a mouse, "touch" for a finger or a pen */
 function mapExitPlace(x, y, byKey) {
   const mode = MAPEXIT.mode; if (!mode || !mapExitCheck()) return;
   const d = currentMap, c = curCampForMap(), entry = mapEntryFor(c, d);
@@ -324,14 +325,21 @@ function mapExitPlace(x, y, byKey) {
   if (mode.kind === "move") {
     const ok = mapExitMove(c, entry, mode.id, x, y); mapExitMode(null); liveFloorUi();
     toast(ok ? "Exit moved." + (mapLinksOf(c, entry).some(l => l.x === x && l.y === y) ? " Its link is kept." : "") : "Couldn't move that exit.");
-    if (byKey) mapExitMoveFocus(mode.id, false); else setTimeout(() => mapExitMoveFocus(mode.id, true), 30); /* a tap: after the press has finished (see below), and without scrolling off the map */
+    if (byKey === true) mapExitMoveFocus(mode.id, false); else setTimeout(() => mapExitMoveFocus(mode.id, true), 30); /* a tap: after the press has finished (see below), and without scrolling off the map */
     return;
   }
   const ex = mapExitAdd(c, entry, x, y, ""); mapExitMode(null);
   if (!ex) { toast("Couldn't add an exit there."); return; }
-  toast("Exit added. Give it a short name, such as “East corridor”.");
+  /* The keyboard: the name box takes the focus and is scrolled into view. A press on the map: the page stays on the map.
+     A mouse still gets the name box, ready to type over, but without scrolling to it; a finger gets no text box (it
+     would bring up the on-screen keyboard), so the focus waits on the new exit's Move button. The message (the toast
+     is the page's role="status") says where to name it. */
+  toast(byKey === true ? "Exit added. Give it a short name, such as “East corridor”." : `${ex.name} added. Name it in Linked maps.`);
   /* after the press has finished, so the click itself doesn't take the focus away again */
-  setTimeout(() => { const inp = [...$("#mapFloors").querySelectorAll("[data-exit-name]")].find(el => el.dataset.exitName === ex.id); if (inp) { inp.focus(); inp.select(); } }, 30);
+  setTimeout(() => {
+    if (byKey === "touch") { mapExitMoveFocus(ex.id, true); return; }
+    const inp = [...$("#mapFloors").querySelectorAll("[data-exit-name]")].find(el => el.dataset.exitName === ex.id); if (inp) { inp.focus({ preventScroll: byKey !== true }); inp.select(); }
+  }, 30);
 }
 /* The map on screen is pressed while a square is being picked. The square is taken on a tap: the pointer goes down and
    comes up in the same place. A press that moves (a drag, a swipe that scrolls the page on a phone) places nothing.
@@ -353,7 +361,7 @@ function mapExitPick(e) {
      box's redraw would hand the focus on inside the box and scroll the page off the map, and the rest of this tap would
      land on whatever is under the finger then. */
   const box = $("#mapFloors"), act = document.activeElement; if (act && box.contains(act)) act.blur();
-  if (!cell || !cell.inGrid) toast("Click a square on the map."); else mapExitPlace(cell.x, cell.y, false);
+  if (!cell || !cell.inGrid) toast("Click a square on the map."); else mapExitPlace(cell.x, cell.y, e.pointerType === "touch" || e.pointerType === "pen" ? "touch" : false);
   return true;
 }
 /* the DM's own markers for this map's exits, and the keyboard's cursor square while one is being picked, on the overlay

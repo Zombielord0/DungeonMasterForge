@@ -541,6 +541,29 @@ const j = v => JSON.stringify(v);
         if (sc2.at) { sc.tops = sc2.at.tops; sc.boxTop = sc2.at.boxTop; }
         check("review3 2: a mouse Delete near the top of a long list deletes it without scrolling down to Add an exit (which still gets the focus)", sc.n === 14 && sc.addOut && sc2.n === 13 && sc2.tops === sc.tops && Math.abs(sc2.boxTop - sc.boxTop) <= 2 && sc2.addOut && sc2.focus === "mapExitAdd", j([sc, sc2]));
       }
+      // ---- adding with the mouse while the Linked maps box is scrolled out of view: nothing scrolls, and the name box is ready
+      {
+        const prep = () => dm.evaluate(([a, fl]) => {
+          const c = Store.get(Portal.linkedTrackerId()), E = c.maps.find(m => m.id === a), d = currentMap, free = fl.find(q => !mapExitNo(E, d, q[0], q[1], ""));
+          window.scrollers = []; for (let el = $("#mapFloors"); el; el = el.parentElement) scrollers.push(el);
+          for (const s of scrollers) if (s !== document.documentElement && s !== document.body) s.scrollTop = 0;
+          const snap = () => { const b = $("#mapFloors").getBoundingClientRect(); return { tops: scrollers.map(el => el.scrollTop).join(), boxTop: Math.round(b.top), cvTop: Math.round($("#mapCanvas").getBoundingClientRect().top), boxOut: b.top > innerHeight || b.bottom < 0 }; };
+          window.exitSnap = snap; window.atPress = null; document.addEventListener("pointerdown", () => { window.atPress = snap(); }, { capture: true, once: true });
+          return { free, n: mapExitsOf(E).length };
+        }, [M.a, M.floor]);
+        await dm.click("#mapExitAdd"); const L = await prep(); await toasts(); await clickCell(L.free[0], L.free[1]); await dm.waitForTimeout(200);
+        const L2 = await dm.evaluate(a => { const E = mapExitsOf(Store.get(Portal.linkedTrackerId()).maps.find(m => m.id === a)), el = document.activeElement, r = el.getBoundingClientRect();
+          return Object.assign(exitSnap(), { n: E.length, last: E[E.length - 1], at: window.atPress, name: el.dataset ? el.dataset.exitName || "" : "", all: el.tagName === "INPUT" && el.selectionStart === 0 && el.selectionEnd === el.value.length && el.value.length > 0, inView: r.top >= 0 && r.bottom <= innerHeight && r.height > 0 }); }, M.a), Lt = await toasts();
+        check("review4: a mouse click adds the exit while the Linked maps box is out of view, and nothing scrolls", !!L2.at && L2.at.boxOut && L2.n === L.n + 1 && L2.last.x === L.free[0] && L2.last.y === L.free[1] && L2.tops === L2.at.tops && Math.abs(L2.cvTop - L2.at.cvTop) <= 4 && Math.abs(L2.boxTop - L2.at.boxTop) <= 4 && L2.boxOut, j([L, L2]));
+        check("review4: with a mouse its name box still takes the focus with the name selected, ready to type over", L2.name === L2.last.id && L2.all, j(L2));
+        check("review4: and the message says the exit was added and where to name it", new RegExp("^" + L2.last.name + " added\\. Name it in Linked maps\\.").test(Lt), Lt);
+        /* the keyboard is unchanged: the name box is focused and scrolled into view */
+        await dm.click("#mapExitAdd"); await dm.keyboard.press("ArrowRight"); const K = await prep();
+        await dm.evaluate(q => { MAPEXIT.mode.cur = { x: q[0], y: q[1] }; }, K.free); await dm.keyboard.press("Enter"); await dm.waitForTimeout(200);
+        const K2 = await dm.evaluate(a => { const E = mapExitsOf(Store.get(Portal.linkedTrackerId()).maps.find(m => m.id === a)), el = document.activeElement, r = el.getBoundingClientRect();
+          return Object.assign(exitSnap(), { n: E.length, last: E[E.length - 1], name: el.dataset ? el.dataset.exitName || "" : "", all: el.tagName === "INPUT" && el.selectionStart === 0 && el.selectionEnd === el.value.length && el.value.length > 0, inView: r.top >= 0 && r.bottom <= innerHeight && r.height > 0 }); }, M.a);
+        check("review4: an exit placed with the keyboard still gets its name box focused and scrolled into view", K2.n === K.n + 1 && K2.last.x === K.free[0] && K2.last.y === K.free[1] && K2.name === K2.last.id && K2.all && K2.inView, j([K, K2]));
+      }
       await dm.waitForTimeout(900);
     });
 
@@ -569,7 +592,11 @@ const j = v => JSON.stringify(v);
       await ph.tap("#mapExitAdd"); await ph.waitForTimeout(100);
       const a0 = await aim(""); await ph.touchscreen.tap(a0.pick.px, a0.pick.py); await ph.waitForTimeout(300);
       const a1 = await after();
-      check("phone: a tap on the map adds the exit on a touch screen, and its name box takes the focus", P.add && P.touch && a0.focus === "mapExitCancel" && a1.exits.length === 1 && a1.exits[0][1] === a0.pick.x && a1.exits[0][2] === a0.pick.y && a1.focus.endsWith("|" + a1.exits[0][0]), j([a0, a1]));
+      const aSay = await ph.evaluate(() => { const t = $("#toast"); return { text: t.textContent, role: t.getAttribute("role"), kb: document.activeElement.tagName }; });
+      check("phone: a tap on the map adds the exit on the tapped square", P.add && P.touch && a0.focus === "mapExitCancel" && a0.boxOut && a1.exits.length === 1 && a1.exits[0][1] === a0.pick.x && a1.exits[0][2] === a0.pick.y && !a1.mode, j([a0, a1]));
+      check("phone: after that tap the map stays where it was on the screen", Math.abs(+a1.tops.split("|")[1] - +a0.tops.split("|")[1]) <= 4 && a1.mapIn, j([a0.tops, a1.tops]));
+      check("phone: and the name box is not focused (no on-screen keyboard); the focus waits on the new exit's Move button", aSay.kb !== "INPUT" && a1.focus.split("|")[2] === "" && a1.focus.split("|")[1] === a1.exits[0][0], j([a1.focus, aSay]));
+      check("phone: the status message says the exit was added and can be named in Linked maps", aSay.role === "status" && /^Exit 1 added\. Name it in Linked maps\./.test(aSay.text), j(aSay));
       const id = a1.exits[0][0];
       await ph.evaluate(() => document.activeElement && document.activeElement.blur());
       await ph.tap(`#mapFloors [data-exit-move="${id}"]`); await ph.waitForTimeout(100);
