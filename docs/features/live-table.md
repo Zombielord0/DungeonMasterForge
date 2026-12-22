@@ -321,7 +321,7 @@ A reload still ends the table on the server (the connections die with the page; 
     - A second guard on the DM's page: `liveFetchOffers` and `liveAnswer` never answer an offer from a uid in `LIVE_REMOVED`, whatever the server's list says.
     - A block request that fails leaves the player in `LIVE_REMOVED` (the guard still refuses them) and is sent again on each heartbeat (`LIVE_BLOCK_OK` holds the ones the current session knows).
     - Let back in works as before (`liveUnblock`), and the snapshot is rewritten without them.
-    - Read back as untrusted: ids are strings of at most 120 characters, names go through `liveCleanText`.
+    - Read back as untrusted: ids are strings of at most 64 characters (the server's limit for `/live/block`), names go through `liveCleanText`.
 - **Written** (`liveResumeSave`) at the end of each round of sending (`liveRun`; every setting change ends in `liveRefresh`), when an area is pinned, on the heartbeat, and in `pagehide`, so `at` is the time of the reload.
 - **Removed** (`liveResumeClear`) by `liveHostStop` (the DM's End, or a campaign switch), `liveHostClosed` ("The live table has closed"), `liveTakenOver`, and signing out (`liveSignOut`, called by `signOut` and `dropSession` in `portal.js`, which also ends a hosted table). A DM who pressed End never resumes.
 - **At start-up** (`liveResumeBoot`), only when the tab holds a snapshot:

@@ -934,7 +934,8 @@ function liveResumeApply(s) {
   LIVE.locked = s.locked === true; LIVE.enforce = s.enforce === true; LIVE.blackout = s.blackout === true;
   const toks = mapCampaignTokens(), str = (v, n) => typeof v === "string" && v.length > 0 && v.length <= n;
   /* removed players stay removed: the new session is told before any offer is answered (liveHostStart, liveBlockSync) */
-  for (const r of Array.isArray(s.removed) ? s.removed.slice(0, 100) : []) if (r && str(r.uid, 120)) LIVE_REMOVED.set(r.uid, liveCleanText(r.name, 40) || "Player");
+  /* ids of at most 64 characters, the server's own limit for /live/block: a longer one would be refused there on every heartbeat */
+  for (const r of Array.isArray(s.removed) ? s.removed.slice(0, 100) : []) if (r && str(r.uid, 64)) LIVE_REMOVED.set(r.uid, liveCleanText(r.name, 40) || "Player");
   for (const g of Array.isArray(s.grants) ? s.grants.slice(0, 60) : []) {
     if (!g || !str(g.tok, 80) || !str(g.uid, 120) || LIVE_REMOVED.has(g.uid)) continue;
     const t = toks.find(t => String(t.id) === g.tok); if (!t) continue;
