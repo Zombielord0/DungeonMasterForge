@@ -52,7 +52,7 @@ function medStop() { if (!MED.on) return; MED.on = false; MED.sel = null; MED.po
 const medOwner = () => { try { return (Cloud.on && Cloud.uid) || null; } catch { return null; } }; // Cloud (04-storage.js) loads after this file
 /* medDraftOf: the open map whose drawing the draft holds (a saved map opened and not yet edited is not the draft) */
 let medDraftOf = null;
-function medSaveDraft() { const d = currentMap; if (d && d.kind === "drawn") try { localStorage.setItem(MED_LS, JSON.stringify({ owner: medOwner(), rec: drawnRecord(d) })); medDraftOf = d; } catch { /* full: the campaign save still works */ } medResumeUI(); }
+function medSaveDraft() { const d = currentMap; if (d && d.kind === "drawn") try { localStorage.setItem(MED_LS, JSON.stringify({ owner: medOwner(), rec: drawnRecord(d) })); medDraftOf = d; } catch { medDraftOf = null; /* full: the campaign save still works, and the older draft isn't this map */ } medResumeUI(); }
 function medDraft() { try { const v = JSON.parse(localStorage.getItem(MED_LS) || "null"); return v && v.rec && (v.owner || null) === medOwner() ? v.rec : null; } catch { return null; } }
 function medResumeUI() { const b = $("#medResume"); if (b) b.hidden = !medDraft() || (currentMap && currentMap.kind === "drawn"); }
 function medChange(fn) {

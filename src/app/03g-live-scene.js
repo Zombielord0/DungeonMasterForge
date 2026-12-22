@@ -964,14 +964,16 @@ async function liveResumeOpenMap(s) {
     mapShowBuild(); medStop();
     setMapForm({ style: t(g.style, 40), name: t(g.name, 60), theme: t(g.theme, 40), size: t(g.size, 20), rooms: +g.rooms || 10, level: +g.level || 1, party: +g.party || 4, seed: t(g.seed, 60) });
     HOST.key = null; renderMap();
-    if (typeof s.place === "string" && s.place.length <= 80 && typeof wp === "function" && wp(s.place)) { MAPLINK.place = s.place; mapPlaceFill(); }
   }
   else if (s.draft === true && draft && draft.kind === "drawn" && idOf(draft) === s.map) { medOpen(draft); medDraftOf = currentMap; }
   else {
     const own = "c:" + s.tracker, pick = mapLibAll().filter(x => idOf(x.m) === s.map).sort((a, b) => (b.from === own) - (a.from === own))[0];
     if (pick) await pick.open();
   }
-  return !!currentMap && liveMapId(currentMap) === s.map;
+  const back = !!currentMap && liveMapId(currentMap) === s.map;
+  /* whichever way the map came back, a World place's map keeps its place */
+  if (back && typeof s.place === "string" && s.place.length <= 80 && typeof wp === "function" && wp(s.place)) { MAPLINK.place = s.place; mapPlaceFill(); }
+  return back;
 }
 const LIVE_RESUME_FAIL = "The live table didn't come back. Press Go live.";
 /* signing out (portal.js): the table ends and nothing is left to resume when someone signs back in on this tab */

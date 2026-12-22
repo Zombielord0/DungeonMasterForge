@@ -358,10 +358,21 @@ const counts = p => p.evaluate(() => ({ whole: pics.filter(b => b.id.startsWith(
       out.okPlain = await liveResumeOpenMap({ map: id, tracker: c.id }); out.plain = name(); out.plainIsDraft = medDraftOf === currentMap;
       out.okDraft = await liveResumeOpenMap({ map: id, tracker: c.id, draft: true }); out.draft = name(); out.draftIsDraft = medDraftOf === currentMap;
       await liveResumeOpenMap({ map: id, tracker: c.id }); medSaveDraft(); out.afterEdit = medDraftOf === currentMap;
+      /* a World place's map keeps its place, whichever way the map comes back; a place that is gone is ignored */
+      if (!W.loaded) worldLoad();
+      const pl = { id: "t5a-place", name: "Test keep", kind: "site", parent: null }; W.places.push(pl);
+      MAPLINK.place = null; await liveResumeOpenMap({ map: id, tracker: c.id, draft: true, place: pl.id }); out.placeDraft = MAPLINK.place;
+      MAPLINK.place = null; await liveResumeOpenMap({ map: id, tracker: c.id, place: pl.id }); out.placeSaved = MAPLINK.place;
+      MAPLINK.place = null; await liveResumeOpenMap({ map: id, tracker: c.id, place: "no-such-place" }); out.placeGone = MAPLINK.place;
+      W.places.splice(W.places.indexOf(pl), 1); MAPLINK.place = null;
+      /* a draft that can't be written isn't marked as this map's */
+      const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "dmforge.mapdraft.v1") throw new Error("full"); return set.call(this, k, v); };
+      medSaveDraft(); out.fullDraft = medDraftOf; Storage.prototype.setItem = set;
       c.maps.pop(); localStorage.removeItem("dmforge.mapdraft.v1"); medStop(); renderMap();
       return out;
     });
     check("resume: a drawn map reopens from the saved copy unless the editor's draft is what was live", dr.okPlain && dr.plain === "Saved copy" && dr.plainIsDraft === false && dr.okDraft && dr.draft === "Older draft" && dr.draftIsDraft === true && dr.afterEdit === true, JSON.stringify(dr));
+    check("resume: a World place's map keeps its place from the draft and from the saved copy, a missing place is ignored, and a draft that can't be written isn't marked", dr.placeDraft === "t5a-place" && dr.placeSaved === "t5a-place" && dr.placeGone === null && dr.fullDraft === null, JSON.stringify(dr));
 
     // ---- signing out while hosting ends the table and leaves nothing to resume
     await dm.waitForFunction(() => Portal.cloud && Portal.isDM() && Cloud.on && Store.get(Portal.linkedTrackerId()), null, { timeout: 20000 }).catch(() => { });
