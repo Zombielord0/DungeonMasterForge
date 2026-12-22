@@ -38,6 +38,36 @@ function liveClamp() {
   const w = gm.pw * LIVEV.zoom, h = gm.ph * LIVEV.zoom, keep = 80;
   LIVEV.panX = Math.min(r.width - keep, Math.max(keep - w, LIVEV.panX)); LIVEV.panY = Math.min(r.height - keep, Math.max(keep - h, LIVEV.panY));
 }
+/* ---- the zoom buttons (2026-12-22): −, + and Fit on the map, with the zoom read against the whole-map fit (100%).
+   This screen only: the view is the player's own, and nothing about it is sent to anyone. ---- */
+const LIVE_ZOOMS = [.6, .75, 1, 1.5, 2, 3, 4, 6, 8], LIVE_ZOOM_LO = .6; /* liveClamp's range: 60% of the fit to 8 times it (6 screen pixels a map pixel at most) */
+function liveFitZoom() {
+  const gm = liveGeom(), st = document.getElementById("liveStage"); if (!gm || !st) return 0;
+  const r = st.getBoundingClientRect(); return r.width > 10 && r.height > 10 ? Math.min(r.width / gm.pw, r.height / gm.ph) : 0;
+}
+function liveZoomUi() {
+  const box = document.getElementById("liveZoom"); if (!box) return;
+  const fit = liveFitZoom(), cover = document.getElementById("livePaused"), off = !LIVEV.scene || !fit || !!(cover && !cover.hidden);
+  if (box.hidden !== off) box.hidden = off; if (off) return;
+  const rel = LIVEV.zoom / fit, hi = Math.min(8, 6 / fit), v = document.getElementById("liveZoomVal"), txt = Math.round(rel * 100) + "%";
+  if (v.textContent !== txt) v.textContent = txt;
+  const o = document.getElementById("liveZoomOut"), i = document.getElementById("liveZoomIn"), atLo = rel <= LIVE_ZOOM_LO + 1e-6, atHi = rel >= hi - 1e-6, had = document.activeElement;
+  if (o.disabled !== atLo) { o.disabled = atLo; if (atLo && had === o) i.focus({ preventScroll: true }); }
+  if (i.disabled !== atHi) { i.disabled = atHi; if (atHi && had === i) o.focus({ preventScroll: true }); }
+}
+/* − and +: a step, about the middle of the view */
+function liveZoomStep(dir) {
+  const fit = liveFitZoom(), st = document.getElementById("liveStage"); if (!fit || !LIVEV.scene) return;
+  const rel = LIVEV.zoom / fit, hi = Math.min(8, 6 / fit), stops = LIVE_ZOOMS.filter(s => s < hi - 1e-6).concat(hi);
+  const to = dir > 0 ? stops.find(s => s > rel + 1e-6) || hi : [...stops].reverse().find(s => s < rel - 1e-6) || LIVE_ZOOM_LO;
+  const r = st.getBoundingClientRect(), sx = r.width / 2, sy = r.height / 2, before = liveToWorld(sx, sy);
+  LIVEV.zoom = to * fit; liveClamp(); LIVEV.panX = sx - before.x * LIVEV.zoom; LIVEV.panY = sy - before.y * LIVEV.zoom; liveRedraw();
+}
+/* Fit: the view a map opens with, the whole map in the middle */
+function liveZoomFit() {
+  const fit = liveFitZoom(), gm = liveGeom(), st = document.getElementById("liveStage"); if (!fit || !gm) return;
+  const r = st.getBoundingClientRect(); LIVEV.zoom = fit; LIVEV.panX = (r.width - gm.pw * fit) / 2; LIVEV.panY = (r.height - gm.ph * fit) / 2; liveRedraw();
+}
 /* screen (CSS px inside the stage) <-> map picture pixels */
 const liveToWorld = (sx, sy) => ({ x: (sx - LIVEV.panX) / LIVEV.zoom, y: (sy - LIVEV.panY) / LIVEV.zoom });
 /* a token's radius on screen: its size on the map, but at least 22 px on phones (11 on laptops) so it can be tapped, except
@@ -76,6 +106,7 @@ function liveTokenAt(sx, sy) {
 }
 function liveDraw() {
   const cv = liveCv(); if (!cv || !liveVisible() || !liveSize()) return;
+  liveZoomUi();
   const g = cv.getContext("2d"), dpr = cv.width / Math.max(1, cv.getBoundingClientRect().width), sc = LIVEV.scene, gm = liveGeom();
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#07080d"; g.fillRect(0, 0, cv.width, cv.height);
   if (!sc || !gm) return;
@@ -452,7 +483,7 @@ function liveOverlay() {
   const p = LIVE.peers.get("dm"), conn = !!(p && p.state === "open" && LIVE.role === "player");
   const rc = document.getElementById("liveConn"); if (rc) rc.hidden = !(conn && p.unsteady);
   const dark = conn && LIVEV.dark; /* the DM's Blackout */
-  o.hidden = conn && !dark;
+  o.hidden = conn && !dark; liveZoomUi(); /* the zoom buttons go while the cover is up */
   if (conn && !dark) return;
   if (dark) { tx.textContent = "The DM has paused the table."; b.hidden = true; return; }
   const dm = !!(Portal.isDM && Portal.isDM()), why = dm ? null : LIVE.why || (LIVE.joining ? "joining" : null);
@@ -780,6 +811,9 @@ liveCvEl.addEventListener("wheel", e => {
   const p = liveLocal(e), before = liveToWorld(p.x, p.y); LIVEV.zoom *= Math.exp(-e.deltaY * .0015); liveClamp();
   LIVEV.panX = p.x - before.x * LIVEV.zoom; LIVEV.panY = p.y - before.y * LIVEV.zoom; liveRedraw();
 }, { passive: false });
+$("#liveZoomIn").addEventListener("click", () => liveZoomStep(1));
+$("#liveZoomOut").addEventListener("click", () => liveZoomStep(-1));
+$("#liveZoomFit").addEventListener("click", liveZoomFit);
 $("#liveMove").addEventListener("click", () => { LIVEV.mode = "move"; LIVEV.areaDraft = null; liveRulerEnd(); liveHud(); liveRedraw(); });
 $("#livePing").addEventListener("click", () => { LIVEV.mode = "ping"; LIVEV.areaDraft = null; liveRulerEnd(); liveHud(); liveRedraw(); });
 $("#liveMeasure").addEventListener("click", () => { LIVEV.mode = "measure"; LIVEV.drag = null; LIVEV.areaDraft = null; liveHud(); liveRedraw(); });

@@ -1076,14 +1076,14 @@ function drawMapDM() {
   const scale = Math.min(4, Math.max(1, Math.ceil((shown / (d.W * CS)) * 4) / 4));
   const f=hostEnc();
   drawDungeon(cv, d, $("#mapGrid").checked, { fog: hostOn() ? HOST.fog : null, found: HOST.found, scale, tokens: hostOn() ? tokenView() : [], bossMarkers:bossMapMarkers(d,f?.e,false) });
-  mapOverlayDraw(); fogKeyButtons();
+  mapOverlayDraw(); fogKeyButtons(); mapZoomUi();
   liveRefresh(); /* the live table: map, fog and token changes all come through here */
   mapFloorsSoon(); /* stage 5C: Build's Floors box follows the map on screen */
 }
 /* ---- reading the map: hover a room <-> its key entry, click to jump, zoom and drag ---- */
 /* liveTool: the live table's DM tool ("measure", "area", or null); while set, presses on the hosted map measure or place a spell area instead of painting fog or dragging tokens */
-const MAPUI = { zoom: 1, hover: null, pan: null, drag: null, liveTool: null };
-const MAP_ZOOMS = [1, 1.5, 2, 3];
+const MAPUI = { zoom: 1, hover: null, pan: null, drag: null, liveTool: null, zt: 0, pinch: null, touches: new Set(), touchUndo: null, touchMed: 0, touchPoly: 0 };
+const MAP_ZOOMS = [.25, .5, .75, 1, 1.5, 2, 3], MAP_ZOOM_MAX = 3, MAP_ZOOM_FLOOR = .25;
 function mapRoomAt(c) { const d = currentMap; if (!d || !c || !c.inGrid) return null; if (d.kind === "image") return d.rooms.find(o => o.cx === c.x && o.cy === c.y) || null; const r = d.rid[c.y * d.W + c.x]; return r < 0 ? null : d.rooms.find(o => d.rid[o.cy * d.W + o.cx] === r) || null; }
 function mapSetHover(num) {
   if (MAPUI.hover === num) return; MAPUI.hover = num;
@@ -1110,14 +1110,135 @@ function mapOverlayRoom(g, d) {
   }
   g.stroke();
 }
-function mapZoom(z) {
-  const w = $("#mapWrap"), cx = (w.scrollLeft + w.clientWidth / 2) / w.scrollWidth, cy = (w.scrollTop + w.clientHeight / 2) / w.scrollHeight;
-  MAPUI.zoom = z; drawMapDM();
-  w.scrollLeft = cx * w.scrollWidth - w.clientWidth / 2; w.scrollTop = cy * w.scrollHeight - w.clientHeight / 2;
+/* ---- zoom (2026-12-22). MAPUI.zoom is the map's width as a share of the map area's width: 1 is "as wide as the area".
+   It goes from the whole map fitting (mapZoomFit, never under 25%) up to 300%. A choice for this visit: never saved,
+   and nothing made for players or the TV reads it (they are drawn from the map's data on their own canvases). ---- */
+function mapZoomFit() {
+  const w = $("#mapWrap"), d = currentMap; if (!d || !w.clientWidth) return 1;
+  const full = (w.clientWidth - 20) * (d.H * CS + TOP) / (d.W * CS); /* the map's height at 100% */
+  const run = typeof MAPMODE !== "undefined" && MAPMODE.m === "run", cap = parseFloat(getComputedStyle(w).maxHeight);
+  let room;
+  if (cap > 0) room = cap - 20; /* Run on a phone: the area is as tall as it is allowed to be */
+  else if (run) room = w.clientHeight - 20; /* Run: the area beside the tools */
+  else { const h = document.querySelector("header"), t = w.parentElement.querySelector(".map-tools"); room = innerHeight - (h ? h.offsetHeight : 0) - (t ? t.offsetHeight : 0) - 28; } /* Build: the screen under the header and the zoom row */
+  return clamp((room - 2) / full, MAP_ZOOM_FLOOR, 1);
 }
-$("#mapZoomIn").addEventListener("click", () => mapZoom(MAP_ZOOMS.find(z => z > MAPUI.zoom) || MAPUI.zoom));
-$("#mapZoomOut").addEventListener("click", () => mapZoom([...MAP_ZOOMS].reverse().find(z => z < MAPUI.zoom) || 1));
-$("#mapFit").addEventListener("click", () => mapZoom(1));
+/* the readout and the ends of − and + */
+function mapZoomUi() {
+  const v = $("#mapZoomVal"), o = $("#mapZoomOut"), i = $("#mapZoomIn"), z = MAPUI.zoom, lo = currentMap ? mapZoomFit() : 1, txt = Math.round(z * 100) + "%";
+  if (v && v.textContent !== txt) v.textContent = txt;
+  const had = document.activeElement, end = (b, off, other) => { if (b.disabled === off) return; b.disabled = off; if (off && had === b && !other.disabled) other.focus({ preventScroll: true }); };
+  const atLo = z <= lo + .004, atHi = z >= MAP_ZOOM_MAX - .004;
+  o.disabled = o.disabled && atLo; i.disabled = i.disabled && atHi; /* switch on first, so the focus has somewhere to go */
+  end(o, atLo, i); end(i, atHi, o);
+}
+/* The one way the zoom changes. at: the point on screen ({x, y}) that keeps the same spot of the map under it (the
+   pointer, the middle of a pinch; with fx/fy the spot is given, so a pinch also pans); without it, the middle of the area.
+   quick: a wheel tick or a finger move. The stage is resized at once (the browser stretches the last drawing) and the
+   map is drawn again at its new size when the gesture has been quiet for a moment, not on every tick. */
+function mapZoomTo(z, at, quick) {
+  if (!currentMap) return;
+  const w = $("#mapWrap"), cv = $("#mapCanvas"), lo = mapZoomFit();
+  z = clamp(+z || 1, lo, MAP_ZOOM_MAX); if (Math.abs(z - lo) < .004) z = lo; if (Math.abs(z - 1) < .004) z = 1;
+  const r0 = cv.getBoundingClientRect(), wr = w.getBoundingClientRect();
+  const ax = at ? at.x : wr.left + w.clientLeft + w.clientWidth / 2, ay = at ? at.y : wr.top + w.clientTop + w.clientHeight / 2;
+  const fx = at && at.fx != null ? at.fx : (ax - r0.left) / (r0.width || 1), fy = at && at.fy != null ? at.fy : (ay - r0.top) / (r0.height || 1);
+  clearTimeout(MAPUI.zt);
+  if (z !== MAPUI.zoom) {
+    MAPUI.zoom = z; cv.parentElement.style.width = (z * 100) + "%"; mapZoomUi();
+    if (quick) MAPUI.zt = setTimeout(drawMapDM, 140); else drawMapDM();
+  } else if (quick) MAPUI.zt = setTimeout(drawMapDM, 140);
+  let r = cv.getBoundingClientRect(); w.scrollLeft += r.left + fx * r.width - ax; w.scrollTop += r.top + fy * r.height - ay;
+  if (!at) { mapZoomShow(z === lo); return; }
+  /* what the map area couldn't scroll itself (Build, where the box grows with the map; Run's column on a phone) */
+  r = cv.getBoundingClientRect(); const dy = r.top + fy * r.height - ay; if (Math.abs(dy) < 1) return;
+  const col = typeof MAPMODE !== "undefined" && MAPMODE.m === "run" ? document.querySelector("#view-map>.layout") : null;
+  if (col) col.scrollTop += dy; else window.scrollBy(0, dy);
+}
+/* Build, after a button: the page may be scrolled far down a zoomed map, and a smaller map would be left above the
+   screen. Bring it back under the zoom row when little of it shows, or (whole) when the whole map is asked for. */
+function mapZoomShow(whole) {
+  if (typeof MAPMODE === "undefined" || MAPMODE.m !== "build") return;
+  const w = $("#mapWrap"), t = w.parentElement.querySelector(".map-tools"); if (!t) return;
+  const r = w.getBoundingClientRect(), top = t.getBoundingClientRect().bottom + 8, seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, top);
+  if (whole ? r.top < top - 1 || r.bottom > innerHeight : seen < Math.min(r.height, 120)) window.scrollBy(0, r.top - top);
+}
+function mapZoom(z) { mapZoomTo(z); }
+/* − and +: the whole map, then 50, 75, 100, 150, 200, 300% */
+function mapZoomStep(dir) {
+  const lo = mapZoomFit(), z = MAPUI.zoom, stops = [lo, ...MAP_ZOOMS.filter(s => s > lo + .004)];
+  mapZoomTo(dir > 0 ? stops.find(s => s > z + .004) || MAP_ZOOM_MAX : [...stops].reverse().find(s => s < z - .004) || lo);
+}
+$("#mapZoomIn").addEventListener("click", () => mapZoomStep(1));
+$("#mapZoomOut").addEventListener("click", () => mapZoomStep(-1));
+$("#mapFit").addEventListener("click", () => mapZoomTo(mapZoomFit()));
+/* Ctrl + wheel (Cmd on a Mac; a trackpad pinch arrives the same way) zooms toward the pointer. A plain wheel is left
+   alone and scrolls as ever; only the zooming one is kept from the browser, which would zoom the whole page. */
+$("#mapWrap").addEventListener("wheel", e => {
+  if (!(e.ctrlKey || e.metaKey) || !currentMap) return;
+  e.preventDefault();
+  const dy = clamp(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY, -240, 240);
+  mapZoomTo(MAPUI.zoom * Math.exp(-dy * .002), { x: e.clientX, y: e.clientY }, true);
+}, { passive: false });
+/* + and − zoom, 0 fits: with the focus in the map area or the zoom row, never while typing, never with Ctrl, Alt or Cmd
+   (the browser's own zoom, the editor's undo). The editor and the exit picker use other keys. */
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !currentMap) return;
+  const t = e.target; if (!t || !t.closest || !t.closest("#mapWrap, .map-tools") || t.closest("input, textarea, select, [contenteditable]")) return;
+  if (e.key === "+" || e.key === "=") mapZoomStep(1); else if (e.key === "-" || e.key === "_" || e.key === "−") mapZoomStep(-1); else if (e.key === "0") mapZoomTo(mapZoomFit()); else return;
+  e.preventDefault();
+});
+/* ---- two fingers on the map zoom it. Whatever the first finger started is dropped, and until every finger is up no
+   touch reaches the map's other handlers. These listeners are registered before every other press on the map (the exit
+   picker's and the editor's included). ---- */
+function mapPinchDrop() {
+  if (MAPUI.pan) { MAPUI.pan = null; $("#mapWrap").classList.remove("panning"); }
+  if (MAPUI.drag) { const g = MAPUI.drag; MAPUI.drag = null; if (g.o && g.moved) { g.o.cx = g.o.x = g.x; g.o.cy = g.o.y = g.y; } } /* a room number being moved on an imported picture goes back */
+  /* fog and tokens: the stroke, the box, the room reveal or the token's move is taken back from the snapshot it made */
+  fogDrag = null; HOST.tokDrag = null;
+  if (HOST.undo.length && HOST.undo[HOST.undo.length - 1] !== MAPUI.touchUndo) fogUndoNow();
+  /* the map editor: a drag is forgotten, a moved thing goes back, a one-tap change is undone */
+  if (typeof MED !== "undefined" && MED.on) {
+    if (MED.drag && MED.drag.t === "select" && MED.drag.moved) medUp();
+    MED.drag = null; if (MED.poly.length > MAPUI.touchPoly) MED.poly.length = MAPUI.touchPoly;
+    if (MED.undo.length > MAPUI.touchMed) medUndo(true);
+  }
+  if (typeof MAPEXIT !== "undefined") MAPEXIT.down = null; /* no exit is placed */
+  /* the live table's ruler, spell area and drawing */
+  if (typeof LIVE_DM_RULER !== "undefined" && LIVE_DM_RULER) liveDmRulerEnd();
+  if (typeof LIVE_DM_AREA !== "undefined" && LIVE_DM_AREA) LIVE_DM_AREA = null;
+  if (typeof liveDmDrawEnd === "function") liveDmDrawEnd(null, false);
+  drawMapDM();
+}
+function mapPinchStart(e) {
+  const [a, b] = e.targetTouches, r = $("#mapCanvas").getBoundingClientRect(), mx = (a.clientX + b.clientX) / 2, my = (a.clientY + b.clientY) / 2;
+  if (!MAPUI.pinch) { MAPUI.pinch = {}; mapPinchDrop(); }
+  Object.assign(MAPUI.pinch, { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, z: MAPUI.zoom, fx: (mx - r.left) / (r.width || 1), fy: (my - r.top) / (r.height || 1) });
+}
+for (const ev of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) $("#mapCanvas").addEventListener(ev, e => {
+  if (e.pointerType !== "touch") return;
+  const T = MAPUI.touches;
+  if (ev === "pointerdown") {
+    if (e.isPrimary) T.clear();
+    if (!T.size) { MAPUI.pinch = null; MAPUI.touchUndo = HOST.undo[HOST.undo.length - 1] || null; MAPUI.touchMed = typeof MED !== "undefined" ? MED.undo.length : 0; MAPUI.touchPoly = typeof MED !== "undefined" ? MED.poly.length : 0; } /* where things stood before the first finger */
+    T.add(e.pointerId);
+    if (T.size >= 2 && !MAPUI.pinch) { MAPUI.pinch = {}; mapPinchDrop(); }
+    if (MAPUI.pinch) e.stopImmediatePropagation();
+    return;
+  }
+  const pin = MAPUI.pinch;
+  if (ev !== "pointermove") { T.delete(e.pointerId); if (!T.size) MAPUI.pinch = null; }
+  if (pin) e.stopImmediatePropagation();
+}, true);
+$("#mapCanvas").addEventListener("touchstart", e => { if (e.targetTouches.length < 2 || !currentMap) return; if (e.cancelable) e.preventDefault(); mapPinchStart(e); }, { passive: false });
+$("#mapCanvas").addEventListener("touchmove", e => {
+  const g = MAPUI.pinch; if (!g || e.targetTouches.length < 2) return;
+  if (e.cancelable) e.preventDefault(); /* not the browser's own pinch or scroll */
+  if (!g.d) mapPinchStart(e);
+  const [a, b] = e.targetTouches;
+  mapZoomTo(g.z * (Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1) / g.d, { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, fx: g.fx, fy: g.fy }, true);
+}, { passive: false });
+for (const ev of ["touchend", "touchcancel"]) $("#mapCanvas").addEventListener(ev, e => { if (MAPUI.pinch && e.targetTouches.length < 2) MAPUI.pinch.d = 0; /* one finger left: it does nothing until it is lifted */ });
 $("#mapCanvas").addEventListener("pointermove", e => {
   if (MAPUI.drag) { imgMove(e); return; }
   if (MAPUI.pan) { const p = MAPUI.pan, dx = e.clientX - p.x, dy = e.clientY - p.y; if (Math.abs(dx) + Math.abs(dy) > 4) p.moved = true; $("#mapWrap").scrollLeft = p.sl - dx; $("#mapWrap").scrollTop = p.st - dy; return; }

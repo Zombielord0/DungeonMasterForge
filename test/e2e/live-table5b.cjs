@@ -125,6 +125,53 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
     check("set-up: both players are at the DM's table with the fight", await pia.evaluate(() => !!(window.scene && scene.fight)) && await rex.evaluate(() => !!(window.scene && scene.fight)));
     const mapId = await dm.evaluate(() => liveMapId(currentMap));
 
+    // ================= the players' zoom buttons (2026-12-22): −, +, Fit and a readout, this screen only =================
+    {
+      await pia.evaluate(() => { window.zSent = []; const s0 = window.zSend0 = RTCDataChannel.prototype.send; RTCDataChannel.prototype.send = function (...a) { try { window.zSent.push(JSON.parse(a[0]).t); } catch { window.zSent.push("?"); } return s0.apply(this, a); }; });
+      const zs = () => pia.evaluate(() => {
+        const st = $("#liveStage").getBoundingClientRect(), w = liveToWorld(st.width / 2, st.height / 2), gm = liveGeom(), fit = Math.min(st.width / gm.pw, st.height / gm.ph);
+        const b = id => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return { shown: r.width > 0, off: e.disabled, w: Math.round(r.width), h: Math.round(r.height), title: e.title, label: e.getAttribute("aria-label") || e.textContent.trim() }; }, val = document.getElementById("liveZoomVal");
+        return { z: LIVEV.zoom, rel: LIVEV.zoom / fit, top: Math.min(8, 6 / fit), cx: w.x, cy: w.y, pan: [Math.round(LIVEV.panX), Math.round(LIVEV.panY)], mid: [Math.round((st.width - gm.pw * fit) / 2), Math.round((st.height - gm.ph * fit) / 2)], out: b("liveZoomOut"), in: b("liveZoomIn"), fit: b("liveZoomFit"), val: val && val.textContent, live: val && val.getAttribute("aria-live") };
+      });
+      const press = async id => { await pia.click("#" + id); await pia.waitForTimeout(60); return zs(); };
+      const J = JSON.stringify, z0 = await zs();
+      check("zoom: the players' view has −, + and Fit buttons with a readout", !!z0.out && !!z0.in && !!z0.fit && z0.out.shown && z0.in.shown && z0.fit.shown && /Zoom out/.test(z0.out.label) && /Zoom in/.test(z0.in.label) && /pinch/i.test(z0.in.title) && z0.live === "polite", J(z0));
+      if (z0.fit) {
+        const f0 = await press("liveZoomFit");
+        check("zoom: Fit is the view a map opens with: the whole map, in the middle, read as 100%", Math.abs(f0.rel - 1) < 1e-6 && J(f0.pan) === J(f0.mid) && f0.val === "100%", J(f0));
+        const a1 = await press("liveZoomIn");
+        check("zoom: + zooms in a step and the spot in the middle of the view stays there", Math.abs(a1.rel - 1.5) < 1e-6 && a1.val === "150%" && Math.abs(a1.cx - f0.cx) < 1 && Math.abs(a1.cy - f0.cy) < 1, J([f0, a1]));
+        await pia.evaluate(() => { LIVEV.panX -= 90; LIVEV.panY -= 60; liveRedraw(); }); const b0 = await zs(), b1 = await press("liveZoomIn"), b2 = await press("liveZoomOut");
+        check("zoom: after panning, + and − still zoom about the middle of the view", b1.rel > b0.rel && Math.abs(b1.cx - b0.cx) < 1 && Math.abs(b1.cy - b0.cy) < 1 && Math.abs(b2.rel - b0.rel) < 1e-6 && Math.abs(b2.cx - b0.cx) < 1 && Math.abs(b2.cy - b0.cy) < 1, J([b0, b1, b2]));
+        let hi = b2; for (let i = 0; i < 12 && !hi.in.off; i++) hi = await press("liveZoomIn");
+        check("zoom: + stops at the most the view allows, and is switched off there", hi.in.off && !hi.out.off && Math.abs(hi.rel - hi.top) < 1e-6, J(hi));
+        let lo = hi; for (let i = 0; i < 12 && !lo.out.off; i++) lo = await press("liveZoomOut");
+        check("zoom: − stops at the least, and is switched off there", lo.out.off && !lo.in.off && Math.abs(lo.rel - .6) < 1e-6 && lo.val === "60%", J(lo));
+        await pia.evaluate(() => { LIVEV.zoom *= 3; LIVEV.panX = -400; LIVEV.panY = -300; liveRedraw(); }); const f1 = await press("liveZoomFit");
+        check("zoom: Fit brings back the opening view from anywhere", Math.abs(f1.z - f0.z) < 1e-9 && J(f1.pan) === J(f0.pan), J([f0, f1]));
+        const wh = await pia.evaluate(async () => { const cv = $("#liveCanvas"), r = cv.getBoundingClientRect(); cv.dispatchEvent(new WheelEvent("wheel", { deltaY: -300, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true })); await new Promise(res => setTimeout(res, 120)); return [LIVEV.zoom, $("#liveZoomVal").textContent]; });
+        check("zoom: the wheel still zooms, and the readout follows it", wh[0] > f1.z * 1.3 && wh[1] === Math.round(wh[0] / f1.z * 100) + "%", J(wh));
+        await pia.waitForTimeout(300);
+        const sent = await pia.evaluate(() => window.zSent.filter(t => t !== "hb" && t !== "pong" && t !== "ping"));
+        check("zoom: nothing is sent to the DM or anyone when a player zooms", sent.length === 0, J(await pia.evaluate(() => window.zSent)));
+        /* a 360 px wide phone: big enough to tap, on the map, clear of the tools */
+        await pia.setViewportSize({ width: 360, height: 740 }); await pia.waitForTimeout(300);
+        const ph = await pia.evaluate(() => {
+          const R = e => e.getBoundingClientRect(), zb = ["liveZoomOut", "liveZoomIn", "liveZoomFit"].map(id => R(document.getElementById(id))), st = R($("#liveStage"));
+          const others = [...document.querySelectorAll("#liveBar button, #liveBar label, #liveTop button, #view-live .live-area-panel button, #liveDist")].filter(e => { const r = R(e); return r.width > 0 && r.height > 0; }).map(R);
+          const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          return { sizes: zb.map(r => [Math.round(r.width), Math.round(r.height)]), inStage: zb.every(r => r.left >= st.left && r.right <= st.right && r.top >= st.top && r.bottom <= st.bottom), clash: zb.some(a => others.some(b => hit(a, b))), self: hit(zb[0], zb[1]) || hit(zb[1], zb[2]) || hit(zb[0], zb[2]), n: others.length, val: R($("#liveZoomVal")).width > 0, pageW: document.documentElement.scrollWidth, tools: ["liveMove", "livePing", "liveMeasure", "liveArea", "liveDiceBtn"].map(id => { const e = document.getElementById(id); return !e || e.hidden ? null : R(e).width > 0; }) };
+        });
+        check("zoom: on a 360 px wide phone the buttons are 44 px, on the map and clear of the table tools", ph.sizes.every(s => s[0] >= 44 && s[1] >= 44) && ph.inStage && !ph.clash && !ph.self && ph.n >= 4 && ph.pageW <= 360, J(ph));
+        const tap = await pia.evaluate(() => { const b = $("#liveZoomIn"), r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b; });
+        check("zoom: and nothing lies over them", tap);
+        const cover = await pia.evaluate(() => { const was = LIVEV.dark; LIVEV.dark = true; liveOverlay(); const up = !$("#livePaused").hidden, gone = $("#liveZoom").hidden; LIVEV.dark = was; liveOverlay(); return { up, gone, back: !$("#liveZoom").hidden }; });
+        check("zoom: the buttons go away while the cover is up, and come back with the map", cover.up && cover.gone && cover.back, J(cover));
+        await pia.setViewportSize({ width: 1280, height: 900 }); await pia.waitForTimeout(300); await pia.click("#liveZoomFit");
+      }
+      await pia.evaluate(() => { RTCDataChannel.prototype.send = window.zSend0; });
+    }
+
     // ================= 4. Bring everyone here =================
     const bui = await dm.evaluate(() => { const b = $("#liveDmBring"), r = b.getBoundingClientRect(); return { shown: r.width > 0 && !$("#liveDmTools").hidden, name: b.textContent.trim(), pressed: b.getAttribute("aria-pressed"), dmOnly: LIVE_DM_ONLY.includes("look") }; });
     check("bring: the DM has a Bring everyone here tool while live, and its message is DM-only", bui.shown && /Bring everyone here/.test(bui.name) && bui.pressed === "false" && bui.dmOnly, JSON.stringify(bui));

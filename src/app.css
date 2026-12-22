@@ -126,11 +126,19 @@ ul.plain{margin:4px 0 0;padding-left:20px}
 /* map: a parchment pinned on stone */
 .map-wrap{background:#e9dcbd;border-radius:3px;padding:10px;overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,.75),inset 0 0 40px rgba(120,80,30,.35);transform:rotate(-.25deg)}
 #mapCanvas{display:block;width:100%;height:auto}
-.map-stage{position:relative;width:100%}
+.map-stage{position:relative;width:100%;margin:0 auto} /* zoomed out smaller than its area, the map sits in the middle */
 #mapOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .map-wrap.panning{cursor:grabbing}
 .map-tools{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .map-tools .muted{font-size:14px;margin-left:6px}
+/* zoom (2026-12-22): bigger buttons, a readout between − and +, and the row stays in view while a zoomed map scrolls */
+.map-tools :is(#mapZoomOut,#mapZoomIn,#mapFit){min-width:36px;min-height:36px;font-size:16px;justify-content:center}
+.map-tools :is(#mapZoomOut,#mapZoomIn):disabled{opacity:.45;cursor:default}
+.map-zoomval{min-width:46px;text-align:center;font:600 14px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--text)}
+#view-map.map-build .map-tools{position:sticky;top:var(--hdr-live,72px);z-index:6;margin:0 -6px 8px;padding:6px;border-radius:4px;background:linear-gradient(rgba(22,24,40,.96),rgba(12,13,24,.96))}
+.hdr-away #view-map.map-build .map-tools{top:var(--ru-brand-strip,0px)} /* phones: the header slid away, its brand strip (theme-ru.css) stays */
+#view-map.map-build :is(#mapWrap,#mapCanvas){scroll-margin-top:calc(var(--hdr-live,72px) + 110px)} /* scrolled into view, the map's top isn't left under the header and the zoom row */
+#mapWrap:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .map-touch-hint{display:none}
 @media (hover:none), (pointer:coarse){
   .map-pointer-hint{display:none}
@@ -1924,7 +1932,8 @@ html.map-running{overflow:hidden}
 #view-map.map-run .map-rtabs{display:flex;grid-column:2;grid-row:2;gap:4px;flex-wrap:wrap}
 .map-rtabs button{flex:1 1 auto;background:var(--well);border:1px solid var(--line);border-radius:4px;padding:5px 6px;color:var(--text);font:12px Cinzel,serif;cursor:pointer}
 .map-rtabs button[aria-selected=true]{background:linear-gradient(#f2b45e,#c46d22);color:#1b130b;border-color:#7a4415}
-#view-map.map-run #mapWrap{grid-column:1;grid-row:3/5;min-height:0;height:auto;contain:size;transform:none} /* contain:size: the map scrolls inside its area instead of stretching the rows */
+#view-map.map-run #mapWrap{grid-column:1;grid-row:3/5;min-height:0;height:auto;contain:size;transform:none;display:flex}
+#view-map.map-run .map-stage{margin:auto;flex:none} /* contain:size: the map scrolls inside its area instead of stretching the rows */
 /* the tools on top (in tabs), the Room key always under them, so a room's notes show while revealing it */
 #view-map.map-run #hostCard{grid-column:2;grid-row:3;margin:0!important;overflow:auto;max-height:52vh}
 #view-map.map-run #roomKeyCard{grid-column:2;grid-row:4;margin:0!important;overflow:auto;min-height:0;contain:size}
@@ -1936,6 +1945,7 @@ html.map-running{overflow:hidden}
   #view-map.map-run #mapWrap,#view-map.map-run #roomKeyCard{contain:none;flex:0 0 auto}
   #view-map.map-run .map-tools,#view-map.map-run .map-rtabs,#view-map.map-run #mapWrap,#view-map.map-run #hostCard,#view-map.map-run #roomKeyCard{grid-column:1;grid-row:auto;max-height:none}
   #view-map.map-run #mapWrap{height:auto;max-height:70vh}
+  #view-map.map-run .map-tools{position:sticky;top:-10px;z-index:6;padding:4px 0;background:#07080d} /* the zoom row stays in view while the column scrolls (-10px: the column's own padding) */
   #view-map.map-run #hostCard,#view-map.map-run #roomKeyCard{overflow:visible}
   .map-rtabs{order:0}
 }
@@ -2477,6 +2487,12 @@ html.live-open{overflow:hidden}
 .live-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .live-dist{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(20,16,10,.92);color:var(--gold2);border:1px solid #c9a24b;border-radius:6px;padding:4px 12px;font:700 17px Cinzel,serif;pointer-events:none}
 .live-dist[hidden]{display:none}
+/* the players' zoom buttons: a small column in the corner of the map, clear of the table tools under it; the cover (.live-paused, after it) lies over it */
+.live-zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.live-zoom[hidden]{display:none}
+.live-zoom .btn{min-width:44px;min-height:44px;padding:0 6px;justify-content:center;font-size:17px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.live-zoom .btn:disabled{opacity:.45;cursor:default}
+.live-zoomval{text-align:center;font:600 13px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#f3e3b8;background:rgba(7,8,13,.82);border-radius:4px;padding:4px 2px}
 .live-dist.over{color:#ef4444;border-color:#ef4444}
 .live-paused{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(7,8,13,.82);color:#f3e3b8;font:600 18px Cinzel,serif;text-align:center;padding:20px}
 .live-paused[hidden]{display:none}

@@ -1,0 +1,40 @@
+# Better zoom on the DM's Dungeon Map (2026-12-22)
+
+Owner: "There should be a zoom in and out option for the dungeon maps", on the DM's map (Build and Run). The players' view and the TV are not part of this.
+
+## Before
+
+`−`, `+` and `Fit` stepped through 100, 150, 200 and 300%. 100% is "as wide as the map area", so a tall map never fitted whole. No wheel, no pinch, small buttons, no readout.
+
+## What it does now
+
+- **`MAPUI.zoom`** still means "the map's width as a share of the map area's width" (1 = 100%). It can now go **below 1**, down to the zoom at which the whole map fits (`mapZoomFit()`), never under 25%, and up to **300%** (unchanged: the map is drawn at up to 4 canvas pixels per map pixel, which stays sharp at 300% and would not at 400% on a high-density screen).
+- **Fit** shows the whole map (width and height). In Run the area is `#mapWrap`; in Build, where the map box grows with the map, it is the screen under the header and the zoom row.
+- **Buttons** step through fit, 25, 50, 75, 100, 150, 200, 300 (`MAP_ZOOMS`, `mapZoomStep`), are at least 36 px (44 on phones), are disabled at the ends, and have a readout between them (`#mapZoomVal`, `aria-live="polite"`).
+- **Ctrl + wheel** (Cmd on a Mac; a trackpad pinch arrives the same way) over the map zooms toward the pointer. A plain wheel scrolls as before. Only the zooming wheel is `preventDefault`ed.
+- **Two fingers** on the map zoom toward the point between them and pan with it. Whatever the first finger started is dropped (`mapPinchDrop`): a pan, a fog stroke or room reveal (undone from the snapshot it took), a token drag, an editor drag, an exit tap, the live table's ruler, spell area and drawing. Until every finger is up, no touch reaches the map's other handlers.
+- **Keys** `+`, `−` and `0` (Fit) when the focus is in the map area (`#mapWrap`, now focusable) or the zoom row; never while typing in a field or with Ctrl/Alt/Cmd held.
+- Zoomed out smaller than the area, the map is centred.
+- The zoom row stays in view: sticky under the header in Build, at the top of Run's scrolling column on a phone.
+
+## How it stays fast and sharp
+
+`mapZoomTo(z, anchor, quick)` is the one way the zoom changes. It sets the stage's width at once (the canvases are `width:100%`, so the browser scales the last drawing), keeps the anchored point of the map under the pointer, and redraws the map at the new size: straight away for a button, 140 ms after the last wheel tick or finger move for a gesture (`quick`).
+
+## What must not change
+
+- `canvasCell` measures the canvas on screen, so hit-testing is right at any zoom; the overlay canvas stays the same box as the map.
+- **Nothing new is sent anywhere.** The TV picture (`hostSend`) and the live table's scenes are made from the map's data on their own canvases, never from `#mapCanvas` or `MAPUI.zoom`. The check confirms a zoom posts nothing to the TV and that a frame is byte-for-byte the same size at 100% and 300%.
+- The zoom is a choice for this visit: it is not saved (no storage key).
+
+## The players' view (added the same day: "add zoom buttons to the players' view too")
+
+The players' live table (`#live`, `03h-live-player.js`) already had pinch and the wheel (`LIVEV.zoom`, `liveClamp`). It gains **+**, a readout, **−** and **Fit** (`#liveZoom`), a small column in the bottom right corner of the map, where it clears the table tools under the map on a 360 px wide phone. All 44 px.
+
+- `liveZoomStep(dir)` steps about the middle of the view through 60, 75, 100, 150, 200, 300, 400, 600, 800% **of the whole-map fit** (`LIVE_ZOOMS`), inside `liveClamp`'s range; `liveZoomFit()` is the view a map opens with; `liveZoomUi()` (from `liveDraw` and `liveOverlay`) writes the readout (`#liveZoomVal`, `aria-live="polite"`), switches the buttons off at the ends and hides the column while there is no scene or the cover is up.
+- The readout is against the fit, so 100% is "the whole map", unlike the DM's, where 100% is "as wide as the map area". The two screens are different views and the numbers are not compared anywhere.
+- Purely local: no message, nothing in a scene. Bring everyone here still keeps the player's zoom (`liveLookApply` is unchanged). Checks: in `test:live5b` (it has the players' table and the Bring everyone here checks on one server).
+
+## Left alone
+
+- Tools that act on the press itself and take no snapshot (the live table's door, lock, light and Bring everyone here; the editor's one-tap tools) have already acted when a second finger lands.
