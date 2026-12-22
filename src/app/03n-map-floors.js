@@ -313,6 +313,8 @@ function mapFloorsUi() {
   box.dataset.sig = html; box.innerHTML = html;
   if (fid && html) { const el = document.getElementById(fid), to = el && box.contains(el) ? el : $("#mapExitAdd") || $("#mapExitCancel"); if (to && !to.disabled) to.focus(); }
 }
+/* the focus goes (back) to an exit's Move button: after its move was placed or cancelled */
+function mapExitMoveFocus(id, quiet) { const b = [...$("#mapFloors").querySelectorAll("[data-exit-move]")].find(el => el.dataset.exitMove === id); if (b) b.focus({ preventScroll: !!quiet }); }
 /* put an exit on (or move one to) a square, by a tap on the map or the keyboard's cursor */
 function mapExitPlace(x, y, byKey) {
   const mode = MAPEXIT.mode; if (!mode || !mapExitCheck()) return;
@@ -322,7 +324,7 @@ function mapExitPlace(x, y, byKey) {
   if (mode.kind === "move") {
     const ok = mapExitMove(c, entry, mode.id, x, y); mapExitMode(null); liveFloorUi();
     toast(ok ? "Exit moved." + (mapLinksOf(c, entry).some(l => l.x === x && l.y === y) ? " Its link is kept." : "") : "Couldn't move that exit.");
-    if (byKey) { const b = [...$("#mapFloors").querySelectorAll("[data-exit-move]")].find(el => el.dataset.exitMove === mode.id); if (b) b.focus(); }
+    mapExitMoveFocus(mode.id, !byKey);
     return;
   }
   const ex = mapExitAdd(c, entry, x, y, ""); mapExitMode(null);
@@ -394,15 +396,19 @@ $("#mapFloors").addEventListener("keydown", e => { const inp = e.key === "Enter"
 $("#mapFloors").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.id === "mapExitAdd") { mapExitMode({ kind: "add" }); const k = $("#mapExitCancel"); if (k) k.focus(); return; }
-  if (b.id === "mapExitCancel") { mapExitMode(null); const a = $("#mapExitAdd"); if (a) a.focus(); return; }
+  if (b.id === "mapExitCancel") { const id = MAPEXIT.mode && MAPEXIT.mode.kind === "move" ? MAPEXIT.mode.id : ""; mapExitMode(null); if (id) mapExitMoveFocus(id, e.detail > 0); else { const a = $("#mapExitAdd"); if (a) a.focus(); } return; }
   const c = curCampForMap(), entry = c && currentMap ? mapEntryFor(c, currentMap) : null; if (!entry) { mapFloorsUi(); return; }
-  if (b.dataset.exitMove) { const on = MAPEXIT.mode && MAPEXIT.mode.kind === "move" && MAPEXIT.mode.id === b.dataset.exitMove; mapExitMode(on ? null : { kind: "move", id: b.dataset.exitMove }); return; }
+  if (b.dataset.exitMove) { const on = MAPEXIT.mode && MAPEXIT.mode.kind === "move" && MAPEXIT.mode.id === b.dataset.exitMove; mapExitMode(on ? null : { kind: "move", id: b.dataset.exitMove });
+    /* during a pick the focus waits on Cancel, for Add and for Move alike: there Enter places the keyboard's cursor square
+       (on Move itself Enter would press Move again and turn the move off) */
+    const k = MAPEXIT.mode && $("#mapExitCancel"); if (k) k.focus({ preventScroll: e.detail > 0 }); return; }
   if (b.dataset.exitDel) {
     const was = mapLinksOf(c, entry).length; MAPEXIT.mode = null;
     if (mapExitDelete(c, entry, b.dataset.exitDel)) toast("Exit deleted." + (mapLinksOf(c, entry).length < was ? " Its link was removed at both ends." : ""));
     mapExitMode(null); liveFloorUi();
     /* never on another exit's Delete (there is no confirm): a second Enter must not delete the next one */
-    const a = $("#mapExitAdd"); if (a) a.focus();
+    /* a mouse Delete near the top of a long list mustn't scroll the DM down to it (e.detail: 0 for the keyboard) */
+    const a = $("#mapExitAdd"); if (a) a.focus({ preventScroll: e.detail > 0 });
   }
 });
 /* a key held down presses a button once: a held Enter on Delete deletes one exit, and doesn't go on to press Add an exit */
@@ -411,7 +417,7 @@ $("#mapFloors").addEventListener("keydown", e => { if (e.repeat && (e.key === "E
    map, or from the exit being moved) and Enter puts the exit there. Before any arrow key, Enter is the focused button's. */
 document.addEventListener("keydown", e => {
   if (!MAPEXIT.mode) return;
-  if (e.key === "Escape") { const id = MAPEXIT.mode.kind === "move" ? MAPEXIT.mode.id : "", had = $("#mapFloors").contains(document.activeElement); mapExitMode(null); if (had) { const b = id ? [...$("#mapFloors").querySelectorAll("[data-exit-move]")].find(el => el.dataset.exitMove === id) : $("#mapExitAdd"); if (b) b.focus(); } return; }
+  if (e.key === "Escape") { const id = MAPEXIT.mode.kind === "move" ? MAPEXIT.mode.id : "", had = $("#mapFloors").contains(document.activeElement); mapExitMode(null); if (had) { if (id) mapExitMoveFocus(id, false); else { const b = $("#mapExitAdd"); if (b) b.focus(); } } return; }
   if (e.target && e.target.closest && e.target.closest("input,select,textarea,[contenteditable]")) return;
   const dx = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0, dy = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
   if (!dx && !dy && !(e.key === "Enter" && MAPEXIT.mode.cur)) return;

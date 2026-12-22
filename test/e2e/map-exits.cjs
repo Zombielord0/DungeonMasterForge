@@ -513,6 +513,33 @@ const j = v => JSON.stringify(v);
         const e3 = await exitsA();
         check("review2 2: with the focus on Cancel, Enter still places the exit on the cursor square", e3.length === 3 && e3.some(e => e.x === free[0] && e.y === free[1]) && !(await dm.evaluate(() => !!MAPEXIT.mode)), j([e3, free]));
       }
+      // ---- the review of d9a6129: Move by keyboard, and no scroll jump after a mouse Delete
+      {
+        const S = await dm.evaluate(([a, fl]) => { const cid = Portal.linkedTrackerId(), c = Store.get(cid), A = c.maps.find(m => m.id === a), D = c.maps.find(m => m.kind === "drawn" && mapExitsOf(m).length), x = mapExitsOf(A)[0], dx = mapExitsOf(D)[0];
+          mapLinkSet(c, A, x.x, x.y, D, dx.x, dx.y); $("#mapFloors").dataset.sig = ""; mapFloorsUi();
+          const ok = q => !mapExitsOf(A).some(e => e.x === q[0] && e.y === q[1]) && !mapStairsOfEntry(A).some(s => s.x === q[0] && s.y === q[1]), near = fl.filter(ok).sort((p, q) => Math.hypot(p[0] - x.x, p[1] - x.y) - Math.hypot(q[0] - x.x, q[1] - x.y));
+          return { id: x.id, at: [x.x, x.y], t1: near[0], t2: near[1], d: D.id, linked: mapLinksOf(c, A).some(l => l.x === x.x && l.y === x.y) }; }, [M.a, M.floor]);
+        const arrows = async (from, to) => { for (let i = 0; i < Math.abs(to[0] - from[0]); i++) await dm.keyboard.press(to[0] > from[0] ? "ArrowRight" : "ArrowLeft"); for (let i = 0; i < Math.abs(to[1] - from[1]); i++) await dm.keyboard.press(to[1] > from[1] ? "ArrowDown" : "ArrowUp"); };
+        const state = () => dm.evaluate(([a, id, d]) => { const c = Store.get(Portal.linkedTrackerId()), A = c.maps.find(m => m.id === a), D = c.maps.find(m => m.id === d), x = mapExitsOf(A).find(e => e.id === id), el = document.activeElement; return { at: [x.x, x.y], mode: MAPEXIT.mode && MAPEXIT.mode.kind, focus: el ? (el.id || "") + "|" + (el.dataset.exitMove || "") : "", link: mapLinksOf(c, A).filter(l => l.x === x.x && l.y === x.y && l.to === d).length, back: mapLinksOf(c, D).filter(l => l.to === a && l.tx === x.x && l.ty === x.y).length }; }, [M.a, S.id, S.d]);
+        await dm.evaluate(id => [...$("#mapFloors").querySelectorAll("[data-exit-move]")].find(b => b.dataset.exitMove === id).focus(), S.id);
+        await dm.keyboard.press("Enter"); await dm.waitForTimeout(60); const k0 = await state();
+        await arrows(S.at, S.t1); await dm.keyboard.press("Enter"); await dm.waitForTimeout(120); const k1 = await state();
+        check("review3 1: Move started with the keyboard puts the focus on Cancel", S.linked && k0.mode === "move" && k0.focus.startsWith("mapExitCancel|"), j(k0));
+        check("review3 1: Move by keyboard (Enter on Move, arrows, Enter) moves the exit, its link follows at both ends, and the focus is back on its Move button", j(k1.at) === j(S.t1) && !k1.mode && k1.link === 1 && k1.back === 1 && k1.focus.endsWith("|" + S.id), j([k1, S]));
+        await dm.click(`#mapFloors [data-exit-move="${S.id}"]`); await dm.waitForTimeout(60); const m0 = await state();
+        await arrows(k1.at, S.t2); await dm.keyboard.press("Enter"); await dm.waitForTimeout(120); const m1 = await state();
+        check("review3 1: Move started with a click, then arrows and Enter, moves it too", m0.mode === "move" && m0.focus.startsWith("mapExitCancel|") && j(m1.at) === j(S.t2) && !m1.mode && m1.link === 1 && m1.back === 1 && m1.focus.endsWith("|" + S.id), j([m0, m1]));
+        await dm.click(`#mapFloors [data-exit-move="${S.id}"]`); await dm.click("#mapExitCancel"); await dm.waitForTimeout(60); const c1 = await state();
+        check("review3 1: Cancel on a move puts the focus back on that exit's Move button", !c1.mode && c1.focus.endsWith("|" + S.id) && j(c1.at) === j(S.t2), j(c1));
+        // a long list: a mouse Delete near the top doesn't scroll the DM down to Add an exit
+        const sc = await dm.evaluate(([a, fl]) => { const cid = Portal.linkedTrackerId(), c = Store.get(cid), A = c.maps.find(m => m.id === a); let i = 0; for (const q of fl) { if (mapExitsOf(A).length >= 14) break; if (i++ % 5 === 0) mapExitAdd(c, A, q[0], q[1], ""); }
+          $("#mapFloors").dataset.sig = ""; mapFloorsUi(); const b = $("#mapFloors").querySelector("[data-exit-del]"); b.scrollIntoView({ block: "center" });
+          window.scrollers = []; for (let el = b.parentElement; el; el = el.parentElement) window.scrollers.push(el); const add = $("#mapExitAdd").getBoundingClientRect();
+          return { n: mapExitsOf(A).length, id: b.dataset.exitDel, tops: [...scrollers.map(el => el.scrollTop), scrollY].join(), addOut: add.top > innerHeight || add.bottom < 0 }; }, [M.a, M.floor]);
+        await dm.click(`#mapFloors [data-exit-del="${sc.id}"]`); await dm.waitForTimeout(150);
+        const sc2 = await dm.evaluate(a => ({ n: mapExitsOf(Store.get(Portal.linkedTrackerId()).maps.find(m => m.id === a)).length, tops: [...scrollers.map(el => el.scrollTop), scrollY].join(), focus: document.activeElement && document.activeElement.id }), M.a);
+        check("review3 2: a mouse Delete near the top of a long list deletes it without scrolling down to Add an exit (which still gets the focus)", sc.n === 14 && sc.addOut && sc2.n === 13 && sc2.tops === sc.tops && sc2.focus === "mapExitAdd", j([sc, sc2]));
+      }
       await dm.waitForTimeout(900);
     });
 
