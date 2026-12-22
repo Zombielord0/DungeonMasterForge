@@ -693,6 +693,168 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
         location.hash = "map"; return out;
       }, R);
       check("review 5: deleting a linked map on the Tracker's Maps list removes the link from the map it was linked to, and leaves that map's other links", !K.err && K.had && K.gone && K.raw === 0 && K.read === 0 && K.others >= 1, JSON.stringify(K));
+
+      // ================= second review (2026-12-22) =================
+      // ---- 3 and 1. a drawn map renamed and saved while it is the table's map: the table carries on, the first map keeps its own state
+      const ev = ""; await dm.evaluate(() => { window.ev = (sel, v) => { $(sel).value = v; $(sel).dispatchEvent(new Event("change", { bubbles: true })); }; });
+      const S0 = await dm.evaluate(async ([a, evSrc]) => {
+        const cid = Portal.linkedTrackerId(); let c = Store.get(cid); const A = c.maps.find(m => m.id === a);
+        mapMode("build"); await mapOpenSaved(A, cid); medOpen(drawnFromGen(currentMap)); ev("#mapName", "Inn");
+        hostLoad(currentMap); HOST.fog.fill(1); fogSaveLocal(); $("#mapSave").click();
+        c = Store.get(cid); const inn = c.maps.find(m => m.kind === "drawn" && m.name === "Inn"); if (!inn) return { err: "no Inn" };
+        mapMode("run"); hostLoad(currentMap); liveUi(); liveRefresh();
+        return { inn: inn.id, key0: HOST.key, n0: c.maps.length, fog0: inn.fog };
+      }, [F.a, ev]);
+      const onInn = !S0.err && await when(pia, k => window.scene && scene.map.id === k, S0.key0, 15000);
+      const S1 = await dm.evaluate(() => {
+        const d = currentMap, map = liveMapId(d);
+        tokAdd("Rat", "npc"); for (let i = 0; i < d.W; i++) HOST.fog[i] = 0; tokChanged(); fogSaveLocal();
+        liveAreaAdd({ id: "revA", map, shape: "sphere", x: 5, y: 5, dir: 0, size: 10, by: "DM", owner: "dm", stamp: null, pin: true });
+        const s = liveDrawAdd("dm", 2, [50, 60, 60, 60], map);
+        LIVE_RULERS.set("revR", { key: "zz", by: "DM", map, x0: 1, y0: 1, x1: 2, y1: 2 }); LIVE_BRING = { map, x: 5, y: 5, at: Date.now() };
+        return { area: LIVE_AREAS.some(x => x.id === "revA"), stroke: s && s.id };
+      });
+      const sees = () => pia.evaluate(() => ({ map: window.scene.map.id, area: (window.scene.areas || []).some(x => x.shape === "sphere" && x.x === 5 && x.y === 5 && x.by === "DM"), mark: LIVEV.marks.some(m => !m.own && m.p.join() === "50,60,60,60") }));
+      const pre = onInn && await when(pia, () => (window.scene.areas || []).some(x => x.x === 5 && x.y === 5) && LIVEV.marks.some(m => m.p.join() === "50,60,60,60"), null, 8000);
+      check("review2: live on a drawn map, the player sees the DM's pinned area and drawing", !!pre && S1.area && !!S1.stroke, JSON.stringify({ S0, S1, onInn }));
+      const S2 = await dm.evaluate(async ([s0, evSrc]) => {
+        ev("#mapName", "Inn cellar"); $("#mapSave").click();
+        await new Promise(f => setTimeout(f, 1500)); /* a few rounds of the table's own sweeps */
+        const cid = Portal.linkedTrackerId(), c = Store.get(cid), copy = c.maps.find(m => m.kind === "drawn" && m.name === "Inn cellar"), inn = c.maps.find(m => m.id === s0.inn), key = HOST.key, names = t => (t || []).map(x => x.name).sort().join();
+        liveResumeSave(true); let snap = null; try { snap = JSON.parse(sessionStorage.getItem("dmforge.liveResume.v1." + Portal.userId())); } catch { }
+        const old = fogStoreRead()[s0.key0];
+        return { copy: copy && copy.id, n: c.maps.length - s0.n0, newKey: key !== s0.key0 && !!copy && key === "drawn|" + copy.id, liveMap: LIVE.mapId === key, area: LIVE_AREAS.filter(x => x.id === "revA" && x.map === key && x.pin).length, draws: LIVE_DRAWS.filter(x => x.map === key && x.p.join() === "50,60,60,60").length, ruler: (LIVE_RULERS.get("revR") || {}).map === key, bring: !!LIVE_BRING && LIVE_BRING.map === key,
+          snapMap: snap && snap.map === key, snapArea: snap && (snap.areas || []).some(x => x.id === "revA" && x.map === key), key,
+          oldTok: old ? names(old.k) : "gone", oldFog: old ? old.f === inn.fog : "gone", innSame: inn.fog === s0.fog0 && names(inn.tokens) === "", copyTok: names(copy && copy.tokens) };
+      }, [S0, ev]);
+      check("review2 3: saving the table's drawn map under a new name keeps the pinned area, the DM's drawing, the ruler and the Bring mark on the DM's page", S2.n === 1 && S2.newKey && S2.liveMap && S2.area === 1 && S2.draws === 1 && S2.ruler && S2.bring, JSON.stringify(S2));
+      check("review2 3: the reload snapshot names the new map and holds the pinned area on it", S2.snapMap === true && S2.snapArea === true, JSON.stringify(S2));
+      const post = await when(pia, k => window.scene && scene.map.id === k && (scene.areas || []).some(x => x.x === 5 && x.y === 5) && LIVEV.marks.some(m => !m.own && m.p.join() === "50,60,60,60"), S2.key, 10000);
+      const pv = await sees(), ptext = await pia.evaluate(() => JSON.stringify(window.scene));
+      check("review2 3: the player gets the ordinary map change and still sees the area and the drawing", post && pv.map === S2.key && pv.area && pv.mark, JSON.stringify(pv));
+      check("review2 3: nothing new goes to the player: no owner, stamp or pin on the area, no link data, and the hidden top row stays hidden", !/"owner"|"stamp"|"pin"|"links"/.test(ptext) && await pia.evaluate(() => { const s = window.scene, f = fogDecode(s.fog, s.map.W * s.map.H); return f.slice(0, s.map.W).every(v => v === 0); }), ptext.slice(0, 300));
+      check("review2 1: what this computer keeps for the first map is its saved state again (no Rat, its saved fog)", S2.oldTok === "" && S2.oldFog === true && S2.innSame && S2.copyTok === "Rat", JSON.stringify(S2));
+      const S3 = await dm.evaluate(async s0 => {
+        const cid = Portal.linkedTrackerId(), c = Store.get(cid), inn = c.maps.find(m => m.id === s0.inn), copy = c.maps.find(m => m.name === "Inn cellar"), names = () => HOST.tokens.map(x => x.name).sort().join();
+        await mapOpenSaved(inn, cid); hostLoad(currentMap); const a = { tok: names(), fog: fogEncode(HOST.fog) === inn.fog, row0: HOST.fog[0] };
+        await mapOpenSaved(copy, cid); hostLoad(currentMap); const b = { tok: names(), row0: HOST.fog[0], row1: HOST.fog[currentMap.W] };
+        mapMode("run"); liveUi(); liveRefresh();
+        return { a, b };
+      }, S0);
+      check("review2 1: reopening the first map shows exactly its saved state; the copy has the Rat and the fog as it was left", S3.a.tok === "" && S3.a.fog && S3.a.row0 === 1 && S3.b.tok === "Rat" && S3.b.row0 === 0 && S3.b.row1 === 1, JSON.stringify(S3));
+
+      // ---- 2. one name limit; names compared the same way; the card's Rename reaches the open map
+      const N = await dm.evaluate(async ([g, evSrc]) => {
+        const cid = Portal.linkedTrackerId(); let c = Store.get(cid); const V = c.maps.find(m => m.id === g.v), X = c.maps.find(m => m.id === g.x), copy = c.maps.find(m => m.name === "Inn cellar"), r = {};
+        /* a drawn map whose saved name is longer than drawn maps keep (the card's Rename allowed 80) */
+        const long = "L".repeat(70); copy.name = long; const cs = mapStairsOfEntry(copy)[0]; mapLinkSet(c, copy, cs.x, cs.y, V, g.vdn.x, g.vdn.y); Store.save(c);
+        let n = c.maps.length;
+        mapMode("build"); await mapOpenSaved(copy, cid); $("#mapSave").click(); c = Store.get(cid);
+        let E = c.maps.find(m => m.id === copy.id); r.longDrawn = { added: c.maps.length - n, links: E ? mapLinksOf(c, E).length : -1, onScreen: currentMap.id === copy.id };
+        /* renamed on its card while it is open, then saved */
+        n = c.maps.length; const p0 = window.prompt; let ask = "Wine cellar"; window.prompt = () => ask;
+        try {
+          mapMode("list"); let i = MAPMODE.lib.findIndex(x => x.m.id === copy.id); document.querySelector(`#mapLibGrid [data-maprename="${i}"]`).click();
+          let draft = null; try { draft = JSON.parse(localStorage.getItem("dmforge.mapdraft.v1")).rec; } catch { }
+          r.card = { entry: Store.get(cid).maps.find(m => m.id === copy.id).name, rec: currentMap.rec.name, params: currentMap.params.name, field: $("#mapName").value, draft: !draft || draft.id !== copy.id || draft.name === "Wine cellar" };
+          mapMode("build"); $("#mapSave").click(); c = Store.get(cid); E = c.maps.find(m => m.id === copy.id);
+          r.cardSave = { added: c.maps.length - n, name: E && E.name, links: E ? mapLinksOf(c, E).length : -1 };
+          /* Rename keeps what a map's name can hold */
+          ask = "W".repeat(80); mapMode("list"); i = MAPMODE.lib.findIndex(x => x.m.id === copy.id); document.querySelector(`#mapLibGrid [data-maprename="${i}"]`).click();
+          r.limit = Store.get(cid).maps.find(m => m.id === copy.id).name.length;
+          mapMode("build"); $("#mapSave").click(); r.limitSave = Store.get(cid).maps.length - n;
+          /* a generated map with an older, longer name: saved again it is still the one entry, name and links kept */
+          c = Store.get(cid); const X1 = c.maps.find(m => m.id === g.x), gl = "U".repeat(70), xl = mapLinksOf(c, X1).length; X1.name = gl; Store.save(c); n = c.maps.length;
+          await mapOpenSaved(X1, cid); $("#mapSave").click(); c = Store.get(cid); let X2 = c.maps.find(m => m.id === g.x);
+          r.longGen = { added: c.maps.length - n, name: X2 && X2.name === gl, links: X2 ? mapLinksOf(c, X2).length : -1, had: xl };
+          /* and a generated map renamed on its card while open */
+          ask = "Upper halls"; mapMode("list"); i = MAPMODE.lib.findIndex(x => x.m.id === g.x); document.querySelector(`#mapLibGrid [data-maprename="${i}"]`).click();
+          r.genCard = { field: $("#mapName").value, params: currentMap.params.name };
+          mapMode("build"); $("#mapSave").click(); c = Store.get(cid); X2 = c.maps.find(m => m.id === g.x);
+          r.genCardSave = { added: c.maps.length - n, name: X2 && X2.name, links: X2 ? mapLinksOf(c, X2).length : -1 };
+          /* a card renamed while ANOTHER map is open leaves the open map alone */
+          ask = "Vault"; i = (mapMode("list"), MAPMODE.lib.findIndex(x => x.m.id === g.v)); document.querySelector(`#mapLibGrid [data-maprename="${i}"]`).click(); r.other = $("#mapName").value;
+        } finally { window.prompt = p0; }
+        return r;
+      }, [G, ev]);
+      check("review2 2: a drawn map whose saved name is longer than 60 characters updates in place when saved again, links kept", N.longDrawn.added === 0 && N.longDrawn.links === 1 && N.longDrawn.onScreen, JSON.stringify(N.longDrawn));
+      check("review2 2: Rename on the card of the open drawn map renames the open map too (its record, the name box, the draft)", N.card.entry === "Wine cellar" && N.card.rec === "Wine cellar" && N.card.params === "Wine cellar" && N.card.field === "Wine cellar" && N.card.draft, JSON.stringify(N.card));
+      check("review2 2: and Save after that updates the one entry, links kept", N.cardSave.added === 0 && N.cardSave.name === "Wine cellar" && N.cardSave.links === 1, JSON.stringify(N.cardSave));
+      check("review2 2: Rename keeps at most the 60 characters a map's name holds, so the next Save is no copy", N.limit === 60 && N.limitSave === 0, JSON.stringify(N));
+      check("review2 2: a generated map with an older 70-character name updates in place, name and links kept", N.longGen.added === 0 && N.longGen.name && N.longGen.links === N.longGen.had && N.longGen.had >= 1, JSON.stringify(N.longGen));
+      check("review2 2: Rename on the card of the open generated map renames it too, and Save adds no copy", N.genCard.field === "Upper halls" && N.genCard.params === "Upper halls" && N.genCardSave.added === 0 && N.genCardSave.name === "Upper halls" && N.genCardSave.links === N.longGen.had && N.other === "Upper halls", JSON.stringify(N));
+
+      // ---- 4a. two saved entries with the same name and the same map: the one the DM opened is the one shown and edited
+      const Q = await dm.evaluate(async g => {
+        const cid = Portal.linkedTrackerId(), c = Store.get(cid), X = c.maps.find(m => m.id === g.x), twin = c.maps.find(m => m.name === "Upper halls copy"), V = c.maps.find(m => m.id === g.v); if (!twin) return { err: "no twin" };
+        twin.name = X.name; delete twin.links; mapLinksPrune(c);
+        const A = c.maps.find(m => (m.links || []).some(l => l.to === g.x)); if (!mapLinksOf(c, X).length) return { err: "X has no link" };
+        const x0 = JSON.stringify(X.links), r = { sameKey: mapEntryKey(twin) === mapEntryKey(X) && twin.name === X.name };
+        await mapOpenSaved(twin, cid); mapMode("build"); mapFloorsUi(); r.twin = (mapEntryFor(c, currentMap) || {}).id === twin.id;
+        const sels = [...$("#mapFloors").querySelectorAll("select[data-floor]")]; r.unlinked = sels.length > 0 && sels.every(s => s.value === "");
+        const sel = sels[0], opt = sel && [...sel.options].find(o => o.value.startsWith(g.v + "|")); if (opt) { sel.value = opt.value; sel.dispatchEvent(new Event("change", { bubbles: true })); }
+        r.twinLinks = mapLinksOf(c, twin).length; r.xSame = JSON.stringify(X.links) === x0;
+        $("#mapSave").click(); const c2 = Store.get(cid); r.savedTwin = mapLinksOf(c2, c2.maps.find(m => m.id === twin.id)).length; r.xSame2 = JSON.stringify(c2.maps.find(m => m.id === g.x).links) === x0; r.still = (mapEntryFor(c2, currentMap) || {}).id === twin.id;
+        await mapOpenSaved(c2.maps.find(m => m.id === g.x), cid); r.x = (mapEntryFor(c2, currentMap) || {}).id === g.x;
+        return r;
+      }, G);
+      check("review2 4a: of two saved maps with the same name and the same dungeon, the Floors box shows and edits the one that was opened", !Q.err && Q.sameKey && Q.twin && Q.unlinked && Q.twinLinks === 1 && Q.xSame && Q.x, JSON.stringify(Q));
+      check("review2 4a: saving it again updates that one, and it stays the open entry", Q.savedTwin === 1 && Q.xSame2 && Q.still, JSON.stringify(Q));
+
+      // ---- 4b. links follow stairs on a redrawn map
+      const C4 = await dm.evaluate(() => {
+        const up = (x, y) => ({ m: "up", x, y }), dn = (x, y) => ({ m: "down", x, y });
+        const mk = (id, name, icons, rooms = []) => ({ kind: "drawn", v: 1, id, name, W: 30, H: 30, icons, rooms: rooms.map((ic, i) => ({ num: i + 1, icons: ic })) });
+        const T1 = () => mk("t1", "Deep one", [up(1, 1), up(2, 1), up(3, 1)]), T2 = () => mk("t2", "Deep two", [up(1, 1), up(2, 1)]);
+        const run = (old, next, links) => {
+          const t1 = T1(), t2 = T2(), c = { maps: [old, t1, t2] }, tg = { t1, t2 };
+          old.links = links.map(([x, y, to, tx, ty]) => ({ x, y, to, tx, ty })); for (const [x, y, to, tx, ty] of links) (tg[to].links = tg[to].links || []).push({ x: tx, y: ty, to: old.id, tx: x, ty: y });
+          const r = mapLinksCarry(c, old, { ...next, id: old.id });
+          return { links: r.links.map(l => [l.x, l.y, l.to, l.tx, l.ty].join()).sort(), lost: r.lost.slice().sort(), back: [...(t1.links || []), ...(t2.links || [])].map(l => [l.to, l.x, l.y, l.tx, l.ty].join()).sort() };
+        };
+        return {
+          /* outside any room, the only staircase of its direction: it moved, the link follows */
+          lone: run(mk("o", "Old", [dn(2, 2)]), mk("o", "Old", [dn(9, 9)]), [[2, 2, "t1", 1, 1]]),
+          /* outside any room, two of a direction, one stayed and one moved: the moved one is the only one that can be it */
+          oneOfTwo: run(mk("o", "Old", [dn(2, 2), dn(5, 5)]), mk("o", "Old", [dn(2, 2), dn(8, 8)]), [[2, 2, "t1", 1, 1], [5, 5, "t1", 2, 1]]),
+          /* outside any room, two moved at once: nobody can tell which is which, both links go */
+          twoMoved: run(mk("o", "Old", [dn(2, 2), dn(5, 5)]), mk("o", "Old", [dn(12, 2), dn(15, 5)]), [[2, 2, "t1", 1, 1], [5, 5, "t2", 1, 1]]),
+          /* two of a direction in one room, both moved a little: each link goes to the nearer one */
+          roomBoth: run(mk("o", "Old", [], [[dn(3, 3), dn(4, 6)]]), mk("o", "Old", [], [[dn(3, 4), dn(4, 7)]]), [[3, 3, "t1", 1, 1], [4, 6, "t2", 1, 1]]),
+          /* two in one room, the first removed and the second moved: the second keeps its link, the first loses its */
+          roomOneGone: run(mk("o", "Old", [], [[dn(3, 3), dn(4, 6)]]), mk("o", "Old", [], [[dn(4, 7)]]), [[3, 3, "t1", 1, 1], [4, 6, "t2", 1, 1]]),
+          /* the direction changed (stairs down drawn where stairs up were): not the same staircase */
+          dir: run(mk("o", "Old", [up(2, 2)]), mk("o", "Old", [dn(2, 2)]), [[2, 2, "t1", 1, 1]]),
+          /* removed */
+          gone: run(mk("o", "Old", [dn(2, 2)], [[up(6, 6)]]), mk("o", "Old", [], [[up(6, 6)]]), [[2, 2, "t1", 1, 1], [6, 6, "t2", 2, 1]])
+        };
+      });
+      const j = v => JSON.stringify(v);
+      check("review2 4b: a lone staircase outside any room that moved keeps its link, and the way back follows", j(C4.lone) === j({ links: ["9,9,t1,1,1"], lost: [], back: ["o,1,1,9,9"] }), j(C4.lone));
+      check("review2 4b: outside any room, when one of two stays and one moves, the moved one keeps its link", j(C4.oneOfTwo) === j({ links: ["2,2,t1,1,1", "8,8,t1,2,1"], lost: [], back: ["o,1,1,2,2", "o,2,1,8,8"] }), j(C4.oneOfTwo));
+      check("review2 4b: outside any room, when two of a direction move at once, both links are removed at both ends and named", j(C4.twoMoved) === j({ links: [], lost: ["Deep one", "Deep two"], back: [] }), j(C4.twoMoved));
+      check("review2 4b: two staircases of one direction in a room that both moved each keep their own link", j(C4.roomBoth) === j({ links: ["3,4,t1,1,1", "4,7,t2,1,1"], lost: [], back: ["o,1,1,3,4", "o,1,1,4,7"] }), j(C4.roomBoth));
+      check("review2 4b: when one of the two is removed and the other moved, the link goes with the nearer staircase and the other is removed", j(C4.roomOneGone) === j({ links: ["4,7,t2,1,1"], lost: ["Deep one"], back: ["o,1,1,4,7"] }), j(C4.roomOneGone));
+      check("review2 4b: stairs of the other direction in the same place are not the same staircase", j(C4.dir) === j({ links: [], lost: ["Deep one"], back: [] }), j(C4.dir));
+      check("review2 4b: a removed staircase loses its link at both ends; the others stay", j(C4.gone) === j({ links: ["6,6,t2,2,1"], lost: ["Deep one"], back: ["o,2,1,6,6"] }), j(C4.gone));
+      // the same through the editor and Save
+      await toasts();
+      const E4 = await dm.evaluate(async g => {
+        const cid = Portal.linkedTrackerId(); let c = Store.get(cid); const inn = c.maps.find(m => m.kind === "drawn" && m.name === "Inn"), V = c.maps.find(m => m.id === g.v); if (!inn) return { err: "no Inn" };
+        const st = mapStairsOfEntry(inn)[0]; mapLinkSet(c, inn, st.x, st.y, V, g.vup.x, g.vup.y);
+        mapMode("build"); await mapOpenSaved(inn, cid);
+        const find = r => { for (const o of r.rooms) for (const ic of o.icons || []) if (ic.x === st.x && ic.y === st.y) return [o, ic]; return [r, (r.icons || []).find(ic => ic.x === st.x && ic.y === st.y)]; };
+        const nx = st.x + (st.x + 1 < currentMap.W ? 1 : -1);
+        medChange(r => { find(r)[1].x = nx; }); $("#mapSave").click(); c = Store.get(cid);
+        let I = c.maps.find(m => m.id === inn.id), V1 = c.maps.find(m => m.id === g.v);
+        const r = { moved: mapLinksOf(c, I).map(l => [l.x, l.y].join()).join(";") === nx + "," + st.y, back: (V1.links || []).some(l => l.to === inn.id && l.tx === nx && l.ty === st.y), n1: (I.links || []).length };
+        medChange(rec => { for (const o of rec.rooms) o.icons = (o.icons || []).filter(ic => !(ic.x === nx && ic.y === st.y)); rec.icons = (rec.icons || []).filter(ic => !(ic.x === nx && ic.y === st.y)); }); $("#mapSave").click(); c = Store.get(cid);
+        I = c.maps.find(m => m.id === inn.id); V1 = c.maps.find(m => m.id === g.v);
+        r.gone = !(I.links || []).length && !(V1.links || []).some(l => l.to === inn.id); r.said = toastLog.filter(t => /stairs moved/i.test(t) && /Vault/.test(t)).length;
+        const A = c.maps.find(m => m.kind !== "drawn" && mapEntryKey(m) === g.aKey); await mapOpenSaved(A, cid); mapMode("run"); liveUi(); liveRefresh();
+        return r;
+      }, { ...G, aKey: M.map });
+      check("review2 4b: a staircase moved in the editor keeps its link after Save, and one erased loses it with a message naming the other map", !E4.err && E4.moved && E4.back && E4.n1 === 1 && E4.gone && E4.said === 1, JSON.stringify(E4));
       await dm.waitForTimeout(900);
     });
 

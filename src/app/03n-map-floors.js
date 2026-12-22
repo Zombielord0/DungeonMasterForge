@@ -55,20 +55,28 @@ function mapEntryFor(c, d) {
 }
 /* A linked map is saved again (old: its entry, next: what replaces it). Each link stays on its staircase: where the stairs
    are where they were it is kept; where they moved (a generated map at another level, a drawn map redrawn) it goes to the
-   staircase of the same direction in the same room, or to the only one of that direction when there was only one, and the
+   staircase of the same direction in the same room (the nearest, when the room has several), or, outside any room, to the
+   one free place when exactly one staircase of that direction moved, and the
    way back on the other map is moved with it. A link whose staircase is gone is removed at both ends.
    Returns { links: next's links, lost: the names of the maps whose link was removed } for the caller to tell the DM. */
 function mapLinksCarry(c, old, next) {
   const out = { links: [], lost: [] }; if (!c || !old || !Array.isArray(old.links)) return out;
   const before = mapStairsOfEntry(old), after = mapStairsOfEntry(next), used = new Set(), at = s => s.x + "," + s.y, good = mapLinksOf(c, old), place = new Map();
   for (const l of good) { const s = after.find(t => t.x === l.x && t.y === l.y && t.dir === l.dir); if (s) { place.set(l, s); used.add(at(s)); } }
+  const was = t => before.some(b => b.x === t.x && b.y === t.y && b.dir === t.dir); /* a staircase that was there already is not a moved one */
+  /* moved inside its room: the staircases of that direction in that room, the nearest pairs first */
+  const pairs = [];
+  for (const l of good) if (!place.has(l) && l.room) for (const t of after) if (t.dir === l.dir && t.room === l.room && !used.has(at(t)) && !was(t)) pairs.push([Math.hypot(t.x - l.x, t.y - l.y), l, t]);
+  pairs.sort((a, b) => a[0] - b[0]);
+  for (const [, l, t] of pairs) if (!place.has(l) && !used.has(at(t))) { place.set(l, t); used.add(at(t)); }
+  /* outside any room: only when exactly one staircase of that direction left its place and exactly one new place is free */
   for (const l of good) {
-    let s = place.get(l);
-    if (!s) {
-      const free = after.filter(t => t.dir === l.dir && !used.has(at(t))), room = l.room ? free.filter(t => t.room === l.room) : [];
-      s = room.sort((a, b) => Math.hypot(a.x - l.x, a.y - l.y) - Math.hypot(b.x - l.x, b.y - l.y))[0] || (!l.room && free.length === 1 && before.filter(t => t.dir === l.dir).length === 1 ? free[0] : null);
-      if (s) used.add(at(s));
-    }
+    if (place.has(l) || l.room) continue;
+    const free = after.filter(t => t.dir === l.dir && !t.room && !used.has(at(t)) && !was(t)), left = before.filter(b => b.dir === l.dir && !b.room && !after.some(t => t.x === b.x && t.y === b.y && t.dir === b.dir));
+    if (free.length === 1 && left.length === 1) { place.set(l, free[0]); used.add(at(free[0])); }
+  }
+  for (const l of good) {
+    const s = place.get(l);
     const back = (Array.isArray(l.target.links) ? l.target.links : []).find(q => q && q.to === old.id && q.x === l.tx && q.y === l.ty);
     if (s) { out.links.push({ x: s.x, y: s.y, to: l.to, tx: l.tx, ty: l.ty }); if (back) { back.tx = s.x; back.ty = s.y; } }
     else { out.lost.push(l.target.name || "Untitled map"); if (back) l.target.links = l.target.links.filter(q => q !== back); }

@@ -88,7 +88,7 @@ function drawnClean(rec) {
     rooms.push({ num: rooms.length + 1, cx: int(o.cx, 0, W - 1), cy: int(o.cy, 0, H - 1), type: str(o.type, 80) || "Room", feature: str(o.feature, 200), content: arr(o.content, 20).map(c => str(c, 400)).filter(Boolean),
       marks: arr(o.marks, 8).filter(m => ["up", "down", "trap", "chest", "boss"].includes(m)), icons: arr(o.icons, 8).filter(i => i && ["up", "down", "trap", "chest"].includes(i.m)).map(i => ({ m: i.m, x: int(i.x, 0, W - 1), y: int(i.y, 0, H - 1) })), ...(e ? { enc: e } : {}) }); });
   const D1 = v => [-1, 0, 1].includes(+v) ? +v : null;
-  return { kind: "drawn", v: 1, id: id(src.id), name: str(src.name, 60) || "Drawn map", theme: MAP_BG[src.theme] ? src.theme : "crypt", level: int(src.level, 1, 20, 3), party: int(src.party, 1, 8, 4), style: MAP_STYLES[src.style] ? src.style : "parchment", W, H,
+  return { kind: "drawn", v: 1, id: id(src.id), name: str(src.name, MAP_NAME_MAX) || "Drawn map", theme: MAP_BG[src.theme] ? src.theme : "crypt", level: int(src.level, 1, 20, 3), party: int(src.party, 1, 8, 4), style: MAP_STYLES[src.style] ? src.style : "parchment", W, H,
     base: { g: str(src.base && src.base.g, 200000), r: str(src.base && src.base.r, 200000) },
     shapes: arr(src.shapes, 2000).filter(sh => sh && ["add", "cut"].includes(sh.op) && ["rect", "ellipse", "poly", "cells"].includes(sh.t)).map(sh => sh.t === "cells" ? { op: sh.op, t: "cells", c: arr(sh.c, 20000).map(q => pt(q).map(Math.floor)) }
       : sh.t === "poly" ? { op: sh.op, t: "poly", pts: arr(sh.pts, 400).map(pt) } : { op: sh.op, t: sh.t, x: num(sh.x, -1, W + 1), y: num(sh.y, -1, H + 1), w: num(sh.w, 0, W + 2), h: num(sh.h, 0, H + 2) }),

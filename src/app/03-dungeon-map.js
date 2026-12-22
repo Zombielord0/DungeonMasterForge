@@ -699,7 +699,7 @@ let currentMap = null;
 function readMapForm() {
   if (!$("#mapSeed").value.trim()) $("#mapSeed").value = newSeed();
   return {
-    name: $("#mapName").value.trim().slice(0, 60) || "Untitled Dungeon", theme: $("#mapTheme").value, size: $("#mapSize").value,
+    name: $("#mapName").value.trim().slice(0, MAP_NAME_MAX) || "Untitled Dungeon", theme: $("#mapTheme").value, size: $("#mapSize").value,
     rooms: clamp(parseInt($("#mapRooms").value) || 10, 4, 24), level: clamp(parseInt($("#mapLevel").value) || 1, 1, 20),
     party: clamp(parseInt($("#mapParty").value) || 4, 1, 8), seed: $("#mapSeed").value.trim().toUpperCase(), style: $("#mapStyle").value
   };
@@ -763,42 +763,70 @@ function mapEntryNow(c = curCampForMap()) {
   if (fogPart.tokens) fogPart.tokens = mapCampaignTokens(fogPart.tokens, c);
   return { ...rec, id: uid("m"), saved: Date.now(), ...fogPart };
 }
+/* how long a map's name can be (the name box, a drawn map's record, Rename on a map's card), and a name as maps keep it */
+const MAP_NAME_MAX = 60;
+function mapNameKey(v) { return String(v == null ? "" : v).trim().slice(0, MAP_NAME_MAX); }
 /* the saved entry the DM opened or saved last (its key and id), so of several saved copies of one map the open one is known */
 const MAPSAVED = { key: "", id: "" };
 function mapSavedIs(m) { if (m && typeof m === "object" && typeof m.id === "string" && m.kind !== "image") { MAPSAVED.key = mapEntryKey(m); MAPSAVED.id = m.id; } }
 /* The drawn map on screen becomes a map of its own under a new id (it was saved under a new name): its record, the editor's
    draft and undo steps, and a copy of the fog, tokens and lighting kept on this computer. The map it came from keeps its own. */
-function mapDrawnReId(d, nid) {
+function mapDrawnReId(d, nid, orig) {
   const k0 = fogKey(d.params); if (HOST.key === k0 && HOST.fog) fogSaveLocal();
   d.id = d.rec.id = d.params.id = nid; d.params.seed = nid;
   const k1 = fogKey(d.params), e0 = fogStoreRead()[k0];
   if (e0) fogStorePut(k1, e0.f, e0.s || [], e0.k, e0.l, e0.v);
+  /* what this computer keeps for the map it came from goes back to that map's saved fog, found doors and tokens, so opening
+     it again shows its saved state and nothing done since. Its lighting settings stay: a saved entry never held them. */
+  if (orig && orig.kind === "drawn") { if (typeof orig.fog === "string" && orig.fog) fogStorePut(k0, orig.fog, orig.found || [], orig.tokens || [], e0 && e0.l); else fogStoreDrop(k0); }
   if (HOST.key === k0) { HOST.key = k1; LIVE_LC = null; }
-  if (typeof LIVE !== "undefined" && LIVE.mapId === k0) LIVE.mapId = k1;
+  if (typeof liveMapRekey === "function") liveMapRekey(k0, k1); /* a live table carries on: its areas, drawings and marks are this map's */
   const re = t => { try { const r = JSON.parse(t); r.id = nid; return JSON.stringify(r); } catch { return t; } };
   MED.undo = MED.undo.map(re); MED.redo = MED.redo.map(re);
   if (medDraftOf === d) medSaveDraft();
-  drawMapDM(); if (HOST.on) hostSend(); if (typeof LIVE !== "undefined" && LIVE.role === "dm") liveRefresh();
+  drawMapDM(); if (HOST.on) hostSend(); if (typeof LIVE !== "undefined" && LIVE.role === "dm") { liveRefresh(); liveResumeSave(true); }
+}
+/* a saved map was renamed on its card: when it is the map on screen, the open map takes the name too (its record, the name
+   box, the editor's draft), so the next Save updates that entry instead of adding a copy. A name typed in the box and not
+   saved yet is left alone. Imported pictures keep their own Name box. */
+function mapOpenRenamed(c, m, was) {
+  const d = currentMap; if (!d || !c || !m || (curCampForMap() || {}).id !== c.id || mapNameKey(d.params.name) !== mapNameKey(was)) return;
+  const name = mapNameKey(m.name); if (!name) return;
+  if (d.kind === "drawn") {
+    if (m.kind !== "drawn" || d.id !== m.id) return;
+    d.rec.name = d.params.name = name; $("#mapName").value = name; drawMapDM();
+    if (medDraftOf === d) medSaveDraft();
+    else try { const v = JSON.parse(localStorage.getItem(MED_LS) || "null"); if (v && v.rec && v.rec.id === d.id) { v.rec.name = name; localStorage.setItem(MED_LS, JSON.stringify(v)); } } catch { /* an older drawing of this map kept for Resume: only its name */ }
+  } else if (d.kind !== "image" && !m.kind && MAPSAVED.id === m.id && MAPSAVED.key === fogKey(d.params)) {
+    d.params.name = name; $("#mapName").value = name; drawMapDM();
+    try { const p = JSON.parse(localStorage.getItem(MAP_LAST_LS) || "null"); if (p && typeof p === "object") { p.name = name; localStorage.setItem(MAP_LAST_LS, JSON.stringify(p)); } } catch { /* only the refresh memory */ }
+  }
 }
 $("#mapSave").addEventListener("click", () => {
   const id = $("#mapCampaign").value; const c = Store.get(id);
   if (!c || !currentMap) { toast("Create a campaign first"); return; }
   c.maps = c.maps || [];
   let entry = mapEntryNow(c), same = -1;
-  const d = currentMap, drawn = d.kind === "drawn" && typeof d.id === "string" && !!d.id, name = entry.name || "";
+  /* names are compared as a map keeps them (MAP_NAME_MAX), so an older, longer saved name is still the same map */
+  const d = currentMap, drawn = d.kind === "drawn" && typeof d.id === "string" && !!d.id, name = mapNameKey(entry.name);
   if (drawn) {
     /* stage 5C: a drawn map's saved entry has the drawn map's own id, so the map on screen is that entry: saved again under
        the same name it updates the entry (and stairs linked to it stay linked). Under a NEW name it is saved as a new map
        with a new id, which the map on screen takes; the entry it came from is left exactly as it was (review, 2026-12-22). */
     const mine = c.maps.findIndex(x => x && x.id === d.id);
     if (mine < 0) entry = { ...entry, id: d.id };
-    else if (c.maps[mine].kind === "drawn" && (c.maps[mine].name || "") === name) same = mine;
-    else mapDrawnReId(d, entry.id);
-  } else same = c.maps.findIndex(x => x && fogKey(x) === fogKey(entry) && (x.name || "") === name);
+    else if (c.maps[mine].kind === "drawn" && mapNameKey(c.maps[mine].name) === name) same = mine;
+    else mapDrawnReId(d, entry.id, c.maps[mine]);
+  } else {
+    /* of several saved copies with this name, the one that was opened or saved last */
+    const match = x => x && fogKey(x) === fogKey(entry) && mapNameKey(x.name) === name;
+    same = c.maps.findIndex(x => match(x) && x.id === MAPSAVED.id); if (same < 0) same = c.maps.findIndex(match);
+  }
   /* the same map saved again updates its entry (with the fog and tokens now) instead of piling up copies (QA 2026-12-19) */
   if (same >= 0) {
     const old = c.maps[same], next = { ...entry, id: old.id }, kept = mapLinksCarry(c, old, next); /* links follow stairs that moved */
     if (kept.links.length) next.links = kept.links;
+    if (!drawn && typeof old.name === "string" && old.name.length > name.length) next.name = old.name; /* an older, longer name is kept as it is */
     c.maps[same] = next; mapLinksPrune(c); Store.save(c); mapSavedIs(next);
     const lost = [...new Set(kept.lost)];
     toast(`Map updated in “${c.name}”.` + (lost.length ? ` The stairs moved, so the link${lost.length > 1 ? "s" : ""} to ${lost.map(n => `“${n}”`).join(" and ")} ${lost.length > 1 ? "were" : "was"} removed.` : ""));
@@ -1404,6 +1432,7 @@ const FOG_LS = "dmforge.fog.v1", FOG_KEEP = 40;
 function fogStoreRead() { try { return JSON.parse(localStorage.getItem(FOG_LS) || "{}"); } catch { return {}; } }
 /* a saved map only seeds the fog when this browser has none for it: the fog kept while playing is newer than the copy made at Save (QA 2026-12-19) */
 function fogSeedFromSaved(m, key) { if (m.fog && !fogStoreRead()[key]) fogStorePut(key, m.fog, m.found || [], m.tokens); }
+function fogStoreDrop(key) { const all = fogStoreRead(); if (!(key in all)) return; delete all[key]; try { localStorage.setItem(FOG_LS, JSON.stringify(all)); } catch { /* full: nothing changes */ } }
 function fogStorePut(key, fogStr, found, tokens, light, seen) {
   const all = fogStoreRead(); all[key] = { f: fogStr, s: found, k: tokens || [], t: Date.now() };
   if (light) all[key].l = light; if (seen && Object.keys(seen).length) all[key].v = seen; /* stage 3: lighting settings and what each player has seen */

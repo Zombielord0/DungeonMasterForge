@@ -41,6 +41,19 @@ function liveSetMoveGrant(tokenId, uid, allowed) {
   return true;
 }
 function liveMapId(d) { return fogKey(d.params); }
+/* The open map got a new id (a drawn map saved under a new name, mapDrawnReId): everything the table keeps for the map moves
+   to the new id, so the sweeps for "another map" leave it alone. Players get the ordinary map change; their pages drop the
+   drawings they hold then, so each player's strokes are sent again after the new scene (clipped for them, as ever). */
+function liveMapRekey(k0, k1) {
+  if (LIVE.mapId === k0) LIVE.mapId = k1;
+  for (const a of LIVE_AREAS) if (a.map === k0) a.map = k1;
+  if (LIVE_DM_AREA && LIVE_DM_AREA.map === k0) LIVE_DM_AREA.map = k1;
+  for (const b of LIVE_BUBBLES) if (b.map === k0) b.map = k1;
+  for (const r of LIVE_RULERS.values()) if (r.map === k0) r.map = k1;
+  if (LIVE_BRING && LIVE_BRING.map === k0) LIVE_BRING.map = k1;
+  for (const s of LIVE_DRAWS) if (s.map === k0) s.map = k1;
+  for (const st of LIVE_SENT.values()) if (st.marks) st.marks.clear();
+}
 function livePicId(s) { /* a short hash of the data URL: the same picture always gets the same id */
   let h = 0x811c9dc5, g = 0x01000193 ^ s.length;
   for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); g = Math.imul(g + s.charCodeAt(i), 0x85ebca6b) ^ (g >>> 13); }
