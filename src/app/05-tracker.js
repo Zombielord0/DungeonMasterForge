@@ -1902,6 +1902,35 @@ async function encAwardXP(c, e, ask) {
   e.xpAwarded = true; Store.save(c); pcPersist(); renderTracker();
   toast(`${share.toLocaleString()} XP each to ${P.map(x => x.name).join(", ")}${heroes > P.length ? ` (split ${heroes} ways; ${heroes - P.length} hero${heroes - P.length === 1 ? " has" : "es have"} no linked sheet)` : ""}.${ready.length ? ` Ready to level up: ${ready.join(", ")}.` : ""}`);
 }
+/* Next turn, the one place the turn moves on (the encounter card, the fight window, and a player's End turn on the live table):
+   "none" with nobody to act, "gate" when a lair action has to be resolved first, "ok" when the turn moved. Doesn't save or draw. */
+function encNextCore(c, e) {
+  const o = encOrder(c, e).filter(x => !x.down); if (!o.length) return "none";
+  if (bossGate(c,e)) return "gate";
+  let i = o.findIndex(x => x.key === e.turn); const prevTurn = e.turn, prevRound = e.round || 0;
+  /* QA 2026-12-19: when the creature whose turn it is has just dropped or been removed, carry on from where it stood in the full order, not from the top */
+  if (i === -1 && e.turn) {
+    const all = encOrder(c, e), at = all.findIndex(x => x.key === e.turn);
+    if (at !== -1) { const nxt = all.slice(at + 1).find(x => !x.down); if (nxt) { e.turn = nxt.key; i = -2; } else { e.turn = o[0].key; e.round = (e.round || 1) + 1; i = -2; } }
+  }
+  if (i === -2) { /* already moved on */ }
+  else if (i === -1) { e.turn = o[0].key; e.round = e.round || 1; }
+  else if (i + 1 >= o.length) { e.turn = o[0].key; e.round = (e.round || 1) + 1; }
+  else e.turn = o[i + 1].key;
+  if (e.status === "Planned") { e.status = "Active"; if(!e.startedAt)e.startedAt=Date.now(); }
+  fightOnTurn(c, e, prevTurn, prevRound); /* saves at the end and start of turns, conditions that end by themselves */
+  if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) FIGHT.sel = null; /* the window follows whose turn it is */
+  return "ok";
+}
+/* the whole of Next turn for a caller that isn't a button (the live table's End turn): the undo record, the save and the redraw too */
+function encNextTurn(c, e) {
+  if (!c || !e || Store.readOnly) return "none";
+  const before = combatSnapshot(e), went = encNextCore(c, e); if (went === "none") return went;
+  if (went === "gate") combatRecord(e, before, "Lair initiative"); else combatRecord(e, before, `Advanced turn · Round ${e.round}`, null, c);
+  Store.save(c); rerenderEnc(c, e);
+  if (went === "gate" && curCamp()?.id === c.id) fightOpen(e.id);
+  return went;
+}
 async function encClick(ev) {
   const tg = ev.target.closest("[data-enc-toggle]");
   if (tg && !ev.target.closest("button, a, input, select")) {
@@ -2170,21 +2199,8 @@ async function encClick(ev) {
     fightOnTurn(c, e, null, 0); /* the first creature's start-of-turn saves */
     { const miss = (c.party || []).filter(p => { const v = (e.pcInit || {})[p.id]; return v === undefined || v === "" || v === null; }).map(p => p.name || "Hero"); if (miss.length) toast(`No initiative yet for ${miss.join(", ")}: they are left out of the turn order until you enter it.`); }
   } else if (a === "next") {
-    const o = encOrder(c, e).filter(x => !x.down); if (!o.length) return;
-    if (bossGate(c,e)) { combatRecord(e,before,"Lair initiative"); Store.save(c); rerenderEnc(c,e); fightOpen(e.id); return; }
-    let i = o.findIndex(x => x.key === e.turn); const prevTurn = e.turn, prevRound = e.round || 0;
-    /* QA 2026-12-19: when the creature whose turn it is has just dropped or been removed, carry on from where it stood in the full order, not from the top */
-    if (i === -1 && e.turn) {
-      const all = encOrder(c, e), at = all.findIndex(x => x.key === e.turn);
-      if (at !== -1) { const nxt = all.slice(at + 1).find(x => !x.down); if (nxt) { e.turn = nxt.key; i = -2; } else { e.turn = o[0].key; e.round = (e.round || 1) + 1; i = -2; } }
-    }
-    if (i === -2) { /* already moved on */ }
-    else if (i === -1) { e.turn = o[0].key; e.round = e.round || 1; }
-    else if (i + 1 >= o.length) { e.turn = o[0].key; e.round = (e.round || 1) + 1; }
-    else e.turn = o[i + 1].key;
-    if (e.status === "Planned") { e.status = "Active"; if(!e.startedAt)e.startedAt=Date.now(); }
-    fightOnTurn(c, e, prevTurn, prevRound); /* saves at the end and start of turns, conditions that end by themselves */
-    if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) FIGHT.sel = null; /* the window follows whose turn it is */
+    const went = encNextCore(c, e); if (went === "none") return;
+    if (went === "gate") { combatRecord(e,before,"Lair initiative"); Store.save(c); rerenderEnc(c,e); fightOpen(e.id); return; }
   } else if (a === "reset") {
     if (!(await confirmBox("Reset encounter?", "Restore all enemies to full HP and clear initiative and conditions?", "Reset"))) return;
     before = combatSnapshot(e);
