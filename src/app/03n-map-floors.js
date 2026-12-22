@@ -53,7 +53,7 @@ function mapStairsOfEntry(m) {
   return out;
 }
 /* ---- exits ---- */
-const MAP_EXIT_MAX = 24, MAP_EXIT_NAME_MAX = 40;
+const MAP_EXIT_MAX = 24, MAP_EXIT_NAME_MAX = 40, MAP_LINK_MAX = 60 + MAP_EXIT_MAX; /* a link a place: up to 60 stairs and 24 exits */
 function mapExitName(v) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, MAP_EXIT_NAME_MAX).trim() : ""; }
 /* how many squares a saved map has: [W, H], or null when its entry doesn't say */
 function mapEntryDims(m) {
@@ -81,6 +81,22 @@ function mapPlacesOfEntry(m) {
   return [...mapStairsOfEntry(m).filter(s => !at.has(s.x + "," + s.y)).map(s => ({ x: s.x, y: s.y, kind: "stairs", dir: s.dir, room: s.room, id: "", name: "" })), ...ex.map(e => ({ x: e.x, y: e.y, kind: "exit", dir: "", room: 0, id: e.id, name: e.name }))];
 }
 function mapPlaceText(p) { return p.kind === "exit" ? "Exit “" + p.name + "”" : mapStairText(p); }
+/* a copy of a map's exits for another saved entry: the same squares and names, ids of their own (two entries never share
+   an exit id), only those that are on the other map */
+function mapExitsCopy(from, to) { return mapExitsOf({ ...to, exits: from && from.exits }).map(e => ({ ...e, id: uid("x") })); }
+/* An imported picture was saved with another grid (Squares across or an offset changed), which makes a new saved entry:
+   its exits for the new entry, each on the square that covers the same spot of the picture, with ids of their own. */
+function mapExitsRegrid(from, to) {
+  const dims = mapEntryDims(to), num = v => typeof v === "number" && isFinite(v);
+  if (!dims || !from || !to || !num(from.px) || !num(to.px) || !(from.px > 0) || !(to.px > 0)) return [];
+  const off = (m, k) => num(m[k]) ? m[k] : 0, out = [], at = new Set();
+  for (const e of mapExitsOf(from)) {
+    const x = Math.floor((off(from, "ox") + (e.x + .5) * from.px - off(to, "ox")) / to.px), y = Math.floor((off(from, "oy") + (e.y + .5) * from.px - off(to, "oy")) / to.px), k = x + "," + y;
+    if (x < 0 || y < 0 || x >= dims[0] || y >= dims[1] || at.has(k)) continue;
+    at.add(k); out.push({ id: uid("x"), x, y, name: e.name });
+  }
+  return out;
+}
 /* add an exit to a saved map at a square: the exit, or null (off the map, stairs or an exit already there, the map is full) */
 function mapExitAdd(c, m, x, y, name) {
   const dims = mapEntryDims(m), ex = mapExitsOf(m);
@@ -140,13 +156,17 @@ function mapEntryFor(c, d) {
    staircase of the same direction in the same room (the nearest, when the room has several), or, for any other move, to
    the one free place when exactly one staircase of that direction left its place on the whole map, and the
    way back on the other map is moved with it. A link whose staircase is gone is removed at both ends.
-   Returns { links: next's links, lost: the names of the maps whose link was removed } for the caller to tell the DM. */
+   Returns { links: next's links, lost: the names of the maps whose link was removed because its staircase is gone,
+   lostExits: the same for links whose exit is gone } for the caller to tell the DM. */
 function mapLinksCarry(c, old, next) {
-  const out = { links: [], lost: [] }; if (!c || !old || !Array.isArray(old.links)) return out;
-  const before = mapStairsOfEntry(old), after = mapStairsOfEntry(next), used = new Set(), at = s => s.x + "," + s.y, all = mapLinksOf(c, old), place = new Map();
+  const out = { links: [], lost: [], lostExits: [] }; if (!c || !old || !Array.isArray(old.links)) return out;
+  /* a square that holds an exit on the new entry is the exit's place: stairs now on it are no staircase to carry a link to
+     (two links on one square would leave one of them one-way) */
+  const exits = mapExitsOf(next), onExit = s => exits.some(e => e.x === s.x && e.y === s.y);
+  const before = mapStairsOfEntry(old), after = mapStairsOfEntry(next).filter(s => !onExit(s)), used = new Set(), at = s => s.x + "," + s.y, all = mapLinksOf(c, old), place = new Map();
   /* an exit never moves by itself: its link stays on its square while the exit is still there, and is never given to a
      staircase. Only links at stairs follow stairs. */
-  const exits = mapExitsOf(next), good = all.filter(l => l.kind !== "exit");
+  const good = all.filter(l => l.kind !== "exit");
   for (const l of all) if (l.kind === "exit") { const e = exits.find(t => t.x === l.x && t.y === l.y); if (e) place.set(l, e); }
   for (const l of good) { const s = after.find(t => t.x === l.x && t.y === l.y && t.dir === l.dir); if (s) { place.set(l, s); used.add(at(s)); } }
   const was = t => before.some(b => b.x === t.x && b.y === t.y && b.dir === t.dir); /* a staircase that was there already is not a moved one */
@@ -168,7 +188,7 @@ function mapLinksCarry(c, old, next) {
     const s = place.get(l);
     const back = (Array.isArray(l.target.links) ? l.target.links : []).find(q => q && q.to === old.id && q.x === l.tx && q.y === l.ty);
     if (s) { out.links.push({ x: s.x, y: s.y, to: l.to, tx: l.tx, ty: l.ty }); if (back) { back.tx = s.x; back.ty = s.y; } }
-    else { out.lost.push(l.target.name || "Untitled map"); if (back) l.target.links = l.target.links.filter(q => q !== back); }
+    else { (l.kind === "exit" ? out.lostExits : out.lost).push(l.target.name || "Untitled map"); if (back) l.target.links = l.target.links.filter(q => q !== back); }
   }
   return out;
 }
@@ -178,7 +198,7 @@ function mapLinksCarry(c, old, next) {
 function mapLinksOf(c, m) {
   if (!c || !m || typeof m !== "object" || !Array.isArray(m.links) || !Array.isArray(c.maps)) return [];
   const out = [], seen = new Set(), mine = mapPlacesOfEntry(m), int = v => Number.isInteger(v) && v >= 0 && v < 1000;
-  for (const l of m.links.slice(0, 60)) {
+  for (const l of m.links.slice(0, MAP_LINK_MAX)) {
     if (!l || typeof l !== "object" || !int(l.x) || !int(l.y) || !int(l.tx) || !int(l.ty) || typeof l.to !== "string" || !l.to || l.to.length > 80 || l.to === m.id || seen.has(l.x + "," + l.y)) continue;
     const target = c.maps.find(o => o && typeof o === "object" && o.id === l.to && o !== m), here = mine.find(s => s.x === l.x && s.y === l.y); if (!target || !here) continue;
     const there = mapPlacesOfEntry(target).find(s => s.x === l.tx && s.y === l.ty); if (!there) continue;
@@ -220,19 +240,45 @@ function mapStairText(s) { return "Stairs " + s.dir + (s.room ? " in room " + s.
 
 /* ---- Build: the Linked maps box under Save to campaign ---- */
 let mapFloorsTimer = 0;
-const MAPEXIT = { mode: null }; /* picking a square on the map: { kind: "add" } or { kind: "move", id }, Build only */
+/* picking a square on the map, Build only: { kind: "add" | "move", id (the exit being moved), key, cid, entry (the map, the
+   campaign and the saved entry it was started on), cur (the keyboard's cursor square, once an arrow key was pressed) } */
+const MAPEXIT = { mode: null, down: null };
 function mapFloorsSoon() { if (typeof MAPMODE === "undefined" || MAPMODE.m !== "build") return; clearTimeout(mapFloorsTimer); mapFloorsTimer = setTimeout(mapFloorsUi, 200); }
 function mapExitMode(mode) {
-  MAPEXIT.mode = mode || null; $("#mapWrap").classList.toggle("exit-pick", !!MAPEXIT.mode);
-  $("#mapFloors").dataset.sig = ""; mapFloorsUi(); mapOverlayDraw();
+  const d = currentMap, c = curCampForMap(), entry = mode && d && c ? mapEntryFor(c, d) : null;
+  MAPEXIT.mode = mode && entry ? { kind: mode.kind === "move" ? "move" : "add", id: mode.id || "", key: fogKey(d.params), cid: c.id, entry: entry.id, cur: null } : null; MAPEXIT.down = null;
+  $("#mapWrap").classList.toggle("exit-pick", !!MAPEXIT.mode);
+  mapFloorsUi(); mapOverlayDraw();
 }
-function mapFloorsUi() {
-  const box = $("#mapFloors"); if (!box) return;
+
+/* a pending pick belongs to the map, the saved entry, the campaign and the mode it was started in (and to the Map tab).
+   True while it still holds; otherwise it is dropped, so a later click can't put an exit on another map. */
+function mapExitCheck() {
+  const mode = MAPEXIT.mode; if (!mode) return false;
+  const d = currentMap, c = d ? curCampForMap() : null, entry = c && !Store.readOnly ? mapEntryFor(c, d) : null, view = document.querySelector("section.view.active");
+  if (entry && typeof MAPMODE !== "undefined" && MAPMODE.m === "build" && c.id === mode.cid && entry.id === mode.entry && fogKey(d.params) === mode.key && (!view || view.id === "view-map")) return true;
+  mapExitDrop(); return false;
+}
+/* drop a pending pick without redrawing right now (this can be called while the map is being drawn) */
+function mapExitDrop() {
+  if (!MAPEXIT.mode && !MAPEXIT.down) return;
+  MAPEXIT.mode = null; MAPEXIT.down = null; $("#mapWrap").classList.remove("exit-pick");
+  setTimeout(() => { mapFloorsUi(); if (currentMap && typeof MAPMODE !== "undefined" && MAPMODE.m !== "list") mapOverlayDraw(); }, 0);
+}
+
+function mapExitPickerLabel(n, name) { return "Exit " + n + ", “" + name + "”, leads to"; }
+/* what the status line says while a square is being picked */
+function mapExitPickText(mode, entry, d) {
+  let t = `Click a square on the map ${mode.kind === "move" ? "to move the exit there" : "for the new exit"}, or move a square with the arrow keys and press Enter.`;
+  if (mode.cur && entry && d) t += ` Square ${mode.cur.x}, ${mode.cur.y}. ${mapExitNo(entry, d, mode.cur.x, mode.cur.y, mode.kind === "move" ? mode.id : "") || "An exit can go here."}`;
+  return t;
+}
+/* the box's HTML ("" when there is nothing to show) */
+function mapFloorsHtml() {
   const d = currentMap, c = curCampForMap();
-  const set = html => { box.hidden = !html; if (box.dataset.sig !== html || (!html && box.firstChild)) { box.dataset.sig = html; box.innerHTML = html; } }; /* an empty box holds nothing, hidden or not */
-  if (!d || !c || Store.readOnly) return set("");
+  if (!d || !c || Store.readOnly) return "";
   const entry = mapEntryFor(c, d), head = `<div class="lbl">Linked maps</div>`;
-  if (!entry) return set(head + `<p class="hint" style="margin:0">Save this map to “${esc(c.name)}” first. Then you can add exits to it here, and link its exits and stairs to another of the campaign's saved maps.</p>`);
+  if (!entry) return head + `<p class="hint" style="margin:0">Save this map to “${esc(c.name)}” first. Then you can add exits to it here, and link its exits and stairs to another of the campaign's saved maps.</p>`;
   const places = mapPlacesOfEntry(entry), exits = places.filter(p => p.kind === "exit"), pick = MAPEXIT.mode;
   const others = c.maps.filter(m => m && typeof m === "object" && typeof m.id === "string" && m !== entry && mapEntryKey(m) !== mapEntryKey(entry)).map(m => ({ m, st: mapPlacesOfEntry(m) })).filter(o => o.st.length).slice(0, 40);
   const links = mapLinksOf(c, entry);
@@ -244,68 +290,107 @@ function mapFloorsUi() {
   };
   const rows = places.map((s, i) => {
     if (s.kind !== "exit") { const sel = picker(s, i, mapStairText(s) + " lead to"); return sel ? `<div class="map-floor-row"><label for="mapFloor${i}">${esc(mapStairText(s))} lead to</label>${sel}</div>` : ""; }
-    const n = exits.indexOf(s) + 1, sel = picker(s, i, "Exit " + n + ", “" + s.name + "”, leads to");
-    return `<div class="map-floor-row map-exit-row"><label for="mapExitName${n}"><span class="map-exit-num" aria-hidden="true">${n}</span> Exit ${n}: its name</label><input type="text" id="mapExitName${n}" data-exit-name="${esc(s.id)}" value="${esc(s.name)}" maxlength="${MAP_EXIT_NAME_MAX}" autocomplete="off">${sel ? `<label for="mapFloor${i}">Leads to</label>${sel}` : ""}<div class="map-exit-acts"><button class="btn sm" type="button" data-exit-move="${esc(s.id)}" aria-pressed="${pick && pick.kind === "move" && pick.id === s.id ? "true" : "false"}" title="Then click the square on the map it should be on. A link it has is kept.">Move</button><button class="btn sm" type="button" data-exit-del="${esc(s.id)}" title="Removes this exit, and its link at both ends">Delete</button></div></div>`;
+    const n = exits.indexOf(s) + 1, sel = picker(s, i, mapExitPickerLabel(n, s.name));
+    return `<div class="map-floor-row map-exit-row" data-exit-n="${n}"><label for="mapExitName${n}"><span class="map-exit-num" aria-hidden="true">${n}</span> Exit ${n}: its name</label><input type="text" id="mapExitName${n}" data-exit-name="${esc(s.id)}" value="${esc(s.name)}" maxlength="${MAP_EXIT_NAME_MAX}" autocomplete="off">${sel ? `<label for="mapFloor${i}">Leads to</label>${sel}` : ""}<div class="map-exit-acts"><button class="btn sm" type="button" id="mapExitMove${n}" data-exit-move="${esc(s.id)}" aria-pressed="${pick && pick.kind === "move" && pick.id === s.id ? "true" : "false"}" title="Then click the square on the map it should be on, or use the arrow keys and Enter. A link it has is kept.">Move</button><button class="btn sm" type="button" id="mapExitDel${n}" data-exit-del="${esc(s.id)}" title="Removes this exit, and its link at both ends">Delete</button></div></div>`;
   }).join("");
   const foot = pick
-    ? `<p class="hint map-exit-pick" role="status" style="margin:0 0 6px">Click a square on the map ${pick.kind === "move" ? "to move the exit there" : "for the new exit"}.</p><button class="btn" type="button" id="mapExitCancel">Cancel</button>`
+    ? `<p class="hint map-exit-pick" role="status" style="margin:0 0 6px">${esc(mapExitPickText(pick, entry, d))}</p><button class="btn" type="button" id="mapExitCancel">Cancel</button>`
     : `<button class="btn" type="button" id="mapExitAdd"${exits.length >= MAP_EXIT_MAX ? " disabled" : ""} title="For a way on to another map where there are no stairs: a corridor that runs off the map, a cave mouth. Press this, then click its square on the map.">＋ Add an exit</button>`;
   /* a generated map's stairs move with the party's level and size: the box shows the saved entry's, so say when the map on screen differs */
   const moved = d.kind !== "drawn" && d.kind !== "image" && mapStairsOfEntry(entry).length > 0 && (+entry.level !== +d.params.level || +entry.party !== +d.params.party);
   const none = places.length && !others.length ? `Save another map to “${esc(c.name)}” to link this map's ${exits.length ? "exits" : "stairs"}${exits.length && exits.length < places.length ? " and stairs" : ""} to its exits or stairs. ` : "";
-  set(head + rows + foot + `<p class="hint" style="margin:6px 0 0">${moved ? "These are the stairs as this map was last saved. Save it again to link the stairs as they are now. " : ""}${none}A linked exit or staircase gives you a “Take the party” button in Run. Only you see exits and links: players and the TV never do.</p>`);
+  return head + rows + foot + `<p class="hint" style="margin:6px 0 0">${moved ? "These are the stairs as this map was last saved. Save it again to link the stairs as they are now. " : ""}${none}A linked exit or staircase gives you a “Take the party” button in Run. Only you see exits and links: players and the TV never do.</p>`;
 }
-/* the map on screen was pressed while an exit's square is being picked: true when the press was used */
-function mapExitPick(e) {
-  const mode = MAPEXIT.mode; if (!mode) return false;
-  if (typeof MAPMODE === "undefined" || MAPMODE.m !== "build" || !currentMap) { MAPEXIT.mode = null; $("#mapWrap").classList.remove("exit-pick"); return false; }
-  if (e.button !== 0) return false;
-  const d = currentMap, c = curCampForMap(), entry = c && !Store.readOnly ? mapEntryFor(c, d) : null, cell = canvasCell(e);
-  if (!entry) { mapExitMode(null); return true; }
-  const no = !cell || !cell.inGrid ? "Click a square on the map." : mapExitNo(entry, d, cell.x, cell.y, mode.kind === "move" ? mode.id : "");
-  if (no) { toast(no); return true; }
+/* Draw the box. It is only rebuilt when what it shows changed, and then the control that had the focus (by its id) has it
+   again, so the keyboard never drops to the page. Renaming an exit doesn't rebuild it at all (mapExitNameCommit): a rebuild
+   while a press on another control is under way would swallow that press. */
+function mapFloorsUi() {
+  const box = $("#mapFloors"); if (!box) return;
+  if (MAPEXIT.mode) mapExitCheck();
+  const html = mapFloorsHtml(); box.hidden = !html;
+  if (box.dataset.sig === html && (html || !box.firstChild)) return; /* an empty box holds nothing, hidden or not */
+  const fid = box.contains(document.activeElement) ? document.activeElement.id : "";
+  box.dataset.sig = html; box.innerHTML = html;
+  if (fid && html) { const el = document.getElementById(fid), to = el && box.contains(el) ? el : $("#mapExitAdd") || $("#mapExitCancel"); if (to && !to.disabled) to.focus(); }
+}
+/* put an exit on (or move one to) a square, by a tap on the map or the keyboard's cursor */
+function mapExitPlace(x, y, byKey) {
+  const mode = MAPEXIT.mode; if (!mode || !mapExitCheck()) return;
+  const d = currentMap, c = curCampForMap(), entry = mapEntryFor(c, d);
+  const no = !Number.isInteger(x) || !Number.isInteger(y) ? "Click a square on the map." : mapExitNo(entry, d, x, y, mode.kind === "move" ? mode.id : "");
+  if (no) { toast(no); return; }
   if (mode.kind === "move") {
-    const ok = mapExitMove(c, entry, mode.id, cell.x, cell.y); mapExitMode(null); liveFloorUi();
-    toast(ok ? "Exit moved." + (mapLinksOf(c, entry).some(l => l.x === cell.x && l.y === cell.y) ? " Its link is kept." : "") : "Couldn't move that exit.");
-    return true;
+    const ok = mapExitMove(c, entry, mode.id, x, y); mapExitMode(null); liveFloorUi();
+    toast(ok ? "Exit moved." + (mapLinksOf(c, entry).some(l => l.x === x && l.y === y) ? " Its link is kept." : "") : "Couldn't move that exit.");
+    if (byKey) { const b = [...$("#mapFloors").querySelectorAll("[data-exit-move]")].find(el => el.dataset.exitMove === mode.id); if (b) b.focus(); }
+    return;
   }
-  const ex = mapExitAdd(c, entry, cell.x, cell.y, ""); mapExitMode(null);
-  if (!ex) { toast("Couldn't add an exit there."); return true; }
+  const ex = mapExitAdd(c, entry, x, y, ""); mapExitMode(null);
+  if (!ex) { toast("Couldn't add an exit there."); return; }
   toast("Exit added. Give it a short name, such as “East corridor”.");
   /* after the press has finished, so the click itself doesn't take the focus away again */
   setTimeout(() => { const inp = [...$("#mapFloors").querySelectorAll("[data-exit-name]")].find(el => el.dataset.exitName === ex.id); if (inp) { inp.focus(); inp.select(); } }, 30);
+}
+/* The map on screen is pressed while a square is being picked. The square is taken on a tap: the pointer goes down and
+   comes up in the same place. A press that moves (a drag, a swipe that scrolls the page on a phone) places nothing.
+   True when the event was used, so the map's other handlers (fog, pan, the editor) leave it alone. */
+function mapExitPick(e) {
+  if (e.type === "pointerdown") {
+    MAPEXIT.down = null;
+    if (!MAPEXIT.mode || !mapExitCheck() || e.button !== 0) return false;
+    MAPEXIT.down = { id: e.pointerId, x: e.clientX, y: e.clientY }; return true;
+  }
+  const dn = MAPEXIT.down; if (!dn || dn.id !== e.pointerId) return false;
+  if (e.type === "pointercancel") { MAPEXIT.down = null; return true; }
+  if (e.type !== "pointerup") return true; /* moves while it is down belong to the pick */
+  MAPEXIT.down = null;
+  if (!MAPEXIT.mode || !mapExitCheck()) return true;
+  if (Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 8) return true;
+  const cell = canvasCell(e);
+  if (!cell || !cell.inGrid) toast("Click a square on the map."); else mapExitPlace(cell.x, cell.y, false);
   return true;
 }
-/* the DM's own markers for this map's exits, on the overlay canvas over the map (never on a picture that is sent or saved) */
+/* the DM's own markers for this map's exits, and the keyboard's cursor square while one is being picked, on the overlay
+   canvas over the map (never on a picture that is sent or saved) */
 function mapExitsDraw(g) {
   const d = currentMap; if (!d || typeof MAPMODE === "undefined" || MAPMODE.m === "list") return;
-  const c = curCampForMap(), entry = c ? mapEntryFor(c, d) : null, ex = entry ? mapExitsOf(entry) : []; if (!ex.length) return;
+  const c = curCampForMap(), entry = c ? mapEntryFor(c, d) : null, ex = entry ? mapExitsOf(entry) : [], mode = MAPEXIT.mode && mapExitCheck() ? MAPEXIT.mode : null;
+  if (!ex.length && !(mode && mode.cur)) return;
   g.save(); g.font = "bold 11px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 3;
   ex.forEach((e, i) => {
     if (e.x >= d.W || e.y >= d.H) return;
-    const cx = e.x * CS + CS / 2, cy = TOP + e.y * CS + CS / 2, moving = MAPEXIT.mode && MAPEXIT.mode.kind === "move" && MAPEXIT.mode.id === e.id;
+    const cx = e.x * CS + CS / 2, cy = TOP + e.y * CS + CS / 2, moving = mode && mode.kind === "move" && mode.id === e.id;
     g.beginPath(); g.arc(cx, cy, CS * .42, 0, 7); g.fillStyle = moving ? "#e8a33d" : "#12324a"; g.fill(); g.lineWidth = 1.5; g.strokeStyle = "#fff"; g.stroke();
     g.fillStyle = moving ? "#12324a" : "#fff"; g.fillText(String(i + 1), cx, cy + .5);
   });
+  if (mode && mode.cur) { const X = mode.cur.x * CS, Y = TOP + mode.cur.y * CS; g.shadowBlur = 0; g.fillStyle = "rgba(232,163,61,.4)"; g.fillRect(X, Y, CS, CS); g.setLineDash([4, 3]); g.lineWidth = 2; g.strokeStyle = "#fff"; g.strokeRect(X + 1, Y + 1, CS - 2, CS - 2); }
   g.restore();
 }
+/* an exit's name box was left or Enter was pressed in it: the name is saved and the box is NOT rebuilt (see mapFloorsUi) */
+function mapExitNameCommit(inp) {
+  const box = $("#mapFloors"), c = curCampForMap(), entry = c && currentMap ? mapEntryFor(c, currentMap) : null; if (!entry) { mapFloorsUi(); return; }
+  const id = inp.dataset.exitName, ok = mapExitRename(c, entry, id, inp.value), e = mapExitsOf(entry).find(q => q.id === id);
+  if (!e) { mapFloorsUi(); return; }
+  if (!ok) toast("An exit needs a name.");
+  if (inp.value !== e.name) inp.value = e.name;
+  const row = inp.closest(".map-exit-row"), sel = row && row.querySelector("select[data-floor]");
+  if (sel) sel.setAttribute("aria-label", mapExitPickerLabel(+row.dataset.exitN || 0, e.name));
+  box.dataset.sig = mapFloorsHtml(); /* what is on screen is what a redraw would make, so the next one leaves it alone */
+  liveFloorUi();
+}
 $("#mapFloors").addEventListener("change", e => {
+  const inp = e.target.closest("input[data-exit-name]"); if (inp) { mapExitNameCommit(inp); return; }
   const c = curCampForMap(), entry = c && currentMap ? mapEntryFor(c, currentMap) : null;
-  const inp = e.target.closest("input[data-exit-name]");
-  if (inp) {
-    if (entry && !mapExitRename(c, entry, inp.dataset.exitName, inp.value)) toast("An exit needs a name.");
-    $("#mapFloors").dataset.sig = ""; mapFloorsUi(); liveFloorUi(); return;
-  }
   const s = e.target.closest("select[data-floor]"); if (!s) return;
   if (!entry) { mapFloorsUi(); return; }
   const [x, y] = s.dataset.floor.split(",").map(Number), v = s.value.split("|"), ty = +v.pop(), tx = +v.pop(), to = v.join("|");
   const target = s.value ? c.maps.find(m => m && m.id === to) : null;
   mapLinkSet(c, entry, x, y, target || null, tx, ty);
-  $("#mapFloors").dataset.sig = ""; mapFloorsUi(); liveFloorUi();
+  mapFloorsUi(); liveFloorUi(); /* rebuilt only if a link changed another row; the picker keeps the focus */
   toast(target && mapLinksOf(c, entry).some(l => l.x === x && l.y === y) ? `Linked to “${target.name || "Untitled map"}”, both ways.` : "Not linked now.");
   if (typeof activeId !== "undefined" && activeId === c.id && typeof renderTracker === "function" && ($("section.view.active") || {}).id === "view-tracker") renderTracker();
 });
-$("#mapFloors").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest("input[data-exit-name]")) { e.preventDefault(); e.target.blur(); } });
+$("#mapFloors").addEventListener("keydown", e => { const inp = e.key === "Enter" && e.target.closest("input[data-exit-name]"); if (inp) { e.preventDefault(); mapExitNameCommit(inp); } });
 $("#mapFloors").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.id === "mapExitAdd") { mapExitMode({ kind: "add" }); const k = $("#mapExitCancel"); if (k) k.focus(); return; }
@@ -313,13 +398,29 @@ $("#mapFloors").addEventListener("click", e => {
   const c = curCampForMap(), entry = c && currentMap ? mapEntryFor(c, currentMap) : null; if (!entry) { mapFloorsUi(); return; }
   if (b.dataset.exitMove) { const on = MAPEXIT.mode && MAPEXIT.mode.kind === "move" && MAPEXIT.mode.id === b.dataset.exitMove; mapExitMode(on ? null : { kind: "move", id: b.dataset.exitMove }); return; }
   if (b.dataset.exitDel) {
-    const was = mapLinksOf(c, entry).length; if (MAPEXIT.mode) MAPEXIT.mode = null;
+    const was = mapLinksOf(c, entry).length; MAPEXIT.mode = null;
     if (mapExitDelete(c, entry, b.dataset.exitDel)) toast("Exit deleted." + (mapLinksOf(c, entry).length < was ? " Its link was removed at both ends." : ""));
     mapExitMode(null); liveFloorUi();
   }
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && MAPEXIT.mode) mapExitMode(null); });
-$("#mapCampaign").addEventListener("change", () => { MAPEXIT.mode = null; $("#mapWrap").classList.remove("exit-pick"); mapFloorsUi(); liveFloorUi(); });
+/* the keyboard while a square is being picked: Escape cancels; the arrow keys move a cursor square (from the middle of the
+   map, or from the exit being moved) and Enter puts the exit there. Before any arrow key, Enter is the focused button's. */
+document.addEventListener("keydown", e => {
+  if (!MAPEXIT.mode) return;
+  if (e.key === "Escape") { const id = MAPEXIT.mode.kind === "move" ? MAPEXIT.mode.id : "", had = $("#mapFloors").contains(document.activeElement); mapExitMode(null); if (had) { const b = id ? [...$("#mapFloors").querySelectorAll("[data-exit-move]")].find(el => el.dataset.exitMove === id) : $("#mapExitAdd"); if (b) b.focus(); } return; }
+  if (e.target && e.target.closest && e.target.closest("input,select,textarea,[contenteditable]")) return;
+  const dx = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0, dy = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
+  if (!dx && !dy && !(e.key === "Enter" && MAPEXIT.mode.cur)) return;
+  if (!mapExitCheck()) return;
+  e.preventDefault(); e.stopPropagation();
+  const mode = MAPEXIT.mode, d = currentMap, c = curCampForMap(), entry = mapEntryFor(c, d);
+  if (e.key === "Enter") { mapExitPlace(mode.cur.x, mode.cur.y, true); return; }
+  const at = mode.kind === "move" ? mapExitsOf(entry).find(q => q.id === mode.id) : null, from = mode.cur || (at ? { x: at.x, y: at.y } : { x: Math.floor(d.W / 2), y: Math.floor(d.H / 2) });
+  mode.cur = { x: clamp(from.x + dx, 0, d.W - 1), y: clamp(from.y + dy, 0, d.H - 1) };
+  const say = $("#mapFloors").querySelector(".map-exit-pick"); if (say) { say.textContent = mapExitPickText(mode, entry, d); $("#mapFloors").dataset.sig = mapFloorsHtml(); } else mapFloorsUi();
+  mapOverlayDraw();
+}, true);
+$("#mapCampaign").addEventListener("change", () => { mapExitDrop(); mapFloorsUi(); liveFloorUi(); });
 $("#mapSave").addEventListener("click", () => { mapFloorsUi(); liveFloorUi(); mapOverlayDraw(); }); /* after the save itself (registered later) */
 
 /* ---- Run: Take the party down / up, or through an exit ---- */
@@ -327,8 +428,8 @@ let mapFloorBusy = false;
 function liveFloorUi() {
   const box = $("#liveFloorBox"); if (!box) return;
   const d = currentMap, c = curCampForMap(), run = typeof MAPMODE !== "undefined" && MAPMODE.m === "run";
-  if (MAPEXIT.mode && run) { MAPEXIT.mode = null; $("#mapWrap").classList.remove("exit-pick"); } /* picking a square is Build's */
-  const entry = run && d && c ? mapEntryFor(c, d) : null, links = entry ? mapLinksOf(c, entry).slice(0, 12) : [];
+  if (MAPEXIT.mode) mapExitCheck(); /* picking a square is Build's */
+  const entry = run && d && c ? mapEntryFor(c, d) : null, links = entry ? mapLinksOf(c, entry) : []; /* every place a map can have (MAP_LINK_MAX at most); the box scrolls */
   const html = links.map((l, i) => `<button class="btn" type="button" data-live-floor="${i}" title="Moves the heroes' tokens to the linked place and opens that map here. Players at a live table follow.">${l.kind === "exit"
     ? `🚪 Take the party to “${esc(l.target.name || "Untitled map")}” (${esc(l.name)})`
     : `🪜 Take the party ${l.dir === "up" ? "up" : "down"} to “${esc(l.target.name || "Untitled map")}”${links.length > 1 ? esc(" (" + mapStairText(l).toLowerCase() + ")") : ""}`}</button>`).join("");

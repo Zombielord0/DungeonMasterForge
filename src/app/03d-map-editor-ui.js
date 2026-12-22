@@ -234,6 +234,7 @@ function medOverlay() {
   $("#medResume").addEventListener("click", () => { const rec = medDraft(); if (!rec) { toast("No drawing to go back to"); medResumeUI(); return; } medOpen(rec, "Your last drawing is back."); medDraftOf = currentMap; medStart(); });
   setTimeout(medResumeUI, 0); // after start-up, once the account code has loaded
   p.addEventListener("click", e => {
+    if (typeof mapExitDrop === "function") mapExitDrop(); /* using the editor ends a pick for an exit's square */
     const tb = e.target.closest("[data-medtool]"); if (tb) { MED.tool = tb.dataset.medtool; if (MED.tool !== "shape") MED.poly = []; if (MED.tool !== "select") MED.sel = null; medUI(); medOverlayRedraw(); return; }
     const pb = e.target.closest("[data-medprop]"); if (pb) { MED.prop = pb.dataset.medprop; medUI(); return; }
     const a = e.target.closest("[data-meda]"); if (!a) return; const k = a.dataset.meda, o = medSelObj();

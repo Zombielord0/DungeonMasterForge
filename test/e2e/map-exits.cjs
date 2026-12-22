@@ -187,10 +187,10 @@ const j = v => JSON.stringify(v);
         const k1 = mapLinksCarry(c, old, mk("o", "Old", [{ m: "down", x: 20, y: 20 }, { m: "down", x: 22, y: 22 }], old.exits)); r.kept = k1.links.map(l => [l.x, l.y, l.tx, l.ty].join()); r.lost = k1.lost; r.back = t.links.map(l => [l.x, l.y, l.tx, l.ty].join());
         /* the exit itself gone from the new entry: its link goes, at both ends */
         const old2 = mk("o", "Old", [], [{ id: "e", x: 5, y: 5, name: "Gap" }]); old2.links = [{ x: 5, y: 5, to: "t", tx: 8, ty: 8 }]; t.links = [{ x: 8, y: 8, to: "o", tx: 5, ty: 5 }];
-        const c2 = { maps: [old2, t] }, k2 = mapLinksCarry(c2, old2, mk("o", "Old", [{ m: "down", x: 5, y: 6 }], [])); r.gone = [k2.links.length, k2.lost.join(), t.links.length];
+        const c2 = { maps: [old2, t] }, k2 = mapLinksCarry(c2, old2, mk("o", "Old", [{ m: "down", x: 5, y: 6 }], [])); r.gone = [k2.links.length, (k2.lostExits || []).join(), t.links.length]; r.goneExit = k2.lost.length === 0; r.lostExits1 = k1.lostExits;
         return r;
       });
-      check("data: an exit's link is never moved to a staircase or dropped when the stairs change; only a missing exit loses its link", j(carry.kept) === j(["5,5,8,8"]) && j(carry.lost) === j(["Deep"]) && j(carry.back) === j(["8,8,5,5"]) && j(carry.gone) === j([0, "Deep", 0]), j(carry));
+      check("data: an exit's link is never moved to a staircase or dropped when the stairs change; only a missing exit loses its link", j(carry.kept) === j(["5,5,8,8"]) && j(carry.lost) === j(["Deep"]) && j(carry.back) === j(["8,8,5,5"]) && j(carry.gone) === j([0, "Deep", 0]) && carry.goneExit, j(carry));
     });
 
     // ---- the live table: nothing about exits reaches the player or the TV
@@ -339,6 +339,151 @@ const j = v => JSON.stringify(v);
       // a read-only campaign view offers nothing to change
       const ro = await dm.evaluate(async ([a]) => { const cid = Portal.linkedTrackerId(), c = Store.get(cid); await mapOpenSaved(c.maps.find(m => m.id === a), cid); mapMode("build"); const keep = Store.readOnly; Store.readOnly = true; $("#mapFloors").dataset.sig = ""; mapFloorsUi(); const r = { add: !!$("#mapExitAdd"), inputs: $("#mapFloors").querySelectorAll("input,select,button").length }; Store.readOnly = keep; $("#mapFloors").dataset.sig = ""; mapFloorsUi(); return r; }, [M.a]);
       check("care: a read-only campaign view has no exit controls", !ro.add && ro.inputs === 0, j(ro));
+      await dm.waitForTimeout(900);
+    });
+
+    // ---- the review of 0b4f4fd: real mouse and keyboard, a pending pick, copies' ids, lost exits said plainly, many links
+    await section("review", async () => {
+      const exitsA = () => dm.evaluate(a => mapExitsOf(Store.get(Portal.linkedTrackerId()).maps.find(m => m.id === a)), M.a);
+      const active = () => dm.evaluate(() => { const el = document.activeElement; return el ? { tag: el.tagName, id: el.id, name: el.dataset.exitName || "", floor: el.dataset.floor || "", move: el.dataset.exitMove || "", inBox: $("#mapFloors").contains(el) } : null; });
+      await dm.evaluate(async a => { const cid = Portal.linkedTrackerId(), c = Store.get(cid); await mapOpenSaved(c.maps.find(m => m.id === a), cid); mapMode("build"); $("#mapFloors").dataset.sig = ""; mapFloorsUi(); }, M.a);
+      // 1. name an exit, then use another control with the real mouse or keyboard: it acts the first time
+      await dm.click("#mapExitAdd"); await clickCell(M.p1[0], M.p1[1]); await dm.waitForTimeout(150);
+      const id = (await exitsA()).find(e => e.x === M.p1[0] && e.y === M.p1[1]).id;
+      await dm.keyboard.press("Control+A"); await dm.keyboard.type("Kq one");
+      await dm.click(`#mapFloors [data-exit-move="${id}"]`); await dm.waitForTimeout(100);
+      const r1 = await dm.evaluate(() => ({ mode: MAPEXIT.mode && MAPEXIT.mode.kind, id: MAPEXIT.mode && MAPEXIT.mode.id }));
+      check("review 1: after typing a name, one real click on Move starts the move (and the name is saved)", r1.mode === "move" && r1.id === id && (await exitsA()).find(e => e.id === id).name === "Kq one", j(r1));
+      await dm.keyboard.press("Escape"); await dm.waitForTimeout(80);
+      const esc1 = await dm.evaluate(() => ({ mode: !!MAPEXIT.mode, add: !!$("#mapExitAdd"), cancel: !!$("#mapExitCancel"), cls: $("#mapWrap").classList.contains("exit-pick") }));
+      check("review 7: Escape cancels a pending pick", !esc1.mode && esc1.add && !esc1.cancel && !esc1.cls && j((await exitsA()).find(e => e.id === id)) === j({ id, x: M.p1[0], y: M.p1[1], name: "Kq one" }), j(esc1));
+      await dm.click(`#mapFloors [data-exit-name="${id}"]`); await dm.keyboard.press("Control+A"); await dm.keyboard.type("Kq two"); await dm.keyboard.press("Tab"); await dm.waitForTimeout(100);
+      const a2 = await active();
+      check("review 1: Tab from the name box saves the name and lands on that exit's picker", !!a2 && a2.tag === "SELECT" && a2.floor === M.p1.join(",") && (await exitsA()).find(e => e.id === id).name === "Kq two" && (await dm.evaluate(([f]) => $("#mapFloors").querySelector(`select[data-floor="${f}"]`).getAttribute("aria-label"), [M.p1.join(",")])).includes("Kq two"), j(a2));
+      await dm.keyboard.press("ArrowDown"); await dm.waitForTimeout(150);
+      const a3 = await active(), l3 = await dm.evaluate(([a, p]) => { const c = Store.get(Portal.linkedTrackerId()); return mapLinksOf(c, c.maps.find(m => m.id === a)).filter(l => l.x === p[0] && l.y === p[1]).length; }, [M.a, M.p1]);
+      check("review 1: choosing in the picker with the keyboard links, and the focus stays on that picker", l3 === 1 && !!a3 && a3.tag === "SELECT" && a3.floor === M.p1.join(","), j([l3, a3]));
+      await dm.click(`#mapFloors [data-exit-name="${id}"]`); await dm.keyboard.press("Control+A"); await dm.keyboard.type("Kq three"); await dm.keyboard.press("Enter"); await dm.waitForTimeout(100);
+      const a4 = await active();
+      check("review 1: Enter saves the name and the focus stays in the name box", !!a4 && a4.name === id && (await exitsA()).find(e => e.id === id).name === "Kq three", j(a4));
+      await dm.keyboard.press("Control+A"); await dm.keyboard.type("Kq four");
+      await dm.click(`#mapFloors [data-exit-del="${id}"]`); await dm.waitForTimeout(100);
+      const a5 = await active();
+      check("review 1: after typing a name, one real click on Delete deletes the exit, and the focus stays in the box", !(await exitsA()).some(e => e.id === id) && !!a5 && a5.inBox, j(a5));
+
+      // 6. the keyboard: arrow keys move a cursor square, Enter places
+      await dm.click("#mapExitAdd"); await dm.keyboard.press("ArrowRight"); await dm.waitForTimeout(60);
+      const k0 = await dm.evaluate(() => ({ cur: MAPEXIT.mode && MAPEXIT.mode.cur, text: ($("#mapFloors").querySelector("[role=status]") || {}).textContent || "" }));
+      check("review 6: while a pick is pending the arrow keys move a cursor square, and the box's status line says where it is", !!k0.cur && Number.isInteger(k0.cur.x) && k0.text.includes(k0.cur.x + ", " + k0.cur.y) && /Enter/.test(k0.text), j(k0));
+      if (k0.cur) {
+        check("review 6: the cursor square is drawn on the DM's map", (await marked(k0.cur.x, k0.cur.y)) > 10, "");
+        const go = async (from, to) => { for (let i = 0; i < Math.abs(to[0] - from[0]); i++) await dm.keyboard.press(to[0] > from[0] ? "ArrowRight" : "ArrowLeft"); for (let i = 0; i < Math.abs(to[1] - from[1]); i++) await dm.keyboard.press(to[1] > from[1] ? "ArrowDown" : "ArrowUp"); };
+        await toasts(); await go([k0.cur.x, k0.cur.y], M.wall); for (let i = 0; i < 3; i++) await dm.keyboard.press("ArrowLeft"); await dm.keyboard.press("Enter"); await dm.waitForTimeout(80);
+        const kw = await dm.evaluate(() => ({ mode: !!MAPEXIT.mode, cur: MAPEXIT.mode && MAPEXIT.mode.cur }));
+        check("review 6: the cursor stops at the map's edge, and Enter on a wall is refused with the reason", kw.mode && j(kw.cur) === j({ x: M.wall[0] === 0 ? 0 : kw.cur.x, y: M.wall[1] }) && kw.cur.x >= 0 && /floor/.test(await toasts()), j(kw));
+        await go([kw.cur.x, kw.cur.y], M.p1); await dm.keyboard.press("Enter"); await dm.waitForTimeout(150);
+        const kd = await exitsA(), a6 = await active(), ke = kd.find(e => e.x === M.p1[0] && e.y === M.p1[1]);
+        check("review 6: Enter on a floor square places the exit there and its name box takes the focus", !!ke && !!a6 && a6.name === (ke && ke.id) && !(await dm.evaluate(() => !!MAPEXIT.mode)), j([kd, a6]));
+        M.e3 = ke && ke.id;
+        await dm.evaluate(id => { $("#mapFloors").querySelector(`[data-exit-move="${id}"]`).focus(); }, M.e3); await dm.keyboard.press("Enter"); await dm.keyboard.press("ArrowDown"); await dm.waitForTimeout(60);
+        const km = await dm.evaluate(() => MAPEXIT.mode && { kind: MAPEXIT.mode.kind, cur: MAPEXIT.mode.cur });
+        check("review 6: Move by keyboard starts its cursor at the exit", !!km && km.kind === "move" && j(km.cur) === j({ x: M.p1[0], y: Math.min(M.p1[1] + 1, M.H - 1) }), j(km));
+        await dm.keyboard.press("Escape");
+      }
+
+      // 3. a pending pick doesn't outlive the map, the campaign, the mode or the tab, and only a tap places
+      const before3 = (await exitsA()).length;
+      await dm.click("#mapExitAdd");
+      const cellPt = (x, y) => dm.evaluate(([x, y]) => { const cv = $("#mapCanvas"), d = currentMap, r = cv.getBoundingClientRect(); return [r.left + (x + .5) * CS / (d.W * CS) * r.width, r.top + (TOP + (y + .5) * CS) / (d.H * CS + TOP) * r.height]; }, [x, y]);
+      await dm.evaluate(() => { $("#mapCanvas").scrollIntoView({ block: "center" }); $("#mapWrap").scrollLeft = 0; $("#mapWrap").scrollTop = 0; });
+      const free = M.floor.find(q => q[0] < 20 && q[1] < 12 && !(q[0] === M.p1[0] && q[1] === M.p1[1]) && !(q[0] === M.p3[0] && q[1] === M.p3[1])), pt = await cellPt(free[0], free[1]);
+      await dm.mouse.move(pt[0], pt[1]); await dm.mouse.down(); await dm.mouse.move(pt[0] + 45, pt[1] + 30, { steps: 4 }); await dm.mouse.up(); await dm.waitForTimeout(80);
+      const drag = await dm.evaluate(() => !!MAPEXIT.mode);
+      check("review 3: a press that moves (a drag, a scroll swipe) places nothing; the pick waits for a tap", (await exitsA()).length === before3 && drag, j([before3, drag]));
+      const drop = async (name, act) => { await dm.evaluate(async a => { const cid = Portal.linkedTrackerId(), c = Store.get(cid); if (location.hash !== "#map") location.hash = "map"; if (!currentMap || mapEntryFor(c, currentMap) !== c.maps.find(m => m.id === a) || MAPMODE.m !== "build") { await mapOpenSaved(c.maps.find(m => m.id === a), cid); mapMode("build"); } mapFloorsUi(); if (!MAPEXIT.mode) $("#mapExitAdd").click(); }, M.a);
+        const on = await dm.evaluate(() => !!MAPEXIT.mode); await act(); await dm.waitForTimeout(350);
+        const r = await dm.evaluate(() => ({ mode: !!MAPEXIT.mode, cls: $("#mapWrap").classList.contains("exit-pick"), cancel: !!$("#mapExitCancel") })); check(name, on && !r.mode && !r.cls && !r.cancel, j([on, r])); };
+      await drop("review 7: switching to Run drops a pending pick", () => dm.evaluate(() => mapMode("run")));
+      await drop("review 3: going to Your maps drops a pending pick", () => dm.evaluate(() => mapMode("list")));
+      await drop("review 3: leaving the tab drops a pending pick", async () => { await dm.evaluate(() => { location.hash = "tracker"; }); await dm.waitForTimeout(200); await dm.evaluate(() => { location.hash = "map"; }); });
+      await drop("review 3: opening another map drops a pending pick", () => dm.evaluate(async img => { const cid = Portal.linkedTrackerId(), c = Store.get(cid); await mapOpenSaved(c.maps.find(m => m.id === img), cid); }, M.img));
+      await drop("review 3: generating another map drops a pending pick", () => dm.evaluate(() => { $("#mapSeed").value = "EXITSOTHER"; renderMap(); }));
+      await drop("review 3: choosing another campaign drops a pending pick", () => dm.evaluate(() => { $("#mapCampaign").dispatchEvent(new Event("change", { bubbles: true })); }));
+      const dupIds = await dm.evaluate(async ([a, e3]) => {
+        const cid = Portal.linkedTrackerId(), c = Store.get(cid); mapMode("list"); const i = MAPMODE.lib.findIndex(x => x.m.id === a); document.querySelector(`#mapLibGrid [data-mapdup="${i}"]`).click();
+        const c2 = Store.get(cid), A = c2.maps.find(m => m.id === a), copy = c2.maps.find(m => /copy$/.test(m.name || "")), r = { a: mapExitsOf(A).map(e => e.id), copy: copy ? mapExitsOf(copy).map(e => e.id) : null, at: copy ? mapExitsOf(copy).map(e => [e.x, e.y, e.name].join()).join(";") === mapExitsOf(A).map(e => [e.x, e.y, e.name].join()).join(";") : false };
+        /* a Move pending on the first map, then its copy (the same dungeon) is opened */
+        await mapOpenSaved(A, cid); mapMode("build"); mapFloorsUi(); [...$("#mapFloors").querySelectorAll("[data-exit-move]")].find(b => b.dataset.exitMove === e3).click(); r.on = !!MAPEXIT.mode;
+        await mapOpenSaved(copy, cid); await new Promise(res => setTimeout(res, 350)); r.after = !!MAPEXIT.mode; r.entry = mapEntryFor(c2, currentMap) === copy;
+        c2.maps = c2.maps.filter(m => m !== copy); Store.save(c2); await mapOpenSaved(A, cid); mapMode("build"); mapFloorsUi();
+        const dr = c2.maps.filter(m => m.kind === "drawn").map(m => mapExitsOf(m).map(e => e.id)); r.drawn = dr;
+        return r;
+      }, [M.a, M.e3]);
+      check("review 3: a Duplicate's exits get ids of their own, in the same places with the same names", !!dupIds.copy && dupIds.copy.length === dupIds.a.length && dupIds.at && dupIds.copy.every(x => !dupIds.a.includes(x)), j(dupIds));
+      check("review 3: a Move pending on a map is dropped when its copy is opened", dupIds.on && !dupIds.after && dupIds.entry, j(dupIds));
+      check("review 3: a map saved under a new name gets exit ids of its own too", dupIds.drawn.length === 2 && dupIds.drawn[0].length === 1 && dupIds.drawn[1].length === 1 && dupIds.drawn[0][0] !== dupIds.drawn[1][0], j(dupIds.drawn));
+      const tool = await dm.evaluate(async () => { const cid = Portal.linkedTrackerId(), c = Store.get(cid), D = c.maps.find(m => m.kind === "drawn"); await mapOpenSaved(D, cid); mapMode("build"); if (!MED.on) medStart(); mapFloorsUi(); $("#mapExitAdd").click(); const on = !!MAPEXIT.mode, t = document.querySelector("[data-medtool]"); t.click(); await new Promise(r => setTimeout(r, 100)); return { on, after: !!MAPEXIT.mode, medOn: MED.on }; });
+      check("review 3: picking an editor tool drops a pending pick", tool.on && !tool.after && tool.medOn, j(tool));
+
+      // 2. a linked staircase that moves onto an exit's square loses its link (said), instead of leaving a one-way link
+      const c2 = await dm.evaluate(() => {
+        const mk = (id, name, icons, exits) => ({ id, kind: "drawn", name, W: 30, H: 30, rooms: [], icons, exits });
+        const old = mk("o", "Old", [{ m: "down", x: 2, y: 2 }], [{ id: "e", x: 9, y: 9, name: "Gap" }]), t = mk("t", "Deep", [{ m: "up", x: 1, y: 1 }], [{ id: "f", x: 8, y: 8, name: "Hole" }]);
+        old.links = [{ x: 2, y: 2, to: "t", tx: 1, ty: 1 }, { x: 9, y: 9, to: "t", tx: 8, ty: 8 }]; t.links = [{ x: 1, y: 1, to: "o", tx: 2, ty: 2 }, { x: 8, y: 8, to: "o", tx: 9, ty: 9 }];
+        const c = { maps: [old, t] }, next = mk("o", "Old", [{ m: "down", x: 9, y: 9 }], old.exits), k = mapLinksCarry(c, old, next);
+        next.links = k.links; c.maps[0] = next; const sq = k.links.map(l => l.x + "," + l.y);
+        return { links: k.links.map(l => [l.x, l.y, l.tx, l.ty].join()), lost: k.lost, one: new Set(sq).size === sq.length, back: t.links.map(l => [l.x, l.y, l.tx, l.ty].join()), bothWays: mapLinksOf(c, t).every(l => mapLinksOf(c, next).some(q => q.x === l.tx && q.y === l.ty && q.tx === l.x && q.ty === l.y)) };
+      });
+      check("review 2: stairs that moved onto an exit's square lose their link at both ends and it is named; the exit keeps its own", j(c2.links) === j(["9,9,8,8"]) && j(c2.lost) === j(["Deep"]) && c2.one && j(c2.back) === j(["8,8,9,9"]) && c2.bothWays, j(c2));
+
+      // 4a. a drawn map saved again smaller: exits off the map are dropped and the toast says so, in words about exits
+      const small = await dm.evaluate(async ([a, e3]) => {
+        const cid = Portal.linkedTrackerId(), c = Store.get(cid), A = c.maps.find(m => m.id === a), E = c.maps.find(m => m.kind === "drawn"), x3 = mapExitsOf(A).find(e => e.id === e3);
+        await mapOpenSaved(E, cid); mapMode("build"); const n0 = mapExitsOf(E).length;
+        E.W += 6; E.exits = [...E.exits, { id: "far1", x: E.W - 2, y: 1, name: "Far" }, { id: "far2", x: E.W - 3, y: 1, name: "Far two" }];
+        mapLinkSet(c, E, E.W - 2, 1, A, x3.x, x3.y); const linked = mapLinksOf(c, E).some(l => l.name === "Far");
+        toastLog.splice(0); $("#mapSave").click(); const c2 = Store.get(cid), E2 = c2.maps.find(m => m.id === E.id), A2 = c2.maps.find(m => m.id === a);
+        return { linked, n0, n1: mapExitsOf(E2).length, raw: (E2.exits || []).length, aLinks: (A2.links || []).filter(l => l.to === E.id).length, toast: toastLog.splice(0).join(" | ") };
+      }, [M.a, M.e3]);
+      check("review 4a: exits that are no longer on a map saved again are removed with their links, and the save says so about exits, not stairs", small.linked && small.n1 === small.n0 && small.raw === small.n0 && small.aLinks === 0 && /2 exits are no longer on the map/.test(small.toast) && /link to “Upper halls”/.test(small.toast) && !/stairs moved/.test(small.toast), j(small));
+      // 4b. an imported picture whose grid changed is saved as a new map: its exits go to the same places on the picture
+      const grid = await dm.evaluate(async ([a, img, e3]) => {
+        const cid = Portal.linkedTrackerId(), c = Store.get(cid), A = c.maps.find(m => m.id === a), I = c.maps.find(m => m.id === img), x3 = mapExitsOf(A).find(e => e.id === e3), ex = mapExitsOf(I)[0];
+        mapLinkSet(c, I, ex.x, ex.y, A, x3.x, x3.y);
+        await mapOpenSaved(I, cid); mapMode("build"); currentMap.px = 35; imgRegrid(currentMap); drawMapDM();
+        toastLog.splice(0); $("#mapSave").click(); const c2 = Store.get(cid), N = c2.maps.find(m => m.kind === "image" && m.id !== img), I2 = c2.maps.find(m => m.id === img);
+        const r = { made: !!N, W: N && N.W, exits: N ? mapExitsOf(N).map(e => [e.x, e.y, e.name].join()) : null, newId: N ? mapExitsOf(N)[0] && mapExitsOf(N)[0].id !== ex.id : false, links: N ? N.links : "none", old: mapExitsOf(I2).length, oldLinks: mapLinksOf(c2, I2).length, toast: toastLog.splice(0).join(" | ") };
+        if (N) { c2.maps = c2.maps.filter(m => m !== N); Store.save(c2); } await mapOpenSaved(I2, cid); mapMode("build"); return r;
+      }, [M.a, M.img, M.e3]);
+      check("review 4b: a picture saved with a new grid starts with its exits on the same spots of the picture, with ids of their own and no links", grid.made && grid.W === 20 && j(grid.exits) === j(["15,11,Cave mouth"]) && grid.newId && grid.links === undefined && grid.old === 1 && grid.oldLinks === 1, j(grid));
+      check("review 4b: and the save says what happened to the exits and the link", /grid changed/.test(grid.toast) && /1 exit/.test(grid.toast) && /link/.test(grid.toast), grid.toast);
+
+      // 7. the Tracker's Maps list: deleting a linked map whose end is an exit
+      const trk = await dm.evaluate(async ([a, img]) => {
+        const cid = Portal.linkedTrackerId(), c = Store.get(cid), before = { links: mapLinksOf(c, c.maps.find(m => m.id === a)).filter(l => l.to === img).length, exits: mapExitsOf(c.maps.find(m => m.id === a)).length };
+        activeId = cid; subTab = "maps"; location.hash = "tracker"; renderTracker(); await new Promise(r => setTimeout(r, 200));
+        const btn = document.querySelector(`[data-del="maps"][data-id="${img}"]`), keep = window.confirmBox; window.confirmBox = async () => true;
+        try { if (btn) btn.click(); await new Promise(r => setTimeout(r, 400)); } finally { window.confirmBox = keep; }
+        const c2 = Store.get(cid), A = c2.maps.find(m => m.id === a); const r = { btn: !!btn, before, gone: !c2.maps.some(m => m.id === img), raw: (A.links || []).filter(l => l.to === img).length, exits: mapExitsOf(A).length };
+        location.hash = "map"; await new Promise(r2 => setTimeout(r2, 200)); await mapOpenSaved(A, cid); mapMode("build"); return r;
+      }, [M.a, M.img]);
+      check("review 7: deleting a linked map in the Tracker's Maps list removes the link at the exit's end and keeps the exit", trk.btn && trk.before.links === 1 && trk.gone && trk.raw === 0 && trk.exits === trk.before.exits, j(trk));
+
+      // 5. Run offers every link a map can have, in a box that scrolls on a phone
+      const many = await dm.evaluate(([a, fl]) => {
+        const cid = Portal.linkedTrackerId(), c = Store.get(cid), A = c.maps.find(m => m.id === a), keep = { exits: A.exits, links: A.links };
+        const big = { id: "m-big", kind: "drawn", name: "Big", W: 30, H: 30, rooms: [], icons: [], exits: Array.from({ length: 24 }, (_, i) => ({ id: "b" + i, x: i, y: 2, name: "B" + i })) };
+        c.maps.push(big); A.exits = fl.slice(0, 24).map((q, i) => ({ id: "a" + i, x: q[0], y: q[1], name: "A" + i }));
+        A.links = A.exits.map((e, i) => ({ x: e.x, y: e.y, to: "m-big", tx: i, ty: 2 })); big.links = A.exits.map((e, i) => ({ x: i, y: 2, to: a, tx: e.x, ty: e.y }));
+        mapMode("run"); liveFloorUi(); window.keepA = keep;
+        return { read: mapLinksOf(c, A).length, btns: $("#liveFloorBox").querySelectorAll("[data-live-floor]").length };
+      }, [M.a, M.floor.filter(q => !M.stairs.some(s => s.x === q[0] && s.y === q[1]))]);
+      await dm.setViewportSize({ width: 390, height: 800 }); await dm.waitForTimeout(250);
+      const scroll = await dm.evaluate(() => { const b = $("#liveFloorBox"), r = b.getBoundingClientRect(); return { h: Math.round(r.height), sh: b.scrollHeight, ch: b.clientHeight, oy: getComputedStyle(b).overflowY, shown: r.height > 0 }; });
+      await dm.setViewportSize({ width: 1280, height: 900 });
+      await dm.evaluate(a => { const c = Store.get(Portal.linkedTrackerId()), A = c.maps.find(m => m.id === a); if (keepA.exits) A.exits = keepA.exits; else delete A.exits; if (keepA.links) A.links = keepA.links; else delete A.links; c.maps = c.maps.filter(m => m.id !== "m-big"); mapLinksPrune(c); Store.save(c); liveFloorUi(); mapMode("build"); }, M.a);
+      check("review 5: Run offers a button for every one of a map's 24 linked exits", many.read === 24 && many.btns === 24, j(many));
+      check("review 5: on a phone that box stays a sensible height and scrolls", scroll.shown && scroll.h <= 360 && scroll.sh > scroll.ch && /auto|scroll/.test(scroll.oy), j(scroll));
       await dm.waitForTimeout(900);
     });
 

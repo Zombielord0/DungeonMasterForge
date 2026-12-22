@@ -48,7 +48,7 @@ function mapMode(m) {
   if (m === "run" && !currentMap) renderMap();
   if (m === "run" && MED.on) medStop(); /* editing and running are separate: the editor's hidden tools must not stay live on the Run map */
   if (m === "run" && MAPMODE.m !== "run") MAPMODE.from = MAPMODE.m === "list" ? "list" : "build";
-  MAPMODE.m = m; if (!MAPMODE.autoSet) MAPMODE.auto = false; /* any choice but the first guess in mapEnter */
+  MAPMODE.m = m; if (typeof mapExitCheck === "function") mapExitCheck(); /* a square being picked for an exit is Build's */ if (!MAPMODE.autoSet) MAPMODE.auto = false; /* any choice but the first guess in mapEnter */
   v.classList.toggle("map-list", m === "list"); v.classList.toggle("map-build", m === "build"); v.classList.toggle("map-run", m === "run");
   document.documentElement.classList.toggle("map-running", m === "run");
   if (m === "list") mapLibRender();
@@ -79,7 +79,7 @@ function mapEnter() {
   else mapMode(MAPMODE.m === "run" ? "run" : MAPMODE.m);
 }
 function mapTableLive() { return (typeof LIVE !== "undefined" && LIVE.role === "dm") || (typeof hostLive === "function" && hostLive()); }
-function mapLeave() { if (MAPMODE.m === "run") { MAPMODE.backToRun = mapTableLive(); mapMode(MAPMODE.from); } }
+function mapLeave() { if (typeof mapExitDrop === "function") mapExitDrop(); if (MAPMODE.m === "run") { MAPMODE.backToRun = mapTableLive(); mapMode(MAPMODE.from); } }
 
 $("#mapLibGrid").addEventListener("click", async e => {
   /* QA 2026-12-19: rename, duplicate and delete a campaign's saved map right on its card */
@@ -87,7 +87,7 @@ $("#mapLibGrid").addEventListener("click", async e => {
   if (mg) {
     const i = +(mg.dataset.maprename ?? mg.dataset.mapdup ?? mg.dataset.mapdel), x = MAPMODE.lib && MAPMODE.lib[i], c = x && Store.get(x.from.slice(2)); if (!x || !c) return;
     if (mg.dataset.maprename !== undefined) { const v = prompt("Rename this map", x.m.name || ""); if (v === null || !v.trim()) return; const was = x.m.name || ""; x.m.name = mapNameKey(v); Store.save(c); mapOpenRenamed(c, x.m, was); }
-    else if (mg.dataset.mapdup !== undefined) { const at = c.maps.indexOf(x.m); const copy = { ...JSON.parse(JSON.stringify(x.m)), id: uid("m"), name: (mapNameKey(x.m.name || "Untitled map").slice(0, MAP_NAME_MAX - 5).trim() || "Untitled map") + " copy", /* fits a name's length, so opening and saving the copy keeps " copy" */ saved: Date.now() }; delete copy.links; /* stage 5C: a copy's stairs start unlinked */ c.maps.splice(at + 1, 0, copy); Store.save(c); }
+    else if (mg.dataset.mapdup !== undefined) { const at = c.maps.indexOf(x.m); const copy = { ...JSON.parse(JSON.stringify(x.m)), id: uid("m"), name: (mapNameKey(x.m.name || "Untitled map").slice(0, MAP_NAME_MAX - 5).trim() || "Untitled map") + " copy", /* fits a name's length, so opening and saving the copy keeps " copy" */ saved: Date.now() }; delete copy.links; /* stage 5C: a copy's stairs start unlinked */ { const ex = mapExitsCopy(x.m, copy); if (ex.length) copy.exits = ex; else delete copy.exits; } /* its exits are its own */ c.maps.splice(at + 1, 0, copy); Store.save(c); }
     else if (await confirmBox("Delete this map?", `“${x.m.name || "Untitled map"}” will be removed from “${c.name}”.`)) { c.maps = c.maps.filter(m => m !== x.m); mapLinksPrune(c); /* stage 5C: stairs that led to it are unlinked */ if (typeof mapImgTidy === "function") mapImgTidy(x.m.imgId); Store.save(c); liveFloorUi(); }
     else return;
     mapLibRender(); return;

@@ -829,19 +829,30 @@ $("#mapSave").addEventListener("click", () => {
   /* the same map saved again updates its entry (with the fog and tokens now) instead of piling up copies (QA 2026-12-19) */
   if (same >= 0) {
     const old = c.maps[same], next = { ...entry, id: old.id };
-    const exits = mapExitsOf({ ...next, exits: old.exits }); if (exits.length) next.exits = exits; /* its exits stay on it, where they are */
+    const exits = mapExitsOf({ ...next, exits: old.exits }), gone = mapExitsOf(old).length - exits.length; if (exits.length) next.exits = exits; /* its exits stay on it, where they are; one that is off the map now (a drawn map made smaller) goes */
     const kept = mapLinksCarry(c, old, next); /* links follow stairs that moved; an exit's link stays with the exit */
     if (kept.links.length) next.links = kept.links;
     if (!drawn && typeof old.name === "string" && old.name.length > name.length) next.name = old.name; /* an older, longer name is kept as it is */
     c.maps[same] = next; mapLinksPrune(c); Store.save(c); mapSavedIs(next);
-    const lost = [...new Set(kept.lost)];
-    toast(`Map updated in “${c.name}”.` + (lost.length ? ` The stairs moved, so the link${lost.length > 1 ? "s" : ""} to ${lost.map(n => `“${n}”`).join(" and ")} ${lost.length > 1 ? "were" : "was"} removed.` : ""));
+    const lost = [...new Set(kept.lost)], lostEx = [...new Set(kept.lostExits)];
+    toast(`Map updated in “${c.name}”.` + (lost.length ? ` The stairs moved, so the link${lost.length > 1 ? "s" : ""} to ${lost.map(n => `“${n}”`).join(" and ")} ${lost.length > 1 ? "were" : "was"} removed.` : "")
+      + (gone > 0 ? ` ${gone === 1 ? "An exit is" : gone + " exits are"} no longer on the map and ${gone === 1 ? "was" : "were"} removed${lostEx.length ? `, with the link${lostEx.length > 1 ? "s" : ""} to ${lostEx.map(n => `“${n}”`).join(" and ")}` : ""}.` : ""));
     if (activeId === id) renderTracker(); return;
   }
   /* a map saved under a new name starts with the exits of the map it came from, and none of its links (as a duplicate does) */
-  if (from) { const exits = mapExitsOf({ ...entry, exits: from.exits }); if (exits.length) entry.exits = exits; }
+  if (from) { const exits = mapExitsCopy(from, entry); if (exits.length) entry.exits = exits; }
+  /* an imported picture saved with another grid is a new saved map too (its squares are others): the exits of the save
+     with this picture and name go to the same spots on the picture; its links stay with that earlier save */
+  let grid = "";
+  if (!from && entry.kind === "image") {
+    const prev = c.maps.find(x => x && typeof x === "object" && x.kind === "image" && x.imgId === entry.imgId && mapNameKey(x.name) === name && fogKey(x) !== fogKey(entry)), had = prev ? mapExitsOf(prev).length : 0;
+    if (had) {
+      const exits = mapExitsRegrid(prev, entry), n = exits.length, links = mapLinksOf(c, prev).length; if (n) entry.exits = exits;
+      grid = ` as a new map, because its grid changed. ${n === had ? (n === 1 ? "Its 1 exit was" : "Its " + n + " exits were") : n + " of its " + had + " exits were"} copied to the same place${had === 1 ? "" : "s"} on the picture.` + (links ? ` The link${links > 1 ? "s" : ""} stay${links > 1 ? "" : "s"} with the earlier save: link the new map in Linked maps.` : "");
+    }
+  }
   c.maps.unshift(entry); mapSavedIs(entry);
-  Store.save(c); toast(`Map saved to “${c.name}”`); if (activeId === id) renderTracker();
+  Store.save(c); toast(`Map saved to “${c.name}”` + grid); if (activeId === id) renderTracker();
 });
 /* World places: which place the map on screen belongs to (set when it's opened from the World tab) */
 const MAPLINK = { place: null };
@@ -1113,9 +1124,10 @@ $("#mapCanvas").addEventListener("pointermove", e => {
   const o = mapRoomAt(canvasCell(e)); mapSetHover(o ? o.num : null);
 });
 $("#mapCanvas").addEventListener("pointerleave", () => { if (!MAPUI.pan) mapSetHover(null); });
-/* Build's Add an exit and Move (03n-map-floors.js): the next press on the map picks the square. Registered before every
-   other press on the map (the editor's included), so the press does nothing else. */
-$("#mapCanvas").addEventListener("pointerdown", e => { if (mapExitPick(e)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+/* Build's Add an exit and Move (03n-map-floors.js): the next tap on the map picks the square. Registered before every
+   other press on the map (the editor's included), so the press does nothing else. The default isn't prevented, so on a
+   phone a swipe that starts on the map still scrolls the page (and then places nothing). */
+for (const ev of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) $("#mapCanvas").addEventListener(ev, e => { if (mapExitPick(e)) e.stopImmediatePropagation(); }, true);
 $("#mapCanvas").addEventListener("pointerdown", e => {
   if (hostOn() || e.button !== 0) return; // while hosting, the mouse paints fog instead
   if (imgPlaceOn()) { imgDown(e); return; }
