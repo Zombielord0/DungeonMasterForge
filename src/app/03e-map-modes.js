@@ -86,8 +86,8 @@ $("#mapLibGrid").addEventListener("click", async e => {
   const mg = e.target.closest("[data-maprename],[data-mapdup],[data-mapdel]");
   if (mg) {
     const i = +(mg.dataset.maprename ?? mg.dataset.mapdup ?? mg.dataset.mapdel), x = MAPMODE.lib && MAPMODE.lib[i], c = x && Store.get(x.from.slice(2)); if (!x || !c) return;
-    if (mg.dataset.maprename !== undefined) { const v = prompt("Rename this map", x.m.name || ""); if (v === null || !v.trim()) return; const was = x.m.name || ""; x.m.name = v.trim().slice(0, MAP_NAME_MAX); Store.save(c); mapOpenRenamed(c, x.m, was); }
-    else if (mg.dataset.mapdup !== undefined) { const at = c.maps.indexOf(x.m); const copy = { ...JSON.parse(JSON.stringify(x.m)), id: uid("m"), name: (x.m.name || "Untitled map") + " copy", saved: Date.now() }; delete copy.links; /* stage 5C: a copy's stairs start unlinked */ c.maps.splice(at + 1, 0, copy); Store.save(c); }
+    if (mg.dataset.maprename !== undefined) { const v = prompt("Rename this map", x.m.name || ""); if (v === null || !v.trim()) return; const was = x.m.name || ""; x.m.name = mapNameKey(v); Store.save(c); mapOpenRenamed(c, x.m, was); }
+    else if (mg.dataset.mapdup !== undefined) { const at = c.maps.indexOf(x.m); const copy = { ...JSON.parse(JSON.stringify(x.m)), id: uid("m"), name: (mapNameKey(x.m.name || "Untitled map").slice(0, MAP_NAME_MAX - 5).trim() || "Untitled map") + " copy", /* fits a name's length, so opening and saving the copy keeps " copy" */ saved: Date.now() }; delete copy.links; /* stage 5C: a copy's stairs start unlinked */ c.maps.splice(at + 1, 0, copy); Store.save(c); }
     else if (await confirmBox("Delete this map?", `“${x.m.name || "Untitled map"}” will be removed from “${c.name}”.`)) { c.maps = c.maps.filter(m => m !== x.m); mapLinksPrune(c); /* stage 5C: stairs that led to it are unlinked */ if (typeof mapImgTidy === "function") mapImgTidy(x.m.imgId); Store.save(c); liveFloorUi(); }
     else return;
     mapLibRender(); return;

@@ -699,7 +699,7 @@ let currentMap = null;
 function readMapForm() {
   if (!$("#mapSeed").value.trim()) $("#mapSeed").value = newSeed();
   return {
-    name: $("#mapName").value.trim().slice(0, MAP_NAME_MAX) || "Untitled Dungeon", theme: $("#mapTheme").value, size: $("#mapSize").value,
+    name: mapNameKey($("#mapName").value) || "Untitled Dungeon", theme: $("#mapTheme").value, size: $("#mapSize").value,
     rooms: clamp(parseInt($("#mapRooms").value) || 10, 4, 24), level: clamp(parseInt($("#mapLevel").value) || 1, 1, 20),
     party: clamp(parseInt($("#mapParty").value) || 4, 1, 8), seed: $("#mapSeed").value.trim().toUpperCase(), style: $("#mapStyle").value
   };
@@ -765,7 +765,7 @@ function mapEntryNow(c = curCampForMap()) {
 }
 /* how long a map's name can be (the name box, a drawn map's record, Rename on a map's card), and a name as maps keep it */
 const MAP_NAME_MAX = 60;
-function mapNameKey(v) { return String(v == null ? "" : v).trim().slice(0, MAP_NAME_MAX); }
+function mapNameKey(v) { return String(v == null ? "" : v).trim().slice(0, MAP_NAME_MAX).trim(); } /* trimmed again after the cut, so cutting twice changes nothing */
 /* the saved entry the DM opened or saved last (its key and id), so of several saved copies of one map the open one is known */
 const MAPSAVED = { key: "", id: "" };
 function mapSavedIs(m) { if (m && typeof m === "object" && typeof m.id === "string" && m.kind !== "image") { MAPSAVED.key = mapEntryKey(m); MAPSAVED.id = m.id; } }
@@ -795,6 +795,9 @@ function mapOpenRenamed(c, m, was) {
   if (d.kind === "drawn") {
     if (m.kind !== "drawn" || d.id !== m.id) return;
     d.rec.name = d.params.name = name; $("#mapName").value = name; drawMapDM();
+    /* the editor's undo and redo steps are whole records: they take the name too, or an undo would bring the old one back */
+    const re = t => { try { const r = JSON.parse(t); r.name = name; return JSON.stringify(r); } catch { return t; } };
+    MED.undo = MED.undo.map(re); MED.redo = MED.redo.map(re);
     if (medDraftOf === d) medSaveDraft();
     else try { const v = JSON.parse(localStorage.getItem(MED_LS) || "null"); if (v && v.rec && v.rec.id === d.id) { v.rec.name = name; localStorage.setItem(MED_LS, JSON.stringify(v)); } } catch { /* an older drawing of this map kept for Resume: only its name */ }
   } else if (d.kind !== "image" && !m.kind && MAPSAVED.id === m.id && MAPSAVED.key === fogKey(d.params)) {

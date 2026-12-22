@@ -50,13 +50,13 @@ function mapEntryFor(c, d) {
   if (!c || !d || !Array.isArray(c.maps)) return null;
   const key = fogKey(d.params), name = String(d.params.name || "");
   const same = c.maps.filter(m => m && typeof m === "object" && typeof m.id === "string" && mapEntryKey(m) === key);
-  const linked = m => Array.isArray(m.links) && m.links.length > 0, named = same.filter(m => (m.name || "") === name);
+  const linked = m => Array.isArray(m.links) && m.links.length > 0, named = same.filter(m => mapNameKey(m.name) === mapNameKey(name)); /* names as #mapSave compares them */
   return (MAPSAVED.key === key && same.find(m => m.id === MAPSAVED.id)) || named.find(linked) || named[0] || same.find(linked) || same[0] || null;
 }
 /* A linked map is saved again (old: its entry, next: what replaces it). Each link stays on its staircase: where the stairs
    are where they were it is kept; where they moved (a generated map at another level, a drawn map redrawn) it goes to the
-   staircase of the same direction in the same room (the nearest, when the room has several), or, outside any room, to the
-   one free place when exactly one staircase of that direction moved, and the
+   staircase of the same direction in the same room (the nearest, when the room has several), or, for any other move, to
+   the one free place when exactly one staircase of that direction left its place on the whole map, and the
    way back on the other map is moved with it. A link whose staircase is gone is removed at both ends.
    Returns { links: next's links, lost: the names of the maps whose link was removed } for the caller to tell the DM. */
 function mapLinksCarry(c, old, next) {
@@ -69,11 +69,14 @@ function mapLinksCarry(c, old, next) {
   for (const l of good) if (!place.has(l) && l.room) for (const t of after) if (t.dir === l.dir && t.room === l.room && !used.has(at(t)) && !was(t)) pairs.push([Math.hypot(t.x - l.x, t.y - l.y), l, t]);
   pairs.sort((a, b) => a[0] - b[0]);
   for (const [, l, t] of pairs) if (!place.has(l) && !used.has(at(t))) { place.set(l, t); used.add(at(t)); }
-  /* outside any room: only when exactly one staircase of that direction left its place and exactly one new place is free */
+  /* any other move (along a corridor, into or out of a room, to another room): only when, on the whole map, exactly one
+     staircase of that direction left its place (linked or not) and exactly one new place of that direction is free.
+     Anything else is unclear, and the link is removed rather than guessed. */
+  const moved = new Set([...place.keys()].map(l => l.x + "," + l.y));
   for (const l of good) {
-    if (place.has(l) || l.room) continue;
-    const free = after.filter(t => t.dir === l.dir && !t.room && !used.has(at(t)) && !was(t)), left = before.filter(b => b.dir === l.dir && !b.room && !after.some(t => t.x === b.x && t.y === b.y && t.dir === b.dir));
-    if (free.length === 1 && left.length === 1) { place.set(l, free[0]); used.add(at(free[0])); }
+    if (place.has(l)) continue;
+    const free = after.filter(t => t.dir === l.dir && !used.has(at(t)) && !was(t)), left = before.filter(b => b.dir === l.dir && !moved.has(at(b)) && !after.some(t => t.x === b.x && t.y === b.y && t.dir === b.dir));
+    if (free.length === 1 && left.length === 1 && left[0].x === l.x && left[0].y === l.y) { place.set(l, free[0]); used.add(at(free[0])); moved.add(at(l)); }
   }
   for (const l of good) {
     const s = place.get(l);
