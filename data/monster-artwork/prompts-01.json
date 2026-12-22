@@ -1611,7 +1611,9 @@
     "key": "ape, giant",
     "name": "Ape, Giant",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Ape, Giant, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/ape-giant-be1f109788a1.webp",
+    "sha256": "9829bb42a4329c08e3631e917cc572e2560fa1f7ce7393595cd8e8a5b1df5ab3"
   },
   {
     "key": "aphasian abomination",
