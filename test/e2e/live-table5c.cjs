@@ -518,6 +518,184 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       check("floors: only up and down stairs on the map count; an imported picture has none", dr.hand === 1 && dr.img === 0, JSON.stringify(dr));
     });
 
+    // ================= review fixes (2026-12-22) =================
+    await section("review", async () => {
+      const toasts = () => dm.evaluate(() => { window.toastLog = window.toastLog || []; if (!window.toastHooked) { window.toastHooked = true; const t0 = toast; window.toast = (m, ...r) => { toastLog.push(String(m)); return t0(m, ...r); }; } toastLog.length = 0; });
+      // back on the first map, in Run, with the heroes on it and drawing allowed
+      await dm.evaluate(async a => { const c = Store.get(Portal.linkedTrackerId()); await mapOpenSaved(c.maps.find(m => m.id === a), c.id); mapMode("run"); LIVE.draw = true; liveUi(); liveRefresh(); }, F.a);
+      const onA = await when(pia, k => window.scene && scene.map.id === k && scene.draw === true && scene.tokens.some(t => t.mine), M.map, 15000);
+      check("review: the first map is open again with the heroes on it", onA, await pia.evaluate(() => JSON.stringify(window.scene && { id: scene.map.id, draw: scene.draw, n: scene.tokens.length })));
+      const sq = await pia.evaluate(() => { const t = scene.tokens.find(t => t.mine); return [t.x * 10, t.y * 10]; });
+      const line = dy => [sq[0] + 2, sq[1] + dy, sq[0] + 8, sq[1] + dy];
+      const own = () => pia.evaluate(() => LIVEV.marks.filter(s => s.own).map(s => ({ n: s.n || "", pend: s.pend, p: s.p.join() })));
+      await pia.evaluate(() => { LIVEV.marks = []; window.marksIn = []; }); await rex.evaluate(() => { window.marksIn = []; });
+
+      // ---- 4. only the refused stroke goes; an accepted one is acknowledged to its author
+      await pia.evaluate(p => { LIVEV.drawRate = null; liveStrokeSend({ c: 1, p }); }, line(2));
+      const kept = await when(dm, ([u, p]) => LIVE_DRAWS.some(s => s.owner === u && s.p.join() === p), [piaId, line(2).join()], 4000);
+      await dm.evaluate(() => { LIVE.draw = false; }); /* the DM's page now refuses, and her page doesn't know yet */
+      const n0 = await nopeN(pia);
+      /* (her page is made to think drawing is still on, whatever scene arrived in between) */
+      const o2n = await pia.evaluate(p => { LIVEV.drawRate = null; LIVEV.scene.draw = true; liveStrokeSend({ c: 2, p }); const m = LIVEV.marks.filter(s => s.own).pop(); return m && m.p.join() === p.join() ? { n: m.n || "", pend: m.pend } : null; }, line(5));
+      const gotNo = await when(pia, n => nopes.length > n, n0, 4000); await pia.waitForTimeout(150);
+      const o2 = await own(), noText = await pia.evaluate(n => nopes[n], n0);
+      check("review 4: a refused stroke takes only itself off her screen; the accepted one from a moment ago stays", gotNo && o2.some(s => s.p === line(2).join()) && !o2.some(s => s.p === line(5).join()), JSON.stringify({ o2, noText }));
+      const ack = await when(pia, () => LIVEV.marks.some(s => s.own && s.pend === false), null, 3000);
+      const o1 = await own();
+      check("review 4: an accepted stroke is acknowledged to its author by the id she sent", kept && ack && o1.length === 1 && !o1[0].pend && /^[a-z0-9]{4,8}$/.test(o1[0].n) && await pia.evaluate(n => marksIn.includes(JSON.stringify({ t: "marks", ok: [n] })), o1[0].n), JSON.stringify(o1));
+      check("review 4: the acknowledgement goes to nobody else", await rex.evaluate(() => !marksIn.some(t => t.includes('"ok"'))));
+      check("review 4: her refusal carries the id she sent and is otherwise the one blocked answer", !!o2n && noText === JSON.stringify({ t: "nope", id: "", why: "blocked", what: "draw", n: o2n.n }), JSON.stringify({ o2n, noText }));
+      // the same id under two different reasons: the same bytes. An id that isn't a short [a-z0-9] string is never echoed
+      const raw = (extra, c = 1, p = line(7)) => pia.evaluate(([map, c, p, extra]) => liveSend("dm", { t: "draw", map, c, p, ...extra }), [M.map, c, p, extra]);
+      await dm.waitForTimeout(750); const ra = await refused(pia, () => raw({ n: "abc123" })); /* the switch is off */
+      await dm.evaluate(() => { LIVE.draw = true; liveRefresh(); }); await dm.waitForTimeout(750);
+      const rb = await refused(pia, () => raw({ n: "abc123" }, 9)); /* a colour that isn't in the palette */
+      await dm.waitForTimeout(750); const rc = await refused(pia, () => raw({ n: "abc123" }, 1, [sq[0] + 5, sq[1] + 5, sq[0] + 5, -4])); /* off the map */
+      check("review 4: with the same id, refusals for different reasons are the same, byte for byte", ra.got && rb.got && rc.got && ra.text === rb.text && rb.text === rc.text && ra.text === JSON.stringify({ t: "nope", id: "", why: "blocked", what: "draw", n: "abc123" }), JSON.stringify([ra.text, rb.text, rc.text]));
+      const bad = [];
+      for (const n of ["<img src=x>", "ABC", "a".repeat(9), 7, { a: 1 }, ""]) { await dm.waitForTimeout(750); bad.push((await refused(pia, () => raw({ n }, 9))).text); }
+      check("review 4: an id that isn't a short lower-case code is never sent back", bad.length === 6 && bad.every(t => t === DRAW_NO), JSON.stringify(bad));
+      // refused silently (too fast, the one answer a second already sent): her stroke waits, then goes by itself
+      await dm.waitForTimeout(1500); await when(pia, () => window.scene && scene.draw === true);
+      const nA = (await own()).length;
+      await pia.evaluate(([map, p, q]) => { for (let i = 0; i < 20; i++) liveSend("dm", { t: "draw", map, c: 9, p: q }); LIVEV.drawRate = null; LIVEV.scene.draw = true; liveStrokeSend({ c: 3, p }); }, [M.map, line(8), line(7)]);
+      await pia.waitForTimeout(700);
+      const s1 = await own(), on1 = await dm.evaluate(([u, p]) => LIVE_DRAWS.some(s => s.owner === u && s.p.join() === p), [piaId, line(8).join()]);
+      check("review 4: a stroke the DM's page dropped without an answer is still waiting on her screen, not shown as sent", !on1 && s1.some(s => s.p === line(8).join() && s.pend === true) && s1.some(s => s.p === line(2).join() && s.pend === false), JSON.stringify({ on1, s1 }));
+      await pia.waitForTimeout(3000);
+      const s2 = await own();
+      check("review 4: it goes by itself after a couple of seconds; the acknowledged stroke stays", !s2.some(s => s.p === line(8).join()) && s2.some(s => s.p === line(2).join()) && s2.length === nA, JSON.stringify(s2));
+      await dm.evaluate(() => liveDrawClear());
+
+      // ---- 2. a generated map's stairs depend on its level and party
+      const G = await dm.evaluate(() => {
+        const base = { ...readMapForm(), theme: "crypt", size: "medium", rooms: 10, party: 4, style: "parchment" };
+        const st = p => generateDungeon({ ...p }).rooms.flatMap(o => (o.icons || []).filter(i => i.m === "up" || i.m === "down").map(i => ({ x: i.x, y: i.y, dir: i.m, room: o.num })));
+        let x = null, v = null;
+        for (let i = 0; i < 400 && !(x && v); i++) {
+          const p3 = { ...base, name: "Upper halls", seed: "REVL" + i, level: 3 }, a = st(p3), b = st({ ...p3, level: 9 });
+          const up3 = a.find(s => s.dir === "up"), up9 = b.find(s => s.dir === "up"), dn3 = a.find(s => s.dir === "down"), dn9 = b.find(s => s.dir === "down");
+          if (!x && up3 && up9 && dn3 && !dn9 && (up3.x !== up9.x || up3.y !== up9.y)) x = { p: p3, up3, up9, dn3 };
+          else if (!v && up3 && dn3) v = { p: { ...p3, name: "Vault" }, up: up3, dn: dn3 };
+        }
+        if (!x || !v) return { err: "no seeds", x: !!x, v: !!v };
+        const c = Store.get(Portal.linkedTrackerId()), X = { ...x.p, id: uid("m"), saved: Date.now() }, V = { ...v.p, id: uid("m"), saved: Date.now() };
+        c.maps.push(X, V); Store.save(c);
+        const lv3 = mapStairsOfEntry(X).map(s => s.x + "," + s.y + s.dir).sort().join(";"), lv9 = mapStairsOfEntry({ ...X, level: 9 }).map(s => s.x + "," + s.y + s.dir).sort().join(";");
+        const want3 = st(x.p).map(s => s.x + "," + s.y + s.dir).sort().join(";"), want9 = st({ ...x.p, level: 9 }).map(s => s.x + "," + s.y + s.dir).sort().join(";");
+        mapLinkSet(c, X, x.up3.x, x.up3.y, V, v.up.x, v.up.y); mapLinkSet(c, X, x.dn3.x, x.dn3.y, V, v.dn.x, v.dn.y);
+        return { x: X.id, v: V.id, up3: x.up3, up9: x.up9, dn3: x.dn3, vup: v.up, vdn: v.dn, lv3, lv9, want3, want9, links: [(X.links || []).length, (V.links || []).length] };
+      });
+      check("review 2: two saved maps that differ only in level each have their own stairs", !G.err && G.lv3 === G.want3 && G.lv9 === G.want9 && G.lv3 !== G.lv9 && G.links.join() === "2,2", JSON.stringify(G));
+      await toasts();
+      const lvl = async fresh => dm.evaluate(async ([g, fresh]) => {
+        const cid = Portal.linkedTrackerId(); let c = Store.get(cid);
+        if (fresh) MAP_STAIR_CACHE.clear();
+        const X = c.maps.find(m => m.id === g.x), V = c.maps.find(m => m.id === g.v);
+        return { level: X.level, x: JSON.stringify(X.links || []), v: JSON.stringify(V.links || []), rx: mapLinksOf(c, X).map(l => [l.x, l.y, l.to, l.tx, l.ty].join()), rv: mapLinksOf(c, V).map(l => [l.x, l.y, l.to, l.tx, l.ty].join()), n: c.maps.filter(m => m.name === "Upper halls").length };
+      }, [G, fresh]);
+      await dm.evaluate(async g => { const cid = Portal.linkedTrackerId(), c = Store.get(cid); mapMode("build"); await mapOpenSaved(c.maps.find(m => m.id === g.x), cid); $("#mapLevel").value = "9"; $("#mapLevel").dispatchEvent(new Event("change", { bubbles: true })); $("#mapSave").click(); }, G);
+      const L1 = await lvl(false), told = await dm.evaluate(() => toastLog.slice());
+      const wantX = [G.up9.x, G.up9.y, G.v, G.vup.x, G.vup.y].join(), wantV = [G.vup.x, G.vup.y, G.x, G.up9.x, G.up9.y].join();
+      check("review 2: saving a linked map again at another level updates its one entry", L1.level === 9 && L1.n === 1, JSON.stringify(L1));
+      check("review 2: the link follows its staircase to where it is now, and the way back on the other map follows too", L1.rx.join(";") === wantX && L1.rv.join(";") === wantV, JSON.stringify({ L1, wantX, wantV }));
+      check("review 2: a staircase that is gone loses its link at both ends, and the DM is told which map", JSON.parse(L1.x).length === 1 && JSON.parse(L1.v).length === 1 && told.some(t => /stairs moved/i.test(t) && /Vault/.test(t)), JSON.stringify({ L1, told }));
+      const L2 = await lvl(true);
+      check("review 2: a fresh page reads the same links (nothing rests on what was remembered)", L2.x === L1.x && L2.v === L1.v && L2.rx.join(";") === wantX && L2.rv.join(";") === wantV, JSON.stringify(L2));
+
+      // ---- 3. a duplicate of a linked map is its own entry
+      const D = await dm.evaluate(async g => {
+        const cid = Portal.linkedTrackerId(); let c = Store.get(cid);
+        mapMode("list"); const i = MAPMODE.lib.findIndex(x => x.m.id === g.x); document.querySelector(`#mapLibGrid [data-mapdup="${i}"]`).click();
+        c = Store.get(cid); const copy = c.maps.find(m => m.name === "Upper halls copy"), X = c.maps.find(m => m.id === g.x), V = c.maps.find(m => m.id === g.v); if (!copy) return { err: "no copy" };
+        const x0 = JSON.stringify(X.links);
+        await mapOpenSaved(copy, cid); mapMode("build"); mapFloorsUi();
+        const e1 = mapEntryFor(c, currentMap), sel = $("#mapFloors").querySelector(`select[data-floor="${g.up9.x},${g.up9.y}"]`), shown = sel ? sel.value : null;
+        if (sel) { sel.value = `${g.v}|${g.vdn.x}|${g.vdn.y}`; sel.dispatchEvent(new Event("change", { bubbles: true })); }
+        mapMode("run"); liveFloorUi(); const run = [...$("#liveFloorBox").querySelectorAll("[data-live-floor]")].map(b => b.textContent);
+        const r = { opened: e1 && e1.id === copy.id, shown, copy: JSON.stringify(copy.links || []), xSame: JSON.stringify(X.links) === x0, vdn: (V.links || []).some(l => l.to === copy.id && l.x === g.vdn.x && l.y === g.vdn.y), run };
+        await mapOpenSaved(X, cid); r.back = mapEntryFor(c, currentMap).id === X.id; mapMode("build"); mapFloorsUi(); const s2 = $("#mapFloors").querySelector(`select[data-floor="${g.up9.x},${g.up9.y}"]`); r.xShown = s2 ? s2.value : null;
+        return r;
+      }, G);
+      check("review 3: opening the copy of a linked map shows the copy's own stairs as not linked", !D.err && D.opened && D.shown === "", JSON.stringify(D));
+      check("review 3: linking the copy changes the copy only, and Run offers the copy's link", JSON.parse(D.copy || "[]").length === 1 && D.xSame && D.vdn && D.run.length === 1 && /Vault/.test(D.run[0]), JSON.stringify(D));
+      check("review 3: opening the original again shows the original's link", D.back && D.xShown === `${G.v}|${G.vup.x}|${G.vup.y}`, JSON.stringify(D));
+
+      // ---- 5. Take the party when the other map doesn't open: the heroes go back where they were
+      await toasts();
+      const T = await dm.evaluate(async ([a, g]) => {
+        const cid = Portal.linkedTrackerId(), c = Store.get(cid), A = c.maps.find(m => m.id === a), X = c.maps.find(m => m.id === g.x), sa = mapStairsOfEntry(A)[0];
+        mapLinkSet(c, A, sa.x, sa.y, X, g.up9.x, g.up9.y);
+        await mapOpenSaved(A, cid); mapMode("run"); hostLoad(currentMap); liveUi();
+        const pcs = () => HOST.tokens.filter(t => t.kind === "pc").map(t => [t.id, t.x, t.y].join()).sort().join(";"), key = HOST.key, before = pcs(), btn = !!$("#liveFloorBox").querySelector("[data-live-floor]");
+        const open0 = mapOpenSaved, r = { btn, n: before.split(";").length };
+        window.mapOpenSaved = () => { throw new Error("test: the map can't be opened"); };
+        try { r.ok1 = await mapFloorTake(0); } finally { window.mapOpenSaved = open0; }
+        r.same1 = pcs() === before && HOST.key === key && liveMapId(currentMap) === key; r.store1 = (fogStoreRead()[key].k || []).filter(t => t.kind === "pc").length;
+        /* and when something else opened instead */
+        const V = c.maps.find(m => m.id === g.v);
+        window.mapOpenSaved = (m, id) => open0(V, id);
+        try { r.ok2 = await mapFloorTake(0); } finally { window.mapOpenSaved = open0; }
+        r.other = liveMapId(currentMap) === fogKey(V); r.noneHere = HOST.tokens.filter(t => t.kind === "pc").length;
+        r.store2 = (fogStoreRead()[key].k || []).filter(t => t.kind === "pc").map(t => [t.id, t.x, t.y].join()).sort().join(";") === before;
+        await mapOpenSaved(A, cid); mapMode("run"); hostLoad(currentMap); r.same2 = pcs() === before; liveUi(); liveRefresh();
+        return r;
+      }, [F.a, G]);
+      const told5 = await dm.evaluate(() => toastLog.filter(t => /Couldn't open the linked map/.test(t)).length);
+      check("review 5: Take the party with a map that won't open leaves the heroes where they were, and says so", T.btn && T.n === 2 && T.ok1 === false && T.same1 && T.store1 === 2 && told5 >= 1, JSON.stringify(T));
+      check("review 5: and when another map opened instead, the heroes are put back on the map they left", T.ok2 === false && T.other && T.noneHere === 0 && T.store2 && T.same2 && told5 === 2, JSON.stringify({ T, told5 }));
+      check("review 5: the players still have their heroes on the first map", await when(pia, k => window.scene && scene.map.id === k && scene.tokens.some(t => t.mine), M.map, 15000));
+
+      // ---- 1. a drawn map saved under a new name is a new entry; the first one is untouched
+      await toasts();
+      const R = await dm.evaluate(async ([a, g]) => {
+        const cid = Portal.linkedTrackerId(); let c = Store.get(cid); const A = c.maps.find(m => m.id === a), V = c.maps.find(m => m.id === g.v);
+        const ev = (sel, v) => { $(sel).value = v; $(sel).dispatchEvent(new Event("change", { bubbles: true })); };
+        mapMode("build"); await mapOpenSaved(A, cid); medOpen(drawnFromGen(currentMap)); ev("#mapName", "Tavern");
+        hostLoad(currentMap); tokAdd("Barkeep", "npc"); tokChanged();
+        $("#mapSave").click();
+        c = Store.get(cid); const T0 = c.maps.find(m => m.kind === "drawn" && m.name === "Tavern"); if (!T0) return { err: "no Tavern" };
+        const st = mapStairsOfEntry(T0)[0]; if (!st) return { err: "no stairs" };
+        mapLinkSet(c, T0, st.x, st.y, V, g.vup.x, g.vup.y);
+        const tid = T0.id, snap = JSON.stringify(c.maps.find(m => m.id === tid)), n0 = c.maps.length, key0 = HOST.key, onScreen = currentMap.id === tid;
+        /* redrawn as the cellar, renamed, saved */
+        medChange(r => { r.labels.push({ id: uid("l"), x: 3, y: 3, text: "Wine racks", size: 16, dm: false }); });
+        ev("#mapName", "Cellar"); tokAdd("Rat", "npc"); tokChanged();
+        $("#mapSave").click();
+        c = Store.get(cid); const T1 = c.maps.find(m => m.id === tid), C = c.maps.find(m => m.kind === "drawn" && m.name === "Cellar"), names = t => (t || []).map(x => x.name).sort().join();
+        const r = { onScreen, n: c.maps.length - n0, tavern: !!T1 && JSON.stringify(T1) === snap, tLinks: T1 ? mapLinksOf(c, T1).length : -1, vBack: mapLinksOf(c, V).some(l => l.to === tid), cellar: !!C };
+        if (!C) return r;
+        let draft = null; try { draft = JSON.parse(localStorage.getItem("dmforge.mapdraft.v1")).rec.id; } catch { }
+        const fs = fogStoreRead();
+        Object.assign(r, { newId: C.id !== tid, ids: [currentMap.id, currentMap.rec.id, currentMap.params.id].every(v => v === C.id), draft: draft === C.id, key: HOST.key === "drawn|" + C.id && liveMapId(currentMap) === HOST.key, cTok: names(C.tokens), tTok: names(T1 && T1.tokens), cLabel: (C.labels || []).some(l => l.text === "Wine racks"), tLabel: (T1 && T1.labels || []).some(l => l.text === "Wine racks"), cLinks: C.links, fogNew: names(fs[HOST.key] && fs[HOST.key].k), fogOld: !!fs[key0], entry: (mapEntryFor(c, currentMap) || {}).id === C.id });
+        /* saved again without a new name: the same entry; and its links stay */
+        $("#mapSave").click(); c = Store.get(cid); r.again = c.maps.length - n0;
+        const C1 = c.maps.find(m => m.id === C.id), cs = mapStairsOfEntry(C1)[0];
+        mapLinkSet(c, C1, cs.x, cs.y, V, g.vdn.x, g.vdn.y); tokAdd("Cat", "npc"); tokChanged();
+        $("#mapSave").click(); c = Store.get(cid); const C2 = c.maps.find(m => m.id === C.id), T2 = c.maps.find(m => m.id === tid);
+        Object.assign(r, { again2: c.maps.length - n0, c2Links: C2 ? mapLinksOf(c, C2).length : -1, c2Tok: names(C2 && C2.tokens), tStill: !!T2 && JSON.stringify(T2) === snap, cid: C.id, vid: V.id });
+        return r;
+      }, [F.a, G]);
+      const told1 = await dm.evaluate(() => toastLog.slice());
+      check("review 1: a drawn map saved under a new name is added as a new map; the first one keeps its drawing, tokens and links", !R.err && R.onScreen && R.n === 1 && R.cellar && R.tavern && R.tLinks === 1 && R.vBack && R.tTok === "Barkeep" && !R.tLabel, JSON.stringify(R));
+      check("review 1: the new copy has its own id, the new drawing and the tokens, and starts with no links", R.newId && R.cLabel && R.cTok === "Barkeep,Rat" && R.cLinks === undefined, JSON.stringify(R));
+      check("review 1: the map on screen is the new copy from then on (its id, the editor's draft, the fog and tokens kept on this computer)", R.ids && R.draft && R.key && R.fogNew === "Barkeep,Rat" && R.fogOld && R.entry, JSON.stringify(R));
+      check("review 1: saving it again without renaming updates that one entry and keeps its links", R.again === 1 && R.again2 === 1 && R.c2Links === 1 && R.c2Tok === "Barkeep,Cat,Rat" && R.tStill && told1.some(t => /Map saved to/.test(t)) && told1.some(t => /Map updated in/.test(t)), JSON.stringify({ R, told1 }));
+
+      // ---- 5. deleting a linked map on the Tracker's Maps list unlinks the stairs that led to it
+      const K = await dm.evaluate(async r => {
+        const cid = Portal.linkedTrackerId(); let c = Store.get(cid); const V = c.maps.find(m => m.id === r.vid), had = (V.links || []).some(l => l.to === r.cid);
+        activeId = cid; subTab = "maps"; location.hash = "tracker"; renderTracker(); await new Promise(f => setTimeout(f, 100));
+        const btn = document.querySelector(`[data-del="maps"][data-id="${r.cid}"]`); if (!btn) return { err: "no delete button", had };
+        btn.click(); await new Promise(f => setTimeout(f, 100)); $("#modalYes").click(); await new Promise(f => setTimeout(f, 200));
+        c = Store.get(cid); const V2 = c.maps.find(m => m.id === r.vid);
+        const out = { had, gone: !c.maps.some(m => m.id === r.cid), raw: (V2.links || []).filter(l => l.to === r.cid).length, read: mapLinksOf(c, V2).filter(l => l.to === r.cid).length, others: mapLinksOf(c, V2).length };
+        location.hash = "map"; return out;
+      }, R);
+      check("review 5: deleting a linked map on the Tracker's Maps list removes the link from the map it was linked to, and leaves that map's other links", !K.err && K.had && K.gone && K.raw === 0 && K.read === 0 && K.others >= 1, JSON.stringify(K));
+      await dm.waitForTimeout(900);
+    });
+
     check("no page errors", errs.length === 0, errs.join(" | "));
   } finally { await browser.close(); srv.kill(); }
   console.log(fails ? `\n${fails} FAILED` : "\nAll live table stage 5C checks passed"); process.exit(fails ? 1 : 0);

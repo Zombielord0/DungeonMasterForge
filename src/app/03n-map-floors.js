@@ -33,20 +33,47 @@ function mapStairsOfEntry(m) {
       for (const ic of Array.isArray(m.icons) ? m.icons.slice(0, 500) : []) add(ic, 0, W, H);
       return out;
     }
-    const key = mapEntryKey(m); if (MAP_STAIR_CACHE.has(key)) return MAP_STAIR_CACHE.get(key);
-    const d = generateDungeon({ ...m, seed: String(m.seed == null ? "" : m.seed).trim().toUpperCase(), rooms: Math.min(clamp(parseInt(m.rooms) || 10, 4, 24), MAP_ROOM_CAP[m.size] || 24) });
+    /* everything generateDungeon reads: the seed, theme, size and rooms (the key), and the party's level and size, which
+       decide the encounters rolled before the stairs are placed */
+    const level = clamp(parseInt(m.level) || 1, 1, 20), party = clamp(parseInt(m.party) || 4, 1, 8);
+    const key = mapEntryKey(m) + "|" + level + "|" + party; if (MAP_STAIR_CACHE.has(key)) return MAP_STAIR_CACHE.get(key);
+    const d = generateDungeon({ ...m, level, party, seed: String(m.seed == null ? "" : m.seed).trim().toUpperCase(), rooms: Math.min(clamp(parseInt(m.rooms) || 10, 4, 24), MAP_ROOM_CAP[m.size] || 24) });
     for (const o of d.rooms) for (const ic of o.icons || []) add(ic, o.num || 0, d.W, d.H);
     if (MAP_STAIR_CACHE.size > 60) MAP_STAIR_CACHE.clear();
     MAP_STAIR_CACHE.set(key, out);
   } catch { /* a saved map that can't be rebuilt has no stairs to link */ }
   return out;
 }
-/* the campaign's saved entry for the map that is open: the same key; of several copies, the one that has links, then the same name */
+/* the campaign's saved entry for the map that is open. Several entries can be the same map (a duplicate, the same dungeon
+   at another level): the one the DM opened or saved last, then the one with the open map's name, then one that has links */
 function mapEntryFor(c, d) {
   if (!c || !d || !Array.isArray(c.maps)) return null;
   const key = fogKey(d.params), name = String(d.params.name || "");
   const same = c.maps.filter(m => m && typeof m === "object" && typeof m.id === "string" && mapEntryKey(m) === key);
-  return same.find(m => Array.isArray(m.links) && m.links.length && (m.name || "") === name) || same.find(m => Array.isArray(m.links) && m.links.length) || same.find(m => (m.name || "") === name) || same[0] || null;
+  const linked = m => Array.isArray(m.links) && m.links.length > 0, named = same.filter(m => (m.name || "") === name);
+  return (MAPSAVED.key === key && same.find(m => m.id === MAPSAVED.id)) || named.find(linked) || named[0] || same.find(linked) || same[0] || null;
+}
+/* A linked map is saved again (old: its entry, next: what replaces it). Each link stays on its staircase: where the stairs
+   are where they were it is kept; where they moved (a generated map at another level, a drawn map redrawn) it goes to the
+   staircase of the same direction in the same room, or to the only one of that direction when there was only one, and the
+   way back on the other map is moved with it. A link whose staircase is gone is removed at both ends.
+   Returns { links: next's links, lost: the names of the maps whose link was removed } for the caller to tell the DM. */
+function mapLinksCarry(c, old, next) {
+  const out = { links: [], lost: [] }; if (!c || !old || !Array.isArray(old.links)) return out;
+  const before = mapStairsOfEntry(old), after = mapStairsOfEntry(next), used = new Set(), at = s => s.x + "," + s.y, good = mapLinksOf(c, old), place = new Map();
+  for (const l of good) { const s = after.find(t => t.x === l.x && t.y === l.y && t.dir === l.dir); if (s) { place.set(l, s); used.add(at(s)); } }
+  for (const l of good) {
+    let s = place.get(l);
+    if (!s) {
+      const free = after.filter(t => t.dir === l.dir && !used.has(at(t))), room = l.room ? free.filter(t => t.room === l.room) : [];
+      s = room.sort((a, b) => Math.hypot(a.x - l.x, a.y - l.y) - Math.hypot(b.x - l.x, b.y - l.y))[0] || (!l.room && free.length === 1 && before.filter(t => t.dir === l.dir).length === 1 ? free[0] : null);
+      if (s) used.add(at(s));
+    }
+    const back = (Array.isArray(l.target.links) ? l.target.links : []).find(q => q && q.to === old.id && q.x === l.tx && q.y === l.ty);
+    if (s) { out.links.push({ x: s.x, y: s.y, to: l.to, tx: l.tx, ty: l.ty }); if (back) { back.tx = s.x; back.ty = s.y; } }
+    else { out.lost.push(l.target.name || "Untitled map"); if (back) l.target.links = l.target.links.filter(q => q !== back); }
+  }
+  return out;
 }
 /* a saved map's links that still hold: well-formed, the other map is still in this campaign (and is another map), and both
    staircases still exist. One link a staircase. Each comes with the other map's entry and this staircase's direction. */
@@ -115,7 +142,9 @@ function mapFloorsUi() {
     const opts = others.map(o => o.st.map(t => { const v = `${o.m.id}|${t.x}|${t.y}`; return `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(o.m.name || "Untitled map")}: ${esc(mapStairText(t).toLowerCase())}</option>`; }).join("")).join("");
     return `<div class="map-floor-row"><label for="mapFloor${i}">${esc(mapStairText(s))} lead to</label><select id="mapFloor${i}" data-floor="${s.x},${s.y}" aria-label="${esc(mapStairText(s))} lead to" autocomplete="off"><option value="">Not linked</option>${opts}</select></div>`;
   }).join("");
-  set(head + rows + `<p class="hint" style="margin:0">Linked stairs give you a “Take the party” button in Run. Players never see the links.</p>`);
+  /* a generated map's stairs move with the party's level and size: the box shows the saved entry's, so say when the map on screen differs */
+  const moved = d.kind !== "drawn" && (+entry.level !== +d.params.level || +entry.party !== +d.params.party);
+  set(head + rows + `<p class="hint" style="margin:0">${moved ? "These are the stairs as this map was last saved. Save it again to link the stairs as they are now. " : ""}Linked stairs give you a “Take the party” button in Run. Players never see the links.</p>`);
 }
 $("#mapFloors").addEventListener("change", e => {
   const s = e.target.closest("select[data-floor]"); if (!s) return;

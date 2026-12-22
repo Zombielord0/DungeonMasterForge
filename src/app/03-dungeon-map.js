@@ -714,6 +714,7 @@ function mapOpenSaved(m, campaignId) {
       m = { ...m, tokens: m.tokens.map(t => t.campaignId ? { ...t, campaignId } : t) };
     }
   }
+  mapSavedIs(m);
   mapShowBuild(); /* the tab's mode (03e-map-modes.js): a map opened from a card, the Tracker or the World shows in Build */
   if (m.kind === "image") return imgOpenSaved(m);
   if (m.kind === "drawn") { medStop(); fogSeedFromSaved(m, fogKey(m)); medOpen(m); return; }
@@ -762,19 +763,48 @@ function mapEntryNow(c = curCampForMap()) {
   if (fogPart.tokens) fogPart.tokens = mapCampaignTokens(fogPart.tokens, c);
   return { ...rec, id: uid("m"), saved: Date.now(), ...fogPart };
 }
+/* the saved entry the DM opened or saved last (its key and id), so of several saved copies of one map the open one is known */
+const MAPSAVED = { key: "", id: "" };
+function mapSavedIs(m) { if (m && typeof m === "object" && typeof m.id === "string" && m.kind !== "image") { MAPSAVED.key = mapEntryKey(m); MAPSAVED.id = m.id; } }
+/* The drawn map on screen becomes a map of its own under a new id (it was saved under a new name): its record, the editor's
+   draft and undo steps, and a copy of the fog, tokens and lighting kept on this computer. The map it came from keeps its own. */
+function mapDrawnReId(d, nid) {
+  const k0 = fogKey(d.params); if (HOST.key === k0 && HOST.fog) fogSaveLocal();
+  d.id = d.rec.id = d.params.id = nid; d.params.seed = nid;
+  const k1 = fogKey(d.params), e0 = fogStoreRead()[k0];
+  if (e0) fogStorePut(k1, e0.f, e0.s || [], e0.k, e0.l, e0.v);
+  if (HOST.key === k0) { HOST.key = k1; LIVE_LC = null; }
+  if (typeof LIVE !== "undefined" && LIVE.mapId === k0) LIVE.mapId = k1;
+  const re = t => { try { const r = JSON.parse(t); r.id = nid; return JSON.stringify(r); } catch { return t; } };
+  MED.undo = MED.undo.map(re); MED.redo = MED.redo.map(re);
+  if (medDraftOf === d) medSaveDraft();
+  drawMapDM(); if (HOST.on) hostSend(); if (typeof LIVE !== "undefined" && LIVE.role === "dm") liveRefresh();
+}
 $("#mapSave").addEventListener("click", () => {
   const id = $("#mapCampaign").value; const c = Store.get(id);
   if (!c || !currentMap) { toast("Create a campaign first"); return; }
   c.maps = c.maps || [];
-  let entry = mapEntryNow(c);
-  /* stage 5C: a drawn map's saved entry keeps the drawn map's own id (when no other map of this campaign has it), so the map on
-     screen is that entry: saving it again updates it, and the stairs linked to it (links) stay linked */
-  const drawn = currentMap.kind === "drawn" && typeof currentMap.id === "string" && !!currentMap.id;
-  if (drawn && !c.maps.some(x => x && x.id === currentMap.id && x.kind !== "drawn")) entry = { ...entry, id: currentMap.id };
-  const same = c.maps.findIndex(x => x && fogKey(x) === fogKey(entry) && (drawn || (x.name || "") === (entry.name || "")));
+  let entry = mapEntryNow(c), same = -1;
+  const d = currentMap, drawn = d.kind === "drawn" && typeof d.id === "string" && !!d.id, name = entry.name || "";
+  if (drawn) {
+    /* stage 5C: a drawn map's saved entry has the drawn map's own id, so the map on screen is that entry: saved again under
+       the same name it updates the entry (and stairs linked to it stay linked). Under a NEW name it is saved as a new map
+       with a new id, which the map on screen takes; the entry it came from is left exactly as it was (review, 2026-12-22). */
+    const mine = c.maps.findIndex(x => x && x.id === d.id);
+    if (mine < 0) entry = { ...entry, id: d.id };
+    else if (c.maps[mine].kind === "drawn" && (c.maps[mine].name || "") === name) same = mine;
+    else mapDrawnReId(d, entry.id);
+  } else same = c.maps.findIndex(x => x && fogKey(x) === fogKey(entry) && (x.name || "") === name);
   /* the same map saved again updates its entry (with the fog and tokens now) instead of piling up copies (QA 2026-12-19) */
-  if (same >= 0) { const old = c.maps[same]; c.maps[same] = { ...entry, id: old.id, ...(Array.isArray(old.links) ? { links: old.links } : {}) }; mapLinksPrune(c); Store.save(c); toast(`Map updated in “${c.name}”`); if (activeId === id) renderTracker(); return; }
-  c.maps.unshift(entry);
+  if (same >= 0) {
+    const old = c.maps[same], next = { ...entry, id: old.id }, kept = mapLinksCarry(c, old, next); /* links follow stairs that moved */
+    if (kept.links.length) next.links = kept.links;
+    c.maps[same] = next; mapLinksPrune(c); Store.save(c); mapSavedIs(next);
+    const lost = [...new Set(kept.lost)];
+    toast(`Map updated in “${c.name}”.` + (lost.length ? ` The stairs moved, so the link${lost.length > 1 ? "s" : ""} to ${lost.map(n => `“${n}”`).join(" and ")} ${lost.length > 1 ? "were" : "was"} removed.` : ""));
+    if (activeId === id) renderTracker(); return;
+  }
+  c.maps.unshift(entry); mapSavedIs(entry);
   Store.save(c); toast(`Map saved to “${c.name}”`); if (activeId === id) renderTracker();
 });
 /* World places: which place the map on screen belongs to (set when it's opened from the World tab) */

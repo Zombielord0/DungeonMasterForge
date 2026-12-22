@@ -622,7 +622,7 @@ liveOn("nope", m => {
   if (LIVE.role !== "player") return;
   /* stage 5B: an End turn the DM's page refused (one answer for every reason) */
   if (m && m.what === "turn") { LIVEV.endTurnAt = 0; liveHud(); if (typeof toast === "function") toast("You can't end the turn right now."); return; }
-  if (m && (m.what === "door" || m.what === "draw")) { liveMoreRefused(m.what); return; } /* stage 5C */
+  if (m && (m.what === "door" || m.what === "draw")) { liveMoreRefused(m.what, m.n); return; } /* stage 5C */
   LIVEV.pending = null; LIVEV.drag = null; liveRedraw();
   /* an area refused (its id is empty) soon after one was sent */
   const area = !!(m && m.id === "" && LIVEV.areaAt && Date.now() - LIVEV.areaAt < 5000); if (area) LIVEV.areaAt = 0;

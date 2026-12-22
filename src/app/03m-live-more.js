@@ -8,13 +8,15 @@
 
 /* ---- the DM's side: one refusal for everything ---- */
 const LIVE_MORE_NOPE_AT = new Map(); /* uid|what -> when the last over-the-limit answer went */
-function liveMoreNope(uid, what, limited) {
+/* n: the short id a player gave their own stroke, echoed so their page takes just that stroke away. It is the player's own
+   value and says nothing about the table; the answer is otherwise the same for every reason. */
+function liveMoreNope(uid, what, limited, n) {
   if (limited) {
     const k = uid + "|" + what, now = Date.now(); if (now - (LIVE_MORE_NOPE_AT.get(k) || 0) < 1000) return;
     if (LIVE_MORE_NOPE_AT.size > 400) LIVE_MORE_NOPE_AT.clear();
     LIVE_MORE_NOPE_AT.set(k, now);
   }
-  liveSend(uid, { t: "nope", id: "", why: "blocked", what });
+  liveSend(uid, n ? { t: "nope", id: "", why: "blocked", what, n } : { t: "nope", id: "", why: "blocked", what });
 }
 
 /* ---- doors ---- */
@@ -139,10 +141,16 @@ function liveOnDraw(uid, m) {
   for (let i = 0; i + 3 < ok.p.length; i += 2) if (!liveDrawSegOk(fog, d.W, d.H, ok.p[i], ok.p[i + 1], ok.p[i + 2], ok.p[i + 3])) return false;
   return !!liveDrawAdd(uid, ok.c, ok.p, m.map);
 }
+/* a player's own id for a stroke: a short lower-case code or nothing (anything else is never sent back) */
+function liveStrokeN(v) { return typeof v === "string" && /^[a-z0-9]{1,8}$/.test(v) ? v : ""; }
+/* { t:"draw", map, c, p, n }: an accepted stroke is acknowledged to its author alone ({ t:"marks", ok:[n] }); a refused one
+   gets the one answer with the same n; one over the rate limit usually gets no answer at all */
 liveOn("draw", (m, uid) => {
   if (LIVE.role !== "dm" || LIVE.peers.get(uid)?.state !== "open") return;
-  if (!liveRate(uid, "draw")) { liveMoreNope(uid, "draw", true); return; }
-  if (!liveOnDraw(uid, m)) liveMoreNope(uid, "draw");
+  const n = liveStrokeN(m && m.n);
+  if (!liveRate(uid, "draw")) { liveMoreNope(uid, "draw", true, n); return; }
+  if (!liveOnDraw(uid, m)) { liveMoreNope(uid, "draw", false, n); return; }
+  if (n) liveSend(uid, { t: "marks", ok: [n] });
 });
 /* on the DM's map overlay (map units: CS a square, the grid starting at TOP): everyone's strokes, and the one being drawn */
 function liveDrawsDraw(g) {
@@ -208,17 +216,20 @@ function liveSceneMore(m) {
   if (m.draw !== true) delete m.draw;
   if (!m.draw && LIVEV.mode === "draw") { LIVEV.mode = "move"; LIVEV.stroke = null; }
 }
-/* marks: the others' strokes as the DM's page sent them, and this player's own (own: true), each for LIVE_DRAW_MS */
-function liveMarksSweep() { const now = Date.now(); LIVEV.marks = LIVEV.marks.filter(s => now - s.at < LIVE_DRAW_MS); }
+/* marks: the others' strokes as the DM's page sent them, and this player's own (own: true), each for LIVE_DRAW_MS. An own
+   stroke waits (pend) until the DM's page acknowledges it; one that is never answered goes after LIVE_DRAW_WAIT */
+const LIVE_DRAW_WAIT = 2500;
+function liveMarksSweep() { const now = Date.now(); LIVEV.marks = LIVEV.marks.filter(s => now - s.at < LIVE_DRAW_MS && !(s.own && s.pend && now - s.at > LIVE_DRAW_WAIT)); }
 function liveMarksTick() {
   if (LIVEV.marksT) return;
   LIVEV.marksT = setTimeout(() => { LIVEV.marksT = 0; liveMarksSweep(); liveRedraw(); if (LIVEV.marks.length) liveMarksTick(); }, 500);
 }
-/* { t:"marks", add:[{ id, k, c, p, age }] } | { t:"marks", del:[ids] } | { t:"marks", clear:true }: only from the DM's page,
+/* { t:"marks", add:[{ id, k, c, p, age }] } | { t:"marks", del:[ids] } | { t:"marks", clear:true } | { t:"marks", ok:[n] }: only from the DM's page,
    and every stroke is checked again here before it is drawn */
 liveOn("marks", (m, uid) => {
   const sc = LIVEV.scene; if (LIVE.role !== "player" || uid !== "dm" || !m || !sc) return;
   if (m.clear === true) LIVEV.marks = [];
+  if (Array.isArray(m.ok)) for (const v of m.ok.slice(0, 20)) { const n = liveStrokeN(v), s = n ? LIVEV.marks.find(x => x.own && x.n === n) : null; if (s) s.pend = false; }
   if (Array.isArray(m.del)) for (const id of m.del.slice(0, 200)) if (typeof id === "string" && id.length <= 16) LIVEV.marks = LIVEV.marks.filter(s => s.own || (s.id !== id && !s.id.startsWith(id + "~")));
   if (Array.isArray(m.add)) for (const a of m.add.slice(0, 40)) {
     if (!a || typeof a !== "object" || typeof a.id !== "string" || !/^[a-z0-9]{2,16}(~\d{1,2})?$/.test(a.id)) continue;
@@ -261,8 +272,9 @@ function liveStrokeSend(w) {
   r.n = Math.min(6, r.n + (now - r.at) / 700); r.at = now;
   if (r.n < 1) { if (typeof toast === "function") toast("Give it a moment before drawing more."); return; }
   r.n -= 1;
-  liveSend("dm", { t: "draw", map: sc.map.id, c: ok.c, p: ok.p });
-  LIVEV.marks.push({ id: "own" + (LIVEV.markN = (LIVEV.markN || 0) + 1), k: "", c: ok.c, p: ok.p, at: now, own: true });
+  const a = new Uint8Array(6); crypto.getRandomValues(a); const n = [...a].map(b => (b % 36).toString(36)).join("");
+  liveSend("dm", { t: "draw", map: sc.map.id, c: ok.c, p: ok.p, n });
+  LIVEV.marks.push({ id: "own" + n, n, k: "", c: ok.c, p: ok.p, at: now, own: true, pend: true });
   const mine = LIVEV.marks.filter(s => s.own); if (mine.length > LIVE_DRAW_EACH) LIVEV.marks.splice(LIVEV.marks.indexOf(mine[0]), 1);
   liveMarksTick();
 }
@@ -313,8 +325,9 @@ function liveMoreHud() {
   db.hidden = !o; if (o) { db.textContent = o.open ? "🚪 Close door" : "🚪 Open door"; db.disabled = Date.now() - (LIVEV.doorAt || 0) < 1000; }
 }
 /* the DM's page said no (one answer for every reason) */
-function liveMoreRefused(what) {
-  if (what === "draw") { const now = Date.now(); LIVEV.marks = LIVEV.marks.filter(s => !s.own || now - s.at > 3000); liveRedraw(); if (typeof toast === "function") toast("That drawing wasn't allowed."); return; }
+function liveMoreRefused(what, n) {
+  /* only the stroke that was refused goes (by the id this page gave it); one that was never answered goes by itself */
+  if (what === "draw") { n = liveStrokeN(n); if (n) LIVEV.marks = LIVEV.marks.filter(s => !(s.own && s.n === n)); liveRedraw(); if (typeof toast === "function") toast("That drawing wasn't allowed."); return; }
   LIVEV.doorAt = 0; liveHud(); if (typeof toast === "function") toast("You can't open or close that door right now.");
 }
 $("#liveDraw").addEventListener("click", () => { if (!LIVEV.scene || LIVEV.scene.draw !== true) return; LIVEV.mode = "draw"; LIVEV.drag = null; LIVEV.areaDraft = null; liveRulerEnd(); liveHud(); liveRedraw(); });
