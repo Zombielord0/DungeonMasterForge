@@ -19,7 +19,9 @@
     "key": "giant ape",
     "name": "Giant Ape",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Giant Ape, creature type beast, size huge. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/giant-ape-82f1c0cec489.webp",
+    "sha256": "0dbbb70f412c297d98a7a3e2018606977b4e58b0abd1f0ce9f4a5785752a65c1"
   },
   {
     "key": "giant armadillo",
