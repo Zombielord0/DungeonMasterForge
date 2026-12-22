@@ -6,10 +6,11 @@ const LIVE_PICS = new Map(); /* picture id -> data URL, filled as scenes are bui
 const LIVE_MOVE_GRANTS = new Map(); /* token id -> Set of player uids; only this live session */
 const LIVE_PLAYER_NAMES = new Map(); /* players who have joined this session, retained across reconnects */
 const LIVE_MOVE_TOKEN_NAMES = new Map(); /* names for grants when the DM changes maps */
+const LIVE_BLOCK_OK = new Set(); /* removed players the current server session has been told about (liveBlockSync) */
 const LIVE_REMOVED = new Map(); /* uid -> name of players the DM removed this session (the server refuses their offers); cleared on Go live and End */
 /* token id -> { stamp, ft, dash }: feet moved by players and Dashes taken in the turn named by stamp. The DM's own drags never count */
 const LIVE_MOVED = new Map();
-function liveMoveReset() { LIVE.enforce = false; LIVE_MOVED.clear(); LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); liveRulersReset(); liveAreasReset(); liveBubblesReset(); }
+function liveMoveReset() { LIVE.enforce = false; LIVE_MOVED.clear(); LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); LIVE_BLOCK_OK.clear(); liveRulersReset(); liveAreasReset(); liveBubblesReset(); }
 /* the one clean-up point for a player who is removed: everything this session holds for them, their rulers and areas included */
 function liveForget(uid) {
   uid = String(uid);
@@ -86,7 +87,9 @@ const LIVE_OBJ_IDS = new WeakMap(); let liveObjN = 0;
 function liveObjId(o) { if (!o || typeof o !== "object") return 0; let n = LIVE_OBJ_IDS.get(o); if (!n) LIVE_OBJ_IDS.set(o, n = ++liveObjN); return n; }
 function livePicBase(d) {
   if (d.kind !== "image" && !d._base) d._base = new Map(); /* mapBase would make it on first use: made here so its identity is known before */
-  return [liveMapId(d), d.W + "x" + d.H, d.params.style || "", [...HOST.found].sort().join(";"), liveObjId(d), liveObjId(d._base)].join("|");
+  /* an imported picture's grid: its square size and offset decide which pixels each square holds */
+  const grid = d.kind === "image" ? [d.px, d.ox, d.oy].join(",") : "";
+  return [liveMapId(d), d.W + "x" + d.H, d.params.style || "", [...HOST.found].sort().join(";"), liveObjId(d), liveObjId(d._base), grid].join("|");
 }
 /* the smallest rectangle of whole squares holding every square that is visible now and isn't in the player's picture yet, or null */
 function livePatchRect(have, now, W, H) {
@@ -777,7 +780,7 @@ async function liveRemove(uid) {
   if (!liveHostCurrent()) return false;
   const r = await Portal.api(livePath("/block"), { method: "PUT", body: { sid: LIVE.sid, uid, on: true } });
   if (!r.ok) { toast("Couldn't remove them. Try again."); return false; }
-  LIVE_REMOVED.set(uid, name); liveForget(uid);
+  LIVE_REMOVED.set(uid, name); LIVE_BLOCK_OK.add(uid); liveForget(uid);
   const peer = LIVE.peers.get(uid);
   if (peer) {
     liveSend(uid, { t: "removed" });
@@ -791,15 +794,35 @@ async function liveRemove(uid) {
   liveRefresh(); liveUi();
   return true;
 }
+/* Stage 5A: the server's removed list belongs to one session. A table resumed after a reload is a new session, so every
+   removed player it hasn't been told about is sent again: before the first offers are read (liveHostStart), and on each
+   heartbeat while one failed. Until the server knows, the DM's page itself answers no offer from them (liveAnswer). */
+let liveBlockBusy = false;
+async function liveBlockSync() {
+  if (liveBlockBusy || LIVE.role !== "dm" || !LIVE.sid || !LIVE.camp) return;
+  liveBlockBusy = true;
+  try {
+    const sid = LIVE.sid, cid = LIVE.camp;
+    for (const uid of [...LIVE_REMOVED.keys()]) {
+      if (LIVE_BLOCK_OK.has(uid)) continue;
+      const r = await Portal.api(livePath("/block", cid), { method: "PUT", body: { sid, uid, on: true } });
+      if (LIVE.role !== "dm" || LIVE.sid !== sid) return;
+      if (!r.ok) continue; /* stays removed here; told again on the next heartbeat */
+      if (LIVE_REMOVED.has(uid)) LIVE_BLOCK_OK.add(uid);
+      else await Portal.api(livePath("/block", cid), { method: "PUT", body: { sid, uid, on: false } }); /* let back in meanwhile */
+    }
+  } catch (e) { console.error("live block", e); }
+  finally { liveBlockBusy = false; }
+}
 /* Let back in: the server takes them off its list; they join again from their own screen */
 async function liveUnblock(uid) {
   uid = String(uid || "");
   if (!liveHostCurrent() || !LIVE_REMOVED.has(uid)) return false;
   const r = await Portal.api(livePath("/block"), { method: "PUT", body: { sid: LIVE.sid, uid, on: false } });
   if (!r.ok) { toast("Couldn't let them back in. Try again."); return false; }
-  const name = LIVE_REMOVED.get(uid); LIVE_REMOVED.delete(uid);
+  const name = LIVE_REMOVED.get(uid); LIVE_REMOVED.delete(uid); LIVE_BLOCK_OK.delete(uid);
   LIVE_PLAYER_NAMES.set(uid, name); /* listed as "left" until they join again */
-  liveUi();
+  liveUi(); liveResumeSave();
   return true;
 }
 function livePermUi() {
@@ -869,8 +892,9 @@ $("#liveEnforce").addEventListener("click", () => { LIVE.enforce = !LIVE.enforce
    tab, back within 3 minutes as the same DM of the same campaign, opens the same map in Run and goes live again by itself;
    the players' pages rejoin by themselves. The one-session settings come back with it: the movement lock, Enforce speed,
    Blackout, movement grants, and the spell areas that are the DM's or pinned (a player's pinned area keeps its owner).
-   The removed list lives with the server's session, so it isn't brought back. The DM's End, a closed table and a takeover
-   remove the snapshot: a DM who pressed End never resumes. Tab-only state: never in backups. */
+   The removed players come back too: the server's list belongs to the old session, so the new one is told again before
+   any offer is answered (liveBlockSync). The DM's End, a closed table, a takeover and signing out remove the snapshot: a
+   DM who pressed End never resumes. Tab-only state: never in backups. */
 const LIVE_RESUME_KEY = "dmforge.liveResume.v1.", LIVE_RESUME_MS = 3 * 60 * 1000;
 let liveResumeLast = "", liveResumeAt = 0, liveResumeGen = null;
 function liveResumeKey() { const u = window.Portal && Portal.userId && Portal.userId(); return u ? LIVE_RESUME_KEY + u : null; }
@@ -879,7 +903,8 @@ function liveResumeSnap() {
   const map = LIVE.mapId || liveMapId(d);
   /* a generated map is rebuilt from its settings, so one that was never saved can still be opened again */
   if (liveMapId(d) === map && d.kind !== "image" && d.kind !== "drawn") liveResumeGen = { map, gen: { ...d.params } };
-  const s = { v: 1, camp: LIVE.camp, tracker: LIVE.tracker, map, locked: !!LIVE.locked, enforce: !!LIVE.enforce, blackout: !!LIVE.blackout, grants: [], areas: [] };
+  const s = { v: 1, camp: LIVE.camp, tracker: LIVE.tracker, map, locked: !!LIVE.locked, enforce: !!LIVE.enforce, blackout: !!LIVE.blackout, grants: [], areas: [], removed: [] };
+  for (const [u, name] of LIVE_REMOVED) if (s.removed.length < 100) s.removed.push({ uid: u, name });
   if (liveResumeGen && liveResumeGen.map === map) s.gen = liveResumeGen.gen;
   for (const [tok, players] of LIVE_MOVE_GRANTS) for (const u of players) if (s.grants.length < 60) s.grants.push({ tok, uid: u, name: LIVE_PLAYER_NAMES.get(u) || "Player" });
   for (const a of LIVE_AREAS) if (a.owner === "dm" || a.pin) s.areas.push({ ...liveAreaShown(a), map: a.map, owner: a.owner, stamp: a.stamp || null, pin: !!a.pin });
@@ -908,8 +933,10 @@ function liveResumeApply(s) {
   const d = currentMap; if (!d) return;
   LIVE.locked = s.locked === true; LIVE.enforce = s.enforce === true; LIVE.blackout = s.blackout === true;
   const toks = mapCampaignTokens(), str = (v, n) => typeof v === "string" && v.length > 0 && v.length <= n;
+  /* removed players stay removed: the new session is told before any offer is answered (liveHostStart, liveBlockSync) */
+  for (const r of Array.isArray(s.removed) ? s.removed.slice(0, 100) : []) if (r && str(r.uid, 120)) LIVE_REMOVED.set(r.uid, liveCleanText(r.name, 40) || "Player");
   for (const g of Array.isArray(s.grants) ? s.grants.slice(0, 60) : []) {
-    if (!g || !str(g.tok, 80) || !str(g.uid, 120)) continue;
+    if (!g || !str(g.tok, 80) || !str(g.uid, 120) || LIVE_REMOVED.has(g.uid)) continue;
     const t = toks.find(t => String(t.id) === g.tok); if (!t) continue;
     let set = LIVE_MOVE_GRANTS.get(g.tok); if (!set) LIVE_MOVE_GRANTS.set(g.tok, set = new Set());
     set.add(g.uid); LIVE_MOVE_TOKEN_NAMES.set(g.tok, String(t.name)); LIVE_PLAYER_NAMES.set(g.uid, liveCleanText(g.name, 40) || "Player");
@@ -921,17 +948,30 @@ function liveResumeApply(s) {
     LIVE_AREAS.push({ id: a.id, ...c, map: a.map, by: owner === "dm" ? "DM" : liveCleanText(a.by, 40) || "Player", owner, stamp: str(a.stamp, 160) ? a.stamp : null, pin: a.pin === true });
   }
 }
-/* the saved map with this id (the linked campaign's first), else the generated map's own settings */
+/* The map as it was live, not an older saved copy: a generated map from the settings in the snapshot (its look, name and
+   level as they were), a drawn map from the editor's draft when that is the same map, otherwise the saved map with this
+   id (the linked campaign's first). */
 async function liveResumeOpenMap(s) {
   const idOf = m => { try { return fogKey(m); } catch { return null; } };
-  const own = "c:" + s.tracker, pick = mapLibAll().filter(x => idOf(x.m) === s.map).sort((a, b) => (b.from === own) - (a.from === own))[0];
-  if (pick) await pick.open();
-  else if (s.gen && typeof s.gen === "object" && idOf(s.gen) === s.map) {
+  const draft = typeof medDraft === "function" ? medDraft() : null;
+  if (s.gen && typeof s.gen === "object" && idOf(s.gen) === s.map) {
     const g = s.gen, t = (v, n) => String(v == null ? "" : v).slice(0, n);
+    mapShowBuild(); medStop();
     setMapForm({ style: t(g.style, 40), name: t(g.name, 60), theme: t(g.theme, 40), size: t(g.size, 20), rooms: +g.rooms || 10, level: +g.level || 1, party: +g.party || 4, seed: t(g.seed, 60) });
     HOST.key = null; renderMap();
   }
+  else if (draft && draft.kind === "drawn" && idOf(draft) === s.map) medOpen(draft);
+  else {
+    const own = "c:" + s.tracker, pick = mapLibAll().filter(x => idOf(x.m) === s.map).sort((a, b) => (b.from === own) - (a.from === own))[0];
+    if (pick) await pick.open();
+  }
   return !!currentMap && liveMapId(currentMap) === s.map;
+}
+const LIVE_RESUME_FAIL = "The live table didn't come back. Press Go live.";
+/* signing out (portal.js): the table ends and nothing is left to resume when someone signs back in on this tab */
+async function liveSignOut() {
+  try { if (LIVE.role === "dm") { await liveHostStop(); LIVE_SENT.clear(); liveUi(); } } catch (e) { console.error("live sign-out", e); }
+  liveResumeClear();
 }
 async function liveResumeGo(s) {
   try {
@@ -939,7 +979,7 @@ async function liveResumeGo(s) {
        old page's goodbye has ended it; that goodbye gets a moment to land. One read, up to three times, then nothing more. */
     for (let i = 0; ; i++) {
       const g = await Portal.api(livePath("", s.camp));
-      if (!g.ok || !g.data) { liveResumeClear(); return false; }
+      if (!g.ok || !g.data) { liveResumeClear(); toast(LIVE_RESUME_FAIL); return false; }
       if (!g.data.on) break;
       if (i >= 2) { liveResumeClear(); return false; }
       await new Promise(r => setTimeout(r, 1200));
@@ -958,7 +998,7 @@ async function liveResumeGo(s) {
     /* the party's sheets may still be loading: the scenes are worked out again once they are in (sent only if they changed) */
     for (const ms of [2000, 6000]) setTimeout(liveRefresh, ms);
     return true;
-  } catch (e) { console.error("live resume", e); liveResumeClear(); return false; }
+  } catch (e) { console.error("live resume", e); liveResumeClear(); toast(LIVE_RESUME_FAIL); return false; }
 }
 /* start-up: only when this tab holds a snapshot. Waits on this page's own state (no network) for the sign-in, the campaign and
    the DM's Tracker to load, for at most 30 s */
@@ -967,7 +1007,7 @@ function liveResumeBoot() {
   const t0 = Date.now();
   const tick = () => {
     if (!liveResumeKeys().length || LIVE.role) return; /* ended meanwhile, or the DM was quicker */
-    if (Date.now() - t0 > 30000) { liveResumeClear(); return; }
+    if (Date.now() - t0 > 30000) { liveResumeClear(); if (window.Portal && Portal.userId && Portal.userId()) toast(LIVE_RESUME_FAIL); return; } /* signed in, but the campaign or the Tracker never loaded */
     const P = window.Portal, u = P && P.userId && P.userId();
     if (!u || !P.cloud || !P.campId()) { setTimeout(tick, 250); return; }
     const s = liveResumeRead(LIVE_RESUME_KEY + u);

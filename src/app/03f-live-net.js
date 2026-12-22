@@ -126,6 +126,9 @@ async function liveHostStart() {
   }
   LIVE.role = "dm"; LIVE.sid = r.data.sid; LIVE.camp=cid; LIVE.tracker=tracker; LIVE.mapId = currentMap ? liveMapId(currentMap) : null; LIVE.pauseSaid = false;
   liveBeatStart(); liveWakeSync();
+  /* stage 5A: a resumed table tells the new session who was removed before any waiting offer is answered */
+  if (typeof liveBlockSync === "function") await liveBlockSync();
+  if (LIVE.role !== "dm" || LIVE.sid !== r.data.sid) return;
   await liveFetchOffers();
 }
 async function liveHostStop() {
@@ -167,6 +170,7 @@ async function liveBeat() {
   if (LIVE.role !== "dm" || !LIVE.sid || !LIVE.camp) { liveBeatStop(); return; }
   const sid = LIVE.sid, cid = LIVE.camp;
   if (typeof liveResumeSave === "function") liveResumeSave(true); /* keeps the reload snapshot's time fresh */
+  if (typeof liveBlockSync === "function") liveBlockSync(); /* a removal the server hasn't heard yet is told again */
   const r = await Portal.api(livePath("/beat", cid), { method: "PUT", body: { sid } });
   if (r.status !== 409 || LIVE.role !== "dm" || LIVE.sid !== sid) return;
   const g = await Portal.api(livePath("", cid));
@@ -189,11 +193,13 @@ async function liveFetchOffers() {
   for (const o of r.data.offers) {
     const key = o.uid + "|" + o.sdp;
     if (LIVE.busy.has(key)) continue;
+    if (typeof LIVE_REMOVED !== "undefined" && LIVE_REMOVED.has(o.uid)) continue; /* a removed player is never answered, whatever the server's list says */
     LIVE.busy.add(key);
     try { await liveAnswer(o); } catch (e) { console.error("live answer", e); }
   }
 }
 async function liveAnswer(o) {
+  if (typeof LIVE_REMOVED !== "undefined" && LIVE_REMOVED.has(o.uid)) return;
   const old = LIVE.peers.get(o.uid);
   if (old) {
     /* The server permits one peer per member. Tell a displaced player's other tab/device

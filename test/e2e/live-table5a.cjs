@@ -140,12 +140,38 @@ const counts = p => p.evaluate(() => ({ whole: pics.filter(b => b.id.startsWith(
     });
     check("player: a patch for another picture or map, out of order, off the map or the wrong size is refused, and nothing is drawn", Object.entries(bad).every(([k, v]) => (k === "same" || k === "heads") ? v === true : v === false), JSON.stringify(bad));
 
+    // ---- the player's recovery: a patch that doesn't fit is dropped, the page says hello, and a whole picture comes
+    const cR = await counts(pia), rR = await counts(rex);
+    await dm.evaluate(([B, pia]) => { LIVE_SENT.get(pia).n += 5; /* as if patches had been lost on the way to Pia */ const d = currentMap; for (let y = B.y; y < B.y + B.h; y++) for (let x = B.x; x < B.x + B.w; x++) HOST.fog[y * d.W + x] = 1; tokChanged(); }, [B, piaId]);
+    await pia.waitForFunction(n => pics.filter(b => b.id.startsWith("map:")).length > n, cR.whole, { timeout: 12000 }).catch(() => { });
+    await pia.waitForTimeout(400);
+    const cR2 = await counts(pia), rR2 = await counts(rex), recB = await pia.evaluate(B => ({ mean: meanAt(B.x, B.y, B.w, B.h), n: LIVEV.mapN, last: patches[patches.length - 1].n }), B);
+    check("player: a patch out of order is refused, the page asks again, and a whole picture brings it up to date", cR2.whole === cR.whole + 1 && cR2.patch === cR.patch + 1 && recB.last > 3 && recB.n === 0 && recB.mean > 30, JSON.stringify([cR, cR2, recB]));
+    check("player: the other player, whose patches were in order, just gets the patch", rR2.whole === rR.whole && rR2.patch === rR.patch + 1, JSON.stringify([rR, rR2]));
+    // ---- the player's page bounds what it decodes: at most 16 pictures waiting, and no oversized picture is kept
+    const q = await pia.evaluate(async () => {
+      const mk = (w, h) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; return new Promise(r => cv.toBlob(r, "image/png")); };
+      const small = await mk(4, 4), big = await mk(5000, 2), settle = async () => { await LIVEV.picQ; await new Promise(r => setTimeout(r, 150)); await LIVEV.picQ; };
+      await settle();
+      for (let i = 0; i < 40; i++) liveFire("blob", { t: "blob", id: "tq" + i, blob: small }, "dm");
+      await settle();
+      const kept = [...LIVEV.pics.keys()].filter(k => k.startsWith("tq")).length;
+      liveFire("blob", { t: "blob", id: "tbig", blob: big }, "dm"); liveFire("blob", { t: "blob", id: "tok", blob: small }, "dm"); await settle();
+      const out = { kept, big: LIVEV.pics.has("tbig"), ok: LIVEV.pics.has("tok"), wait: LIVEV.picWait };
+      for (const k of [...LIVEV.pics.keys()]) if (/^t(q\d+|big|ok)$/.test(k)) LIVEV.pics.delete(k);
+      return out;
+    });
+    check("player: at most 16 pictures wait to be decoded, an oversized picture is not kept, and the queue empties", q.kept === 16 && q.big === false && q.ok === true && q.wait === 0, JSON.stringify(q));
+    // ---- an imported picture's grid alignment is part of what makes a picture whole
+    const al = await dm.evaluate(() => { const f = { kind: "image", params: { kind: "image", imgId: "t5a", W: 10, H: 10, name: "T" }, W: 10, H: 10, px: 50, ox: 0, oy: 0 }, a = livePicBase(f); f.ox = 7; const b = livePicBase(f); f.ox = 0; f.oy = 3; const c = livePicBase(f); f.oy = 0; f.px = 48; const e = livePicBase(f); f.px = 50; return { ox: a !== b, oy: a !== c, px: a !== e, back: livePicBase(f) === a }; });
+    check("whole picture: re-aligning an imported map's grid (square size or offset) changes the base, so a whole picture is sent", al.ox && al.oy && al.px && al.back, JSON.stringify(al));
+
     // ---- (d) whole pictures: found secret doors change the base picture
     const c3 = await counts(pia);
     await dm.evaluate(() => { HOST.found.add("1,1"); tokChanged(); });
     await pia.waitForFunction(n => pics.filter(b => b.id.startsWith("map:")).length > n, c3.whole, { timeout: 8000 }).catch(() => { });
     const c4 = await counts(pia);
-    check("whole picture: a found secret door (a new base picture) sends a whole picture, with a new name for its patches", c4.whole === c3.whole + 1 && c4.patch === c3.patch && await pia.evaluate(() => maps.length === 2 && maps[1].rev !== maps[0].rev), JSON.stringify([c3, c4]));
+    check("whole picture: a found secret door (a new base picture) sends a whole picture, with a new name for its patches", c4.whole === c3.whole + 1 && c4.patch === c3.patch && await pia.evaluate(() => maps.length === 3 && maps[2].rev !== maps[1].rev), JSON.stringify([c3, c4]));
 
     // ---- (d) (e) another map, all fogged, with lighting on: each player gets their own patches
     const m2 = await dm.evaluate(() => {
@@ -190,6 +216,8 @@ const counts = p => p.evaluate(() => ({ whole: pics.filter(b => b.id.startsWith(
     // ---- (f) the DM's page reloads mid-table
     const pre = await dm.evaluate(async ([pia, gob]) => {
       const d = currentMap; tokAdd("Goblin", "foe"); const g = HOST.tokens.find(t => t.name === "Goblin"); tokChanged();
+      /* an older saved copy of this map (another name and look): the resume must bring back the map as it was live */
+      const c = Store.get(Portal.linkedTrackerId()); c.maps = c.maps || []; c.maps.push({ ...d.params, id: "m5a-old", name: "Old saved name", style: d.params.style === "blue" ? "parchment" : "blue", saved: Date.now() }); Store.save(c);
       $("#liveLock").click(); $("#liveEnforce").click();
       const granted = liveSetMoveGrant(String(g.id), pia, true);
       const P = HOST.tokens.find(t => t.name === "Pia");
@@ -208,6 +236,8 @@ const counts = p => p.evaluate(() => ({ whole: pics.filter(b => b.id.startsWith(
     const post = await dm.evaluate(([pia, gob]) => ({ role: LIVE.role, sid: LIVE.sid, mode: MAPMODE.m, hash: location.hash, map: currentMap ? liveMapId(currentMap) : null, locked: LIVE.locked, enforce: LIVE.enforce, grant: liveHasMoveGrant(gob, pia), areas: LIVE_AREAS.map(a => a.owner + ":" + a.shape), end: !$("#liveEnd").hidden, lockText: $("#liveLock").textContent, wake: __wake.req, grantUi: $("#liveGrantList").textContent }), [piaId, pre.gob]);
     check("resume: after a reload the DM's page goes live again by itself, on the same map, in Run", post.role === "dm" && !!post.sid && post.sid !== pre.sid && post.mode === "run" && post.hash === "#map" && post.map === pre.map && post.end, JSON.stringify(post));
     check("resume: the movement lock, Enforce speed, the movement grant and the DM's spell area come back (a player's unpinned area doesn't)", post.locked === true && post.enforce === true && post.grant === true && post.areas.join() === "dm:sphere" && /Unlock/.test(post.lockText) && /Goblin/.test(post.grantUi), JSON.stringify(post));
+    const ver = await dm.evaluate(() => ({ name: currentMap.params.name, style: currentMap.params.style || "", saved: (Store.get(Portal.linkedTrackerId()).maps || []).some(m => m.id === "m5a-old") }));
+    check("resume: the map comes back as it was live, not as an older saved copy", ver.saved && ver.name === pre.snap.gen.name && ver.name !== "Old saved name" && ver.style === (pre.snap.gen.style || ""), JSON.stringify(ver));
     check("wake lock: asked for again on the resumed table", post.wake >= 1, JSON.stringify(post.wake));
     await owners();
     for (const p of [pia, rex]) await p.waitForFunction(sid => LIVE.sid === sid && LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open" && window.scene, post.sid, { timeout: 60000 }).catch(() => { });
@@ -220,6 +250,36 @@ const counts = p => p.evaluate(() => ({ whole: pics.filter(b => b.id.startsWith(
     // ---- a snapshot older than 3 minutes, or malformed, is never used
     const old = await dm.evaluate(() => { const k = "dmforge.liveResume.v1." + Portal.userId(), s = JSON.parse(sessionStorage.getItem(k)); const ok = !!liveResumeRead(k); sessionStorage.setItem("t.old", JSON.stringify({ ...s, at: Date.now() - 181000 })); sessionStorage.setItem("t.future", JSON.stringify({ ...s, at: Date.now() + 60000 })); sessionStorage.setItem("t.bad", JSON.stringify({ ...s, camp: 5 })); sessionStorage.setItem("t.junk", "{nope"); const r = { ok, old: liveResumeRead("t.old"), future: liveResumeRead("t.future"), bad: liveResumeRead("t.bad"), junk: liveResumeRead("t.junk") }; for (const x of ["t.old", "t.future", "t.bad", "t.junk"]) sessionStorage.removeItem(x); return r; });
     check("resume: a snapshot over 3 minutes old, from the future or malformed is refused", old.ok && old.old === null && old.future === null && old.bad === null && old.junk === null, JSON.stringify(old));
+
+    // ---- a removed player stays removed after the DM's reload (owner, 2026-12-21)
+    await dm.evaluate(id => { window.confirmBox = () => Promise.resolve(true); return liveRemove(id); }, rexId);
+    await rex.waitForFunction(() => LIVE.why === "removed", null, { timeout: 8000 }).catch(() => { });
+    await dm.waitForTimeout(500);
+    const rm0 = await dm.evaluate(id => ({ snap: (JSON.parse(sessionStorage.getItem("dmforge.liveResume.v1." + Portal.userId())) || {}).removed, sid: LIVE.sid, has: LIVE_REMOVED.has(id) }), rexId);
+    check("removed: the snapshot lists the removed player", rm0.has && Array.isArray(rm0.snap) && rm0.snap.length === 1 && rm0.snap[0].uid === rexId && rm0.snap[0].name === "Rex", JSON.stringify(rm0));
+    await pia.evaluate(() => { window.scene = null; });
+    await dm.reload(); await ready(dm);
+    await dm.waitForFunction(() => typeof LIVE !== "undefined" && LIVE.role === "dm" && LIVE.sid, null, { timeout: 40000 }).catch(() => { });
+    await owners();
+    await pia.waitForFunction(sid => LIVE.sid === sid && LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open" && window.scene, await dm.evaluate(() => LIVE.sid), { timeout: 60000 }).catch(() => { });
+    const rm1 = await dm.evaluate(id => ({ role: LIVE.role, newSid: LIVE.sid, removed: LIVE_REMOVED.get(id), told: LIVE_BLOCK_OK.has(id), row: [...document.querySelectorAll("#livePlayers li")].map(l => l.textContent).join(" | "), unblock: !!document.querySelector(`#livePlayers [data-live-unblock="${CSS.escape(id)}"]`) }), rexId);
+    const srv1 = await rex.evaluate(async () => (await (await fetch("/api/campaigns/" + Portal.campId() + "/live")).json()));
+    check("removed: after the reload the resumed table still lists the player as removed, and the new server session refuses them", rm1.role === "dm" && rm1.newSid !== rm0.sid && rm1.removed === "Rex" && rm1.told && rm1.unblock && srv1.on === true && srv1.sid === rm1.newSid && srv1.removed === true, JSON.stringify([rm1, srv1]));
+    const rj = await rex.evaluate(async () => { const ok = await liveJoin(); liveOverlay(); return { ok, why: LIVE.why, open: !!(LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open"), text: document.querySelector("#livePausedText").textContent }; });
+    check("removed: the removed player cannot rejoin the resumed table, and stays on the \"removed\" cover", rj.ok === false && rj.why === "removed" && !rj.open && /removed you/.test(rj.text) && await dm.evaluate(id => !LIVE.peers.has(id), rexId), JSON.stringify(rj));
+    check("removed: the other player is back on the resumed table", await pia.evaluate(() => !!(LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open" && window.scene)));
+    /* the DM's own guard: an offer from a removed player is never answered, even if the server let it through */
+    const guard = await dm.evaluate(async () => { LIVE_REMOVED.set("zz-guard", "Z"); await liveAnswer({ uid: "zz-guard", name: "Z", sdp: "v=0" }).catch(() => { }); const had = LIVE.peers.has("zz-guard"); LIVE_REMOVED.delete("zz-guard"); return had; });
+    check("removed: the DM's page never answers an offer from a removed player", guard === false);
+    /* a removal the server didn't hear is told again on the heartbeat */
+    const retry = await dm.evaluate(async id => { LIVE_BLOCK_OK.delete(id); await fetch("/api/campaigns/" + Portal.campId() + "/live/block", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ sid: LIVE.sid, uid: id, on: false }) }); await liveBeat(); await new Promise(r => setTimeout(r, 600)); return LIVE_BLOCK_OK.has(id); }, rexId);
+    check("removed: a removal the server hasn't heard is sent again on the heartbeat", retry === true && (await rex.evaluate(async () => (await (await fetch("/api/campaigns/" + Portal.campId() + "/live")).json()))).removed === true);
+    const lb = await dm.evaluate(id => liveUnblock(id), rexId);
+    const rj2 = await rex.evaluate(() => liveJoin());
+    await rex.waitForFunction(() => LIVE.peers.get("dm") && LIVE.peers.get("dm").state === "open", null, { timeout: 20000 }).catch(() => { });
+    await dm.waitForTimeout(400);
+    check("removed: Let back in still works after a resume", lb === true && rj2 === true && await dm.evaluate(id => !LIVE_REMOVED.has(id) && LIVE.peers.has(id) && !(JSON.parse(sessionStorage.getItem("dmforge.liveResume.v1." + Portal.userId())).removed || []).length, rexId), JSON.stringify([lb, rj2]));
+    check("removed: a malformed removed list in a snapshot is cleaned", await dm.evaluate(() => { const keep = new Map(LIVE_REMOVED); LIVE_REMOVED.clear(); liveResumeApply({ removed: [null, 5, { uid: 7 }, { uid: "x".repeat(200), name: "A" }, { uid: "u1", name: "Bad\u0000Name" + "n".repeat(80) }, { uid: "u2" }] }); const r = [...LIVE_REMOVED]; LIVE_REMOVED.clear(); for (const [k, v] of keep) LIVE_REMOVED.set(k, v); LIVE.locked = true; LIVE.enforce = true; return r.length === 2 && r[0][0] === "u1" && r[0][1].length === 40 && !/\u0000/.test(r[0][1]) && r[1][1] === "Player"; }));
 
     // ---- (g) (h) End: the snapshot goes, the wake lock is released, and a reload doesn't resume
     await dm.click("#liveEnd");
@@ -245,6 +305,51 @@ const counts = p => p.evaluate(() => ({ whole: pics.filter(b => b.id.startsWith(
       return out;
     });
     check("resume: \"The live table has closed\" and a takeover by another tab both remove the snapshot and release the wake lock", gone.go1 && gone.has1 && gone.closed && gone.go2 && gone.has2 && gone.taken && gone.wake, JSON.stringify(gone));
+    // ---- another account's snapshot, or one for another campaign, never resumes
+    const goRun = () => dm.evaluate(async () => { location.hash = "map"; await new Promise(r => setTimeout(r, 200)); if (!currentMap) renderMap(); selectMapCampaign(Portal.linkedTrackerId()); mapMode("run"); const ok = await liveGoLive(); liveResumeSave(true); return ok; });
+    const keysGone = () => dm.waitForFunction(() => window.Portal && Portal.cloud && typeof liveResumeKeys === "function" && !liveResumeKeys().length, null, { timeout: 45000 }).then(() => true).catch(() => false);
+    await goRun();
+    const snapTxt = await dm.evaluate(async () => { const t = sessionStorage.getItem("dmforge.liveResume.v1." + Portal.userId()); await liveHostStop(); liveUi(); return t; });
+    check("set-up: a real snapshot to copy, and the table ended", !!snapTxt && await dm.evaluate(() => LIVE.role === null && !liveResumeKeys().length));
+    await dm.evaluate(t => sessionStorage.setItem("dmforge.liveResume.v1.someone-else", JSON.stringify({ ...JSON.parse(t), at: Date.now() })), snapTxt);
+    await dm.reload(); await ready(dm);
+    const g1 = await keysGone(); await dm.waitForTimeout(1500);
+    check("resume: a snapshot kept under another account never resumes, and is removed", g1 && await dm.evaluate(() => LIVE.role === null));
+    await dm.evaluate(t => sessionStorage.setItem("dmforge.liveResume.v1." + Portal.userId(), JSON.stringify({ ...JSON.parse(t), camp: "another-campaign", at: Date.now() })), snapTxt);
+    await dm.reload(); await ready(dm);
+    const g2 = await keysGone(); await dm.waitForTimeout(1500);
+    check("resume: a snapshot for another campaign never resumes, and is removed", g2 && await dm.evaluate(() => LIVE.role === null));
+
+    // ---- a duplicated tab carries a copy of the snapshot: it must not take over the table that is still on
+    await dm.waitForFunction(() => Portal.cloud && Portal.isDM() && Cloud.on && Store.get(Portal.linkedTrackerId()), null, { timeout: 20000 }).catch(() => { });
+    const live3 = await goRun();
+    const dup0 = await dm.evaluate(() => ({ sid: LIVE.sid, key: "dmforge.liveResume.v1." + Portal.userId(), snap: sessionStorage.getItem("dmforge.liveResume.v1." + Portal.userId()) }));
+    const dup = await dmCtx.newPage(); watch(dup, "dup");
+    await dup.addInitScript(([k, v]) => { if (!sessionStorage.getItem("t5a.dup")) { sessionStorage.setItem("t5a.dup", "1"); sessionStorage.setItem(k, v); } }, [dup0.key, dup0.snap]);
+    await dup.goto(URL); await ready(dup);
+    const dupGone = await dup.waitForFunction(() => window.Portal && Portal.cloud && !liveResumeKeys().length, null, { timeout: 45000 }).then(() => true).catch(() => false);
+    await dup.waitForTimeout(1000);
+    const dupSees = await dup.evaluate(async () => ({ role: LIVE.role, srv: (await (await fetch("/api/campaigns/" + Portal.campId() + "/live")).json()), toast: document.getElementById("toast").textContent }));
+    await dm.evaluate(() => liveBeat());
+    check("duplicated tab: a resume never takes over a table that is still on; the first tab keeps hosting", live3 === true && dupGone && dupSees.role === null && dupSees.srv.on === true && dupSees.srv.sid === dup0.sid && await dm.evaluate(sid => LIVE.role === "dm" && LIVE.sid === sid, dup0.sid), JSON.stringify(dupSees));
+    await dup.close();
+
+    // ---- a resume that can't finish tells the DM
+    await dm.route(/\/api\/campaigns\/[^/]+\/live$/, r => r.request().method() === "GET" ? r.fulfill({ status: 500, contentType: "application/json", body: "{}" }) : r.continue());
+    await dm.reload(); await ready(dm);
+    const said = await dm.waitForFunction(() => /didn't come back/.test(document.getElementById("toast").textContent), null, { timeout: 45000 }).then(() => true).catch(() => false);
+    check("resume: when the table can't come back (a request failed) the DM is told, and nothing is left to resume", said && await dm.evaluate(() => LIVE.role === null && !liveResumeKeys().length));
+    await dm.unroute(/\/api\/campaigns\/[^/]+\/live$/);
+
+    // ---- signing out while hosting ends the table and leaves nothing to resume
+    await dm.waitForFunction(() => Portal.cloud && Portal.isDM() && Cloud.on && Store.get(Portal.linkedTrackerId()), null, { timeout: 20000 }).catch(() => { });
+    const live4 = await goRun();
+    const so0 = await dm.evaluate(() => ({ role: LIVE.role, keys: liveResumeKeys().length }));
+    await Promise.all([dm.waitForNavigation({ timeout: 30000 }).catch(() => { }), dm.evaluate(() => { Portal.signOut(); })]);
+    await ready(dm); await dm.waitForTimeout(1500);
+    const so1 = await dm.evaluate(() => ({ keys: Object.keys(sessionStorage).filter(k => k.includes("liveResume")), signedIn: Portal.signedIn(), role: LIVE.role }));
+    const soSrv = await pia.evaluate(async () => (await (await fetch("/api/campaigns/" + Portal.campId() + "/live")).json()).on);
+    check("sign out: signing out while hosting ends the table and removes the snapshot", live4 === true && so0.role === "dm" && so0.keys === 1 && so1.keys.length === 0 && !so1.signedIn && so1.role === null && soSrv === false, JSON.stringify([so0, so1, soSrv]));
     check("no page errors", errs.length === 0, errs.join(" | "));
   } finally { await browser.close(); srv.kill(); }
   console.log(fails ? `\n${fails} FAILED` : "\nAll live table stage 5A checks passed"); process.exit(fails ? 1 : 0);

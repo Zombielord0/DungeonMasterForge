@@ -3,7 +3,7 @@
    Messages in: scene (with the spell areas), map + its picture, patch + its picture (stage 5A), token pictures, ping, nope, rulers (others' shared rulers), bubble (dice).
    Messages out: move (squares), ping (fractions 0-1), hello, ruler (squares, only with Share on and while held), area, areaDel, roll.
    Nothing here puts text from the table into HTML. Check: npm run test:live. */
-const LIVEV = { scene: null, mapImg: null, mapImgId: null, mapNext: null, mapRev: null, mapPx: 0, mapN: 0, mapVer: 0, patches: new Map(), picQ: Promise.resolve(), picAsked: 0, pics: new Map(), zoom: 1, panX: 0, panY: 0, fitted: "", drag: null, mode: "move", showNames: false, hover: null, pointers: new Map(), pending: null, pings: [], had: false, raf: 0, hold: 0, pinch: null,
+const LIVEV = { scene: null, mapImg: null, mapImgId: null, mapNext: null, mapRev: null, mapPx: 0, mapN: 0, mapVer: 0, patches: new Map(), picQ: Promise.resolve(), picWait: 0, picAsked: 0, pics: new Map(), zoom: 1, panX: 0, panY: 0, fitted: "", drag: null, mode: "move", showNames: false, hover: null, pointers: new Map(), pending: null, pings: [], had: false, raf: 0, hold: 0, pinch: null,
   ruler: null, rulers: new Map(), share: false, rulerOut: { last: 0, timer: 0, keep: 0, sent: false },
   area: { shape: "sphere", size: 20, width: 5 }, areaDraft: null, areaAt: 0,
   statusOpen: false, statusId: null, markHint: null, markHintT: 0,
@@ -490,6 +490,9 @@ liveOn("scene", m => {
    A patch that doesn't fit (another map or picture, out of order, off the map, the wrong size) is dropped, and the DM is
    asked for a whole picture again. */
 const LIVE_PATCH_OK = /^[a-z0-9]{1,16}$/, LIVE_PIC_SIDE = 4096;
+/* at most this many pictures wait to be decoded (a whole picture is asked for again when a patch is turned away), and no
+   decoded picture is kept past its kind's size: maps and token pictures 4,096 px a side, handouts 4,000 (liveHandoutClean) */
+const LIVE_PIC_QUEUE = 16, LIVE_HANDOUT_SIDE = 4000;
 liveOn("map", m => {
   if (LIVE.role !== "player" || !m || typeof m.id !== "string" || m.id.length > 400) return;
   if (LIVEV.mapImgId !== m.id) LIVEV.mapImg = null;
@@ -517,15 +520,17 @@ function liveMapPatch(meta, bmp) {
 }
 async function livePicIn(id, blob, meta) {
   let bmp; try { bmp = await createImageBitmap(blob); } catch { if (id.startsWith("patch:")) livePicAsk(); return; }
-  if (LIVE.role !== "player") return;
+  const shut = () => { try { bmp.close(); } catch { } };
+  if (LIVE.role !== "player") { shut(); return; }
+  const side = id.startsWith("handout:") ? LIVE_HANDOUT_SIDE : LIVE_PIC_SIDE;
+  if (bmp.width < 1 || bmp.height < 1 || bmp.width > side || bmp.height > side) { shut(); if (id.startsWith("patch:")) livePicAsk(); return; }
   if (id.startsWith("handout:")) { LIVEV.handoutImg = bmp; LIVEV.handoutId = id.slice(8); liveHandoutUi(); if (location.hash !== "#live") toast("The DM sent a handout. Open the Live table to read it."); return; }
   if (id.startsWith("map:")) {
-    if (bmp.width < 1 || bmp.height < 1 || bmp.width > LIVE_PIC_SIDE || bmp.height > LIVE_PIC_SIDE) return;
     /* kept on a canvas, so patches can be drawn onto it */
     const cv = document.createElement("canvas"); cv.width = bmp.width; cv.height = bmp.height; cv.getContext("2d").drawImage(bmp, 0, 0);
-    LIVEV.mapImg = cv; LIVEV.mapImgId = id.slice(4); LIVEV.mapRev = meta ? meta.rev : null; LIVEV.mapPx = meta ? meta.px : 0; LIVEV.mapN = 0; LIVEV.mapVer++;
+    LIVEV.mapImg = cv; LIVEV.mapImgId = id.slice(4); LIVEV.mapRev = meta ? meta.rev : null; LIVEV.mapPx = meta ? meta.px : 0; LIVEV.mapN = 0; LIVEV.mapVer++; shut();
   }
-  else if (id.startsWith("patch:")) { if (!meta || !liveMapPatch(meta, bmp)) { livePicAsk(); return; } }
+  else if (id.startsWith("patch:")) { const ok = !!meta && liveMapPatch(meta, bmp); shut(); if (!ok) { livePicAsk(); return; } }
   else { LIVEV.pics.set(id, bmp); while (LIVEV.pics.size > LIVE_PIC_MAXN) LIVEV.pics.delete(LIVEV.pics.keys().next().value); }
   liveRedraw();
 }
@@ -536,7 +541,9 @@ liveOn("blob", m => {
   const id = String(m.id); let meta = null;
   if (id.startsWith("map:")) { const h = LIVEV.mapNext; meta = h && h.id === id.slice(4) ? h : null; }
   else if (id.startsWith("patch:")) { meta = LIVEV.patches.get(id.slice(6)) || null; LIVEV.patches.delete(id.slice(6)); }
-  LIVEV.picQ = LIVEV.picQ.then(() => livePicIn(id, m.blob, meta)).catch(() => { });
+  if (LIVEV.picWait >= LIVE_PIC_QUEUE) { if (id.startsWith("patch:") || id.startsWith("map:")) livePicAsk(); return; }
+  LIVEV.picWait++;
+  LIVEV.picQ = LIVEV.picQ.then(() => livePicIn(id, m.blob, meta)).catch(() => { }).then(() => { LIVEV.picWait--; });
 });
 liveOn("ping", m => {
   if (LIVE.role !== "player" || !m || typeof m.x !== "number" || typeof m.y !== "number" || !(m.x >= 0 && m.x <= 1 && m.y >= 0 && m.y <= 1)) return;

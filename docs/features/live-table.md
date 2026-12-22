@@ -312,20 +312,26 @@ Design: `docs/superpowers/specs/2026-12-21-live-table-stage5-design.md` (Stage A
 
 A reload still ends the table on the server (the connections die with the page; the `pagehide` goodbye is what tells players the DM left). The same tab can go live again by itself:
 
-- **The snapshot:** `sessionStorage["dmforge.liveResume.v1.<user id>"]` = `{ v: 1, camp, tracker, map, gen, at, locked, enforce, blackout, grants, areas }`.
+- **The snapshot:** `sessionStorage["dmforge.liveResume.v1.<user id>"]` = `{ v: 1, camp, tracker, map, gen, at, locked, enforce, blackout, grants, areas, removed }`.
   - `map` is the live map's id (`liveMapId`); `gen` is a generated map's own settings, so one that was never saved can be opened again.
   - `grants` are `{ tok, uid, name }`; `areas` are the DM's areas and pinned ones (a player's pinned area keeps its owner). A player's unpinned areas are not kept.
   - Blackout is kept as well, so a paused table doesn't show the map for a moment after a reload.
-  - The removed list lives with the server's session, so it isn't brought back.
+  - `removed` are the removed players, `{ uid, name }`, at most 100 (owner, 2026-12-21: **a removed player stays removed after the DM's reload**).
+    - The server's list belongs to one session and a resume starts a new one, so `liveResumeApply` puts them back in `LIVE_REMOVED` and `liveHostStart` runs `liveBlockSync` (`PUT /live/block { sid, uid, on: true }` for each) **before it reads the first offers**.
+    - A second guard on the DM's page: `liveFetchOffers` and `liveAnswer` never answer an offer from a uid in `LIVE_REMOVED`, whatever the server's list says.
+    - A block request that fails leaves the player in `LIVE_REMOVED` (the guard still refuses them) and is sent again on each heartbeat (`LIVE_BLOCK_OK` holds the ones the current session knows).
+    - Let back in works as before (`liveUnblock`), and the snapshot is rewritten without them.
+    - Read back as untrusted: ids are strings of at most 120 characters, names go through `liveCleanText`.
 - **Written** (`liveResumeSave`) at the end of each round of sending (`liveRun`; every setting change ends in `liveRefresh`), when an area is pinned, on the heartbeat, and in `pagehide`, so `at` is the time of the reload.
-- **Removed** (`liveResumeClear`) by `liveHostStop` (the DM's End, or a campaign switch), `liveHostClosed` ("The live table has closed") and `liveTakenOver`. A DM who pressed End never resumes.
+- **Removed** (`liveResumeClear`) by `liveHostStop` (the DM's End, or a campaign switch), `liveHostClosed` ("The live table has closed"), `liveTakenOver`, and signing out (`liveSignOut`, called by `signOut` and `dropSession` in `portal.js`, which also ends a hosted table). A DM who pressed End never resumes.
 - **At start-up** (`liveResumeBoot`), only when the tab holds a snapshot:
   1. it waits, on this page's own state only, for the sign-in, the campaign, `Cloud.on` and the linked Tracker campaign, for at most 30 s;
   2. `liveResumeRead` refuses a snapshot that is 3 minutes old or more, from the future, or malformed; another account, another campaign or a player's role clears it;
   3. `liveResumeGo` reads `GET /live` once (up to three times, 1.2 s apart, while the old page's goodbye lands). **If a table is still on it does nothing**: a duplicated tab carries a copy of the snapshot and must not take over a running table;
-  4. it opens the map (`liveResumeOpenMap`: the saved map with that id from `mapLibAll`, the linked campaign's first, else the generated map's settings), selects the campaign, `mapMode("run")`;
+  4. it opens the map as it was live, not an older saved copy (`liveResumeOpenMap`): a generated map from `gen` (its look, name and level as they were), a drawn map from the editor's draft (`medDraft`) when that is the same map, otherwise the saved map with that id from `mapLibAll` (the linked campaign's first). Then it selects the campaign and `mapMode("run")`;
   5. it goes live through `liveGoLive(restore, quiet)`, the same path as the Go live button. `liveResumeApply` puts the settings back after Go live's reset and before the table opens, so no player is sent a scene without them. Grants are kept only for tokens still on the map; areas go through `liveAreaClean` again.
 - The players' pages rejoin by themselves as before (`LIVE.auto`, the change counter).
+- **When it can't come back** (a request failed, or the campaign didn't load within 30 s of signing in) the DM gets a toast: "The live table didn't come back. Press Go live." A table that is still on (the duplicated-tab case) and a snapshot for another account or campaign are dropped without a word.
 - **Not in backups, not in `BACKUP_KEYS`:** it is this tab's state for a few minutes.
 
 ### Only newly revealed squares are sent (patches)
@@ -334,11 +340,12 @@ A reload still ends the table on the server (the connections die with the page; 
 - **After that** (`liveSyncPeer`): `LIVE_SENT` remembers for each player `picBase` (`livePicBase`), `picFog` (the squares in their picture), `picPpg`, `rev` and `n`.
   - No square is newly visible (squares were hidden, or revealed again after having been sent): **no picture is sent**. Squares are never "un-sent"; the fog in the scene covers them.
   - Some are: once the fog has settled (500 ms, `livePicSettled`), `livePatchRect` takes the smallest rectangle of whole squares holding them. The DM sends `{ t:"patch", map, rev, n, x, y, w, h, px }` (squares; `px` pixels a square; `n` counts up from 1 for that picture) and then the picture `patch:<rev>:<n>`.
-  - **A whole picture instead** when: the player has no picture yet (joined, rejoined, said `hello`); the map changed; `livePicBase` changed (the map's size, its look, the found secret doors, the map object or its picture cache, which an edit to a drawn map throws away); or the rectangle covers more than half the map.
+  - **A whole picture instead** when: the player has no picture yet (joined, rejoined, said `hello`); the map changed; `livePicBase` changed (the map's size, its look, the found secret doors, an imported picture's grid alignment `px`/`ox`/`oy`, the map object or its picture cache, which an edit to a drawn map throws away); or the rectangle covers more than half the map.
 - **The safety rule:** `livePatchPicture` cuts the rectangle out of `liveSafeCanvas`, the same blacked-out canvas whole pictures are encoded from, on whole-pixel square edges. **A patch is never cut from the raw map**, so a square inside the rectangle that this player may not see is solid black before anything is encoded. With lighting on, each player's canvas is made from their own fog (`LIVE_FOGS`), so patches are per player.
 - **The player's page** keeps its picture on a canvas (`LIVEV.mapImg`) and handles pictures one at a time in arrival order (`LIVEV.picQ`, `livePicIn`).
   - A `patch` header is checked when it arrives: text ids, whole numbers, `px` 1 to 128, nothing over 4,096 px or squares. At most 8 headers wait for their pictures.
   - `liveMapPatch` draws it only when it is for the map and `rev` the page holds, `n` is the next one, the rectangle is inside the picture, and the decoded picture is exactly `w × px` by `h × px`.
   - Anything else is dropped and the page asks for a whole picture (`hello`, at most once every 3 s).
-  - A whole picture over 4,096 px a side is ignored. `LIVEV.mapVer` counts every picture or patch drawn (the checks wait on it).
+  - **Bounds:** at most 16 pictures wait to be decoded (`LIVE_PIC_QUEUE`, `LIVEV.picWait`); one more is dropped, and a dropped map picture or patch asks for a whole picture again. A decoded picture over its kind's size is not kept: 4,096 px a side for maps, patches and token pictures, 4,000 for handouts (they are made at 2,000 at most). Map and patch bitmaps are closed once drawn.
+  - `LIVEV.mapVer` counts every picture or patch drawn (the checks wait on it).
 - **Limits:** a reveal on both sides of the map makes one wide rectangle (a whole picture when it is over half the map); patches are lossy WebP like the pictures, so a faint seam can show at a patch's edge; the player-safe canvas (up to 4,096 px a side) is rebuilt for each round of sending and dropped after it.

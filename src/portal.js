@@ -421,6 +421,7 @@ function showSetup(note = "", mode = "") {
    saved in this browser (they're set aside while a campaign is loading). */
 async function dropSession() {
   stopLoops();
+  if (typeof liveSignOut === "function") await liveSignOut(); /* a hosted live table ends, and a reload won't bring it back */
   try { await logout(); } catch { }
   for (const n of ["nf_jwt", "nf_refresh"]) document.cookie = `${n}=; path=/; secure; samesite=lax; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
   try { localStorage.removeItem("gotrue.user"); } catch { }
@@ -454,6 +455,7 @@ async function signOut() {
   if (S.privateMode && !await flushPrivate()) { toast("Private changes could not be saved. Try again before signing out."); return; }
   stopLoops();
   if (typeof Cloud !== "undefined") await Cloud.stop(); // send the last Tracker changes, then put the browser's own data back
+  if (typeof liveSignOut === "function") await liveSignOut(); /* a hosted live table ends, and a reload won't bring it back */
   try { await logout(); } catch { }
   localStorage.removeItem(CAMP_KEY);
   location.hash = ""; location.reload();
