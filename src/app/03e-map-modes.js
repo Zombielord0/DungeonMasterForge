@@ -55,6 +55,7 @@ function mapMode(m) {
   if (m === "run" && currentMap) hostLoad(currentMap); /* the fog is ready to reveal before anyone connects */
   if (m === "run" && typeof liveRefresh === "function") liveRefresh(); /* a map run while live becomes the players' map */
   if (m === "run") { $("#mapRunName").textContent = currentMap ? currentMap.params.name : ""; mapRunTab(MAPMODE.rtab); mapRunTv(); if (typeof hostTools === "function") hostTools(); }
+  if (m === "build" && typeof mapFloorsUi === "function") mapFloorsUi(); /* stage 5C: the Floors box */
   if (typeof fightDockSync === "function") fightDockSync(); /* the fight window docks beside the Run screen, and lets go when it closes */
   if (m !== "list" && currentMap) requestAnimationFrame(() => { drawMapDM(); });
   /* the button pressed may now be hidden: move keyboard focus to the new screen */
@@ -86,8 +87,8 @@ $("#mapLibGrid").addEventListener("click", async e => {
   if (mg) {
     const i = +(mg.dataset.maprename ?? mg.dataset.mapdup ?? mg.dataset.mapdel), x = MAPMODE.lib && MAPMODE.lib[i], c = x && Store.get(x.from.slice(2)); if (!x || !c) return;
     if (mg.dataset.maprename !== undefined) { const v = prompt("Rename this map", x.m.name || ""); if (v === null || !v.trim()) return; x.m.name = v.trim().slice(0, 80); Store.save(c); }
-    else if (mg.dataset.mapdup !== undefined) { const at = c.maps.indexOf(x.m); c.maps.splice(at + 1, 0, { ...JSON.parse(JSON.stringify(x.m)), id: uid("m"), name: (x.m.name || "Untitled map") + " copy", saved: Date.now() }); Store.save(c); }
-    else if (await confirmBox("Delete this map?", `“${x.m.name || "Untitled map"}” will be removed from “${c.name}”.`)) { c.maps = c.maps.filter(m => m !== x.m); if (typeof mapImgTidy === "function") mapImgTidy(x.m.imgId); Store.save(c); }
+    else if (mg.dataset.mapdup !== undefined) { const at = c.maps.indexOf(x.m); const copy = { ...JSON.parse(JSON.stringify(x.m)), id: uid("m"), name: (x.m.name || "Untitled map") + " copy", saved: Date.now() }; delete copy.links; /* stage 5C: a copy's stairs start unlinked */ c.maps.splice(at + 1, 0, copy); Store.save(c); }
+    else if (await confirmBox("Delete this map?", `“${x.m.name || "Untitled map"}” will be removed from “${c.name}”.`)) { c.maps = c.maps.filter(m => m !== x.m); mapLinksPrune(c); /* stage 5C: stairs that led to it are unlinked */ if (typeof mapImgTidy === "function") mapImgTidy(x.m.imgId); Store.save(c); liveFloorUi(); }
     else return;
     mapLibRender(); return;
   }

@@ -30,8 +30,8 @@ function liveOnLiveMap() {
    A string over LIVE_IN_MAX is dropped unread, the DM's own types are refused, and each type has a token bucket,
    [burst, ms per token], with "any" covering every message (liveRate). Handlers call liveRate(uid, m.t) themselves. */
 const LIVE_IN_MAX = 2048;
-const LIVE_DM_ONLY = ["scene", "map", "patch", "nope", "pulse", "replaced", "removed", "bubble", "rulers", "look", "dark"];
-const LIVE_LIMITS = { hello: [2, 2000], move: [8, 125], ping: [1, 400], ruler: [15, 67], area: [3, 2000], areaDel: [5, 500], roll: [3, 1000], dash: [2, 1000], endTurn: [1, 1500], any: [60, 17] };
+const LIVE_DM_ONLY = ["scene", "map", "patch", "nope", "pulse", "replaced", "removed", "bubble", "rulers", "look", "dark", "marks"];
+const LIVE_LIMITS = { hello: [2, 2000], move: [8, 125], ping: [1, 400], ruler: [15, 67], area: [3, 2000], areaDel: [5, 500], roll: [3, 1000], dash: [2, 1000], endTurn: [1, 1500], door: [2, 1000], draw: [6, 700], any: [60, 17] };
 const LIVE_RATE = new Map(); /* uid -> Map<type, { n, at }> */
 const LIVE_NOPE_AT = new Map(); /* uid -> when a rate-limited move last got its "nope" (at most one a second) */
 function liveRate(uid, type) {

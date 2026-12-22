@@ -2,7 +2,7 @@
    can see, what they have seen before, "View as player". The rules are in 03j-live-sight.js; what is sent is built in liveSceneFor
    (03g). Settings live in HOST.light and are saved with the map's fog (fogStorePut). Nothing here is ever sent to a player except
    the finished masks: the squares they see now (lit) and the squares they may draw (fog). */
-const LIVE_LIGHT_DEFAULT = () => ({ on: false, ambient: "lit", seen: true, lights: [], open: [] });
+const LIVE_LIGHT_DEFAULT = () => ({ on: false, ambient: "lit", seen: true, lights: [], open: [], locked: [] });
 const LIVE_FOGS = new Map(); /* uid -> the fog mask last built for them (what their picture is baked from) */
 let LIVE_LC = null, LIVE_SEEN_DIRTY = 0, LIVE_VIEW_AS = "", LIVE_PLACE = { b: 20, d: 20 };
 
@@ -12,11 +12,13 @@ function liveLightSettings(raw) {
   o.on = raw.on === true; o.ambient = raw.ambient in LIVE_AMBIENT ? raw.ambient : "lit"; o.seen = raw.seen !== false;
   if (Array.isArray(raw.lights)) o.lights = raw.lights.slice(0, 60).map(l => { const c = liveLightCleanFt(l); return c && Number.isInteger(+l.x) && Number.isInteger(+l.y) ? { x: +l.x, y: +l.y, ...c } : null; }).filter(Boolean);
   if (Array.isArray(raw.open)) o.open = raw.open.filter(k => /^\d{1,4},\d{1,4}$/.test(String(k))).slice(0, 400).map(String);
+  /* stage 5C: the doors the DM locked (players can't open them; the DM still can). The same keys as open */
+  if (Array.isArray(raw.locked)) o.locked = [...new Set(raw.locked.filter(k => typeof k === "string" && /^\d{1,4},\d{1,4}$/.test(k)))].slice(0, 400);
   return o;
 }
 /* blinded or unconscious: from the hero's sheet, or the token's own markers */
 function liveTokBlind(t) { const c = curCampForMap(), p = livePartyOf(t, c), pc = p && p.pcId ? partyPCById(p.pcId) : null, cd = (pc && pc.conds) || {}; return !!(cd.blinded || cd.unconscious) || (Array.isArray(t.conds) && t.conds.some(k => k === "blinded" || k === "unconscious")); }
-function liveLightOf() { if (!HOST.light) HOST.light = LIVE_LIGHT_DEFAULT(); return HOST.light; }
+function liveLightOf() { if (!HOST.light) HOST.light = LIVE_LIGHT_DEFAULT(); if (!Array.isArray(HOST.light.locked)) HOST.light.locked = []; return HOST.light; }
 function liveLightHasWalls(d) { return !!d && (d.kind !== "image" || (Array.isArray(d.walls) && d.walls.length > 0)); }
 function liveLightActive(d) { return !!d && liveLightOf().on && liveLightHasWalls(d); }
 function liveFloorFn(d) { if (d.kind === "image") return () => true; const { W, H, grid } = d; return (x, y) => x >= 0 && y >= 0 && x < W && y < H && grid[y * W + x] > 0; }
@@ -91,16 +93,29 @@ function liveLightForget(d) { HOST.seen = {}; LIVE_SEEN_DIRTY = Date.now(); fogS
 function liveSeenEncode() { const o = {}; for (const [k, v] of Object.entries(HOST.seen || {})) if (!k.startsWith("view:") && v.some(x => x)) o[k] = fogEncode(v); return o; }
 function liveSeenDecode(o, n) { const r = {}; if (o && typeof o === "object") for (const [k, v] of Object.entries(o).slice(0, 40)) if (typeof v === "string" && v.length < 400000) r[String(k).slice(0, 80)] = fogDecode(v, n); return r; }
 
+/* Open or close one door by its key ("x,y"): the one function behind the DM's Doors tool and a player's own press (stage 5C,
+   liveOnDoor in 03m). Only a door on the DM's list (never an unfound secret door). True when the door changed. */
+function liveDoorSet(k, open) {
+  const d = currentMap, L = liveLightOf(); if (!d || !liveDoorList(d).some(o => o.k === k)) return false;
+  const i = L.open.indexOf(k); if ((i >= 0) === !!open) return false;
+  if (open) L.open.push(k); else L.open.splice(i, 1);
+  liveLightChanged(); return true;
+}
 /* ---- the DM's tools: Doors and Lights on the map, the Lighting panel, View as player ---- */
 function liveLightToolDown(e, tool) {
   const d = currentMap, c = canvasCell(e); if (!d || !c || !c.inGrid) return true;
   const L = liveLightOf();
-  if (tool === "door") {
+  if (tool === "door" || tool === "lock") {
     let best = null, bd = 2.5;
     for (const o of liveDoorList(d)) { const e2 = mapDoorEdge(o.dr), mx = (e2[0].x + e2[1].x) / 2, my = (e2[0].y + e2[1].y) / 2, dist = Math.hypot(mx - c.x - .5, my - c.y - .5); if (dist < bd) { bd = dist; best = o; } }
     if (!best) { toast("No door near there. Click on a door."); return true; }
-    const i = L.open.indexOf(best.k); if (i >= 0) L.open.splice(i, 1); else L.open.push(best.k);
-    toast(i >= 0 ? "Door closed" : "Door opened");
+    if (tool === "lock") { /* stage 5C: a locked door refuses players; the DM's own Doors tool still opens it */
+      const j = L.locked.indexOf(best.k); if (j >= 0) L.locked.splice(j, 1); else if (L.locked.length < 400) L.locked.push(best.k);
+      toast(j >= 0 ? "Door unlocked" : "Door locked: players can't open or close it");
+      liveLightChanged(); return true;
+    }
+    const was = L.open.includes(best.k); liveDoorSet(best.k, !was);
+    toast(was ? "Door closed" : "Door opened"); return true;
   } else {
     const at = L.lights.findIndex(l => l.x === c.x && l.y === c.y);
     if (at >= 0) { L.lights.splice(at, 1); toast("Light removed"); } else if (L.lights.length >= 60) toast("That's enough lights on one map."); else { const l = liveLightCleanFt(LIVE_PLACE); if (l) L.lights.push({ x: c.x, y: c.y, ...l }); }
@@ -115,9 +130,11 @@ function liveLightDraw(g) {
   if (view) { /* View as player: what that hero sees, the rest covered */
     for (let y = 0; y < d.H; y++) for (let x = 0; x < d.W; x++) { const k = y * d.W + x; if (!view.fog[k]) { g.fillStyle = "rgba(0,0,0,.93)"; g.fillRect(x * CS, y * CS, CS, CS); } else if (!view.lit[k]) { g.fillStyle = L.seen ? "rgba(0,0,0,.5)" : "rgba(0,0,0,.93)"; g.fillRect(x * CS, y * CS, CS, CS); } }
   }
-  if (L.on && (MAPUI.liveTool === "door" || MAPUI.liveTool === "light" || LIVE_VIEW_AS)) {
-    const open = new Set(L.open);
-    for (const o of liveDoorList(d)) { const e = mapDoorEdge(o.dr), isOpen = open.has(o.k); g.strokeStyle = isOpen ? "#6fd18c" : "#e0524a"; g.lineWidth = 4; g.beginPath(); g.moveTo(e[0].x * CS, e[0].y * CS); g.lineTo(e[1].x * CS, e[1].y * CS); g.stroke(); }
+  if (L.on && (MAPUI.liveTool === "door" || MAPUI.liveTool === "lock" || MAPUI.liveTool === "light" || LIVE_VIEW_AS)) {
+    const open = new Set(L.open), locked = new Set(L.locked);
+    g.font = "600 " + Math.round(CS * .7) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    for (const o of liveDoorList(d)) { const e = mapDoorEdge(o.dr), isOpen = open.has(o.k); g.strokeStyle = isOpen ? "#6fd18c" : "#e0524a"; g.lineWidth = 4; g.beginPath(); g.moveTo(e[0].x * CS, e[0].y * CS); g.lineTo(e[1].x * CS, e[1].y * CS); g.stroke();
+      if (locked.has(o.k)) { g.fillStyle = "#fff"; g.fillText("🔒", (e[0].x + e[1].x) / 2 * CS, (e[0].y + e[1].y) / 2 * CS); } }
     g.font = "600 " + Math.round(CS * .8) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     for (const l of L.lights) { g.fillStyle = "rgba(255,200,80,.18)"; g.beginPath(); g.arc((l.x + .5) * CS, (l.y + .5) * CS, (l.b + l.d) / 5 * CS, 0, 7); g.fill(); g.fillStyle = "#fff"; g.fillText("💡", (l.x + .5) * CS, (l.y + .5) * CS); }
   }
@@ -132,8 +149,9 @@ function liveLightUi() {
   $("#liveLightBody").hidden = !(L.on && walls);
   $("#liveLightAmbient").value = L.ambient; $("#liveLightSeen").checked = L.seen;
   const doors = liveDoorList(d), open = new Set(L.open);
-  $("#liveLightDoorInfo").textContent = d.kind === "image" ? "" : doors.length ? `${doors.filter(o => open.has(o.k)).length} of ${doors.length} doors open` : "No doors on this map";
-  for (const t of ["door", "light"]) { const b = $("#liveDm" + t[0].toUpperCase() + t.slice(1)); if (b) { b.setAttribute("aria-pressed", String(MAPUI.liveTool === t)); b.classList.toggle("primary", MAPUI.liveTool === t); } }
+  const nLocked = doors.filter(o => L.locked.includes(o.k)).length;
+  $("#liveLightDoorInfo").textContent = d.kind === "image" ? "" : doors.length ? `${doors.filter(o => open.has(o.k)).length} of ${doors.length} doors open` + (nLocked ? `, ${nLocked} locked` : "") : "No doors on this map";
+  for (const t of ["door", "lock", "light"]) { const b = $("#liveDm" + t[0].toUpperCase() + t.slice(1)); if (b) { b.setAttribute("aria-pressed", String(MAPUI.liveTool === t)); b.classList.toggle("primary", MAPUI.liveTool === t); } }
   $("#liveLightKind").hidden = MAPUI.liveTool !== "light";
   /* the heroes and other tokens: a light each, and who to view as */
   const toks = mapCampaignTokens(), pick = $("#liveLightViewAs");
@@ -151,6 +169,7 @@ function liveLightWire() {
   on("liveLightSeen", "change", e => { liveLightOf().seen = e.target.checked; liveLightChanged(); });
   on("liveDmDoor", "click", () => liveToolSet(MAPUI.liveTool === "door" ? null : "door"));
   on("liveDmLight", "click", () => liveToolSet(MAPUI.liveTool === "light" ? null : "light"));
+  on("liveDmLock", "click", () => liveToolSet(MAPUI.liveTool === "lock" ? null : "lock"));
   on("liveLightDoorsOpen", "click", () => { const d = currentMap; if (!d) return; liveLightOf().open = liveDoorList(d).map(o => o.k); liveLightChanged(); });
   on("liveLightDoorsShut", "click", () => { liveLightOf().open = []; liveLightChanged(); });
   on("liveLightForget", "click", () => { if (currentMap) liveLightForget(currentMap); toast("Players' seen-before areas cleared."); });

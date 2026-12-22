@@ -766,9 +766,14 @@ $("#mapSave").addEventListener("click", () => {
   const id = $("#mapCampaign").value; const c = Store.get(id);
   if (!c || !currentMap) { toast("Create a campaign first"); return; }
   c.maps = c.maps || [];
-  const entry = mapEntryNow(c), same = c.maps.findIndex(x => x && fogKey(x) === fogKey(entry) && (x.name || "") === (entry.name || ""));
+  let entry = mapEntryNow(c);
+  /* stage 5C: a drawn map's saved entry keeps the drawn map's own id (when no other map of this campaign has it), so the map on
+     screen is that entry: saving it again updates it, and the stairs linked to it (links) stay linked */
+  const drawn = currentMap.kind === "drawn" && typeof currentMap.id === "string" && !!currentMap.id;
+  if (drawn && !c.maps.some(x => x && x.id === currentMap.id && x.kind !== "drawn")) entry = { ...entry, id: currentMap.id };
+  const same = c.maps.findIndex(x => x && fogKey(x) === fogKey(entry) && (drawn || (x.name || "") === (entry.name || "")));
   /* the same map saved again updates its entry (with the fog and tokens now) instead of piling up copies (QA 2026-12-19) */
-  if (same >= 0) { c.maps[same] = { ...entry, id: c.maps[same].id }; Store.save(c); toast(`Map updated in “${c.name}”`); if (activeId === id) renderTracker(); return; }
+  if (same >= 0) { const old = c.maps[same]; c.maps[same] = { ...entry, id: old.id, ...(Array.isArray(old.links) ? { links: old.links } : {}) }; mapLinksPrune(c); Store.save(c); toast(`Map updated in “${c.name}”`); if (activeId === id) renderTracker(); return; }
   c.maps.unshift(entry);
   Store.save(c); toast(`Map saved to “${c.name}”`); if (activeId === id) renderTracker();
 });
@@ -996,6 +1001,7 @@ function drawMapDM() {
   drawDungeon(cv, d, $("#mapGrid").checked, { fog: hostOn() ? HOST.fog : null, found: HOST.found, scale, tokens: hostOn() ? tokenView() : [], bossMarkers:bossMapMarkers(d,f?.e,false) });
   mapOverlayDraw(); fogKeyButtons();
   liveRefresh(); /* the live table: map, fog and token changes all come through here */
+  mapFloorsSoon(); /* stage 5C: Build's Floors box follows the map on screen */
 }
 /* ---- reading the map: hover a room <-> its key entry, click to jump, zoom and drag ---- */
 /* liveTool: the live table's DM tool ("measure", "area", or null); while set, presses on the hosted map measure or place a spell area instead of painting fog or dragging tokens */
@@ -1012,7 +1018,7 @@ function mapOverlayDraw() {
   ov.width = cv.width; ov.height = cv.height; const g = ov.getContext("2d"), k = cv.width / (d.W * CS); g.setTransform(k, 0, 0, k, 0, 0);
   g.save(); const room = mapOverlayRoom(g, d); g.restore();
   if (room !== "image" && MED.on) medOverlay();
-  if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveLightDraw(g); g.setTransform(k, 0, 0, k, 0, 0); liveAreasDraw(g); liveRulersDraw(g); liveBubblesDraw(g); liveBringDraw(g); } /* the live table's spell areas, rulers and dice bubbles: the DM's own and the players' */
+  if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveLightDraw(g); g.setTransform(k, 0, 0, k, 0, 0); liveAreasDraw(g); liveDrawsDraw(g); liveRulersDraw(g); liveBubblesDraw(g); liveBringDraw(g); } /* the live table's spell areas, rulers and dice bubbles: the DM's own and the players' */
 }
 function mapOverlayRoom(g, d) {
   const o = MAPUI.hover && d.rooms.find(r => r.num === MAPUI.hover); if (!o) return;

@@ -196,6 +196,17 @@ ul.plain{margin:4px 0 0;padding-left:20px}
 .live-area-panel[hidden]{display:none}
 .live-area-panel .btn{min-width:44px;min-height:44px}
 .live-area-panel .btn[aria-pressed=true]{border-color:#c9a24b}
+/* stage 5C: drawing colours, and the floors boxes (Run and Build) */
+.live-swatch{padding:0;display:inline-flex;align-items:center;justify-content:center}
+.live-swatch i{display:block;width:22px;height:22px;border-radius:50%;border:2px solid rgba(0,0,0,.55)}
+.live-swatch[aria-pressed=true]{border-color:#c9a24b;box-shadow:0 0 0 2px #c9a24b}
+.live-swatch i[data-c="0"]{background:#f6bd62}.live-swatch i[data-c="1"]{background:#7dd3fc}.live-swatch i[data-c="2"]{background:#f87171}
+.live-swatch i[data-c="3"]{background:#86efac}.live-swatch i[data-c="4"]{background:#c4a1ff}.live-swatch i[data-c="5"]{background:#fff}
+.live-floors{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.live-floors[hidden],.map-floors[hidden]{display:none}
+.map-floors .map-floor-row{display:grid;gap:4px;margin:0 0 8px}
+.map-floors select{width:100%;min-width:0}
+@media (pointer:coarse){.live-floors .btn{min-height:44px}}
 .live-shapes{display:flex;flex-wrap:wrap;gap:6px}
 .live-num{display:inline-flex;align-items:center;gap:4px}
 .live-num[hidden]{display:none}

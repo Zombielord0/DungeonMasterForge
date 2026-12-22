@@ -990,7 +990,9 @@ campMain.addEventListener("click", async e => {
       return;
     }
     if (!(await confirmBox("Delete entry?", `Remove ${label}? This can't be undone.`))) return;
-    c[k] = c[k].filter(x => x.id !== id); Store.save(c);
+    c[k] = c[k].filter(x => x.id !== id);
+    if (k === "maps" && typeof mapLinksPrune === "function") mapLinksPrune(c); /* stage 5C: stairs that led to a deleted map are unlinked */
+    Store.save(c);
     if (k === "party") refreshHostedTokens();
     if (k === "npcs" && it && it.img && !npcImgUsed(it.img)) { try { await MAPIMG.del(it.img); } catch { } }
     renderTracker(); return;

@@ -11,11 +11,11 @@ const LIVE_REMOVED = new Map(); /* uid -> name of players the DM removed this se
 /* token id -> { stamp, ft, dash }: feet moved by players and Dashes taken in the turn named by stamp. The DM's own drags never count */
 const LIVE_MOVED = new Map();
 let LIVE_BRING = null; /* stage 5B: the last "Bring everyone here" spot { map, x, y, at }, for the ring on the DM's own map */
-function liveMoveReset() { LIVE.enforce = false; LIVE.endTurn = true; LIVE_BRING = null; LIVE_TURN_KEY = { stamp: null, key: "" }; LIVE_MOVED.clear(); LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); LIVE_BLOCK_OK.clear(); liveRulersReset(); liveAreasReset(); liveBubblesReset(); }
+function liveMoveReset() { LIVE.enforce = false; LIVE.endTurn = true; LIVE.doors = true; LIVE.draw = false; liveDrawReset(); LIVE_BRING = null; LIVE_TURN_KEY = { stamp: null, key: "" }; LIVE_MOVED.clear(); LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); LIVE_BLOCK_OK.clear(); liveRulersReset(); liveAreasReset(); liveBubblesReset(); }
 /* the one clean-up point for a player who is removed: everything this session holds for them, their rulers and areas included */
 function liveForget(uid) {
   uid = String(uid);
-  liveRulerGone(uid); LIVE_RULER_KEYS.delete(uid); liveAreasGone(uid);
+  liveRulerGone(uid); liveDrawForget(uid); LIVE_RULER_KEYS.delete(uid); liveAreasGone(uid);
   LIVE_PLAYER_NAMES.delete(uid); LIVE_SENT.delete(uid); LIVE_FOGS.delete(uid);
   for (const [tokenId, players] of [...LIVE_MOVE_GRANTS]) {
     players.delete(uid);
@@ -168,6 +168,10 @@ function liveSceneFor(uid) {
   const ho = liveHandoutScene(); if (ho) sc.handout = ho;
   /* stage 5B: only the player whose own hero's turn it is may end it (a yes, nothing else), while the DM's switch is on */
   if (ft && LIVE.endTurn !== false && !liveLairWaits(ft) && liveTurnOwner(ft) === String(uid)) { sc.endTurn = true; sc.turnKey = liveTurnKey(ft); }
+  /* stage 5C: the doors this player can open or close right now (id, the middle of the door, open or closed: nothing about locks
+     or doors they can't reach), and whether players may draw */
+  const doors = liveDoorsFor(uid, d, lt); if (doors.length) sc.doors = doors;
+  if (LIVE.draw === true) sc.draw = true;
   return sc;
 }
 
@@ -208,6 +212,7 @@ async function liveRun() {
       hostLoad(currentMap); /* the scene fails closed without this map's fog */
       liveSweepAreas(); /* a new turn in the fight, or another map: unpinned areas go */
       liveBubblesSweep(); /* another map: its dice bubbles go */
+      liveDrawSweep(); /* stage 5C: drawings that are 30 s old, or on another map, go */
       for (const uid of [...LIVE.peers.keys()]) await liveSyncPeer(uid);
       if (typeof liveResumeSave === "function") liveResumeSave(); /* stage 5A: the settings a reload brings back */
     } while (liveAgain);
@@ -251,6 +256,7 @@ async function liveSyncPeer(uid) {
     mapPic = r;
   }
   if (json !== st.scene) { st.scene = json; liveSend(uid, sc); }
+  liveMarksSync(uid, st, pf, d); /* stage 5C: the drawings, cut to the squares in this player's own picture */
   if (mapPic) { if (!liveHostCurrent() || LIVE.peers.get(uid) !== p || p.state !== "open") { st.picFog = null; st.pic = ""; return; } await liveSendBlob(uid, "map:" + sc.map.id, mapPic.blob); }
   if (patch) {
     const blob = await livePatchPicture(d, pf, st.picPpg, patch);
@@ -531,6 +537,7 @@ function liveToolUi() {
   ar.setAttribute("aria-pressed", String(placing)); ar.classList.toggle("primary", placing);
   $("#liveDmAreaPanel").hidden = !(on && placing); $("#liveDmAreaHint").hidden = !placing;
   if (placing) liveDmAreaPanel();
+  liveMoreToolUi(on);
   const br = $("#liveDmBring"), bringing = MAPUI.liveTool === "bring";
   if (br) { br.setAttribute("aria-pressed", String(bringing)); br.classList.toggle("primary", bringing); $("#liveDmBringHint").hidden = !bringing; }
   liveAreasUi(); liveLightUi();
@@ -543,7 +550,8 @@ function liveToolDown(e) {
     if (d && c && c.x >= 0 && c.y >= 0 && c.x < d.W && c.y < d.H) { liveBring(c.x, c.y); liveToolSet(null); }
     return true;
   }
-  if (MAPUI.liveTool === "door" || MAPUI.liveTool === "light") return liveLightToolDown(e, MAPUI.liveTool);
+  if (MAPUI.liveTool === "door" || MAPUI.liveTool === "lock" || MAPUI.liveTool === "light") return liveLightToolDown(e, MAPUI.liveTool);
+  if (MAPUI.liveTool === "draw") return liveDmDrawDown(e);
   if (MAPUI.liveTool !== "measure") return false;
   const d = currentMap, c = canvasCell(e); if (!d || !c) return true;
   if (LIVE_DM_RULER) liveDmRulerEnd();
@@ -840,7 +848,7 @@ function liveUi() {
   $("#liveLock").textContent = LIVE.locked ? "Unlock player movement" : "Lock player movement"; $("#liveLock").setAttribute("aria-pressed", String(!!LIVE.locked));
   const n = [...LIVE.peers.values()].filter(p => p.state === "open").length;
   $("#liveStatus").textContent = on ? "You're live. " + (n ? "" : "Nobody has joined yet. ") + "Players only see what you reveal." : "Signed-in players join from their own screens and move their own heroes. You keep the fog.";
-  livePlayersUi(); livePermUi(); liveToolUi();
+  liveMoreUi(); livePlayersUi(); livePermUi(); liveToolUi();
 }
 /* who is at the table: one row per player who joined this session, and each removed player */
 function livePlayerState(uid) {
@@ -1006,7 +1014,7 @@ function liveResumeSnap() {
   const map = LIVE.mapId || liveMapId(d);
   /* a generated map is rebuilt from its settings, so one that was never saved can still be opened again */
   if (liveMapId(d) === map && d.kind !== "image" && d.kind !== "drawn") liveResumeGen = { map, gen: { ...d.params } };
-  const s = { v: 1, camp: LIVE.camp, tracker: LIVE.tracker, map, locked: !!LIVE.locked, enforce: !!LIVE.enforce, blackout: !!LIVE.blackout, endTurn: LIVE.endTurn !== false, grants: [], areas: [], removed: [] };
+  const s = { v: 1, camp: LIVE.camp, tracker: LIVE.tracker, map, locked: !!LIVE.locked, enforce: !!LIVE.enforce, blackout: !!LIVE.blackout, endTurn: LIVE.endTurn !== false, doors: LIVE.doors !== false, draw: LIVE.draw === true, grants: [], areas: [], removed: [] };
   for (const [u, name] of LIVE_REMOVED) if (s.removed.length < 100) s.removed.push({ uid: u, name });
   if (liveResumeGen && liveResumeGen.map === map) s.gen = liveResumeGen.gen;
   /* a drawn map with edits since it was opened lives in the editor's draft; an untouched saved one doesn't */
@@ -1040,6 +1048,7 @@ function liveResumeApply(s) {
   const d = currentMap; if (!d) return;
   LIVE.locked = s.locked === true; LIVE.enforce = s.enforce === true; LIVE.blackout = s.blackout === true;
   LIVE.endTurn = s.endTurn !== false; /* stage 5B: on unless the DM switched it off (a snapshot from before 5B has no field: on) */
+  LIVE.doors = s.doors !== false; LIVE.draw = s.draw === true; /* stage 5C: players open doors (on unless switched off), players draw (off unless switched on). Drawings are never kept */
   const toks = mapCampaignTokens(), str = (v, n) => typeof v === "string" && v.length > 0 && v.length <= n;
   /* removed players stay removed: the new session is told before any offer is answered (liveHostStart, liveBlockSync) */
   /* ids of at most 64 characters, the server's own limit for /live/block: a longer one would be refused there on every heartbeat */

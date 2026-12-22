@@ -8,6 +8,7 @@ const LIVEV = { scene: null, mapImg: null, mapImgId: null, mapNext: null, mapRev
   ruler: null, rulers: new Map(), share: false, rulerOut: { last: 0, timer: 0, keep: 0, sent: false },
   area: { shape: "sphere", size: 20, width: 5 }, areaDraft: null, areaAt: 0,
   statusOpen: false, statusId: null, markHint: null, markHintT: 0,
+  marks: [], stroke: null, drawC: 0, /* stage 5C: drawings on the table (others' and this player's own), the one being drawn, the colour picked */
   bubbles: [], dice: { open: false, die: 20, n: 1, mod: 0, mode: "normal", who: null }, diceWhoHtml: "" };
 const LIVE_PIC_MAXN = 80;
 const liveVisible = () => !!document.querySelector("#view-live.active");
@@ -83,6 +84,7 @@ function liveDraw() {
   g.save(); g.translate(LIVEV.panX, LIVEV.panY); g.scale(LIVEV.zoom, LIVEV.zoom);
   if (LIVEV.mapImg && LIVEV.mapImgId === sc.map.id) g.drawImage(LIVEV.mapImg, 0, 0, gm.pw, gm.ph);
   else { g.fillStyle = "#1c1b19"; g.fillRect(0, 0, gm.pw, gm.ph); }
+  liveMarksPaint(g, gm); /* stage 5C: drawings go under the fog, so none shows on a covered square */
   /* the DM's fog: black, a run of squares at a time */
   let fog = null; try { fog = fogDecode(sc.fog, gm.W * gm.H); } catch { fog = null; }
   g.fillStyle = "#000";
@@ -108,6 +110,7 @@ function liveDraw() {
     tokenDraw(g, { ...t, marks: liveMarksShown(t) }, c.x, c.y, r, img, { player: true });
     if (t.facing) { const a = (t.facing - 90) * Math.PI / 180; g.beginPath(); g.arc(c.x + Math.cos(a) * (r + 3), c.y + Math.sin(a) * (r + 3), 3, 0, 7); g.fillStyle = "#f6bd62"; g.fill(); }
   }
+  liveDoorsPaint(g); /* stage 5C: the doors this player can open or close */
   /* names: canvas text only. Each name goes below its token, else above, else a line further out; a name that would
      still run into another is left out (hover, or tap and hold, shows it). The hovered token's name is placed first. */
   g.font = "600 13px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
@@ -474,7 +477,7 @@ function liveHud() {
   if (ap) { ap.hidden = LIVEV.mode !== "area"; if (!ap.hidden) { liveAreaPanelShow(ap, LIVEV.area); liveAreaMineUi(); } }
   if (nn) { nn.setAttribute("aria-pressed", String(LIVEV.showNames)); nn.classList.toggle("primary", LIVEV.showNames); }
   const h = document.getElementById("liveHint"); if (h) h.textContent = LIVEV.mode === "ping" ? "Tap the map to point something out to everyone." : LIVEV.mode === "measure" ? "Drag from a token or square to measure. With Share on, the table sees it while you hold." : LIVEV.mode === "area" ? "Press where the spell starts, drag to aim, let go to place it." : "Drag a token you’re allowed to move. Drag the map to look around." + (sc && sc.enforce ? " The DM enforces speed." : "");
-  liveStatusUi(); liveDiceUi();
+  liveMoreHud(); liveStatusUi(); liveDiceUi();
   const ds = document.getElementById("liveDash"), dt = liveDashToken();
   const et = document.getElementById("liveEndTurn"), myTurn = !!(sc && sc.endTurn === true && LIVE.role === "player");
   if (et) { et.hidden = !myTurn; et.disabled = myTurn && Date.now() < (LIVEV.endTurnAt || 0) + 1500; }
@@ -510,9 +513,10 @@ liveOn("scene", m => {
   /* End turn: a yes, and the value to send back with it (letters and digits only); one without the other is a no */
   m.turnKey = typeof m.turnKey === "string" && /^[a-z0-9]{6,32}$/.test(m.turnKey) ? m.turnKey : "";
   m.endTurn = m.endTurn === true && !!m.turnKey; if (!m.endTurn) m.turnKey = "";
+  liveSceneMore(m); /* stage 5C: doors and the drawing switch, cleaned */
   const old = LIVEV.scene; LIVEV.scene = m; LIVEV.pending = null; LIVEV.had = true;
   LIVEV.markHint = null; clearTimeout(LIVEV.markHintT);
-  if (!old || old.map.id !== m.map.id) { LIVEV.fitted = ""; if (LIVEV.mapImgId !== m.map.id) { LIVEV.mapImg = null; } liveRulersClear(); if (old) liveRulerEnd(); LIVEV.areaDraft = null; LIVEV.bubbles = []; }
+  if (!old || old.map.id !== m.map.id) { LIVEV.fitted = ""; if (LIVEV.mapImgId !== m.map.id) { LIVEV.mapImg = null; } liveRulersClear(); if (old) liveRulerEnd(); LIVEV.areaDraft = null; LIVEV.bubbles = []; LIVEV.marks = []; LIVEV.stroke = null; }
   liveAreaMineUi();
   if (LIVEV.drag && !m.tokens.some(t => t.id === LIVEV.drag.id)) LIVEV.drag = null;
   LIVEV.endTurnAt = 0;
@@ -618,6 +622,7 @@ liveOn("nope", m => {
   if (LIVE.role !== "player") return;
   /* stage 5B: an End turn the DM's page refused (one answer for every reason) */
   if (m && m.what === "turn") { LIVEV.endTurnAt = 0; liveHud(); if (typeof toast === "function") toast("You can't end the turn right now."); return; }
+  if (m && (m.what === "door" || m.what === "draw")) { liveMoreRefused(m.what); return; } /* stage 5C */
   LIVEV.pending = null; LIVEV.drag = null; liveRedraw();
   /* an area refused (its id is empty) soon after one was sent */
   const area = !!(m && m.id === "" && LIVEV.areaAt && Date.now() - LIVEV.areaAt < 5000); if (area) LIVEV.areaAt = 0;
@@ -677,13 +682,14 @@ liveCvEl.addEventListener("pointerdown", e => {
   const p = liveLocal(e); LIVEV.pointers.set(e.pointerId, { ...p, sx: p.x, sy: p.y, id: e.pointerId, at: Date.now(), touch: e.pointerType === "touch" });
   try { liveCvEl.setPointerCapture(e.pointerId); } catch { }
   if (LIVEV.pointers.size === 2) { /* a pinch: whatever one finger started is dropped */
-    LIVEV.drag = null; LIVEV.areaDraft = null; liveRulerEnd(); clearTimeout(LIVEV.hold); const [a, b] = [...LIVEV.pointers.values()];
+    LIVEV.drag = null; LIVEV.areaDraft = null; LIVEV.stroke = null; liveRulerEnd(); clearTimeout(LIVEV.hold); const [a, b] = [...LIVEV.pointers.values()];
     LIVEV.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: LIVEV.zoom }; liveRedraw(); return;
   }
   if (LIVEV.pointers.size > 2) return;
   const t = liveTokenAt(p.x, p.y), me = LIVEV.pointers.get(e.pointerId);
   if (t && e.pointerType === "touch") { clearTimeout(LIVEV.hold); LIVEV.hold = setTimeout(() => { if (me.still !== false) { LIVEV.hover = t.id; liveRedraw(); } }, 450); }
-  if (LIVEV.mode === "area") { /* the origin, snapped to a corner (or an edge's middle for cones and lines) */
+  if (LIVEV.mode === "draw" && LIVEV.scene.draw === true) { liveStrokeDown(p); me.kind = "draw"; liveRedraw(); } /* stage 5C */
+  else if (LIVEV.mode === "area") { /* the origin, snapped to a corner (or an edge's middle for cones and lines) */
     const gm = liveGeom(), w = liveToWorld(p.x, p.y), st = liveAreaFix(LIVEV.area), o = liveAreaSnap(st.shape, w.x / gm.ppg, w.y / gm.ppg);
     LIVEV.areaDraft = liveAreaOf(st, { x: Math.max(0, Math.min(gm.W, o.x)), y: Math.max(0, Math.min(gm.H, o.y)), dir: 0 }); me.kind = "area";
     liveRedraw();
@@ -714,6 +720,7 @@ liveCvEl.addEventListener("pointermove", e => {
     const before = liveToWorld(mx, my); LIVEV.zoom = LIVEV.pinch.z * d / LIVEV.pinch.d; liveClamp();
     LIVEV.panX = mx - before.x * LIVEV.zoom; LIVEV.panY = my - before.y * LIVEV.zoom; liveRedraw(); return;
   }
+  if (me.kind === "draw") { liveStrokeMove(p); clearTimeout(LIVEV.hold); LIVEV.hover = null; return; }
   if (me.kind === "token" && LIVEV.drag) {
     if (!me.moved) return;
     const t = LIVEV.scene.tokens.find(t => t.id === LIVEV.drag.id); if (!t) return;
@@ -744,7 +751,8 @@ function liveUp(e) {
   LIVEV.pointers.delete(e.pointerId); clearTimeout(LIVEV.hold);
   if (LIVEV.pointers.size < 2) LIVEV.pinch = null;
   const ft = document.getElementById("liveDist");
-  if (me.kind === "ruler") { liveRulerEnd(); liveRedraw(); }
+  if (me.kind === "draw") liveStrokeUp(liveLocal(e), e.type === "pointerup" && LIVEV.pointers.size === 0);
+  else if (me.kind === "ruler") { liveRulerEnd(); liveRedraw(); }
   else if (me.kind === "area") {
     const a = LIVEV.areaDraft; LIVEV.areaDraft = null;
     if (a && e.type === "pointerup" && LIVEV.scene) { LIVEV.areaAt = Date.now(); liveSend("dm", { t: "area", map: LIVEV.scene.map.id, ...liveAreaOf(a, a) }); }
@@ -755,11 +763,13 @@ function liveUp(e) {
     if (e.type === "pointerup" && d.moved && (d.x !== d.sx || d.y !== d.sy)) {
       LIVEV.pending = { id: d.id, x: d.x, y: d.y };
       liveSend("dm", { t: "move", map: LIVEV.scene.map.id, id: d.id, x: d.x, y: d.y });
-    }
+    } else if (e.type === "pointerup" && !me.moved && LIVEV.pointers.size === 0) liveDoorTap(me); /* stage 5C: a tap on a door's mark beside the hero */
     liveRedraw();
   } else if (me.kind === "pan" && !me.moved && e.type === "pointerup" && LIVEV.mode === "ping" && LIVEV.scene && LIVEV.pointers.size === 0) {
     const gm = liveGeom(), w = liveToWorld(me.x, me.y), fx = w.x / gm.pw, fy = w.y / gm.ph;
     if (fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1) { liveSend("dm", { t: "ping", x: fx, y: fy }); LIVEV.pings.push({ x: fx, y: fy, by: "", at: performance.now() }); liveRedraw(); }
+  } else if (me.kind === "pan" && !me.moved && e.type === "pointerup" && LIVEV.mode === "move" && LIVEV.scene && LIVEV.pointers.size === 0) {
+    liveDoorTap(me); /* stage 5C: a tap on a door's mark */
   }
   if (me.touch && LIVEV.hover) setTimeout(() => { if (!LIVEV.pointers.size) { LIVEV.hover = null; liveRedraw(); } }, 1500);
 }
