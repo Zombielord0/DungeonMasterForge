@@ -11,7 +11,7 @@ const LIVE_GRACE_MS = 8000, LIVE_REJOIN_MS = [2000, 6000, 20000, 60000];
 /* LIVE.why, the player's state for the cover over the map: "joining", "dropped" (the DM left, waiting), "off" (the table
    closed), "removed", "replaced" (open on another screen), or null (connected, or never live). Stage 5B: a join that fails says
    why as far as this page can tell: "notin" (not in this campaign), "noanswer" (the DM's browser never answered), "failed" (it
-   answered but the link never opened: a blocked network), "nortc" (this browser can't make the connection at all) */
+   answered but the link never opened: a blocked network), "nosite" (a request to the site failed: no cause is guessed), "nortc" (this browser can't make the connection at all) */
 const LIVE_WHY_STOP = ["off", "removed", "replaced"];
 const livePath = (x, cid = LIVE.camp ?? Portal.campId()) => `campaigns/${cid}/live${x || ""}`;
 function liveHostCurrent() {
@@ -53,9 +53,11 @@ const liveHandlersOf = type => Object.prototype.hasOwnProperty.call(LIVE.handler
 function liveOn(type, fn) { (liveHandlersOf(type) || (LIVE.handlers[type] = [])).push(fn); }
 function liveFire(type, msg, uid) { for (const fn of (liveHandlersOf(type) || []).slice()) { try { fn(msg, uid); } catch (e) { console.error("live handler", e); } } }
 async function liveIceServers() {
-  if (LIVE.ice) return LIVE.ice;
+  if (LIVE.ice) { if (LIVE.iceKnown === undefined) LIVE.iceKnown = false; return LIVE.ice; }
   const r = await Portal.api("live/ice");
-  LIVE.ice = r.ok && r.data && Array.isArray(r.data.iceServers) ? r.data.iceServers : [{ urls: "stun:stun.l.google.com:19302" }];
+  const known = !!(r.ok && r.data && Array.isArray(r.data.iceServers));
+  LIVE.ice = known ? r.data.iceServers : [{ urls: "stun:stun.l.google.com:19302" }];
+  LIVE.iceKnown = known; /* stage 5B: the cover only speaks of the site's relay when the site's own list arrived */
   return LIVE.ice;
 }
 /* a description with every candidate in it (no trickle), after at most 3 s of gathering */
@@ -234,6 +236,7 @@ async function liveJoin() {
     const cid=Portal.campId();
     const s = await Portal.api(livePath("",cid));
     if (s.status === 403 && !was) LIVE.why = "notin"; /* stage 5B: not a member of this campaign */
+    else if (!s.ok && !was) LIVE.why = "nosite"; /* the site answered with an error: no cause is guessed */
     if (s.ok && s.data && !s.data.on) { LIVE.why = LIVE.sawOn ? "off" : null; liveBanner(false); } /* the table went while we weren't looking */
     if (s.ok && s.data && s.data.removed) { LIVE.why = "removed"; LIVE.auto = false; liveBanner(false); return false; } /* the DM removed us: no offer */
     if (s.ok && s.data && LIVE.why === "removed") LIVE.why = "joining"; /* a new Go live (or Let back in) */
@@ -247,13 +250,15 @@ async function liveJoin() {
     const opened = new Promise(res => { const dc = pc.createDataChannel("table", { ordered: true }); liveWire("dm", peer, dc); const prev = dc.onopen; dc.onopen = () => { prev(); res(true); }; });
     await pc.setLocalDescription(await pc.createOffer());
     await liveGathered(pc);
-    /* no way out of this browser at all (WebRTC switched off, a blocking extension): the DM could never reach it */
-    if (!/^a=candidate:/m.test(pc.localDescription.sdp || "")) { if (!was) LIVE.why = "nortc"; liveDrop("dm", peer); return false; }
+    /* no way out of this browser at all (WebRTC switched off, a blocking extension): the DM could never reach it. Only when
+       gathering really finished with nothing; one that is still going (a slow network) sends its offer as before */
+    if (pc.iceGatheringState === "complete" && !/^a=candidate:/m.test(pc.localDescription.sdp || "")) { if (!was) LIVE.why = "nortc"; liveDrop("dm", peer); return false; }
     LIVE.joinStep = "answer";
     const put = await Portal.api(livePath("/offer",cid), { method: "PUT", body: { sid: s.data.sid, sdp: pc.localDescription.sdp } });
     if (!put.ok) {
       if (put.status === 403 && put.data && put.data.removed) { LIVE.why = "removed"; LIVE.auto = false; }
       else if (put.status === 409 && !was) LIVE.why = "off"; /* the table closed or started again while we were getting ready */
+      else if (!was) LIVE.why = "nosite";
       liveDrop("dm", peer); return false;
     }
     const t0 = Date.now(); let sdp = null;
@@ -270,7 +275,11 @@ async function liveJoin() {
     if (!ok) { if (!was) LIVE.why = "failed"; liveDrop("dm", peer); return false; }
     liveBanner(false); LIVE.auto = true; LIVE.why = null; liveRejoinStop(); /* from now on the table is rejoined by itself when the DM comes back */
     return true;
-  } catch (e) { console.error("live join", e); if (LIVE.why === "joining" && !was) LIVE.why = "failed"; return false; }
+  } catch (e) {
+    /* before the DM's answer arrived nothing is known about the link: a request that threw (offline, the site down) gets a
+       neutral reason. Only a failure while linking to the DM's browser is "failed" */
+    console.error("live join", e); if (LIVE.why === "joining" && !was) LIVE.why = LIVE.joinStep === "link" ? "failed" : "nosite"; return false;
+  }
   finally { clearTimeout(slow); LIVE.joining = false; LIVE.joinStep = null; if (LIVE.why === "joining") LIVE.why = null; }
 }
 /* ---- stage 5B (2026-12-22): connection help ----

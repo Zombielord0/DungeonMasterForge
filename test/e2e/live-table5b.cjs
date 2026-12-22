@@ -205,12 +205,22 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
     check("end turn: the wrong player is refused with the single blocked answer, and the turn doesn't move", w1.nope && w1.nope.why === "blocked" && w1.nope.what === "turn" && Object.keys(w1.nope).sort().join() === "id,t,what,why" && w1.nope.id === "" && w1.t.turn === "pa" && w1.t.round === 1, JSON.stringify(w1));
     /* the right player presses the button: exactly one turn, with the save reminder the DM's Next turn would raise */
     await dm.evaluate(() => fightOpen("encB")); await dm.waitForTimeout(400);
+    /* review fix 1: the DM is in the middle of typing the goblin's damage when the player ends their turn */
+    await dm.click('#fightWin [data-fsel="foe:g1"]'); await dm.waitForTimeout(200);
+    await dm.selectOption('#fightWin select[data-fdamage-type="g1"]', "fire");
+    await dm.click('#fightWin input[data-amt="g1"]'); await dm.keyboard.type("7");
+    await dm.evaluate(() => { window.__amt = document.querySelector('#fightWin input[data-amt="g1"]'); });
     await pia.evaluate(() => { window.nopes.length = 0; });
     await pia.click("#liveEndTurn");
     await dm.waitForFunction(() => Store.get(Portal.linkedTrackerId()).encounters.find(x => x.id === "encB").turn !== "pa", null, { timeout: 8000 }).catch(() => { });
     await dm.waitForTimeout(500);
     const adv = await dm.evaluate(() => { const e = Store.get(Portal.linkedTrackerId()).encounters.find(x => x.id === "encB"), cur = [...document.querySelectorAll("#fightWin .fight-row.cur")].map(r => r.dataset.fkey); return { turn: e.turn, round: e.round, prompts: (e.prompts || []).map(p => p.who + ":" + p.type), hist: (e.combatHistory || []).map(h => h.label), cur, toast: $("#toast").textContent }; });
     check("end turn: the right player's End turn advances exactly one turn", adv.turn === "pr" && adv.round === 1 && adv.hist.filter(h => /^Advanced turn/.test(h)).length === 1, JSON.stringify(adv));
+    const typed = await dm.evaluate(() => { const i = document.querySelector('#fightWin input[data-amt="g1"]'), a = document.activeElement; return { value: i && i.value, type: document.querySelector('#fightWin select[data-fdamage-type="g1"]').value, focus: !!a && a === i, redrawn: i !== window.__amt, sel: FIGHT.sel }; });
+    await dm.keyboard.type("2");
+    typed.after = await dm.evaluate(() => document.querySelector('#fightWin input[data-amt="g1"]').value);
+    check("review 1: a player's End turn keeps what the DM is typing in the fight window (amount, damage type, selection, focus)", adv.turn === "pr" && typed.redrawn && typed.value === "7" && typed.type === "fire" && typed.focus && typed.sel === "foe:g1" && typed.after === "72", JSON.stringify(typed));
+    await dm.evaluate(() => { const i = document.querySelector('#fightWin input[data-amt="g1"]'); i.value = ""; i.blur(); document.querySelector('#fightWin select[data-fdamage-type="g1"]').value = ""; });
     check("end turn: the DM's fight window agrees, and the save reminder for the hero's end of turn fired", adv.cur.join() === "pc:pr" && adv.prompts.join() === "pc:pa:save" && /Pia ended Pia's turn/.test(adv.toast), JSON.stringify(adv));
     await sceneWhen(rex, () => window.scene && scene.endTurn === true);
     await sceneWhen(pia, () => window.scene && scene.endTurn !== true && scene.fight.rows.some(r => r.cur && r.n === "Rex"));
@@ -239,13 +249,13 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
     /* paused by Blackout */
     await rex.waitForTimeout(1600);
     await dm.evaluate(() => { LIVE.blackout = true; });
-    await rex.evaluate(() => { window.nopes.length = 0; liveSend("dm", { t: "endTurn" }); });
+    await rex.evaluate(() => { window.nopes.length = 0; liveSend("dm", { t: "endTurn", k: window.scene.turnKey }); });
     await sceneWhen(rex, () => window.nopes.length >= 1);
     check("end turn: refused while the table is blacked out", await rex.evaluate(() => window.nopes[0] && window.nopes[0].why === "blocked") && (await turn()).turn === "pr");
     await dm.evaluate(() => { LIVE.blackout = false; });
     /* pressed many times at once: one turn only (the next turn is the goblin's) */
     await rex.waitForTimeout(1600);
-    await rex.evaluate(() => { window.nopes.length = 0; for (let i = 0; i < 6; i++) liveSend("dm", { t: "endTurn" }); });
+    await rex.evaluate(() => { window.nopes.length = 0; for (let i = 0; i < 6; i++) liveSend("dm", { t: "endTurn", k: window.scene.turnKey }); });
     await dm.waitForFunction(() => Store.get(Portal.linkedTrackerId()).encounters.find(x => x.id === "encB").turn !== "pr", null, { timeout: 8000 }).catch(() => { });
     await rex.waitForTimeout(900);
     const fast = { t: await turn(), nopes: await rex.evaluate(() => window.nopes), hist: await dm.evaluate(() => (Store.get(Portal.linkedTrackerId()).encounters.find(x => x.id === "encB").combatHistory || []).filter(h => /^Advanced turn/.test(h.label)).length) };
@@ -286,6 +296,88 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
     await dm.click("#liveEndTurnOn");
     const backOn = await sceneWhen(pia, () => window.scene && scene.endTurn === true && !$("#liveEndTurn").hidden);
     check("resume: switching it on again gives the button back", backOn && await dm.evaluate(() => { liveResumeSave(true); return JSON.parse(sessionStorage.getItem("dmforge.liveResume.v1." + Portal.userId())).endTurn === true; }));
+    // ---- review fix 4: a stale End turn can't end the next turn (one player owns two heroes in a row)
+    const encB = fn => dm.evaluate(fn);
+    await dm.evaluate(([a, b]) => {
+      Portal.ownerOf = id => ({ pcPia: a, pcPia2: a, pcRex: b })[id] || null;
+      const c = Store.get(Portal.linkedTrackerId()), e = c.encounters.find(x => x.id === "encB"); activeId = c.id;
+      c.party.push({ id: "pb", name: "Pia Two", pcId: "pcPia2" }); e.pcInit.pb = 14; e.turn = "pa"; e.round = 2; Store.save(c); liveRefresh();
+    }, [piaId, rexId]);
+    await sceneWhen(pia, () => window.scene && scene.endTurn === true && scene.fight.rows.some(r => r.n === "Pia Two") && typeof scene.turnKey === "string");
+    const k1 = await pia.evaluate(() => window.scene.turnKey), rexKey = await rex.evaluate(() => [window.scene.endTurn, window.scene.turnKey]);
+    check("review 4: the owner's scene carries an opaque per-turn value; nobody else's does", /^[a-z0-9]{8,24}$/.test(k1 || "") && !/encB|pa|:/.test(k1 || "") && rexKey[0] !== true && !rexKey[1], JSON.stringify([k1, rexKey]));
+    await pia.evaluate(() => { window.nopes.length = 0; }); await pia.click("#liveEndTurn");
+    await sceneWhen(pia, k => window.scene && scene.endTurn === true && typeof scene.turnKey === "string" && scene.turnKey !== k && scene.fight.rows.some(r => r.cur && r.n === "Pia Two"), k1);
+    const k2 = await pia.evaluate(() => window.scene.turnKey);
+    await pia.waitForTimeout(1700);
+    await pia.evaluate(k => { window.nopes.length = 0; liveSend("dm", { t: "endTurn", k }); }, k1);
+    await sceneWhen(pia, () => window.nopes.length >= 1); await pia.waitForTimeout(300);
+    const st1 = { t: await turn(), nopes: await pia.evaluate(() => window.nopes) };
+    check("review 4: a press carrying the previous turn's value doesn't end the new turn", k2 && k2 !== k1 && st1.t.turn === "pb" && st1.nopes.length === 1 && st1.nopes[0].why === "blocked" && st1.nopes[0].what === "turn", JSON.stringify([k1, k2, st1]));
+    await pia.waitForTimeout(1700);
+    await pia.evaluate(() => { window.nopes.length = 0; liveSend("dm", { t: "endTurn" }); liveSend("dm", { t: "endTurn", k: 5 }); });
+    await pia.waitForTimeout(900);
+    check("review 4: a press with no value, or a wrong kind of value, is refused", (await turn()).turn === "pb" && await pia.evaluate(() => window.nopes.length >= 1 && window.nopes.every(n => n.why === "blocked")));
+    await pia.waitForTimeout(1700);
+    await pia.evaluate(() => { window.nopes.length = 0; }); await pia.click("#liveEndTurn", { timeout: 4000 }).catch(() => { });
+    await dm.waitForFunction(() => Store.get(Portal.linkedTrackerId()).encounters.find(x => x.id === "encB").turn === "pr", null, { timeout: 8000 }).catch(() => { });
+    check("review 4: the button's own press (the current value) still ends the turn", (await turn()).turn === "pr" && await pia.evaluate(() => window.nopes.length === 0));
+
+    // ---- review fix 1, the Tracker tab: an amount being typed on the encounter card survives a player's End turn
+    await sceneWhen(rex, () => window.scene && scene.endTurn === true && typeof scene.turnKey === "string");
+    await dm.evaluate(() => { if (FIGHT.eid) fightClose(); subTab = "encounters"; openEncs.add("encB"); closedEncs.delete("encB"); location.hash = "tracker"; });
+    await dm.waitForTimeout(500);
+    await dm.evaluate(() => { renderTracker(); });
+    await dm.waitForSelector('#enc-encB input[data-amt="g1"]', { timeout: 8000 }).catch(() => { });
+    await dm.evaluate(() => { const i = document.querySelector('#enc-encB input[data-amt="g1"]'); i.scrollIntoView({ block: "center" }); i.focus(); window.__card = document.getElementById("enc-encB"); });
+    await dm.keyboard.type("9");
+    await rex.evaluate(() => { window.nopes.length = 0; }); await rex.click("#liveEndTurn", { timeout: 4000 }).catch(() => { });
+    await dm.waitForFunction(() => Store.get(Portal.linkedTrackerId()).encounters.find(x => x.id === "encB").turn === "g1", null, { timeout: 8000 }).catch(() => { });
+    await dm.waitForTimeout(500);
+    const card = await dm.evaluate(() => { const i = document.querySelector('#enc-encB input[data-amt="g1"]'); return { live: LIVE.role, value: i && i.value, focus: !!i && document.activeElement === i, redrawn: document.getElementById("enc-encB") !== window.__card, curRow: !!document.querySelector('#enc-encB tr.cur input[data-amt="g1"]') }; });
+    await dm.keyboard.type("1");
+    card.after = await dm.evaluate(() => document.querySelector('#enc-encB input[data-amt="g1"]').value);
+    check("review 1: on the Tracker tab, a player's End turn redraws the encounter card without wiping the amount the DM is typing", (await turn()).turn === "g1" && card.live === "dm" && card.redrawn && card.value === "9" && card.focus && card.after === "91" && card.curRow, JSON.stringify(card).slice(0, 400));
+
+    // ---- review fix 3: the fight bar's Next turn while the fight's card is off screen uses the same code (the goblin is down: the round goes up)
+    const bar = await dm.evaluate(async () => {
+      const c = Store.get(Portal.linkedTrackerId()), e = c.encounters.find(x => x.id === "encB");
+      e.turn = "g1"; e.round = 2; e.enemies[0].hp = 0; Store.save(c); subTab = "overview"; renderTracker(); fightBarSync();
+      const b = document.querySelector('#fightBar [data-fight-next="encB"]'); if (!b) return { noBtn: true, html: $("#fightBar").innerHTML.slice(0, 200) };
+      const onCard = !!document.getElementById("enc-encB"); b.click(); await new Promise(r => setTimeout(r, 300));
+      const out = { onCard, turn: e.turn, round: e.round, hist: (e.combatHistory || [])[0].label };
+      e.enemies[0].hp = 7; Store.save(c); return out;
+    });
+    check("review 3: the fight bar's off-screen Next turn carries on past a creature that just dropped and raises the round", bar.onCard === false && bar.turn === "pa" && bar.round === 3 && /Advanced turn · Round 3/.test(bar.hist), JSON.stringify(bar));
+    await dm.evaluate(async () => { location.hash = "map"; await new Promise(r => setTimeout(r, 300)); mapMode("run"); liveRefresh(); });
+    await dm.waitForTimeout(400);
+    check("set-up: back on the Run map and still live", await dm.evaluate(() => LIVE.role === "dm" && liveHostCurrent()));
+
+    // ---- review fix 2: a lair action stop looks exactly like any other refusal
+    await dm.evaluate(() => {
+      const c = Store.get(Portal.linkedTrackerId()), e = c.encounters.find(x => x.id === "encB"); if (FIGHT.eid) fightClose();
+      e.bossKit = bossFresh(bossConfig({ name: "Lair", initiative: 20, actions: [{ id: "a1", name: "Rumble", text: "secret lair text" }] }));
+      e.bossKit.state.resolved = 2; e.turn = "pa"; e.round = 3; Store.save(c); liveRefresh();
+    });
+    await sceneWhen(pia, () => window.scene && scene.endTurn === true && scene.fight.round === 3 && scene.fight.rows.some(r => r.cur && r.n === "Pia"));
+    await pia.waitForTimeout(1700);
+    const kGate = await pia.evaluate(() => { window.nopes.length = 0; const k = window.scene.turnKey; liveSend("dm", { t: "endTurn", k }); return k; });
+    await sceneWhen(pia, () => window.nopes.length >= 1);
+    const g1 = await dm.evaluate(() => { const e = Store.get(Portal.linkedTrackerId()).encounters.find(x => x.id === "encB"); return { turn: e.turn, round: e.round, pending: e.bossKit.state.pending, win: FIGHT.eid, hist: (e.combatHistory || []).filter(h => h.label === "Lair initiative").length }; });
+    const gn1 = await pia.evaluate(() => window.nopes.slice());
+    check("review 2: the press that reaches a lair action is answered with the ordinary blocked refusal; the DM's fight window opens for it", gn1.length === 1 && JSON.stringify(gn1[0]) === JSON.stringify({ t: "nope", id: "", why: "blocked", what: "turn" }) && g1.turn === "pa" && g1.round === 3 && g1.pending === 3 && g1.win === "encB" && g1.hist === 1, JSON.stringify([gn1, g1]));
+    const goneBtn = await sceneWhen(pia, () => window.scene && scene.endTurn !== true && !scene.turnKey && $("#liveEndTurn").hidden);
+    check("review 2: while a lair action waits, no player has the End turn button", goneBtn && await rex.evaluate(() => window.scene.endTurn !== true));
+    await pia.waitForTimeout(1700);
+    await pia.evaluate(k => { window.nopes.length = 0; liveSend("dm", { t: "endTurn", k }); }, kGate);
+    await sceneWhen(pia, () => window.nopes.length >= 1); await pia.waitForTimeout(300);
+    const g2 = await dm.evaluate(() => { const e = Store.get(Portal.linkedTrackerId()).encounters.find(x => x.id === "encB"); return { turn: e.turn, round: e.round, pending: e.bossKit.state.pending, hist: (e.combatHistory || []).filter(h => h.label === "Lair initiative").length }; });
+    const gn2 = await pia.evaluate(() => window.nopes.slice());
+    check("review 2: a press while the lair action is pending gets the same answer and changes nothing", gn2.length === 1 && JSON.stringify(gn2[0]) === JSON.stringify(gn1[0]) && g2.turn === "pa" && g2.round === 3 && g2.pending === 3 && g2.hist === 1, JSON.stringify([gn2, g2]));
+    const lairLeak = await pia.evaluate(() => JSON.stringify([window.scene, window.nopes]));
+    check("review 2: nothing about the lair reaches the player", !/Rumble|secret lair|lair|boss|pending|gate/i.test(lairLeak), lairLeak.slice(0, 300));
+    await dm.evaluate(() => { const c = Store.get(Portal.linkedTrackerId()), e = c.encounters.find(x => x.id === "encB"); delete e.bossKit; e.turn = "pa"; Store.save(c); if (FIGHT.eid) fightClose(); liveRefresh(); });
+    await sceneWhen(pia, () => window.scene && scene.endTurn === true);
     check("end turn: End and a new Go live start with the switch on again", await dm.evaluate(() => { LIVE.endTurn = false; liveMoveReset(); return LIVE.endTurn === true; }));
 
     // ================= 6. the player's cover says why a join failed =================
@@ -310,6 +402,33 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
     check("cover: with a relay on the site the advice changes, and no address or key is shown", /even through the site's relay/.test(c3b) && !/relay\.example|s3cret|user-1234|turn:/.test(c3b), c3b);
     await rex.unroute("**/live/answer"); await leave(rex);
     await dm.waitForTimeout(500);
+    /* review fix 5: the site can't be reached at all: a neutral reason, nothing about networks blocking or relays */
+    await rex.route("**/live", r => r.request().method() === "GET" ? r.abort() : r.continue());
+    const j7 = await rex.evaluate(() => liveJoin()), c7 = await cover(rex);
+    check("review 5: when the site can't be reached the cover says so, and doesn't blame the network or a relay", j7 === false && c7.why === "nosite" && /Couldn't reach the site/.test(c7.text) && !/relay|blocked|Wi-Fi/i.test(c7.text) && c7.retry, JSON.stringify(c7));
+    await rex.unroute("**/live"); await leave(rex);
+    /* review fix 5: the link fails and the site never said which servers it has: the relay isn't mentioned */
+    await rex.evaluate(() => { window.__ice = LIVE.ice; LIVE.ice = null; });
+    await rex.route("**/api/live/ice", r => r.fulfill({ status: 500, contentType: "application/json", body: "{}" }));
+    await rex.route("**/live/answer", r => r.request().method() === "GET" ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ sdp: "v=0\r\nnot a real answer" }) }) : r.continue());
+    const j8 = await rex.evaluate(() => liveJoin()), c8 = await cover(rex);
+    check("review 5: a failed link mentions the relay only when the site's server list actually arrived", j8 === false && c8.why === "failed" && /Couldn't connect/.test(c8.text) && !/relay/i.test(c8.text) && /another network/.test(c8.text), JSON.stringify(c8));
+    await rex.unroute("**/api/live/ice"); await rex.unroute("**/live/answer"); await leave(rex);
+    await rex.evaluate(() => { LIVE.ice = null; });
+    await dm.waitForTimeout(500);
+    /* review fix 6: an offer with no candidates yet is still sent while gathering hasn't finished; refused only when gathering is complete */
+    let offers = 0;
+    await rex.route("**/live/offer", r => { offers++; return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) }); });
+    await rex.route("**/live/answer", r => r.request().method() === "GET" ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ sdp: null, closed: true }) }) : r.continue());
+    const fakePC = state => rex.evaluate(st => { window.__realPC = window.__realPC || window.RTCPeerConnection; window.RTCPeerConnection = class { constructor() { this.iceGatheringState = st; this.connectionState = "new"; this.localDescription = null; } createDataChannel() { return { close() { }, readyState: "connecting" }; } async createOffer() { return { type: "offer", sdp: "v=0\r\no=- 1 1 IN IP4 0.0.0.0\r\n" }; } async setLocalDescription(d) { this.localDescription = d; } async setRemoteDescription() { } addEventListener() { } removeEventListener() { } close() { } }; }, state);
+    await fakePC("gathering");
+    const j9 = await rex.evaluate(() => liveJoin()), c9 = await cover(rex), o9 = offers;
+    check("review 6: while gathering hasn't finished, an offer without candidates is still sent", j9 === false && o9 === 1 && c9.why !== "nortc", JSON.stringify([c9, o9]));
+    await leave(rex); await fakePC("complete");
+    const j10 = await rex.evaluate(() => liveJoin()), c10 = await cover(rex);
+    check("review 6: gathering finished with no candidates at all: no offer, and the cover says this browser can't connect", j10 === false && offers === 1 && c10.why === "nortc", JSON.stringify([c10, offers]));
+    await rex.unroute("**/live/offer"); await rex.unroute("**/live/answer");
+    await rex.evaluate(() => { window.RTCPeerConnection = window.__realPC; }); await leave(rex);
     /* removed (the existing cover) */
     const c4 = await rex.evaluate(() => { LIVE.why = "removed"; liveOverlay(); const t = $("#livePausedText").textContent, r = !$("#liveRetry").hidden; LIVE.why = null; liveOverlay(); return { t, r }; });
     check("cover: removed by the DM", /removed you/.test(c4.t) && !c4.r, JSON.stringify(c4));

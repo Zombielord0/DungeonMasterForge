@@ -11,7 +11,7 @@ const LIVE_REMOVED = new Map(); /* uid -> name of players the DM removed this se
 /* token id -> { stamp, ft, dash }: feet moved by players and Dashes taken in the turn named by stamp. The DM's own drags never count */
 const LIVE_MOVED = new Map();
 let LIVE_BRING = null; /* stage 5B: the last "Bring everyone here" spot { map, x, y, at }, for the ring on the DM's own map */
-function liveMoveReset() { LIVE.enforce = false; LIVE.endTurn = true; LIVE_BRING = null; LIVE_MOVED.clear(); LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); LIVE_BLOCK_OK.clear(); liveRulersReset(); liveAreasReset(); liveBubblesReset(); }
+function liveMoveReset() { LIVE.enforce = false; LIVE.endTurn = true; LIVE_BRING = null; LIVE_TURN_KEY = { stamp: null, key: "" }; LIVE_MOVED.clear(); LIVE_MOVE_GRANTS.clear(); LIVE_PLAYER_NAMES.clear(); LIVE_MOVE_TOKEN_NAMES.clear(); LIVE_REMOVED.clear(); LIVE_BLOCK_OK.clear(); liveRulersReset(); liveAreasReset(); liveBubblesReset(); }
 /* the one clean-up point for a player who is removed: everything this session holds for them, their rulers and areas included */
 function liveForget(uid) {
   uid = String(uid);
@@ -167,7 +167,7 @@ function liveSceneFor(uid) {
   const fight = ft ? liveFightFor(uid, ft, mapCampaignTokens(), sentById) : null; if (fight) sc.fight = fight;
   const ho = liveHandoutScene(); if (ho) sc.handout = ho;
   /* stage 5B: only the player whose own hero's turn it is may end it (a yes, nothing else), while the DM's switch is on */
-  if (ft && LIVE.endTurn !== false && liveTurnOwner(ft) === String(uid)) sc.endTurn = true;
+  if (ft && LIVE.endTurn !== false && !liveLairWaits(ft) && liveTurnOwner(ft) === String(uid)) { sc.endTurn = true; sc.turnKey = liveTurnKey(ft); }
   return sc;
 }
 
@@ -355,17 +355,32 @@ function liveTurnOwner(f) {
   const owner = p && p.pcId ? Portal.ownerOf(p.pcId) : null;
   return owner ? String(owner) : null;
 }
-/* { t:"endTurn" }: the DM's switch is on, the table is showing, a fight is running and it is the turn of this player's own hero.
+/* a lair action is waiting for the DM: nobody has the End turn button meanwhile */
+function liveLairWaits(f) { return !!(f && f.e.bossKit && f.e.bossKit.state && f.e.bossKit.state.pending); }
+/* A random value for the turn that is running, made again whenever the fight, the round or whose turn it is changes. Only the
+   player who may end this turn is sent it, and their End turn must carry it back, so a press that arrives late can't end the
+   next turn. It is random on purpose: it says nothing about the round or the order. */
+let LIVE_TURN_KEY = { stamp: null, key: "" };
+function liveTurnKey(f) {
+  const stamp = f.c.id + ":" + f.e.id + ":" + (f.e.round || 0) + ":" + f.e.turn;
+  if (LIVE_TURN_KEY.stamp !== stamp) { const a = new Uint8Array(12); crypto.getRandomValues(a); LIVE_TURN_KEY = { stamp, key: [...a].map(b => (b % 36).toString(36)).join("") }; }
+  return LIVE_TURN_KEY.key;
+}
+/* { t:"endTurn", k }: the DM's switch is on, the table is showing, a fight is running and it is the turn of this player's own hero.
    Then the fight moves on exactly as the DM's Next turn does (encNextTurn: save reminders, conditions, the undo record). */
-function liveOnEndTurn(uid) {
+function liveOnEndTurn(uid, m) {
   uid = String(uid);
   if (!liveHostCurrent() || LIVE.blackout || LIVE.endTurn === false || Store.readOnly) return false;
   const f = liveTableFight(); if (!f || f.e.status !== "Active" || liveTurnOwner(f) !== uid) return false;
-  if (f.e.bossKit && f.e.bossKit.state && f.e.bossKit.state.pending) return false; /* a lair action is waiting for the DM */
+  if (liveLairWaits(f)) return false; /* a lair action is waiting for the DM */
+  if (!m || typeof m.k !== "string" || m.k !== liveTurnKey(f)) return false; /* a press meant for an earlier turn */
   const hero = (f.c.party || []).find(x => String(x.id) === liveFightTurnKey(f)), who = liveCleanText(LIVE.peers.get(uid)?.name || LIVE_PLAYER_NAMES.get(uid) || "Player", 40) || "Player";
-  const went = encNextTurn(f.c, f.e); if (went === "none") return false;
-  toast(went === "gate" ? who + " ended their turn. Resolve the lair action to carry on." : who + " ended " + liveCleanText(hero && hero.name || "their hero", 60) + "'s turn.");
+  const went = encNextTurn(f.c, f.e, { remote: true }); if (went === "none") return false;
   liveRefresh();
+  /* a lair action comes first: the DM resolves it (their fight window opens), and the player gets the ordinary refusal, so
+     nothing tells them a lair action is waiting. Their button goes until it is resolved. */
+  if (went === "gate") { toast(who + " pressed End turn. Resolve the lair action first, then press Next turn."); return false; }
+  toast(who + " ended " + liveCleanText(hero && hero.name || "their hero", 60) + "'s turn.");
   return true;
 }
 /* every refusal is the same answer, so it tells a player nothing; over the rate limit at most one answer a second */
@@ -378,7 +393,7 @@ liveOn("endTurn", (m, uid) => {
     if (LIVE_TURN_NOPE_AT.size > 200) LIVE_TURN_NOPE_AT.clear();
     LIVE_TURN_NOPE_AT.set(uid, now); no(); return;
   }
-  if (!liveOnEndTurn(uid)) no();
+  if (!liveOnEndTurn(uid, m)) no();
 });
 /* Bring everyone here: each connected player whose own fog shows this square is sent { t:"look", map, x, y } and their view
    centres on it. It only moves the camera: a player who can't see the square is sent nothing, so it tells them nothing.

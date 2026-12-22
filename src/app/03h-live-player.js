@@ -427,11 +427,14 @@ const LIVE_WHY_TEXT = {
   /* stage 5B: a join that failed says why, as far as this page can tell */
   notin: "You're not in this campaign, so you can't join its table. Open the campaign you joined, or ask the DM for its code.",
   noanswer: "The DM's browser didn't answer. The DM's page may be closed, asleep or offline. Ask the DM to check it's still live, then press Try again.",
+  nosite: "Couldn't reach the site. Check your internet and try again.",
   nortc: "This browser can't make the connection the table needs. A VPN, a privacy extension or a browser setting may be blocking it. Turn that off or try another browser, then press Try again."
 };
 /* "failed": the DM's browser answered, but the link between the two never opened. Whether the site has a relay changes the advice;
    only that yes or no is used here, never a server's address */
 function liveFailText() {
+  /* the site never said which servers it has: nothing is claimed about a relay */
+  if (!LIVE.iceKnown) return "Couldn't connect to the DM's table. Your network or the DM's may be blocking the connection. Try Wi-Fi or another network, then press Try again.";
   return liveHasRelay(LIVE.ice)
     ? "Couldn't connect to the DM's table, even through the site's relay. Your network or the DM's is blocking the connection. Try Wi-Fi or another network, then press Try again."
     : "Couldn't connect to the DM's table. Your network or the DM's blocked a direct connection, and this site has no relay set up to get around that. Phone data and strict school or office networks often do this: try Wi-Fi or another network, then press Try again.";
@@ -504,7 +507,9 @@ liveOn("scene", m => {
     if (t.cid !== undefined && (typeof t.cid !== "string" || t.cid.length > 64)) delete t.cid;
     t.turn = t.turn === true;
   }
-  m.endTurn = m.endTurn === true;
+  /* End turn: a yes, and the value to send back with it (letters and digits only); one without the other is a no */
+  m.turnKey = typeof m.turnKey === "string" && /^[a-z0-9]{6,32}$/.test(m.turnKey) ? m.turnKey : "";
+  m.endTurn = m.endTurn === true && !!m.turnKey; if (!m.endTurn) m.turnKey = "";
   const old = LIVEV.scene; LIVEV.scene = m; LIVEV.pending = null; LIVEV.had = true;
   LIVEV.markHint = null; clearTimeout(LIVEV.markHintT);
   if (!old || old.map.id !== m.map.id) { LIVEV.fitted = ""; if (LIVEV.mapImgId !== m.map.id) { LIVEV.mapImg = null; } liveRulersClear(); if (old) liveRulerEnd(); LIVEV.areaDraft = null; LIVEV.bubbles = []; }
@@ -770,7 +775,7 @@ $("#livePing").addEventListener("click", () => { LIVEV.mode = "ping"; LIVEV.area
 $("#liveMeasure").addEventListener("click", () => { LIVEV.mode = "measure"; LIVEV.drag = null; LIVEV.areaDraft = null; liveHud(); liveRedraw(); });
 $("#liveEndTurn").addEventListener("click", () => {
   const sc = LIVEV.scene; if (LIVE.role !== "player" || !sc || sc.endTurn !== true || Date.now() < (LIVEV.endTurnAt || 0) + 1500) return;
-  LIVEV.endTurnAt = Date.now(); liveSend("dm", { t: "endTurn" }); liveHud();
+  LIVEV.endTurnAt = Date.now(); liveSend("dm", { t: "endTurn", k: sc.turnKey }); liveHud();
   setTimeout(liveHud, 1600); /* the button comes back if no new scene took it away */
 });
 $("#liveDash").addEventListener("click", () => { const t = liveDashToken(); if (t && LIVE.role === "player") liveSend("dm", { t: "dash", id: t.id }); });

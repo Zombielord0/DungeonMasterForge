@@ -1842,12 +1842,47 @@ function foeHideBarHTML(e, c) {
     + `<label class="chk-inline" title="Enemies you add from now on start hidden from players"><input type="checkbox" data-ef="hideNew" data-eid="${id}" ${e.hideNew ? "checked" : ""}> Add new enemies hidden</label>`;
 }
 const encPending = new Set();
-function rerenderEnc(c, e) {
+/* What the DM is typing, kept across a redraw they didn't ask for (a player's End turn on the live table, 2026-12-22):
+   the field with the focus (found again by its id or its data- attributes), its text and caret, and every amount typed in box. */
+function fieldKeep(box) {
+  if (!box) return null;
+  const a = document.activeElement, own = a && box.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) ? a : null;
+  /* null for a field with neither an id nor a data- attribute: it couldn't be told from its neighbours */
+  const keyOf = el => { if (el.id) return "#" + CSS.escape(el.id); const d = [...el.attributes].filter(x => x.name.startsWith("data-")); return d.length ? el.tagName.toLowerCase() + d.map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join("") : null; };
+  const amounts = [...box.querySelectorAll("input[data-amt], input[data-pgamt]")].filter(i => i.value !== "").map(i => [keyOf(i), i.value]);
+  let caret = null; try { if (own && own.selectionStart != null) caret = [own.selectionStart, own.selectionEnd]; } catch { }
+  return { amounts, focus: own && keyOf(own) ? { key: keyOf(own), value: own.type === "checkbox" || own.type === "radio" ? null : own.value, caret } : null };
+}
+function fieldRestore(box, k) {
+  if (!box || !k) return;
+  const find = key => { try { return box.querySelector(key); } catch { return null; } };
+  for (const [key, v] of k.amounts) { const i = find(key); if (i && i.value === "") i.value = v; }
+  const f = k.focus && find(k.focus.key); if (!f || f.disabled) return;
+  if (k.focus.value !== null && f.value !== k.focus.value) f.value = k.focus.value;
+  f.focus({ preventScroll: true });
+  if (k.focus.caret) { try { f.setSelectionRange(k.focus.caret[0], k.focus.caret[1]); } catch { } }
+}
+/* true while the DM has a field in the fight window in hand: focused, or an amount typed */
+function fightBusy() {
+  const box = document.getElementById("fightWin"); if (!box || box.hidden) return false;
+  const a = document.activeElement;
+  if (a && box.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
+  return [...box.querySelectorAll("input[data-amt], input[data-pgamt]")].some(i => i.value !== "");
+}
+const encRemote = new Set(); /* encounters whose waiting redraw came from a player (their End turn): the DM's typing is kept */
+function rerenderEnc(c, e, remote) {
   // Deferred so a focused input being replaced (which fires blur/change) can't re-enter mid-update.
   if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); // keep the TV's turn order current
   if (typeof liveRefresh === "function") liveRefresh(); /* the live table: a new turn, a fight started or ended, or an undo can clear unpinned spell areas */
+  if (remote && !encPending.has(e.id)) encRemote.add(e.id); else if (!remote) encRemote.delete(e.id); /* the DM's own action wins: the usual redraw */
   if (encPending.has(e.id)) return; encPending.add(e.id);
-  setTimeout(() => { encPending.delete(e.id); const el = document.getElementById("enc-" + e.id); const cc = curCamp(); const ee = cc && findEnc(cc, e.id); if (el && ee) { el.outerHTML = encCard(cc, ee); refreshEncounterWorkspace(cc); } fightBarSync(); if (FIGHT.eid === e.id) fightRender(); }, 0);
+  setTimeout(() => {
+    encPending.delete(e.id); const keep = encRemote.delete(e.id);
+    const el = document.getElementById("enc-" + e.id); const cc = curCamp(); const ee = cc && findEnc(cc, e.id);
+    if (el && ee) { const k = keep ? fieldKeep(el) : null; el.outerHTML = encCard(cc, ee); refreshEncounterWorkspace(cc); if (k) fieldRestore(document.getElementById("enc-" + e.id), k); }
+    fightBarSync();
+    if (FIGHT.eid === e.id) { const box = document.getElementById("fightWin"), k = keep ? fieldKeep(box) : null; fightRender(keep ? { keepAmounts: true } : undefined); if (k) fieldRestore(box, k); }
+  }, 0);
 }
 function findEnc(c, id) { return c?.encounters?.find(x => x.id === id); }
 /* ---- the fight bar: on phones, while a fight is under way, a bar above the bottom navigation shows the round, whose
@@ -1879,13 +1914,7 @@ $("#fightBar").addEventListener("click", ev => {
     const id = next.dataset.fightNext;
     if (!cardFor(id)) { /* the fight's card isn't on screen: take the turn without changing the section */
       const c = curCamp(), e = c && findEnc(c, id); if (!e) return;
-      const before = combatSnapshot(e), o = encOrder(c, e).filter(x => !x.down); if (!o.length) return;
-      if (bossGate(c,e)) { combatRecord(e,before,"Lair initiative"); Store.save(c); fightOpen(e.id); return; }
-      const i = o.findIndex(x => x.key === e.turn), prevTurn = e.turn, prevRound = e.round || 0;
-      if (i === -1) e.turn = o[0].key; else if (i + 1 >= o.length) { e.turn = o[0].key; e.round = (e.round || 1) + 1; } else e.turn = o[i + 1].key;
-      fightOnTurn(c, e, prevTurn, prevRound);
-      combatRecord(e, before, `Advanced turn · Round ${e.round}`); Store.save(c); if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); fightBarSync();
-      if (typeof liveRefresh === "function") liveRefresh(); /* the live table: a new turn clears unpinned spell areas */
+      encNextTurn(c, e); /* the same Next turn as the card's and the fight window's button */
       return;
     }
     const b = cardFor(id).querySelector('[data-ea="next"]'); if (b) b.click();
@@ -1902,7 +1931,8 @@ async function encAwardXP(c, e, ask) {
   e.xpAwarded = true; Store.save(c); pcPersist(); renderTracker();
   toast(`${share.toLocaleString()} XP each to ${P.map(x => x.name).join(", ")}${heroes > P.length ? ` (split ${heroes} ways; ${heroes - P.length} hero${heroes - P.length === 1 ? " has" : "es have"} no linked sheet)` : ""}.${ready.length ? ` Ready to level up: ${ready.join(", ")}.` : ""}`);
 }
-/* Next turn, the one place the turn moves on (the encounter card, the fight window, and a player's End turn on the live table):
+/* Next turn: the encounter card's and the fight window's button (encClick), the fight bar's button while the card is off
+   screen, and a player's End turn on the live table (both through encNextTurn) all move the turn on here:
    "none" with nobody to act, "gate" when a lair action has to be resolved first, "ok" when the turn moved. Doesn't save or draw. */
 function encNextCore(c, e) {
   const o = encOrder(c, e).filter(x => !x.down); if (!o.length) return "none";
@@ -1922,13 +1952,18 @@ function encNextCore(c, e) {
   if (typeof FIGHT !== "undefined" && FIGHT.eid === e.id) FIGHT.sel = null; /* the window follows whose turn it is */
   return "ok";
 }
-/* the whole of Next turn for a caller that isn't a button (the live table's End turn): the undo record, the save and the redraw too */
-function encNextTurn(c, e) {
+/* the whole of Next turn for a caller that isn't the card's own button (the fight bar, the live table's End turn): the undo
+   record, the save and the redraw too. remote: a player asked, not the DM, so whatever the DM is typing in the fight window
+   or on the encounter card is kept, and the fight window stays on the creature the DM has in hand. */
+function encNextTurn(c, e, { remote = false } = {}) {
   if (!c || !e || Store.readOnly) return "none";
+  const sel = remote && typeof FIGHT !== "undefined" && FIGHT.eid === e.id && fightBusy() ? FIGHT.sel : null;
   const before = combatSnapshot(e), went = encNextCore(c, e); if (went === "none") return went;
+  if (sel) FIGHT.sel = sel;
   if (went === "gate") combatRecord(e, before, "Lair initiative"); else combatRecord(e, before, `Advanced turn · Round ${e.round}`, null, c);
-  Store.save(c); rerenderEnc(c, e);
-  if (went === "gate" && curCamp()?.id === c.id) fightOpen(e.id);
+  Store.save(c); rerenderEnc(c, e, remote);
+  /* a lair action to resolve: the fight window opens for it, unless a player's press found it already open (the redraw shows it there) */
+  if (went === "gate" && curCamp()?.id === c.id && !(remote && FIGHT.eid === e.id && !FIGHT.minimized)) fightOpen(e.id);
   return went;
 }
 async function encClick(ev) {
