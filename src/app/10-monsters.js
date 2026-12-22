@@ -867,6 +867,7 @@ function bsRow(m) {
   </div>`;
 }
 function renderBestiary() {
+  clearTimeout(bsTimer); /* a search waiting to redraw is covered by this one */
   bsLoad();
   const rules = normalizeSourceRules(Store.get($("#bsCamp").value)?.sourceRules);
   $$("input[name=bsEd]").forEach(r => r.disabled = !!rules && (r.value === "custom" ? !rules.homebrew : r.value !== rules.edition));

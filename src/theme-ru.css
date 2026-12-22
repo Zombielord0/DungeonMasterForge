@@ -356,7 +356,7 @@ body:has(#view-home.active) .ru-link.active::after,body:has(#view-home.active) .
 #ruRosterBack{margin:0 0 8px;color:var(--ru-gold-bright)}
 @media (pointer:coarse){#ruRosterBack{min-height:44px}}
 @media(min-width:901px) and (max-height:940px){
-  #view-roster:has(#forgeBox[open]) #pcSide{padding-block:10px}
+  #view-roster:has(#forgeBox[open]) #pcSide{padding-block:0}
   #view-roster:has(#forgeBox[open]) #forgeBox{margin-top:4px}
   #view-roster:has(#forgeBox[open]) #pcForm{padding-top:4px}
   #view-roster:has(#forgeBox[open]) #pcForm .field{margin-bottom:4px}
@@ -620,6 +620,14 @@ body:has(#view-roster.active){
   box-shadow:var(--ru-sheet-shadow)!important;
   backdrop-filter:none;
 }
+/* Where this panel scrolls (laptops, and the phone's pull-out list) its border is as thick as the drawn frame, so a long
+   form stops at it. Outlines go inside, because the panel's edge would cut them off. */
+@media(min-width:901px){
+  #view-roster.active #pcSide{border-width:14px;padding:2px;background-origin:border-box!important}
+  #view-roster.active #pcSide :focus-visible{outline-offset:-2px}
+}
+.phone-table.table-switcher-open #view-roster.active #pcSide{border-width:14px;padding:2px;background-origin:border-box!important}
+.phone-table.table-switcher-open #view-roster.active #pcSide :focus-visible{outline-offset:-2px}
 #view-roster.active #rosterMain :is(
   .atk-row,.rc-sk,.rc-inv tr,.rd-list li,.roll-dock,.prep-row,.sp-head,.sp-detail,
   .gb-res,.rc-res,.resource,.rc-coins,.table-strip-status button,
@@ -1279,6 +1287,10 @@ body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #cha
   background:none;opacity:1!important;mix-blend-mode:normal;border-radius:0;
   border:14px solid transparent;border-image:var(--ru-catalog-rim) 26 stretch;
 }
+/* The Monster Manual's filter panel scrolls, and an ::after frame scrolls away with the filters (owner, 2026-12-21).
+   Its frame is a real border instead, like every scrolling side panel's. */
+#monSrd #bsForm{border:14px solid transparent;border-image:var(--ru-catalog-rim) 26 stretch;background-origin:border-box!important;padding:3px}
+#monSrd #bsForm::after{content:none}
 :is(#view-spells,#view-items,#monSrd,#view-homebrew) :is(.btn,.chip,select){
   border:1px solid #a77d4d;border-radius:999px;box-shadow:none;
 }
@@ -1336,6 +1348,7 @@ body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #cha
 }
 @media(max-width:600px){
   :is(#view-spells,#view-items,#monSrd,#view-homebrew) :is(.card,.sp-group)::after{border-width:11px}
+  #monSrd #bsForm{border-width:11px;padding:6px 3px}
 }
 
 /* Text controls may shrink with a custom panel, but the label must wrap
@@ -1518,7 +1531,7 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 /* Keep the random forge action in view on short desktop layouts without
    shrinking the text or applying desktop density to touch controls. */
 @media (min-width:901px) and (max-height:940px) and (pointer:fine){
-  #view-roster.active:has(#forgeBox[open]) #pcSide{padding-block:10px}
+  #view-roster.active:has(#forgeBox[open]) #pcSide{padding-block:0}
   #view-roster.active #pcForm #pcGestaltWrap{padding-block:4px}
   #view-roster.active #pcForm #pcGoldWrap{margin-bottom:6px!important}
   #view-roster.active #pcForm .seg .opt{padding-block:4px}
@@ -1641,7 +1654,13 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 }
 [data-ru-workspace] .card.side {
   background: linear-gradient(160deg,#21180ed9,#120c08ef),var(--ru-stone) center/256px !important;
+  background-origin: border-box !important;
+  /* Side panels scroll. The frame is as thick as the border, so contents stop at it instead of sliding over it. */
+  border: var(--ru-workspace-edge) solid transparent;
+  border-image: var(--ru-workspace-frame) 26 stretch;
+  padding: 4px;
 }
+[data-ru-workspace] .card.side::after {content: none} /* the grain overlay scrolled away with the contents and left a seam */
 [data-ru-workspace] :is(.sec-h,.map-lib-h) {
   border-bottom: 1px solid var(--ru-line);
   padding-bottom: .35rem;
