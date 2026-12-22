@@ -1,13 +1,14 @@
 {
-  "updatedAt": "2026-12-21T23:45:29.454Z",
+  "updatedAt": "2026-12-22T02:00:03.579Z",
   "entries": [
     {
       "name": "Ape, Giant",
-      "status": "pending-approval",
-      "reason": "Automatic review rejected write twice for suspected source identity mismatch. Separate source hashes and visual inspection confirmed distinct images. Await explicit approval before write.",
+      "status": "resolved",
+      "reason": "Approved artwork stored, read back and recorded on artwork branch.",
       "assetKey": "art/ape-giant-be1f109788a1.webp",
       "previewHeadStatus": 404,
-      "checkedAt": "2026-12-21T23:43:44.417Z"
+      "checkedAt": "2026-12-21T23:43:44.417Z",
+      "verifiedSha256": "9829bb42a4329c08e3631e917cc572e2560fa1f7ce7393595cd8e8a5b1df5ab3"
     },
     {
       "name": "Astral Snapper",
@@ -43,14 +44,15 @@
     },
     {
       "name": "Demogorgon Spawn",
-      "status": "pending-approval",
+      "status": "resolved",
       "sourceSha256": "4a4e795a838df4332138cd8b6842f056c14971d18361022d3575146a7ce7f4ea",
-      "reason": "Automatic review rejected upload from partially rejected generation batch due to identity risk. Explicit approval requested for the inspected source.",
+      "reason": "Approved artwork stored, read back and recorded on artwork branch.",
       "assetKey": "art/demogorgon-spawn-b8de7aeaa445.webp",
       "previewHeadStatus": 404,
       "checkedAt": "2026-12-21T23:43:44.421Z",
       "candidateWebpSha256": "2442c9dc72dfcde2503d498e3adbc04f8c1bcc9e77410767695fa574833275d8",
-      "localCandidate": "output/monster-artwork/candidate-demogorgon-spawn-2442c9dc72df.webp"
+      "localCandidate": "output/monster-artwork/candidate-demogorgon-spawn-2442c9dc72df.webp",
+      "verifiedSha256": "e8f163863920387d3c48efa85be38253d52dd156cbda907500e50c5e0438f845"
     },
     {
       "name": "Lord Soth of Sithicus",
@@ -86,10 +88,12 @@
     },
     {
       "name": "Pustulent Shambler",
-      "status": "replacement-approval-pending",
-      "reason": "Identity review pending. Existing verified storage checksum a1d2a01b393dca69263d5070c19d0318dffcc65037693a5d104fb1dbb0106c73 depicts an undead humanoid; registry specifies gargantuan ooze. Scoped replacement requested.",
+      "status": "resolved",
+      "reason": "Approved artwork stored, read back and recorded on artwork branch.",
       "candidateWebpSha256": "1da3fc9b1a8bda847c02204bda1f4379175a3f5350964c8b2680dc6c2c364abd",
-      "localCandidate": "output/monster-artwork/candidate-pustulent-shambler-1da3fc9b1a8b.webp"
+      "localCandidate": "output/monster-artwork/candidate-pustulent-shambler-1da3fc9b1a8b.webp",
+      "assetKey": "art/pustulent-shambler-901761f0d2c5.webp",
+      "verifiedSha256": "1da3fc9b1a8bda847c02204bda1f4379175a3f5350964c8b2680dc6c2c364abd"
     },
     {
       "name": "Red Greatwyrm",
@@ -117,10 +121,12 @@
     },
     {
       "name": "Sammael",
-      "status": "replacement-approval-pending",
-      "reason": "Existing verified image depicts a conventional white-winged angel; source describes pale humanoid wrapped in black mist robes. Scoped replacement requested. Existing SHA256 f6d5187fb956f599fa84b2cdc9ca3e9a31e232a4cb272f4a567a8fb795018a8b.",
+      "status": "resolved",
+      "reason": "Approved artwork stored, read back and recorded on artwork branch.",
       "candidateWebpSha256": "6f8276a0eb808bf439b3989ba0e08de4029957d66322a535da584d8fae96b92c",
-      "localCandidate": "output/monster-artwork/candidate-sammael-6f8276a0eb80.webp"
+      "localCandidate": "output/monster-artwork/candidate-sammael-6f8276a0eb80.webp",
+      "assetKey": "art/sammael-d0b79916bc4a.webp",
+      "verifiedSha256": "6f8276a0eb808bf439b3989ba0e08de4029957d66322a535da584d8fae96b92c"
     },
     {
       "name": "Tyrannosaurus Rex",
@@ -148,11 +154,12 @@
     },
     {
       "name": "Giant Ape",
-      "status": "pending-approval",
-      "reason": "Automatic review rejected the distinct Giant Ape upload over identity concerns. Explicit scoped approval requested.",
+      "status": "resolved",
+      "reason": "Approved artwork stored, read back and recorded on artwork branch.",
       "assetKey": "art/giant-ape-82f1c0cec489.webp",
       "previewHeadStatus": 404,
-      "checkedAt": "2026-12-21T23:43:44.421Z"
+      "checkedAt": "2026-12-21T23:43:44.421Z",
+      "verifiedSha256": "0dbbb70f412c297d98a7a3e2018606977b4e58b0abd1f0ce9f4a5785752a65c1"
     }
   ],
   "verification": {
