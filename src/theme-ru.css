@@ -511,9 +511,6 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
   border-image:url("/assets/ru-home-antique-frame.svg") 26 / 14px stretch;
 }
 #view-roster.active #pcSide::after{content:none}
-/* As thick as the drawn frame, so a long forge form stops at it (the paddings make up for the thicker border). */
-#view-roster.active #pcSide{border-width:14px;padding:2px}
-#view-roster.active #pcSide :focus-visible{outline-offset:-2px} /* the panel's edge would cut off an outer ring */
 #view-roster.active #sheetTableTabs{position:relative}
 
 /* The shared Gestalt overview replaces the duplicate title and wide jump
@@ -623,7 +620,14 @@ body:has(#view-roster.active){
   box-shadow:var(--ru-sheet-shadow)!important;
   backdrop-filter:none;
 }
-#view-roster.active #pcSide{background-origin:border-box!important}
+/* Where this panel scrolls (laptops, and the phone's pull-out list) its border is as thick as the drawn frame, so a long
+   form stops at it. Outlines go inside, because the panel's edge would cut them off. */
+@media(min-width:901px){
+  #view-roster.active #pcSide{border-width:14px;padding:2px;background-origin:border-box!important}
+  #view-roster.active #pcSide :focus-visible{outline-offset:-2px}
+}
+.phone-table.table-switcher-open #view-roster.active #pcSide{border-width:14px;padding:2px;background-origin:border-box!important}
+.phone-table.table-switcher-open #view-roster.active #pcSide :focus-visible{outline-offset:-2px}
 #view-roster.active #rosterMain :is(
   .atk-row,.rc-sk,.rc-inv tr,.rd-list li,.roll-dock,.prep-row,.sp-head,.sp-detail,
   .gb-res,.rc-res,.resource,.rc-coins,.table-strip-status button,
