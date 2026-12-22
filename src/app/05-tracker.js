@@ -1843,7 +1843,8 @@ function foeHideBarHTML(e, c) {
 }
 const encPending = new Set();
 /* What the DM is typing, kept across a redraw they didn't ask for (a player's End turn on the live table, 2026-12-22):
-   the field with the focus (found again by its id or its data- attributes), its text and caret, and every amount typed in box. */
+   the field with the focus (found again by its id or its data- attributes), its text and caret, and every amount typed in box.
+   A focused field the DM hasn't changed keeps the focus only, so the redraw's fresh number stays. */
 function fieldKeep(box) {
   if (!box) return null;
   const a = document.activeElement, own = a && box.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) ? a : null;
@@ -1851,7 +1852,7 @@ function fieldKeep(box) {
   const keyOf = el => { if (el.id) return "#" + CSS.escape(el.id); const d = [...el.attributes].filter(x => x.name.startsWith("data-")); return d.length ? el.tagName.toLowerCase() + d.map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join("") : null; };
   const amounts = [...box.querySelectorAll("input[data-amt], input[data-pgamt]")].filter(i => i.value !== "").map(i => [keyOf(i), i.value]);
   let caret = null; try { if (own && own.selectionStart != null) caret = [own.selectionStart, own.selectionEnd]; } catch { }
-  return { amounts, focus: own && keyOf(own) ? { key: keyOf(own), value: own.type === "checkbox" || own.type === "radio" ? null : own.value, caret } : null };
+  return { amounts, focus: own && keyOf(own) ? { key: keyOf(own), value: own.type === "checkbox" || own.type === "radio" || (own.tagName !== "SELECT" && own.value === own.defaultValue) ? null : own.value, caret } : null };
 }
 function fieldRestore(box, k) {
   if (!box || !k) return;
@@ -1867,9 +1868,13 @@ function fightBusy() {
   const box = document.getElementById("fightWin"); if (!box || box.hidden) return false;
   const a = document.activeElement;
   if (a && box.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
-  return [...box.querySelectorAll("input[data-amt], input[data-pgamt]")].some(i => i.value !== "");
+  /* amounts, and the selected creature's own text boxes (Mixed damage, the spell of Add a condition), which go with the selection */
+  return [...box.querySelectorAll("input[data-amt], input[data-pgamt], #fightMixedDamage, #fcSpell")].some(i => i.value !== "");
 }
 const encRemote = new Set(); /* encounters whose waiting redraw came from a player (their End turn): the DM's typing is kept */
+/* true while such a redraw swaps the page: replacing a focused, half-typed field fires its change event, which must not
+   save the half-typed value (HP "2" on the way to "25"); the text goes back uncommitted (fieldRestore) */
+let encSwap = false;
 function rerenderEnc(c, e, remote) {
   // Deferred so a focused input being replaced (which fires blur/change) can't re-enter mid-update.
   if (HOST.on && HOST.enc && HOST.enc.eid === e.id) hostSend(); // keep the TV's turn order current
@@ -1879,9 +1884,12 @@ function rerenderEnc(c, e, remote) {
   setTimeout(() => {
     encPending.delete(e.id); const keep = encRemote.delete(e.id);
     const el = document.getElementById("enc-" + e.id); const cc = curCamp(); const ee = cc && findEnc(cc, e.id);
-    if (el && ee) { const k = keep ? fieldKeep(el) : null; el.outerHTML = encCard(cc, ee); refreshEncounterWorkspace(cc); if (k) fieldRestore(document.getElementById("enc-" + e.id), k); }
-    fightBarSync();
-    if (FIGHT.eid === e.id) { const box = document.getElementById("fightWin"), k = keep ? fieldKeep(box) : null; fightRender(keep ? { keepAmounts: true } : undefined); if (k) fieldRestore(box, k); }
+    encSwap = keep;
+    try {
+      if (el && ee) { const k = keep ? fieldKeep(el) : null; el.outerHTML = encCard(cc, ee); refreshEncounterWorkspace(cc); if (k) fieldRestore(document.getElementById("enc-" + e.id), k); }
+      fightBarSync();
+      if (FIGHT.eid === e.id) { const box = document.getElementById("fightWin"), k = keep ? fieldKeep(box) : null; fightRender(keep ? { keepAmounts: true } : undefined); if (k) fieldRestore(box, k); }
+    } finally { encSwap = false; }
   }, 0);
 }
 function findEnc(c, id) { return c?.encounters?.find(x => x.id === id); }
@@ -2262,6 +2270,7 @@ campMain.addEventListener("keydown", ev => {
   if (ev.key === "Enter" && ev.target.matches?.("input[data-addsel]")) { ev.preventDefault(); ev.target.closest(".add-foe").querySelector('[data-ea="addMon"]').click(); }
 });
 function onEncField(ev, commit) {
+  if (encSwap) return; /* a redraw the DM didn't ask for is replacing this field: nothing half-typed is saved */
   const t = ev.target;
   if (commit && t.matches("[data-work-select]")) {
     const c = curCamp();
