@@ -401,8 +401,12 @@ $("#mapFloors").addEventListener("click", e => {
     const was = mapLinksOf(c, entry).length; MAPEXIT.mode = null;
     if (mapExitDelete(c, entry, b.dataset.exitDel)) toast("Exit deleted." + (mapLinksOf(c, entry).length < was ? " Its link was removed at both ends." : ""));
     mapExitMode(null); liveFloorUi();
+    /* never on another exit's Delete (there is no confirm): a second Enter must not delete the next one */
+    const a = $("#mapExitAdd"); if (a) a.focus();
   }
 });
+/* a key held down presses a button once: a held Enter on Delete deletes one exit, and doesn't go on to press Add an exit */
+$("#mapFloors").addEventListener("keydown", e => { if (e.repeat && (e.key === "Enter" || e.key === " ") && e.target.closest("button")) e.preventDefault(); });
 /* the keyboard while a square is being picked: Escape cancels; the arrow keys move a cursor square (from the middle of the
    map, or from the exit being moved) and Enter puts the exit there. Before any arrow key, Enter is the focused button's. */
 document.addEventListener("keydown", e => {
@@ -411,6 +415,9 @@ document.addEventListener("keydown", e => {
   if (e.target && e.target.closest && e.target.closest("input,select,textarea,[contenteditable]")) return;
   const dx = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0, dy = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
   if (!dx && !dy && !(e.key === "Enter" && MAPEXIT.mode.cur)) return;
+  /* Enter on any other button or link is that control's own (Save, a tab in the side menu); on Cancel, where the focus
+     waits during a pick, it places */
+  if (e.key === "Enter") { const ctl = e.target && e.target.closest && e.target.closest("button,a[href],summary,[role=button],[role=link]"); if (ctl && ctl.id !== "mapExitCancel") return; }
   if (!mapExitCheck()) return;
   e.preventDefault(); e.stopPropagation();
   const mode = MAPEXIT.mode, d = currentMap, c = curCampForMap(), entry = mapEntryFor(c, d);

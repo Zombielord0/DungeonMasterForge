@@ -369,7 +369,7 @@ const j = v => JSON.stringify(v);
       await dm.keyboard.press("Control+A"); await dm.keyboard.type("Kq four");
       await dm.click(`#mapFloors [data-exit-del="${id}"]`); await dm.waitForTimeout(100);
       const a5 = await active();
-      check("review 1: after typing a name, one real click on Delete deletes the exit, and the focus stays in the box", !(await exitsA()).some(e => e.id === id) && !!a5 && a5.inBox, j(a5));
+      check("review 1: after typing a name, one real click on Delete deletes the exit, and the focus goes to Add an exit", !(await exitsA()).some(e => e.id === id) && !!a5 && a5.inBox && a5.id === "mapExitAdd", j(a5));
 
       // 6. the keyboard: arrow keys move a cursor square, Enter places
       await dm.click("#mapExitAdd"); await dm.keyboard.press("ArrowRight"); await dm.waitForTimeout(60);
@@ -484,6 +484,35 @@ const j = v => JSON.stringify(v);
       await dm.evaluate(a => { const c = Store.get(Portal.linkedTrackerId()), A = c.maps.find(m => m.id === a); if (keepA.exits) A.exits = keepA.exits; else delete A.exits; if (keepA.links) A.links = keepA.links; else delete A.links; c.maps = c.maps.filter(m => m.id !== "m-big"); mapLinksPrune(c); Store.save(c); liveFloorUi(); mapMode("build"); }, M.a);
       check("review 5: Run offers a button for every one of a map's 24 linked exits", many.read === 24 && many.btns === 24, j(many));
       check("review 5: on a phone that box stays a sensible height and scrolls", scroll.shown && scroll.h <= 360 && scroll.sh > scroll.ch && /auto|scroll/.test(scroll.oy), j(scroll));
+      await dm.waitForTimeout(900);
+    });
+
+    // ---- the re-review of 959b0df: two keyboard notes
+    await section("review2", async () => {
+      const exitsA = () => dm.evaluate(a => mapExitsOf(Store.get(Portal.linkedTrackerId()).maps.find(m => m.id === a)), M.a);
+      const free = await dm.evaluate(async ([a, fl]) => { const cid = Portal.linkedTrackerId(), c = Store.get(cid), A = c.maps.find(m => m.id === a); await mapOpenSaved(A, cid); mapMode("build");
+        const ok = q => !mapExitsOf(A).some(e => e.x === q[0] && e.y === q[1]) && !mapStairsOfEntry(A).some(s => s.x === q[0] && s.y === q[1]); let i = 0; for (const q of fl) { if (mapExitsOf(A).length >= 4) break; if (ok(q) && i++ % 7 === 0) mapExitAdd(c, A, q[0], q[1], ""); }
+        $("#mapFloors").dataset.sig = ""; mapFloorsUi(); return fl.filter(ok).slice(-1)[0]; }, [M.a, M.floor]);
+      const e0 = await exitsA();
+      // 1. Delete by keyboard: one exit goes, the focus goes to Add an exit, and a held Enter deletes only one
+      await dm.evaluate(() => $("#mapFloors").querySelector("[data-exit-del]").focus()); await dm.keyboard.press("Enter"); await dm.waitForTimeout(100);
+      const e1 = await exitsA(), f1 = await dm.evaluate(() => document.activeElement && document.activeElement.id);
+      check("review2 1: Enter on an exit's Delete removes that one exit and puts the focus on Add an exit, never on another Delete", e0.length === 4 && e1.length === 3 && !e1.some(e => e.id === e0[0].id) && f1 === "mapExitAdd", j([e0.length, e1.length, f1]));
+      await dm.evaluate(() => $("#mapFloors").querySelector("[data-exit-del]").focus()); await dm.keyboard.down("Enter"); await dm.keyboard.down("Enter"); await dm.keyboard.down("Enter"); await dm.keyboard.up("Enter"); await dm.waitForTimeout(100);
+      const e2 = await exitsA(), f2 = await dm.evaluate(() => ({ id: document.activeElement && document.activeElement.id, mode: !!MAPEXIT.mode }));
+      check("review2 1: a held Enter on Delete deletes one exit and starts nothing else", e2.length === 2 && f2.id === "mapExitAdd" && !f2.mode, j([e2.length, f2]));
+      // 2. during a pick, after an arrow key, Enter on another button presses that button; on Cancel it places
+      await dm.click("#mapExitAdd"); await dm.keyboard.press("ArrowRight");
+      const z0 = await dm.evaluate(() => { $("#mapZoomIn").focus(); return MAPUI.zoom; }); await dm.keyboard.press("Enter"); await dm.waitForTimeout(150);
+      const z1 = await dm.evaluate(() => ({ zoom: MAPUI.zoom, mode: MAPEXIT.mode && MAPEXIT.mode.kind, cur: MAPEXIT.mode && MAPEXIT.mode.cur }));
+      check("review2 2: with a cursor square out, Enter on another button presses that button and places no exit", z1.zoom > z0 && (await exitsA()).length === 2 && z1.mode === "add" && !!z1.cur, j([z0, z1]));
+      if (z1.cur) {
+        await dm.evaluate(() => { mapZoom(1); $("#mapExitCancel").focus(); });
+        for (let i = 0; i < Math.abs(free[0] - z1.cur.x); i++) await dm.keyboard.press(free[0] > z1.cur.x ? "ArrowRight" : "ArrowLeft"); for (let i = 0; i < Math.abs(free[1] - z1.cur.y); i++) await dm.keyboard.press(free[1] > z1.cur.y ? "ArrowDown" : "ArrowUp");
+        await dm.keyboard.press("Enter"); await dm.waitForTimeout(150);
+        const e3 = await exitsA();
+        check("review2 2: with the focus on Cancel, Enter still places the exit on the cursor square", e3.length === 3 && e3.some(e => e.x === free[0] && e.y === free[1]) && !(await dm.evaluate(() => !!MAPEXIT.mode)), j([e3, free]));
+      }
       await dm.waitForTimeout(900);
     });
 
