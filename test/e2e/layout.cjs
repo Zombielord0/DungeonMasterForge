@@ -268,11 +268,15 @@ async function characterSetup(p) {
     await ctx.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
     const p = await ctx.newPage(); await p.goto(URL + "#generate"); await p.waitForTimeout(800);
     const mon = v => p.locator(`label:has(input[name="monMode"][value="${v}"])`).click();
-    for (const [tab, sel, pre] of [["generate", "#genForm"], ["map", "#mapForm", () => p.evaluate(() => mapMode("build"))], ["world", "#worldSide"], ["tracker", "#view-tracker .card.side"], ["monsters", "#fgForm", () => mon("forge")], ["monsters", "#bsForm", () => mon("srd")], ["character", "#pcSide"]]) {
+    for (const [tab, sel, pre] of [["generate", "#genForm"], ["map", "#mapForm", () => p.evaluate(() => mapMode("build"))], ["npc", "#npcForm", () => p.evaluate(() => document.querySelectorAll("#view-npc details").forEach(d => { d.open = true; }))], ["world", "#worldSide"], ["tracker", "#view-tracker .card.side"], ["monsters", "#fgForm", () => mon("forge")], ["monsters", "#bsForm", () => mon("srd")], ["character", "#pcSide"]]) {
       await p.evaluate(t => { location.hash = t; }, tab); await p.waitForTimeout(700); if (pre) { await pre(); await p.waitForTimeout(500); }
       const f = await p.locator(sel).first().evaluate(e => { const c = getComputedStyle(e), edge = parseFloat(c.borderTopWidth), w = parseFloat(c.borderImageWidth); return { art: c.borderImageSource !== "none", edge, drawn: c.borderImageWidth.endsWith("px") ? w : w * edge, after: getComputedStyle(e, "::after").content, wide: e.scrollWidth - e.clientWidth }; });
       check(`${sel}: the gold frame stays put and nothing slides over it`, f.art && f.edge >= 9 && f.drawn <= f.edge && f.after === "none" && f.wide <= 0, JSON.stringify(f));
     }
+    const ring = await p.evaluate(() => { const e = document.querySelector("#pcSide"); return { origin: getComputedStyle(e).backgroundOrigin, pad: getComputedStyle(e).paddingTop, open: document.querySelector("#forgeBox").open }; });
+    await p.locator("#pcSide #pcName").focus(); await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Tab");
+    const off = await p.evaluate(() => { const c = getComputedStyle(document.activeElement); return { id: document.activeElement.id, off: parseFloat(c.outlineOffset), w: parseFloat(c.outlineWidth) }; });
+    check("Characters panel: keyboard outlines fit inside it, and short screens don't lose form space", ring.open && ring.pad === "0px" && /^border-box/.test(ring.origin) && off.off + off.w <= 2, JSON.stringify({ ring, off }));
     await b2.close();
   }
   server.close();
