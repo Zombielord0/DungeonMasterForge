@@ -287,7 +287,9 @@
     "key": "demogorgon spawn",
     "name": "Demogorgon Spawn",
     "prompt": "Original realistic hand-painted dark fantasy bestiary illustration of Demogorgon Spawn, creature type fiend, size medium. Depict distinctive anatomy and recognizable traits appropriate to the named creature; do not copy published artwork. Single creature as focal subject, cinematic environmental lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition safe for 16:9 banner crop, no lettering, borders or logos.",
-    "status": "pending"
+    "status": "verified",
+    "assetKey": "art/demogorgon-spawn-b8de7aeaa445.webp",
+    "sha256": "e8f163863920387d3c48efa85be38253d52dd156cbda907500e50c5e0438f845"
   },
   {
     "key": "demon, balbazu",
