@@ -1129,8 +1129,14 @@ function mapArea() {
   const px = n("paddingLeft") + n("paddingRight") + (bb || bw === w.offsetWidth ? n("borderLeftWidth") + n("borderRightWidth") : 0), py = n("paddingTop") + n("paddingBottom") + (bb || bh === w.offsetHeight ? n("borderTopWidth") + n("borderBottomWidth") : 0);
   return { w: Math.max(0, Math.floor((bw - px) * 100) / 100), h: Math.max(0, bh - py), cap: n("maxHeight"), pad: py };
 }
-/* the stage's width: the zoom times the area's width, in pixels, so a scrollbar coming or going never resizes the map */
-function mapStageSize() { const a = mapArea(), st = $("#mapOverlay").parentElement; MAPUI.areaW = a.w; st.style.width = a.w ? (MAPUI.zoom * a.w) + "px" : (MAPUI.zoom * 100) + "%"; return a; }
+/* The stage's width: the zoom times the area's width, in pixels, so a scrollbar coming or going never changes what Fit
+   means. Up to the area's own width it is also never wider than the box that is really showing (min(…, 100%)): a map
+   taller than the area brings a scrollbar down the side, which takes 10 px of the width where scrollbars take room, and
+   the map must not then scroll sideways as well and lose its right edge. */
+function mapStageSize() {
+  const a = mapArea(), st = $("#mapOverlay").parentElement, z = MAPUI.zoom, px = (z * a.w) + "px"; MAPUI.areaW = a.w;
+  st.style.width = !a.w ? (z * 100) + "%" : z <= 1 ? `min(${px}, 100%)` : px; return a;
+}
 function mapZoomFit() {
   const a = mapArea(), w = $("#mapWrap"), d = currentMap; if (!d || !a.w) return 1;
   const full = a.w * (d.H * CS + TOP) / (d.W * CS); /* the map's height at 100% */
@@ -1159,7 +1165,7 @@ function mapZoomUi() {
 function mapZoomTo(z, at, quick) {
   if (!currentMap) return;
   const w = $("#mapWrap"), cv = $("#mapCanvas"), lo = mapZoomFit();
-  z = clamp(+z || 1, lo, MAP_ZOOM_MAX); if (Math.abs(z / lo - 1) < .005) z = lo; else if (Math.abs(z - 1) < .004) z = 1; /* what would read 100% is the fit itself */
+  z = clamp(+z || 1, lo, MAP_ZOOM_MAX); if (Math.abs(z / lo - 1) < .005 && !(quick && z > MAPUI.zoom)) z = lo; /* not a gesture on its way up: a slow pinch moves less than that at a time */ else if (Math.abs(z - 1) < .004) z = 1; /* what would read 100% is the fit itself */
   const r0 = cv.getBoundingClientRect(), wr = w.getBoundingClientRect();
   const ax = at ? at.x : wr.left + w.clientLeft + w.clientWidth / 2, ay = at ? at.y : wr.top + w.clientTop + w.clientHeight / 2;
   const fx = at && at.fx != null ? at.fx : (ax - r0.left) / (r0.width || 1), fy = at && at.fy != null ? at.fy : (ay - r0.top) / (r0.height || 1);

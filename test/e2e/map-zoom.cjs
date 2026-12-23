@@ -364,6 +364,33 @@ const settle = p => p.waitForTimeout(380);
     check("scrollbars, Run: + from Fit reads 125% and − comes back to exactly 100%", j(up) === j(["125%", "100%", true]), j(up));
     const near = await s2.evaluate(() => { const lo = mapZoomFit(), out = []; for (const k of [.996, 1.0045]) { MAPUI.zoom = lo * k; mapZoomUi(); out.push([$("#mapZoomVal").textContent, $("#mapZoomOut").disabled]); } mapZoomTo(lo); return out; });
     check("a zoom within rounding of the fit reads 100% with − off", j(near) === j([["100%", true], ["100%", true]]), j(near));
+    // a scrollbar that appears must not make the other one appear: at the area's own width a tall map only scrolls down
+    const side = () => s2.evaluate(() => { const w = $("#mapWrap"); return { z: MAPUI.zoom, fit: mapZoomFit(), x: w.scrollWidth > w.clientWidth, y: w.scrollHeight > w.clientHeight, sw: w.scrollWidth, cw: w.clientWidth, sh: w.scrollHeight, ch: w.clientHeight, val: $("#mapZoomVal").textContent, out: $("#mapZoomOut").disabled }; });
+    for (const [vw, vh] of [[1280, 700], [1100, 560]]) {
+      await s2.setViewportSize({ width: vw, height: vh }); await s2.waitForTimeout(400);
+      await s2.evaluate(() => { location.reload(); }); await s2.waitForFunction(() => typeof mapMode === "function" && !!currentMap); await s2.waitForTimeout(600);
+      await s2.evaluate(() => { $("#mapSeed").value = "ZOOM1"; renderMap(); mapMode("run"); }); await s2.waitForTimeout(600);
+      const open = await side();
+      check(`scrollbars ${vw}×${vh}, Run as it opens: a map taller than its area scrolls down only, with no sideways scrollbar`, open.z === 1 && open.y && !open.x, j(open));
+      await s2.evaluate(() => mapZoomTo(mapZoomFit())); await settle(s2); await s2.evaluate(() => mapZoomTo(1)); await settle(s2); const one1 = await side();
+      check(`scrollbars ${vw}×${vh}, Run: back at the area's width from Fit, still no sideways scrollbar`, one1.z === 1 && one1.y && !one1.x, j(one1));
+      await s2.evaluate(() => mapZoomTo(mapZoomFit() * 1.04)); await settle(s2); const just = await side();
+      check(`scrollbars ${vw}×${vh}, Run: a little over the fit scrolls down only`, just.y && !just.x && just.z < 1, j(just));
+      await s2.evaluate(() => mapZoom(3)); await settle(s2); await s2.click("#mapFit"); await settle(s2); await s2.waitForTimeout(300); const fb = await side();
+      check(`scrollbars ${vw}×${vh}, Run: Fit still reads exactly 100% with no scrollbars`, fb.val === "100%" && fb.out && !fb.x && !fb.y, j(fb));
+      await s2.evaluate(() => { mapMode("build"); mapZoomTo(1); }); await settle(s2); const bd = await side();
+      check(`scrollbars ${vw}×${vh}, Build at its opening zoom: no sideways scrollbar`, bd.z === 1 && !bd.x, j(bd));
+    }
+    // the mirror: an area much taller than the map (the whole map fits at the area's width), so no scrollbar at all, and Fit from far in leaves none
+    await s2.setViewportSize({ width: 900, height: 1300 }); await s2.waitForTimeout(400);
+    await s2.evaluate(() => { mapMode("run"); mapZoomTo(1); }); await settle(s2); await s2.waitForTimeout(300); const m1 = await side();
+    await s2.evaluate(() => mapZoom(3)); await settle(s2); const m3 = await side(); await s2.click("#mapFit"); await settle(s2); await s2.waitForTimeout(300); const m2 = await side();
+    check("scrollbars, an area taller than the map: the whole map shows at the area's width with no scrollbar; zoomed in both show; Fit leaves none and reads 100%", m1.fit === 1 && !m1.x && !m1.y && m1.val === "100%" && m3.x && m3.y && !m2.x && !m2.y && m2.val === "100%" && m2.out, j([m1, m3, m2]));
+    // a slow trackpad pinch (tiny wheel steps) gets away from the fit
+    await s2.setViewportSize({ width: 1280, height: 700 }); await s2.waitForTimeout(400); await s2.evaluate(() => mapZoomTo(mapZoomFit())); await settle(s2);
+    const sp = await s2.evaluate(() => { const cv = $("#mapCanvas"), r = cv.getBoundingClientRect(), z0 = MAPUI.zoom; for (let i = 0; i < 10; i++) cv.dispatchEvent(new WheelEvent("wheel", { deltaY: -1, ctrlKey: true, bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); return [z0, MAPUI.zoom, mapZoomFit()]; });
+    check("ten tiny Ctrl + wheel steps from Fit zoom in (a slow pinch is not snapped back to the fit)", sp[1] > sp[0] * 1.01, j(sp));
+    await settle(s2);
     check("no page errors with scrollbars", e2.length === 0, e2.join(" | "));
   } catch (e) { console.error(e); fails++; }
   await b2.close(); server.close();

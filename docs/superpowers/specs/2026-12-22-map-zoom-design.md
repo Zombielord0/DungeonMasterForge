@@ -44,7 +44,7 @@ The players' live table (`#live`, `03h-live-player.js`) already had pinch and th
 - The players' range is unchanged: a pinch or the wheel still reaches 60%. The number means the same there; only the buttons' floor moved from 60% to 100%, so the two rows of buttons behave alike.
 - The DM's readout also follows the fit when the zoom itself does not change: another map and a window resize redraw; in Build the fit moves with the header's height (it shrinks when the page scrolls), so a `ResizeObserver` on the header and the zoom row rewrites the readout. A map fitted at the top of the page can therefore read a little under 100% once the header has shrunk.
 
-- **Scrollbars that take room (review, 2026-12-23; the owner is on Windows).** The fit was worked out from `clientWidth`/`clientHeight`, which shrink while `#mapWrap` shows scrollbars, and the stage was a percentage of that same shrunken box: Fit on a zoomed-in map came out about 1% small and read 99%. Now `mapArea()` gives the area without its scrollbars and the stage is sized in pixels from it (`mapStageSize()`).
+- **Scrollbars that take room (review, 2026-12-23; the owner is on Windows).** The fit was worked out from `clientWidth`/`clientHeight`, which shrink while `#mapWrap` shows scrollbars, and the stage was a percentage of that same shrunken box: Fit on a zoomed-in map came out about 1% small and read 99%. Now `mapArea()` gives the area without its scrollbars and the stage is sized in pixels from it (`mapStageSize()`). The first version of that made the opening view in Run scroll sideways (a tall map's side scrollbar took 10 px that the pixel width did not give back), so up to the area's own width the stage is `min(zoom × width, 100%)`.
 
 ## Left alone
 
