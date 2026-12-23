@@ -188,6 +188,13 @@ const settle = p => p.waitForTimeout(380);
     await p.evaluate(() => { location.hash = "map"; mapShowBuild(); }); await p.waitForTimeout(400);
     const hz1 = await p.evaluate(() => { mapMode("build"); drawMapDM(); return { z: MAPUI.zoom, fit: mapZoomFit(), w: $("#mapWrap").clientWidth }; });
     check("a draw while the map tab is hidden leaves the zoom alone: back on the tab the map is still fitted", hid === 0 && hz0 < .95 && hz1.w > 0 && Math.abs(hz1.z - hz0) < .01, j([hid, hz0, hz1]));
+    // Build: the fit moves with the header's height (it goes slim when the page scrolls); the readout follows by itself
+    await p.evaluate(() => { mapMode("build"); scrollTo(0, 0); }); await p.waitForTimeout(500);
+    const ob0 = await p.evaluate(() => { const r = $("#mapCanvas").getBoundingClientRect(); mapZoomTo(mapZoomFit(), { x: r.left + r.width / 2, y: r.top + r.height / 2 }); return { z: MAPUI.zoom, fit: mapZoomFit(), val: $("#mapZoomVal").textContent, hdr: document.querySelector("header").offsetHeight }; });
+    await p.evaluate(() => scrollBy(0, 400)); await p.waitForTimeout(700);
+    const ob1 = await p.evaluate(() => ({ z: MAPUI.zoom, fit: mapZoomFit(), val: $("#mapZoomVal").textContent, out: $("#mapZoomOut").disabled, hdr: document.querySelector("header").offsetHeight }));
+    await p.click("#mapFit"); await settle(p); const ob2 = await st(p);
+    check("Build: when the header goes slim the readout follows the bigger fit by itself (under 100%, − still off), and Fit reads 100% again", ob0.val === "100%" && ob1.hdr < ob0.hdr - 20 && ob1.z === ob0.z && ob1.fit > ob0.fit + .02 && ob1.val === Math.round(ob1.z / ob1.fit * 100) + "%" && parseInt(ob1.val) < 100 && ob1.out === true && ob2.val === "100%" && ob2.out === true, j([ob0, ob1, ob2.val, ob2.out]));
     check("the zoom is not saved anywhere", await p.evaluate(() => { for (const s of [localStorage, sessionStorage]) for (let i = 0; i < s.length; i++) if (/zoom/i.test(s.key(i)) || /"zoom"/.test(s.getItem(s.key(i)) || "")) return false; return true; }));
     check("no page errors on the laptop", errs.length === 0, errs.join(" | "));
     await ctx.close();
@@ -336,7 +343,30 @@ const settle = p => p.waitForTimeout(380);
     check("no page errors on the phone", perrs.length === 0, perrs.join(" | "));
     await pctx.close();
   } catch (e) { console.error(e); fails++; }
-  await browser.close(); server.close();
+  await browser.close();
+  // ================= with scrollbars that take room (Windows; headless Chromium hides them unless told not to) =================
+  const b2 = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+  try {
+    const c2 = await b2.newContext({ viewport: { width: 1280, height: 700 }, serviceWorkers: "block" });
+    await c2.addInitScript(() => localStorage.setItem("dmforge.offline", "1"));
+    const s2 = await c2.newPage(), e2 = []; s2.on("pageerror", e => e2.push(e.message));
+    await s2.goto(URL + "#map"); await s2.waitForFunction(() => typeof mapMode === "function" && !!currentMap); await s2.waitForTimeout(600);
+    await s2.evaluate(() => { const k = blankCampaign("Bars"); Store.save(k); renderCampList(); $("#mapCampaign").innerHTML = `<option value="${k.id}">Bars</option>`; $("#mapCampaign").value = k.id; $("#mapSeed").value = "ZOOM1"; renderMap(); $("#mapSave").click(); mapMode("run"); });
+    await s2.waitForTimeout(500);
+    const bars = () => s2.evaluate(() => { const w = $("#mapWrap"); return { x: w.scrollWidth > w.clientWidth, y: w.scrollHeight > w.clientHeight, thick: [w.offsetWidth - w.clientWidth, w.offsetHeight - w.clientHeight], val: $("#mapZoomVal").textContent, out: $("#mapZoomOut").disabled, in: $("#mapZoomIn").disabled, z: MAPUI.zoom, fit: mapZoomFit() }; });
+    for (const [name, pre] of [["zoomed far in", () => mapZoom(3)], ["zoomed in one step", () => { mapZoomTo(mapZoomFit()); $("#mapZoomIn").click(); $("#mapZoomIn").click(); }]]) {
+      await s2.evaluate(pre); await settle(s2); const in3 = await bars();
+      await s2.click("#mapFit"); await settle(s2); await s2.waitForTimeout(300); const f = await bars();
+      check(`scrollbars, Run, ${name}: both scrollbars show and take room`, in3.x && in3.y && in3.thick[0] >= 8 && in3.thick[1] >= 8, j(in3));
+      check(`scrollbars, Run, ${name}: Fit reads exactly 100% with − off and + on, and the fitted map has no scrollbars`, f.val === "100%" && f.out === true && f.in === false && !f.x && !f.y && Math.abs(f.z - f.fit) < 1e-6, j(f));
+    }
+    const up = await s2.evaluate(() => { $("#mapZoomIn").click(); const a = $("#mapZoomVal").textContent; $("#mapZoomOut").click(); return [a, $("#mapZoomVal").textContent, $("#mapZoomOut").disabled]; });
+    check("scrollbars, Run: + from Fit reads 125% and − comes back to exactly 100%", j(up) === j(["125%", "100%", true]), j(up));
+    const near = await s2.evaluate(() => { const lo = mapZoomFit(), out = []; for (const k of [.996, 1.0045]) { MAPUI.zoom = lo * k; mapZoomUi(); out.push([$("#mapZoomVal").textContent, $("#mapZoomOut").disabled]); } mapZoomTo(lo); return out; });
+    check("a zoom within rounding of the fit reads 100% with − off", j(near) === j([["100%", true], ["100%", true]]), j(near));
+    check("no page errors with scrollbars", e2.length === 0, e2.join(" | "));
+  } catch (e) { console.error(e); fails++; }
+  await b2.close(); server.close();
   console.log(fails ? `\n${fails} check(s) failed` : "\nAll map zoom checks passed");
   process.exit(fails ? 1 : 0);
 })();

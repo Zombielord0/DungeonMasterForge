@@ -1073,10 +1073,10 @@ function drawMapDM() {
   /* another map, or a window of another size: never left smaller than the whole map. Only then: the fit also moves a little
      with the zoom row's height, and the map must not resize itself under a finger for that */
   if ($("#mapWrap").clientWidth && (MAPUI.fitMap !== d || MAPUI.fitWin !== innerWidth + "x" + innerHeight)) { MAPUI.fitMap = d; MAPUI.fitWin = innerWidth + "x" + innerHeight; if (MAPUI.zoom < 1) MAPUI.zoom = Math.max(MAPUI.zoom, mapZoomFit()); } /* not while the tab is hidden: there is no area to fit to */
-  $("#mapOverlay").parentElement.style.width = (MAPUI.zoom * 100) + "%"; // the stage grows; the canvas fills it
+  const area = mapStageSize(); // the stage grows; the canvas fills it
   $("#mapPreviewDungeon").hidden = d.kind === "image" && !d.walls.length;
   // draw at the size it's shown, so zooming in stays sharp
-  const shown = Math.max(300, ($("#mapWrap").clientWidth - 20) * MAPUI.zoom) * (window.devicePixelRatio || 1);
+  const shown = Math.max(300, (area.w || $("#mapWrap").clientWidth - 20) * MAPUI.zoom) * (window.devicePixelRatio || 1);
   const scale = Math.min(4, Math.max(1, Math.ceil((shown / (d.W * CS)) * 4) / 4));
   const f=hostEnc();
   drawDungeon(cv, d, $("#mapGrid").checked, { fog: hostOn() ? HOST.fog : null, found: HOST.found, scale, tokens: hostOn() ? tokenView() : [], bossMarkers:bossMapMarkers(d,f?.e,false) });
@@ -1119,13 +1119,25 @@ function mapOverlayRoom(g, d) {
 /* ---- zoom (2026-12-22). MAPUI.zoom is the map's width as a share of the map area's width: 1 is "as wide as the area".
    It goes from the whole map fitting (mapZoomFit, never under 25%) up to 300%. A choice for this visit: never saved,
    and nothing made for players or the TV reads it (they are drawn from the map's data on their own canvases). ---- */
+/* The map area's own size, inside its border and padding, WITHOUT the room its scrollbars take (they are 10 px wide
+   where scrollbars take room, as on Windows). clientWidth and clientHeight shrink while a scrollbar shows, so a fit worked
+   out from them on a zoomed-in map was a little too small, and the readout then missed 100%. */
+function mapArea() {
+  const w = $("#mapWrap"), cs = getComputedStyle(w), n = k => parseFloat(cs[k]) || 0, bb = cs.boxSizing === "border-box";
+  if (!w.clientWidth) return { w: 0, h: 0, cap: 0 };
+  const bw = bb && n("width") ? n("width") : w.offsetWidth, bh = bb && n("height") ? n("height") : w.offsetHeight; /* the exact (fractional) box where the style gives it */
+  const px = n("paddingLeft") + n("paddingRight") + (bb || bw === w.offsetWidth ? n("borderLeftWidth") + n("borderRightWidth") : 0), py = n("paddingTop") + n("paddingBottom") + (bb || bh === w.offsetHeight ? n("borderTopWidth") + n("borderBottomWidth") : 0);
+  return { w: Math.max(0, Math.floor((bw - px) * 100) / 100), h: Math.max(0, bh - py), cap: n("maxHeight"), pad: py };
+}
+/* the stage's width: the zoom times the area's width, in pixels, so a scrollbar coming or going never resizes the map */
+function mapStageSize() { const a = mapArea(), st = $("#mapOverlay").parentElement; MAPUI.areaW = a.w; st.style.width = a.w ? (MAPUI.zoom * a.w) + "px" : (MAPUI.zoom * 100) + "%"; return a; }
 function mapZoomFit() {
-  const w = $("#mapWrap"), d = currentMap; if (!d || !w.clientWidth) return 1;
-  const full = (w.clientWidth - 20) * (d.H * CS + TOP) / (d.W * CS); /* the map's height at 100% */
-  const run = typeof MAPMODE !== "undefined" && MAPMODE.m === "run", cap = parseFloat(getComputedStyle(w).maxHeight);
+  const a = mapArea(), w = $("#mapWrap"), d = currentMap; if (!d || !a.w) return 1;
+  const full = a.w * (d.H * CS + TOP) / (d.W * CS); /* the map's height at 100% */
+  const run = typeof MAPMODE !== "undefined" && MAPMODE.m === "run", cap = a.cap;
   let room;
-  if (cap > 0) room = cap - 20; /* Run on a phone: the area is as tall as it is allowed to be */
-  else if (run) room = w.clientHeight - 20; /* Run: the area beside the tools */
+  if (cap > 0) room = cap - a.pad; /* Run on a phone: the area is as tall as it is allowed to be */
+  else if (run) room = a.h; /* Run: the area beside the tools */
   else { const h = document.querySelector("header"), t = w.parentElement.querySelector(".map-tools"); room = innerHeight - (h ? h.offsetHeight : 0) - (t ? t.offsetHeight : 0) - 28; } /* Build: the screen under the header and the zoom row */
   return clamp((room - 2) / full, MAP_ZOOM_FLOOR, 1);
 }
@@ -1133,10 +1145,10 @@ let mapResizeT = 0;
 window.addEventListener("resize", () => { clearTimeout(mapResizeT); mapResizeT = setTimeout(() => { if (currentMap && $("#mapWrap").clientWidth) drawMapDM(); }, 150); }); /* the fit follows the window */
 /* the readout and the ends of − and + */
 function mapZoomUi() {
-  const v = $("#mapZoomVal"), o = $("#mapZoomOut"), i = $("#mapZoomIn"), z = MAPUI.zoom, lo = currentMap ? mapZoomFit() : 1, txt = Math.round(z / lo * 100) + "%"; /* against the fit: 100% is the whole map, as on the players' screen */
+  const v = $("#mapZoomVal"), o = $("#mapZoomOut"), i = $("#mapZoomIn"), z = MAPUI.zoom, lo = currentMap ? mapZoomFit() : 1, pct = Math.round(z / lo * 100), txt = pct + "%"; /* against the fit: 100% is the whole map, as on the players' screen */
   if (v && v.textContent !== txt) v.textContent = txt;
   const had = document.activeElement, end = (b, off, other) => { if (b.disabled === off) return; b.disabled = off; if (off && had === b && !other.disabled) other.focus({ preventScroll: true }); };
-  const atLo = z <= lo + .004, atHi = z >= MAP_ZOOM_MAX - .004;
+  const atLo = pct <= 100 /* whatever reads 100% (or less) has − off */, atHi = z >= MAP_ZOOM_MAX - .004;
   o.disabled = o.disabled && atLo; i.disabled = i.disabled && atHi; /* switch on first, so the focus has somewhere to go */
   end(o, atLo, i); end(i, atHi, o);
 }
@@ -1147,13 +1159,13 @@ function mapZoomUi() {
 function mapZoomTo(z, at, quick) {
   if (!currentMap) return;
   const w = $("#mapWrap"), cv = $("#mapCanvas"), lo = mapZoomFit();
-  z = clamp(+z || 1, lo, MAP_ZOOM_MAX); if (Math.abs(z - lo) < .004) z = lo; if (Math.abs(z - 1) < .004) z = 1;
+  z = clamp(+z || 1, lo, MAP_ZOOM_MAX); if (Math.abs(z / lo - 1) < .005) z = lo; else if (Math.abs(z - 1) < .004) z = 1; /* what would read 100% is the fit itself */
   const r0 = cv.getBoundingClientRect(), wr = w.getBoundingClientRect();
   const ax = at ? at.x : wr.left + w.clientLeft + w.clientWidth / 2, ay = at ? at.y : wr.top + w.clientTop + w.clientHeight / 2;
   const fx = at && at.fx != null ? at.fx : (ax - r0.left) / (r0.width || 1), fy = at && at.fy != null ? at.fy : (ay - r0.top) / (r0.height || 1);
   clearTimeout(MAPUI.zt);
   if (z !== MAPUI.zoom) {
-    MAPUI.zoom = z; cv.parentElement.style.width = (z * 100) + "%"; mapZoomUi();
+    MAPUI.zoom = z; mapStageSize(); mapZoomUi();
     if (quick) MAPUI.zt = setTimeout(drawMapDM, 140); else drawMapDM();
   } else if (quick) MAPUI.zt = setTimeout(drawMapDM, 140);
   let r = cv.getBoundingClientRect(); w.scrollLeft += r.left + fx * r.width - ax; w.scrollTop += r.top + fy * r.height - ay;
@@ -1172,14 +1184,19 @@ function mapZoomShow(whole) {
   if (whole ? r.top < top - 1 || r.bottom > innerHeight : seen < Math.min(r.height, 120)) window.scrollBy(0, r.top - top);
 }
 function mapZoom(z) { mapZoomTo(z); }
-/* − and +: the whole map, then 50, 75, 100, 150, 200, 300% */
+/* − and +: the whole map (100%), then ZOOM_STOPS times the fit (125, 150, 200 ... %) for as long as that is under
+   MAP_ZOOM_MAX, which is the last stop */
 function mapZoomStep(dir) {
   const lo = mapZoomFit(), z = MAPUI.zoom, stops = [...ZOOM_STOPS.map(s => s * lo).filter(s => s < MAP_ZOOM_MAX - .004), MAP_ZOOM_MAX];
   mapZoomTo(dir > 0 ? stops.find(s => s > z + .004) || MAP_ZOOM_MAX : [...stops].reverse().find(s => s < z - .004) || lo);
 }
 /* the readout is against the fit, and in Build the fit moves with the header's and the zoom row's height (the header
    shrinks when the page scrolls): the number and the ends of − and + follow, the map itself stays as it is */
-if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (currentMap && $("#mapWrap").clientWidth) mapZoomUi(); }); for (const el of [document.querySelector("header"), document.querySelector(".map-tools")]) if (el) ro.observe(el); }
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(() => { if (currentMap && $("#mapWrap").clientWidth) mapZoomUi(); }); for (const el of [document.querySelector("header"), document.querySelector(".map-tools")]) if (el) ro.observe(el);
+  /* the map area itself: the stage is sized in pixels (mapStageSize), so it follows the area when the layout changes without a window resize */
+  let t = 0; new ResizeObserver(() => { if (!currentMap || !$("#mapWrap").clientWidth) return; const was = MAPUI.areaW; mapStageSize(); mapZoomUi(); if (Math.abs(MAPUI.areaW - was) > .5) { clearTimeout(t); t = setTimeout(drawMapDM, 150); } }).observe($("#mapWrap"));
+}
 $("#mapZoomIn").addEventListener("click", () => mapZoomStep(1));
 $("#mapZoomOut").addEventListener("click", () => mapZoomStep(-1));
 $("#mapFit").addEventListener("click", () => mapZoomTo(mapZoomFit()));
