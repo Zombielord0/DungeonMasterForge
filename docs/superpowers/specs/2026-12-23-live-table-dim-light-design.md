@@ -41,4 +41,4 @@ Picking Custom shows the numbers and uses them straight away (for the next torch
 ## Left open
 
 - 5e also treats dim light inside darkvision as bright. Not done: with a darkvision party Map light Dim would look bright around every hero.
-- On the TV a remembered square (not seen now) is drawn unshaded, so it can look brighter than a dim square the party sees now. Kept, as "seen before" was to stay as it is.
+- (Changed in review, the same day.) On the TV remembered squares now get a darker shade (`.5`) while "Keep areas players have seen" is on, so a square never brightens when the party leaves it. Typed Custom numbers wait 400 ms (or Enter, or leaving the field) instead of applying on every keystroke.

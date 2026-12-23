@@ -5,7 +5,7 @@
    draw (fog). The torch the DM has selected (LIVE_LSEL) is this page's only: never saved, never sent. */
 const LIVE_LIGHT_DEFAULT = () => ({ on: false, ambient: "lit", seen: true, lights: [], open: [], locked: [] });
 const LIVE_FOGS = new Map(); /* uid -> the fog mask last built for them (what their picture is baked from) */
-let LIVE_LC = null, LIVE_SEEN_DIRTY = 0, LIVE_VIEW_AS = "", LIVE_PLACE = { b: 20, d: 20 }, LIVE_LSEL = null;
+let LIVE_LC = null, LIVE_SEEN_DIRTY = 0, LIVE_VIEW_AS = "", LIVE_PLACE = { b: 20, d: 20 }, LIVE_LSEL = null, LIVE_LTYPE = null;
 
 /* the saved shape, cleaned: a bad or old save never breaks the table */
 function liveLightSettings(raw) {
@@ -136,6 +136,7 @@ function liveLightToolDown(e, tool) {
     const hit = L.lights.find(l => l.x === c.x && l.y === c.y);
     if (hit) { liveLightSelect(hit); return true; }
     if (L.lights.length >= 60) { toast("That's enough lights on one map."); liveLightSelect(null); return true; }
+    liveLightTypeFlush(); /* a number still waiting belongs to the torch selected until now */
     const l = liveLightPick() || liveLightCleanFt(LIVE_PLACE); if (!l) return true;
     L.lights.push(LIVE_LSEL = { x: c.x, y: c.y, ...l });
   }
@@ -143,9 +144,32 @@ function liveLightToolDown(e, tool) {
 }
 /* the selected torch: one of this map's placed lights, only while Place torch is on */
 function liveLightSel() { if (LIVE_LSEL && !(MAPUI.liveTool === "light" && LIVE.role === "dm" && liveLightOf().lights.includes(LIVE_LSEL))) LIVE_LSEL = null; return LIVE_LSEL; }
-function liveLightSelect(l) { LIVE_LSEL = l || null; liveLightUi(); mapOverlayDraw(); }
+/* Selecting another torch (or none) first settles a number still being typed for the one selected until now, then fills
+   the menu and both Custom fields from the new one whatever has the focus: the press comes before the focus moves, and a
+   field left showing the old torch's number would be written into the new torch by the next edit. */
+function liveLightSelect(l) {
+  const was = liveLightSel(); liveLightTypeFlush();
+  LIVE_LSEL = l || null;
+  if (LIVE_LSEL && LIVE_LSEL !== was) liveLightShow(LIVE_LSEL);
+  liveLightUi(); mapOverlayDraw();
+}
+/* the menu and the Custom numbers showing one light's reach */
+function liveLightShow(l) {
+  const kind = $("#liveLightKind"), cur = liveLightByKey(kind.value);
+  if (!(cur && cur.b === l.b && cur.d === l.d)) { const m = LIVE_LIGHTS.find(k => k.b === l.b && k.d === l.d); kind.value = m ? m.key : "custom"; }
+  if (kind.value === "custom") { $("#liveLightCustomB").value = l.b; $("#liveLightCustomD").value = l.d; }
+  LIVE_PLACE = { b: l.b, d: l.d };
+}
+/* A typed Custom number waits for a 400 ms pause (2026-12-23, review): "200" on the way to "20" must not light the map, because
+   what a light shows goes into the players' and the TV's seen-before memory. It belongs to the torch selected while typing
+   (or to none): Enter, leaving the field or selecting something else applies it at once, and it is dropped if that torch is
+   no longer the selected one. */
+function liveLightTyped() { liveLightTypeDrop(); const sel = liveLightSel(); LIVE_LTYPE = { sel, t: setTimeout(liveLightTypeFlush, 400) }; }
+function liveLightTypeDrop() { if (LIVE_LTYPE) clearTimeout(LIVE_LTYPE.t); LIVE_LTYPE = null; }
+function liveLightTypeFlush() { const p = LIVE_LTYPE; if (!p) return; liveLightTypeDrop(); if (p.sel === liveLightSel()) liveLightPicked(); }
 function liveLightRemoveSel() {
   const s = liveLightSel(); if (!s) return false;
+  liveLightTypeDrop();
   const L = liveLightOf(); L.lights.splice(L.lights.indexOf(s), 1); LIVE_LSEL = null; toast("Torch removed"); liveLightChanged(); return true;
 }
 /* the reach the menu shows: one of the kinds, or the Custom numbers cleaned (null for 0 and 0) */
@@ -207,7 +231,8 @@ function liveLightUi() {
   $("#liveLightBrightHint").hidden = L.ambient !== "lit";
   /* the kind menu: the next torch's reach, or the selected torch's, which it then shows and changes */
   const placing = MAPUI.liveTool === "light", sel = liveLightSel(), kind = $("#liveLightKind"), cb = $("#liveLightCustomB"), cd = $("#liveLightCustomD");
-  if (sel) { const pick = liveLightPick();
+  /* a refresh while the same torch stays selected: a field the DM is typing in is left alone (liveLightSelect fills them all) */
+  if (sel && !LIVE_LTYPE) { const pick = liveLightPick();
     if (!(pick && pick.b === sel.b && pick.d === sel.d)) { const m = LIVE_LIGHTS.find(l => l.b === sel.b && l.d === sel.d); kind.value = m ? m.key : "custom";
       if (!m) { if (document.activeElement !== cb) cb.value = sel.b; if (document.activeElement !== cd) cd.value = sel.d; } }
     LIVE_PLACE = { b: sel.b, d: sel.d }; }
@@ -233,10 +258,14 @@ function liveLightWire() {
   on("liveLightDoorsShut", "click", () => { liveLightOf().open = []; liveLightChanged(); });
   on("liveLightForget", "click", () => { if (currentMap) liveLightForget(currentMap); toast("Players' seen-before areas cleared."); });
   on("liveLightViewAs", "change", e => { LIVE_VIEW_AS = e.target.value; mapOverlayDraw(); });
-  /* Custom counts as soon as it is picked, with the numbers shown, and each number as it is typed (2026-12-23) */
-  on("liveLightKind", "change", liveLightPicked);
-  on("liveLightCustomB", "input", liveLightPicked);
-  on("liveLightCustomD", "input", liveLightPicked);
+  /* Custom counts as soon as it is picked, with the numbers shown; a typed number after a short pause, or at once on Enter
+     or on leaving the field (2026-12-23) */
+  on("liveLightKind", "change", () => { liveLightTypeDrop(); liveLightPicked(); });
+  for (const id of ["liveLightCustomB", "liveLightCustomD"]) {
+    on(id, "input", liveLightTyped);
+    on(id, "change", liveLightTypeFlush);
+    on(id, "keydown", e => { if (e.key === "Enter") liveLightTypeFlush(); });
+  }
   on("liveLightRemove", "click", () => { liveLightRemoveSel(); });
   /* Delete or Backspace takes the selected torch off, with the focus in the map area and never while typing */
   document.addEventListener("keydown", e => {
@@ -261,14 +290,21 @@ function liveLightWire() {
 }
 /* the TV's fog: the DM's, or with lighting on, the part of it the party's heroes have seen */
 function liveTvFog(d) { if (!HOST.fog || !liveLightActive(d)) return HOST.fog; const r = liveLightTv(d, HOST.fog); return r ? r.fog : HOST.fog; }
-/* the TV's dim light (2026-12-23): the shade over the squares the party sees only in dim light, drawn onto the finished
-   picture. Nothing for a square the party doesn't see now; the picture's size and kind don't change. */
+/* the TV's dim light (2026-12-23): onto the finished picture, a shade over the squares the party sees only in dim light and,
+   with "Keep areas players have seen", a darker one over the squares it saw before and doesn't see now, so a square never
+   gets brighter when the party leaves it: bright, dim, remembered, unseen. Each shade is one path filled once. Nothing is
+   drawn with lighting off, and the picture's size and kind don't change. */
+const LIVE_TV_SEEN_SHADE = "rgba(5,6,12,.5)";
 function liveTvDimPaint(cv, d) {
   if (!cv || !d || d !== currentMap || !HOST.fog || !liveLightActive(d)) return;
   const r = liveLightTv(d, HOST.fog); if (!r) return;
-  const g = cv.getContext("2d"), k = cv.width / (d.W * CS), W = d.W;
-  g.save(); g.setTransform(k, 0, 0, k, 0, TOP * k); g.fillStyle = LIVE_DIM_SHADE;
-  for (let y = 0; y < d.H; y++) { let x = 0; while (x < W) { if (!r.dim[y * W + x]) { x++; continue; } let e = x; while (e < W && r.dim[y * W + e]) e++; g.fillRect(x * CS, y * CS, (e - x) * CS, CS); x = e; } }
+  const g = cv.getContext("2d"), k = cv.width / (d.W * CS), W = d.W, keep = liveLightOf().seen;
+  const shade = (is, style) => { g.beginPath(); let any = false;
+    for (let y = 0; y < d.H; y++) { let x = 0; while (x < W) { if (!is(y * W + x)) { x++; continue; } let e = x; while (e < W && is(y * W + e)) e++; g.rect(x * CS, y * CS, (e - x) * CS, CS); any = true; x = e; } }
+    if (any) { g.fillStyle = style; g.fill(); } };
+  g.save(); g.setTransform(k, 0, 0, k, 0, TOP * k);
+  shade(i => r.dim[i] === 1, LIVE_DIM_SHADE);
+  if (keep) shade(i => r.fog[i] === 1 && r.lit[i] !== 1, LIVE_TV_SEEN_SHADE);
   g.restore();
 }
 liveLightWire();

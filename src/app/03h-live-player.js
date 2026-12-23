@@ -128,8 +128,13 @@ function liveDraw() {
     let lit = null; try { lit = fogDecode(sc.lit, gm.W * gm.H); } catch { lit = null; }
     /* dim light (2026-12-23): a shade over the squares seen now that are only dimly lit */
     const dim = lit ? liveDimMask(sc, fog, lit, gm.W * gm.H) : null;
-    if (dim) { g.fillStyle = LIVE_DIM_SHADE; for (let y = 0; y < gm.H; y++) { let x = 0; while (x < gm.W) { if (dim[y * gm.W + x] !== 1) { x++; continue; } let e = x; while (e < gm.W && dim[y * gm.W + e] === 1) e++; g.fillRect(x * gm.ppg - .5, y * gm.ppg - .5, (e - x) * gm.ppg + 1, gm.ppg + 1); x = e; } } }
-    if (lit) { g.fillStyle = sc.seen === false ? "#000" : "rgba(5,6,12,.62)"; for (let y = 0; y < gm.H; y++) { let x = 0; while (x < gm.W) { if (fog[y * gm.W + x] !== 1 || lit[y * gm.W + x] === 1) { x++; continue; } let e = x; while (e < gm.W && fog[y * gm.W + e] === 1 && lit[y * gm.W + e] !== 1) e++; g.fillRect(x * gm.ppg - .5, y * gm.ppg - .5, (e - x) * gm.ppg + 1, gm.ppg + 1); x = e; } } }
+    /* each shade is one path filled once: the rows overlap a little to hide seams, and filled one by one the overlap was
+       painted twice, a darker line where rows meet */
+    const shade = (is, style) => { g.beginPath(); let any = false;
+      for (let y = 0; y < gm.H; y++) { let x = 0; while (x < gm.W) { if (!is(y * gm.W + x)) { x++; continue; } let e = x; while (e < gm.W && is(y * gm.W + e)) e++; g.rect(x * gm.ppg - .5, y * gm.ppg - .5, (e - x) * gm.ppg + 1, gm.ppg + 1); any = true; x = e; } }
+      if (any) { g.fillStyle = style; g.fill(); } };
+    if (dim) shade(i => dim[i] === 1, LIVE_DIM_SHADE);
+    if (lit) shade(i => fog[i] === 1 && lit[i] !== 1, sc.seen === false ? "#000" : "rgba(5,6,12,.62)");
   }
   /* spell areas: shaded squares and the outline, the owner's name at the origin (canvas text only); the one being aimed on top */
   const lw = 1 / LIVEV.zoom;
