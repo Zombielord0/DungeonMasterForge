@@ -274,7 +274,7 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       check("dim, TV: a square the party saw in dim light and then left is not brighter than it was (bright, then dim, then remembered, then unseen)", tv40.s > tv20.s && tv20.s >= tvGone.s && tvGone.s > tvFog && tvGone.w === tv20.w && tvGone.h === tv20.h, J([tv40.s, tv20.s, tvGone.s, tvFog]));
       const tvOther = await dm.evaluate(([x, y]) => { const L = liveLightOf(), px = () => { LIVE_LC = null; const cv = hostFrameCanvas(), p = cv.getContext("2d").getImageData((x * CS + CS / 2) * 2, (TOP + y * CS + CS / 2) * 2, 1, 1).data; return p[0] + p[1] + p[2]; }, url = () => { LIVE_LC = null; return hostFrameCanvas().toDataURL(); };
         L.seen = false; const noKeep = px(); L.seen = true; L.on = false; const a = url(), keep = liveTvDimPaint; window.liveTvDimPaint = () => {}; const b = url(); window.liveTvDimPaint = keep; L.on = true; LIVE_LC = null; return { noKeep, off: a === b, len: a.length }; }, rings.farSq);
-      check("dim, TV: remembered squares are shaded only with Keep areas players have seen; with Lighting off the TV's picture is exactly as before", tvOther.noKeep === tv40.s && tvOther.off === true && tvOther.len > 1000, J([tvOther, tv40.s]));
+      check("dim, TV: with Keep areas players have seen unticked a left-behind square is still never brighter than it was in dim light; with Lighting off the TV's picture is exactly as before", tvOther.noKeep <= tv20.s && tvOther.noKeep === tvGone.s && tvOther.noKeep > tvFog && tvOther.off === true && tvOther.len > 1000, J([tvOther, tv20.s, tvGone.s, tvFog]));
 
       // ---- the torch tool: select, change, remove
       await light("dark", [{ x: sq[0], y: sq[1], b: 20, d: 20 }]);
@@ -333,7 +333,17 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
       await dm.click("#liveLightCustomB", { clickCount: 3 }); await dm.keyboard.type("30"); await dm.keyboard.press("Enter"); await dm.waitForTimeout(120); const ty2 = await ls();
       check("torch: Enter applies a typed number at once", J(ty2.l) === J([[sq[0], sq[1], 30, 0]]), J(ty2));
       // a number still waiting is dropped with its torch: Remove, then a new torch elsewhere keeps the menu's own numbers
-      await dm.click("#liveLightCustomB", { clickCount: 3 }); await dm.keyboard.type("55"); await dm.evaluate(() => liveLightRemoveSel()); await dm.evaluate(([b]) => { liveLightOf().lights.push({ x: b[0], y: b[1], b: 35, d: 15 }); liveLightChanged(); }, [sq2]); await dm.waitForTimeout(700); const ty3 = await ls();
+      /* a real click on Remove torch: the press blurs the field, and the number still waiting (200) must not be applied on the way out */
+      await settle(); await pl.evaluate(() => { litHist.length = 0; });
+      const rm0 = await dm.evaluate(([uid]) => { window.maxB = 0; window.bWatch = setInterval(() => { const l = liveLightOf().lights[0]; if (l && l.b > maxB) maxB = l.b; }, 5); return { seen: HOST.seen[uid].reduce((a, b) => a + b, 0), l: liveLightOf().lights.map(l => [l.b, l.d]) }; }, [piaId]), rmP = await plv();
+      await dm.click("#liveLightCustomB", { clickCount: 3 }); await dm.keyboard.type("200"); await dm.click("#liveLightRemove", { delay: 200 }); /* a real press holds the button down a moment */ await dm.waitForTimeout(700); await settle();
+      const rm1 = await dm.evaluate(([uid]) => { clearInterval(bWatch); return { maxB, seen: HOST.seen[uid].reduce((a, b) => a + b, 0), n: liveLightOf().lights.length }; }, [piaId]), rmH = await pl.evaluate(() => ({ max: Math.max(0, ...litHist), n: litHist.length }));
+      check("torch: Remove torch clicked straight after typing 200 drops the number: the torch never reaches 200 ft, the player is never sent more light and her seen-before memory doesn't grow", J(rm0.l) === J([[30, 0]]) && rm1.n === 0 && rm1.maxB === 30 && rmH.n > 0 && rmH.max <= rmP.lit && rm1.seen === rm0.seen, J([rm0, rm1, rmP.lit, rmH]));
+      /* leaving the field with Tab is leaving it: the number applies then, as on any blur */
+      await dm.evaluate(([a]) => { liveLightOf().lights = [{ x: a[0], y: a[1], b: 30, d: 0 }]; liveLightChanged(); liveLightSelect(liveLightOf().lights[0]); }, [sq]);
+      await dm.click("#liveLightCustomB", { clickCount: 3 }); await dm.keyboard.type("45"); await dm.keyboard.press("Tab"); await dm.waitForTimeout(100); const tab1 = await ls();
+      check("torch: tabbing out of a number field applies the typed number at once", J(tab1.l) === J([[sq[0], sq[1], 45, 0]]), J(tab1));
+      await dm.click("#liveLightCustomB", { clickCount: 3 }); await dm.keyboard.type("55"); await dm.click("#liveLightRemove"); await dm.evaluate(([b]) => { liveLightOf().lights.push({ x: b[0], y: b[1], b: 35, d: 15 }); liveLightChanged(); }, [sq2]); await dm.waitForTimeout(700); const ty3 = await ls();
       check("torch: a number typed just before Remove is dropped with that torch (it is never applied to another)", J(ty3.l) === J([[sq2[0], sq2[1], 35, 15]]) && ty3.sel === null, J(ty3));
       await dm.evaluate(() => { document.activeElement && document.activeElement.blur(); liveLightOf().lights = []; liveLightChanged(); });
       // the 60 cap stays

@@ -266,6 +266,10 @@ function liveLightWire() {
     on(id, "change", liveLightTypeFlush);
     on(id, "keydown", e => { if (e.key === "Enter") liveLightTypeFlush(); });
   }
+  /* the press on Remove torch comes before the number field loses the focus: a number still waiting is dropped here, or
+     leaving the field would apply it (say 200 ft) to the torch a moment before it is removed, and what it lit would stay in
+     the seen-before memory. A number the DM tabbed away from was applied when the field was left, as on any blur. */
+  on("liveLightRemove", "pointerdown", liveLightTypeDrop);
   on("liveLightRemove", "click", () => { liveLightRemoveSel(); });
   /* Delete or Backspace takes the selected torch off, with the focus in the map area and never while typing */
   document.addEventListener("keydown", e => {
@@ -291,20 +295,22 @@ function liveLightWire() {
 /* the TV's fog: the DM's, or with lighting on, the part of it the party's heroes have seen */
 function liveTvFog(d) { if (!HOST.fog || !liveLightActive(d)) return HOST.fog; const r = liveLightTv(d, HOST.fog); return r ? r.fog : HOST.fog; }
 /* the TV's dim light (2026-12-23): onto the finished picture, a shade over the squares the party sees only in dim light and,
-   with "Keep areas players have seen", a darker one over the squares it saw before and doesn't see now, so a square never
-   gets brighter when the party leaves it: bright, dim, remembered, unseen. Each shade is one path filled once. Nothing is
+   a darker one over the squares it saw before and doesn't see now, so a square never gets brighter when the party leaves
+   it: bright, dim, remembered, unseen. The TV's fog (liveLightTv) keeps the squares the party has seen whether or not
+   "Keep areas players have seen" is ticked (that switch only tells players' pages how to draw them), so the shade is
+   drawn either way. Each shade is one path filled once. Nothing is
    drawn with lighting off, and the picture's size and kind don't change. */
 const LIVE_TV_SEEN_SHADE = "rgba(5,6,12,.5)";
 function liveTvDimPaint(cv, d) {
   if (!cv || !d || d !== currentMap || !HOST.fog || !liveLightActive(d)) return;
   const r = liveLightTv(d, HOST.fog); if (!r) return;
-  const g = cv.getContext("2d"), k = cv.width / (d.W * CS), W = d.W, keep = liveLightOf().seen;
+  const g = cv.getContext("2d"), k = cv.width / (d.W * CS), W = d.W;
   const shade = (is, style) => { g.beginPath(); let any = false;
     for (let y = 0; y < d.H; y++) { let x = 0; while (x < W) { if (!is(y * W + x)) { x++; continue; } let e = x; while (e < W && is(y * W + e)) e++; g.rect(x * CS, y * CS, (e - x) * CS, CS); any = true; x = e; } }
     if (any) { g.fillStyle = style; g.fill(); } };
   g.save(); g.setTransform(k, 0, 0, k, 0, TOP * k);
   shade(i => r.dim[i] === 1, LIVE_DIM_SHADE);
-  if (keep) shade(i => r.fog[i] === 1 && r.lit[i] !== 1, LIVE_TV_SEEN_SHADE);
+  shade(i => r.fog[i] === 1 && r.lit[i] !== 1, LIVE_TV_SEEN_SHADE);
   g.restore();
 }
 liveLightWire();
