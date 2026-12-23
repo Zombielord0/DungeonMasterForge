@@ -586,7 +586,7 @@ const j = v => JSON.stringify(v);
         }
         window.scrollers = []; for (let el = $("#mapFloors"); el; el = el.parentElement) scrollers.push(el);
         const b = $("#mapFloors").getBoundingClientRect();
-        return { pick, tops: [...scrollers.map(el => el.scrollTop)].join() + "|" + Math.round(cv.getBoundingClientRect().top), boxOut: b.top > innerHeight || b.bottom < 0, focus: document.activeElement && document.activeElement.id };
+        return { pick, tops: [...scrollers.map(el => el.scrollTop)].join() + "|" + Math.round(cv.getBoundingClientRect().top), boxOut: b.top > innerHeight || b.top < -100 /* the box's buttons are off the screen (its last lines may show above the map) */, focus: document.activeElement && document.activeElement.id };
       }, skip);
       const after = () => ph.evaluate(() => { const c = Store.get(Portal.linkedTrackerId()), E = mapEntryFor(c, currentMap), cv = $("#mapCanvas").getBoundingClientRect(), el = document.activeElement; return { exits: mapExitsOf(E).map(e => [e.id, e.x, e.y]), tops: [...scrollers.map(s => s.scrollTop)].join() + "|" + Math.round(cv.top), mapIn: cv.bottom > 0 && cv.top < innerHeight, mode: !!MAPEXIT.mode, focus: el ? (el.id || "") + "|" + (el.dataset.exitMove || "") + "|" + (el.dataset.exitName || "") : "" }; });
       await ph.tap("#mapExitAdd"); await ph.waitForTimeout(100);

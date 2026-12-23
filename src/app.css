@@ -136,6 +136,7 @@ ul.plain{margin:4px 0 0;padding-left:20px}
 .map-tools :is(#mapZoomOut,#mapZoomIn):disabled{opacity:.45;cursor:default}
 .map-zoomval{min-width:46px;text-align:center;font:600 14px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--text)}
 #view-map.map-build .map-tools{position:sticky;top:var(--hdr-live,72px);z-index:6;margin:0 -6px 8px;padding:6px;border-radius:4px;background:linear-gradient(rgba(22,24,40,.96),rgba(12,13,24,.96))}
+@media (max-width:760px){#view-map .map-tools #mapToolsHint{display:none}} /* phones: the sticky zoom row is one line of buttons (their titles say the rest) */
 .hdr-away #view-map.map-build .map-tools{top:var(--ru-brand-strip,0px)} /* phones: the header slid away, its brand strip (theme-ru.css) stays */
 #view-map.map-build :is(#mapWrap,#mapCanvas){scroll-margin-top:calc(var(--hdr-live,72px) + 110px)} /* scrolled into view, the map's top isn't left under the header and the zoom row */
 #mapWrap:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}

@@ -1069,7 +1069,11 @@ const HOST = { ch: null, up: null, win: null, on: false, tv: false, key: null, f
   show: "map", handout: null, enc: null /* {cid, eid}: the fight whose turn order is on the TV */, tokens: [], tokDrag: null };
 function drawMapDM() {
   if (!currentMap) return;
-  const cv = $("#mapCanvas"), d = currentMap; $("#mapOverlay").parentElement.style.width = (MAPUI.zoom * 100) + "%"; // the stage grows; the canvas fills it
+  const cv = $("#mapCanvas"), d = currentMap;
+  /* another map, or a window of another size: never left smaller than the whole map. Only then: the fit also moves a little
+     with the zoom row's height, and the map must not resize itself under a finger for that */
+  if (MAPUI.fitMap !== d || MAPUI.fitWin !== innerWidth + "x" + innerHeight) { MAPUI.fitMap = d; MAPUI.fitWin = innerWidth + "x" + innerHeight; if (MAPUI.zoom < 1) MAPUI.zoom = Math.max(MAPUI.zoom, mapZoomFit()); }
+  $("#mapOverlay").parentElement.style.width = (MAPUI.zoom * 100) + "%"; // the stage grows; the canvas fills it
   $("#mapPreviewDungeon").hidden = d.kind === "image" && !d.walls.length;
   // draw at the size it's shown, so zooming in stays sharp
   const shown = Math.max(300, ($("#mapWrap").clientWidth - 20) * MAPUI.zoom) * (window.devicePixelRatio || 1);
@@ -1082,7 +1086,7 @@ function drawMapDM() {
 }
 /* ---- reading the map: hover a room <-> its key entry, click to jump, zoom and drag ---- */
 /* liveTool: the live table's DM tool ("measure", "area", or null); while set, presses on the hosted map measure or place a spell area instead of painting fog or dragging tokens */
-const MAPUI = { zoom: 1, hover: null, pan: null, drag: null, liveTool: null, zt: 0, pinch: null, touches: new Set(), touchUndo: null, touchMed: 0, touchPoly: 0 };
+const MAPUI = { zoom: 1, hover: null, pan: null, drag: null, liveTool: null, zt: 0, pinch: null, touches: new Set(), tap: null, touchUndo: null, touchMed: 0, touchPoly: 0 };
 const MAP_ZOOMS = [.25, .5, .75, 1, 1.5, 2, 3], MAP_ZOOM_MAX = 3, MAP_ZOOM_FLOOR = .25;
 function mapRoomAt(c) { const d = currentMap; if (!d || !c || !c.inGrid) return null; if (d.kind === "image") return d.rooms.find(o => o.cx === c.x && o.cy === c.y) || null; const r = d.rid[c.y * d.W + c.x]; return r < 0 ? null : d.rooms.find(o => d.rid[o.cy * d.W + o.cx] === r) || null; }
 function mapSetHover(num) {
@@ -1123,6 +1127,8 @@ function mapZoomFit() {
   else { const h = document.querySelector("header"), t = w.parentElement.querySelector(".map-tools"); room = innerHeight - (h ? h.offsetHeight : 0) - (t ? t.offsetHeight : 0) - 28; } /* Build: the screen under the header and the zoom row */
   return clamp((room - 2) / full, MAP_ZOOM_FLOOR, 1);
 }
+let mapResizeT = 0;
+window.addEventListener("resize", () => { clearTimeout(mapResizeT); mapResizeT = setTimeout(() => { if (currentMap && $("#mapWrap").clientWidth) drawMapDM(); }, 150); }); /* the fit follows the window */
 /* the readout and the ends of − and + */
 function mapZoomUi() {
   const v = $("#mapZoomVal"), o = $("#mapZoomOut"), i = $("#mapZoomIn"), z = MAPUI.zoom, lo = currentMap ? mapZoomFit() : 1, txt = Math.round(z * 100) + "%";
@@ -1195,13 +1201,15 @@ function mapPinchDrop() {
   if (MAPUI.pan) { MAPUI.pan = null; $("#mapWrap").classList.remove("panning"); }
   if (MAPUI.drag) { const g = MAPUI.drag; MAPUI.drag = null; if (g.o && g.moved) { g.o.cx = g.o.x = g.x; g.o.cy = g.o.y = g.y; } } /* a room number being moved on an imported picture goes back */
   /* fog and tokens: the stroke, the box, the room reveal or the token's move is taken back from the snapshot it made */
-  fogDrag = null; HOST.tokDrag = null;
+  fogDrag = null; HOST.tokDrag = null; MAPUI.tap = null; /* a press that was waiting for its finger to lift does nothing */
   if (HOST.undo.length && HOST.undo[HOST.undo.length - 1] !== MAPUI.touchUndo) fogUndoNow();
   /* the map editor: a drag is forgotten, a moved thing goes back, a one-tap change is undone */
   if (typeof MED !== "undefined" && MED.on) {
     if (MED.drag && MED.drag.t === "select" && MED.drag.moved) medUp();
-    MED.drag = null; if (MED.poly.length > MAPUI.touchPoly) MED.poly.length = MAPUI.touchPoly;
-    if (MED.undo.length > MAPUI.touchMed) medUndo(true);
+    MED.drag = null;
+    /* the editor's undo list is capped (80), so its length can't tell whether the finger changed anything: count the edits */
+    const m = MAPUI.touchMed;
+    if (m) { for (let n = Math.min(MED.edits - m.edits, MED.undo.length); n > 0; n--) medUndo(true); MED.undo = m.undo; MED.redo = m.redo; MED.poly = m.poly; MAPUI.touchMed = null; medApply(); medUI(); } /* Undo, Redo and a shape's corners as they were before the touch */
   }
   if (typeof MAPEXIT !== "undefined") MAPEXIT.down = null; /* no exit is placed */
   /* the live table's ruler, spell area and drawing */
@@ -1220,7 +1228,7 @@ for (const ev of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) $
   const T = MAPUI.touches;
   if (ev === "pointerdown") {
     if (e.isPrimary) T.clear();
-    if (!T.size) { MAPUI.pinch = null; MAPUI.touchUndo = HOST.undo[HOST.undo.length - 1] || null; MAPUI.touchMed = typeof MED !== "undefined" ? MED.undo.length : 0; MAPUI.touchPoly = typeof MED !== "undefined" ? MED.poly.length : 0; } /* where things stood before the first finger */
+    if (!T.size) { MAPUI.pinch = null; MAPUI.touchUndo = HOST.undo[HOST.undo.length - 1] || null; MAPUI.tap = null; MAPUI.touchMed = typeof MED !== "undefined" && MED.on ? { edits: MED.edits, undo: MED.undo.slice(), redo: MED.redo.slice(), poly: MED.poly.slice() } : null; } /* where things stood before the first finger */
     T.add(e.pointerId);
     if (T.size >= 2 && !MAPUI.pinch) { MAPUI.pinch = {}; mapPinchDrop(); }
     if (MAPUI.pinch) e.stopImmediatePropagation();
@@ -1600,8 +1608,29 @@ function canvasCell(e) {
 }
 const fogTool = () => $("input[name=fogTool]:checked").value, fogVal = () => $("input[name=fogVal]:checked").value === "reveal" ? 1 : 0;
 let fogDrag = null;
+/* A finger's press with a tool that acts at once (the fog's Room, Secret door and Brush; the live table's Bring everyone
+   here, Doors, Lock doors and Place torch) waits: it acts when the finger lifts within MAP_TAP_PX of where it landed, so the
+   first finger of a pinch does nothing and nothing is sent to the TV or players (mapPinchDrop forgets it). The Brush also
+   starts, from the square it was pressed on, as soon as the finger has moved that far. A mouse or pen acts on the press. */
+const MAP_TAP_PX = 8;
+function mapPressWaits(e) {
+  if (e.pointerType !== "touch") return false;
+  return MAPUI.liveTool ? ["bring", "door", "lock", "light"].includes(MAPUI.liveTool) : ["room", "secret", "brush"].includes(fogTool());
+}
 $("#mapCanvas").addEventListener("pointerdown", e => {
   if (!hostOn() || !currentMap || e.button !== 0) return;
+  if (mapPressWaits(e)) { MAPUI.tap = { id: e.pointerId, e: { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, pointerType: e.pointerType, target: e.target, button: 0, shiftKey: false } }; return; }
+  mapHostPress(e);
+});
+function mapTapGo() { const t = MAPUI.tap; MAPUI.tap = null; if (t && hostOn() && currentMap) mapHostPress(t.e); }
+$("#mapCanvas").addEventListener("pointermove", e => {
+  const t = MAPUI.tap; if (!t || e.pointerId !== t.id || Math.hypot(e.clientX - t.e.clientX, e.clientY - t.e.clientY) <= MAP_TAP_PX) return;
+  if (!MAPUI.liveTool && fogTool() === "brush") mapTapGo(); else MAPUI.tap = null; /* a drag: the brush starts painting; the one-tap tools do nothing */
+});
+$("#mapCanvas").addEventListener("pointerup", e => { if (MAPUI.tap && e.pointerId === MAPUI.tap.id) mapTapGo(); });
+$("#mapCanvas").addEventListener("pointercancel", () => { MAPUI.tap = null; });
+function mapHostPress(e) {
+  const cap = () => { try { e.target.setPointerCapture(e.pointerId); } catch { /* a tap that already lifted */ } };
   if (MAPUI.liveTool && liveToolDown(e)) return; /* the live table's Measure and Area: no fog, no token drag */
   const c = canvasCell(e); if (!c) return;
   if (e.shiftKey) {
@@ -1621,12 +1650,12 @@ $("#mapCanvas").addEventListener("pointerdown", e => {
     toast(HOST.found.has(k) ? "Secret door found: now shown on the TV" : "Secret door hidden again");
   } else if (t === "token") {
     const tk = mapCampaignTokens().find(k => k.x === c.x && k.y === c.y); if (!tk) { toast("Press on a token and drag it. Add tokens under Tokens below."); return; }
-    HOST.tokDrag = tk; HOST.tokSnap = false; e.target.setPointerCapture(e.pointerId);
+    HOST.tokDrag = tk; HOST.tokSnap = false; cap();
   } else {
-    fogSnap(); fogDrag = { t, v, x: c.x, y: c.y, cx: c.x, cy: c.y }; e.target.setPointerCapture(e.pointerId);
+    fogSnap(); fogDrag = { t, v, x: c.x, y: c.y, cx: c.x, cy: c.y }; cap();
     if (t === "brush") { fogPaint(HOST.fog, d, c.x, c.y, +$("#fogSize").value, v); fogChanged(); } else fogBoxPreview();
   }
-});
+}
 $("#mapCanvas").addEventListener("pointermove", e => {
   if (HOST.tokDrag) { const c = canvasCell(e), k = HOST.tokDrag; if (c && c.inGrid && (c.x !== k.x || c.y !== k.y) && !mapCampaignTokens().some(o => o !== k && o.x === c.x && o.y === c.y)) { if (!HOST.tokSnap) { HOST.tokSnap = true; const was = [k.x, k.y]; k.x = c.x; k.y = c.y; fogSnap(); HOST.undo[HOST.undo.length - 1].k = HOST.undo[HOST.undo.length - 1].k.map(r => r[0] === k.id ? [r[0], was[0], was[1]] : r); } k.x = c.x; k.y = c.y; drawMapDM(); } return; }
   if (!fogDrag) return; const c = canvasCell(e); if (!c) return;

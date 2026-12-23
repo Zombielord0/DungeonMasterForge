@@ -168,6 +168,12 @@ const settle = p => p.waitForTimeout(380);
     await p.mouse.move((t1x + t2x) / 2, (t1y + t2y) / 2, { steps: 3 }); await p.mouse.move(t2x, t2y, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(150);
     const tk2 = await p.evaluate(id => { const t = HOST.tokens.find(o => o.id === id); return [t.x, t.y]; }, tk.id);
     check("at 200% a dragged token lands on the square it was dropped on", !!tk.to && j(tk2) === j(tk.to), j([tk, tk2]));
+    // the zoom follows the room there is: after Fit in a short window, a taller window never leaves the map smaller than the whole map
+    await p.evaluate(() => { liveToolSet && 0; }); await p.setViewportSize({ width: 1280, height: 380 }); await p.waitForTimeout(300); await p.click("#mapFit"); await settle(p);
+    const small = await st(p); await p.setViewportSize({ width: 1280, height: 760 }); await p.waitForTimeout(600);
+    const grown = await p.evaluate(() => ({ z: MAPUI.zoom, fit: mapZoomFit(), val: $("#mapZoomVal").textContent, out: $("#mapZoomOut").disabled }));
+    check("when the window grows, a map zoomed out to fit is not left smaller than the whole map (and − never zooms in)", small.z < grown.fit - .05 && Math.abs(grown.z - grown.fit) < .005 && grown.val === Math.round(grown.z * 100) + "%" && grown.out, j([small.z, grown]));
+    await p.setViewportSize({ width: 1280, height: 600 }); await p.waitForTimeout(400);
     check("the zoom is not saved anywhere", await p.evaluate(() => { for (const s of [localStorage, sessionStorage]) for (let i = 0; i < s.length; i++) if (/zoom/i.test(s.key(i)) || /"zoom"/.test(s.getItem(s.key(i)) || "")) return false; return true; }));
     check("no page errors on the laptop", errs.length === 0, errs.join(" | "));
     await ctx.close();
@@ -227,6 +233,83 @@ const settle = p => p.waitForTimeout(380);
     await q.tap("#mapFit"); await settle(q);
     const rfit = await st(q);
     check("phone, Run: Fit shows the whole map in its area", rfit.cv.w <= rfit.wrap.w && rfit.cv.h <= rfit.wrap.h + 1, j(rfit));
+    // ---- review of the zoom work: a touch press waits for the finger, so a pinch does nothing a tap does
+    {
+      const obs2 = await pctx.newPage(); await obs2.goto(URL + "observer-404");
+      await obs2.evaluate(() => { window.__n = 0; new BroadcastChannel("dmforge.map").onmessage = e => { if (e.data.t === "frame") window.__n++; }; });
+      const [tv2] = await Promise.all([pctx.waitForEvent("page"), q.evaluate(() => $("#hostStart").click())]);
+      await tv2.waitForSelector("#tv"); await tv2.waitForFunction(() => window.tvRect, null, { timeout: 8000 }).catch(() => {}); await q.bringToFront(); await q.waitForTimeout(600);
+      const nf = () => obs2.evaluate(() => window.__n);
+      const frame = async fn => { const n = await nf(); await fn(); await obs2.waitForFunction(n => window.__n > n, n, { timeout: 5000 }).catch(() => {}); await q.waitForTimeout(100); };
+      /* the first finger lands on (x, y); a second lands beside it a moment later and they spread */
+      const pinchAt = async (x, y) => { await touch("touchStart", [[x, y]]); await q.waitForTimeout(30); await touch("touchStart", [[x, y], [x + 60, y + 10]]); await q.waitForTimeout(30); for (let i = 1; i <= 5; i++) { await touch("touchMove", [[x - i * 3, y], [x + 60 + i * 12, y + 10]]); await q.waitForTimeout(25); } await touch("touchEnd", [[x - 15, y]]); await q.waitForTimeout(20); await touch("touchEnd", []); await q.waitForTimeout(500); };
+      const tapAt = async (x, y) => { await touch("touchStart", [[x, y]]); await q.waitForTimeout(40); await touch("touchEnd", []); await q.waitForTimeout(250); };
+      const fitPt = async (x, y) => { await q.evaluate(() => mapZoomTo(mapZoomFit())); await q.waitForTimeout(60); return cellPt(q, x, y); };
+      /* a second finger's spot: on the map, in view, well away from the first */
+      const other = (x, y) => q.evaluate(([x, y]) => { const cv = $("#mapCanvas"), r = cv.getBoundingClientRect(); for (const fy of [.5, .35, .65, .2, .8]) for (const fx of [.75, .25, .5, .9, .1]) { const px = r.left + r.width * fx, py = r.top + r.height * fy; if (Math.hypot(px - x, py - y) > 50 && px > 4 && py > 4 && px < innerWidth - 4 && py < innerHeight - 4 && document.elementFromPoint(px, py) === cv) return [px, py]; } return null; }, [x, y]);
+      const host = await q.evaluate(() => HOST.on);
+      // the Room tool
+      await q.evaluate(() => { $("input[name=fogTool][value=room]").click(); $("input[name=fogVal][value=reveal]").click(); });
+      const rm = await q.evaluate(() => { const d = currentMap, o = d.rooms.find(o => !HOST.fog[o.cy * d.W + o.cx]); return o && { x: o.cx, y: o.cy }; });
+      let [x, y] = await fitPt(rm.x, rm.y); await q.waitForTimeout(500);
+      const s0 = await sum(), n0 = await nf(), z0 = await q.evaluate(() => MAPUI.zoom); await pinchAt(x, y); await q.waitForTimeout(400);
+      const s1 = await sum(), n1 = await nf(), z1 = await q.evaluate(() => MAPUI.zoom);
+      check("touch: a pinch that starts on a hidden room with the Room tool reveals nothing, and nothing goes to the TV", host && !!rm && z1 > z0 * 1.3 && j(s1) === j(s0) && n1 === n0, j([host, rm, z0, z1, s0, s1, n0, n1]));
+      [x, y] = await fitPt(rm.x, rm.y); await frame(() => tapAt(x, y));
+      check("touch: a plain tap with the Room tool still reveals the room, and the TV gets it", (await q.evaluate(([x, y]) => HOST.fog[y * currentMap.W + x], [rm.x, rm.y])) === 1 && (await nf()) > n1, j([await sum(), await nf()]));
+      // the brush
+      await q.evaluate(() => { $("input[name=fogTool][value=brush]").click(); $("#fogSize").value = "1"; });
+      const dark = await q.evaluate(() => { const d = currentMap; for (let y = 2; y < d.H - 2; y++) for (let x = 2; x < d.W - 6; x++) if ([0, 1, 2, 3].every(i => !HOST.fog[y * d.W + x + i])) return [x, y]; return null; });
+      [x, y] = await fitPt(dark[0], dark[1]); await q.waitForTimeout(400);
+      const b0 = await sum(), bn0 = await nf(); await pinchAt(x, y); await q.waitForTimeout(400);
+      check("touch: a pinch with the brush paints nothing and sends nothing to the TV", j(await sum()) === j(b0) && (await nf()) === bn0, j([b0, await sum(), bn0, await nf()]));
+      [x, y] = await fitPt(dark[0], dark[1]); const sqw = await q.evaluate(() => $("#mapCanvas").getBoundingClientRect().width / currentMap.W);
+      await touch("touchStart", [[x, y]]); await q.waitForTimeout(30); for (let i = 1; i <= 6; i++) { await touch("touchMove", [[x + sqw * 3 * i / 6, y]]); await q.waitForTimeout(30); }
+      const mid = await q.evaluate(([x, y]) => [0, 1, 2].map(i => HOST.fog[y * currentMap.W + x + i]), dark); await touch("touchEnd", []); await q.waitForTimeout(250);
+      check("touch: one finger dragged with the brush still paints as it moves, from the square it pressed", j(mid) === j([1, 1, 1]), j([dark, mid]));
+      // a token being dragged goes back when a second finger lands
+      await q.evaluate(() => { tokAdd("Goblin", "foe"); $("input[name=fogTool][value=token]").click(); }); await q.waitForTimeout(200);
+      const tk = await q.evaluate(() => { const t = HOST.tokens[HOST.tokens.length - 1], d = currentMap, dir = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(v => [1, 2].every(k => d.grid[(t.y + v[1] * k) * d.W + t.x + v[0] * k] > 0 && !HOST.tokens.some(o => o.x === t.x + v[0] * k && o.y === t.y + v[1] * k))); return { id: t.id, x: t.x, y: t.y, dir, undo: HOST.undo.length }; });
+      [x, y] = await fitPt(tk.x, tk.y); await q.waitForTimeout(300);
+      await touch("touchStart", [[x, y]]); await q.waitForTimeout(30); for (let i = 1; i <= 6; i++) { await touch("touchMove", [[x + tk.dir[0] * sqw * 2 * i / 6, y + tk.dir[1] * sqw * 2 * i / 6]]); await q.waitForTimeout(30); }
+      const tmid = await q.evaluate(id => { const t = HOST.tokens.find(o => o.id === id); return [t.x, t.y]; }, tk.id);
+      await touch("touchStart", [[x + tk.dir[0] * sqw * 2, y + tk.dir[1] * sqw * 2], await other(x, y)]); await q.waitForTimeout(80); await touch("touchEnd", []); await q.waitForTimeout(300);
+      const tend = await q.evaluate(id => { const t = HOST.tokens.find(o => o.id === id); return [t.x, t.y, HOST.undo.length, !!HOST.tokDrag]; }, tk.id);
+      check("touch: a token one finger was dragging goes back to its square when a second finger lands", !!tk.dir && j(tmid) !== j([tk.x, tk.y]) && j(tend) === j([tk.x, tk.y, tk.undo, false]), j([tk, tmid, tend]));
+
+      // Build: an exit being placed, and the map editor
+      await q.evaluate(() => { hostStop(); mapMode("build"); mapZoomTo(1); }); await q.waitForTimeout(400);
+      await q.evaluate(() => { mapFloorsUi(); $("#mapExitAdd").click(); }); await q.waitForTimeout(150);
+      const ex = await q.evaluate(() => { const d = currentMap; $("#mapCanvas").scrollIntoView({ block: "center" }); const r = $("#mapCanvas").getBoundingClientRect(); for (let y = 2; y < d.H - 2; y++) for (let x = 2; x < d.W - 2; x++) { if (!(d.grid[y * d.W + x] > 0)) continue; const px = r.left + (x + .5) / d.W * r.width, py = r.top + (TOP + (y + .5) * CS) / (d.H * CS + TOP) * r.height; if (px > 30 && px < innerWidth - 110 && py > 200 && py < innerHeight - 120 && document.elementFromPoint(px, py) === $("#mapCanvas")) return { px, py, mode: !!MAPEXIT.mode }; } return null; });
+      await pinchAt(ex.px, ex.py);
+      const ex1 = await q.evaluate(() => ({ n: mapExitsOf(mapEntryFor(curCampForMap(), currentMap)).length, mode: !!MAPEXIT.mode, z: MAPUI.zoom }));
+      check("touch: a pinch while an exit is being placed zooms and places no exit; the pick is still waiting", ex.mode && ex1.n === 0 && ex1.mode && ex1.z > 1.2, j([ex, ex1]));
+      await q.evaluate(() => { mapExitDrop(); mapZoomTo(1); $("#medNew").click(); }); await q.waitForTimeout(400);
+      const ed = await q.evaluate(() => { medChange(r => r.shapes.push({ op: "add", t: "rect", x: 2, y: 2, w: 8, h: 6 })); $("#mapCanvas").scrollIntoView({ block: "center" }); return { on: MED.on, kind: currentMap.kind }; }); await q.waitForTimeout(300);
+      const mpt = (X, Y) => q.evaluate(([X, Y]) => { scrollBy(0, $("#mapCanvas").getBoundingClientRect().top - 240); const r = $("#mapCanvas").getBoundingClientRect(), d = currentMap; return [r.left + X / d.W * r.width, r.top + (TOP + Y * CS) / (d.H * CS + TOP) * r.height]; }, [X, Y]);
+      const medTool = t => q.evaluate(t => { mapZoomTo(1); document.querySelector(`[data-medtool="${t}"]`).click(); $("#mapCanvas").scrollIntoView({ block: "center" }); }, t);
+      const rec = () => q.evaluate(() => ({ shapes: currentMap.rec.shapes.length, doors: currentMap.rec.doors.length, undo: MED.undo.length, redo: MED.redo.length, poly: MED.poly.length, drag: !!MED.drag }));
+      // a brush stroke
+      await medTool("paint"); await q.waitForTimeout(200); [x, y] = await mpt(3.5, 4.5); const e0 = await rec();
+      await touch("touchStart", [[x, y]]); await q.waitForTimeout(30); for (let i = 1; i <= 4; i++) { await touch("touchMove", [[x + i * 8, y]]); await q.waitForTimeout(25); }
+      const e1 = await rec(); await touch("touchStart", [[x + 32, y], await other(x + 32, y)]); await q.waitForTimeout(80); const e2 = await rec(); await touch("touchEnd", []); await q.waitForTimeout(300); const e3 = await rec();
+      check("touch: an editor stroke one finger began is dropped when a second finger lands", ed.on && ed.kind === "drawn" && e1.drag && !e2.drag && e3.shapes === e0.shapes && e3.undo === e0.undo, j([ed, e0, e1, e2, e3]));
+      // a one-tap tool with the undo list full (80), and Redo kept
+      await q.evaluate(() => { const s = JSON.stringify(currentMap.rec); MED.undo = Array.from({ length: 80 }, () => s); MED.redo = [s, s]; });
+      await medTool("door"); await q.waitForTimeout(200); [x, y] = await mpt(2.05, 4.5); const g0 = await rec();
+      await touch("touchStart", [[x, y]]); await q.waitForTimeout(40); const g1 = await rec(); await touch("touchStart", [[x, y], await other(x, y)]); await q.waitForTimeout(80); await touch("touchEnd", []); await q.waitForTimeout(300); const g2 = await rec();
+      check("touch: with the editor's undo list full, the door a pinch's first finger placed is taken away again", g0.undo === 80 && g1.doors === g0.doors + 1 && g2.doors === g0.doors, j([g0, g1, g2]));
+      check("touch: and Redo keeps what it held before the pinch", g2.redo === 2 && g2.undo === 80, j([g0, g2]));
+      // the Shape tool: corners already placed are kept
+      await medTool("shape"); await q.waitForTimeout(150); await q.evaluate(() => { MED.poly = [[14, 2], [18, 2], [18, 6]]; });
+      [x, y] = await mpt(14, 2); const h0 = await rec();
+      await touch("touchStart", [[x, y]]); await q.waitForTimeout(40); const h1 = await rec(); await touch("touchStart", [[x, y], await other(x, y)]); await q.waitForTimeout(80); await touch("touchEnd", []); await q.waitForTimeout(300); const h2 = await rec();
+      check("touch: a pinch whose first finger closed a shape undoes the shape and keeps its corners", h0.poly === 3 && h1.shapes === h0.shapes + 1 && h2.shapes === h0.shapes && h2.poly === 3, j([h0, h1, h2]));
+      await q.evaluate(() => mapZoomTo(1));
+      const hint = await q.evaluate(() => { const h = $("#mapToolsHint"), t = $(".map-tools").getBoundingClientRect(); medStop(); return { h: Math.round(t.height) }; });
+      const hint2 = await q.evaluate(() => { const h = $("#mapToolsHint"), r = h.getBoundingClientRect(), t = $(".map-tools").getBoundingClientRect(); return { hidden: h.hidden, shown: r.width > 0 && r.height > 0, row: Math.round(t.height), titles: !!$("#mapZoomIn").title }; });
+      check("phone: the sticky zoom row is one line of buttons: the hint text is left out on a narrow screen", !hint2.hidden && !hint2.shown && hint2.row <= 64 && hint2.titles, j([hint, hint2]));
+    }
     check("no page errors on the phone", perrs.length === 0, perrs.join(" | "));
     await pctx.close();
   } catch (e) { console.error(e); fails++; }

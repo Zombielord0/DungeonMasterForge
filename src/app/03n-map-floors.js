@@ -317,7 +317,15 @@ function mapFloorsUi() {
 function mapExitMoveFocus(id, quiet) { const b = [...$("#mapFloors").querySelectorAll("[data-exit-move]")].find(el => el.dataset.exitMove === id); if (b) b.focus({ preventScroll: !!quiet }); }
 /* put an exit on (or move one to) a square, by a tap on the map or the keyboard's cursor.
    byKey: true for the keyboard, false for a mouse, "touch" for a finger or a pen */
+/* A press on the map keeps the map where it is on the screen: the Linked maps box above it gains or loses a row, and when
+   part of the box is in view that would push the map out from under the finger (the keyboard's placement scrolls to the box
+   on purpose). Measured again after the box's own late redraw and the deferred focus. */
 function mapExitPlace(x, y, byKey) {
+  if (byKey === true) return mapExitPlace0(x, y, byKey);
+  const cv = $("#mapCanvas"), top0 = cv.getBoundingClientRect().top, hold = () => { const dy = cv.getBoundingClientRect().top - top0; if (Math.abs(dy) >= 1 && MAPMODE.m === "build") scrollBy(0, dy); };
+  mapExitPlace0(x, y, byKey); hold(); setTimeout(hold, 60); setTimeout(hold, 250);
+}
+function mapExitPlace0(x, y, byKey) {
   const mode = MAPEXIT.mode; if (!mode || !mapExitCheck()) return;
   const d = currentMap, c = curCampForMap(), entry = mapEntryFor(c, d);
   const no = !Number.isInteger(x) || !Number.isInteger(y) ? "Click a square on the map." : mapExitNo(entry, d, x, y, mode.kind === "move" ? mode.id : "");

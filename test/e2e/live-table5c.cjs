@@ -402,6 +402,59 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
 
     // ================= 9. Several floors =================
     let F = null;
+    // ================= a pinch on the DM's map does none of the things a tap does (review of the zoom work) =================
+    await section("pinch", async () => {
+      const J = JSON.stringify, cdp = await dmCtx.newCDPSession(dm); await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+      const touch = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map((t, i) => ({ x: Math.round(t[0]), y: Math.round(t[1]), id: i })) });
+      /* the first finger lands on (x, y); a second lands beside it a moment later and they spread */
+      const pinchAt = async (x, y) => { await touch("touchStart", [[x, y]]); await dm.waitForTimeout(30); await touch("touchStart", [[x, y], [x + 70, y + 12]]); await dm.waitForTimeout(30); for (let i = 1; i <= 5; i++) { await touch("touchMove", [[x - i * 4, y], [x + 70 + i * 14, y + 12]]); await dm.waitForTimeout(25); } await touch("touchEnd", [[x - 20, y]]); await dm.waitForTimeout(20); await touch("touchEnd", []); await dm.waitForTimeout(500); };
+      const tapAt = async (x, y) => { await touch("touchStart", [[x, y]]); await dm.waitForTimeout(40); await touch("touchEnd", []); await dm.waitForTimeout(350); };
+      /* one finger pressed on a square and dragged a few squares along, still down */
+      const dragFrom = async (x, y) => { await touch("touchStart", [[x, y]]); await dm.waitForTimeout(30); for (let i = 1; i <= 5; i++) { await touch("touchMove", [[x + i * 9, y + i * 3]]); await dm.waitForTimeout(25); } };
+      const second = async (x, y) => { await touch("touchStart", [[x + 45, y + 15], [x + 130, y + 40]]); await dm.waitForTimeout(60); };
+      const lift = async () => { await touch("touchEnd", []); await dm.waitForTimeout(300); };
+      const pt = (x, y) => dm.evaluate(([x, y]) => { mapZoom(1); const cv = $("#mapCanvas"), d = currentMap, w = $("#mapWrap"), fx = (x + .5) * CS / (d.W * CS), fy = (TOP + (y + .5) * CS) / (d.H * CS + TOP); const r0 = cv.getBoundingClientRect(), wr = w.getBoundingClientRect(); w.scrollLeft += r0.left + fx * r0.width - (wr.left + wr.width / 2); w.scrollTop += r0.top + fy * r0.height - (wr.top + wr.height / 2); const r = cv.getBoundingClientRect(); return [r.left + fx * r.width, r.top + fy * r.height]; }, [x, y]);
+      await dm.evaluate(() => { mapMode("run"); liveToolSet(null); window.dmSent = []; const s0 = window.dmSend0 = RTCDataChannel.prototype.send; RTCDataChannel.prototype.send = function (...a) { try { window.dmSent.push(JSON.parse(a[0]).t); } catch { window.dmSent.push("?"); } return s0.apply(this, a); }; });
+      await dm.waitForTimeout(600);
+      const sent = () => dm.evaluate(() => window.dmSent.splice(0).filter(t => !["hb", "ping", "pong"].includes(t)));
+      const z = () => dm.evaluate(() => MAPUI.zoom);
+      // Doors
+      await dm.evaluate(() => liveToolSet("door")); let [x, y] = await pt(M.d2.x, M.d2.y); await sent();
+      const o0 = await opens(); await pinchAt(x, y); const o1 = await opens(), s1 = await sent(), z1 = await z();
+      check("pinch: starting on a door with Doors on zooms the map and leaves the door as it was, with nothing sent to players", z1 > 1.2 && o1 === o0 && !s1.some(t => ["scene", "patch", "look", "marks"].includes(t)), J([z1, o0, o1, s1]));
+      [x, y] = await pt(M.d2.x, M.d2.y); await tapAt(x, y); const o2 = await opens();
+      check("pinch: a plain tap on the door still opens or closes it", o2 !== o0, J([o0, o2]));
+      [x, y] = await pt(M.d2.x, M.d2.y); await tapAt(x, y); await dm.waitForTimeout(300);
+      // Place torch
+      const lights = () => dm.evaluate(() => liveLightOf().lights.map(l => l.x + "," + l.y).join(";"));
+      const free = await dm.evaluate(() => { const d = currentMap; for (let y = 2; y < d.H - 2; y++) for (let x = 2; x < d.W - 2; x++) if (d.grid[y * d.W + x] > 0 && !HOST.tokens.some(t => Math.abs(t.x - x) < 3 && Math.abs(t.y - y) < 3) && !liveLightOf().lights.some(l => l.x === x && l.y === y)) return [x, y]; return null; });
+      await dm.evaluate(() => liveToolSet("light")); [x, y] = await pt(free[0], free[1]);
+      const l0 = await lights(); await pinchAt(x, y); const l1 = await lights();
+      check("pinch: with Place torch on it places and removes no torch", l1 === l0 && (await z()) > 1.2, J([l0, l1]));
+      [x, y] = await pt(free[0], free[1]); await tapAt(x, y); const l2 = await lights();
+      check("pinch: a plain tap still places a torch on the square", l2 !== l0 && l2.split(";").includes(free.join()), J([l0, l2, free]));
+      [x, y] = await pt(free[0], free[1]); await tapAt(x, y);
+      // Bring everyone here
+      const P = await dm.evaluate(() => { const t = HOST.tokens.find(t => t.name === "Pia"); return [t.x, t.y]; });
+      await dm.evaluate(() => liveToolSet("bring")); [x, y] = await pt(P[0], P[1]); await sent();
+      await pinchAt(x, y); const b1 = await sent(), tool1 = await dm.evaluate(() => MAPUI.liveTool);
+      check("pinch: with Bring everyone here on no player's view is moved, and the tool stays ready", !b1.includes("look") && tool1 === "bring" && (await z()) > 1.2, J([b1, tool1]));
+      [x, y] = await pt(P[0], P[1]); await tapAt(x, y); const b2 = await sent(), tool2 = await dm.evaluate(() => MAPUI.liveTool || null);
+      check("pinch: a plain tap still brings everyone there and puts the tool away", b2.includes("look") && tool2 === null, J([b2, tool2]));
+      // Measure, Area and Draw: begun by one finger, taken back when a second lands
+      await dm.evaluate(() => liveToolSet("measure")); [x, y] = await pt(free[0], free[1]); await dragFrom(x, y);
+      const r1 = await dm.evaluate(() => !!LIVE_DM_RULER); await second(x, y); const r2 = await dm.evaluate(() => !!LIVE_DM_RULER); await lift();
+      check("pinch: a ruler one finger began is put away when a second finger lands", r1 && !r2 && !(await dm.evaluate(() => !!LIVE_DM_RULER)), J([r1, r2]));
+      await dm.evaluate(() => liveToolSet("area")); [x, y] = await pt(free[0], free[1]); const a0 = await dm.evaluate(() => LIVE_AREAS.length); await dragFrom(x, y);
+      const a1 = await dm.evaluate(() => !!LIVE_DM_AREA); await second(x, y); const a2 = await dm.evaluate(() => !!LIVE_DM_AREA); await lift();
+      check("pinch: a spell area one finger began is dropped, and none is placed", a1 && !a2 && (await dm.evaluate(() => LIVE_AREAS.length)) === a0, J([a1, a2, a0]));
+      await dm.evaluate(() => liveToolSet("draw")); [x, y] = await pt(free[0], free[1]); const d0 = await dm.evaluate(() => LIVE_DRAWS.length); await sent(); await dragFrom(x, y);
+      const w1 = await dm.evaluate(() => !!LIVE_DM_STROKE); await second(x, y); const w2 = await dm.evaluate(() => !!LIVE_DM_STROKE); await lift(); const ds = await sent();
+      check("pinch: a drawing one finger began is dropped: nothing is kept and nothing is sent", w1 && !w2 && (await dm.evaluate(() => LIVE_DRAWS.length)) === d0 && !ds.includes("marks"), J([w1, w2, d0, ds]));
+      await dm.evaluate(() => { liveToolSet(null); mapZoom(1); RTCDataChannel.prototype.send = window.dmSend0; });
+      await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false }); await dm.waitForTimeout(300);
+    });
+
     await section("floors", async () => {
       // two saved maps in the campaign: the one on the table, and a lower floor
       F = await dm.evaluate(() => {

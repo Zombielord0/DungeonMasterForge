@@ -3,7 +3,7 @@
    and 🎨 Style. While editing, the map's own pointer handlers (pan, hover, room places) are skipped; the editor is off while
    hosting for the TV (the mouse paints fog then). Every change goes through medChange, which keeps an undo copy of the record.
    The drawing in progress is kept in dmforge.mapdraft.v1 (in backups), so a refresh doesn't lose it. */
-const MED = { on: false, tool: "room", undo: [], redo: [], drag: null, poly: [], cursor: null, sel: null, prop: "table", door: "door", stairs: "up", brush: 1, pic: null };
+const MED = { on: false, tool: "room", edits: 0, undo: [], redo: [], drag: null, poly: [], cursor: null, sel: null, prop: "table", door: "door", stairs: "up", brush: 1, pic: null };
 const MED_LS = "dmforge.mapdraft.v1";
 const MED_TOOLS = [["select", "↖", "Select"], ["room", "▭", "Room"], ["round", "◯", "Round room"], ["shape", "⬠", "Shape"], ["paint", "🖌", "Paint"], ["erase", "⌫", "Erase"], ["erasebrush", "🧽", "Erase brush"],
   ["door", "🚪", "Door"], ["stairs", "🪜", "Stairs"], ["number", "#", "Room number"], ["text", "🔤", "Text"], ["prop", "🪑", "Furniture"], ["pic", "🖼", "Picture"]];
@@ -57,6 +57,7 @@ function medDraft() { try { const v = JSON.parse(localStorage.getItem(MED_LS) ||
 function medResumeUI() { const b = $("#medResume"); if (b) b.hidden = !medDraft() || (currentMap && currentMap.kind === "drawn"); }
 function medChange(fn) {
   const d = currentMap; if (!d || d.kind !== "drawn") return;
+  MED.edits++; /* a count that keeps growing when the list below is full (mapPinchDrop takes a pinch's first finger back by it) */
   MED.undo.push(JSON.stringify(d.rec)); if (MED.undo.length > 80) MED.undo.shift(); MED.redo = [];
   fn(d.rec); medApply();
 }
@@ -192,7 +193,7 @@ function medUp() {
     if (w >= .5 && h >= .5) medChange(r => r.shapes.push({ op: g.t === "erase" ? "cut" : "add", t: g.t === "round" ? "ellipse" : "rect", x, y, w, h })); else medOverlayRedraw();
   } else if (g.t === "paint" || g.t === "erasebrush") {
     const c = [...g.cells].map(k => k.split(",").map(Number)); if (c.length) medChange(r => r.shapes.push({ op: g.t === "erasebrush" ? "cut" : "add", t: "cells", c }));
-  } else if (g.t === "select" && g.moved) { MED.undo.push(g.snap); MED.redo = []; medApply(); }
+  } else if (g.t === "select" && g.moved) { MED.edits++; MED.undo.push(g.snap); MED.redo = []; medApply(); }
 }
 function medPolyDone() {
   const pts = MED.poly; MED.poly = [];
