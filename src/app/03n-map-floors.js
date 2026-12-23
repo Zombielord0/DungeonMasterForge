@@ -322,8 +322,13 @@ function mapExitMoveFocus(id, quiet) { const b = [...$("#mapFloors").querySelect
    on purpose). Measured again after the box's own late redraw and the deferred focus. */
 function mapExitPlace(x, y, byKey) {
   if (byKey === true) return mapExitPlace0(x, y, byKey);
-  const cv = $("#mapCanvas"), top0 = cv.getBoundingClientRect().top, hold = () => { const dy = cv.getBoundingClientRect().top - top0; if (Math.abs(dy) >= 1 && MAPMODE.m === "build") scrollBy(0, dy); };
-  mapExitPlace0(x, y, byKey); hold(); setTimeout(hold, 60); setTimeout(hold, 250);
+  const cv = $("#mapCanvas"), top0 = cv.getBoundingClientRect().top;
+  const hold = () => { const r = cv.getBoundingClientRect(), dy = r.top - top0; if (r.height && Math.abs(dy) >= 1 && MAPMODE.m === "build") scrollBy(0, dy); }; /* no height: the tab was left */
+  mapExitPlace0(x, y, byKey); hold();
+  /* the two late looks stop at the DM's next wheel, touch or press, so a scroll of their own is never undone */
+  const evs = ["wheel", "touchstart", "pointerdown"], ts = [60, 250].map(ms => setTimeout(hold, ms));
+  const stop = () => { ts.forEach(clearTimeout); evs.forEach(ev => window.removeEventListener(ev, stop, true)); };
+  evs.forEach(ev => window.addEventListener(ev, stop, { capture: true, passive: true })); setTimeout(stop, 300);
 }
 function mapExitPlace0(x, y, byKey) {
   const mode = MAPEXIT.mode; if (!mode || !mapExitCheck()) return;

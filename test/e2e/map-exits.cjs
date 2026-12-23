@@ -604,6 +604,14 @@ const j = v => JSON.stringify(v);
       const m1 = await after();
       check("phone: a tap on the map moves the exit", m0.focus === "mapExitCancel" && m0.boxOut && m1.exits.length === 1 && m1.exits[0][1] === m0.pick.x && m1.exits[0][2] === m0.pick.y && !m1.mode, j([m0, m1]));
       check("phone: and the map stays where it was on the screen: nothing scrolls to the Linked maps box (the focus still goes to the exit's Move button)", Math.abs(+m1.tops.split("|")[1] - +m0.tops.split("|")[1]) <= 4 && m1.mapIn && m1.focus.split("|")[1] === id, j([m0.tops, m1.tops, m1.focus]));
+      // the hold keeps the map in place for a moment after a tap; the DM's own scroll in that moment is not undone
+      await ph.evaluate(() => document.activeElement && document.activeElement.blur());
+      await ph.tap("#mapExitAdd"); await ph.waitForTimeout(100);
+      const s0 = await aim(""); await ph.touchscreen.tap(s0.pick.px, s0.pick.py);
+      const sy1 = await ph.evaluate(() => { window.dispatchEvent(new Event("touchstart")); scrollBy(0, -90); return scrollY; });
+      await ph.waitForTimeout(500);
+      const sy2 = await ph.evaluate(() => ({ y: scrollY, n: mapExitsOf(mapEntryFor(Store.get(Portal.linkedTrackerId()), currentMap)).length }));
+      check("phone: a scroll of the DM's own right after a tap places an exit is not undone", sy2.n === 2 && Math.abs(sy2.y - sy1) <= 2, j([sy1, sy2]));
       await pc.close();
     });
 

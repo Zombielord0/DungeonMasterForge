@@ -1072,7 +1072,7 @@ function drawMapDM() {
   const cv = $("#mapCanvas"), d = currentMap;
   /* another map, or a window of another size: never left smaller than the whole map. Only then: the fit also moves a little
      with the zoom row's height, and the map must not resize itself under a finger for that */
-  if (MAPUI.fitMap !== d || MAPUI.fitWin !== innerWidth + "x" + innerHeight) { MAPUI.fitMap = d; MAPUI.fitWin = innerWidth + "x" + innerHeight; if (MAPUI.zoom < 1) MAPUI.zoom = Math.max(MAPUI.zoom, mapZoomFit()); }
+  if ($("#mapWrap").clientWidth && (MAPUI.fitMap !== d || MAPUI.fitWin !== innerWidth + "x" + innerHeight)) { MAPUI.fitMap = d; MAPUI.fitWin = innerWidth + "x" + innerHeight; if (MAPUI.zoom < 1) MAPUI.zoom = Math.max(MAPUI.zoom, mapZoomFit()); } /* not while the tab is hidden: there is no area to fit to */
   $("#mapOverlay").parentElement.style.width = (MAPUI.zoom * 100) + "%"; // the stage grows; the canvas fills it
   $("#mapPreviewDungeon").hidden = d.kind === "image" && !d.walls.length;
   // draw at the size it's shown, so zooming in stays sharp
@@ -1086,7 +1086,7 @@ function drawMapDM() {
 }
 /* ---- reading the map: hover a room <-> its key entry, click to jump, zoom and drag ---- */
 /* liveTool: the live table's DM tool ("measure", "area", or null); while set, presses on the hosted map measure or place a spell area instead of painting fog or dragging tokens */
-const MAPUI = { zoom: 1, hover: null, pan: null, drag: null, liveTool: null, zt: 0, pinch: null, touches: new Set(), tap: null, touchUndo: null, touchMed: 0, touchPoly: 0 };
+const MAPUI = { zoom: 1, hover: null, pan: null, drag: null, liveTool: null, zt: 0, pinch: null, touches: new Set(), tap: null, touchUndo: null, touchMed: null };
 const MAP_ZOOMS = [.25, .5, .75, 1, 1.5, 2, 3], MAP_ZOOM_MAX = 3, MAP_ZOOM_FLOOR = .25;
 function mapRoomAt(c) { const d = currentMap; if (!d || !c || !c.inGrid) return null; if (d.kind === "image") return d.rooms.find(o => o.cx === c.x && o.cy === c.y) || null; const r = d.rid[c.y * d.W + c.x]; return r < 0 ? null : d.rooms.find(o => d.rid[o.cy * d.W + o.cx] === r) || null; }
 function mapSetHover(num) {
@@ -1619,7 +1619,7 @@ function mapPressWaits(e) {
 }
 $("#mapCanvas").addEventListener("pointerdown", e => {
   if (!hostOn() || !currentMap || e.button !== 0) return;
-  if (mapPressWaits(e)) { MAPUI.tap = { id: e.pointerId, e: { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, pointerType: e.pointerType, target: e.target, button: 0, shiftKey: false } }; return; }
+  if (mapPressWaits(e)) { MAPUI.tap = { id: e.pointerId, e: { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, pointerType: e.pointerType, target: e.target, button: 0, shiftKey: e.shiftKey } }; return; } /* shiftKey: Shift + a finger pings, as a press does */
   mapHostPress(e);
 });
 function mapTapGo() { const t = MAPUI.tap; MAPUI.tap = null; if (t && hostOn() && currentMap) mapHostPress(t.e); }

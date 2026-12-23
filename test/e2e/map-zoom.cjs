@@ -174,6 +174,14 @@ const settle = p => p.waitForTimeout(380);
     const grown = await p.evaluate(() => ({ z: MAPUI.zoom, fit: mapZoomFit(), val: $("#mapZoomVal").textContent, out: $("#mapZoomOut").disabled }));
     check("when the window grows, a map zoomed out to fit is not left smaller than the whole map (and − never zooms in)", small.z < grown.fit - .05 && Math.abs(grown.z - grown.fit) < .005 && grown.val === Math.round(grown.z * 100) + "%" && grown.out, j([small.z, grown]));
     await p.setViewportSize({ width: 1280, height: 600 }); await p.waitForTimeout(400);
+    // a draw while the map tab is hidden must not throw the zoom away (there is no map area to fit to)
+    await p.click("#mapFit"); await settle(p); const hz0 = await p.evaluate(() => MAPUI.zoom);
+    await p.evaluate(() => { location.hash = "spells"; }); await p.waitForTimeout(300); await p.setViewportSize({ width: 1280, height: 640 }); await p.waitForTimeout(300);
+    const hid = await p.evaluate(() => { const w = $("#mapWrap").clientWidth; drawMapDM(); return w; });
+    await p.setViewportSize({ width: 1280, height: 600 }); await p.waitForTimeout(300);
+    await p.evaluate(() => { location.hash = "map"; mapShowBuild(); }); await p.waitForTimeout(400);
+    const hz1 = await p.evaluate(() => { mapMode("build"); drawMapDM(); return { z: MAPUI.zoom, fit: mapZoomFit(), w: $("#mapWrap").clientWidth }; });
+    check("a draw while the map tab is hidden leaves the zoom alone: back on the tab the map is still fitted", hid === 0 && hz0 < .95 && hz1.w > 0 && Math.abs(hz1.z - hz0) < .01, j([hid, hz0, hz1]));
     check("the zoom is not saved anywhere", await p.evaluate(() => { for (const s of [localStorage, sessionStorage]) for (let i = 0; i < s.length; i++) if (/zoom/i.test(s.key(i)) || /"zoom"/.test(s.getItem(s.key(i)) || "")) return false; return true; }));
     check("no page errors on the laptop", errs.length === 0, errs.join(" | "));
     await ctx.close();
@@ -236,7 +244,7 @@ const settle = p => p.waitForTimeout(380);
     // ---- review of the zoom work: a touch press waits for the finger, so a pinch does nothing a tap does
     {
       const obs2 = await pctx.newPage(); await obs2.goto(URL + "observer-404");
-      await obs2.evaluate(() => { window.__n = 0; new BroadcastChannel("dmforge.map").onmessage = e => { if (e.data.t === "frame") window.__n++; }; });
+      await obs2.evaluate(() => { window.__n = 0; window.__p = 0; new BroadcastChannel("dmforge.map").onmessage = e => { if (e.data.t === "frame") window.__n++; if (e.data.t === "ping") window.__p++; }; });
       const [tv2] = await Promise.all([pctx.waitForEvent("page"), q.evaluate(() => $("#hostStart").click())]);
       await tv2.waitForSelector("#tv"); await tv2.waitForFunction(() => window.tvRect, null, { timeout: 8000 }).catch(() => {}); await q.bringToFront(); await q.waitForTimeout(600);
       const nf = () => obs2.evaluate(() => window.__n);
@@ -257,6 +265,15 @@ const settle = p => p.waitForTimeout(380);
       check("touch: a pinch that starts on a hidden room with the Room tool reveals nothing, and nothing goes to the TV", host && !!rm && z1 > z0 * 1.3 && j(s1) === j(s0) && n1 === n0, j([host, rm, z0, z1, s0, s1, n0, n1]));
       [x, y] = await fitPt(rm.x, rm.y); await frame(() => tapAt(x, y));
       check("touch: a plain tap with the Room tool still reveals the room, and the TV gets it", (await q.evaluate(([x, y]) => HOST.fog[y * currentMap.W + x], [rm.x, rm.y])) === 1 && (await nf()) > n1, j([await sum(), await nf()]));
+      // Shift + a finger (a touchscreen laptop) still pings, as a press did: it never reveals
+      {
+        const rm2 = await q.evaluate(() => { const d = currentMap, o = d.rooms.find(o => !HOST.fog[o.cy * d.W + o.cx]); return o && { x: o.cx, y: o.cy }; });
+        const [sx, sy] = await fitPt(rm2.x, rm2.y); await q.waitForTimeout(500);
+        const f0 = await sum(), fn0 = await nf(), p0 = await obs2.evaluate(() => window.__p), pt1 = [{ x: Math.round(sx), y: Math.round(sy), id: 0 }];
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pt1, modifiers: 8 }); await q.waitForTimeout(40); await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [], modifiers: 8 }); await q.waitForTimeout(600);
+        const f1 = await sum(), fn1 = await nf(), p1 = await obs2.evaluate(() => window.__p);
+        check("touch: Shift + a tap with the Room tool pings and reveals nothing; no picture goes to the TV", !!rm2 && j(f1) === j(f0) && fn1 === fn0 && p1 === p0 + 1, j([rm2, f0, f1, fn0, fn1, p0, p1]));
+      }
       // the brush
       await q.evaluate(() => { $("input[name=fogTool][value=brush]").click(); $("#fogSize").value = "1"; });
       const dark = await q.evaluate(() => { const d = currentMap; for (let y = 2; y < d.H - 2; y++) for (let x = 2; x < d.W - 6; x++) if ([0, 1, 2, 3].every(i => !HOST.fog[y * d.W + x + i])) return [x, y]; return null; });
