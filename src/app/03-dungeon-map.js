@@ -1349,7 +1349,7 @@ function hostFrameCanvas() {
     if (cv) { const f = hostEnc(); if (f) tvDrawInitStrip(cv, tvInitRows(f.c, f.e, { conds: true }), f.e.round); return cv; }
   }
   const f = hostEnc();
-  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: liveTvFog(currentMap), found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenPublic(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); livePublicOverlay(cv, currentMap); /* the live table's spell areas players can see */ }
+  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: liveTvFog(currentMap), found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenPublic(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); liveTvDimPaint(cv, currentMap); /* dim light, where the party sees it */ livePublicOverlay(cv, currentMap); /* the live table's spell areas players can see */ }
   if (f) { const rows = tvInitRows(f.c, f.e, { conds: true }); if (cv) tvDrawInitStrip(cv, rows, f.e.round); else cv = tvInitBoard(rows, f.e.round); bossDrawClocks(cv,f.e); }
   if (!cv) { cv = document.createElement("canvas"); cv.width = 1920; cv.height = 1080; const g = cv.getContext("2d"); g.fillStyle = "#0b0a09"; g.fillRect(0, 0, 1920, 1080); } // nothing to show yet: a dark screen
   return cv;

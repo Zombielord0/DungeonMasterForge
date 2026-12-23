@@ -126,6 +126,9 @@ function liveDraw() {
   /* lighting: squares in the picture that nobody sees right now are greyed (or black when the DM turned seen-before off) */
   if (fog && typeof sc.lit === "string") {
     let lit = null; try { lit = fogDecode(sc.lit, gm.W * gm.H); } catch { lit = null; }
+    /* dim light (2026-12-23): a shade over the squares seen now that are only dimly lit */
+    const dim = lit ? liveDimMask(sc, fog, lit, gm.W * gm.H) : null;
+    if (dim) { g.fillStyle = LIVE_DIM_SHADE; for (let y = 0; y < gm.H; y++) { let x = 0; while (x < gm.W) { if (dim[y * gm.W + x] !== 1) { x++; continue; } let e = x; while (e < gm.W && dim[y * gm.W + e] === 1) e++; g.fillRect(x * gm.ppg - .5, y * gm.ppg - .5, (e - x) * gm.ppg + 1, gm.ppg + 1); x = e; } } }
     if (lit) { g.fillStyle = sc.seen === false ? "#000" : "rgba(5,6,12,.62)"; for (let y = 0; y < gm.H; y++) { let x = 0; while (x < gm.W) { if (fog[y * gm.W + x] !== 1 || lit[y * gm.W + x] === 1) { x++; continue; } let e = x; while (e < gm.W && fog[y * gm.W + e] === 1 && lit[y * gm.W + e] !== 1) e++; g.fillRect(x * gm.ppg - .5, y * gm.ppg - .5, (e - x) * gm.ppg + 1, gm.ppg + 1); x = e; } } }
   }
   /* spell areas: shaded squares and the outline, the owner's name at the origin (canvas text only); the one being aimed on top */
@@ -526,6 +529,14 @@ function liveViewRoute(v) {
   if (!(p && p.state === "open") && !LIVE.joining) { const j = liveJoin(); liveOverlay(); j.then(liveOverlay); }
 }
 
+/* the scene's dim mask as squares, or null when there is none or it isn't sound. Only a square that is drawn (fog) and seen
+   now (lit) can be dim, whatever was sent: a bad or old field gives the picture without dim light, never more */
+function liveDimMask(sc, fog, lit, n) {
+  if (!sc || typeof sc.dim !== "string" || !fog || !lit) return null;
+  let dim = null; try { dim = fogDecode(sc.dim, n); } catch { dim = null; } if (!dim) return null;
+  for (let k = 0; k < n; k++) dim[k] = dim[k] === 1 && fog[k] === 1 && lit[k] === 1 ? 1 : 0;
+  return dim;
+}
 /* ---- messages ---- */
 /* every handler here is the player's: on the DM's page (or with no table) it does nothing */
 liveOn("scene", m => {
@@ -534,6 +545,8 @@ liveOn("scene", m => {
   m.areas = Array.isArray(m.areas) ? m.areas.filter(a => a && typeof a.id === "string" && liveAreaOk({ shape: a.shape, x: a.x, y: a.y, dir: a.dir, size: a.size, ...(a.width !== undefined ? { width: a.width } : {}) }, m.map.W, m.map.H)).slice(0, 30) : [];
   /* lighting (stage 3): the squares seen now, as the same run-length text as the fog, and whether seen-before squares stay drawn */
   if (m.lit !== undefined && (typeof m.lit !== "string" || m.lit.length > 400000)) delete m.lit;
+  /* dim light: the same text with the same cap, and only ever together with lit */
+  if (m.dim !== undefined && (typeof m.dim !== "string" || m.dim.length > 400000 || typeof m.lit !== "string")) delete m.dim;
   m.seen = m.seen !== false;
   m.fight = liveFightClean(m.fight); m.handout = liveHandoutClean(m.handout);
   /* markers: names only, at most 8 of at most 24 characters; cid only as a short string */

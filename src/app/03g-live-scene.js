@@ -174,7 +174,9 @@ function liveSceneFor(uid) {
   /* spell areas: only those starting next to a revealed square; their squares are worked out on the player's page */
   const areas = LIVE_AREAS.filter(liveAreaPublic).map(a => ({ ...liveAreaShown(a), mine: a.owner === uid }));
   const sc = { t: "scene", map: { id: liveMapId(d), name: String(d.params.name || ""), W: d.W, H: d.H, ppg }, fog: fogEncode(fog), tokens, locked: !!LIVE.locked, enforce: !!LIVE.enforce, areas };
-  if (lt) { sc.lit = fogEncode(lt.lit); sc.seen = liveLightOf().seen; } /* squares seen now; whether the rest stay drawn greyed */
+  if (lt) { sc.lit = fogEncode(lt.lit); sc.seen = liveLightOf().seen; /* squares seen now; whether the rest stay drawn greyed */
+    /* 2026-12-23: which of the squares seen now are in dim light (only ever squares in lit; left out when there are none) */
+    if (lt.dim.some(v => v === 1)) sc.dim = fogEncode(lt.dim); }
   /* stage 4: the fight's turn order as this player may know it, and the handout the DM is showing */
   const sentById = new Map(sc.tokens.map(x => [x.id, x]));
   const fight = ft ? liveFightFor(uid, ft, mapCampaignTokens(), sentById) : null; if (fight) sc.fight = fight;
