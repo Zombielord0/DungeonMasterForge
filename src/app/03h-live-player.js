@@ -40,7 +40,9 @@ function liveClamp() {
 }
 /* ---- the zoom buttons (2026-12-22): −, + and Fit on the map, with the zoom read against the whole-map fit (100%).
    This screen only: the view is the player's own, and nothing about it is sent to anyone. ---- */
-const LIVE_ZOOMS = [.6, .75, 1, 1.5, 2, 3, 4, 6, 8], LIVE_ZOOM_LO = .6; /* liveClamp's range: 60% of the fit to 8 times it (6 screen pixels a map pixel at most) */
+/* The buttons step through ZOOM_STOPS (03-dungeon-map.js), the same list as the DM's map, from the whole map (100%) up to
+   liveClamp's top: 8 times the fit, 6 screen pixels a map pixel at most. A pinch or the wheel still goes down to 60%. */
+const LIVE_ZOOM_LO = 1;
 function liveFitZoom() {
   const gm = liveGeom(), st = document.getElementById("liveStage"); if (!gm || !st) return 0;
   const r = st.getBoundingClientRect(); return r.width > 10 && r.height > 10 ? Math.min(r.width / gm.pw, r.height / gm.ph) : 0;
@@ -58,7 +60,7 @@ function liveZoomUi() {
 /* − and +: a step, about the middle of the view */
 function liveZoomStep(dir) {
   const fit = liveFitZoom(), st = document.getElementById("liveStage"); if (!fit || !LIVEV.scene) return;
-  const rel = LIVEV.zoom / fit, hi = Math.min(8, 6 / fit), stops = LIVE_ZOOMS.filter(s => s < hi - 1e-6).concat(hi);
+  const rel = LIVEV.zoom / fit, hi = Math.min(8, 6 / fit), stops = ZOOM_STOPS.filter(s => s < hi - 1e-6).concat(hi);
   const to = dir > 0 ? stops.find(s => s > rel + 1e-6) || hi : [...stops].reverse().find(s => s < rel - 1e-6) || LIVE_ZOOM_LO;
   const r = st.getBoundingClientRect(), sx = r.width / 2, sy = r.height / 2, before = liveToWorld(sx, sy);
   LIVEV.zoom = to * fit; liveClamp(); LIVEV.panX = sx - before.x * LIVEV.zoom; LIVEV.panY = sy - before.y * LIVEV.zoom; liveRedraw();

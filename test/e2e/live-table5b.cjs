@@ -140,13 +140,15 @@ const hook = p => p.evaluate(() => { window.nScene = 0; window.nopes = []; windo
         const f0 = await press("liveZoomFit");
         check("zoom: Fit is the view a map opens with: the whole map, in the middle, read as 100%", Math.abs(f0.rel - 1) < 1e-6 && J(f0.pan) === J(f0.mid) && f0.val === "100%", J(f0));
         const a1 = await press("liveZoomIn");
-        check("zoom: + zooms in a step and the spot in the middle of the view stays there", Math.abs(a1.rel - 1.5) < 1e-6 && a1.val === "150%" && Math.abs(a1.cx - f0.cx) < 1 && Math.abs(a1.cy - f0.cy) < 1, J([f0, a1]));
+        check("zoom: + zooms in a step (125%, the same first step as on the DM's map) and the spot in the middle of the view stays there", Math.abs(a1.rel - 1.25) < 1e-6 && a1.val === "125%" && Math.abs(a1.cx - f0.cx) < 1 && Math.abs(a1.cy - f0.cy) < 1, J([f0, a1]));
         await pia.evaluate(() => { LIVEV.panX -= 90; LIVEV.panY -= 60; liveRedraw(); }); const b0 = await zs(), b1 = await press("liveZoomIn"), b2 = await press("liveZoomOut");
         check("zoom: after panning, + and − still zoom about the middle of the view", b1.rel > b0.rel && Math.abs(b1.cx - b0.cx) < 1 && Math.abs(b1.cy - b0.cy) < 1 && Math.abs(b2.rel - b0.rel) < 1e-6 && Math.abs(b2.cx - b0.cx) < 1 && Math.abs(b2.cy - b0.cy) < 1, J([b0, b1, b2]));
         let hi = b2; for (let i = 0; i < 12 && !hi.in.off; i++) hi = await press("liveZoomIn");
         check("zoom: + stops at the most the view allows, and is switched off there", hi.in.off && !hi.out.off && Math.abs(hi.rel - hi.top) < 1e-6, J(hi));
         let lo = hi; for (let i = 0; i < 12 && !lo.out.off; i++) lo = await press("liveZoomOut");
-        check("zoom: − stops at the least, and is switched off there", lo.out.off && !lo.in.off && Math.abs(lo.rel - .6) < 1e-6 && lo.val === "60%", J(lo));
+        check("zoom: − stops at the whole map (100%), as on the DM's map, and is switched off there", lo.out.off && !lo.in.off && Math.abs(lo.rel - 1) < 1e-6 && lo.val === "100%", J(lo));
+        const under = await pia.evaluate(() => { LIVEV.zoom = liveFitZoom() * .5; liveClamp(); liveZoomUi(); const a = [LIVEV.zoom / liveFitZoom(), $("#liveZoomVal").textContent, $("#liveZoomOut").disabled, $("#liveZoomIn").disabled]; $("#liveZoomIn").click(); return a.concat([LIVEV.zoom / liveFitZoom(), $("#liveZoomVal").textContent]); });
+        check("zoom: a pinch or the wheel can still go under 100% (to 60%); the number means the same, − stays off and + comes back to 100%", Math.abs(under[0] - .6) < 1e-6 && under[1] === "60%" && under[2] === true && under[3] === false && Math.abs(under[4] - 1) < 1e-6 && under[5] === "100%", J(under));
         await pia.evaluate(() => { LIVEV.zoom *= 3; LIVEV.panX = -400; LIVEV.panY = -300; liveRedraw(); }); const f1 = await press("liveZoomFit");
         check("zoom: Fit brings back the opening view from anywhere", Math.abs(f1.z - f0.z) < 1e-9 && J(f1.pan) === J(f0.pan), J([f0, f1]));
         const wh = await pia.evaluate(async () => { const cv = $("#liveCanvas"), r = cv.getBoundingClientRect(); cv.dispatchEvent(new WheelEvent("wheel", { deltaY: -300, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true })); await new Promise(res => setTimeout(res, 120)); return [LIVEV.zoom, $("#liveZoomVal").textContent]; });

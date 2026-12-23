@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
 const st = p => p.evaluate(() => {
   const cv = $("#mapCanvas").getBoundingClientRect(), ov = $("#mapOverlay").getBoundingClientRect(), w = $("#mapWrap").getBoundingClientRect(), val = $("#mapZoomVal"), tools = $(".map-tools").getBoundingClientRect();
   const box = r => ({ l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) });
-  return { z: MAPUI.zoom, cv: box(cv), ov: box(ov), wrap: box(w), tools: box(tools), val: val ? val.textContent : null, live: val ? val.getAttribute("aria-live") : null,
+  return { z: MAPUI.zoom, fit: mapZoomFit(), rel: Math.round(MAPUI.zoom / mapZoomFit() * 100) + "%" /* the readout: against the whole-map fit */, cv: box(cv), ov: box(ov), wrap: box(w), tools: box(tools), val: val ? val.textContent : null, live: val ? val.getAttribute("aria-live") : null,
     out: $("#mapZoomOut").disabled, in: $("#mapZoomIn").disabled, px: $("#mapCanvas").width, pageW: document.documentElement.scrollWidth, vw: innerWidth, vh: innerHeight, sx: Math.round(scrollX) };
 });
 const cellAt = (p, x, y) => p.evaluate(([x, y]) => { const c = canvasCell({ clientX: x, clientY: y }); return c && { x: c.x, y: c.y, fx: c.fx, fy: c.fy }; }, [x, y]);
@@ -46,7 +46,7 @@ const settle = p => p.waitForTimeout(380);
 
     // ---- Build: the row
     const b0 = await st(p);
-    check("the zoom row has a readout that starts at 100%, announced politely", b0.z === 1 && b0.val === "100%" && b0.live === "polite", j(b0));
+    check("the zoom row has a readout, announced politely; 100% means the whole map, so a tall map as wide as its area reads more", b0.z === 1 && b0.fit < .95 && b0.val === b0.rel && b0.val !== "100%" && b0.live === "polite", j(b0));
     const sizes = await p.evaluate(() => ["#mapZoomOut", "#mapZoomIn", "#mapFit"].map(s => { const r = $(s).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
     check("−, + and Fit are at least 36 px", sizes.every(s => s[0] >= 36 && s[1] >= 36), j(sizes));
     const titles = await p.evaluate(() => ["#mapZoomOut", "#mapZoomIn"].map(s => $(s).title + "|" + $(s).getAttribute("aria-label")));
@@ -67,14 +67,14 @@ const settle = p => p.waitForTimeout(380);
     const c2 = await cellAt(p, mx, my), w3 = await st(p);
     check("Ctrl + wheel up zooms in, without stopping at the button steps", w2.z > 1.05 && w3.z > w2.z && w3.z < 3 && ![1, 1.5, 2, 3].includes(w3.z), j([w2.z, w3.z]));
     check("it zooms toward the pointer: the square under the pointer stays under it", !!c0 && !!c1 && !!c2 && Math.abs(c1.fx - c0.fx) < .012 && Math.abs(c1.fy - c0.fy) < .012 && Math.abs(c2.fx - c0.fx) < .012 && Math.abs(c2.fy - c0.fy) < .012, j([c0, c1, c2]));
-    check("the readout follows, and the map is drawn again at the new size (sharp)", w3.val === Math.round(w3.z * 100) + "%" && w3.px >= w3.cv.w * .95, j(w3));
+    check("the readout follows, and the map is drawn again at the new size (sharp)", w3.val === w3.rel && w3.px >= w3.cv.w * .95, j(w3));
     check("the overlay stays exactly over the map", j(w3.cv) === j(w3.ov), j([w3.cv, w3.ov]));
     check("zooming in doesn't make the page scroll sideways", w3.pageW <= w3.vw + 1 && w3.sx === 0, j(w3));
     const dprevented = await p.evaluate(() => { const a = new WheelEvent("wheel", { deltaY: -50, ctrlKey: true, bubbles: true, cancelable: true }), b = new WheelEvent("wheel", { deltaY: -50, bubbles: true, cancelable: true }); $("#mapCanvas").dispatchEvent(a); $("#mapCanvas").dispatchEvent(b); return [a.defaultPrevented, b.defaultPrevented]; });
     check("only the zooming wheel is taken from the browser", dprevented[0] === true && dprevented[1] === false, j(dprevented));
     await p.keyboard.down("Control"); for (let i = 0; i < 12; i++) await p.mouse.wheel(0, -400); await p.keyboard.up("Control"); await settle(p);
     const top = await st(p);
-    check("zooming in stops at 300%, where + is switched off", top.z === 3 && top.val === "300%" && top.in === true && top.out === false, j(top));
+    check("zooming in stops at three times the area's width, where + is switched off", top.z === 3 && top.val === top.rel && top.in === true && top.out === false, j(top));
     check("at 300% the zoom row is still in view under the header", top.tools.t >= 0 && top.tools.t + top.tools.h <= top.vh && top.tools.t < 200, j(top.tools));
     await p.evaluate(() => scrollBy(0, 500)); await p.waitForTimeout(150);
     const stuck = await p.evaluate(() => { const t = $(".map-tools").getBoundingClientRect(), h = document.querySelector("header").getBoundingClientRect(), el = document.elementFromPoint(t.left + 20, t.top + t.height / 2); return { t: Math.round(t.top), hb: Math.round(h.bottom), y: Math.round(scrollY), on: !!el && !!el.closest(".map-tools") }; });
@@ -101,25 +101,27 @@ const settle = p => p.waitForTimeout(380);
     const hLow = await hit();
     check("zoomed all the way out a click on a room's square still hits that square", !!hLow.c && hLow.c.x === room.cx && hLow.c.y === room.cy && hLow.hover === room.num, j([room, hLow]));
     const seq = [low.z]; for (let i = 0; i < 9; i++) { await p.click("#mapZoomIn", { force: true }).catch(() => {}); seq.push(await p.evaluate(() => MAPUI.zoom)); }
-    const want = [low.z, ...[.5, .75, 1, 1.5, 2, 3].filter(z => z > low.z + .001)];
-    check("+ steps up through sensible stops to 300%", j(seq.slice(0, want.length)) === j(want) && seq[seq.length - 1] === 3, j([seq, want]));
+    const want = [...[1, 1.25, 1.5, 2, 3, 4, 6, 8].map(s => low.z * s).filter(z => z < 3 - .004), 3], near = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
+    const fitPlus = await p.evaluate(() => { mapZoomTo(mapZoomFit()); const a = $("#mapZoomVal").textContent, off = $("#mapZoomOut").disabled; $("#mapZoomIn").click(); const b = $("#mapZoomVal").textContent; mapZoomTo(MAP_ZOOM_MAX); return [a, off, b]; });
+    check("Fit reads 100% with − switched off, and one + from there reads 125% (the same step as on the players' screen)", j(fitPlus) === j(["100%", true, "125%"]), j(fitPlus));
+    check("+ steps up through 125, 150, 200, 300, 400, 600 and 800% of the whole map, as far as the sharpest zoom allows", near(seq.slice(0, want.length), want) && seq[seq.length - 1] === 3, j([seq, want]));
     const dn = []; for (let i = 0; i < 9; i++) { await p.click("#mapZoomOut", { force: true }).catch(() => {}); dn.push(await p.evaluate(() => MAPUI.zoom)); }
-    check("− steps back down to the whole map", j(dn.slice(0, want.length - 1)) === j(want.slice(0, -1).reverse()) && dn[dn.length - 1] === low.z, j([dn, want]));
+    check("− steps back down to the whole map", near(dn.slice(0, want.length - 1), want.slice(0, -1).reverse()) && dn[dn.length - 1] === low.z, j([dn, want]));
     await p.evaluate(() => { mapZoom(3); scrollBy(0, 900); }); await p.waitForTimeout(100); await p.click("#mapFit"); await settle(p);
     const fit = await st(p);
-    check("Fit shows the whole map, its height included", Math.abs(fit.z - low.z) < .001 && fit.val === Math.round(low.z * 100) + "%", j(fit));
+    check("Fit shows the whole map, its height included", Math.abs(fit.z - low.z) < .001 && fit.val === "100%" && fit.out === true, j(fit));
     check("and brings it into view under the zoom row, even from far down a zoomed map", fit.cv.t >= fit.tools.t + fit.tools.h - 1 && fit.cv.t + fit.cv.h <= fit.vh + 1, j(fit));
     /* a short window, so the whole map needs less than 50% */
     await p.setViewportSize({ width: 1280, height: 380 }); await p.waitForTimeout(200); await p.evaluate(() => mapZoom(.5)); await settle(p);
     const z5 = await st(p), h5 = await hit();
-    check("at 50% a click on a room's square hits that square", z5.z === .5 && z5.val === "50%" && !!h5.c && h5.c.x === room.cx && h5.c.y === room.cy && h5.hover === room.num, j([z5.z, h5]));
+    check("at half the area's width a click on a room's square hits that square", z5.z === .5 && z5.val === z5.rel && !!h5.c && h5.c.x === room.cx && h5.c.y === room.cy && h5.hover === room.num, j([z5.z, h5]));
     await p.setViewportSize({ width: 1280, height: 600 }); await p.waitForTimeout(200);
 
     // ---- keys
     await p.evaluate(() => { mapZoom(1); $("#mapWrap").focus(); });
     await p.keyboard.press("+"); const k1 = await p.evaluate(() => MAPUI.zoom); await p.keyboard.press("-"); await p.keyboard.press("-"); const k2 = await p.evaluate(() => MAPUI.zoom);
     await p.keyboard.press("0"); const k3 = await p.evaluate(() => MAPUI.zoom);
-    check("with the focus on the map area, + and − zoom and 0 fits", k1 === 1.5 && k2 < 1 && Math.abs(k3 - low.z) < .001, j([k1, k2, k3]));
+    check("with the focus on the map area, + and − zoom and 0 fits", k1 > 1.01 && k1 < 1.5 && k2 < 1 && Math.abs(k3 - low.z) < .001, j([k1, k2, k3])); /* + from the area's width goes to the next stop above it (a multiple of the fit) */
     await p.evaluate(() => { mapZoom(1); $("#mapName").focus(); }); await p.keyboard.type("+-0"); const k4 = await p.evaluate(() => [MAPUI.zoom, $("#mapName").value]);
     check("typing + − 0 in a field types, and doesn't zoom", k4[0] === 1 && k4[1].includes("+-0"), j(k4));
     await p.evaluate(() => { $("#mapName").value = $("#mapName").value.replace("+-0", ""); document.activeElement.blur(); });
@@ -172,7 +174,11 @@ const settle = p => p.waitForTimeout(380);
     await p.evaluate(() => { liveToolSet && 0; }); await p.setViewportSize({ width: 1280, height: 380 }); await p.waitForTimeout(300); await p.click("#mapFit"); await settle(p);
     const small = await st(p); await p.setViewportSize({ width: 1280, height: 760 }); await p.waitForTimeout(600);
     const grown = await p.evaluate(() => ({ z: MAPUI.zoom, fit: mapZoomFit(), val: $("#mapZoomVal").textContent, out: $("#mapZoomOut").disabled }));
-    check("when the window grows, a map zoomed out to fit is not left smaller than the whole map (and − never zooms in)", small.z < grown.fit - .05 && Math.abs(grown.z - grown.fit) < .005 && grown.val === Math.round(grown.z * 100) + "%" && grown.out, j([small.z, grown]));
+    check("when the window grows, a map zoomed out to fit is not left smaller than the whole map (and − never zooms in)", small.z < grown.fit - .05 && Math.abs(grown.z - grown.fit) < .005 && grown.val === "100%" && grown.out, j([small.z, grown]));
+    // the readout is against the fit, so it follows the window even when the zoom itself does not change
+    await p.evaluate(() => mapZoom(1)); await settle(p); const rA = await st(p);
+    await p.setViewportSize({ width: 1280, height: 420 }); await p.waitForTimeout(600); const rB = await st(p);
+    check("the readout follows a window resize: the same zoom reads more when less of the map fits", rA.z === 1 && rB.z === 1 && rB.fit < rA.fit - .05 && rA.val === rA.rel && rB.val === rB.rel && rA.val !== rB.val, j([rA.val, rA.fit, rB.val, rB.fit]));
     await p.setViewportSize({ width: 1280, height: 600 }); await p.waitForTimeout(400);
     // a draw while the map tab is hidden must not throw the zoom away (there is no map area to fit to)
     await p.click("#mapFit"); await settle(p); const hz0 = await p.evaluate(() => MAPUI.zoom);
@@ -208,7 +214,7 @@ const settle = p => p.waitForTimeout(380);
     const q0 = await st(q), pcx = q0.cv.l + q0.cv.w * .45, pcy = q0.cv.t + q0.cv.h * .5, pc0 = await cellAt(q, pcx, pcy);
     await pinch(pcx, pcy, 80, 200);
     const q1 = await st(q), pc1 = await cellAt(q, pcx, pcy);
-    check("phone, Build: two fingers moving apart zoom in", q1.z > 1.8 && q1.z <= 3 && q1.val === Math.round(q1.z * 100) + "%", j([q0.z, q1]));
+    check("phone, Build: two fingers moving apart zoom in", q1.z > 1.8 && q1.z <= 3 && q1.val === q1.rel, j([q0.z, q1]));
     check("phone: the pinch zooms toward the point between the fingers", !!pc0 && !!pc1 && Math.abs(pc1.fx - pc0.fx) < .02 && Math.abs(pc1.fy - pc0.fy) < .02, j([pc0, pc1]));
     check("phone: zoomed in, the page still doesn't scroll sideways, and the map is drawn sharp again", q1.pageW <= q1.vw + 1 && q1.sx === 0 && q1.px >= q1.cv.w * .95, j(q1));
     await pinch(pcx, pcy, 220, 60);

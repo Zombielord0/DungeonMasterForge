@@ -1087,7 +1087,9 @@ function drawMapDM() {
 /* ---- reading the map: hover a room <-> its key entry, click to jump, zoom and drag ---- */
 /* liveTool: the live table's DM tool ("measure", "area", or null); while set, presses on the hosted map measure or place a spell area instead of painting fog or dragging tokens */
 const MAPUI = { zoom: 1, hover: null, pan: null, drag: null, liveTool: null, zt: 0, pinch: null, touches: new Set(), tap: null, touchUndo: null, touchMed: null };
-const MAP_ZOOMS = [.25, .5, .75, 1, 1.5, 2, 3], MAP_ZOOM_MAX = 3, MAP_ZOOM_FLOOR = .25;
+/* − and + step through these multiples of the whole-map fit, on the DM's map and on the players' (03h): 100% = the whole map */
+const ZOOM_STOPS = [1, 1.25, 1.5, 2, 3, 4, 6, 8];
+const MAP_ZOOM_MAX = 3, MAP_ZOOM_FLOOR = .25;
 function mapRoomAt(c) { const d = currentMap; if (!d || !c || !c.inGrid) return null; if (d.kind === "image") return d.rooms.find(o => o.cx === c.x && o.cy === c.y) || null; const r = d.rid[c.y * d.W + c.x]; return r < 0 ? null : d.rooms.find(o => d.rid[o.cy * d.W + o.cx] === r) || null; }
 function mapSetHover(num) {
   if (MAPUI.hover === num) return; MAPUI.hover = num;
@@ -1131,7 +1133,7 @@ let mapResizeT = 0;
 window.addEventListener("resize", () => { clearTimeout(mapResizeT); mapResizeT = setTimeout(() => { if (currentMap && $("#mapWrap").clientWidth) drawMapDM(); }, 150); }); /* the fit follows the window */
 /* the readout and the ends of − and + */
 function mapZoomUi() {
-  const v = $("#mapZoomVal"), o = $("#mapZoomOut"), i = $("#mapZoomIn"), z = MAPUI.zoom, lo = currentMap ? mapZoomFit() : 1, txt = Math.round(z * 100) + "%";
+  const v = $("#mapZoomVal"), o = $("#mapZoomOut"), i = $("#mapZoomIn"), z = MAPUI.zoom, lo = currentMap ? mapZoomFit() : 1, txt = Math.round(z / lo * 100) + "%"; /* against the fit: 100% is the whole map, as on the players' screen */
   if (v && v.textContent !== txt) v.textContent = txt;
   const had = document.activeElement, end = (b, off, other) => { if (b.disabled === off) return; b.disabled = off; if (off && had === b && !other.disabled) other.focus({ preventScroll: true }); };
   const atLo = z <= lo + .004, atHi = z >= MAP_ZOOM_MAX - .004;
@@ -1172,9 +1174,12 @@ function mapZoomShow(whole) {
 function mapZoom(z) { mapZoomTo(z); }
 /* − and +: the whole map, then 50, 75, 100, 150, 200, 300% */
 function mapZoomStep(dir) {
-  const lo = mapZoomFit(), z = MAPUI.zoom, stops = [lo, ...MAP_ZOOMS.filter(s => s > lo + .004)];
+  const lo = mapZoomFit(), z = MAPUI.zoom, stops = [...ZOOM_STOPS.map(s => s * lo).filter(s => s < MAP_ZOOM_MAX - .004), MAP_ZOOM_MAX];
   mapZoomTo(dir > 0 ? stops.find(s => s > z + .004) || MAP_ZOOM_MAX : [...stops].reverse().find(s => s < z - .004) || lo);
 }
+/* the readout is against the fit, and in Build the fit moves with the header's and the zoom row's height (the header
+   shrinks when the page scrolls): the number and the ends of − and + follow, the map itself stays as it is */
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (currentMap && $("#mapWrap").clientWidth) mapZoomUi(); }); for (const el of [document.querySelector("header"), document.querySelector(".map-tools")]) if (el) ro.observe(el); }
 $("#mapZoomIn").addEventListener("click", () => mapZoomStep(1));
 $("#mapZoomOut").addEventListener("click", () => mapZoomStep(-1));
 $("#mapFit").addEventListener("click", () => mapZoomTo(mapZoomFit()));
