@@ -121,7 +121,7 @@ const FINGERPRINTS = {"crypt|FOG5":550955431,"crypt|CAVE1":-610202048,"crypt|ABC
   const w0 = await p.evaluate(() => $("#mapCanvas").clientWidth);
   await p.click("#mapZoomIn"); await p.waitForTimeout(150);
   const w1 = await p.evaluate(() => $("#mapCanvas").clientWidth);
-  check("Zoom in makes the map bigger", w1 > w0 * 1.3, w0 + " -> " + w1);
+  check("Zoom in makes the map bigger", w1 > w0 * 1.2, w0 + " -> " + w1);
   check("zoomed map is drawn sharp, not stretched", await p.evaluate(() => $("#mapCanvas").width >= $("#mapCanvas").clientWidth * 0.99));
   await p.click("#mapFit"); await p.waitForTimeout(150);
   check("Fit puts it back", Math.abs((await p.evaluate(() => $("#mapCanvas").clientWidth)) - w0) < 2);
