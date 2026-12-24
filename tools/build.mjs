@@ -26,6 +26,7 @@ import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from 
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { buildSync, transformSync } from "esbuild";
+import { PAGES, buildPages } from "./pages.mjs";
 import { joinSummaries, joinSrdItems } from "./ref-summaries.mjs";
 import { joinStandIns, standInPool } from "./ref-standins.mjs";
 import { joinMonsterNotes } from "./ref-monster-notes.mjs";
@@ -336,4 +337,9 @@ const coreFiles = files.filter(f => !/^\/assets\/(extra-monsters|monster-index|b
 const sw = swSource.replace(/^const ASSETS = .*$/m, `const ASSETS = ${JSON.stringify(coreFiles)};`)
   .replace(/^const CACHE = "([\w-]+?)";/m, (_, name) => `const CACHE = "${name}-${fp(files.join())}";`);
 writeFileSync(at("public/sw.js"), "/* Built by tools/build.mjs from src/sw.js. */\n" + sw);
+// 4. the public pages outside the app (src/pages/), with the sponsor spot from data/sponsor.json. Their pictures come
+// after the service worker's list is made, so the app doesn't download them for offline use.
+for (const f of readdirSync(at("src/pages/")).filter(f => /^[\w-]+\.webp$/.test(f)).sort()) emit(`page-${f.slice(0, -5)}`, "webp", readFileSync(at(`src/pages/${f}`)));
+const pages = buildPages({ text: name => read(`src/pages/${name}`), sponsor: JSON.parse(read("data/sponsor.json")), assets: out });
+for (const name of PAGES) writeFileSync(at(`public/${name}`), pages[name]);
 if (!quiet) console.log("public/index.html and public/sw.js updated");

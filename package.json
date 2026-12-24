@@ -91,6 +91,7 @@
     "test:npclib": "node tools/build.mjs --quiet && node test/e2e/npc-lib.cjs",
     "test:world": "node tools/build.mjs --quiet && node test/e2e/world.cjs",
     "test:setup": "node tools/build.mjs --quiet && node test/e2e/setup-screen.cjs",
+    "test:pages": "node tools/build.mjs --quiet && node test/e2e/pages.cjs",
     "test:assets": "node tools/build.mjs --quiet && node test/e2e/assets.cjs",
     "test:update": "node tools/build.mjs --quiet && node test/e2e/forge-update.cjs",
     "test:sync": "node tools/build.mjs --quiet && node test/e2e/account-sync.cjs",

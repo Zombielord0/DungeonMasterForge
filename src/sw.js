@@ -4,7 +4,7 @@
    Sign-in, the campaign API and other sites are never cached. */
 const CACHE = "dmforge-v7"; /* v7: retire cached Forge crest and keep the empty-state wordmark offline */
 const ASSETS = []; // filled in by tools/build.mjs
-const STANDALONE = ["/player.html", "/credits.html"];
+const STANDALONE = ["/player.html", "/credits.html", "/discover.html", "/advertise.html", "/advertise-thanks.html"];
 const CORE = ["/", ...STANDALONE, "/manifest.webmanifest", "/icons/ru-app-192.png", "/icons/ru-app-512.png", "/icons/ru-apple-180.png", "/icons/ru-maskable-512.png", ...ASSETS];
 
 self.addEventListener("install", e => {

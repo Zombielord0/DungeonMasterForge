@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advertise on Realms Unbound</title>
+<meta name="description" content="One sponsor at a time, shown to tabletop players and Dungeon Masters on Realms Unbound.">
+<link rel="canonical" href="https://realmsunbound-rpg.netlify.app/advertise.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Advertise on Realms Unbound">
+<meta property="og:description" content="One sponsor at a time, shown to tabletop players and Dungeon Masters on Realms Unbound.">
+<meta property="og:url" content="https://realmsunbound-rpg.netlify.app/advertise.html">
+<meta property="og:image" content="https://realmsunbound-rpg.netlify.app/assets/ru-hero-medium.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#15100d">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/ru-app-192.png">
+<style>
+/*PAGES_CSS*/
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a href="/" aria-label="Realms Unbound home"><img src="/assets/ru-wordmark.webp" width="477" height="205" alt="Realms Unbound"></a>
+  <nav aria-label="Pages"><a href="/discover.html">What it does</a><a href="/advertise.html" aria-current="page">Advertise</a></nav>
+</header>
+<main id="main">
+<section class="lead">
+  <h1>Reach people planning their next game night</h1>
+  <p>Realms Unbound is a free toolkit for fifth edition players and Dungeon Masters. We show one sponsor at a time, chosen by hand.</p>
+</section>
+
+<div class="band"><section class="cols">
+  <div><h2>What you get</h2>
+    <p>The only sponsor spot on our <a href="/discover.html">public page</a>: your name, a line about what you offer, a link, and a logo if you have one.</p>
+    <p>There is no tracking and no pop-up. The site is young, so we don't quote audience figures here. Ask about the current rate when you write.</p>
+    <p>This is the spot as it looks today:</p>
+    <div class="spot" style="margin:24px 0 0"><!--SPONSOR--></div>
+  </div>
+  <div><h2>What fits</h2>
+    <ul><li>Dice, miniatures, terrain and table gear</li><li>Adventures, maps, art and music for tabletop games</li><li>Game shops, conventions and crowdfunding campaigns</li></ul>
+    <p>We turn down gambling, adult content, and anything that copies someone else's work.</p>
+    <h2 style="margin-top:44px">How it works</h2>
+    <ol><li>Tell us what you'd like to promote.</li><li>We reply with the rate and the dates that are free.</li><li>You approve how it looks before it goes up.</li></ol>
+  </div>
+</section></div>
+
+<form name="advertise" method="POST" action="/advertise-thanks.html" data-netlify="true" netlify-honeypot="website-2">
+  <h2>Ask about the spot</h2>
+  <input type="hidden" name="form-name" value="advertise">
+  <p hidden><label>Leave this empty <input name="website-2" tabindex="-1" autocomplete="off"></label></p>
+  <label>Your name <input name="name" autocomplete="name" required maxlength="100"></label>
+  <label>Email <input type="email" name="email" autocomplete="email" required maxlength="200"></label>
+  <label>Link to your product or shop <span>Optional</span><input type="url" name="link" placeholder="https://" maxlength="300"></label>
+  <label>What would you like to promote, and when? <textarea name="message" required maxlength="3000"></textarea></label>
+  <button class="btn" type="submit">Send</button>
+  <small>We use these details only to reply to you.</small>
+</form>
+</main>
+<!--FOOTER-->
+</body>
+</html>
