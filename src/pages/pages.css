@@ -30,6 +30,7 @@ a{color:var(--bright);text-underline-offset:.2em}
 .frame{position:relative;padding:10px;background:var(--face)}
 .frame::after{content:"";position:absolute;inset:0;border:18px solid transparent;border-image:url("/assets/ru-home-antique-frame.svg") 26 stretch;pointer-events:none}
 .frame img{width:100%}
+.cap{margin-top:14px;color:var(--muted);font-size:.9rem}
 .phone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(32px,8vw,120px);align-items:center;max-width:1180px}
 .phone h2{margin-bottom:20px}
 .phone p+p{margin-top:16px}

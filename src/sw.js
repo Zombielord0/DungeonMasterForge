@@ -23,7 +23,9 @@ self.addEventListener("fetch", e => {
     return;
   }
   // App navigations share the "/" copy; standalone pages each keep their own.
-  const key = req.mode !== "navigate" ? req : STANDALONE.includes(url.pathname) ? url.pathname : "/";
+  // Netlify also serves them without ".html", so /discover is the same page as /discover.html.
+  const page = STANDALONE.find(s => s === url.pathname || s === url.pathname + ".html");
+  const key = req.mode !== "navigate" ? req : page || "/";
   const network = req.mode === "navigate" ? fetch(req, { cache: "reload" }) : fetch(req);
   e.respondWith(network.then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }

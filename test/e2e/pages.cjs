@@ -8,10 +8,10 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
 const missing = [];
 let posted = "";
 const server = http.createServer((req, res) => {
-  const u = new URL(req.url, "http://x"), f = path.join(ROOT, u.pathname === "/" ? "index.html" : decodeURIComponent(u.pathname));
+  const u = new URL(req.url, "http://x"), f = path.join(ROOT, u.pathname === "/" ? "index.html" : /^\/(discover|advertise)$/.test(u.pathname) ? u.pathname + ".html" /* as Netlify does */ : decodeURIComponent(u.pathname));
   if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
   if (req.method === "POST") req.on("data", d => { posted += d; });
-  fs.readFile(f, (e, b) => { if (e) { if (!u.pathname.startsWith("/api/")) missing.push(u.pathname); res.writeHead(404); return res.end(); } res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); res.end(b); });
+  fs.readFile(f, (e, b) => { if (e) { if (!/^\/(api\/|portal\.js)/.test(u.pathname)) missing.push(u.pathname); res.writeHead(404); return res.end(); } res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); res.end(b); });
 });
 (async () => {
   await new Promise(r => server.listen(0, r));
@@ -47,7 +47,7 @@ const server = http.createServer((req, res) => {
     // the offline helper keeps each page apart from the app's own page
     await p.goto(URL_); await p.evaluate(() => navigator.serviceWorker.ready);
     await p.waitForFunction(() => navigator.serviceWorker.controller || (location.reload(), false)).catch(() => {});
-    await p.goto(URL_ + "discover.html"); await p.waitForTimeout(400);
+    await p.goto(URL_ + "discover"); await p.waitForTimeout(400); // the short address must not replace the app's saved page
     await ctx.setOffline(true);
     await p.goto(URL_ + "discover.html"); const page = await p.title();
     await p.goto(URL_); const app = await p.title();
