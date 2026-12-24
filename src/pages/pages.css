@@ -46,6 +46,8 @@ a{color:var(--bright);text-underline-offset:.2em}
 .spot-label{font-size:.82rem;color:var(--muted)}
 .spot-name{font-size:1.15rem;font-weight:700;color:var(--bright);margin-block:4px!important}
 .spot-wrap{padding:0 var(--pad) clamp(48px,7vw,88px)}
+.ad{max-width:970px;margin:0 auto;padding:clamp(40px,6vw,72px) 20px;text-align:center;color:var(--muted);font-size:.82rem}.ad p{margin:0 auto 10px}
+.prose{max-width:780px;margin:auto;padding:clamp(48px,7vw,88px) var(--pad)}.prose h2{margin-top:44px;font-size:1.4rem}.prose p{margin-top:16px}.prose ul{padding-left:1.3em}.prose li{margin:8px 0}
 .lead{padding:clamp(48px,7vw,96px) var(--pad);max-width:1280px;margin:auto}
 .lead p{margin-top:22px;font-size:1.1rem}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,88px);padding:clamp(48px,7vw,88px) var(--pad);max-width:1280px;margin:auto}

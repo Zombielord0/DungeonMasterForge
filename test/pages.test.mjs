@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sponsorHTML, buildPages } from "../tools/pages.mjs";
+import { sponsorHTML, buildPages, googleAds } from "../tools/pages.mjs";
 
 test("an empty sponsor file says the spot is open and links the advertise page", () => {
   assert.match(sponsorHTML({ name: "" }), /This spot is open[\s\S]*href="\/advertise\.html"/);
@@ -19,4 +19,26 @@ test("a sponsor with an unsafe link, no line or an odd picture name stops the bu
 });
 test("a page naming a picture the build doesn't make stops the build", () => {
   assert.throws(() => buildPages({ text: () => '<img src="/assets/page-gone.webp">', sponsor: {}, assets: {} }), /page-gone/);
+});
+test("with no publisher ID nothing of Google's is added", () => {
+  assert.deepEqual(googleAds({ publisher: "", slot: "" }), { meta: "", script: "", unit: "", adsTxt: "" });
+});
+test("a publisher ID adds the ownership tag, the script and ads.txt; an ad shows only once there is a slot", () => {
+  const id = "pub-1234567890123456", a = googleAds({ publisher: id });
+  assert.equal(a.meta, `<meta name="google-adsense-account" content="ca-${id}">`);
+  assert.equal(a.adsTxt, `google.com, ${id}, DIRECT, f08c47fec0942fa0\n`);
+  assert.match(a.script, new RegExp(`client=ca-${id}"`));
+  assert.equal(a.unit, "");
+  assert.match(googleAds({ publisher: id, slot: "1234567890" }).unit, /Advertisements[\s\S]*data-ad-slot="1234567890"/);
+});
+test("a mistyped publisher ID or slot stops the build", () => {
+  assert.throws(() => googleAds({ publisher: "ca-pub-1234567890123456" }), /publisher/);
+  assert.throws(() => googleAds({ publisher: "", slot: "1234567890" }), /publisher/);
+  assert.throws(() => googleAds({ publisher: "pub-1234567890123456", slot: 'x"' }), /slot/);
+});
+test("only the discover page gets Google's script", () => {
+  const text = name => name === "discover.html" ? "<!--ADS_HEAD--><!--AD-->" : "";
+  const pages = buildPages({ text, sponsor: {}, ads: { publisher: "pub-1234567890123456", slot: "1234567890" }, assets: {} });
+  assert.match(pages["discover.html"], /adsbygoogle\.js[\s\S]*data-ad-slot/);
+  assert.doesNotMatch(pages["privacy.html"], /google/);
 });

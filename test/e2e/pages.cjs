@@ -20,7 +20,7 @@ const server = http.createServer((req, res) => {
   try {
     for (const [w, h] of [[320, 640], [390, 844], [820, 1180], [1440, 900]]) {
       const p = await browser.newPage({ viewport: { width: w, height: h }, serviceWorkers: "block" });
-      for (const name of ["discover", "advertise", "advertise-thanks"]) {
+      for (const name of ["discover", "advertise", "privacy", "advertise-thanks"]) {
         await p.goto(`${URL_}${name}.html`);
         const r = await p.evaluate(async () => {
           for (const i of document.images) { i.loading = "eager"; await i.decode().catch(() => {}); }
@@ -44,10 +44,15 @@ const server = http.createServer((req, res) => {
     await form.getByRole("button", { name: "Send" }).click(); await p.waitForURL(/advertise-thanks/);
     check("advertise: sending goes to the thank-you page with the form's name", /form-name=advertise/.test(posted) && await p.getByRole("heading", { level: 1 }).innerText() === "Your message is on its way", posted);
 
+    await p.goto(URL_ + "privacy.html");
+    check("privacy: says how Google's ad cookies work and has its own form", /Third-party vendors, including Google, use cookies/.test(await p.locator("article").innerText()) && await p.locator("form[name=privacy][data-netlify=true]").count() === 1);
+    if (!JSON.parse(fs.readFileSync(path.join(ROOT, "..", "data", "ads.json"), "utf8")).publisher)
+      check("ads are off: no page loads anything from Google", ["index", "discover", "advertise", "privacy"].every(n => !/adsbygoogle|google-adsense/.test(fs.readFileSync(path.join(ROOT, n + ".html"), "utf8"))) && !fs.existsSync(path.join(ROOT, "ads.txt")));
+
     // the offline helper keeps each page apart from the app's own page
     await p.goto(URL_); await p.evaluate(() => navigator.serviceWorker.ready);
     await p.waitForFunction(() => navigator.serviceWorker.controller || (location.reload(), false)).catch(() => {});
-    await p.goto(URL_ + "discover"); await p.waitForTimeout(400); // the short address must not replace the app's saved page
+    await p.goto(URL_ + "discover"); await p.waitForTimeout(400); await p.goto(URL_ + "manifest.webmanifest").catch(() => {}); await p.waitForTimeout(200); // a plain file and the short address must not replace the app's saved page
     await ctx.setOffline(true);
     await p.goto(URL_ + "discover.html"); const page = await p.title();
     await p.goto(URL_); const app = await p.title();

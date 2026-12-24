@@ -22,11 +22,11 @@
 // The app/*.js files are plain scripts that share one global scope, as when they were one <script>: functions and
 // top-level consts in one file can be used from any other. Order matters only for code that runs at start-up.
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { buildSync, transformSync } from "esbuild";
-import { PAGES, buildPages } from "./pages.mjs";
+import { PAGES, buildPages, googleAds } from "./pages.mjs";
 import { joinSummaries, joinSrdItems } from "./ref-summaries.mjs";
 import { joinStandIns, standInPool } from "./ref-standins.mjs";
 import { joinMonsterNotes } from "./ref-monster-notes.mjs";
@@ -327,6 +327,9 @@ for (const [src, built] of Object.entries(out)) {
 html = html.replace(/^(<!DOCTYPE html>\n?)/i, "$1<!-- Built by tools/build.mjs from src/index.html. Edit the files in src/, then run npm run build:app. -->\n");
 if (!/^<!DOCTYPE html>/i.test(html)) throw new Error("src/index.html must start with <!DOCTYPE html>");
 for (const [src, built] of Object.entries(pics)) html = html.split(src).join(built);
+const ads = JSON.parse(read("data/ads.json")), google = googleAds(ads);
+if (!html.includes("<!--ADS_META-->")) throw new Error("src/index.html has lost its <!--ADS_META--> line");
+html = html.replace("<!--ADS_META-->", () => google.meta); // shows Google who owns the site; the app itself loads nothing of Google's
 const swSource = read("src/sw.js");
 const versionInputs = ["src/portal.js", "package-lock.json", "public/player.html", "public/manifest.webmanifest"];
 const build = fp(JSON.stringify([html, out, swSource, ...versionInputs.map(read)]));
@@ -340,6 +343,7 @@ writeFileSync(at("public/sw.js"), "/* Built by tools/build.mjs from src/sw.js. *
 // 4. the public pages outside the app (src/pages/), with the sponsor spot from data/sponsor.json. Their pictures come
 // after the service worker's list is made, so the app doesn't download them for offline use.
 for (const f of readdirSync(at("src/pages/")).filter(f => /^[\w-]+\.webp$/.test(f)).sort()) emit(`page-${f.slice(0, -5)}`, "webp", readFileSync(at(`src/pages/${f}`)));
-const pages = buildPages({ text: name => read(`src/pages/${name}`), sponsor: JSON.parse(read("data/sponsor.json")), assets: out });
+const pages = buildPages({ text: name => read(`src/pages/${name}`), sponsor: JSON.parse(read("data/sponsor.json")), ads, assets: out });
+if (google.adsTxt) writeFileSync(at("public/ads.txt"), google.adsTxt); else rmSync(at("public/ads.txt"), { force: true });
 for (const name of PAGES) writeFileSync(at(`public/${name}`), pages[name]);
 if (!quiet) console.log("public/index.html and public/sw.js updated");

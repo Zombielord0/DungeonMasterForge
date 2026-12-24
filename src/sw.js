@@ -4,7 +4,7 @@
    Sign-in, the campaign API and other sites are never cached. */
 const CACHE = "dmforge-v7"; /* v7: retire cached Forge crest and keep the empty-state wordmark offline */
 const ASSETS = []; // filled in by tools/build.mjs
-const STANDALONE = ["/player.html", "/credits.html", "/discover.html", "/advertise.html", "/advertise-thanks.html"];
+const STANDALONE = ["/player.html", "/credits.html", "/discover.html", "/advertise.html", "/privacy.html", "/advertise-thanks.html"];
 const CORE = ["/", ...STANDALONE, "/manifest.webmanifest", "/icons/ru-app-192.png", "/icons/ru-app-512.png", "/icons/ru-apple-180.png", "/icons/ru-maskable-512.png", ...ASSETS];
 
 self.addEventListener("install", e => {
@@ -22,9 +22,10 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy))); } return res; })));
     return;
   }
-  // App navigations share the "/" copy; standalone pages each keep their own.
+  // The app is one page, saved as "/"; standalone pages each keep their own.
   // Netlify also serves them without ".html", so /discover is the same page as /discover.html.
   const page = STANDALONE.find(s => s === url.pathname || s === url.pathname + ".html");
+  if (req.mode === "navigate" && !page && url.pathname !== "/" && url.pathname !== "/index.html") return; // e.g. /ads.txt: never saved over the app
   const key = req.mode !== "navigate" ? req : page || "/";
   const network = req.mode === "navigate" ? fetch(req, { cache: "reload" }) : fetch(req);
   e.respondWith(network.then(res => {

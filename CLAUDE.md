@@ -78,7 +78,7 @@ Live site: https://realmsunbound-rpg.netlify.app (Netlify site `realmsunbound-rp
 | `src/portal.js` | Sign-in, campaigns, shared characters, the Party tab, chat (DM ↔ player and the players' party chat), homebrew sync. esbuild bundles it into `public/portal.js`. |
 | `src/entry.js` | The start-up script for the public welcome screen: it loads the app's script files (from `#forge-workspace-scripts`) only once the workspace is needed, and never lets a sheet or editor run on a half-loaded ruleset. Built into `public/assets/entry.<fingerprint>.js`. |
 | `src/backdrop/` | The background pictures (`corridor-wide.webp`, `corridor-tall.webp`, and the owner's rooms `room-<name>-wide|tall.webp`, one per group of tabs: `ROOM_OF` in `14-boot.js`), fingerprinted by the build. See `docs/features/layout.md`. |
-| `src/pages/`, `tools/pages.mjs`, `data/sponsor.json` | The public pages outside the app (`/discover.html`, `/advertise.html`) and their one sponsor spot. See `docs/features/public-pages.md`. |
+| `src/pages/`, `tools/pages.mjs`, `data/sponsor.json`, `data/ads.json` | The public pages outside the app (`/discover.html`, `/advertise.html`, `/privacy.html`), their one sponsor spot and Google ads (off until there's a publisher ID). See `docs/features/public-pages.md`. |
 | `tools/make-backdrop.py` | Shrinks a source picture into `src/backdrop/` (needs Pillow). |
 | `src/sw.js` | The offline helper (service worker); built into `public/sw.js` with the list of files to keep. |
 | `netlify/functions/api.mjs` → `netlify/lib/api.mjs` | Campaign API at `/api/*`. `handle(req, user, db)` holds all the routes. `netlify/lib/diff.mjs` writes the activity feed text. |
