@@ -14,11 +14,11 @@ Fill in `data/sponsor.json`: `name`, `line` (what they offer), `url` (https) and
 
 ## Google ads (owner's choice, 2026-12-24: "Google ads across the site")
 
-Off until `data/ads.json` has a publisher ID (`pub-` and 16 digits). With it, the build adds Google's ownership tag to the app's page and `/discover.html`, Google's script to `/discover.html` only, and writes `/ads.txt`. With `slot` (the ad unit's number) as well, the ad shows on `/discover.html`.
+The owner's publisher ID is in `data/ads.json` (sent 2026-12-25); empty it to turn all of Google's code off. With it, the build adds Google's ownership tag to the app's page and `/discover.html`, Google's script to `/discover.html` only, and writes `/ads.txt`. With `slot` (the ad unit's number) as well, the ad shows on `/discover.html`.
 
 - **Not inside the app yet.** The page guard (`00-guard.js`) removes every frame added to the app, and Google's ads are frames. Its script would also run beside signed-in people's data. Google's ads can't be tested there until it has approved the site. `/discover.html` shares the app's address, so once ads are on, Google's script could technically read the app's saved data and sign-in cookie there as well. Serving that page from its own address, with no sign-in, would separate them.
 - **Where Google forbids ads:** chat, screens that are only menus or sign-in, and near buttons. Keep them off the tabs that show book text (Compendium, Spells, Feats, Items, Monsters, Characters): Google bans content that infringes copyright.
-- **Steps for the owner:** the site must be live with the ID in it before Google reviews it. Then in AdSense: Sites → Add site → Verify → Request review, and Privacy & messaging → turn on the European regulations message (its certified consent pop-up). Leave Auto ads off.
+- **Steps for the owner:** the site must be live with the ID in it before Google reviews it. Then in AdSense: Sites → Add site → verify with the **Meta tag** or **Ads.txt** choice (not the code snippet, which Google looks for on the home page) → Request review, and Privacy & messaging → turn on the European regulations message (its certified consent pop-up). Leave Auto ads off.
 
 ## The forms
 

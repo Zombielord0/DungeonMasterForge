@@ -5,6 +5,7 @@ const ROOT = path.join(__dirname, "..", "..", "public");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
 let fails = 0;
 const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") + name + (ok || !extra ? "" : "  -> " + extra)); if (!ok) fails++; };
+const GOOGLE = /googlesyndication\.com/; // the test never loads real ads
 const missing = [];
 let posted = "";
 const server = http.createServer((req, res) => {
@@ -20,6 +21,7 @@ const server = http.createServer((req, res) => {
   try {
     for (const [w, h] of [[320, 640], [390, 844], [820, 1180], [1440, 900]]) {
       const p = await browser.newPage({ viewport: { width: w, height: h }, serviceWorkers: "block" });
+      await p.route(GOOGLE, r => r.abort());
       for (const name of ["discover", "advertise", "privacy", "advertise-thanks"]) {
         await p.goto(`${URL_}${name}.html`);
         const r = await p.evaluate(async () => {
@@ -31,6 +33,7 @@ const server = http.createServer((req, res) => {
       await p.close();
     }
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), p = await ctx.newPage();
+    await ctx.route(GOOGLE, r => r.abort());
     await p.goto(URL_ + "discover.html");
     check("discover: the main button opens the app", await p.locator(".hero .btn").getAttribute("href") === "/");
     await p.keyboard.press("Tab");
@@ -46,8 +49,10 @@ const server = http.createServer((req, res) => {
 
     await p.goto(URL_ + "privacy.html");
     check("privacy: says how Google's ad cookies work and has its own form", /Third-party vendors, including Google, use cookies/.test(await p.locator("article").innerText()) && await p.locator("form[name=privacy][data-netlify=true]").count() === 1);
-    if (!JSON.parse(fs.readFileSync(path.join(ROOT, "..", "data", "ads.json"), "utf8")).publisher)
-      check("ads are off: no page loads anything from Google", ["index", "discover", "advertise", "privacy"].every(n => !/adsbygoogle|google-adsense/.test(fs.readFileSync(path.join(ROOT, n + ".html"), "utf8"))) && !fs.existsSync(path.join(ROOT, "ads.txt")));
+    const id = JSON.parse(fs.readFileSync(path.join(ROOT, "..", "data", "ads.json"), "utf8")).publisher, built = n => fs.readFileSync(path.join(ROOT, n), "utf8");
+    const scripts = ["index", "discover", "advertise", "privacy", "advertise-thanks"].filter(n => /adsbygoogle/.test(built(n + ".html"))), tagged = ["index", "discover"].filter(n => built(n + ".html").includes(`<meta name="google-adsense-account" content="ca-${id}">`));
+    if (id) check("ads: ads.txt and the ownership tag carry the publisher ID, and only discover loads Google's script", built("ads.txt") === `google.com, ${id}, DIRECT, f08c47fec0942fa0\n` && tagged.length === 2 && scripts.join() === "discover" && built("discover.html").includes(`adsbygoogle.js?client=ca-${id}"`), `${scripts} | ${tagged}`);
+    else check("ads are off: no page loads anything from Google", !scripts.length && !/google-adsense/.test(built("index.html") + built("discover.html")) && !fs.existsSync(path.join(ROOT, "ads.txt")));
 
     // the offline helper keeps each page apart from the app's own page
     await p.goto(URL_); await p.evaluate(() => navigator.serviceWorker.ready);
