@@ -10,7 +10,7 @@ function inventoryCatalogItem(i, ed) {
   if(ref && /^20(14|24)-/.test(i.ref)) return {...ref,referenceOnly:true};
   const name = String(i.n || "").trim().toLowerCase();
   itLoad();
-  const standard = IT.data[ed].find(x => x.n.toLowerCase() === name);
+  const standard = IT.data[ed].find(x => !x.archiveManual && x.n.toLowerCase() === name);
   if (standard || i.ref || !name) return standard || null;
   const custom = IT.custom.filter(x => String(x.n).trim().toLowerCase() === name);
   return custom.length === 1 ? custom[0] : null;
@@ -18,8 +18,9 @@ function inventoryCatalogItem(i, ed) {
 
 function inventoryRulesSnapshot(x) {
   if (!x || x.kind !== "custom") return undefined;
-  return { kind: x.kind, n: x.n, cat: x.cat, type: x.type, rk: x.rk, r: x.r, att: x.att, cons: x.cons, st: x.st, w: x.w, c: x.c, d: x.d,
-    combat: x.combat, referenceOnly: x.referenceOnly, rulesSummary: x.rulesSummary, manualEffects: x.manualEffects };
+  return { kind: x.kind, id: x.id, n: x.n, cat: x.cat, type: x.type, rk: x.rk, r: x.r, att: x.att, cons: x.cons, st: x.st, w: x.w, c: x.c, d: x.d,
+    combat: x.combat, referenceOnly: x.referenceOnly, rulesSummary: x.rulesSummary, manualEffects: x.manualEffects,
+    maxCharges: x.maxCharges, chargeRecharge: x.chargeRecharge, spellChargeCosts: x.spellChargeCosts, spellSaveDC: x.spellSaveDC, chargeActions: x.chargeActions };
 }
 function updateCustomItemCopies(item) {
   const snapshot = inventoryRulesSnapshot(item), saved = JSON.stringify(snapshot);
@@ -31,6 +32,7 @@ function updateCustomItemCopies(item) {
       i.itemRules = snapshot;
       i.att = !!item.att;
       if (!i.att) i.attuned = false;
+      if (item.c) i.value = item.c; /* QA3-3: the price follows an edit */
     }
     pcRecompute(c);
     changed = true;
@@ -621,6 +623,7 @@ function inventoryEffectsHTML(c) {
 }
 
 function inventoryWeaponChoices(ref, ed) {
+  if (ref?.archiveManual) return [];
   if (ref?.cat !== "Weapon" && !/^Weapon\b/i.test(String(ref?.type || ""))) return [];
   const type = String(ref.type || "").toLowerCase();
   const qualifier = type.match(/^weapon\s*\(([^)]+)\)/)?.[1];
@@ -646,6 +649,7 @@ function inventoryWeaponChoices(ref, ed) {
 }
 
 function inventoryArmorChoices(ref, ed) {
+  if (ref?.archiveManual) return [];
   const qualifier = String(ref?.type || "").toLowerCase().match(/^armor\s*\(([^)]+)\)/)?.[1];
   if (!qualifier) return [];
   const [included, excluded] = qualifier.replace(/^any\s+/, "").split(/,\s*(?:except|but not)\s+/);

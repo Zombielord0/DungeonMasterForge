@@ -23,7 +23,7 @@ Success: a DM can run a full session for a remote group (map, tokens, measuring,
 - **Picture tokens with names**, using the character's, NPC's or monster's picture and a name on hover. **3D or standee minis are not part of this**; the design only keeps room for them (see "Room for minis").
 - **No voice or video.** Groups use Discord or similar.
 - **Connection: approach A** (below).
-- **Its own branch and its own long-running draft pull request**, as an exception to the "one open pull request at a time" rule, so it doesn't mix with everyday fixes. Push only finished stages (preview builds cost Netlify credits). Merge `main` into it now and then so it doesn't drift.
+- **No longer applies (owner, 2026-12-21):** the Live table now goes to the one open pull request with everything else; see CLAUDE.md, "Everything goes to one preview". *Originally:* **its own branch and its own long-running draft pull request**, as an exception to the "one open pull request at a time" rule, so it doesn't mix with everyday fixes. Push only finished stages (preview builds cost Netlify credits). Merge `main` into it now and then so it doesn't drift.
 
 ## Goals, non-goals, anti-goals
 

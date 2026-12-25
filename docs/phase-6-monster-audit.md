@@ -27,7 +27,7 @@ The 1,008 legacy Monster book-reference records have no exact same-edition/sourc
 
 ## Build output and acceptance
 
-`npm run build` now emits `public/monster-content-audit.json` with edition/source/name/page, structural flags, matching-reference status, and dynamic formula review markers. It includes no monster rules prose. No row is marked mechanically verified solely by this audit. The build remains nonblocking for existing flagged records so current campaign saves are not deleted or silently replaced.
+`npm run build` now emits `.dev/reports/monster-content-audit.json` (not published since 2026-12-21; it was `public/monster-content-audit.json`) with edition/source/name/page, structural flags, matching-reference status, and dynamic formula review markers. It includes no monster rules prose. No row is marked mechanically verified solely by this audit. The build remains nonblocking for existing flagged records so current campaign saves are not deleted or silently replaced.
 
 The recovery manifest and dependency validator reject malformed lair, mythic and regional effect content and invalid legendary budgets. A dynamic creature still needs a dedicated runtime contract; static numeric placeholders must not be promoted.
 

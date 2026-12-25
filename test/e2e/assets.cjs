@@ -30,6 +30,8 @@ const server = http.createServer((req, res) => {
   const extraMonsters = html.match(/name="forge-extra-monsters" content="([^"]+)"/)?.[1];
   check("the extra monster catalog is lazy", !!extraMonsters && !files.includes(extraMonsters) && !sw.includes(extraMonsters));
   const { legacySpells } = JSON.parse(fs.readFileSync(path.join(DATA, "spell-grants.json"), "utf8"));
+  const archiveItemRows = JSON.parse(fs.readFileSync(path.join(DATA, "archive-item-index.json"), "utf8"))
+    .flatMap(member => JSON.parse(fs.readFileSync(path.join(DATA, member), "utf8")));
   for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"], ["items", "itemData"]]) {
     const f = files.find(x => x.startsWith(`/assets/${name}.`)), js = f && fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), "utf8") : "";
     const w = {}; try { new Function("window", js)(w); } catch { }
@@ -132,6 +134,13 @@ const server = http.createServer((req, res) => {
     }
     /* 2026-12-17: the pages of data/extra-pages.json "core" */
     {const {joinCorePages}=await import("../../tools/extra-pages.mjs");reviewed=joinCorePages(reviewed,JSON.parse(fs.readFileSync(path.join(DATA,"extra-pages.json"),"utf8")),name);}
+    if (name === "items") for (const ed of ["2014", "2024"]) {
+      const additions = archiveItemRows.filter(r => r.kind === "gear" && r.ed === ed).map(({kind,...row}) => row);
+      check(ed + " core gear contains only the expected archive additions",
+        additions.length === (ed === "2014" ? 120 : 174) &&
+        additions.every(row => row.src && row.page > 0 && row.gp === null && row.w === null));
+      reviewed[ed].eq = [...reviewed[ed].eq, ...additions];
+    }
     const same = w.DMDATA && JSON.stringify(JSON.parse(w.DMDATA[key])) === JSON.stringify(reviewed);
     check(`${name}: public${f} matches source data with documented edition corrections and grants`, !!same);
     check(`${name}: the file name's fingerprint matches its contents`, !!f && f.includes("." + crypto.createHash("sha256").update(js).digest("hex").slice(0, 10) + "."));
@@ -199,7 +208,7 @@ const server = http.createServer((req, res) => {
   const js = appJs ? fs.readFileSync(path.join(ROOT, appJs), "utf8") : "", css = appCss ? fs.readFileSync(path.join(ROOT, appCss), "utf8") : "";
   const srcFiles = fs.readdirSync(path.join(SRC, "app")).filter(f => f.endsWith(".js")).sort();
   let pos = 0, inOrder = true;
-  for (const f of srcFiles) { const i = js.indexOf(fs.readFileSync(path.join(SRC, "app", f), "utf8"), pos); if (i < 0) inOrder = false; else pos = i; }
+  for (const f of srcFiles) { const i = js.indexOf("/*! ======== src/app/" + f + " ======== */", pos); if (i < 0) inOrder = false; else pos = i; }
   check(`app code: has every src/app file, in order (${srcFiles.length} files)`, !!js && inOrder);
   // background pictures: src/backdrop/corridor-<name>.webp -> /assets/backdrop-<name>.<fingerprint>.webp, named in the styling
   const pics = fs.readdirSync(path.join(SRC, "backdrop")).filter(f => f.endsWith(".webp"));
@@ -224,7 +233,7 @@ const server = http.createServer((req, res) => {
     check(`${name}: built from src/theme/${f}, fingerprint matches its bytes`, !!b && fs.readFileSync(path.join(ROOT, "assets", b)).equals(fs.readFileSync(path.join(SRC, "theme", f))), b || "missing");
     if (b) srcCss = srcCss.split(`/assets/${name}${ext}`).join(`/assets/${b}`);
   }
-  check("app styling: matches src/app.css and src/theme-ru.css, with the pictures' built names", !!css && css === srcCss);
+  check("app styling: matches src/app.css and src/theme-ru.css, with the pictures' built names", !!css && css === require("esbuild").transformSync(srcCss, { loader: "css", minify: true }).code);
   check("app styling: every picture it names is fingerprinted", !!css && !/\/assets\/backdrop-[\w-]+\.webp/.test(css));
   const installWebp = [...sw.matchAll(/"([^"]+\.webp)"/g)].map(([,url]) => url);
   check("only the offline wordmark is preloaded; room artwork stays on demand",

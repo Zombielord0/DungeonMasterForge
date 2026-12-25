@@ -356,7 +356,7 @@ body:has(#view-home.active) .ru-link.active::after,body:has(#view-home.active) .
 #ruRosterBack{margin:0 0 8px;color:var(--ru-gold-bright)}
 @media (pointer:coarse){#ruRosterBack{min-height:44px}}
 @media(min-width:901px) and (max-height:940px){
-  #view-roster:has(#forgeBox[open]) #pcSide{padding-block:10px}
+  #view-roster:has(#forgeBox[open]) #pcSide{padding-block:0}
   #view-roster:has(#forgeBox[open]) #forgeBox{margin-top:4px}
   #view-roster:has(#forgeBox[open]) #pcForm{padding-top:4px}
   #view-roster:has(#forgeBox[open]) #pcForm .field{margin-bottom:4px}
@@ -541,6 +541,11 @@ html.fside-folded #fside nav{border-width:6px;padding:2px 0;}
 .ru-portrait-trigger:focus-visible{outline:2px solid #f1cf94;outline-offset:-3px}
 .ru-portrait-dialog{width:min(92vw,440px);max-height:90dvh;padding:16px;background:#231710;color:#fff0d3;border:1px solid #bc8146;border-radius:6px}
 .ru-portrait-dialog::backdrop{background:#0d0906c9}
+/* the map's "+ Fight" picker (tokFightPick), in the portrait dialog's look */
+.tok-fight-pick{width:min(92vw,440px);max-height:90dvh;padding:16px;background:#231710;color:#fff0d3;border:1px solid #bc8146;border-radius:6px}
+.tok-fight-pick::backdrop{background:#0d0906c9}
+.tok-fight-pick h3{margin:0 0 10px}
+.tok-fight-pick .btn{min-height:44px;justify-content:flex-start;text-align:left}
 .ru-portrait-dialog input{max-width:100%;min-height:44px}
 .ru-portrait-dialog-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ru-phone-portrait{position:relative;flex:0 0 44px;height:44px;display:grid;place-items:center;border:1px solid #bc8146;border-radius:4px;color:#f1cf94;background:#281b12}
@@ -615,6 +620,14 @@ body:has(#view-roster.active){
   box-shadow:var(--ru-sheet-shadow)!important;
   backdrop-filter:none;
 }
+/* Where this panel scrolls (laptops, and the phone's pull-out list) its border is as thick as the drawn frame, so a long
+   form stops at it. Outlines go inside, because the panel's edge would cut them off. */
+@media(min-width:901px){
+  #view-roster.active #pcSide{border-width:14px;padding:2px;background-origin:border-box!important}
+  #view-roster.active #pcSide :focus-visible{outline-offset:-2px}
+}
+.phone-table.table-switcher-open #view-roster.active #pcSide{border-width:14px;padding:2px;background-origin:border-box!important}
+.phone-table.table-switcher-open #view-roster.active #pcSide :focus-visible{outline-offset:-2px}
 #view-roster.active #rosterMain :is(
   .atk-row,.rc-sk,.rc-inv tr,.rd-list li,.roll-dock,.prep-row,.sp-head,.sp-detail,
   .gb-res,.rc-res,.resource,.rc-coins,.table-strip-status button,
@@ -698,13 +711,19 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
   #view-home .ru-feature{min-height:94px}
 }
 
-/* Keep the desktop wordmark in the same coordinate space as the fixed
-   backdrop, to the right of the foreground book. Its position must not
-   follow changes to the hero copy, toolbar, or available card height. */
+/* Keep the desktop wordmark in the same coordinate space as the backdrop,
+   to the right of the foreground book. Its position must not follow changes
+   to the hero copy, toolbar, or available card height. The owner wants a
+   normal page (2026-12-21): the painting and the wordmark scroll up together.
+   So the painting is sized to the screen (not to the page's height) and the
+   wordmark is placed on the page, measured from its top. */
 @media(min-width:761px){
   /* The inherited rise animation temporarily transforms the page and makes
-     it a containing block for the fixed wordmark. Skip it on desktop Home. */
+     it a containing block for the wordmark. Skip it on desktop Home. */
   #view-home.active{animation:none}
+  body:has(#view-home.active){background-attachment:scroll!important;background-position:center top!important;background-size:max(100vw,calc(100vh * 16 / 9)) auto!important}
+  /* main is the only positioned box around the wordmark; on Home it steps aside so the wordmark is measured from the page's top */
+  body:has(#view-home.active) main{position:static}
   #view-home .ru-hero-copy,#view-home .ru-features{position:relative;z-index:1}
   #view-home .ru-hero-art{
     --ru-scene-w:max(100vw,calc(100vh * 16 / 9));
@@ -712,7 +731,7 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
     --ru-logo-x:max(16px,calc(50vw - .315 * var(--ru-scene-w)));
   }
   #view-home .ru-hero-art img{
-    position:fixed;display:block;pointer-events:none;
+    position:absolute;display:block;pointer-events:none;
     left:var(--ru-logo-x);
     top:max(calc(var(--hdr-live,72px) + 10px),min(30vh,calc(.22 * var(--ru-scene-h))));
     width:min(calc(.285 * var(--ru-scene-w)),calc(47vw - var(--ru-logo-x)),680px);
@@ -722,6 +741,7 @@ body:has(#view-home.active) main{padding-top:0;padding-bottom:0}
 @media(min-width:761px) and (max-width:900px){
   /* This asset is rendered at auto × 100% instead of cover. */
   #view-home .ru-hero-art{--ru-scene-w:calc(100vh * 1100 / 619)}
+  body:has(#view-home.active){background-size:auto 100vh!important}
 }
 
 /* The legacy active marker is a rotated square. Reset it before drawing the
@@ -1267,6 +1287,10 @@ body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #cha
   background:none;opacity:1!important;mix-blend-mode:normal;border-radius:0;
   border:14px solid transparent;border-image:var(--ru-catalog-rim) 26 stretch;
 }
+/* The Monster Manual's filter panel scrolls, and an ::after frame scrolls away with the filters (owner, 2026-12-21).
+   Its frame is a real border instead, like every scrolling side panel's. */
+#monSrd #bsForm{border:14px solid transparent;border-image:var(--ru-catalog-rim) 26 stretch;background-origin:border-box!important;padding:3px}
+#monSrd #bsForm::after{content:none}
 :is(#view-spells,#view-items,#monSrd,#view-homebrew) :is(.btn,.chip,select){
   border:1px solid #a77d4d;border-radius:999px;box-shadow:none;
 }
@@ -1324,6 +1348,7 @@ body:has(:is(#view-compendium,#view-feats,#view-spells,#view-items).active) #cha
 }
 @media(max-width:600px){
   :is(#view-spells,#view-items,#monSrd,#view-homebrew) :is(.card,.sp-group)::after{border-width:11px}
+  #monSrd #bsForm{border-width:11px;padding:6px 3px}
 }
 
 /* Text controls may shrink with a custom panel, but the label must wrap
@@ -1506,7 +1531,7 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 /* Keep the random forge action in view on short desktop layouts without
    shrinking the text or applying desktop density to touch controls. */
 @media (min-width:901px) and (max-height:940px) and (pointer:fine){
-  #view-roster.active:has(#forgeBox[open]) #pcSide{padding-block:10px}
+  #view-roster.active:has(#forgeBox[open]) #pcSide{padding-block:0}
   #view-roster.active #pcForm #pcGestaltWrap{padding-block:4px}
   #view-roster.active #pcForm #pcGoldWrap{margin-bottom:6px!important}
   #view-roster.active #pcForm .seg .opt{padding-block:4px}
@@ -1629,7 +1654,13 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
 }
 [data-ru-workspace] .card.side {
   background: linear-gradient(160deg,#21180ed9,#120c08ef),var(--ru-stone) center/256px !important;
+  background-origin: border-box !important;
+  /* Side panels scroll. The frame is as thick as the border, so contents stop at it instead of sliding over it. */
+  border: var(--ru-workspace-edge) solid transparent;
+  border-image: var(--ru-workspace-frame) 26 stretch;
+  padding: 4px;
 }
+[data-ru-workspace] .card.side::after {content: none} /* the grain overlay scrolled away with the contents and left a seam */
 [data-ru-workspace] :is(.sec-h,.map-lib-h) {
   border-bottom: 1px solid var(--ru-line);
   padding-bottom: .35rem;
@@ -1712,6 +1743,13 @@ body:has(#view-roster.active) #lvModal .seg label.opt:has(input:checked),
   position:absolute;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none;
 }
 :is(#view-npc,#view-world,#view-party)[data-ru-collection] :is(.npc-lib-row,.party-card,.wname):has(>.ru-catalog-photo[data-photo-ready])::before{display:none}
+/* Monster Manual tiles: the monster's own picture fills the strip (Grid only; List's strip is too thin). An open row
+   shows the full picture inside, so it needs no strip. */
+#bsList .sp-row{position:relative}
+#bsList .sp-row.open::before,[data-ru-collection="grid"] #bsList .sp-row:has(>.ru-catalog-photo[data-photo-ready])::before{display:none}
+[data-ru-collection="grid"] #bsList .sp-row>.ru-catalog-photo[data-photo-ready]{height:auto;aspect-ratio:16/9;cursor:pointer}
+[data-ru-collection="list"] #bsList .sp-row>.ru-catalog-photo{display:none}
+#bsList .bs-more{text-align:center;padding:10px}
 [data-ru-collection] :is(.ru-npc-entries,.ru-hb-entries,.rq-list){
   display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
 }
@@ -2475,4 +2513,20 @@ html.landing-only #storeBadge{display:none!important}
   .phone-table #view-roster.active #rosterMain #sheet-panel-play .sheet-head #ruSheetSummary :is(.ru-sheet-portrait,.ru-sheet-title){display:none}
   .phone-table #view-roster.active #rosterMain #sheet-panel-play .sheet-head #ruSheetSummary .ru-sheet-head{display:block}
   .phone-table #view-roster.active #rosterMain #sheet-panel-play .sheet-head #ruSheetSummary .ru-sheet-identity-meta{margin:0}
+}
+
+/* the fight header's Controls toggle: only phones fold it (05b-fight.js) */
+.fight-top-toggle{display:none}
+@media(max-width:600px){
+  .fight-top-toggle{display:inline-flex}
+  #fightWin .fight-top.fight-top-slim .ru-fight-utility{display:none}
+}
+
+/* QA sheet (2026-12-20): a Gestalt header's long description ("Fighter / Wizard • Champion / Evoker • Gestalt (Balanced)") was squeezed into one-word-per-line beside the HP, AC and Initiative plates on laptops. The plates sit under the name until the card is really wide. */
+@container (min-width:565px){
+  #view-roster.active #ruSheetSummary[data-ru-gestalt] .ru-sheet-summary-content{grid-template-columns:minmax(0,1fr);gap:12px}
+  #view-roster.active #ruSheetSummary[data-ru-gestalt] .ru-sheet-vitals{margin-top:0}
+}
+@container (min-width:1000px){
+  #view-roster.active #ruSheetSummary[data-ru-gestalt] .ru-sheet-summary-content{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 }

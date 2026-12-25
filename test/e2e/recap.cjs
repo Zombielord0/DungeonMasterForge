@@ -111,6 +111,7 @@ const server = http.createServer((req, res) => {
   const payload = JSON.parse(exported);
   check("export includes only pictures referenced by the campaign", Object.keys(payload.pictures).join() === "template-test-image");
   await p.locator("#importFile").setInputFiles({ name: "campaign.json", mimeType: "application/json", buffer: exported });
+  await p.waitForSelector("#modal.open #modalNo"); await p.click("#modalNo"); /* the same file again: keep both (replace is the other choice) */
   await p.waitForFunction(() => Store.list().length === 2 && !!curCamp().npcs[0].img);
   const picturesRestored = await p.evaluate(async () => {
     const c = curCamp(), img = c.npcs[0].img;

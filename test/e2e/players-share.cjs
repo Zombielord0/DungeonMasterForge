@@ -50,7 +50,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
       await pl.locator('details[data-table-details="setup"]:not([open]) > summary').tap();
     };
     await signUp(pl, "Pia", "pia@example.com"); await pl.waitForSelector("#jCode");
-    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]");
+    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]"); await pl.click('#partyPick [data-pick="later"]');
     await save(pl, "Pia Wren", "Rogue");
     const visibleToDM = page => page.evaluate(async () => {
       const me = await (await fetch("/api/me")).json();
@@ -161,7 +161,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await pl.reload(); await ready(pl);
     await pl.waitForSelector("#turnBar:not([hidden])", { timeout: 15000 }).catch(() => {});
     let bar = await pl.textContent("#turnBar").catch(() => "");
-    check("the player sees the fight, the round and whose turn it is", /Ambush at the mill/.test(bar) && /Round 1/.test(bar) && /Now: Goblin/.test(bar) && /Next: Pia Wren/.test(bar), bar);
+    check("the player sees the fight, the round and whose turn it is", /Fight/.test(bar) && !/Ambush at the mill/.test(bar) && /Round 1/.test(bar) && /Now: Goblin/.test(bar) && /Next: Pia Wren/.test(bar), bar);
     await pl.click("#turnBar summary"); bar = await pl.textContent("#turnBar");
     check("…with Bloodied, never HP numbers", /Goblin · Bloodied/.test(bar) && !/\b3\b|\b7\b|HP/.test(bar.replace(/Round \d+/, "")), bar);
     await dm.evaluate(() => { const c = Store.list().find(c => c.name === "Velmor"), e = c.encounters[0]; e.turn = c.party.find(p => p.name === "Pia Wren").id; Store.save(c); });
@@ -239,13 +239,13 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     check("a shared roll shows in the DM's activity feed", feed.some(s => /^🎲 .+: \d+/.test(s)), feed.join(" | "));
     check("the DM's own sheets have no share box", !(await dm.evaluate(() => rollShareHTML())));
     // 4. another member's sheet can't run page code in the DM's browser, whatever its fields hold
-    check("a forced save (Keep mine) is accepted by the server", (await pl.evaluate(async () => {
+    const forced = await pl.evaluate(async () => {
       const me = await (await fetch("/api/me")).json(), camp = me.campaigns[0].id, c = JSON.parse(JSON.stringify(PCS.roster[0]));
       const X = '<img src=x class="pwn" onerror="window.__pwned=1">';
-      Object.assign(c, { name: "Pia " + X, ed: X, race: X, bg: X, notes: 'She said "hi" ' + X, formHp: '1">' + X, active: { "Wild Shape": "x" } });
+      Object.assign(c, { name: "Pia " + X, ed: "2014", sub: X, race: X, bg: X, notes: 'She said "hi" ' + X, formHp: '1">' + X, active: { "Wild Shape": "x" } });
       const r = await fetch(`/api/campaigns/${camp}/characters/${encodeURIComponent(c.id)}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ data: c, force: true }) });
-      return r.status;
-    })) === 200);
+      return r.status + " " + (await r.text()).slice(0, 200);
+    }); check("a forced save (Keep mine) is accepted by the server", forced.startsWith("200"), forced);
     await dm.reload(); await dm.waitForFunction(() => Portal.cloud && PCS.roster.length > 0, null, { timeout: 15000 });
     await dm.evaluate(() => { location.hash = "#roster"; }); await dm.waitForTimeout(300);
     await dm.evaluate(() => { RC.id = PCS.roster.find(c => /^Pia/.test(c.name)).id; renderRosterTab(); }); await dm.waitForTimeout(400);
@@ -266,6 +266,8 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await pl.reload(); await pl.waitForFunction(() => Portal.cloud && PCS.roster.length > 0, null, { timeout: 15000 });
     check("the player's own copy keeps their text exactly", await pl.evaluate(() => /She said "hi"/.test(PCS.roster[0].notes || "")), await pl.evaluate(() => PCS.roster[0].notes));
 
+    /* the Tracker's Sourcebooks screen now saves a hard lock; the party-join part below wants an open campaign */
+    await dm.evaluate(async () => { const c = Store.get(Portal.linkedTrackerId()); c.sourceRules = null; Store.save(c); await Portal.publishCampaignRules(c.id); });
     await save(pl, "Pia's backup", "Cleric");
     await dm.goto(URL + "#party");
     check("an additional player character stays out of an established party", !(await visibleToDM(dm)).includes("Pia's backup"));

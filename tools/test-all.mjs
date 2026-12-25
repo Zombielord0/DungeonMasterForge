@@ -27,39 +27,50 @@ let names = ["test", ...Object.keys(pkg.scripts).filter(n => n.startsWith("test:
 if (only.length) names = names.filter(n => only.some(o => n.includes(o)));
 else names = names.filter(n => !MANUAL.includes(n));
 if (shardArgs.length) {
-  // Longest suites first, balanced across runners from a completed single-runner baseline.
+  // Longest suites first, balanced across runners. Weights are seconds measured on a CI runner (three checks at a time) on 2026-12-22;
+  // refresh the biggest ones when a check gets much slower or faster.
   // New checks use the default estimate and are included automatically.
   const weights = {
-    "test": 39,
-    "test:atlas": 35,
-    "test:cast": 23,
-    "test:character-reference": 67,
-    "test:chat": 54,
-    "test:extras": 25,
-    "test:fight": 29,
-    "test:gestalt-campaign": 54,
-    "test:gestalt-data": 46,
+    "test:live2": 400,
+    "test:character-reference": 303,
+    "test:live": 174,
+    "test:pulse": 164,
+    "test:layout": 143,
+    "test:sidebar": 142,
+    "test:live5b": 118,
+    "test:home": 98,
+    "test:share": 88,
+    "test:live5a": 88,
+    "test": 79,
+    "test:sync": 76,
+    "test:gestalt-data": 60,
+    "test:chat": 59,
+    "test:fight": 57,
+    "test:phone-table": 56,
+    "test:live-qa": 56,
+    "test:gestalt-campaign": 55,
+    "test:c1-multiclass": 48,
+    "test:setup": 47,
+    "test:world": 43,
+    "test:qabrowser": 41,
+    "test:map3d": 39,
+    "test:join-pick": 38,
+    "test:live4": 37,
+    "test:cast": 36,
+    "test:gestalt-matrix": 35,
+    "test:campqa": 33,
+    "test:gestalt-turn": 31,
+    "test:atlas": 30,
     "test:gestalt-foundation": 29,
-    "test:gestalt-gear": 23,
-    "test:gestalt-matrix": 22,
-    "test:gestalt-turn": 29,
-    "test:layout": 102,
-    "test:map3d": 106,
-    "test:polish": 21,
-    "test:pulse": 156,
-    "test:qabrowser": 20,
-    "test:share": 72,
-    "test:sidebar": 126,
-    "test:sync": 51,
-    "test:world": 38,
+    "test:class-pages": 29,
   };
-  const longestFirst = [...names].sort((a, b) => (weights[b] ?? 10) - (weights[a] ?? 10)
+  const longestFirst = [...names].sort((a, b) => (weights[b] ?? 20) - (weights[a] ?? 20)
     || (a < b ? -1 : a > b ? 1 : 0));
   const groups = [[], []], totals = [0, 0];
   for (const name of longestFirst) {
     const index = totals[0] <= totals[1] ? 0 : 1;
     groups[index].push(name);
-    totals[index] += weights[name] ?? 10;
+    totals[index] += weights[name] ?? 20;
   }
   names = groups[Number(shardArgs[0][8]) - 1];
 }

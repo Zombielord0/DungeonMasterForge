@@ -24,6 +24,7 @@ function foldSet(sec, folded) {
   const k = sec.dataset.foldk; if (!k) return;
   sec.classList.toggle("folded", folded);
   const b = sec.querySelector(":scope > .sec-h > .fold-btn"); if (b) { b.setAttribute("aria-expanded", String(!folded)); b.title = folded ? "Show this list" : "Fold this list away"; }
+  if (sec.dataset.bsg) bsFold(sec, folded); /* the Monster Manual draws a group's rows only while it's open */
 }
 /* the user's own choice: fold or open, and remember it */
 function foldChoose(sec, folded) { foldSet(sec, folded); if (sec.dataset.foldk) FOLD.set(sec.dataset.foldk, folded); }

@@ -7,6 +7,8 @@ const LIVE_LIGHTS = [
   { key: "lantern", name: "Lantern", b: 30, d: 30 }, { key: "daylight", name: "Daylight spell", b: 60, d: 60 }
 ];
 const LIVE_AMBIENT = { dark: 0, dim: 1, lit: 2 };
+/* the shade over a square seen in dim light (2026-12-23): on the player's map and the TV. Bright squares have none; remembered ones are darker (.62) */
+const LIVE_DIM_SHADE = "rgba(5,6,12,.36)";
 /* a point's tiny shift off the exact square middle, so a line never runs exactly through a wall corner */
 const LIVE_EPS_X = 0.0131, LIVE_EPS_Y = 0.0079;
 
@@ -17,6 +19,17 @@ function liveLightCleanFt(l) {
   const b = f(l.b), d = f(l.d); return b + d > 0 ? { b, d } : null;
 }
 function liveLightByKey(key) { const k = LIVE_LIGHTS.find(x => x.key === key); return k ? { b: k.b, d: k.d } : null; }
+/* every sense that sees in the dark: darkvision, blindsight, truesight (their listed range) and Devil's Sight (120 ft); the longest, in feet (QA 2026-12-19) */
+function liveSenseFt(texts) {
+  let best = liveDarkvisionFt(texts);
+  for (const s of texts || []) {
+    const t = String(s), m = /\b(?:blindsight|truesight)\s*(\d+)\s*(?:ft|feet)/i.exec(t);
+    if (m) best = Math.max(best, Math.min(300, +m[1]));
+    else if (/\bdevil'?s sight\b/i.test(t)) best = Math.max(best, 120);
+    else if (/\b(?:blindsight|truesight)\b/i.test(t)) best = Math.max(best, 10);
+  }
+  return best;
+}
 /* "Darkvision 60 ft", "Superior Darkvision 120 ft" and the like in a list of trait names: the longest range, in feet */
 function liveDarkvisionFt(texts) {
   let best = 0;
@@ -98,27 +111,37 @@ function liveLightLevels(idx, x, y, light, isFloor, into) {
   }
   return lv;
 }
-/* what one viewer sees: { x, y, size, dv (darkvision in feet) }, with the map's light levels (Uint8Array, 0 to 2, already holding
-   the ambient light and every light source). Wide open squares need light, or to lie inside the viewer's darkvision. */
-function liveSightMask(idx, viewer, levels, isFloor) {
+/* what one viewer sees and how well: { x, y, size, dv (darkvision in feet) }, with the map's light levels (Uint8Array, 0 to 2,
+   already holding the ambient light and every light source). For each square 0 (not seen), 1 (seen, dim) or 2 (seen, bright).
+   A floor square in line of sight is seen on bright or dim light, and with no light inside the viewer's darkvision, where it
+   counts as dim (2026-12-23). A wall square takes the best of the seen floor beside it. */
+function liveSightLevels(idx, viewer, levels, isFloor) {
   const { W, H } = idx, size = Math.max(1, viewer.size || 1), sx = viewer.x + size / 2, sy = viewer.y + size / 2, dv = Math.max(0, +viewer.dv || 0) / 5;
-  const los = liveLineOfSight(idx, sx, sy, Math.max(W, H), isFloor), out = new Uint8Array(W * H);
+  if (viewer.blind) { /* blinded or unconscious (QA 2026-12-19): only its own square is seen */
+    const own = new Uint8Array(W * H);
+    for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const x = viewer.x + i, y = viewer.y + j; if (x >= 0 && y >= 0 && x < W && y < H) own[y * W + x] = 1; }
+    return own;
+  }
+  const los = liveLineOfSight(idx, sx, sy, Math.max(W, H), isFloor), out = new Uint8Array(W * H), walls = [];
   for (let k = 0; k < W * H; k++) {
     if (!los[k]) continue;
     const x = k % W, y = (k - x) / W;
-    if (!isFloor(x, y)) { out[k] = 1; continue; } /* a wall square: seen when the floor next to it was (checked below) */
-    if (levels[k] > 0 || Math.hypot(x + .5 - sx, y + .5 - sy) <= dv + 0.0001) out[k] = 1;
+    if (!isFloor(x, y)) { walls.push(k); continue; } /* a wall square: seen when the floor next to it was (worked out below) */
+    if (levels[k] > 0) out[k] = levels[k] > 1 ? 2 : 1; else if (Math.hypot(x + .5 - sx, y + .5 - sy) <= dv + 0.0001) out[k] = 1;
   }
-  /* wall squares only show beside a floor square that is itself seen */
-  for (let k = 0; k < W * H; k++) {
-    if (!out[k]) continue; const x = k % W, y = (k - x) / W; if (isFloor(x, y)) continue;
-    let near = false;
-    for (let j = -1; j <= 1 && !near; j++) for (let i = -1; i <= 1; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < W && Y < H && isFloor(X, Y) && out[Y * W + X]) { near = true; break; } }
-    if (!near) out[k] = 0;
+  /* wall squares only show beside a floor square that is itself seen, as bright as the best of them */
+  for (const k of walls) {
+    const x = k % W, y = (k - x) / W; let best = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < W && Y < H && isFloor(X, Y) && out[Y * W + X] > best) best = out[Y * W + X]; }
+    out[k] = best;
   }
-  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const X = viewer.x + i, Y = viewer.y + j; if (X >= 0 && Y >= 0 && X < W && Y < H) out[Y * W + X] = 1; } /* a hero always sees where they stand */
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const X = viewer.x + i, Y = viewer.y + j; if (X >= 0 && Y >= 0 && X < W && Y < H && !out[Y * W + X]) out[Y * W + X] = 1; } /* a hero always sees where they stand */
   return out;
 }
+/* the same as a yes or no: 1 for every square the viewer sees */
+function liveSightMask(idx, viewer, levels, isFloor) { const lv = liveSightLevels(idx, viewer, levels, isFloor); for (let k = 0; k < lv.length; k++) if (lv[k]) lv[k] = 1; return lv; }
+/* every viewer's levels joined: the best any of them has for each square */
+function liveLevelsUnion(list, n) { const o = new Uint8Array(n); for (const m of list) if (m) for (let k = 0; k < n; k++) if (m[k] > o[k]) o[k] = m[k]; return o; }
 /* every viewer's mask joined: 1 where any sees */
 function liveMaskUnion(masks, n) { const o = new Uint8Array(n); for (const m of masks) if (m) for (let k = 0; k < n; k++) if (m[k]) o[k] = 1; return o; }
 /* the squares both masks have: a is the DM's fog (1 = revealed), b a sight mask */

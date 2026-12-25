@@ -118,3 +118,63 @@ function tokMarkNames(t, c, f, aliased = false) {
   const { keys, exh } = tokMarkInfo(t, c, f);
   return keys.filter(k => !aliased || LIVE_ALIAS_MARKS.includes(k)).slice(0, 8).map(k => liveMarkName(k, exh).slice(0, 24));
 }
+
+/* ---- drawing on the map (stage 5C, 2026-12-22): the rules both sides use ----
+   A stroke is a colour from a fixed palette (its number) and a list of points, x then y, in whole tenths of a square.
+   At most LIVE_DRAW_PTS points, and no step between two points longer than LIVE_DRAW_STEP tenths (2 squares), so a stroke is at
+   most 126 squares long. It lasts LIVE_DRAW_MS and is never saved. */
+const LIVE_DRAW_COLORS = ["#f6bd62", "#7dd3fc", "#f87171", "#86efac", "#c4a1ff", "#ffffff"];
+const LIVE_DRAW_MS = 30000, LIVE_DRAW_PTS = 64, LIVE_DRAW_STEP = 20;
+/* { c, p } as sent, checked against a map of W by H squares: a clean copy { c, p }, or null */
+function liveDrawClean(m, W, H) {
+  if (!m || typeof m !== "object" || !Number.isInteger(W) || !Number.isInteger(H) || W < 1 || H < 1) return null;
+  const c = m.c, p = m.p;
+  if (!Number.isInteger(c) || c < 0 || c >= LIVE_DRAW_COLORS.length) return null;
+  if (!Array.isArray(p) || p.length < 4 || p.length % 2 || p.length > LIVE_DRAW_PTS * 2) return null;
+  for (let i = 0; i < p.length; i += 2) {
+    const x = p[i], y = p[i + 1];
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x > W * 10 || y > H * 10) return null;
+    if (i && Math.hypot(x - p[i - 2], y - p[i - 1]) > LIVE_DRAW_STEP) return null;
+  }
+  return { c, p: p.slice() };
+}
+/* does the whole step from (x0,y0) to (x1,y1), in tenths, lie on squares this mask shows? Every square the line passes through
+   is looked at (the line is cut where it crosses a grid line, and each piece's middle names its square) */
+function liveDrawSegOk(fog, W, H, x0, y0, x1, y1) {
+  const dx = x1 - x0, dy = y1 - y0, ts = [0, 1];
+  if (dx) for (let gx = Math.ceil(Math.min(x0, x1) / 10) * 10; gx <= Math.max(x0, x1); gx += 10) ts.push((gx - x0) / dx);
+  if (dy) for (let gy = Math.ceil(Math.min(y0, y1) / 10) * 10; gy <= Math.max(y0, y1); gy += 10) ts.push((gy - y0) / dy);
+  ts.sort((a, b) => a - b);
+  const at = t => { const cx = Math.min(W - 1, Math.floor((x0 + dx * t) / 10)), cy = Math.min(H - 1, Math.floor((y0 + dy * t) / 10)); return cx >= 0 && cy >= 0 && fog[cy * W + cx] === 1; };
+  if (!fog || !at(0) || !at(1)) return false;
+  for (let i = 0; i + 1 < ts.length; i++) if (ts[i + 1] - ts[i] > 1e-9 && !at((ts[i] + ts[i + 1]) / 2)) return false;
+  return true;
+}
+/* the parts of a stroke one viewer may be sent: runs of whole steps that lie on squares their mask shows (a list of point lists) */
+function liveDrawClip(p, fog, W, H) {
+  const runs = []; let run = null;
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    if (liveDrawSegOk(fog, W, H, p[i], p[i + 1], p[i + 2], p[i + 3])) { if (!run) runs.push(run = [p[i], p[i + 1]]); run.push(p[i + 2], p[i + 3]); }
+    else run = null;
+  }
+  return runs;
+}
+/* a stroke on a 2D canvas: sq = pixels a square, ox/oy = where the map starts; it fades over its last 5 seconds */
+function liveDrawPaint(g, s, sq, ox, oy, lw, now) {
+  const age = now - s.at, a = age >= LIVE_DRAW_MS ? 0 : Math.min(1, (LIVE_DRAW_MS - age) / 5000); if (a <= 0 || !s.p || s.p.length < 4) return;
+  const px = i => ox + s.p[i] / 10 * sq, py = i => oy + s.p[i + 1] / 10 * sq;
+  g.save(); g.globalAlpha = a; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); g.moveTo(px(0), py(0));
+  for (let i = 2; i < s.p.length; i += 2) g.lineTo(px(i), py(i));
+  if (s.p.length === 4 && s.p[0] === s.p[2] && s.p[1] === s.p[3]) g.lineTo(px(0) + .01, py(0)); /* a dot */
+  g.lineWidth = lw + 2; g.strokeStyle = "rgba(0,0,0,.6)"; g.stroke(); g.lineWidth = lw; g.strokeStyle = LIVE_DRAW_COLORS[s.c] || LIVE_DRAW_COLORS[0]; g.stroke();
+  g.restore();
+}
+/* a drag as it grows: add the point (in tenths) when it is far enough from the last one, with points in between for a long jump.
+   Returns true when the stroke is full */
+function liveDrawGrow(p, x, y) {
+  const lx = p[p.length - 2], ly = p[p.length - 1], dist = Math.hypot(x - lx, y - ly);
+  if (dist < 3) return p.length >= LIVE_DRAW_PTS * 2;
+  const n = Math.ceil(dist / (LIVE_DRAW_STEP - 2));
+  for (let i = 1; i <= n && p.length < LIVE_DRAW_PTS * 2; i++) p.push(Math.round(lx + (x - lx) * i / n), Math.round(ly + (y - ly) * i / n));
+  return p.length >= LIVE_DRAW_PTS * 2;
+}

@@ -424,10 +424,15 @@ function mapDrawDoors(g, d, st, player, found) {
     if (dr.kind === "locked") { g.fillStyle = st.ink; g.beginPath(); g.arc(ex, ey, 2.2, 0, 7); g.fill(); }
   });
 }
+/* QA 2026-12-19: the last generated map's settings, so a refresh brings the same dungeon back (a device choice, not in backups) */
+const MAP_LAST_LS = "dmforge.maplast.v1";
+function mapRestoreLast() { try { const p = JSON.parse(localStorage.getItem(MAP_LAST_LS) || "null"); if (p && p.seed && ["small", "medium", "large"].includes(p.size)) setMapForm(p); } catch { /* start fresh */ } }
+let MAP_HIDE_TREASURE = false;
 function mapDrawIcons(g, d, st, player) {
   const ink = st.dark ? "#e7d9b8" : st.ink;
   d.rooms.forEach(o => (o.icons || []).forEach(ic => {
     if (player && (ic.m === "trap" || ic.m === "down")) return;
+    if (player && MAP_HIDE_TREASURE && ic.m === "chest") return; /* the player copy's "Include treasure icons" box, off by default */
     const X = ic.x * CS, Y = ic.y * CS;
     if (ic.m === "up" || ic.m === "down") {
       g.strokeStyle = ink; g.lineWidth = 1.4; g.beginPath();
@@ -480,7 +485,10 @@ function tokPic(t) {
   if (t.kind === "pc") {
     const p = t.partyId && c ? (c.party || []).find(x => x.id === t.partyId) : c ? (c.party || []).find(x => x.name === t.name || x.name === tokBase(t.name)) : null;
     const pc = p && p.pcId ? (typeof partyPCById === "function" ? partyPCById(p.pcId) : null) || PCS.roster.find(x => x.id === p.pcId) : null;
-    s = pc && pc.portrait;
+    /* a hero typed by name, or a party entry with no sheet linked: the one character in the roster with that name (2026-12-18) */
+    const named = pc || p && p.pcId ? null : PCS.roster.filter(x => x.name && (x.name === t.name || x.name === tokBase(t.name)));
+    const who = pc || (named && named.length === 1 ? named[0] : null);
+    s = who && ((typeof window.ruRosterPortraitURL === "function" && window.ruRosterPortraitURL(who)) || who.portrait);
   } else if (t.kind === "npc") {
     const n = c && (c.npcs || []).find(x => x.name === t.name || x.name === tokBase(t.name));
     if (n && n.img) {
@@ -492,12 +500,50 @@ function tokPic(t) {
     }
   } else if (t.kind === "foe") {
     if (!tokLibLoaded) { tokLibLoaded = true; if (!MB.lib.length) mbLoadLib(); }
-    const m = MB.lib.find(x => x.pic && (x.name === t.name || x.name === tokBase(t.name)));
+    const enemy = tokEnemy(t, c), stat = enemy && enemy.stat || tokBase(t.name);
+    const m = MB.lib.find(x => x.pic && (x.name === t.name || x.name === tokBase(t.name) || x.name === stat));
     s = (m && m.pic) || t.pic;
+    if (!picOk(s)) return tokMonsterArt(c, enemy, stat);
   }
   return picOk(s) ? s : null;
 }
-function tokRedraw() { if (currentMap) { drawMapDM(); if (HOST.on) hostSend(); } }
+/* the encounter foe behind a token, when it was added from a fight */
+function tokEnemy(t, c) {
+  const e = t.encounterId && c ? (c.encounters || []).find(x => x.id === t.encounterId) : null;
+  return e && t.foeId ? (e.enemies || []).find(x => x.id === t.foeId) || null : null;
+}
+/* the picture added to a monster in the Compendium or Monster Manual (13g1), for its foe tokens (2026-12-18).
+   Which monster: the foe's own printing (statRef), else a My monsters entry by name, else the campaign's rules' monster by name.
+   Read once per monster and kept in TOK_MONART (key: art scope + identity); the token draws its letters until it arrives. */
+const TOK_MONART = new Map();
+function tokMonsterIdentity(c, enemy, stat) {
+  if (enemy && typeof enemy.statRef === "string") return ["printing", enemy.statRef];
+  const own = MB.lib.find(x => x.name === stat); if (own && own.id) return ["custom", own.id];
+  if (typeof bsLoad !== "function" || !stat) return null;
+  bsLoad();
+  const ed = enemy && (enemy.statEdition === "2014" || enemy.statEdition === "2024") ? enemy.statEdition : c ? campaignEdition(c) : "2024";
+  const mon = monByName(BS.data[ed] || [], stat);
+  return mon ? ["printing", bsPrintingRef(mon, ed)] : null;
+}
+function tokMonsterArt(c, enemy, stat) {
+  if (typeof monsterArtFor !== "function") return null;
+  const scope = compendiumArtScope(); if (!scope) return null;
+  const id = tokMonsterIdentity(c, enemy, stat); if (!id) return null;
+  const key = JSON.stringify([scope, id]);
+  if (!TOK_MONART.has(key)) {
+    TOK_MONART.set(key, null);
+    if (TOK_MONART.size > 200) TOK_MONART.delete(TOK_MONART.keys().next().value);
+    monsterArtFor(id).then(u => { if (u && compendiumArtValid(u)) { TOK_MONART.set(key, u); tokRedraw(); } }).catch(() => {});
+  }
+  const u = TOK_MONART.get(key);
+  return u && compendiumArtValid(u) ? u : null;
+}
+function tokRedraw() {
+  if (currentMap) { drawMapDM(); if (HOST.on) hostSend(); }
+  if (typeof liveRefresh === "function" && LIVE.role === "dm" && liveOnLiveMap()) liveRefresh(); /* a picture that arrives late reaches the live table too */
+}
+/* a monster's Compendium picture was added, changed or removed: read it again for its tokens */
+function tokArtChanged() { TOK_MONART.clear(); tokRedraw(); }
 /* the loaded picture for a token, or null while it is still loading (the token draws its letters meanwhile) */
 function tokImage(t) {
   const u = tokPic(t); if (!u) return null;
@@ -599,16 +645,30 @@ function mapCampaignChanged() {
   refreshHostedTokens();
 }
 $("#mapCampaign").addEventListener("change", mapCampaignChanged);
-function mapRunEncounter(i) {
+function mapRoomAllowed(c, groups) {
+  const cat = encounterCatalog(c); if (!cat) return { left: groups, cut: [] };
+  const low = new Map([...cat.keys()].map(k => [k.toLowerCase(), k])), ok = g => low.has(String(g.stat).toLowerCase()) || (!!renamed2024(g.stat) && low.has(renamed2024(g.stat).toLowerCase())) || !!campaignCreature(c, g.stat);
+  return { left: groups.filter(ok), cut: groups.filter(g => !ok(g)).map(g => g.name) };
+}
+async function mapRunEncounter(i) {
   const d = currentMap, o = d && d.rooms[i]; if (!o || !o.enc) return;
   const c = curCampForMap(); if (!c) { toast("Create a campaign first (Campaign Tracker), then pick it under Save to campaign."); return; }
-  const groups = parseEncText(o.enc.text); if (!groups.length) { toast("Couldn't read the monsters in that fight."); return; }
+  let groups = parseEncText(o.enc.text); if (!groups.length) { toast("Couldn't read the monsters in that fight."); return; }
+  /* the DM's sourcebook choices are a hard block: a monster the campaign's books don't allow isn't added (owner, 2026-12-20) */
+  const gate = mapRoomAllowed(c, groups);
+  if (gate.cut.length) { /* default is to leave them out; the DM can always overrule (owner, 2026-12-20) */
+    const addAnyway = await confirmBox("Not allowed by your sourcebooks", `${gate.cut.join(", ")} ${gate.cut.length > 1 ? "aren't" : "isn't"} in the sourcebooks this campaign allows. Add ${gate.cut.length > 1 ? "them" : "it"} anyway? Cancel leaves ${gate.cut.length > 1 ? "them" : "it"} out.`, "Add anyway", { tone: "primary" });
+    if (!addAnyway) {
+      if (!gate.left.length) { toast("Nothing added: every monster in that room is outside your campaign's sourcebooks."); return; }
+      groups = gate.left; toast(`Left out: ${gate.cut.join(", ")}.`);
+    }
+  }
   c.encounters = c.encounters || [];
   /* this room's fight again (not finished): reopen it rather than adding a copy (owner, 2026-11-25) */
-  const name = `${d.params.name} · Room ${o.num}: ${o.type || o.name || "Room"}`;
-  let e = c.encounters.find(x => x.kind === "map" && x.room === o.num && x.name === name && x.status !== "Done"), added = false;
+  const name = `${d.params.name} · Room ${o.num}: ${o.type || o.name || "Room"}`, mapSeedKey = String(d.params.seed ?? d.params.id ?? ""); /* QA 2026-12-19: two maps with one name no longer share a room fight */
+  let e = c.encounters.find(x => x.kind === "map" && x.room === o.num && x.name === name && x.status !== "Done" && (!x.mapSeed || x.mapSeed === mapSeedKey)), added = false;
   if (!e) {
-    e = newEncounter(null, name, d.params.level || c.currentLevel || 1, groups, { kind: "map", room: o.num, notes: `From the map “${d.params.name}”, room ${o.num}.` }, c);
+    e = newEncounter(null, name, d.params.level || c.currentLevel || 1, groups, { kind: "map", room: o.num, mapSeed: mapSeedKey, notes: `From the map “${d.params.name}”, room ${o.num}.` }, c);
     c.encounters.push(e); added = true;
   }
   /* started straight away: the monsters' initiative rolled, round 1, so the turn order is filled in */
@@ -639,7 +699,7 @@ let currentMap = null;
 function readMapForm() {
   if (!$("#mapSeed").value.trim()) $("#mapSeed").value = newSeed();
   return {
-    name: $("#mapName").value.trim().slice(0, 60) || "Untitled Dungeon", theme: $("#mapTheme").value, size: $("#mapSize").value,
+    name: mapNameKey($("#mapName").value) || "Untitled Dungeon", theme: $("#mapTheme").value, size: $("#mapSize").value,
     rooms: clamp(parseInt($("#mapRooms").value) || 10, 4, 24), level: clamp(parseInt($("#mapLevel").value) || 1, 1, 20),
     party: clamp(parseInt($("#mapParty").value) || 4, 1, 8), seed: $("#mapSeed").value.trim().toUpperCase(), style: $("#mapStyle").value
   };
@@ -654,11 +714,12 @@ function mapOpenSaved(m, campaignId) {
       m = { ...m, tokens: m.tokens.map(t => t.campaignId ? { ...t, campaignId } : t) };
     }
   }
+  mapSavedIs(m);
   mapShowBuild(); /* the tab's mode (03e-map-modes.js): a map opened from a card, the Tracker or the World shows in Build */
   if (m.kind === "image") return imgOpenSaved(m);
-  if (m.kind === "drawn") { medStop(); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens); medOpen(m); return; }
+  if (m.kind === "drawn") { medStop(); fogSeedFromSaved(m, fogKey(m)); medOpen(m); return; }
   setMapForm(m);
-  if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens);
+  fogSeedFromSaved(m, fogKey(m));
   HOST.key = null; location.hash = "map"; renderMap();
 }
 function setMapForm(p) { $("#mapStyle").value = MAP_STYLES[p.style] ? p.style : "parchment"; $("#mapName").value = p.name; $("#mapTheme").value = p.theme; $("#mapSize").value = p.size; $("#mapRooms").value = p.rooms; $("#mapLevel").value = p.level; $("#mapParty").value = p.party; $("#mapSeed").value = p.seed; }
@@ -668,6 +729,7 @@ function renderMap() {
   const p = readMapForm();
   const cap = { small: 10, medium: 16, large: 24 }[p.size];
   currentMap = generateDungeon({ ...p, rooms: Math.min(p.rooms, cap) });
+  try { localStorage.setItem(MAP_LAST_LS, JSON.stringify(p)); } catch { /* full: only the refresh memory is lost */ }
   hostLoad(currentMap); drawMapDM(); if (HOST.on) hostSend();
   $("#roomKey").innerHTML = roomKeyHTML(currentMap) + (currentMap.rooms.length < p.rooms ? `<p class="hint">Only ${currentMap.rooms.length} rooms fit on this map size. Try a larger size.</p>` : ""); fogKeyButtons();
 }
@@ -675,19 +737,22 @@ $("#mapForm").addEventListener("submit", e => { e.preventDefault(); $("#mapSeed"
 ["#mapTheme", "#mapStyle", "#mapSize", "#mapRooms", "#mapLevel", "#mapParty", "#mapGrid"].forEach(id => $(id).addEventListener("change", () => {
   // on an imported map, the grid lines and party settings just redraw; any other setting means "make me a dungeon"
   if (currentMap && currentMap.kind === "drawn") { medFormChange(id); return; } // a drawn map keeps its drawing
-  if (currentMap && currentMap.kind === "image" && ["#mapGrid", "#mapLevel", "#mapParty"].includes(id)) { drawMapDM(); if (HOST.on) hostSend(); } else renderMap();
+  if (currentMap && currentMap.kind === "image") { /* QA 2026-12-19: never swap an imported picture for a random dungeon by accident */
+    if (["#mapGrid", "#mapLevel", "#mapParty"].includes(id)) { drawMapDM(); if (HOST.on) hostSend(); } else toast("An imported picture keeps its own look and size. Press Generate Dungeon for a new dungeon.");
+  } else renderMap();
 }));
-$("#mapName").addEventListener("change", () => currentMap && currentMap.kind === "drawn" ? medFormChange("#mapName") : renderMap()); $("#mapSeed").addEventListener("change", () => { if (!currentMap || currentMap.kind !== "drawn") renderMap(); });
+$("#mapName").addEventListener("change", () => currentMap && currentMap.kind === "drawn" ? medFormChange("#mapName") : currentMap && currentMap.kind === "image" ? toast("Rename an imported picture in its own Name box.") : renderMap()); $("#mapSeed").addEventListener("change", () => { if (!currentMap || (currentMap.kind !== "drawn" && currentMap.kind !== "image")) renderMap(); });
 $("#mapCopyKey").addEventListener("click", async () => { if (!currentMap) return; try { await navigator.clipboard.writeText(currentMap.kind === "image" ? imgKeyText(currentMap) : currentMap.kind === "drawn" ? medKeyText(currentMap) : roomKeyText(currentMap)); toast("Room key copied"); } catch { toast("Couldn't copy here — select the key text instead"); } });
 $("#mapDownload").addEventListener("click", () => {
   if (!currentMap) return;
   const cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { scale: 2 });
   cv.toBlob(blob => saveFile(mapFileName() + ".png", blob), "image/png");
 });
-function mapFileName() { return currentMap.params.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "dungeon"; }
+function mapFileName() { return currentMap.params.name.replace(/[^\p{L}\p{N}_\- ]+/gu, "").trim().replace(/\s+/g, "-") || "dungeon"; }
 $("#mapDownloadPlayer").addEventListener("click", () => {
   if (!currentMap) return;
-  const cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, numbers: true, scale: 2 });
+  const cv = document.createElement("canvas"); MAP_HIDE_TREASURE = !$("#mapPlayerTreasure").checked;
+  try { drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, numbers: true, scale: 2 }); } finally { MAP_HIDE_TREASURE = false; }
   cv.toBlob(blob => saveFile(mapFileName() + "-players.png", blob), "image/png");
 });
 /* the map on screen as a saved entry (generated: its settings; imported: imgRecord, no picture), with its fog and tokens */
@@ -698,12 +763,96 @@ function mapEntryNow(c = curCampForMap()) {
   if (fogPart.tokens) fogPart.tokens = mapCampaignTokens(fogPart.tokens, c);
   return { ...rec, id: uid("m"), saved: Date.now(), ...fogPart };
 }
+/* how long a map's name can be (the name box, a drawn map's record, Rename on a map's card), and a name as maps keep it */
+const MAP_NAME_MAX = 60;
+function mapNameKey(v) { return String(v == null ? "" : v).trim().slice(0, MAP_NAME_MAX).trim(); } /* trimmed again after the cut, so cutting twice changes nothing */
+/* the saved entry the DM opened or saved last (its key and id), so of several saved copies of one map the open one is known */
+const MAPSAVED = { key: "", id: "" };
+function mapSavedIs(m) { if (m && typeof m === "object" && typeof m.id === "string" && m.kind !== "image") { MAPSAVED.key = mapEntryKey(m); MAPSAVED.id = m.id; } }
+/* The drawn map on screen becomes a map of its own under a new id (it was saved under a new name): its record, the editor's
+   draft and undo steps, and a copy of the fog, tokens and lighting kept on this computer. The map it came from keeps its own. */
+function mapDrawnReId(d, nid, orig) {
+  const k0 = fogKey(d.params); if (HOST.key === k0 && HOST.fog) fogSaveLocal();
+  d.id = d.rec.id = d.params.id = nid; d.params.seed = nid;
+  const k1 = fogKey(d.params), e0 = fogStoreRead()[k0];
+  if (e0) fogStorePut(k1, e0.f, e0.s || [], e0.k, e0.l, e0.v);
+  /* what this computer keeps for the map it came from goes back to that map's saved fog, found doors and tokens, so opening
+     it again shows its saved state and nothing done since. Its lighting settings stay: a saved entry never held them. */
+  if (orig && orig.kind === "drawn") { if (typeof orig.fog === "string" && orig.fog) fogStorePut(k0, orig.fog, orig.found || [], orig.tokens || [], e0 && e0.l); else fogStoreDrop(k0); }
+  if (HOST.key === k0) { HOST.key = k1; LIVE_LC = null; }
+  if (typeof liveMapRekey === "function") liveMapRekey(k0, k1); /* a live table carries on: its areas, drawings and marks are this map's */
+  const re = t => { try { const r = JSON.parse(t); r.id = nid; return JSON.stringify(r); } catch { return t; } };
+  MED.undo = MED.undo.map(re); MED.redo = MED.redo.map(re);
+  if (medDraftOf === d) medSaveDraft();
+  drawMapDM(); if (HOST.on) hostSend(); if (typeof LIVE !== "undefined" && LIVE.role === "dm") { liveRefresh(); liveResumeSave(true); }
+}
+/* a saved map was renamed on its card: when it is the map on screen, the open map takes the name too (its record, the name
+   box, the editor's draft), so the next Save updates that entry instead of adding a copy. A name typed in the box and not
+   saved yet is left alone. Imported pictures keep their own Name box. */
+function mapOpenRenamed(c, m, was) {
+  const d = currentMap; if (!d || !c || !m || (curCampForMap() || {}).id !== c.id || mapNameKey(d.params.name) !== mapNameKey(was)) return;
+  const name = mapNameKey(m.name); if (!name) return;
+  if (d.kind === "drawn") {
+    if (m.kind !== "drawn" || d.id !== m.id) return;
+    d.rec.name = d.params.name = name; $("#mapName").value = name; drawMapDM();
+    /* the editor's undo and redo steps are whole records: they take the name too, or an undo would bring the old one back */
+    const re = t => { try { const r = JSON.parse(t); r.name = name; return JSON.stringify(r); } catch { return t; } };
+    MED.undo = MED.undo.map(re); MED.redo = MED.redo.map(re);
+    if (medDraftOf === d) medSaveDraft();
+    else try { const v = JSON.parse(localStorage.getItem(MED_LS) || "null"); if (v && v.rec && v.rec.id === d.id) { v.rec.name = name; localStorage.setItem(MED_LS, JSON.stringify(v)); } } catch { /* an older drawing of this map kept for Resume: only its name */ }
+  } else if (d.kind !== "image" && !m.kind && MAPSAVED.id === m.id && MAPSAVED.key === fogKey(d.params)) {
+    d.params.name = name; $("#mapName").value = name; drawMapDM();
+    try { const p = JSON.parse(localStorage.getItem(MAP_LAST_LS) || "null"); if (p && typeof p === "object") { p.name = name; localStorage.setItem(MAP_LAST_LS, JSON.stringify(p)); } } catch { /* only the refresh memory */ }
+  }
+}
 $("#mapSave").addEventListener("click", () => {
   const id = $("#mapCampaign").value; const c = Store.get(id);
   if (!c || !currentMap) { toast("Create a campaign first"); return; }
   c.maps = c.maps || [];
-  c.maps.unshift(mapEntryNow(c));
-  Store.save(c); toast(`Map saved to “${c.name}”`); if (activeId === id) renderTracker();
+  let entry = mapEntryNow(c), same = -1, from = null; /* from: the saved map a new copy came from (its exits go with it) */
+  /* names are compared as a map keeps them (MAP_NAME_MAX), so an older, longer saved name is still the same map */
+  const d = currentMap, drawn = d.kind === "drawn" && typeof d.id === "string" && !!d.id, name = mapNameKey(entry.name);
+  if (drawn) {
+    /* stage 5C: a drawn map's saved entry has the drawn map's own id, so the map on screen is that entry: saved again under
+       the same name it updates the entry (and stairs linked to it stay linked). Under a NEW name it is saved as a new map
+       with a new id, which the map on screen takes; the entry it came from is left exactly as it was (review, 2026-12-22). */
+    const mine = c.maps.findIndex(x => x && x.id === d.id);
+    if (mine < 0) entry = { ...entry, id: d.id };
+    else if (c.maps[mine].kind === "drawn" && mapNameKey(c.maps[mine].name) === name) same = mine;
+    else { from = c.maps[mine]; mapDrawnReId(d, entry.id, c.maps[mine]); }
+  } else {
+    /* of several saved copies with this name, the one that was opened or saved last */
+    const match = x => x && fogKey(x) === fogKey(entry) && mapNameKey(x.name) === name;
+    same = c.maps.findIndex(x => match(x) && x.id === MAPSAVED.id); if (same < 0) same = c.maps.findIndex(match);
+    if (same < 0) from = mapEntryFor(c, d);
+  }
+  /* the same map saved again updates its entry (with the fog and tokens now) instead of piling up copies (QA 2026-12-19) */
+  if (same >= 0) {
+    const old = c.maps[same], next = { ...entry, id: old.id };
+    const exits = mapExitsOf({ ...next, exits: old.exits }), gone = mapExitsOf(old).length - exits.length; if (exits.length) next.exits = exits; /* its exits stay on it, where they are; one that is off the map now (a drawn map made smaller) goes */
+    const kept = mapLinksCarry(c, old, next); /* links follow stairs that moved; an exit's link stays with the exit */
+    if (kept.links.length) next.links = kept.links;
+    if (!drawn && typeof old.name === "string" && old.name.length > name.length) next.name = old.name; /* an older, longer name is kept as it is */
+    c.maps[same] = next; mapLinksPrune(c); Store.save(c); mapSavedIs(next);
+    const lost = [...new Set(kept.lost)], lostEx = [...new Set(kept.lostExits)];
+    toast(`Map updated in “${c.name}”.` + (lost.length ? ` The stairs moved, so the link${lost.length > 1 ? "s" : ""} to ${lost.map(n => `“${n}”`).join(" and ")} ${lost.length > 1 ? "were" : "was"} removed.` : "")
+      + (gone > 0 ? ` ${gone === 1 ? "An exit is" : gone + " exits are"} no longer on the map and ${gone === 1 ? "was" : "were"} removed${lostEx.length ? `, with the link${lostEx.length > 1 ? "s" : ""} to ${lostEx.map(n => `“${n}”`).join(" and ")}` : ""}.` : ""));
+    if (activeId === id) renderTracker(); return;
+  }
+  /* a map saved under a new name starts with the exits of the map it came from, and none of its links (as a duplicate does) */
+  if (from) { const exits = mapExitsCopy(from, entry); if (exits.length) entry.exits = exits; }
+  /* an imported picture saved with another grid is a new saved map too (its squares are others): the exits of the save
+     with this picture and name go to the same spots on the picture; its links stay with that earlier save */
+  let grid = "";
+  if (!from && entry.kind === "image") {
+    const prev = c.maps.find(x => x && typeof x === "object" && x.kind === "image" && x.imgId === entry.imgId && mapNameKey(x.name) === name && fogKey(x) !== fogKey(entry)), had = prev ? mapExitsOf(prev).length : 0;
+    if (had) {
+      const exits = mapExitsRegrid(prev, entry), n = exits.length, links = mapLinksOf(c, prev).length; if (n) entry.exits = exits;
+      grid = ` as a new map, because its grid changed. ${n === had ? (n === 1 ? "Its 1 exit was" : "Its " + n + " exits were") : n + " of its " + had + " exits were"} copied to the same place${had === 1 ? "" : "s"} on the picture.` + (links ? ` The link${links > 1 ? "s" : ""} stay${links > 1 ? "" : "s"} with the earlier save: link the new map in Linked maps.` : "");
+    }
+  }
+  c.maps.unshift(entry); mapSavedIs(entry);
+  Store.save(c); toast(`Map saved to “${c.name}”` + grid); if (activeId === id) renderTracker();
 });
 /* World places: which place the map on screen belongs to (set when it's opened from the World tab) */
 const MAPLINK = { place: null };
@@ -850,7 +999,11 @@ $("#mapImportFile").addEventListener("change", async e => {
     if (m.fog) fogStorePut(fogKey(imgRecord(d)), m.fog, m.found || [], m.tokens);
     imgUse(d, `“${d.params.name}” loaded.`); return;
   }
-  if (m.kind === "drawn") { medStop(); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens); medOpen(m, `“${m.name}” loaded.`); return; }
+  if (m.kind === "drawn") {
+    for (const [k, url] of Object.entries(j.propPics && typeof j.propPics === "object" ? j.propPics : {})) { if (!/^prop-[\w-]+$/.test(k) || typeof url !== "string" || !url.startsWith("data:image/")) continue; try { const r = await loadImageCanvas(url); MED_PICS.set(k, r.cv); await MAPIMG.put(k, await canvasBlob(r.cv)); } catch { /* that picture stays an empty box */ } }
+    medStop(); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens); medOpen(m, `“${m.name}” loaded.`); return;
+  }
+  if (!["small", "medium", "large"].includes(m.size) || typeof m.theme !== "string") { toast("That map file is missing its size or theme, so it can't be opened."); return; } /* QA 2026-12-19 */
   setMapForm(m); if (m.fog) fogStorePut(fogKey(m), m.fog, m.found || [], m.tokens);
   mapShowBuild(); HOST.key = null; location.hash = "map"; renderMap(); toast(`“${m.name}” loaded.`);
 });
@@ -858,17 +1011,21 @@ async function imgOpenSaved(m) {
   let blob = null; try { blob = await MAPIMG.get(m.imgId); } catch { /* storage unavailable */ }
   if (!blob) { toast("This map's picture isn't on this computer. Use Import → Map file to load it."); return; }
   const loaded = await loadImageCanvas(blob), d = imageMapBuild(m, loaded.cv);
-  if (m.fog) fogStorePut(fogKey(imgRecord(d)), m.fog, m.found || [], m.tokens);
+  fogSeedFromSaved(m, fogKey(imgRecord(d)));
   imgUse(d);
 }
 // exporting
-function mapFogForExport(key) { if (HOST.fog && HOST.key === key) return { fog: fogEncode(HOST.fog), found: [...HOST.found] }; const e = fogStoreRead()[key]; return e ? { fog: e.f, found: e.s || [] } : {}; }
+function mapFogForExport(key) { if (HOST.fog && HOST.key === key) return { fog: fogEncode(HOST.fog), found: [...HOST.found], tokens: JSON.parse(JSON.stringify(HOST.tokens || [])) }; const e = fogStoreRead()[key]; return e ? { fog: e.f, found: e.s || [], tokens: e.k || [] } : {}; }
 $("#mapExportFile").addEventListener("click", async () => {
   const d = currentMap; if (!d) return;
   if (d.kind === "image") {
     const rec = imgRecord(d), image = await new Promise(res => { const r = new FileReader(); canvasBlob(d.img).then(b => { r.onload = () => res(r.result); r.readAsDataURL(b); }); });
     saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...rec, ...mapFogForExport(fogKey(rec)) }, image }));
-  } else if (d.kind === "drawn") { const rec = drawnRecord(d); saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...rec, ...mapFogForExport(fogKey(rec)) } })); }
+  } else if (d.kind === "drawn") {
+    const rec = drawnRecord(d), propPics = {}; /* QA 2026-12-19: uploaded furniture pictures travel with the file */
+    for (const k of new Set((rec.props || []).filter(p => p.k === "img").map(p => p.img))) { const cv = MED_PICS.get(k); if (cv) propPics[k] = cv.toDataURL("image/png"); }
+    saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...rec, ...mapFogForExport(fogKey(rec)) }, propPics }));
+  }
   else saveFile(mapFileName() + ".forgemap.json", JSON.stringify({ app: "dmforge-map", v: 1, made: new Date().toISOString(), map: { ...d.params, ...mapFogForExport(fogKey(d.params)) } }));
   toast("Map file downloaded.");
 });
@@ -912,20 +1069,27 @@ const HOST = { ch: null, up: null, win: null, on: false, tv: false, key: null, f
   show: "map", handout: null, enc: null /* {cid, eid}: the fight whose turn order is on the TV */, tokens: [], tokDrag: null };
 function drawMapDM() {
   if (!currentMap) return;
-  const cv = $("#mapCanvas"), d = currentMap; $("#mapOverlay").parentElement.style.width = (MAPUI.zoom * 100) + "%"; // the stage grows; the canvas fills it
+  const cv = $("#mapCanvas"), d = currentMap;
+  /* another map, or a window of another size: never left smaller than the whole map. Only then: the fit also moves a little
+     with the zoom row's height, and the map must not resize itself under a finger for that */
+  if ($("#mapWrap").clientWidth && (MAPUI.fitMap !== d || MAPUI.fitWin !== innerWidth + "x" + innerHeight)) { MAPUI.fitMap = d; MAPUI.fitWin = innerWidth + "x" + innerHeight; if (MAPUI.zoom < 1) MAPUI.zoom = Math.max(MAPUI.zoom, mapZoomFit()); } /* not while the tab is hidden: there is no area to fit to */
+  const area = mapStageSize(); // the stage grows; the canvas fills it
   $("#mapPreviewDungeon").hidden = d.kind === "image" && !d.walls.length;
   // draw at the size it's shown, so zooming in stays sharp
-  const shown = Math.max(300, ($("#mapWrap").clientWidth - 20) * MAPUI.zoom) * (window.devicePixelRatio || 1);
+  const shown = Math.max(300, (area.w || $("#mapWrap").clientWidth - 20) * MAPUI.zoom) * (window.devicePixelRatio || 1);
   const scale = Math.min(4, Math.max(1, Math.ceil((shown / (d.W * CS)) * 4) / 4));
   const f=hostEnc();
   drawDungeon(cv, d, $("#mapGrid").checked, { fog: hostOn() ? HOST.fog : null, found: HOST.found, scale, tokens: hostOn() ? tokenView() : [], bossMarkers:bossMapMarkers(d,f?.e,false) });
-  mapOverlayDraw(); fogKeyButtons();
+  mapOverlayDraw(); fogKeyButtons(); mapZoomUi();
   liveRefresh(); /* the live table: map, fog and token changes all come through here */
+  mapFloorsSoon(); /* stage 5C: Build's Floors box follows the map on screen */
 }
 /* ---- reading the map: hover a room <-> its key entry, click to jump, zoom and drag ---- */
 /* liveTool: the live table's DM tool ("measure", "area", or null); while set, presses on the hosted map measure or place a spell area instead of painting fog or dragging tokens */
-const MAPUI = { zoom: 1, hover: null, pan: null, drag: null, liveTool: null };
-const MAP_ZOOMS = [1, 1.5, 2, 3];
+const MAPUI = { zoom: 1, hover: null, pan: null, drag: null, liveTool: null, zt: 0, pinch: null, touches: new Set(), tap: null, touchUndo: null, touchMed: null };
+/* − and + step through these multiples of the whole-map fit, on the DM's map and on the players' (03h): 100% = the whole map */
+const ZOOM_STOPS = [1, 1.25, 1.5, 2, 3, 4, 6, 8];
+const MAP_ZOOM_MAX = 3, MAP_ZOOM_FLOOR = .25;
 function mapRoomAt(c) { const d = currentMap; if (!d || !c || !c.inGrid) return null; if (d.kind === "image") return d.rooms.find(o => o.cx === c.x && o.cy === c.y) || null; const r = d.rid[c.y * d.W + c.x]; return r < 0 ? null : d.rooms.find(o => d.rid[o.cy * d.W + o.cx] === r) || null; }
 function mapSetHover(num) {
   if (MAPUI.hover === num) return; MAPUI.hover = num;
@@ -937,7 +1101,8 @@ function mapOverlayDraw() {
   ov.width = cv.width; ov.height = cv.height; const g = ov.getContext("2d"), k = cv.width / (d.W * CS); g.setTransform(k, 0, 0, k, 0, 0);
   g.save(); const room = mapOverlayRoom(g, d); g.restore();
   if (room !== "image" && MED.on) medOverlay();
-  if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveLightDraw(g); g.setTransform(k, 0, 0, k, 0, 0); liveAreasDraw(g); liveRulersDraw(g); liveBubblesDraw(g); } /* the live table's spell areas, rulers and dice bubbles: the DM's own and the players' */
+  g.setTransform(k, 0, 0, k, 0, 0); mapExitsDraw(g); /* the DM's own markers for this saved map's exits (03n): this canvas is never sent or exported */
+  if (LIVE.role === "dm") { g.setTransform(k, 0, 0, k, 0, 0); liveLightDraw(g); g.setTransform(k, 0, 0, k, 0, 0); liveAreasDraw(g); liveDrawsDraw(g); liveRulersDraw(g); liveBubblesDraw(g); liveBringDraw(g); } /* the live table's spell areas, rulers and dice bubbles: the DM's own and the players' */
 }
 function mapOverlayRoom(g, d) {
   const o = MAPUI.hover && d.rooms.find(r => r.num === MAPUI.hover); if (!o) return;
@@ -951,20 +1116,175 @@ function mapOverlayRoom(g, d) {
   }
   g.stroke();
 }
-function mapZoom(z) {
-  const w = $("#mapWrap"), cx = (w.scrollLeft + w.clientWidth / 2) / w.scrollWidth, cy = (w.scrollTop + w.clientHeight / 2) / w.scrollHeight;
-  MAPUI.zoom = z; drawMapDM();
-  w.scrollLeft = cx * w.scrollWidth - w.clientWidth / 2; w.scrollTop = cy * w.scrollHeight - w.clientHeight / 2;
+/* ---- zoom (2026-12-22). MAPUI.zoom is the map's width as a share of the map area's width: 1 is "as wide as the area".
+   It goes from the whole map fitting (mapZoomFit, never under 25%) up to 300%. A choice for this visit: never saved,
+   and nothing made for players or the TV reads it (they are drawn from the map's data on their own canvases). ---- */
+/* The map area's own size, inside its border and padding, WITHOUT the room its scrollbars take (they are 10 px wide
+   where scrollbars take room, as on Windows). clientWidth and clientHeight shrink while a scrollbar shows, so a fit worked
+   out from them on a zoomed-in map was a little too small, and the readout then missed 100%. */
+function mapArea() {
+  const w = $("#mapWrap"), cs = getComputedStyle(w), n = k => parseFloat(cs[k]) || 0, bb = cs.boxSizing === "border-box";
+  if (!w.clientWidth) return { w: 0, h: 0, cap: 0 };
+  const bw = bb && n("width") ? n("width") : w.offsetWidth, bh = bb && n("height") ? n("height") : w.offsetHeight; /* the exact (fractional) box where the style gives it */
+  const px = n("paddingLeft") + n("paddingRight") + (bb || bw === w.offsetWidth ? n("borderLeftWidth") + n("borderRightWidth") : 0), py = n("paddingTop") + n("paddingBottom") + (bb || bh === w.offsetHeight ? n("borderTopWidth") + n("borderBottomWidth") : 0);
+  return { w: Math.max(0, Math.floor((bw - px) * 100) / 100), h: Math.max(0, bh - py), cap: n("maxHeight"), pad: py };
 }
-$("#mapZoomIn").addEventListener("click", () => mapZoom(MAP_ZOOMS.find(z => z > MAPUI.zoom) || MAPUI.zoom));
-$("#mapZoomOut").addEventListener("click", () => mapZoom([...MAP_ZOOMS].reverse().find(z => z < MAPUI.zoom) || 1));
-$("#mapFit").addEventListener("click", () => mapZoom(1));
+/* The stage's width: the zoom times the area's width, in pixels, so a scrollbar coming or going never changes what Fit
+   means. Up to the area's own width it is also never wider than the box that is really showing (min(…, 100%)): a map
+   taller than the area brings a scrollbar down the side, which takes 10 px of the width where scrollbars take room, and
+   the map must not then scroll sideways as well and lose its right edge. */
+function mapStageSize() {
+  const a = mapArea(), st = $("#mapOverlay").parentElement, z = MAPUI.zoom, px = (z * a.w) + "px"; MAPUI.areaW = a.w;
+  st.style.width = !a.w ? (z * 100) + "%" : z <= 1 ? `min(${px}, 100%)` : px; return a;
+}
+function mapZoomFit() {
+  const a = mapArea(), w = $("#mapWrap"), d = currentMap; if (!d || !a.w) return 1;
+  const full = a.w * (d.H * CS + TOP) / (d.W * CS); /* the map's height at 100% */
+  const run = typeof MAPMODE !== "undefined" && MAPMODE.m === "run", cap = a.cap;
+  let room;
+  if (cap > 0) room = cap - a.pad; /* Run on a phone: the area is as tall as it is allowed to be */
+  else if (run) room = a.h; /* Run: the area beside the tools */
+  else { const h = document.querySelector("header"), t = w.parentElement.querySelector(".map-tools"); room = innerHeight - (h ? h.offsetHeight : 0) - (t ? t.offsetHeight : 0) - 28; } /* Build: the screen under the header and the zoom row */
+  return clamp((room - 2) / full, MAP_ZOOM_FLOOR, 1);
+}
+let mapResizeT = 0;
+window.addEventListener("resize", () => { clearTimeout(mapResizeT); mapResizeT = setTimeout(() => { if (currentMap && $("#mapWrap").clientWidth) drawMapDM(); }, 150); }); /* the fit follows the window */
+/* the readout and the ends of − and + */
+function mapZoomUi() {
+  const v = $("#mapZoomVal"), o = $("#mapZoomOut"), i = $("#mapZoomIn"), z = MAPUI.zoom, lo = currentMap ? mapZoomFit() : 1, pct = Math.round(z / lo * 100), txt = pct + "%"; /* against the fit: 100% is the whole map, as on the players' screen */
+  if (v && v.textContent !== txt) v.textContent = txt;
+  const had = document.activeElement, end = (b, off, other) => { if (b.disabled === off) return; b.disabled = off; if (off && had === b && !other.disabled) other.focus({ preventScroll: true }); };
+  const atLo = pct <= 100 /* whatever reads 100% (or less) has − off */, atHi = z >= MAP_ZOOM_MAX - .004;
+  o.disabled = o.disabled && atLo; i.disabled = i.disabled && atHi; /* switch on first, so the focus has somewhere to go */
+  end(o, atLo, i); end(i, atHi, o);
+}
+/* The one way the zoom changes. at: the point on screen ({x, y}) that keeps the same spot of the map under it (the
+   pointer, the middle of a pinch; with fx/fy the spot is given, so a pinch also pans); without it, the middle of the area.
+   quick: a wheel tick or a finger move. The stage is resized at once (the browser stretches the last drawing) and the
+   map is drawn again at its new size when the gesture has been quiet for a moment, not on every tick. */
+function mapZoomTo(z, at, quick) {
+  if (!currentMap) return;
+  const w = $("#mapWrap"), cv = $("#mapCanvas"), lo = mapZoomFit();
+  z = clamp(+z || 1, lo, MAP_ZOOM_MAX); if (Math.abs(z / lo - 1) < .005 && !(quick && z > MAPUI.zoom)) z = lo; /* not a gesture on its way up: a slow pinch moves less than that at a time */ else if (Math.abs(z - 1) < .004) z = 1; /* what would read 100% is the fit itself */
+  const r0 = cv.getBoundingClientRect(), wr = w.getBoundingClientRect();
+  const ax = at ? at.x : wr.left + w.clientLeft + w.clientWidth / 2, ay = at ? at.y : wr.top + w.clientTop + w.clientHeight / 2;
+  const fx = at && at.fx != null ? at.fx : (ax - r0.left) / (r0.width || 1), fy = at && at.fy != null ? at.fy : (ay - r0.top) / (r0.height || 1);
+  clearTimeout(MAPUI.zt);
+  if (z !== MAPUI.zoom) {
+    MAPUI.zoom = z; mapStageSize(); mapZoomUi();
+    if (quick) MAPUI.zt = setTimeout(drawMapDM, 140); else drawMapDM();
+  } else if (quick) MAPUI.zt = setTimeout(drawMapDM, 140);
+  let r = cv.getBoundingClientRect(); w.scrollLeft += r.left + fx * r.width - ax; w.scrollTop += r.top + fy * r.height - ay;
+  if (!at) { mapZoomShow(z === lo); return; }
+  /* what the map area couldn't scroll itself (Build, where the box grows with the map; Run's column on a phone) */
+  r = cv.getBoundingClientRect(); const dy = r.top + fy * r.height - ay; if (Math.abs(dy) < 1) return;
+  const col = typeof MAPMODE !== "undefined" && MAPMODE.m === "run" ? document.querySelector("#view-map>.layout") : null;
+  if (col) col.scrollTop += dy; else window.scrollBy(0, dy);
+}
+/* Build, after a button: the page may be scrolled far down a zoomed map, and a smaller map would be left above the
+   screen. Bring it back under the zoom row when little of it shows, or (whole) when the whole map is asked for. */
+function mapZoomShow(whole) {
+  if (typeof MAPMODE === "undefined" || MAPMODE.m !== "build") return;
+  const w = $("#mapWrap"), t = w.parentElement.querySelector(".map-tools"); if (!t) return;
+  const r = w.getBoundingClientRect(), top = t.getBoundingClientRect().bottom + 8, seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, top);
+  if (whole ? r.top < top - 1 || r.bottom > innerHeight : seen < Math.min(r.height, 120)) window.scrollBy(0, r.top - top);
+}
+function mapZoom(z) { mapZoomTo(z); }
+/* − and +: the whole map (100%), then ZOOM_STOPS times the fit (125, 150, 200 ... %) for as long as that is under
+   MAP_ZOOM_MAX, which is the last stop */
+function mapZoomStep(dir) {
+  const lo = mapZoomFit(), z = MAPUI.zoom, stops = [...ZOOM_STOPS.map(s => s * lo).filter(s => s < MAP_ZOOM_MAX - .004), MAP_ZOOM_MAX];
+  mapZoomTo(dir > 0 ? stops.find(s => s > z + .004) || MAP_ZOOM_MAX : [...stops].reverse().find(s => s < z - .004) || lo);
+}
+/* the readout is against the fit, and in Build the fit moves with the header's and the zoom row's height (the header
+   shrinks when the page scrolls): the number and the ends of − and + follow, the map itself stays as it is */
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(() => { if (currentMap && $("#mapWrap").clientWidth) mapZoomUi(); }); for (const el of [document.querySelector("header"), document.querySelector(".map-tools")]) if (el) ro.observe(el);
+  /* the map area itself: the stage is sized in pixels (mapStageSize), so it follows the area when the layout changes without a window resize */
+  let t = 0; new ResizeObserver(() => { if (!currentMap || !$("#mapWrap").clientWidth) return; const was = MAPUI.areaW; mapStageSize(); mapZoomUi(); if (Math.abs(MAPUI.areaW - was) > .5) { clearTimeout(t); t = setTimeout(drawMapDM, 150); } }).observe($("#mapWrap"));
+}
+$("#mapZoomIn").addEventListener("click", () => mapZoomStep(1));
+$("#mapZoomOut").addEventListener("click", () => mapZoomStep(-1));
+$("#mapFit").addEventListener("click", () => mapZoomTo(mapZoomFit()));
+/* Ctrl + wheel (Cmd on a Mac; a trackpad pinch arrives the same way) zooms toward the pointer. A plain wheel is left
+   alone and scrolls as ever; only the zooming one is kept from the browser, which would zoom the whole page. */
+$("#mapWrap").addEventListener("wheel", e => {
+  if (!(e.ctrlKey || e.metaKey) || !currentMap) return;
+  e.preventDefault();
+  const dy = clamp(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY, -240, 240);
+  mapZoomTo(MAPUI.zoom * Math.exp(-dy * .002), { x: e.clientX, y: e.clientY }, true);
+}, { passive: false });
+/* + and − zoom, 0 fits: with the focus in the map area or the zoom row, never while typing, never with Ctrl, Alt or Cmd
+   (the browser's own zoom, the editor's undo). The editor and the exit picker use other keys. */
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !currentMap) return;
+  const t = e.target; if (!t || !t.closest || !t.closest("#mapWrap, .map-tools") || t.closest("input, textarea, select, [contenteditable]")) return;
+  if (e.key === "+" || e.key === "=") mapZoomStep(1); else if (e.key === "-" || e.key === "_" || e.key === "−") mapZoomStep(-1); else if (e.key === "0") mapZoomTo(mapZoomFit()); else return;
+  e.preventDefault();
+});
+/* ---- two fingers on the map zoom it. Whatever the first finger started is dropped, and until every finger is up no
+   touch reaches the map's other handlers. These listeners are registered before every other press on the map (the exit
+   picker's and the editor's included). ---- */
+function mapPinchDrop() {
+  if (MAPUI.pan) { MAPUI.pan = null; $("#mapWrap").classList.remove("panning"); }
+  if (MAPUI.drag) { const g = MAPUI.drag; MAPUI.drag = null; if (g.o && g.moved) { g.o.cx = g.o.x = g.x; g.o.cy = g.o.y = g.y; } } /* a room number being moved on an imported picture goes back */
+  /* fog and tokens: the stroke, the box, the room reveal or the token's move is taken back from the snapshot it made */
+  fogDrag = null; HOST.tokDrag = null; MAPUI.tap = null; /* a press that was waiting for its finger to lift does nothing */
+  if (HOST.undo.length && HOST.undo[HOST.undo.length - 1] !== MAPUI.touchUndo) fogUndoNow();
+  /* the map editor: a drag is forgotten, a moved thing goes back, a one-tap change is undone */
+  if (typeof MED !== "undefined" && MED.on) {
+    if (MED.drag && MED.drag.t === "select" && MED.drag.moved) medUp();
+    MED.drag = null;
+    /* the editor's undo list is capped (80), so its length can't tell whether the finger changed anything: count the edits */
+    const m = MAPUI.touchMed;
+    if (m) { for (let n = Math.min(MED.edits - m.edits, MED.undo.length); n > 0; n--) medUndo(true); MED.undo = m.undo; MED.redo = m.redo; MED.poly = m.poly; MAPUI.touchMed = null; medApply(); medUI(); } /* Undo, Redo and a shape's corners as they were before the touch */
+  }
+  if (typeof MAPEXIT !== "undefined") MAPEXIT.down = null; /* no exit is placed */
+  /* the live table's ruler, spell area and drawing */
+  if (typeof LIVE_DM_RULER !== "undefined" && LIVE_DM_RULER) liveDmRulerEnd();
+  if (typeof LIVE_DM_AREA !== "undefined" && LIVE_DM_AREA) LIVE_DM_AREA = null;
+  if (typeof liveDmDrawEnd === "function") liveDmDrawEnd(null, false);
+  drawMapDM();
+}
+function mapPinchStart(e) {
+  const [a, b] = e.targetTouches, r = $("#mapCanvas").getBoundingClientRect(), mx = (a.clientX + b.clientX) / 2, my = (a.clientY + b.clientY) / 2;
+  if (!MAPUI.pinch) { MAPUI.pinch = {}; mapPinchDrop(); }
+  Object.assign(MAPUI.pinch, { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, z: MAPUI.zoom, fx: (mx - r.left) / (r.width || 1), fy: (my - r.top) / (r.height || 1) });
+}
+for (const ev of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) $("#mapCanvas").addEventListener(ev, e => {
+  if (e.pointerType !== "touch") return;
+  const T = MAPUI.touches;
+  if (ev === "pointerdown") {
+    if (e.isPrimary) T.clear();
+    if (!T.size) { MAPUI.pinch = null; MAPUI.touchUndo = HOST.undo[HOST.undo.length - 1] || null; MAPUI.tap = null; MAPUI.touchMed = typeof MED !== "undefined" && MED.on ? { edits: MED.edits, undo: MED.undo.slice(), redo: MED.redo.slice(), poly: MED.poly.slice() } : null; } /* where things stood before the first finger */
+    T.add(e.pointerId);
+    if (T.size >= 2 && !MAPUI.pinch) { MAPUI.pinch = {}; mapPinchDrop(); }
+    if (MAPUI.pinch) e.stopImmediatePropagation();
+    return;
+  }
+  const pin = MAPUI.pinch;
+  if (ev !== "pointermove") { T.delete(e.pointerId); if (!T.size) MAPUI.pinch = null; }
+  if (pin) e.stopImmediatePropagation();
+}, true);
+$("#mapCanvas").addEventListener("touchstart", e => { if (e.targetTouches.length < 2 || !currentMap) return; if (e.cancelable) e.preventDefault(); mapPinchStart(e); }, { passive: false });
+$("#mapCanvas").addEventListener("touchmove", e => {
+  const g = MAPUI.pinch; if (!g || e.targetTouches.length < 2) return;
+  if (e.cancelable) e.preventDefault(); /* not the browser's own pinch or scroll */
+  if (!g.d) mapPinchStart(e);
+  const [a, b] = e.targetTouches;
+  mapZoomTo(g.z * (Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1) / g.d, { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, fx: g.fx, fy: g.fy }, true);
+}, { passive: false });
+for (const ev of ["touchend", "touchcancel"]) $("#mapCanvas").addEventListener(ev, e => { if (MAPUI.pinch && e.targetTouches.length < 2) MAPUI.pinch.d = 0; /* one finger left: it does nothing until it is lifted */ });
 $("#mapCanvas").addEventListener("pointermove", e => {
   if (MAPUI.drag) { imgMove(e); return; }
   if (MAPUI.pan) { const p = MAPUI.pan, dx = e.clientX - p.x, dy = e.clientY - p.y; if (Math.abs(dx) + Math.abs(dy) > 4) p.moved = true; $("#mapWrap").scrollLeft = p.sl - dx; $("#mapWrap").scrollTop = p.st - dy; return; }
   const o = mapRoomAt(canvasCell(e)); mapSetHover(o ? o.num : null);
 });
 $("#mapCanvas").addEventListener("pointerleave", () => { if (!MAPUI.pan) mapSetHover(null); });
+/* Build's Add an exit and Move (03n-map-floors.js): the next tap on the map picks the square. Registered before every
+   other press on the map (the editor's included), so the press does nothing else. The default isn't prevented, so on a
+   phone a swipe that starts on the map still scrolls the page (and then places nothing). */
+for (const ev of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) $("#mapCanvas").addEventListener(ev, e => { if (mapExitPick(e)) e.stopImmediatePropagation(); }, true);
 $("#mapCanvas").addEventListener("pointerdown", e => {
   if (hostOn() || e.button !== 0) return; // while hosting, the mouse paints fog instead
   if (imgPlaceOn()) { imgDown(e); return; }
@@ -993,8 +1313,10 @@ function fogKeyButtons() {
 }
 function hostLoad(d) {
   const key = fogKey(d.params); if (HOST.key === key && HOST.fog) return;
-  const saved = fogLoadLocal(key);
+  const saved = fogLoadLocal(key), hadParty = (HOST.tokens || []).some(t => t.kind === "pc");
   HOST.key = key; HOST.fog = saved ? saved.fog : fogNew(d); HOST.found = saved ? saved.found : new Set(); HOST.undo = []; HOST.tokens = saved && saved.tokens ? saved.tokens : []; HOST.light = saved ? saved.light : liveLightSettings(null); HOST.seen = saved ? saved.seen : {}; LIVE_LC = null; LIVE_VIEW_AS = ""; tokListRender();
+  /* QA 2026-12-19: a new map while the table is live: tell the DM the party isn't on it yet */
+  if (hadParty && typeof LIVE !== "undefined" && LIVE.role === "dm" && !HOST.tokens.some(t => t.kind === "pc") && ((curCampForMap() || {}).party || []).some(p => p.name)) toast("The party isn't on this new map yet. Press Add party tokens under Tokens to put them on it.");
   if (HOST.on) hostSend();
 }
 function hostStatus() {
@@ -1027,7 +1349,7 @@ function hostFrameCanvas() {
     if (cv) { const f = hostEnc(); if (f) tvDrawInitStrip(cv, tvInitRows(f.c, f.e, { conds: true }), f.e.round); return cv; }
   }
   const f = hostEnc();
-  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: liveTvFog(currentMap), found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenPublic(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); livePublicOverlay(cv, currentMap); /* the live table's spell areas players can see */ }
+  if (currentMap) { cv = document.createElement("canvas"); drawDungeon(cv, currentMap, $("#mapGrid").checked, { player: true, fog: liveTvFog(currentMap), found: HOST.found, numbers: HOST.numbers, scale: 2, tokens: tokenPublic(), bossMarkers:bossMapMarkers(currentMap,f?.e,true) }); liveTvDimPaint(cv, currentMap); /* dim light, where the party sees it */ livePublicOverlay(cv, currentMap); /* the live table's spell areas players can see */ }
   if (f) { const rows = tvInitRows(f.c, f.e, { conds: true }); if (cv) tvDrawInitStrip(cv, rows, f.e.round); else cv = tvInitBoard(rows, f.e.round); bossDrawClocks(cv,f.e); }
   if (!cv) { cv = document.createElement("canvas"); cv.width = 1920; cv.height = 1080; const g = cv.getContext("2d"); g.fillStyle = "#0b0a09"; g.fillRect(0, 0, 1920, 1080); } // nothing to show yet: a dark screen
   return cv;
@@ -1055,7 +1377,8 @@ function tvInitRows(c, e, o = {}) {
   // Shared-turn companions are displayed with the owner without adding an initiative step.
   const rows=encOrder(c,e).flatMap(row=>row.foe?[row]:[row,...e.enemies.filter(m=>m.summoned?.duringOwner&&encounterAllyOwner(m)===row.key&&encounterCreaturePresent(m,e,c))
     .map(m=>({key:m.id,name:m.name,foe:true,ally:true,ownerTurn:row.key}))]);
-  return rows.map(row => {
+  /* an enemy the DM has hidden (m.hidden) is in nobody's turn order until revealed: not on the TV, players' phones or the live table */
+  return rows.filter(row => !(row.foe && e.enemies.find(x => x.id === row.key)?.hidden)).map(row => {
     const m = row.foe ? e.enemies.find(x => x.id === row.key) : null;
     const state = !m ? "" : m.hp <= 0 ? "Down" : m.hp <= m.max / 2 ? "Bloodied" : "";
     const alias = m && (HOST.tokens || []).find(t => t.foeId === m.id && typeof t.alias === "string"); /* a disguised foe keeps its disguise in the turn order too */
@@ -1117,6 +1440,9 @@ function handoutWriting(title, text) {
   const wrap = f => { meas.font = `italic ${f}px 'Crimson Pro', Georgia, serif`; const out = []; String(text).split(/\n/).forEach(par => { let line = ""; par.split(/\s+/).forEach(w => { const t = line ? line + " " + w : w; if (meas.measureText(t).width > W - 2 * M && line) { out.push(line); line = w; } else line = t; }); out.push(line); }); return out; };
   let fs = 60, lines = wrap(fs);
   while (fs > 22 && top + lines.length * fs * 1.4 > MAXH - M) { fs -= 2; lines = wrap(fs); }
+  /* QA 2026-12-19: a letter too long for one screen is cut at the last line that fits, and the DM is told */
+  const fit = Math.max(1, Math.floor((MAXH - M - top) / (fs * 1.4)));
+  if (lines.length > fit) { lines = lines.slice(0, fit); lines[fit - 1] = lines[fit - 1].replace(/\s*\S*$/, "") + " …"; toast("That handout is too long for one screen, so it was cut off. Split it into two handouts."); }
   const H = Math.max(900, Math.min(MAXH, Math.round(top + lines.length * fs * 1.4 + M)));
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
   g.fillStyle = "#e9dcbd"; g.fillRect(0, 0, W, H);
@@ -1155,11 +1481,15 @@ function refreshHostedTokens() {
 function tokenView() { // tokens with the fight-on-TV state (Bloodied/Down) for monsters, and their condition markers' names (marks)
   const f = (LIVE.role === "dm" && typeof liveTableFight === "function" && liveTableFight()) || hostEnc(), enemies = f?.e.enemies || [], c = curCampForMap(), mf = tokMarkFight(c); /* the live table's fight even when it isn't on the TV */
   return mapCampaignTokens().map(t => {
-    const foe = t.kind !== "foe" ? null : t.foeId
-      ? (t.encounterId === f?.e.id && enemies.find(m => m.id === t.foeId))
+    const foe = t.kind !== "foe" ? null : t.foeId /* a token from a fight that isn't on the TV follows its own fight (2026-12-19) */
+      ? (t.encounterId === f?.e.id ? enemies : (t.encounterId && c && findEnc(c, t.encounterId) || {}).enemies || []).find(m => m.id === t.foeId)
       : enemies.find(m => m.name === t.name) || enemies.find(m => m.name === tokBase(t.name));
     const state = !foe ? "" : foe.hp <= 0 ? "Down" : foe.hp <= foe.max / 2 ? "Bloodied" : "";
-    return { ...t, state, marks: tokMarkNames(t, c, mf) };
+    /* a token of an enemy the DM hid stays hidden whichever map it is on (hiding only edits the open map's tokens) */
+    /* QA 2026-12-19: a token hidden only because its enemy was hidden follows that enemy, so revealing the enemy on another map shows it here; a token with no link follows the enemy of the same name */
+    const link = t.kind === "foe" && t.foeId && t.encounterId ? findEnc(c, t.encounterId)?.enemies.find(m => m.id === t.foeId) : null;
+    const hid = (t.hidden && !(t.hiddenByFoe && link && !link.hidden)) || !!link?.hidden || !!foe?.hidden;
+    return { ...t, state, hidden: hid ? true : undefined, marks: tokMarkNames(t, c, mf) };
   });
 }
 /* the tokens every player-facing picture may show (the TV, the Player Display): never one the DM has hidden */
@@ -1177,7 +1507,9 @@ function tokFree(tx, ty) { // the nearest floor square to (tx,ty) without a toke
 function tokAdd(name, kind, room, source = {}) {
   const d = currentMap; if (!d || !name) return;
   const o = (room && d.rooms.find(r => r.num === room)) || d.rooms[0], [x, y] = o ? tokFree(o.cx, o.cy) : tokFree(d.W >> 1, d.H >> 1);
-  HOST.tokens.push({ id: uid("t"), name: tokName(String(name).slice(0, 36)), kind, x, y, campaignId: curCampForMap()?.id || null, ...source });
+  const tok = { id: uid("t"), name: tokName(String(name).slice(0, 36)), kind, x, y, campaignId: curCampForMap()?.id || null, ...source };
+  if (source.foeId && source.encounterId) { const enc = findEnc(curCampForMap(), source.encounterId); if (enc?.enemies.find(m => m.id === source.foeId)?.hidden) tok.hidden = true; } /* a hidden enemy's token starts hidden */
+  HOST.tokens.push(tok);
 }
 /* a name already on the map gets numbered: the first "Goblin" becomes "Goblin 1", the next is "Goblin 2" (2026-11-24) */
 const tokBase = n => String(n).replace(/ \d+$/, "");
@@ -1201,12 +1533,37 @@ $("#tokParty").addEventListener("click", () => {
   if (!add.length) { toast(party.length ? "The party's tokens are already on the map." : "Add heroes to this campaign's party first."); return; }
   add.forEach(p => tokAdd(p.name, "pc", null, { partyId: p.id })); tokChanged();
 });
-$("#tokFight").addEventListener("click", () => {
-  const f = hostEnc(); if (!f) { toast("Put a fight on the TV first: 📺 Show on TV in Encounters, or ⚔ Run this fight in the Room Key."); return; }
+/* which fight "+ Fight" takes its monsters from (2026-12-19, owner: it shouldn't need the TV): the fight on the TV, else the
+   map campaign's running fight (the latest started), else its one unfinished encounter; with several unfinished ones the DM picks */
+function tokFightPick(done) {
+  if (!currentMap) { toast("Open a map first."); return; }
+  const c = curCampForMap(), tv = hostEnc();
+  if (tv && (!c || tv.c.id === c.id)) { done(tv); return; }
+  if (!c) { toast("Choose a campaign under Save to campaign, or put a fight on the TV."); return; }
+  const open = (c.encounters || []).filter(e => e && e.status !== "Done" && (e.enemies || []).length);
+  const live = open.filter(e => e.status === "Active").sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+  if (live.length) { done({ c, e: live[0] }); return; }
+  if (open.length === 1) { done({ c, e: open[0] }); return; }
+  if (!open.length) { toast("This campaign has no fight with monsters yet. Add one under Encounters in the Tracker."); return; }
+  const dlg = document.createElement("dialog"); dlg.className = "tok-fight-pick"; dlg.setAttribute("aria-labelledby", "tokFightPickH");
+  dlg.innerHTML = `<h3 id="tokFightPickH">Add which fight's monsters?</h3><div style="display:flex;flex-direction:column;gap:6px">${open.map(e => `<button class="btn" type="button" data-tokfight="${esc(e.id)}">${esc(e.name || "Encounter")} <span class="muted">(${e.enemies.length})</span></button>`).join("")}</div><div class="row" style="margin-top:10px"><button class="btn sm" type="button" data-tokfight="">Cancel</button></div>`;
+  dlg.addEventListener("click", ev => {
+    const b = ev.target.closest && ev.target.closest("[data-tokfight]"); if (!b) return;
+    const e = b.dataset.tokfight && findEnc(c, b.dataset.tokfight); dlg.close();
+    if (e) done({ c, e });
+  });
+  dlg.addEventListener("close", () => dlg.remove(), { once: true });
+  document.body.append(dlg); dlg.showModal();
+}
+$("#tokFight").addEventListener("click", () => tokFightPick(tokAddFight));
+function tokAddFight(f) {
+  if (!currentMap) return;
   const tokens = mapCampaignTokens();
   const add = f.e.enemies.filter(m => encounterCreaturePresent(m, f.e, f.c) && !tokens.some(t => t.kind === "foe" && (t.foeId ? t.foeId === m.id : t.name === m.name || tokBase(t.name) === m.name)));
+  if (!add.length) { toast("This fight's monsters are already on the map."); return; }
   add.forEach(m => tokAdd(m.name, "foe", f.e.room, { encounterId: f.e.id, foeId: m.id })); tokChanged();
-});
+  toast(`Added ${add.length} monster token${add.length === 1 ? "" : "s"} from ${f.e.name || "the fight"}.`);
+}
 $("#tokAdd").addEventListener("click", () => { const n = $("#tokName").value.trim(); if (!n) { toast("Type a name for the token"); return; } tokAdd(n, $("#tokKind").value); $("#tokName").value = ""; tokChanged(); });
 $("#tokList").addEventListener("click", e => {
   const del = e.target.closest("[data-tokdel]");
@@ -1214,7 +1571,7 @@ $("#tokList").addEventListener("click", e => {
   const marks = e.target.closest("[data-tokmarks]");
   if (marks) { liveCondOpen(marks.dataset.tokmarks); return; }
   const hide = e.target.closest("[data-tokhide]");
-  if (hide) { const t = HOST.tokens.find(x => x.id === hide.dataset.tokhide); if (t) { if (t.hidden) delete t.hidden; else t.hidden = true; tokChanged(); } return; }
+  if (hide) { const t = HOST.tokens.find(x => x.id === hide.dataset.tokhide); if (t) { const on = !t.hidden; if (t.foeId && t.encounterId) { const c = curCampForMap(), enc = findEnc(c, t.encounterId), m = enc?.enemies.find(x => x.id === t.foeId); if (m) { foeHideApply(enc, [m], on); Store.save(c); if (typeof rerenderEnc === "function") rerenderEnc(c, enc); return; } } if (on) t.hidden = true; else delete t.hidden; tokChanged(); } return; }
   const real = e.target.closest("[data-tokreal]");
   if (real) { const t = HOST.tokens.find(x => x.id === real.dataset.tokreal); if (t) { delete t.alias; tokChanged(); } return; }
   const a = e.target.closest("[data-tokalias]"); if (!a) return;
@@ -1254,6 +1611,9 @@ $("#hostStart").addEventListener("click", () => hostLive() ? hostStop() : hostSt
 /* ---- fog: kept on this computer while playing; goes into a campaign only on Save ---- */
 const FOG_LS = "dmforge.fog.v1", FOG_KEEP = 40;
 function fogStoreRead() { try { return JSON.parse(localStorage.getItem(FOG_LS) || "{}"); } catch { return {}; } }
+/* a saved map only seeds the fog when this browser has none for it: the fog kept while playing is newer than the copy made at Save (QA 2026-12-19) */
+function fogSeedFromSaved(m, key) { if (m.fog && !fogStoreRead()[key]) fogStorePut(key, m.fog, m.found || [], m.tokens); }
+function fogStoreDrop(key) { const all = fogStoreRead(); if (!(key in all)) return; delete all[key]; try { localStorage.setItem(FOG_LS, JSON.stringify(all)); } catch { /* full: nothing changes */ } }
 function fogStorePut(key, fogStr, found, tokens, light, seen) {
   const all = fogStoreRead(); all[key] = { f: fogStr, s: found, k: tokens || [], t: Date.now() };
   if (light) all[key].l = light; if (seen && Object.keys(seen).length) all[key].v = seen; /* stage 3: lighting settings and what each player has seen */
@@ -1266,7 +1626,7 @@ function fogLoadLocal(key) {
   return { fog: fogDecode(e.f, currentMap.W * currentMap.H), found: new Set(e.s || []), tokens: (e.k || []).filter(t => t.x < currentMap.W && t.y < currentMap.H), light: liveLightSettings(e.l), seen: liveSeenDecode(e.v, currentMap.W * currentMap.H) };
 }
 function fogChanged() { fogSaveLocal(); drawMapDM(); hostSend(); if (typeof runSetupUi === "function") runSetupUi(); }
-function fogSnap() { HOST.undo.push({ f: HOST.fog.slice(), s: new Set(HOST.found) }); if (HOST.undo.length > 50) HOST.undo.shift(); }
+function fogSnap() { HOST.undo.push({ f: HOST.fog.slice(), s: new Set(HOST.found), k: (HOST.tokens || []).map(t => [t.id, t.x, t.y]) } /* token squares too, so a dragged token can be undone (QA 2026-12-19) */); if (HOST.undo.length > 50) HOST.undo.shift(); }
 // which map square is under the mouse; fx/fy are fractions of the whole picture (for pings)
 function canvasCell(e) {
   const cv = $("#mapCanvas"), d = currentMap; if (!d) return null;
@@ -1276,8 +1636,29 @@ function canvasCell(e) {
 }
 const fogTool = () => $("input[name=fogTool]:checked").value, fogVal = () => $("input[name=fogVal]:checked").value === "reveal" ? 1 : 0;
 let fogDrag = null;
+/* A finger's press with a tool that acts at once (the fog's Room, Secret door and Brush; the live table's Bring everyone
+   here, Doors, Lock doors and Place torch) waits: it acts when the finger lifts within MAP_TAP_PX of where it landed, so the
+   first finger of a pinch does nothing and nothing is sent to the TV or players (mapPinchDrop forgets it). The Brush also
+   starts, from the square it was pressed on, as soon as the finger has moved that far. A mouse or pen acts on the press. */
+const MAP_TAP_PX = 8;
+function mapPressWaits(e) {
+  if (e.pointerType !== "touch") return false;
+  return MAPUI.liveTool ? ["bring", "door", "lock", "light"].includes(MAPUI.liveTool) : ["room", "secret", "brush"].includes(fogTool());
+}
 $("#mapCanvas").addEventListener("pointerdown", e => {
   if (!hostOn() || !currentMap || e.button !== 0) return;
+  if (mapPressWaits(e)) { MAPUI.tap = { id: e.pointerId, e: { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, pointerType: e.pointerType, target: e.target, button: 0, shiftKey: e.shiftKey } }; return; } /* shiftKey: Shift + a finger pings, as a press does */
+  mapHostPress(e);
+});
+function mapTapGo() { const t = MAPUI.tap; MAPUI.tap = null; if (t && hostOn() && currentMap) mapHostPress(t.e); }
+$("#mapCanvas").addEventListener("pointermove", e => {
+  const t = MAPUI.tap; if (!t || e.pointerId !== t.id || Math.hypot(e.clientX - t.e.clientX, e.clientY - t.e.clientY) <= MAP_TAP_PX) return;
+  if (!MAPUI.liveTool && fogTool() === "brush") mapTapGo(); else MAPUI.tap = null; /* a drag: the brush starts painting; the one-tap tools do nothing */
+});
+$("#mapCanvas").addEventListener("pointerup", e => { if (MAPUI.tap && e.pointerId === MAPUI.tap.id) mapTapGo(); });
+$("#mapCanvas").addEventListener("pointercancel", () => { MAPUI.tap = null; });
+function mapHostPress(e) {
+  const cap = () => { try { e.target.setPointerCapture(e.pointerId); } catch { /* a tap that already lifted */ } };
   if (MAPUI.liveTool && liveToolDown(e)) return; /* the live table's Measure and Area: no fog, no token drag */
   const c = canvasCell(e); if (!c) return;
   if (e.shiftKey) {
@@ -1297,14 +1678,14 @@ $("#mapCanvas").addEventListener("pointerdown", e => {
     toast(HOST.found.has(k) ? "Secret door found: now shown on the TV" : "Secret door hidden again");
   } else if (t === "token") {
     const tk = mapCampaignTokens().find(k => k.x === c.x && k.y === c.y); if (!tk) { toast("Press on a token and drag it. Add tokens under Tokens below."); return; }
-    HOST.tokDrag = tk; e.target.setPointerCapture(e.pointerId);
+    HOST.tokDrag = tk; HOST.tokSnap = false; cap();
   } else {
-    fogSnap(); fogDrag = { t, v, x: c.x, y: c.y, cx: c.x, cy: c.y }; e.target.setPointerCapture(e.pointerId);
+    fogSnap(); fogDrag = { t, v, x: c.x, y: c.y, cx: c.x, cy: c.y }; cap();
     if (t === "brush") { fogPaint(HOST.fog, d, c.x, c.y, +$("#fogSize").value, v); fogChanged(); } else fogBoxPreview();
   }
-});
+}
 $("#mapCanvas").addEventListener("pointermove", e => {
-  if (HOST.tokDrag) { const c = canvasCell(e), k = HOST.tokDrag; if (c && c.inGrid && (c.x !== k.x || c.y !== k.y) && !mapCampaignTokens().some(o => o !== k && o.x === c.x && o.y === c.y)) { k.x = c.x; k.y = c.y; drawMapDM(); } return; }
+  if (HOST.tokDrag) { const c = canvasCell(e), k = HOST.tokDrag; if (c && c.inGrid && (c.x !== k.x || c.y !== k.y) && !mapCampaignTokens().some(o => o !== k && o.x === c.x && o.y === c.y)) { if (!HOST.tokSnap) { HOST.tokSnap = true; const was = [k.x, k.y]; k.x = c.x; k.y = c.y; fogSnap(); HOST.undo[HOST.undo.length - 1].k = HOST.undo[HOST.undo.length - 1].k.map(r => r[0] === k.id ? [r[0], was[0], was[1]] : r); } k.x = c.x; k.y = c.y; drawMapDM(); } return; }
   if (!fogDrag) return; const c = canvasCell(e); if (!c) return;
   const x = Math.max(0, Math.min(currentMap.W - 1, c.x)), y = Math.max(0, Math.min(currentMap.H - 1, c.y));
   if (x === fogDrag.cx && y === fogDrag.cy) return; fogDrag.cx = x; fogDrag.cy = y;
@@ -1324,7 +1705,19 @@ function fogBoxPreview() {
 }
 $("#fogAll").addEventListener("click", () => { if (!HOST.fog) return; fogSnap(); HOST.fog.fill(1); fogChanged(); });
 $("#fogNone").addEventListener("click", () => { if (!HOST.fog) return; fogSnap(); HOST.fog.fill(0); fogChanged(); });
-$("#fogUndo").addEventListener("click", () => { const u = HOST.undo.pop(); if (!u) { toast("Nothing to undo"); return; } HOST.fog = u.f; HOST.found = u.s; fogChanged(); });
+function fogUndoNow() {
+  const u = HOST.undo.pop(); if (!u) { toast("Nothing to undo"); return; } HOST.fog = u.f; HOST.found = u.s;
+  for (const [id, x, y] of u.k || []) { const t = (HOST.tokens || []).find(o => o.id === id); if (t) { t.x = x; t.y = y; } }
+  fogChanged();
+}
+$("#fogUndo").addEventListener("click", fogUndoNow);
+/* Ctrl+Z in Run undoes the last fog or token change (QA 2026-12-19) */
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== "z" || typeof MAPMODE === "undefined" || MAPMODE.m !== "run" || e.defaultPrevented) return;
+  if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+  if (document.querySelector("#fightWin, #modal.open")) return;
+  e.preventDefault(); fogUndoNow();
+});
 $("#roomKey").addEventListener("click", e => {
   const b = e.target.closest("[data-fogroom]"); if (!b || !hostOn() || !currentMap) return;
   const d = currentMap, o = d.rooms.find(r => r.num === +b.dataset.fogroom); if (!o) return;

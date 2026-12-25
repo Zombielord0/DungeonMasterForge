@@ -54,7 +54,7 @@ function gestaltGearHTML(c) {
       <td><input type="text" data-gbinv="note" data-iid="${esc(i.id)}" value="${esc(i.note || "")}" placeholder="Notes" aria-label="Notes for ${esc(i.n)}"></td>
       <td><input type="checkbox" data-gbinv="eq" data-iid="${esc(i.id)}" ${i.eq ? "checked" : ""} aria-label="Equip ${esc(i.n)}"></td>
       <td>${needs ? `<input type="checkbox" data-gbinv="attuned" data-iid="${esc(i.id)}" ${i.attuned ? "checked" : ""} ${req && !i.attuned ? "disabled" : ""} aria-label="Attune to ${esc(i.n)}">` : `<span class="muted">—</span>`}</td>
-      <td><button class="icon-btn" type="button" data-gbinvrm="${esc(i.id)}" aria-label="Remove ${esc(i.n)}">✕</button></td></tr>`;
+      <td>${invSellGp(i) !== null ? `<button class="icon-btn" type="button" data-gbsell="${esc(i.id)}" title="Sell one for half its value (${esc(fmtGp(invSellGp(i)))})" aria-label="Sell one ${esc(i.n)}">🪙</button>` : ""}<button class="icon-btn" type="button" data-gbinvrm="${esc(i.id)}" aria-label="Remove ${esc(i.n)}">✕</button></td></tr>`;
   };
   return `<div class="sec" id="sec-gbgear"><div class="sec-h"><h3>Equipment</h3><span class="sp"></span><a class="btn sm" href="#items" style="text-decoration:none">Browse items</a></div>
     <div class="row rc-coins">${["cp", "sp", "ep", "gp", "pp"].map(k => `<label>${k.toUpperCase()}<input type="number" min="0" data-gbcoin="${k}" value="${Math.max(0, +coins[k] || 0)}"></label>`).join("")}</div>
@@ -65,7 +65,7 @@ function gestaltGearHTML(c) {
 }
 function gbItemResults(q) {
   itLoad(); const words = String(q || "").trim().toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return "";
-  const L = (IT.data["2024"] || []).filter(x => x && x.n && !x.referenceOnly && words.every(w => x.n.toLowerCase().includes(w))).sort((a, b) => a.n.length - b.n.length).slice(0, 30);
+  const L = (IT.data["2024"] || []).concat(itCustomList()).filter(x => x && x.n && !x.referenceOnly && words.every(w => x.n.toLowerCase().includes(w))).sort((a, b) => a.n.length - b.n.length).slice(0, 30);
   return L.length ? L.map(x => `<button type="button" class="btn sm" data-gbinvadd="${esc(x.id || x.n)}">${esc(x.n)} <small class="muted">${esc(x.kind === "magic" ? x.r || "magic" : x.cat || "")}</small></button>`).join("") : `<p class="muted" style="margin:4px 0">No matching items.</p>`;
 }
 
@@ -94,11 +94,12 @@ function gbItemResults(q) {
   });
   main.addEventListener("click", e => {
     const c = cur(); if (!c) return; let b;
+    if (b = e.target.closest("[data-gbsell]")) { const it = item(c, b.dataset.gbsell); if (it && invSell(c, it)) done(c); return; }
     if (b = e.target.closest("[data-gbinvrm]")) { c.inv = (c.inv || []).filter(x => x.id !== b.dataset.gbinvrm); done(c); return; }
     if (b = e.target.closest("[data-gbinvadd]")) {
-      itLoad(); const x = (IT.data["2024"] || []).find(y => (y.id || y.n) === b.dataset.gbinvadd); if (!x) return;
+      itLoad(); const x = (IT.data["2024"] || []).concat(itCustomList()).find(y => (y.id || y.n) === b.dataset.gbinvadd); if (!x) return;
       const inv = Array.isArray(c.inv) ? [...c.inv] : [];
-      inv.push({ id: uid("i"), ...(x.id ? { ref: x.id } : {}), n: x.n, qty: 1, w: +x.w || 0, att: false, attuned: false, ...(x.c ? { value: String(x.c) } : {}), note: "", eq: false });
+      inv.push({ id: uid("i"), ...(x.id ? { ref: x.id } : {}), ...(x.kind === "custom" ? { itemRules: inventoryRulesSnapshot(x), att: !!x.att } : {}), n: x.n, qty: 1, w: +x.w || 0, attuned: false, ...(x.c ? { value: String(x.c) } : {}), note: "", eq: false });
       c.inv = inv; done(c, `${x.n} added.`); const d = $("[data-gbinvaddbox]", main); if (d) d.open = true; return;
     }
     if (e.target.closest("[data-gbinvcustom]")) {

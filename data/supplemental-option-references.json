@@ -1,0 +1,1498 @@
+{
+  "books": {
+    "abh": {
+      "by": "Wizards of the Coast",
+      "ed": "2024",
+      "lic": "reference",
+      "name": "Astarion's Book of Hungers",
+      "short": "ABH"
+    },
+    "dsotdq": {
+      "by": "Wizards of the Coast",
+      "lic": "reference",
+      "name": "Dragonlance: Shadow of the Dragon Queen",
+      "short": "DSotDQ"
+    },
+    "psk": {
+      "by": "Wizards of the Coast",
+      "lic": "reference",
+      "name": "Plane Shift: Kaladesh",
+      "short": "PSK"
+    },
+    "psx": {
+      "by": "Wizards of the Coast",
+      "lic": "reference",
+      "name": "Plane Shift: Ixalan",
+      "short": "PSX"
+    },
+    "sato": {
+      "by": "Wizards of the Coast",
+      "lic": "reference",
+      "name": "Sigil and the Outlands",
+      "short": "SatO"
+    },
+    "psa": {
+      "by": "Wizards of the Coast",
+      "lic": "reference",
+      "name": "Plane Shift: Amonkhet",
+      "short": "PSA"
+    },
+    "psi": {
+      "by": "Wizards of the Coast",
+      "lic": "reference",
+      "name": "Plane Shift: Innistrad",
+      "short": "PSI"
+    }
+  },
+  "references": [
+    {
+      "kind": "Feat",
+      "name": "Agent of Order",
+      "src": "sato",
+      "page": 10,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4, scion of the outer planes (lawful outer plane)"
+        ],
+        [
+          "Ability Score Increase",
+          "any"
+        ],
+        [
+          "Benefits",
+          "You can channel cosmic forces of order to gain these benefits: • Stasis Strike. Once per turn, when you damage a creature you can see within 60 feet of yourself, you can deal an extra 1d8 force damage to the target, and it must make a Wisdom saving throw (DC equal to 8 + your proficiency bonus + the modifier of the spellcasting ability you chose for the Scion of the Outer Planes feat) as spectral bindings try to ensnare it. On a successful save, the target escapes. On a failed save, the target has the restrained condition until the start of your next turn. These bindings manifest as chains or some other symbol of stasis. You can use this benefit a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Baleful Scion",
+      "src": "sato",
+      "page": 10,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4, scion of the outer planes (evil outer plane)"
+        ],
+        [
+          "Ability Score Increase",
+          "any"
+        ],
+        [
+          "Benefits",
+          "You can channel cosmic forces of evil to gain these benefits: • Grasp of Avarice. Once per turn, when you damage a creature you can see within 60 feet of yourself, you can also deal necrotic damage to it. The necrotic damage equals 1d6 + your proficiency bonus, and you regain a number of hit points equal to this necrotic damage dealt. You can use this benefit a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Bloodlust",
+      "src": "abh",
+      "page": 9,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4"
+        ],
+        [
+          "Ability Score Increase",
+          "Constitution, Dexterity, Strength"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Powerful Recovery. When you roll a Hit Point Die to regain Hit Points, you can treat any roll of 1 or 2 as a 3. Sanguine Feast. Once per turn when you hit a Bloodied creature that isn't a Construct or Undead with an attack roll, you can expend a Hit Point Die, roll it, and regain a number of Hit Points equal to the number rolled plus your Constitution modifier. You can use this feature a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Bomber",
+      "src": "abh",
+      "page": 9,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4"
+        ],
+        [
+          "Ability Score Increase",
+          "Dexterity"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Far Lobber. When you use the Attack action to throw a vial or flask, you can target an object or creature you can see within 40 feet of yourself. Long Shots. Attacking at long range doesn't impose Disadvantage on your attack rolls with Thrown weapons."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Boon of Blazing Dawn",
+      "src": "abh",
+      "page": 11,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 19"
+        ],
+        [
+          "Ability Score Increase",
+          "any"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Beloved of the Sun. You have Immunity to Radiant damage. Blazing Strike. When you hit a creature with a weapon attack, the damage can be Radiant or the weapon's normal damage type (your choice). Burst of Sunlight. Once per turn when you hit a creature with an attack that deals Radiant damage, you can emit Bright Light in a 30-foot radius from yourself and Dim Light for an additional 30 feet until the start of your next turn. This light is sunlight."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Boon of Looming Shadows",
+      "src": "abh",
+      "page": 11,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 19"
+        ],
+        [
+          "Ability Score Increase",
+          "any"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Shadowy Stretch. When you take the Attack action, your reach for your Melee weapon attacks increases by 10 feet until the end of your turn. Dancing Silhouette. You can take the Dodge action as a Bonus Action."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Boon of Misty Escape",
+      "src": "abh",
+      "page": 11,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 19"
+        ],
+        [
+          "Ability Score Increase",
+          "Charisma, Intelligence, Wisdom"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Gaseous Form. If you drop to 0 Hit Points but aren't killed outright, you can instead drop to 1 Hit Point and cast Gaseous Form without expending a spell slot (no action required). When you cast this spell this way, you can target only yourself, your Fly Speed is 20 feet, and you regain 10 Hit Points at the start of each of your turns for the spell's duration. The spell's spellcasting ability is the ability increased by this feat. Once you use this benefit, you can't do so again until you finish a Long Rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Cartomancer",
+      "src": "bmt",
+      "page": 49,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4"
+        ],
+        [
+          "Benefits",
+          "You have learned to channel your magic through a deck of cards. You can use a card deck as your spellcasting focus, and you gain the following benefits: • Card Tricks. You learn the Prestidigitation cantrip and can use it to create illusions that duplicate the effects of stage magic. When you use Prestidigitation in this way, you can conceal the verbal and somatic components of the spell as ordinary conversation and card handling. • Hidden Ace. When you finish a long rest, you can choose one spell from your class's spell list and imbue that spell into a card. The chosen spell must have a casting time of 1 action, and it must be a level for which you have spell slots. The card remains imbued with this spell for 8 hours. While the card is imbued with the spell, you can use a bonus action to flourish the card and cast the spell within. The card then immediately loses its magic."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Cloying Mists",
+      "src": "abh",
+      "page": 9,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4"
+        ],
+        [
+          "Ability Score Increase",
+          "Charisma, Intelligence, Wisdom"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Arise, Fog. You always have the Fog Cloud spell prepared. You can cast it without a spell slot, and you must finish a Long Rest before you can cast it in this way again. You can also cast it using spell slots you have of the appropriate level. Your spellcasting ability for the spell is the ability increased by this feat. Grasping Mist. Whenever you cast Fog Cloud, nonmagical flames in the spell's Sphere are extinguished, and creatures other than you and your allies have their Speed reduced by 5 feet while in the spell's Sphere."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Cohort of Chaos",
+      "src": "sato",
+      "page": 10,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4, scion of the outer planes (chaotic outer plane)"
+        ],
+        [
+          "Ability Score Increase",
+          "any"
+        ],
+        [
+          "Benefits",
+          "You can channel cosmic forces of chaos to gain these benefits: • Chaotic Flare. When you roll a 1 or a 20 on an attack roll or a saving throw, the magic of chaos flows through you. Roll a d4 and consult the Chaotic Flares table to determine what happens. A flare lasts until the end of your next turn, and a new flare can't occur until after the first flare ends. Chaotic Flares: d4 | Flare; 1 | Battle Fury. A creature of your choice that you can see is filled with reckless fury. It has advantage on attack rolls and disadvantage on ability checks.; 2 | Disruption Field. Waves of energy ripple around you. Every creature that starts its turn within 5 feet of you, or that moves into that area for the first time on a turn, takes 1d8 force damage.; 3 | Unbound. When you move, you can use some or all of your walking speed to teleport yourself once, along with any equipment you're wearing or carrying, up to the distance used to an unoccupied space that you can see.; 4 | Wailing Winds. Winds swirl in a 15-foot-radius sphere centered on you. You and any other creatures in that area have disadvantage on Wisdom saving throws."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Delicious Pain",
+      "src": "abh",
+      "page": 9,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4"
+        ],
+        [
+          "Ability Score Increase",
+          "any"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Toughened Flesh. Immediately after you take Bludgeoning, Piercing, or Slashing damage, you can take a Reaction to gain Resistance to Bludgeoning, Piercing, and Slashing damage until the start of your next turn. Once you use this benefit, you can't use it again until you finish a Short or Long Rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Initiate of High Sorcery",
+      "src": "dsotdq",
+      "page": 32,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Dragonlance campaign, Level 1 or Dragonlance campaign, Level 1 or Dragonlance campaign, Mage of High Sorcery background"
+        ],
+        [
+          "Benefits",
+          "You've received training from magic-users affiliated with the Mages of High Sorcery. Choose one of the three moons of Krynn to influence your magic: the black moon, Nuitari; the red moon, Lunitari; or the white moon, Solinari. You learn one cantrip of your choice from the wizard spell list and two 1st-level spells based on the moon you choose, as specified in the Lunar Spells table. Lunar Spells: Moon | 1st-Level Spell; Nuitari | Choose two from dissonant whispers, false life, hex, and ray of sickness; Lunitari | Choose two from color spray, disguise self, feather fall, and longstrider; Solinari | Choose two from comprehend languages, detect evil and good, protection from evil and good, and shield You can cast each of the chosen 1st-level spells without a spell slot, and you must finish a long rest before you can cast them in this way again. You can also cast the spells using any spell slots you have. Your spellcasting ability for this feat's spells is Intelligence, Wisdom, or Charisma (choose when you select this feat)."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Knight of the Crown",
+      "src": "dsotdq",
+      "page": 32,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4, squire of solamnia"
+        ],
+        [
+          "Ability Score Increase",
+          "Constitution, Dexterity, Strength"
+        ],
+        [
+          "Benefits",
+          "You are a Knight of Solamnia aligned with the Order of the Crown, a group that extols the virtues of cooperation, loyalty, and obedience. You excel in group combat and gain these benefits: • Commanding Rally. As a bonus action, you can command one ally within 30 feet of yourself to attack. If that ally can see or hear you, they can immediately make one weapon attack as a reaction. If the attack hits, the ally can roll a d8 and add the number rolled as a bonus to the attack's damage roll. You can use this bonus action a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Knight of the Rose",
+      "src": "dsotdq",
+      "page": 33,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4, squire of solamnia"
+        ],
+        [
+          "Ability Score Increase",
+          "Charisma, Constitution, Wisdom"
+        ],
+        [
+          "Benefits",
+          "You are a Knight of Solamnia aligned with the Order of the Rose, a group known for leadership, justice, and wisdom. Your resolve grants you these benefits: • Bolstering Rally. As a bonus action, you can encourage one creature you can see within 30 feet of yourself (you can choose yourself). If the target can see or hear you, the target gains temporary hit points equal to 1d8 + your proficiency bonus + the ability modifier of the ability score increased by this feat. You can use this bonus action a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Knight of the Sword",
+      "src": "dsotdq",
+      "page": 33,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4, squire of solamnia"
+        ],
+        [
+          "Ability Score Increase",
+          "Charisma, Intelligence, Wisdom"
+        ],
+        [
+          "Benefits",
+          "You are a Knight of Solamnia aligned with the Order of the Sword, a group devoted to heroism and courage. Bravery steels your spirit, granting you these benefits: • Demoralizing Strike. Once per turn, when you hit a creature with a weapon attack roll, you can attempt to frighten that target. The target must make a Wisdom saving throw (DC equals 8 + your proficiency bonus + the ability modifier of the score increased by this feat). On a failed save, the target is frightened of you until the end of your next turn. On a successful save, the target has disadvantage on the next attack roll it makes before the end of its next turn. You can use this benefit a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Light Bringer",
+      "src": "abh",
+      "page": 10,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4"
+        ],
+        [
+          "Ability Score Increase",
+          "Charisma, Intelligence, Wisdom"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Sacred Magic. You learn the Light spell and can cast it without Material components. If you already know that cantrip, you learn a different Cleric cantrip of your choice. The spell's spellcasting ability is the ability increased by this feat. Solar Luminance. When you cast Light, you can have the light from the spell be sunlight. Once you use this benefit, you can't use it again until you finish a Long Rest. Sun's Healing. As a Bonus Action while within sunlight, you can expend one of your Hit Point Dice, roll the die, and regain a number of Hit Points equal to the roll. Once you use this benefit, you can't use it again until you finish a Short or Long Rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Love Bites",
+      "src": "abh",
+      "page": 10,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4"
+        ],
+        [
+          "Ability Score Increase",
+          "any"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Endearing Pain. Immediately after you damage a creature with a Melee weapon or an Unarmed Strike, you can take a Bonus Action to give the target the Charmed condition until the start of your next turn or until you or your allies damage it. Once you use this benefit, you can't use it again until you finish a Short or Long Rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Outlands Envoy",
+      "src": "sato",
+      "page": 10,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4, scion of the outer planes (the outlands)"
+        ],
+        [
+          "Ability Score Increase",
+          "any"
+        ],
+        [
+          "Benefits",
+          "You have spent significant time in Sigil or the Outlands, the crossroads of the multiverse. Being steeped in converging planar energies grants you these benefits: • Crossroads Emissary. You learn the misty step and tongues spells. You can cast each spell once using this feat without a spell slot, and you must finish a long rest before you can cast that spell in this way again. When you cast tongues using this feat, you require no material components. You can also cast these spells using spell slots you have of the appropriate level. The spells' spellcasting ability is the one chosen when you gained the Scion of the Outer Planes feat."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Planar Wanderer",
+      "src": "sato",
+      "page": 11,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4, scion of the outer planes"
+        ],
+        [
+          "Benefits",
+          "You can draw on the forces of the multiverse to survive cosmic extremes and to traverse its infinite realms, granting you these benefits: • Planar Adaptation. When you finish a long rest, you gain resistance to either acid, cold, or fire damage (your choice) until you finish your next long rest. • Portal Cracker. Your experience with portals allows you to open them without a portal key. As an action, you can concentrate on a portal you're aware of that is within 5 feet of yourself and make a DC 20 Intelligence (Arcana) check. On a failed check, you take 3d8 psychic damage and can't use this benefit on that portal again until you finish a long rest. On a successful check, you can force the portal open or closed for 1 hour. For that duration, the portal doesn't respond to its portal key unless a creature employing the key succeeds on a DC 20 Intelligence (Arcana) check as an action. • Portal Sense. You know the direction to the last planar portal you used while you and the portal are on the same plane of existence. Moreover, as an action, you can detect the location of any portals within 30 feet of you that aren't behind 3. Once you detect a portal with this action, you can't use the action again until you finish a long rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Putrefy",
+      "src": "abh",
+      "page": 10,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4"
+        ],
+        [
+          "Ability Score Increase",
+          "any"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Necrosis. When you make a damage roll that deals Necrotic damage, you can cause one creature taking that damage to have the Poisoned condition until the start of your next turn. Once you use this benefit, you can't use it again until you finish a Short or Long Rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Quicksmithing",
+      "src": "psk",
+      "page": 13,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Intelligence 13"
+        ],
+        [
+          "Benefits",
+          "You have mastered the art of on-the-fly invention, improvement, and jury-rigging. You can use your talents to create immediate, short-term magical effects similar to spells, given time and an adequate supply of aether. When you choose this feat, you master two magical effects, each of which recreates the effect of a 1st-level spell that has the ritual tag. These spells can come from any class list, but Intelligence is your spellcasting ability for them. If you come across a schematic geared toward quicksmithing or study with another quicksmith, you might be able to add another spell to the effects you have mastered. The spell's level can be no higher than half your level (rounded up), and it must have the ritual tag. The process of mastering the spell takes 2 hours per level of the spell, and costs 50 gp per level. The cost represents aether you use as you experiment with the spell effect to master it. In addition, you have proficiency with artisan's tools (quicksmith's tools). Using those tools, you can spend 1 hour and 10 gp worth of materials to construct a Tiny clockwork device (AC 5, 1 hp). The device ceases to function after 24 hours unless you spend 1 hour repairing it to keep it functioning. You can use your action to dismantle the device, at which point you can reclaim the materials used to create it. You can have up to three such devices active at a time. When you create a device, choose one of the following options: Clockwork Toy. This toy is a clockwork animal, monster, or person, such as a frog, mouse, bird, dragon, or soldier. When placed on the ground, the toy moves 5 feet across the ground on each of your turns in a random direction. It makes noises as appropriate to the creature it represents. Fire Starter. This device produces a miniature flame, which you can use to light a candle, torch, or campfire. Using the device requires your action. Music Box. When opened, this music box plays a single song at a moderate volume. The box stops playing when it reaches the song's end or when it is closed."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Rebuke",
+      "src": "abh",
+      "page": 10,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4"
+        ],
+        [
+          "Ability Score Increase",
+          "any"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Radiant Strike. When you make a damage roll that deals Radiant damage, you can cause one Huge or smaller creature taking the damage to have the Prone condition. Once you use this benefit, you can't use it again until you finish a Short or Long Rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Righteous Heritor",
+      "src": "sato",
+      "page": 11,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4, scion of the outer planes (good outer plane)"
+        ],
+        [
+          "Ability Score Increase",
+          "any"
+        ],
+        [
+          "Benefits",
+          "You can channel cosmic forces of good to gain these benefits: • Soothe Pain. When you or a creature within 30 feet of you takes damage, you can use your reaction to reduce that damage by 1d10 + your proficiency bonus. You can use this benefit a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Scion of the Outer Planes",
+      "src": "sato",
+      "page": 12,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Planescape campaign"
+        ],
+        [
+          "Benefits",
+          "Your connection to an Outer Plane infuses you with the energy there. Choose a type of plane listed in the Planar Infusion table. Your choice gives you resistance to a damage type and the ability to cast a cantrip, as specified in the table. You can cast this cantrip without material components, and your spellcasting ability for it is Intelligence, Wisdom, or Charisma (choose when you select this feat). Plane | Damage Resistance | Cantrip; Chaotic Outer Plane | Poison | Minor illusion; Evil Outer Plane | Necrotic | Chill touch; Good Outer Plane | Radiant | Sacred flame; Lawful Outer Plane | Force | Guidance; The Outlands | Psychic | Mage hand"
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Servo Crafting",
+      "src": "psk",
+      "page": 13,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Intelligence 13"
+        ],
+        [
+          "Benefits",
+          "You are skilled in the creation of servos—tiny constructs that function as personal assistants. You can cast the find familiar spell as a ritual, creating a servo to serve as your familiar instead of an animal. A servo's statistics appear in the \"Artifact Creatures\" section of this document. In every other way, a servo familiar functions as described in the find familiar spell. You can communicate telepathically with your servo familiar and perceive through its senses as long as you are on the same plane of existence. You can speak through your servo in your own voice. Additionally, when you take the Attack action, you can forgo one of your own attacks to allow your servo familiar to make one attack of its own."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Squire of Solamnia",
+      "src": "dsotdq",
+      "page": 34,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Dragonlance campaign, Level 1 or Dragonlance campaign, Level 1 or Dragonlance campaign, Knight of Solamnia background"
+        ],
+        [
+          "Benefits",
+          "Your training in the ways of the Knights of Solamnia grants you these benefits: • Mount Up. Mounting or dismounting costs you only 5 feet of movement. • Precise Strike. Once per turn, when you make a weapon attack roll against a creature, you can cause the attack roll to have advantage. If the attack hits, you roll a d8 and add the number rolled as a bonus to the attack's damage roll. You can use this benefit a number of times equal to your proficiency bonus, but a use is expended only if the attack hits. You regain all expended uses when you finish a long rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Tireless Reveler",
+      "src": "abh",
+      "page": 8,
+      "ed": "2024",
+      "details": [
+        [
+          "Benefits",
+          "When an ally you can see within 60 feet of yourself expends Heroic Inspiration, you can gain Heroic Inspiration if you lack it. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Short or Long Rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Treacherous Allure",
+      "src": "abh",
+      "page": 10,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4"
+        ],
+        [
+          "Ability Score Increase",
+          "Charisma, Intelligence, Wisdom"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Enchanting Presence. You always have the Charm Person spell prepared. You can cast it without a spell slot, and you must finish a Long Rest before you can cast it in this way again. You can also cast it using spell slots you have of the appropriate level. Your spellcasting ability for the spell is the ability increased by this feat. Inevitable Betrayal. You have Advantage on attack rolls against creatures with the Charmed condition."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Vampire Hunter",
+      "src": "abh",
+      "page": 8,
+      "ed": "2024",
+      "details": [
+        [
+          "Benefits",
+          "You gain the following benefits. Adroit Escape. You have Advantage on checks to escape from nonmagical restraints or the Grappled condition. Vitality Ward. When you take Necrotic damage, you can take a Reaction to mitigate the damage. Roll a number of d6s equal to your Proficiency Bonus, and add them together. Reduce the Necrotic damage you take by this total. Once you use this benefit, you can't use it again until you finish a Short or Long Rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Vampire Touched",
+      "src": "abh",
+      "page": 10,
+      "ed": "2024",
+      "details": [
+        [
+          "Prerequisite",
+          "Level 4"
+        ],
+        [
+          "Ability Score Increase",
+          "Charisma, Intelligence, Wisdom"
+        ],
+        [
+          "Benefits",
+          "You gain the following benefits. Vampire Magic. Choose one level 1 spell from the Enchantment or Illusion school of magic. You always have that spell and the Spider Climb spell prepared. You can cast each of these spells without expending a spell slot, but when you cast Spider Climb this way, you must target yourself, and you must finish a Long Rest before you can cast each spell in this way again. You can also cast either spell using spell slots you have of the appropriate level. Your spellcasting ability for the spells is the ability increased by this feat."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Vampire's Plaything",
+      "src": "abh",
+      "page": 9,
+      "ed": "2024",
+      "details": [
+        [
+          "Benefits",
+          "You gain the following benefits. Decanting. When you finish a Long Rest, you can create one Potion of Healing or an Antitoxin, as long as you have an empty vial or flask. These liquids evaporate when you finish another Long Rest. Timely Retreat. You can take a Bonus Action to take the Dash action or the Disengage action. You can use this benefit a number of times equal to your Proficiency Bonus, and you recover all expended uses when you finish a Long Rest. Vampiric Connection. The DM determines the fate of your former vampire master. While you and your former vampire master are on the same plane of existence, the vampire can communicate with you telepathically, and you can choose to allow the vampire to perceive through your senses."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Feat",
+      "name": "Vampiric Exultation",
+      "src": "psx",
+      "page": 14,
+      "ed": "2014",
+      "details": [
+        [
+          "Prerequisite",
+          "Vampire (Ixalan)"
+        ],
+        [
+          "Benefits",
+          "As an action, you can transform the lower half of your body into an inky black vapor, allowing you to float through the air. While transformed, you have a flying speed of 30 feet. You can maintain this form for up to 10 minutes. Once you use this ability, you can't use it again until you finish a short or long rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Species",
+      "name": "Aetherborn",
+      "src": "psk",
+      "page": 17,
+      "ed": "2014",
+      "details": [
+        [
+          "Walking speed (feet)",
+          "30"
+        ],
+        [
+          "Ability Score Increase",
+          "Increase Charisma by 2 and two other ability scores of your choice by 1 each."
+        ],
+        [
+          "Skill Proficiencies",
+          "Intimidation"
+        ],
+        [
+          "Age",
+          "Aetherborn come into being as adults and live no more than a few years."
+        ],
+        [
+          "Alignment",
+          "As a rule, aetherborn are driven by hedonism and self-interest, making them neutral at best and thoroughly evil at worst. Neutral aetherborn might devote much of their time (and wealth) to parties and social activity, while evil aetherborn are usually involved in the criminal underworld."
+        ],
+        [
+          "Size",
+          "Aetherborn are about the same size as humans, ranging from 5 to 6 feet tall. They are quite light—only about 100 pounds—and their weight diminishes as they age and more and more of their substance returns to the aethersphere. Your size is Medium."
+        ],
+        [
+          "Darkvision",
+          "Thanks to your heritage, you have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You can't discern color in darkness, only shades of gray."
+        ],
+        [
+          "Born of Aether",
+          "You have resistance to necrotic damage."
+        ],
+        [
+          "Menacing",
+          "You have proficiency in the Intimidation skill."
+        ],
+        [
+          "Languages",
+          "You can speak, read, and write Common and two other languages of your choice."
+        ],
+        [
+          "Gift of the Aetherborn",
+          "An unknown aetherborn, desperately seeking a means to extend their short life, discovered a process of transformation that prolonged their existence—by giving them the ability to feed on the life essence of other beings. Since then, other aetherborn have learned and carried out this monstrous transformation, and aetherborn with this \"gift\" have become a small minority among an already small population. A gifted aetherborn has the ability to drain the life essence of other beings. Similar to the way heat is transferred from a warm object to a cold one, a gifted aetherborn need only touch another living being with a clawed hand to draw life essence out, fueling their own continued existence while draining strength and vitality from their victim. For many aetherborn, living as they do for indulgence and instant gratification, the concepts of \"want\" and \"need\" are virtually synonymous. But Aetherborn with this gift understand what it is to truly need, for they develop a hunger for life essence that far exceeds any desires they might have felt before their transformation. A gifted aetherborn who abstains from this feeding deteriorates even more rapidly than other aetherborn, while enduring unspeakable agony caused by the deprivation of life energy. At the DM's option, an aetherborn character can research methods of achieving this dark \"gift.\" The process is similar to inventing and manufacturing a rare magic item (see Inventing and Manufacturing Devices in this supplement). But rather than aether, the process requires a variety of rare unguents and unusual ingredients that make up the cost of researching and undergoing the transformation. An aetherborn with this gift gains the Drain Life ability: a natural attack that deals 1d6 necrotic damage and restores the same number of hit points to the aetherborn. However, if the aetherborn goes for 7 days without dealing this damage, their hit point maximum is reduced by 1d6 per week. This reduction can't be removed until the aetherborn has used their Drain Life ability and completed a long rest."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Species",
+      "name": "Dwarf (Kaladesh)",
+      "src": "psk",
+      "page": 19,
+      "ed": "2014",
+      "details": [
+        [
+          "Walking speed (feet)",
+          "25"
+        ],
+        [
+          "Ability Score Increase",
+          "con +2, wis +1"
+        ],
+        [
+          "Age",
+          "Dwarves mature at the same rate as humans, but they're considered young until they reach the age of 50. On average, they live about 350 years."
+        ],
+        [
+          "Alignment",
+          "Most dwarves are lawful, believing firmly in the benefits of a well-ordered society. They tend toward good as well, with a strong sense of fair play and a belief that everyone deserves to share in the benefits of a just order."
+        ],
+        [
+          "Size",
+          "Dwarves stand around 5 feet tall and average about 150 pounds. Your size is Medium."
+        ],
+        [
+          "Speed",
+          "Your base walking speed is 25 feet. Your speed is not reduced by wearing heavy armor."
+        ],
+        [
+          "Darkvision",
+          "Accustomed to life underground in your race's ancient past, you have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You can't discern color in darkness, only shades of gray."
+        ],
+        [
+          "Dwarven Resilience",
+          "You have advantage on saving throws against poison, and you have resistance against poison damage."
+        ],
+        [
+          "Dwarven Toughness",
+          "Your hit point maximum increases by 1, and it increases by 1 every time you gain a level."
+        ],
+        [
+          "Artisan's Expertise",
+          "You gain proficiency with two kinds of artisan’s tools of your choice. Your proficiency bonus is doubled for any ability check you make that uses either of the chosen proficiencies. In addition, whenever you make an Intelligence (History) check related to the origin of any architectural construction (including buildings, public works such as canals and aqueducts, and the massive cogwork that underlies much of the construction of Ghirapur), you are considered proficient in the History skill and add double your proficiency bonus to the check, instead of your normal proficiency bonus."
+        ],
+        [
+          "Languages",
+          "You can speak, read, and write Common and Dwarvish. Dwarvish is full of hard consonants and guttural sounds, and those characteristics spill over into whatever other language a dwarf might speak."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Species",
+      "name": "Khenra",
+      "src": "psa",
+      "page": 17,
+      "ed": "2014",
+      "details": [
+        [
+          "Walking speed (feet)",
+          "35"
+        ],
+        [
+          "Ability Score Increase",
+          "str +1, dex +2"
+        ],
+        [
+          "Age",
+          "Khenra mature quickly, reaching adulthood in their early teens. Khenra initiates are usually the youngest in a crop, completing the trials by their late teens. Even without a violent death, they rarely live past 60."
+        ],
+        [
+          "Alignment",
+          "Most khenra lean toward chaotic alignments. They have no particular inclination toward good or evil."
+        ],
+        [
+          "Size",
+          "Khenra have similar builds to humans. Your size is Medium."
+        ],
+        [
+          "Khenra Weapon Training",
+          "You have proficiency with the khopesh (longsword), spear, and javelin."
+        ],
+        [
+          "Khenra Twins",
+          "If your twin is alive and you can see your twin, whenever you roll a 1 on an attack roll, ability check, or saving throw, you can reroll the die and must use the new roll. If your twin is dead (or if you were born without a twin), you can't be frightened."
+        ],
+        [
+          "Languages",
+          "You can speak, read, and write Common and Khenra."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Species",
+      "name": "Minotaur (Amonkhet)",
+      "src": "psa",
+      "page": 19,
+      "ed": "2014",
+      "details": [
+        [
+          "Walking speed (feet)",
+          "30"
+        ],
+        [
+          "Ability Score Increase",
+          "str +2, con +1"
+        ],
+        [
+          "Skill Proficiencies",
+          "Intimidation"
+        ],
+        [
+          "Age",
+          "Minotaurs develop more slowly than humans, reaching full maturity around the age of 20. They typically become acolytes at around 8 or 9 years old, making them among the older members of their crops. Once they reach maturity, though, minotaurs age quickly, rushing headlong through the trials (as they do all aspects of life) to complete them before they pass their peak. A minotaur allowed to die of old age would rarely live beyond 40."
+        ],
+        [
+          "Alignment",
+          "Most minotaurs lean toward chaotic alignments, and they have a slight inclination toward evil."
+        ],
+        [
+          "Size",
+          "Minotaurs average over 6 feet in height, and they have strong, stocky builds. Your size is Medium."
+        ],
+        [
+          "Natural Weapon",
+          "You can use your horns as a natural weapon to make unarmed strikes. If you hit with your horns, you deal bludgeoning damage equal to 1d6 + your Strength modifier."
+        ],
+        [
+          "Menacing",
+          "You gain proficiency in the Intimidation skill."
+        ],
+        [
+          "Relentless Endurance",
+          "When you are reduced to 0 hit points but not killed outright, you can drop to 1 hit point instead. You can't use this feature again until you finish a long rest."
+        ],
+        [
+          "Savage Attacks",
+          "When you score a critical hit with a melee weapon attack, you can roll one of the weapon's damage dice one additional time and add it to the extra damage of the critical hit."
+        ],
+        [
+          "Languages",
+          "You can speak, read, and write Common and Minotaur."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Species",
+      "name": "Naga",
+      "src": "psa",
+      "page": 21,
+      "ed": "2014",
+      "details": [
+        [
+          "Walking speed (feet)",
+          "30"
+        ],
+        [
+          "Ability Score Increase",
+          "con +2, int +1"
+        ],
+        [
+          "Age",
+          "Like humans, naga reach adulthood in their late teens. They show no signs of aging beyond that point except for growing larger, so in theory, a naga could live well over a century."
+        ],
+        [
+          "Alignment",
+          "Most naga are either neutral or neutral evil in alignment."
+        ],
+        [
+          "Size",
+          "Naga stand about 5 feet tall when upright, but the total length of their bodies, head to tail, ranges from 10 to as much as 20 feet. Your size is Medium."
+        ],
+        [
+          "Speed Burst",
+          "By lowering your body to the ground and propelling yourself with your arms, you can move more quickly for a time. As a bonus action on your turn, if you have both hands free, you can increase your walking speed by 5 feet until the end of your turn."
+        ],
+        [
+          "Natural Weapons",
+          "Your fanged maw and constricting serpentine body are natural weapons, which you can use to make unarmed strikes. If you hit with your bite, you deal piercing damage equal to 1d4 + your Strength modifier, and your target must make a Constitution saving throw (DC 8 + your proficiency bonus + your Constitution modifier). On a failed save, the target takes 1d4 poison damage. If you hit with your constrict attack, you deal bludgeoning damage equal to 1d6 + your Strength modifier, and the target is grappled (escape DC 8 + your proficiency bonus + your Strength modifier). Until this grapple ends, the target is restrained, and you can't constrict another target."
+        ],
+        [
+          "Poison Immunity",
+          "You are immune to poison damage and can't be poisoned."
+        ],
+        [
+          "Poison Affinity",
+          "You gain proficiency with the poisoner's kit."
+        ],
+        [
+          "Languages",
+          "You can speak, read, and write Common and Naga."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Species",
+      "name": "Orc (Ixalan)",
+      "src": "psx",
+      "page": 15,
+      "ed": "2014",
+      "details": [
+        [
+          "Walking speed (feet)",
+          "30"
+        ],
+        [
+          "Ability Score Increase",
+          "str +2, con +1"
+        ],
+        [
+          "Skill Proficiencies",
+          "Intimidation"
+        ],
+        [
+          "Age",
+          "Orcs mature a little faster than humans, reaching adulthood around age 14. They age noticeably faster and rarely live longer than 75 years."
+        ],
+        [
+          "Alignment",
+          "Most orcs lean toward chaotic alignments, and many serve on pirate ships that encourage an inclination toward evil."
+        ],
+        [
+          "Size",
+          "Orcs average over 6 feet in height, and they have strong, stocky builds. Your size is Medium."
+        ],
+        [
+          "Menacing",
+          "You gain proficiency in the Intimidation skill."
+        ],
+        [
+          "Relentless Endurance",
+          "When you are reduced to 0 hit points but not killed outright, you can drop to 1 hit point instead. You can't use this feature again until you finish a long rest."
+        ],
+        [
+          "Savage Attacks",
+          "When you score a critical hit with a melee weapon attack, you can roll one of the weapon's damage dice one additional time and add it to the extra damage of the critical hit."
+        ],
+        [
+          "Darkvision",
+          "You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You can't discern color in darkness, only shades of gray."
+        ],
+        [
+          "Languages",
+          "You can speak, read, and write Common (if it exists in your campaign) and Orc."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Species",
+      "name": "Siren",
+      "src": "psx",
+      "page": 17,
+      "ed": "2014",
+      "details": [
+        [
+          "Walking speed (feet)",
+          "25"
+        ],
+        [
+          "Ability Score Increase",
+          "cha +2"
+        ],
+        [
+          "Alignment",
+          "Most sirens lean toward chaotic alignment, cherishing the freedom and independence that comes from joining a pirate crew."
+        ],
+        [
+          "Size",
+          "Sirens stand about 5 to 6 feet tall, but their bodies are slender and their bones partially hollow to facilitate their flight. Your size is Medium."
+        ],
+        [
+          "Siren's Song",
+          "You know the friends cantrip and can cast it without material components."
+        ],
+        [
+          "Flight",
+          "You have a flying speed of 30 feet. You can't use your flying speed while you wear medium or heavy armor. (If your campaign uses the variant rule for encumbrance, you can't use your flying speed if you are encumbered.)"
+        ],
+        [
+          "Languages",
+          "You can speak, read, and write Common (if it exists in your campaign) and Siren."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Species",
+      "name": "Vedalken",
+      "src": "psk",
+      "page": 23,
+      "ed": "2014",
+      "details": [
+        [
+          "Walking speed (feet)",
+          "30"
+        ],
+        [
+          "Ability Score Increase",
+          "int +2, wis +1"
+        ],
+        [
+          "Age",
+          "Vedalken mature at the same rate humans do, and most are expected to settle down into an adult life by around age 40. They can live 350 to almost 500 years."
+        ],
+        [
+          "Alignment",
+          "Vedalken are most often lawful and rarely evil."
+        ],
+        [
+          "Size",
+          "Vedalken are taller than humans but more slender. They average 6 to 6½ feet tall, but usually weigh less than 200 pounds. Your size is Medium."
+        ],
+        [
+          "Languages",
+          "You can speak, read, and write Common and Vedalken. The Vedalken language is renowned for its technical treatises and its catalogs of knowledge about the natural world and the aether that pervades it."
+        ],
+        [
+          "Vedalken Cunning",
+          "You have advantage on all Intelligence, Wisdom, and Charisma saving throws against magic."
+        ],
+        [
+          "Aether Lore",
+          "Whenever you make an Intelligence (History) check related to magic items or aether-powered technological devices, you can add twice your proficiency bonus, instead of any proficiency bonus you normally apply."
+        ]
+      ],
+      "archiveReference": true
+    },
+    {
+      "kind": "Background",
+      "name": "Initiate",
+      "src": "psa",
+      "page": 8,
+      "ed": "2014",
+      "details": [
+        [
+          "Skill Proficiencies",
+          "Athletics, Intimidation"
+        ],
+        [
+          "Tool Proficiencies",
+          "Choose one gaming set; you are also proficient with land vehicles."
+        ],
+        [
+          "Equipment",
+          "Simple puzzle box, scroll of the teachings of the five gods, a gaming set, common clothes, 15 gp in a belt pouch, and any cartouches from trials completed before the campaign."
+        ],
+        [
+          "Feature: Trials of the Five Gods",
+          "Your life is oriented around your participation in the five trials that will determine your worthiness in the afterlife. While you prepare for and undergo those trials, you have constant access to training. A comfortable place to live and regular meals are provided to you by servitor mummies (the anointed) under the supervision of viziers. You can enjoy these benefits only as long as you obey the societal norms of Naktamun—training for the trials (with or without your crop), obeying the orders of the gods, and following the instructions of their viziers. If you violate these norms, you risk being treated as a dissenter. See the Trials of the Five Gods section for more information about undertaking the trials and their rewards."
+        ],
+        [
+          "Background notes",
+          "Suggested Characteristics. An initiate's life is focused on the trials, but it doesn't need to be all about the trials. Though some initiates are highly focused on their training, most undergo that training while also experiencing joy, sorrow, love, loss, anger, jealousy, hope, faith, delight—the whole range of mortal emotions and experience. The afterlife might be a constant presence in every initiate's mind, but it is the culmination of a life well-lived—not a replacement for it. d8 | Personality Trait\n1. I always have a joke on hand when the mood gets too serious.\n2. I use sarcasm and insults to keep a distance between myself and my crop-mates, because I don't want to get attached to them.\n3. I'll settle for nothing less than perfection—in myself, in my cropmates, in everything.\n4. I'm so focused on the glorious afterlife that nothing in this life can shake my calm resolve.\n5. I enjoy using my skills to help those who lack those same skills.\n6. I train hard so that I can play hard at the end of the day. I fully expect to play even harder in the glorious afterlife, but I'm not in a hurry to get there.\n7. I'm perfectly happy letting others pick up the slack for me while I take it easy.\n8. I'm constantly sizing up everyone around me, thinking about what kind of opponent they'll be in the final trial. d6 | Ideal\n1. Solidarity. The thing that matters most of all is that we're there for each other. (Lawful)\n2. Knowledge. The world is a puzzle—a mystery waiting to be solved. (Neutral)\n3. Strength. All that matters to me is my own perfection. Let everyone else seek that perfection in their own way. (Any)\n4. Ambition. I'm going to prove that I deserve only the best—of everything. (Evil)\n5. Zeal. Anything worth doing is worth throwing my whole self into. (Any)\n6. Redemption. I will train all the harder to make up for the doubt I entertained when I was younger. (Any) d6 | Bond\n1. One of my crop-mates is my dearest friend, and I hope we will face each other in the final trial.\n2. I am in love with a vizier.\n3. I am particularly drawn to one of the five gods, and I want nothing more than to win that god's particular favor.\n4. I am more devoted to Naktamun and its people than I am to any of the ideals of the gods.\n5. My weapon was a gift from a beloved trainer who died in an accident.\n6. I carry a memento of my time as an acolyte, and I treasure it above all other things. d6 | Flaw\n1. I'm easily distracted by an attractive person, which could be the death of me in the trials.\n2. I really wanted to be a vizier, and I'm angry at the god who didn't choose me.\n3. Training for a lifetime to die in the end seems like a big waste of energy.\n4. I'm not at all sure I'll be able to grant a glorified death to any of my crop-mates.\n5. I have a lasting grudge against one of my crop-mates, and each of us wants to see the other fail.\n6. I think I've figured out that this world is not what it seems. Something dark is going on here."
+        ]
+      ],
+      "archiveReference": true,
+      "look": [
+        "A resident of Naktamun training for the five gods’ trials, you began as an acolyte. Your training might have focused on fighting up close, ranged combat, or magic, but the trials demand more than one specialty."
+      ],
+      "full": true
+    },
+    {
+      "kind": "Background",
+      "name": "Initiate (Dissenter)",
+      "src": "psa",
+      "page": 11,
+      "ed": "2014",
+      "details": [
+        [
+          "Skill Proficiencies",
+          "Athletics, Intimidation"
+        ],
+        [
+          "Tool Proficiencies",
+          "Choose one gaming set; you are also proficient with land vehicles."
+        ],
+        [
+          "Equipment",
+          "Simple puzzle box, scroll of the teachings of the five gods, a gaming set, common clothes, 15 gp in a belt pouch, and any cartouches from trials completed before the campaign."
+        ],
+        [
+          "Variant rules",
+          "Keep the base background’s proficiencies, equipment, and suggested characteristics. Once identified as a dissenter, lose its original background feature and gain Shelter of Dissenters instead."
+        ],
+        [
+          "Feature: Shelter of Dissenters",
+          "If they wish to have any hope of survival, whether hiding within the city or cast out into the desert, dissenters must help each other. You can find a place to hide, rest, or recuperate among other dissenters. They will help shield you from those who hunt you, possibly even risking their lives for you."
+        ],
+        [
+          "Background notes",
+          "Suggested Characteristics. An initiate's life is focused on the trials, but it doesn't need to be all about the trials. Though some initiates are highly focused on their training, most undergo that training while also experiencing joy, sorrow, love, loss, anger, jealousy, hope, faith, delight—the whole range of mortal emotions and experience. The afterlife might be a constant presence in every initiate's mind, but it is the culmination of a life well-lived—not a replacement for it. d8 | Personality Trait\n1. I always have a joke on hand when the mood gets too serious.\n2. I use sarcasm and insults to keep a distance between myself and my crop-mates, because I don't want to get attached to them.\n3. I'll settle for nothing less than perfection—in myself, in my cropmates, in everything.\n4. I'm so focused on the glorious afterlife that nothing in this life can shake my calm resolve.\n5. I enjoy using my skills to help those who lack those same skills.\n6. I train hard so that I can play hard at the end of the day. I fully expect to play even harder in the glorious afterlife, but I'm not in a hurry to get there.\n7. I'm perfectly happy letting others pick up the slack for me while I take it easy.\n8. I'm constantly sizing up everyone around me, thinking about what kind of opponent they'll be in the final trial. d6 | Ideal\n1. Solidarity. The thing that matters most of all is that we're there for each other. (Lawful)\n2. Knowledge. The world is a puzzle—a mystery waiting to be solved. (Neutral)\n3. Strength. All that matters to me is my own perfection. Let everyone else seek that perfection in their own way. (Any)\n4. Ambition. I'm going to prove that I deserve only the best—of everything. (Evil)\n5. Zeal. Anything worth doing is worth throwing my whole self into. (Any)\n6. Redemption. I will train all the harder to make up for the doubt I entertained when I was younger. (Any) d6 | Bond\n1. One of my crop-mates is my dearest friend, and I hope we will face each other in the final trial.\n2. I am in love with a vizier.\n3. I am particularly drawn to one of the five gods, and I want nothing more than to win that god's particular favor.\n4. I am more devoted to Naktamun and its people than I am to any of the ideals of the gods.\n5. My weapon was a gift from a beloved trainer who died in an accident.\n6. I carry a memento of my time as an acolyte, and I treasure it above all other things. d6 | Flaw\n1. I'm easily distracted by an attractive person, which could be the death of me in the trials.\n2. I really wanted to be a vizier, and I'm angry at the god who didn't choose me.\n3. Training for a lifetime to die in the end seems like a big waste of energy.\n4. I'm not at all sure I'll be able to grant a glorified death to any of my crop-mates.\n5. I have a lasting grudge against one of my crop-mates, and each of us wants to see the other fail.\n6. I think I've figured out that this world is not what it seems. Something dark is going on here."
+        ]
+      ],
+      "archiveReference": true,
+      "look": [
+        "You trained as an initiate in Naktamun, but rejected the path the God-Pharaoh set out. Other dissenters may shelter you from those who hunt you."
+      ],
+      "full": true
+    },
+    {
+      "kind": "Background",
+      "name": "Inquisitor",
+      "src": "psi",
+      "page": 12,
+      "ed": "2014",
+      "details": [
+        [
+          "Skill Proficiencies",
+          "Investigation, Religion"
+        ],
+        [
+          "Tool Proficiencies",
+          "Thieves’ tools and one chosen artisan tool set."
+        ],
+        [
+          "Equipment",
+          "A holy symbol, a set of traveler's clothes, and a belt pouch containing 15 gp"
+        ],
+        [
+          "Feature: Legal Authority",
+          "As an inquisitor of the church, you have the authority to arrest criminals. In the absence of other authorities, you are authorized to pass judgement and even carry out sentencing. If you abuse this power, however, your superiors in the church might strip it from you."
+        ],
+        [
+          "Suggested Characteristics",
+          "Zeal can cloud judgment."
+        ],
+        [
+          "d8 Personality Trait",
+          "1. I expect my orders followed.\n2. I refuse to indulge despair.\n3. I memorized Saint Raban’s writings.\n4. I seek hope in bad situations.\n5. I value compassion after hardship.\n6. I face evil alongside trusted friends.\n7. I want evildoers burned.\n8. Cleansing the world cleanses me."
+        ],
+        [
+          "d6 Ideal",
+          "1. Honesty (Lawful): Little lies invite greater wrongdoing.\n2. Piety (Good): Honor angels and church rites.\n3. Order (Lawful): Avacyn’s laws sustain society.\n4. Humanity (Good): Protect people against the night.\n5. Knowledge (Any): Understanding leads to holiness.\n6. Punishment (Evil): Better harm an innocent than spare the guilty."
+        ],
+        [
+          "d6 Bond",
+          "1. Thraben Cathedral must survive the hinterlands.\n2. I will avenge my family.\n3. My weapon recalls my beloved mentor.\n4. My beloved’s spirit speaks to me.\n5. My sibling secretly became a werewolf.\n6. A roadside chapel is my spiritual home."
+        ],
+        [
+          "d6 Flaw",
+          "1. I fear my own violent impulses.\n2. I might have executed an innocent.\n3. I prize status over angelic service.\n4. I drink to forget horrors.\n5. I may break a promise to a demon.\n6. I am already damned; no task is too grim."
+        ]
+      ],
+      "archiveReference": true,
+      "look": [
+        "You investigate crime and supernatural threats for Innistrad’s church. Many fellow inquisitors now act as persecutors."
+      ],
+      "full": true
+    },
+    {
+      "kind": "Background",
+      "name": "Vizier",
+      "src": "psa",
+      "page": 10,
+      "ed": "2014",
+      "details": [
+        [
+          "Skill Proficiencies",
+          "History, Religion"
+        ],
+        [
+          "Tool Proficiencies",
+          "Choose one kind of artisan’s tools and one kind of musical instrument."
+        ],
+        [
+          "Equipment",
+          "A chosen set of artisan’s tools or musical instrument, a scroll of your god’s teachings, a vizier’s cartouche, fine clothes, and 25 gp in a pouch."
+        ],
+        [
+          "Feature: Voice of Authority",
+          "Your voice is the voice of your god, at least in theory. Your job might include training and instructing initiates, and they are required to obey you. In any circumstance, an initiate is expected to defer to your voice and obey your commands. If you abuse this authority, though, your god might personally punish you."
+        ],
+        [
+          "Background notes",
+          "Suggested Characteristics. A vizier's characteristics strongly reflect the ideals and personality of the god they serve. d10 | Personality Trait\n1. Everything I do, I do gracefully and deliberately, and with complete confidence. (Oketra)\n2. Nothing can shake my rock-hard focus. (Oketra)\n3. When I am at peace, I am an oasis of perfect calm in the world. When I am roused to anger, I am an embodiment of terror. (Kefnet)\n4. I enjoy teasing acolytes and initiates with juicy tidbits of knowledge wrapped up in fiendishly difficult puzzles. (Kefnet)\n5. I have the utmost faith in myself and my abilities. (Rhonas)\n6. I get restless when life in the city feels too tame, too safe. (Rhonas)\n7. I enjoy solitude as an opportunity to plan my victory. (Bontu)\n8. I use satire as a way to undermine the teachings of the other gods. (Bontu)\n9. I love, fight, and feast with equal zeal. (Hazoret)\n10. I think of those in my care as my family, in a way that most people have trouble understanding. (Hazoret) d6 | Ideal\n1. Solidarity. The worthy must respect the worthy. In the afterlife, all will be united in goal and action. (Oketra)\n2. Knowledge. The worthy shall cultivate a nimble mind, so as to perceive the wonders beyond imagination that wait in the afterlife. (Kefnet)\n3. Strength. The worthy shall hone a strong body that can withstand the boundless energies of the afterlife. (Rhonas)\n4. Ambition. The worthy shall strive for greatness, for supremacy in life leads to supremacy in the afterlife. (Bontu)\n5. Zeal. The worthy shall rush to the God-Pharaoh's side with relentless passion, rising to overcome every obstacle in their way. (Hazoret)\n6. Naktamun. The life of the city is ordered according to the plan of the God-Pharaoh, and that order must be preserved at all costs. d6 | Bond\n1. My loyalty to my companions embodies the ideal of loyalty to my god. (Oketra)\n2. The teachings of my god are more precious to me than any possession. (Kefnet)\n3. I would do anything to defend the temple of my god from any harm or desecration. (Rhonas)\n4. I am committed to the service of my god—because it's my sure ticket into the afterlife. (Bontu)\n5. I love my god and never want my service to end. (Hazoret)\n6. I have a close friend or lover who is also a vizier. d6 | Flaw\n1. I am in love with an initiate, and I want to shield this person from death in the trials.\n2. I secretly wish I had not been chosen as a vizier, so I could participate in the trials as an initiate.\n3. I secretly question whether the gods care at all about us or what we do.\n4. A vizier of another god seeks my death in retribution for a past insult.\n5. I am terrified of what lies beyond the Gate to the Afterlife.\n6. I secretly believe the God-Pharaoh's return will not bring blessing to this world."
+        ]
+      ],
+      "archiveReference": true,
+      "look": [
+        "You serve one of Naktamun’s gods as a vizier, helping train and guide the initiates. Rather than earning an afterlife through the trials yourself, you hope to earn it through service."
+      ],
+      "full": true
+    },
+    {
+      "kind": "Background",
+      "name": "Vizier (Dissenter)",
+      "src": "psa",
+      "page": 11,
+      "ed": "2014",
+      "details": [
+        [
+          "Skill Proficiencies",
+          "History, Religion"
+        ],
+        [
+          "Tool Proficiencies",
+          "Choose one kind of artisan’s tools and one kind of musical instrument."
+        ],
+        [
+          "Equipment",
+          "A chosen set of artisan’s tools or musical instrument, a scroll of your god’s teachings, a vizier’s cartouche, fine clothes, and 25 gp in a pouch."
+        ],
+        [
+          "Variant rules",
+          "Keep the base background’s proficiencies, equipment, and suggested characteristics. Once identified as a dissenter, lose its original background feature and gain Shelter of Dissenters instead."
+        ],
+        [
+          "Feature: Shelter of Dissenters",
+          "If they wish to have any hope of survival, whether hiding within the city or cast out into the desert, dissenters must help each other. You can find a place to hide, rest, or recuperate among other dissenters. They will help shield you from those who hunt you, possibly even risking their lives for you."
+        ],
+        [
+          "Background notes",
+          "Suggested Characteristics. A vizier's characteristics strongly reflect the ideals and personality of the god they serve. d10 | Personality Trait\n1. Everything I do, I do gracefully and deliberately, and with complete confidence. (Oketra)\n2. Nothing can shake my rock-hard focus. (Oketra)\n3. When I am at peace, I am an oasis of perfect calm in the world. When I am roused to anger, I am an embodiment of terror. (Kefnet)\n4. I enjoy teasing acolytes and initiates with juicy tidbits of knowledge wrapped up in fiendishly difficult puzzles. (Kefnet)\n5. I have the utmost faith in myself and my abilities. (Rhonas)\n6. I get restless when life in the city feels too tame, too safe. (Rhonas)\n7. I enjoy solitude as an opportunity to plan my victory. (Bontu)\n8. I use satire as a way to undermine the teachings of the other gods. (Bontu)\n9. I love, fight, and feast with equal zeal. (Hazoret)\n10. I think of those in my care as my family, in a way that most people have trouble understanding. (Hazoret) d6 | Ideal\n1. Solidarity. The worthy must respect the worthy. In the afterlife, all will be united in goal and action. (Oketra)\n2. Knowledge. The worthy shall cultivate a nimble mind, so as to perceive the wonders beyond imagination that wait in the afterlife. (Kefnet)\n3. Strength. The worthy shall hone a strong body that can withstand the boundless energies of the afterlife. (Rhonas)\n4. Ambition. The worthy shall strive for greatness, for supremacy in life leads to supremacy in the afterlife. (Bontu)\n5. Zeal. The worthy shall rush to the God-Pharaoh's side with relentless passion, rising to overcome every obstacle in their way. (Hazoret)\n6. Naktamun. The life of the city is ordered according to the plan of the God-Pharaoh, and that order must be preserved at all costs. d6 | Bond\n1. My loyalty to my companions embodies the ideal of loyalty to my god. (Oketra)\n2. The teachings of my god are more precious to me than any possession. (Kefnet)\n3. I would do anything to defend the temple of my god from any harm or desecration. (Rhonas)\n4. I am committed to the service of my god—because it's my sure ticket into the afterlife. (Bontu)\n5. I love my god and never want my service to end. (Hazoret)\n6. I have a close friend or lover who is also a vizier. d6 | Flaw\n1. I am in love with an initiate, and I want to shield this person from death in the trials.\n2. I secretly wish I had not been chosen as a vizier, so I could participate in the trials as an initiate.\n3. I secretly question whether the gods care at all about us or what we do.\n4. A vizier of another god seeks my death in retribution for a past insult.\n5. I am terrified of what lies beyond the Gate to the Afterlife.\n6. I secretly believe the God-Pharaoh's return will not bring blessing to this world."
+        ]
+      ],
+      "archiveReference": true,
+      "look": [
+        "You once served a god in Naktamun as a vizier. Turning away from the God-Pharaoh’s plan puts you outside the city’s religious order, where fellow dissenters can help you hide."
+      ],
+      "full": true
+    },
+    {
+      "kind": "Subclass",
+      "name": "Ambition Domain",
+      "src": "psa",
+      "page": 27,
+      "ed": "2014",
+      "details": [
+        [
+          "Parent class",
+          "Cleric"
+        ],
+        [
+          "Subclass notes",
+          "Bontu has fully embraced this dictum, and though she expends little effort in teaching it, she surely leads by example. Her viziers subtly plant the seeds that flower into the ambition the God-Pharaoh desires. Through insinuation, they remind acolytes and initiates alike that achieving one's place in the afterlife at the expense of others is not shameful, but is proof of the initiate's determination and drive. Nothing is more important than that drive, they suggest—not the bonds of a crop, not friendship or love. Not even devotion to a deity."
+        ],
+        [
+          "Domain spells",
+          "1st: bane, disguise self\n3rd: mirror image, ray of enfeeblement\n5th: bestow curse, vampiric touch\n7th: death ward, dimension door\n9th: dominate person, modify memory"
+        ],
+        [
+          "Warding Flare (level 1)",
+          "When you choose this domain at 1st level, you can interpose divine light between yourself and an attacking enemy. When you are attacked by a creature within 30 feet of you that you can see, you can use your reaction to impose disadvantage on the attack roll, causing light to flare before the attacker before it hits or misses. An attacker that can't be blinded is immune to this feature. You can use this feature a number of times equal to your Wisdom modifier (a minimum of once). You regain all expended uses when you finish a long rest."
+        ],
+        [
+          "Channel Divinity: Invoke Duplicity (level 2)",
+          "Starting at 2nd level, you can use your Channel Divinity to create an illusory duplicate of yourself. As an action, you create a perfect illusion of yourself that lasts for 1 minute, or until you lose your concentration (as if you were concentrating on a spell). The illusion appears in an unoccupied space that you can see within 30 feet of you. As a bonus action on your turn, you can move the illusion up to 30 feet to a space you can see, but it must remain within 120 feet of you. For the duration, you can cast spells as though you were in the illusion's space, but you must use your own senses. Additionally, when both you and your illusion are within 5 feet of a creature that can see the illusion, you have advantage on attack rolls against that creature, given how distracting the illusion is to the target."
+        ],
+        [
+          "Channel Divinity: Cloak of Shadows (level 6)",
+          "Starting at 6th level, you can use your Channel Divinity to vanish. As an action, you become invisible until the end of your next turn. You become visible if you attack or cast a spell."
+        ],
+        [
+          "Potent Spellcasting (level 8)",
+          "Starting at 8th level, you add your Wisdom modifier to the damage you deal with any cleric cantrip."
+        ],
+        [
+          "Improved Duplicity (level 17)",
+          "At 17th level, you can create up to four duplicates of yourself, instead of one, when you use Invoke Duplicity. As a bonus action on your turn, you can move any number of them up to 30 feet, to a maximum range of 120 feet."
+        ]
+      ],
+      "archiveReference": true,
+      "full": true
+    },
+    {
+      "kind": "Subclass",
+      "name": "Solidarity Domain",
+      "src": "psa",
+      "page": 24,
+      "ed": "2014",
+      "details": [
+        [
+          "Parent class",
+          "Cleric"
+        ],
+        [
+          "Subclass notes",
+          "Oketra is charged with expounding upon this teaching of the God-Pharaoh, instilling in every initiate the virtue of solidarity. She forges each group of children into a crop of acolytes with just one purpose: to be judged worthy of a glorious afterlife. And she instills in each crop the ability to unite in a single action in pursuit of that purpose. She is fond of poetic imagery to communicate her ideals."
+        ],
+        [
+          "Domain spells",
+          "1st: bless, guiding bolt\n3rd: aid, warding bond\n5th: beacon of hope, crusader's mantle\n7th: aura of life, guardian of faith\n9th: circle of power, mass cure wounds"
+        ],
+        [
+          "Bonus Proficiency (level 1)",
+          "When you choose this domain at 1st level, you gain proficiency with heavy armor."
+        ],
+        [
+          "Solidarity's Action (level 1)",
+          "Also at 1st level, when you take the Help action to aid an ally's attack, you can make one weapon attack as a bonus action. You can use this feature a number of times equal to your Wisdom modifier (minimum of once). You regain expended uses when you finish a long rest."
+        ],
+        [
+          "Channel Divinity: Preserve Life (level 2)",
+          "Starting at 2nd level, you can use your Channel Divinity to heal the badly injured. As an action, you present your holy symbol and evoke healing energy that can restore a number of hit points equal to five times your cleric level. Choose any creatures within 30 feet of you, and divide those hit points among them. This feature can restore a creature to no more than half of its hit point maximum. You can't use this feature on an undead or a construct."
+        ],
+        [
+          "Channel Divinity: Oketra's Blessing (level 6)",
+          "At 6th level, when a creature within 30 feet of you makes an attack roll, you can use your reaction to grant that creature a +10 bonus to the roll, using your Channel Divinity. You make this choice after you see the roll, but before the DM says whether the attack hits or misses."
+        ],
+        [
+          "Divine Strike (level 8)",
+          "At 8th level, you gain the ability to infuse your weapon strikes with divine energy. Once on each of your turns when you hit a creature with a weapon attack, you can cause the attack to deal an extra 1d8 damage of the same type dealt by the weapon to the target. When you reach 14th level, the extra damage increases to 2d8."
+        ],
+        [
+          "Supreme Healing (level 17)",
+          "Starting at 17th level, when you would normally roll one or more dice to restore hit points with a spell, you instead use the highest number possible for each die. For example, instead of restoring 2d6 hit points to a creature, you restore 12."
+        ]
+      ],
+      "archiveReference": true,
+      "full": true
+    },
+    {
+      "kind": "Subclass",
+      "name": "Strength Domain",
+      "src": "psa",
+      "page": 26,
+      "ed": "2014",
+      "details": [
+        [
+          "Parent class",
+          "Cleric"
+        ],
+        [
+          "Subclass notes",
+          "It falls to Rhonas to instill this teaching in those who would enter the afterlife—but to his mind, the words themselves don't matter. Strength can't be taught. It must be built through practice and training. Rhonas demonstrates his teachings by his example, rather than by giving his students any kind of academic instruction. He welcomes the people of Naktamun to stand by the Hekma and watch him as he storms into the desert to battle the greatest horrors. He encourages them to observe his indomitable strength, for though they will never equal it, they can aspire to mimicry. He invites them to scrutinize every move and practice what they see."
+        ],
+        [
+          "Domain spells",
+          "1st: divine favor, shield of faith\n3rd: enhance ability, protection from poison\n5th: haste, protection from energy\n7th: dominate beast, stoneskin\n9th: destructive wave, insect plague"
+        ],
+        [
+          "Acolyte of Strength (level 1)",
+          "At 1st level, you learn one druid cantrip of your choice. You also gain proficiency in one of the following skills of your choice: Animal Handling, Athletics, Nature, or Survival."
+        ],
+        [
+          "Bonus Proficiency (level 1)",
+          "Also at 1st level, you gain proficiency with heavy armor."
+        ],
+        [
+          "Channel Divinity: Feat of Strength (level 2)",
+          "At 2nd level, you can use your Channel Divinity to enhance your physical might. When you make an attack roll, ability check, or saving throw using Strength, you can use your Channel Divinity to gain a +10 bonus to the roll. You make this choice after you see the roll, but before the DM says whether the roll succeeds or fails."
+        ],
+        [
+          "Channel Divinity: Rhonas's Blessing (level 6)",
+          "At 6th level, when a creature within 30 feet of you makes an attack roll, ability check, or saving throw using Strength, you can use your reaction to grant that creature a +10 bonus to the roll, using your Channel Divinity. You make this choice after you see the roll, but before the DM says whether the roll succeeds or fail."
+        ],
+        [
+          "Divine Strike (level 8)",
+          "At 8th level, you gain the ability to infuse your weapon strikes with divine energy. Once on each of your turns when you hit a creature with a weapon attack, you can cause the attack to deal an extra 1d8 damage of the same type dealt by the weapon to the target. When you reach 14th level, the extra damage increases to 2d8."
+        ],
+        [
+          "Avatar of Battle (level 17)",
+          "At 17th level, you gain resistance to bludgeoning, piercing, and slashing damage from nonmagical attacks."
+        ]
+      ],
+      "archiveReference": true,
+      "full": true
+    },
+    {
+      "kind": "Subclass",
+      "name": "Zeal Domain",
+      "src": "psa",
+      "page": 28,
+      "ed": "2014",
+      "details": [
+        [
+          "Parent class",
+          "Cleric"
+        ],
+        [
+          "Subclass notes",
+          "The God-Pharaoh expects those he welcomes into the afterlife to desire it above all other pleasures and achievements, and for them to show their dedication, passion, and fervor through their actions. Hazoret is charged with cultivating this zeal in the initiates who come under her care, and she has undertaken the task with appropriate enthusiasm. She recognizes, however, that the best way to teach zeal is by demonstrating it."
+        ],
+        [
+          "Domain spells",
+          "1st: searing smite, thunderous smite\n3rd: magic weapon, shatter\n5th: haste, fireball\n7th: fire shield (warm shield only), freedom of movement\n9th: destructive wave, flame strike"
+        ],
+        [
+          "Bonus Proficiencies (level 1)",
+          "At 1st level, you gain proficiency with martial weapons and heavy armor."
+        ],
+        [
+          "Priest of Zeal (level 1)",
+          "From 1st level, Hazoret delivers bolts of inspiration to you while you are engaged in battle. When you use the Attack action, you can make one weapon attack as a bonus action. You can use this feature a number of times equal to your Wisdom modifier (a minimum of once). You regain all expended uses when you finish a long rest."
+        ],
+        [
+          "Channel Divinity: Consuming Fervor (level 2)",
+          "Starting at 2nd level, you can use your Channel Divinity to channel your zeal into unchecked ferocity. When you roll fire or thunder damage, you can use your Channel Divinity to deal maximum damage instead of rolling."
+        ],
+        [
+          "Resounding Strike (level 6)",
+          "At 6th level, when you deal thunder damage to a Large or smaller creature, you can also push it up to 10 feet away from you."
+        ],
+        [
+          "Divine Strike (level 8)",
+          "At 8th level, you gain the ability to infuse your weapon strikes with divine energy. Once on each of your turns when you hit a creature with a weapon attack, you can cause the attack to deal an extra 1d8 damage of the same type dealt by the weapon to the target. When you reach 14th level, the extra damage increases to 2d8."
+        ],
+        [
+          "Blaze of Glory (level 17)",
+          "Starting at 17th level, you can delay death for an instant to perform a final heroic act. When you are reduced to 0 hit points by an attacker you can see, even if you would be killed outright, you can use your reaction to move up to your speed toward the attacker and make one melee weapon attack against it, as long as the movement brings it within your reach. You make this attack with advantage. If the attack hits, the creature takes an extra 5d10 fire damage and an extra 5d10 damage of the weapon's type. You then fall unconscious and begin making death saving throws as normal, or you die if the damage you took would have killed you outright. Once you use this feature, you can't use it again until you finish a long rest."
+        ]
+      ],
+      "archiveReference": true,
+      "full": true
+    },
+    {
+      "kind": "Subclass",
+      "name": "Pyromancer",
+      "src": "psk",
+      "page": 9,
+      "ed": "2014",
+      "details": [
+        [
+          "Parent class",
+          "Sorcerer"
+        ],
+        [
+          "Subclass notes",
+          "Your innate magic manifests in fire. You are your fire, and your fire is you."
+        ],
+        [
+          "Heart of Fire (level 1)",
+          "At 1st level, whenever you start casting a spell of 1st level or higher that deals fire damage, fiery magic erupts from you. This eruption causes creatures of your choice that you can see within 10 feet of you to take fire damage equal to half your sorcerer level (minimum of 1)."
+        ],
+        [
+          "Fire in the Veins (level 6)",
+          "At 6th level, you gain resistance to fire damage. In addition, spells you cast ignore resistance to fire damage."
+        ],
+        [
+          "Pyromancer's Fury (level 14)",
+          "Starting at 14th level, when you are hit by a melee attack, you can use your reaction to deal fire damage to the attacker. The damage equals your sorcerer level, and ignores resistance to fire damage."
+        ],
+        [
+          "Fiery Soul (level 18)",
+          "At 18th level, you gain immunity to fire damage. In addition, any spell or effect you create ignores resistance to fire damage and treats immunity to fire damage as resistance to fire damage."
+        ]
+      ],
+      "archiveReference": true,
+      "full": true
+    }
+  ]
+}

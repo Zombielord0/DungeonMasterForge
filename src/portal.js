@@ -40,6 +40,8 @@ const S = {
   published: {},       // DM: the JSON last sent for each, so only changes are sent
   shareTask: null,     // serialize explicit saves with background publication
   hbReqs: [],          // homebrew waiting for the DM: a player's own, or (DM) everyone's
+  partyPick: null,     // just joined as a player: { campId, userId, code, displayName } until the campaign has loaded
+  autoParty: null,     // "Make a new character" was chosen: { campId, userId }; the next saved character joins the party
 };
 
 const Portal = window.Portal = {
@@ -66,7 +68,26 @@ const Portal = window.Portal = {
   characterScope: () => S.user && (S.privateMode ? `private:${S.user.id}` : S.camp ? `campaign:${S.user.id}:${S.camp.id}` : null),
   linkedTrackerId: () => Portal.cloud && isDM() ? trackerId() : null,
   publishCampaignRules: tracker => publishShared(tracker),
+  /* the party's Tracker campaign was deleted: take its fight off the players' phones (QA 2026-12-20) */
+  /* the party's Tracker campaign was renamed: the account campaign follows (QA 2026-12-20) */
+  /* also for a campaign that isn't the open one, so the switch list shows the new name (owner, 2026-12-21) */
+  renameParty: async (trackerId, name) => {
+    if (!Portal.cloud || !S.user || !trackerId) return;
+    const open = S.camp && isDM() && Portal.linkedTrackerId() === trackerId ? S.camp : null;
+    const t = Store.get(trackerId);
+    const camp = open || S.campaigns.find(c => c.role === "dm" && c.id !== S.camp?.id
+      && ((t && t.portalCampaignId === c.id) || localStorage.getItem(TRACKER_KEY + c.id) === trackerId));
+    if (!camp) return;
+    name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 80); if (!name || name === camp.name) return;
+    const r = await api("campaigns/" + camp.id, { method: "PUT", body: { name } }); if (!r.ok) return;
+    camp.name = r.data.name; const c = S.campaigns.find(x => x.id === camp.id); if (c) c.name = r.data.name;
+    if (!open) return;
+    try { localStorage.setItem(LAST_KEY + S.user.id, JSON.stringify(S.camp)); } catch { }
+    acctButton(); if (location.hash === "#party") renderParty();
+  },
+  withdrawTurns: () => { if (!isDM() || !Portal.cloud || !S.camp) return Promise.resolve(false); S.published.turns = null; return api(`campaigns/${S.camp.id}/shared/turns`, { method: "DELETE" }).then(r => r.ok); },
   inParty: partyIncludes, changeParty,
+  draftSaved: c => partyPickSaved(c),
   /* C8.4: may this page change a sheet (fight damage, area effects)? The DM: party sheets and their own; a player: their own.
      A sheet the server hasn't heard of yet is this person's own. The server checks every save again. */
   canChangeSheet: id => {
@@ -375,6 +396,8 @@ function showSetup(note = "", mode = "") {
     if (S.privateMode && (pcIsDraft(currentPC) || !await flushPrivate())) { gateError(g,"Save your private changes first."); busy(e.target,false); return; }
     const r = await api("join", { method: "POST", body: { code: $("#jCode").value, displayName: $("#jName").value } });
     if (!r.ok) { gateError(g, r.data.error || "Couldn't join just now"); busy(e.target, false); return; }
+    /* a first-time player is asked which character to bring once the campaign has loaded (showPartyPick) */
+    S.partyPick = r.data.joined && r.data.role === "player" ? { campId: r.data.id, userId: S.user.id, code: $("#jCode").value, displayName: r.data.displayName } : null;
     localStorage.removeItem(PRIVATE_KEY + S.user.id); localStorage.removeItem(LATER_KEY + S.user.id); localStorage.setItem(CAMP_KEY, r.data.id); await enter();
   };
   const dmForm = g.querySelector("#dmForm");
@@ -398,6 +421,7 @@ function showSetup(note = "", mode = "") {
    saved in this browser (they're set aside while a campaign is loading). */
 async function dropSession() {
   stopLoops();
+  if (typeof liveSignOut === "function") await liveSignOut(); /* a hosted live table ends, and a reload won't bring it back */
   try { await logout(); } catch { }
   for (const n of ["nf_jwt", "nf_refresh"]) document.cookie = `${n}=; path=/; secure; samesite=lax; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
   try { localStorage.removeItem("gotrue.user"); } catch { }
@@ -431,6 +455,7 @@ async function signOut() {
   if (S.privateMode && !await flushPrivate()) { toast("Private changes could not be saved. Try again before signing out."); return; }
   stopLoops();
   if (typeof Cloud !== "undefined") await Cloud.stop(); // send the last Tracker changes, then put the browser's own data back
+  if (typeof liveSignOut === "function") await liveSignOut(); /* a hosted live table ends, and a reload won't bring it back */
   try { await logout(); } catch { }
   localStorage.removeItem(CAMP_KEY);
   location.hash = ""; location.reload();
@@ -495,6 +520,13 @@ function openAccount() {
       <div class="row"><div class="field"><label for="aCampName">Campaign name</label><input type="text" id="aCampName" maxlength="80" value="${esc(S.camp.name)}"></div></div>
       <button class="btn wide" type="submit">Rename</button></form>
       <p class="gate-err" role="alert" hidden></p>` : ""}
+    ${S.camp ? `<div class="gate-sec" id="aManage"><h3>Manage this campaign</h3>${isDM() ? `
+      <p class="muted">Join code <b>${esc(S.camp.code || "")}</b></p>
+      <button class="btn wide" type="button" data-mg="code">Make a new join code</button>
+      <div class="row"><div class="field"><label for="aHandTo">Hand the DM role to</label><select id="aHandTo"><option value="">Loading players…</option></select></div></div>
+      <button class="btn wide" type="button" data-mg="hand">Hand over the DM role</button>
+      <button class="btn wide" type="button" data-mg="delete">Delete this campaign</button>` : `
+      <button class="btn wide" type="button" data-mg="leave">Leave this campaign</button>`}</div>` : ""}
     ${others.length ? `<div class="gate-sec"><h3>Switch campaign</h3>${others.map(c =>
       `<button class="camp-item" type="button" data-sw="${esc(c.id)}"><b>${esc(c.name)}</b><small>${c.role === "dm" ? "DM" : "Player"}</small></button>`).join("")}</div>` : ""}
     <div class="gate-links"><button class="linkish" type="button" data-g="private">Private characters</button>
@@ -503,6 +535,40 @@ function openAccount() {
       <button class="linkish" type="button" data-g="setup">Join or start another campaign</button>
       <button class="linkish" type="button" data-g="out">Sign out</button>
       <button class="linkish" type="button" data-g="close">Close</button></div>`);
+  if (isDM() && S.camp) api(campPath("members")).then(r => {
+    const sel = g.querySelector("#aHandTo"); if (!sel) return;
+    const pl = r.ok ? r.data.filter(m => m.role === "player") : [];
+    sel.innerHTML = pl.length ? pl.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("") : `<option value="">No players yet</option>`;
+  });
+  const mg = g.querySelector("#aManage");
+  if (mg) mg.onclick = async e => {
+    const k = e.target.closest("[data-mg]"); if (!k) return;
+    const act = k.dataset.mg, cid = S.camp.id, name = S.camp.name;
+    const gone = () => { localStorage.removeItem(CAMP_KEY); location.reload(); };
+    if (act === "code") {
+      if (!await confirmBox("Make a new join code?", "The old code stops working. Players already in the campaign stay in.", "New code")) return;
+      const r = await api(campPath("code"), { method: "POST" });
+      if (!r.ok) { toast(r.data.error || "Couldn't make a new code"); return; }
+      S.camp.code = r.data.code; const c = S.campaigns.find(x => x.id === cid); if (c) c.code = r.data.code;
+      try { localStorage.setItem(LAST_KEY + S.user.id, JSON.stringify(S.camp)); } catch { }
+      toast(`New join code: ${r.data.code}`); closeGate(); openAccount();
+    } else if (act === "hand") {
+      const to = g.querySelector("#aHandTo").value; if (!to) { toast("Pick a player first"); return; }
+      const who = g.querySelector("#aHandTo").selectedOptions[0].textContent;
+      if (!await confirmBox(`Hand the DM role to ${who}?`, `${who} becomes the DM and you become a player. Only they can hand it back. Your Tracker campaigns stay in your own account.`, "Hand over")) return;
+      const r = await api(campPath("transfer"), { method: "POST", body: { userId: to } });
+      if (!r.ok) { toast(r.data.error || "Couldn't hand over"); return; }
+      toast(`${who} is the DM now`); setTimeout(() => location.reload(), 600);
+    } else if (act === "delete") {
+      if (!await confirmBox(`Delete “${name}”?`, "This deletes the campaign for everyone: the party's characters, chat, Journal and homebrew requests. It can't be undone. Your own Tracker campaign is not deleted.", "Delete campaign")) return;
+      const r = await api("campaigns/" + cid, { method: "DELETE" });
+      if (r.ok) { toast("Campaign deleted"); gone(); } else toast(r.data.error || "Couldn't delete");
+    } else if (act === "leave") {
+      if (!await confirmBox(`Leave “${name}”?`, "You lose access to this campaign. To come back you need the join code, and the DM can block you.", "Leave")) return;
+      const r = await api(campPath("members/" + encodeURIComponent(S.user.id)), { method: "DELETE" });
+      if (r.ok) { toast("You left the campaign"); gone(); } else toast(r.data.error || "Couldn't leave");
+    }
+  };
   const rn = g.querySelector("#aRename");
   if (rn) rn.onsubmit = async e => {
     e.preventDefault(); gateError(g, "");
@@ -608,6 +674,77 @@ async function enter() {
   clearTimeout(S.privateTimer); S.privateMode = false; S.privateSaved.clear(); S.privateConflicts.clear(); S.privateConfirmedAt = 0;
   await startDocs();
   await startCloud({ openRoster: entry?.view === "roster" });
+  const pick = S.partyPick; S.partyPick = null;
+  if (pick) await showPartyPick(pick);
+}
+
+/* ------------------------------------------------------------ a new player's first character
+   Right after a player joins a campaign for the first time: bring a character from their roster (a sheet of theirs already
+   in this campaign, or a copy of a private character), or make a new one, which joins the party once it's saved. */
+function partyPickLabel(c) {
+  try { if (CharacterProgression.isGestalt(c) || (c.multi || []).length) return classLine(c); } catch { }
+  let race = c.race || "";
+  try { race = speciesName(edOf(c), c.race) || race; } catch { }
+  return `Lv ${Number(c.level) || 1} ${race} ${c.cls || ""}`.replace(/\s+/g, " ").trim();
+}
+async function showPartyPick(pick) {
+  const { campId, userId } = pick;
+  const here = () => Portal.cloud && S.charactersLoaded && S.camp?.id === campId && S.user?.id === userId && !isDM();
+  const busyGate = () => { if (!$("#gate.open")) return false; toast("To bring a character to the party, open its sheet and choose Add to campaign by code, or make a new one."); return true; };
+  if (!here() || busyGate()) return;
+  const mine = PCS.roster.filter(c => !pcIsDraft(c) && !S.party.has(c.id) && S.owners.get(c.id)?.id === userId);
+  const r = await api("me/docs?scope=private-characters").catch(() => null);
+  if (!here() || busyGate()) return;
+  const saved = r?.ok ? r.data.docs.filter(d => d.id.startsWith(PRIVATE_DOC) && d.data && d.data.id === d.id.slice(PRIVATE_DOC.length)).map(d => incoming(d).data) : [];
+  const item = (c, attr) => `<button class="camp-item" type="button" ${attr}="${esc(c.id)}"><b>${esc(c.name || "Unnamed hero")}</b><small>${esc(partyPickLabel(c))}</small></button>`;
+  const g = gate(`<div id="partyPick" class="gate-sec">
+    <h3>Bring a hero to ${esc(S.camp.name)}</h3>
+    <p class="muted">Choose a character from your roster, or make a new one. Either way it joins the party straight away.</p>
+    ${mine.length ? `<h4>Your characters in this campaign</h4>${mine.map(c => item(c, "data-pick-sheet")).join("")}` : ""}
+    ${saved.length ? `<h4>Your private characters</h4>${saved.map(c => item(c, "data-pick-private")).join("")}
+      <small class="muted">A private character joins as a separate copy. The original stays in your private characters.</small>` : ""}
+    ${r?.ok ? "" : `<p class="muted">Your private characters couldn't be loaded just now. You can add one later from its sheet with Add to campaign by code.</p>`}
+    <p class="gate-err" role="alert" hidden></p>
+    <div class="gate-links"><button class="btn primary" type="button" data-pick="new">⚒ Make a new character</button>
+      <button class="linkish" type="button" data-pick="later">Not now</button></div>
+  </div>`);
+  const box = g.querySelector("#partyPick");
+  const done = id => { closeGate(); if (id) RC.id = id; rerender(true); location.hash = "#roster"; };
+  box.onclick = async e => {
+    const b = e.target.closest("button"); if (!b || b.disabled || !box.isConnected) return;
+    if (b.dataset.pick === "later") { closeGate(); return; }
+    if (b.dataset.pick === "new") {
+      S.autoParty = { campId, userId };
+      closeGate(); location.hash = "#character";
+      toast(`Forge or build your hero, then press Save character: they'll join the party in “${S.camp.name}”.`);
+      return;
+    }
+    gateError(g, ""); busy(box, true);
+    try {
+      if (!here()) throw Error("Open the campaign again to add a character.");
+      if (b.hasAttribute("data-pick-sheet")) {
+        const c = PCS.roster.find(x => x.id === b.dataset.pickSheet);
+        if (!c || !await changeParty(c, true)) throw Error("Couldn't add that character to the party.");
+        done(c.id); return;
+      }
+      const res = await api("join-with-character", { method: "POST", body: { characterId: b.dataset.pickPrivate, code: pick.code, displayName: pick.displayName || Portal.myName() } });
+      if (!here()) return;
+      if (!res.ok) throw Error(res.data.error || "Couldn't add that character.");
+      await poll();
+      if (!here()) return;
+      const name = saved.find(x => x.id === b.dataset.pickPrivate)?.name || "Your character";
+      done(PCS.roster.some(x => x.id === res.data.characterId) ? res.data.characterId : null);
+      toast(`${name} joined the party in “${S.camp.name}”. The original stays in your private characters.`);
+    } catch (err) { if (box.isConnected) gateError(g, err.message || "Couldn't add that character."); }
+    finally { if (box.isConnected) busy(box, false); }
+  };
+}
+/* A character saved after "Make a new character" joins the party of the campaign it was made for (keepPC, import) */
+function partyPickSaved(c) {
+  const a = S.autoParty;
+  if (!a || !Portal.cloud || S.camp?.id !== a.campId || S.user?.id !== a.userId || isDM() || !PCS.roster.includes(c)) return;
+  S.autoParty = null;
+  changeParty(c, true);
 }
 
 /* ------------------------------------------------------------ the DM's own saved data
@@ -1111,7 +1248,7 @@ async function pulseTick() {
   P.timer = setTimeout(pulseTick, idle ? PULSE_IDLE_MS : PULSE_MS);
 }
 
-function stopLoops() { pulseStop(); stopChat(); cancelSheetSave(); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.sharedLoaded = false; S.published = {}; renderTurnBar(); }
+function stopLoops() { S.autoParty = null; /* "Make a new character" only counts in the campaign it was chosen in */ pulseStop(); stopChat(); cancelSheetSave(); S.hbReqs = []; hbReqAlert(); S.shared = {}; S.sharedLoaded = false; S.published = {}; renderTurnBar(); }
 
 /* Every character from the database, yours too (a DM can edit your sheet): fix its numbers and rules edition before
    anything reads or remembers it (pcIncoming, in the app; lossless). Text stays as typed; the page guard and esc() keep
@@ -1599,8 +1736,9 @@ document.addEventListener("click", async e => {
   if (kick) {
     const p = S.members.find(m => m.id === kick.dataset.kick); if (!p) return;
     if (!(await confirmBox(`Remove ${p.name}?`, `${p.name} loses access to this campaign. Their characters stay on your Party tab.`, "Remove"))) return;
-    const r = await api(campPath("members/" + encodeURIComponent(p.id)), { method: "DELETE" });
-    if (r.ok) { toast(`${p.name} removed`); loadParty(); } else toast(r.data.error || "Couldn't remove");
+    const block = await confirmBox(`Also block ${p.name}?`, `Block stops ${p.name} from rejoining with the join code. Cancel removes them but lets them come back.`, "Block them");
+    const r = await api(campPath("members/" + encodeURIComponent(p.id) + (block ? "?block=1" : "")), { method: "DELETE" });
+    if (r.ok) { toast(`${p.name} removed${block ? " and blocked" : ""}`); loadParty(); } else toast(r.data.error || "Couldn't remove");
   }
 });
 
@@ -1745,14 +1883,14 @@ const JTYPE = { place: "Place", item: "Item", monster: "Creature", encounter: "E
 function renderJournal() {
   const el = $("#journalMain"); if (!el) return;
   const J = isDM() ? (trackerId() ? journalFor(Store.get(trackerId())) : null) : S.shared.journal && S.shared.journal.data;
-  const head = isDM() ? `<p class="muted">This is what your players see. It comes from <b>${esc((J && J.name) || "the party's Tracker campaign")}</b>: quests and sessions unless you set “Players see it” to No, and Lore entries you tick “Players see this”. Quest notes and DM-only sections stay with you.</p>` : "";
+  const head = isDM() ? `${S.tooBigWarned === S.camp.id + "journal" ? `<p class="gate-err" role="alert">⚠ The Journal is over the 1 MB limit, so your players are NOT getting updates. Shorten long session recaps, shared Lore or handout pictures.</p>` : ""}<p class="muted">This is what your players see. It comes from <b>${esc((J && J.name) || "the party's Tracker campaign")}</b>: quests and sessions unless you set “Players see it” to No, and Lore entries you tick “Players see this”. Quest notes and DM-only sections stay with you.</p>` : "";
   if (!J) { el.innerHTML = `<div class="sec-h"><h3>Journal</h3></div>${head}<p class="muted">${isDM() ? "Link a Tracker campaign on the Party tab first." : "Your DM hasn't shared anything yet. Quests, session recaps and lore they share will appear here."}</p>`; return; }
   const openedHandouts = new Set($$("details.j-handout[open]", el).map(x => x.dataset.handoutId));
   const handouts = Array.isArray(J.handouts) ? J.handouts.filter(x => x && typeof x.id === "string") : [];
   const q = J.quests || [], open = q.filter(x => x.status === "Active" || x.status === "On hold"), done = q.filter(x => x.status === "Completed" || x.status === "Failed");
   const quest = x => `<li><b>${esc(x.title || "Quest")}</b>${x.status !== "Active" ? ` <span class="tag">${esc(x.status)}</span>` : ""}${x.giver ? `<span class="muted"> · from ${esc(x.giver)}</span>` : ""}</li>`;
   el.innerHTML = `<div class="sec-h"><h3>Journal${J.name ? ": " + esc(J.name) : ""}</h3></div>${head}
-    ${J.cal ? `<p class="j-cal">📅 Day ${esc(J.cal.day)} · ${esc(J.cal.season)}${J.cal.weather ? ` · ${esc(J.cal.weather)}` : ""}</p>` : ""}
+    ${J.cal ? `<p class="j-cal">📅 Day ${esc(J.cal.day)} · ${esc(J.cal.season)}${J.cal.weather ? ` · ${esc(J.cal.weather)}` : ""} · Rests: ${J.gestaltRules && J.gestaltRules.gritty ? "short 4 h, long 24 h (gritty)" : "short 1 h, long 8 h"}</p>` : ""}
     <h4 class="j-h">Quests</h4>${open.length ? `<ul class="j-list">${open.map(quest).join("")}</ul>` : `<p class="muted">No open quests.</p>`}
     ${done.length ? `<details class="j-done"><summary>Finished (${done.length})</summary><ul class="j-list">${done.map(quest).join("")}</ul></details>` : ""}
     ${handouts.length ? `<h4 class="j-h">Handouts</h4>${handouts.map(x => {
@@ -1778,7 +1916,7 @@ function renderTurnBar() {
   const wasOpen = !!bar.querySelector("details[open]");
   bar.hidden = false;
   bar.className = you ? "yours" : "";
-  bar.innerHTML = `<details ${wasOpen ? "open" : ""}><summary>⚔ ${esc(T.name || "Fight")}${+T.round > 0 ? ` · Round ${+T.round}` : ""}${you ? ` · <b>Your turn!</b>` : cur ? ` · Now: <b>${esc(cur.name)}</b>${next && next !== cur ? ` · Next: ${esc(next.name)}` : ""}` : " · Rolling initiative…"}</summary>
+  bar.innerHTML = `<details ${wasOpen ? "open" : ""}><summary>⚔ ${esc(T.name || "Fight")}${+T.round > 0 ? ` · Round ${+T.round}` : ""}${you ? ` · <b>Your turn!</b>` : cur ? ` · Now: <b>${esc(cur.name)}</b>${next && next !== cur ? ` · Next: ${esc(next.name)}` : ""}` : +T.round > 0 ? " · An unseen creature acts" : " · Rolling initiative…"}</summary>
     <div class="tb-list">${T.rows.map(chip).join("")}</div></details>`;
 }
 /* a player's roll, shared with the DM's activity feed when they've ticked "Share my rolls with the DM and the live table",

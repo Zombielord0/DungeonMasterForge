@@ -183,11 +183,11 @@ async function checkLogoAtScroll(p, label, phone) {
         // Right edge of the foreground book, measured on the shared art crop.
         const bookRight=(innerWidth-canvas)/2+canvas*.174;
         return {animation:getComputedStyle(document.querySelector("#view-home")).animationName,
-          fixed:getComputedStyle(img).position==="fixed",gap:logo.left-bookRight,
+          onPage:getComputedStyle(img).position==="absolute",gap:logo.left-bookRight,
           below:logo.top>=header.bottom,above:logo.bottom<tiles.top,beside:logo.right<=copy.left};
       });
       check(`desktop Home ${width} × ${height}: wordmark stays clear of the book and controls`,
-        art.animation==="none"&&art.fixed&&art.gap>=6&&art.below&&art.above&&art.beside,JSON.stringify(art));
+        art.animation==="none"&&art.onPage&&art.gap>=6&&art.below&&art.above&&art.beside,JSON.stringify(art));
     }
     await p.setViewportSize({width:874,height:624});
     check("desktop Home search is hidden and takes up no banner space", await p.locator("#ruDesktopSearch").evaluate(el => !el.getClientRects().length));
@@ -219,9 +219,10 @@ async function checkLogoAtScroll(p, label, phone) {
       return {top,down,back};
     });
     const {top,down,back} = homeScroll;
-    check("short desktop Home wordmark stays anchored while scrolling down and back",
-      down.scroll>=400 && back.scroll===0 && !down.compact &&
-      [down,back].every(mark => ["x","y","brandX","brandY","brandH"].every(key => Math.abs(mark[key]-top[key])<1)),JSON.stringify(homeScroll));
+    /* the owner wants a normal page (2026-12-21): the wordmark scrolls up with the painting, the header's brand stays put */
+    check("short desktop Home wordmark scrolls with the page and comes back",
+      down.scroll>=400 && back.scroll===0 && !down.compact && Math.abs((top.y-down.y)-down.scroll)<1 &&
+      [down,back].every(mark => ["x","brandX","brandY","brandH"].every(key => Math.abs(mark[key]-top[key])<1)) && Math.abs(back.y-top.y)<1,JSON.stringify(homeScroll));
     await p.setViewportSize({width:1440,height:900});
     check("the page is called Realms Unbound", (await p.title()) === "Realms Unbound");
     await checkLogoAtScroll(p,"desktop",false);

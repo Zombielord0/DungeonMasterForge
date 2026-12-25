@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy · Realms Unbound</title>
+<meta name="description" content="What Realms Unbound keeps, who can see it, and how ads and cookies work.">
+<link rel="canonical" href="https://realmsunbound-rpg.netlify.app/privacy.html">
+<meta name="theme-color" content="#15100d">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/ru-app-192.png">
+<style>
+/*PAGES_CSS*/
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a href="/" aria-label="Realms Unbound home"><img src="/assets/ru-wordmark.webp" width="477" height="205" alt="Realms Unbound"></a>
+  <nav aria-label="Pages"><a href="/discover.html">What it does</a><a href="/advertise.html">Advertise</a></nav>
+</header>
+<main id="main">
+<article class="prose">
+  <h1>Privacy</h1>
+  <p>Last changed 25 December 2026.</p>
+  <h2>Without an account</h2>
+  <p>Your characters, campaigns and settings are saved in your own browser. They aren't sent to us.</p>
+  <h2>With an account</h2>
+  <p>We keep your email address, the name you choose, and what you save or send: characters, campaigns, homebrew, pictures, chat messages and feedback. We use it to run the site and to bring your saved work to the devices you sign in on. Some things, such as imported map pictures, stay in the browser where you added them. Sign-in uses a cookie that keeps you signed in.</p>
+  <h2>Who can see it</h2>
+  <ul>
+    <li>Your Dungeon Master can see your name and email address, the characters you add to the party, the rolls you choose to share, and homebrew you send for approval.</li>
+    <li>Other players in your campaign can see your name, what you write in the party chat, your hero in the turn order and at the live table with its rolls, and homebrew of yours the Dungeon Master approves.</li>
+    <li>Your chat with the Dungeon Master is between the two of you. The party chat is for the players.</li>
+    <li>Site administrators can view campaigns, their members' names and email addresses, every character sheet in them, and the feedback you send with its pictures. The administration page doesn't show chats or a Dungeon Master's private notes.</li>
+    <li>If a Dungeon Master blocks you from a campaign, we keep a record of that so the join code no longer works for you.</li>
+    <li>Netlify hosts the site, its sign-in and its database.</li>
+    <li>At the live table, your device connects to the Dungeon Master's directly or through a relay run by Cloudflare, so they can see each other's internet address, and Cloudflare can see it too. If your browser can't get the connection settings from this site, a Google connection server is used instead.</li>
+  </ul>
+  <h2>Ads and cookies</h2>
+  <p>The page about <a href="/discover.html">what Realms Unbound does</a> loads Google's advertising code and may show its ads. That means:</p>
+  <ul>
+    <li>Third-party vendors, including Google, use cookies to serve ads based on your earlier visits to this website or other websites.</li>
+    <li>Google's advertising cookies let it and its partners show you ads based on your visits to this site and other sites on the internet.</li>
+    <li>You can turn off personalized ads in <a href="https://www.google.com/settings/ads" rel="noopener">Google's Ads Settings</a>, or opt out of other vendors' cookies at <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>.</li>
+    <li>Google explains <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how it uses information from sites that use its services</a>.</li>
+  </ul>
+  <p>We don't give your characters, campaigns or messages to advertisers. Ads never appear on the pages where you play.</p>
+  <h2>Messages you send us</h2>
+  <p>The forms on this page and the advertising page are handled by Netlify. We use what you write only to answer you.</p>
+  <h2>Seeing or deleting your information</h2>
+  <p>When you delete a character from a campaign, it disappears from the app but a copy stays in our database. To have that copy erased, to have your account and everything in it deleted, or to ask what we hold, write to us below. We'll reply to the email address on your account to confirm it's you before we do anything.</p>
+</article>
+<div class="band"><form name="privacy" method="POST" action="/advertise-thanks.html" data-netlify="true" netlify-honeypot="website-2">
+  <h2>Ask about your information</h2>
+  <input type="hidden" name="form-name" value="privacy">
+  <p hidden><label>Leave this empty <input name="website-2" tabindex="-1" autocomplete="off"></label></p>
+  <label>Email <input type="email" name="email" autocomplete="email" required maxlength="200"></label>
+  <label>Your question or request <textarea name="message" required maxlength="3000"></textarea></label>
+  <button class="btn" type="submit">Send</button>
+</form></div>
+</main>
+<!--FOOTER-->
+</body>
+</html>

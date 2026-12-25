@@ -37,6 +37,11 @@ Moved here from `CLAUDE.md` on 2026-11-17, unchanged except that `public/index.h
 
 ## Live updates: the change counter (2026-11-29)
 
+- **The store is opened on every request (fixed 2026-12-20).** `netlify/functions/api.mjs` used to keep the `forge-pulse` store
+  between requests (`pulse ??= pulseStore()`). Its short-lived Blobs token then expired on a warm function, and every pulse read
+  answered 503 while bumps logged `pulse bump failed … Token expired`: 12,917 of about 26,000 pulse checks in the week before.
+  Never keep a Blobs store between requests; `test/netlify-stores.test.mjs` checks every function file.
+
 Design: `docs/superpowers/specs/2026-11-29-live-pulse-design.md`.
 
 - **Server:** `handle(req, user, db, pulse)` in `netlify/lib/api.mjs`. `pulse` is `{ read(cid), update(cid, fn) }` from `pulseFrom(store)` in `netlify/lib/pulse.mjs`: Netlify Blobs store `forge-pulse` (strong consistency) in `netlify/functions/api.mjs`, `memoryStore()` in `test/e2e/server.mjs` and the tests. `update` writes with the blob's ETag (`onlyIfMatch` / `onlyIfNew`) and retries, so two saves at the same moment can't hide each other's topic. Campaign ids are lower-cased for the key. Every successful write to a campaign bumps one topic and `v` (`PULSE_TOPIC`: characters, activity and rolls → `chars`; whispers → `chat`, not read marks; homebrew and hbrequests → `hb`; shared → `shared`; members, join and renaming → `members`). A failed bump is logged and never fails the write.

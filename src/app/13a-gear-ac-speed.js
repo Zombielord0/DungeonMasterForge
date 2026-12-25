@@ -193,7 +193,7 @@ const eqSing2 = w => /(ch|sh|x)es$/.test(w) ? w.slice(0, -2) : eqSing(w);       
 // standard gear of an edition, found by name in any word order and singular or plural ("Two handaxes", "Crossbow, light")
 function eqGear(ed, name) {
   itLoad();
-  const L = IT.data[ed === "2014" ? "2014" : "2024"].filter(x => x.kind === "gear"), k = eqKey(name), ks = eqKey(k.split(" ").map(eqSing).join(" "));
+  const L = IT.data[ed === "2014" ? "2014" : "2024"].filter(x => x.kind === "gear" && !x.archiveManual), k = eqKey(name), ks = eqKey(k.split(" ").map(eqSing).join(" "));
   const alias = { "shield wooden": "shield", "bolt": "bolt crossbow", "knive small":"knife small", "knife small":"knife small" };
   const ks2 = eqKey(k.split(" ").map(eqSing2).join(" "));
   // Equivalent gear only. Never silently choose an arbitrary focus or equate a unique trinket.
@@ -231,6 +231,7 @@ function pcInvUpgrade(c) {
 function eqWeaponOf(i, ed) {
   itLoad();
   const ref = inventoryCatalogItem(i, ed);
+  if (ref?.archiveManual) return null;
   if (inventoryIsStaff(ref)) return inventoryStaffIsWeapon(ref) ? eqGear(ed, "Quarterstaff") : null;
   const W = IT.data[ed === "2014" ? "2014" : "2024"].filter(eqIsWeapon);
   const forms = x => { const n = x.n.toLowerCase(), m = n.match(/^(.+), (.+)$/); return m ? [n, `${m[2]} ${m[1]}`] : [n]; };
@@ -496,6 +497,7 @@ const ARMOR_MAGIC = { "dwarven plate": 2, "dragon scale mail": 1, "elven chain":
 // the standard armor (or shield) an inventory item is: its Items-tab entry, else armor named in its name, notes or magic type
 function eqArmorOf(i, ed, ref = inventoryCatalogItem(i, ed)) {
   itLoad();
+  if (ref?.archiveManual) return null;
   if (/^barding\b/i.test(ref?.n || i.n || "")) return null; /* a mount's armor, not the character's (QA-13) */
   const legacyArmor = customItemArmorHeading(ref);
   if (ref?.kind === "custom" && ref.cat && !/(^| )Armor$|^Shield$/.test(ref.cat) && !legacyArmor) return null;
@@ -516,7 +518,7 @@ function eqArmorOf(i, ed, ref = inventoryCatalogItem(i, ed)) {
 }
 function eqArmorBonus(i, ed) {
   const ref = inventoryCatalogItem(i, ed);
-  if (itemRulesIncomplete(ref) || (inventoryNeedsAttunement(i, ref) && !i.attuned)) return 0;
+  if (ref?.archiveManual || itemRulesIncomplete(ref) || (inventoryNeedsAttunement(i, ref) && !i.attuned)) return 0;
   const t = (i.n + " " + (i.note || "")).toLowerCase(), named = inventoryEnhancement(i, ref, "armor");
   return named || Object.entries(ARMOR_MAGIC).reduce((v, [k, b]) => t.includes(k) ? b : v, 0);
 }
@@ -584,6 +586,8 @@ function pcAC(c) {
   });
   for (const { i, rule } of itemRulesOn(c)) { if (rule.ac) { ac += rule.ac; parts.push(`${i.n} +${rule.ac}`); } if (rule.needsVariant) warn.push(`${i.n}: choose its kind in Item details`); }
   for (const { i, a } of equipped) if (!a && !/^barding\b/i.test(i.n) && inventoryArmorChoices(inventoryCatalogItem(i, ed), ed).length > 1) warn.push(`${i.n}: choose its base armor in Item details`);
+  /* 2014 Dual Wielder: +1 AC while wielding a separate melee weapon in each hand (two equipped melee weapons, no shield) */
+  if(ed==="2014"&&featTaken(c,"Dual Wielder")&&!shield&&generalFeatHeldWeapons(c).filter(w=>w.melee).length>=2){ac+=1;parts.push("Dual Wielder +1");}
   if(revisedEberronSpecies(c,"warforged")){ac+=1;parts.push("Integrated Protection +1");}
   if(wowLineage(c,"tauren")==="Taunka"){ac+=1;parts.push("Taunka +1");}
   if (+c.hbAc) { ac += +c.hbAc; parts.push(`homebrew ${sgn(+c.hbAc)}`); }

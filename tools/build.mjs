@@ -21,11 +21,14 @@
 // The joined code is checked for syntax errors before anything is written, so a typo can't blank the page.
 // The app/*.js files are plain scripts that share one global scope, as when they were one <script>: functions and
 // top-level consts in one file can be used from any other. Order matters only for code that runs at start-up.
+import { integrateArchiveItems, mergeArchiveItemBooks } from "./archive-items.mjs";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { splitNews } from "./news-split.mjs";
 import { buildSync, transformSync } from "esbuild";
+import { PAGES, buildPages, googleAds } from "./pages.mjs";
 import { joinSummaries, joinSrdItems } from "./ref-summaries.mjs";
 import { joinStandIns, standInPool } from "./ref-standins.mjs";
 import { joinMonsterNotes } from "./ref-monster-notes.mjs";
@@ -54,6 +57,9 @@ import { spellContentAudit } from "./spell-content-audit.mjs";
 import { itemContentAudit } from "./item-content-audit.mjs";
 import {recoverOpenSubclasses} from "./ref-open-subclasses.mjs";
 import { joinOptionPages, joinSpellPages, joinCorePages } from "./extra-pages.mjs";
+import { appendSupplementalOptionReferences, registerSupplementalOptionBooks } from "./supplemental-option-references.mjs";
+import { appendSupplementalSpellBatch } from "./supplemental-spell-batch.mjs";
+import { appendSupplementalMonsterBatch, readSupplementalMonsterBatch } from "./supplemental-monster-batch.mjs";
 import {verifyLegacyItemArchive,correctLegacyItemMetadata,addLegacySrdShields,verifyAndAnnotateLegacyItemLinks} from "./ref-srd-items.mjs";
 import {addSrdWandChargeContracts,addSrdWandFearChargeContracts,addSrdAccessoryChargeContracts,addSrdLuckBladeChargeContracts,addSrdStaffRodChargeContracts,addSrdWearableChargeContracts,addSrdSimpleChargeContracts,addSrdBindingWandContracts,addSrdFiniteChargeContracts,addSrdCubicGateChargeContracts,addSrdCubeForceChargeContracts,addSrdScarabProtectionChargeContracts,addSrdRingOfShootingStarsChargeContracts,addSrdGemOfBrightnessChargeContracts,addSrdTrackedPoolContracts} from "./ref-srd-item-charges.mjs";
 import {buildRevisedGlossary} from "./ref-srd-2024-glossary.mjs";
@@ -90,10 +96,16 @@ for (const id of portraitDefaultIds) {
 }
 const portraitDefaults = `const RU_DEFAULT_PORTRAITS = new Set(${JSON.stringify(portraitDefaultIds)});`;
 let code = '"use strict";\n' + progressionScript + "\n" + conditionScript + "\n" + portraitDefaults, where = [];
+/* The bell's older entries (2026-12-21). src/app/18-news.js holds every What's new entry, about 270 KB of text that only
+   matters when someone opens the bell. The newest NEWS_RECENT stay in the app's code (the bell's count of new updates
+   needs them at start-up); the rest go to /assets/news-archive.<fingerprint>.js, which the bell loads on first opening.
+   The source's line count is kept, so a syntax error elsewhere in that file is still reported on the right line.
+   The splitting itself is tools/news-split.mjs (test/news-split.test.mjs). */
+let newsArchive = [];
 for (const f of parts) {
-  const text = read(`src/app/${f}`), start = code.split("\n").length;
+  const text = f === "18-news.js" ? (({ text, archive }) => (newsArchive = archive, text))(splitNews(read(`src/app/${f}`))) : read(`src/app/${f}`), start = code.split("\n").length;
   where.push([start, f]);
-  code += `\n/* ======== src/app/${f} ======== */\n` + text;
+  code += `\n/*! ======== src/app/${f} ======== */\n` + text;
 }
 try { new vm.Script(code, { filename: "app.js" }); } catch (e) {
   const line = +((e.stack || "").match(/app\.js:(\d+)/) || [])[1];
@@ -119,7 +131,10 @@ function emitCatalog(name, key, data, source = name) {
 mkdirSync(at("public/assets/"), { recursive: true });
 const spellGrants = JSON.parse(read("data/spell-grants.json"));
 const bookReferences = JSON.parse(read("data/book-references.json"));
-const sourceBooks = JSON.parse(read("data/extra-books.json")).books;
+const optionArchive = JSON.parse(read("data/supplemental-option-references.json"));
+const baseExtraBooks = JSON.parse(read("data/extra-books.json"));
+const optionBooks = registerSupplementalOptionBooks(baseExtraBooks.books, optionArchive.books);
+const sourceBooks = mergeArchiveItemBooks(optionBooks, JSON.parse(read("data/archive-item-books.json")));
 const approvedRecovery = validateRecoveryManifest(JSON.parse(read("data/recovered-content.json")), sourceBooks);
 const srdSpellLinks = validateSrdSpellLinks(JSON.parse(read("data/reference-srd-spells.json")), bookReferences, JSON.parse(read("data/spells.json")));
 const rawItems = JSON.parse(read("data/items.json"));
@@ -146,6 +161,7 @@ const gemChargeItems = addSrdGemOfBrightnessChargeContracts(shootingStarRingItem
 const trackedPoolItems = addSrdTrackedPoolContracts(gemChargeItems);
 const correctedItems = applyRecoveredCoreItems(trackedPoolItems, approvedRecovery);
 const emittedCatalogs = {};
+let archiveMagic = [];
 for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"], ["items", "itemData"],
   ["extra-spells", "spellExtra"], ["extra-monsters", "monsterExtra"], ["extra-items", "itemExtra"], ["extra-options", "optionExtra"], ["extra-books", "bookData"], ["book-references", "bookReferences"],
   /* the book's full text of the playable classes and subclasses with no full book reference (2026-12-07), loaded when a
@@ -153,7 +169,21 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   ["subclass-text", "subclassText"]]) {
   // stored as text, so the app turns it into objects only when a tab needs it (dmData in src/app/01-core.js)
   let data = JSON.parse(read(`data/${name}.json`));
-  if (name === "items") data = correctedItems;
+  if (name === "items") {
+    const index = JSON.parse(read("data/archive-item-index.json"));
+    if (!Array.isArray(index) || !index.length || index.some(name => !/^archive-items-\d{2}\.json$/.test(name)))
+      throw new Error("Invalid archive item index");
+    const archiveRows = index.flatMap(member => JSON.parse(read("data/" + member)));
+    const existingExtras = applyRecoveredContent("extra-items", JSON.parse(read("data/extra-items.json")), approvedRecovery, bookReferences);
+    const itemAliasReview = JSON.parse(read("data/archive-item-known-aliases.json"));
+    const legacyItemAliases = JSON.parse(read("data/reference-srd-items.json"));
+    const archive = integrateArchiveItems(correctedItems, existingExtras, bookReferences, archiveRows, sourceBooks,
+      { "2014": { ...legacyItemAliases["dmg-2014"], ...legacyItemAliases["phb-2014"], ...itemAliasReview["2014"] },
+        "2024": itemAliasReview["2024"] });
+    data = archive.core;
+    archiveMagic = archive.magic;
+  }
+  if (name === "extra-books") data = { ...baseExtraBooks, books: sourceBooks };
   if (name === "monsters") {
     data=describeBookMonsters(describeSrdHumanoids(describeSrdFeyGiantDragonMonstrosities(describeSrdWorldCreatures(describeSrdFiendsAndUndead(describeSrdBeasts(enrichSrdMonsters(applyRecoveredCoreMonsters(data,approvedRecovery))))))));
     data=restoreRevisedSrdAttacks(data);
@@ -184,10 +214,13 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   if (["extra-spells", "extra-items", "extra-monsters", "extra-options"].includes(name)) {
     data = applyRecoveredContent(name, data, approvedRecovery, bookReferences);
     if(name==="extra-monsters")data=annotateMonsterContent(addBlackFlagPrintedStats(applySupplementalMonsterErrata(describeSupplementalMonsters(data))),null,sourceBooks);
+    if (name === "extra-monsters") data = appendSupplementalMonsterBatch(data, emittedCatalogs.monsters, readSupplementalMonsterBatch(read), sourceBooks, bookReferences, JSON.parse(read("data/reference-monster-notes.json")));
   }
+  if (name === "extra-items") data = [...data, ...archiveMagic];
   if (name === "extra-spells") data = appendExactSpellReferences(data, emittedCatalogs.spells, [], bookReferences, srdSpellLinks, sourceBooks, JSON.parse(read("data/reference-spell-text.json")).spells).data;
   /* pages for extra-book entries their source records none of (data/extra-pages.json, 2026-12-07) */
   if (name === "extra-spells") data = joinSpellPages(data, JSON.parse(read("data/extra-pages.json")));
+  if (name === "extra-spells") data = appendSupplementalSpellBatch(data, emittedCatalogs.spells, JSON.parse(read("data/supplemental-spell-batch.json")), sourceBooks);
   if (name === "extra-options") {
     data=recoverOpenSubclasses(data);
     validateRecoveredBackgroundDependencies(approvedRecovery, {...emittedCatalogs,"extra-options":data});
@@ -221,6 +254,7 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
     data = joinSrdItems(data, JSON.parse(read("data/reference-srd-items.json")), srdItems);
     data = verifyAndAnnotateLegacyItemLinks(data, correctedItems);
     data = [...data, ...revisedGlossary, ...legacyConditions, ...legacyRules];
+    data = appendSupplementalOptionReferences(data, optionArchive.references, sourceBooks, emittedCatalogs["extra-options"]);
     for (const ed of ["2014", "2024"]) {
       emitCatalog(`book-references-${ed}`, `bookReferences${ed}`, data.filter(row => (row.ed || "2014") === ed), name);
     }
@@ -233,16 +267,25 @@ for (const [name, key] of [["spells", "spellData"], ["monsters", "monsterData"],
   }
 }
 validateRecoveredCatalogDependencies(approvedRecovery,emittedCatalogs);
-// Coverage report contains only existing public reference metadata, never private recovery payloads.
-writeFileSync(at("public/compendium-coverage.json"), JSON.stringify(recoveryCoverage(emittedCatalogs["book-references"], emittedCatalogs), null, 2));
-writeFileSync(at("public/monster-content-audit.json"), JSON.stringify(monsterContentAudit(emittedCatalogs), null, 2));
-writeFileSync(at("public/spell-content-audit.json"), JSON.stringify(spellContentAudit(emittedCatalogs), null, 2));
-writeFileSync(at("public/item-content-audit.json"), JSON.stringify(itemContentAudit(emittedCatalogs), null, 2));
+// Maintainers' reports go to .dev/reports/ (not in git, not published): players never need them, and together they were
+// 9.6 MB on the live site with every build. The older public copies are removed so a local public/ folder doesn't keep them.
+mkdirSync(at(".dev/reports/"), { recursive: true });
+for (const [file, report] of [
+  ["compendium-coverage.json", recoveryCoverage(emittedCatalogs["book-references"], emittedCatalogs)],
+  ["monster-content-audit.json", monsterContentAudit(emittedCatalogs)],
+  ["spell-content-audit.json", spellContentAudit(emittedCatalogs)],
+  ["item-content-audit.json", itemContentAudit(emittedCatalogs)],
+]) {
+  writeFileSync(at(`.dev/reports/${file}`), JSON.stringify(report, null, 2));
+  try { unlinkSync(at(`public/${file}`)); } catch { /* not there */ }
+}
 // the credits page for the extra books (each book's notice and licence, and the Open Game License text)
 {
-  const { books, ogl } = JSON.parse(read("data/extra-books.json"));
+  const { ogl } = baseExtraBooks;
+  const books = sourceBooks;
   const h = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const refs = Object.values(books).filter(b => b.lic === "reference");
+  const refs = [...new Map(Object.values(books).filter(b => b.lic === "reference")
+    .map(b => [JSON.stringify([b.name,b.by]),b])).values()];
   // Some source IDs are edition aliases for an identical attribution. Keep the IDs
   // for catalogue entries, but print only one copy of each exact source notice.
   const noticeKey = b => JSON.stringify([b.name, b.authors, b.by, b.year, b.lic, b.url]);
@@ -270,7 +313,7 @@ h1,h2{font-family:Cinzel,Georgia,serif}li{margin:6px 0}pre{white-space:pre-wrap;
 <h2>Extra books</h2>
 <p>The extra monsters, spells and magic items (marked with their book's name in the lists) come from these books, through the open-source <a href="https://github.com/open5e/open5e-api">Open5e</a> project. They were converted into Realms Unbound’s format. None of these publishers endorse Realms Unbound.</p>
 <ul>${L.map(b => `<li><b>${h(b.name)}</b> ${b.authors ? "by " + h(b.authors) + " · " : ""}${h(b.by)}${b.year ? ", " + h(b.year) : ""}. ${b.lic === "cc-by-40" ? `Licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.` : "Open Game Content under the Open Game License 1.0a (below)."}${link(b)}</li>`).join("\n")}</ul>
-${refs.length ? `<h2>Rules summaries</h2><ul>${refs.map(b => `<li><cite>${h(b.name)}</cite> by ${h(b.by)}. Entry details include printed page references where available.</li>`).join("")}</ul>` : ""}
+${refs.length ? `<h2>Original book sources</h2><ul>${refs.map(b => `<li><cite>${h(b.name)}</cite> by ${h(b.by)}. Entry details include printed page references where available.</li>`).join("")}</ul>` : ""}
 <h2>Open Game License</h2>
 <p><b>Designation of Open Game Content:</b> the rules text of the monsters, spells and magic items from ${ogls.map(b => h(b.name)).join(", ")} shown in Realms Unbound is Open Game Content. The Open Game Content from <cite>Tome of Heroes</cite> also includes the displayed open-licensed subclass rules and the Green Spirit and Spirit Usher companion reference summaries. Publisher-reserved material, including the book’s excluded options, protected setting and character references, and artwork, is outside this designation. <b>Outside this designation:</b> Product Identity and Realms Unbound’s own name, code, pictures and other text are not Open Game Content.</p>
 <pre>${h(ogl.trim())}
@@ -305,8 +348,10 @@ css += portraitDefaultIds.map(id => `.ru-painted-portrait[data-species-portrait=
 for (const [src, built] of Object.entries(pics)) css = css.split(src).join(built);
 const unknown = css.match(/\/assets\/backdrop-[\w-]+\.webp/);
 if (unknown) throw new Error(`src/app.css names ${unknown[0]}, but there's no src/backdrop/${unknown[0].slice(8).replace("backdrop-", "corridor-")}`);
-emit("app", "css", css);
-emit("app", "js", code);
+/* Whitespace and syntax shrinking only (no renaming: the app's files share one global scope). Set RU_NO_MINIFY=1 to read the built code. */
+const shrink = !process.env.RU_NO_MINIFY;
+emit("app", "css", shrink ? transformSync(css, { loader: "css", minify: true }).code : css);
+emit("app", "js", shrink ? transformSync(code, { minifyWhitespace: true, minifySyntax: true, target: "es2020" }).code : code);
 const mapPreviewBundle = buildSync({
   absWorkingDir: fileURLToPath(root), entryPoints: ["src/map-preview.mjs"], bundle: true,
   format: "esm", target: "es2020", minify: true, write: false,
@@ -314,6 +359,10 @@ const mapPreviewBundle = buildSync({
 emit("map-preview", "js", `/*!\n${read("node_modules/three/LICENSE")}*/\n${mapPreviewBundle.outputFiles[0].text}`);
 
 emit("entry", "js", read("src/entry.js"));
+{
+  const literal = JSON.stringify(JSON.stringify(newsArchive)).replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029");
+  emit("news-archive", "js", `/* Built from the older entries of src/app/18-news.js by tools/build.mjs. */\n(window.DMDATA = window.DMDATA || {}).newsArchive = ${literal};\n`);
+}
 
 // 3. the page and the service worker point at them
 let html = read("src/index.html");
@@ -326,14 +375,23 @@ for (const [src, built] of Object.entries(out)) {
 html = html.replace(/^(<!DOCTYPE html>\n?)/i, "$1<!-- Built by tools/build.mjs from src/index.html. Edit the files in src/, then run npm run build:app. -->\n");
 if (!/^<!DOCTYPE html>/i.test(html)) throw new Error("src/index.html must start with <!DOCTYPE html>");
 for (const [src, built] of Object.entries(pics)) html = html.split(src).join(built);
+const ads = JSON.parse(read("data/ads.json")), google = googleAds(ads);
+if (!html.includes("<!--ADS_META-->")) throw new Error("src/index.html has lost its <!--ADS_META--> line");
+html = html.replace("<!--ADS_META-->", () => google.meta); // shows Google who owns the site; the app itself loads nothing of Google's
 const swSource = read("src/sw.js");
 const versionInputs = ["src/portal.js", "package-lock.json", "public/player.html", "public/manifest.webmanifest"];
 const build = fp(JSON.stringify([html, out, swSource, ...versionInputs.map(read)]));
 writeFileSync(at("public/index.html"), html.replace("__FORGE_BUILD__", build));
 writeFileSync(at("public/forge-version.json"), JSON.stringify({ build }) + "\n");
 const files = Object.values(out).filter(f => !f.endsWith(".webp") || f === pics["/assets/ru-wordmark.webp"]);
-const coreFiles = files.filter(f => !/^\/assets\/(extra-monsters|monster-index|book-references-(2014|2024)|subclass-text)\./.test(f));
+const coreFiles = files.filter(f => !/^\/assets\/(extra-monsters|monster-index|book-references-(2014|2024)|subclass-text|news-archive)\./.test(f));
 const sw = swSource.replace(/^const ASSETS = .*$/m, `const ASSETS = ${JSON.stringify(coreFiles)};`)
   .replace(/^const CACHE = "([\w-]+?)";/m, (_, name) => `const CACHE = "${name}-${fp(files.join())}";`);
 writeFileSync(at("public/sw.js"), "/* Built by tools/build.mjs from src/sw.js. */\n" + sw);
+// 4. the public pages outside the app (src/pages/), with the sponsor spot from data/sponsor.json. Their pictures come
+// after the service worker's list is made, so the app doesn't download them for offline use.
+for (const f of readdirSync(at("src/pages/")).filter(f => /^[\w-]+\.webp$/.test(f)).sort()) emit(`page-${f.slice(0, -5)}`, "webp", readFileSync(at(`src/pages/${f}`)));
+const pages = buildPages({ text: name => read(`src/pages/${name}`), sponsor: JSON.parse(read("data/sponsor.json")), ads, assets: out });
+if (google.adsTxt) writeFileSync(at("public/ads.txt"), google.adsTxt); else rmSync(at("public/ads.txt"), { force: true });
+for (const name of PAGES) writeFileSync(at(`public/${name}`), pages[name]);
 if (!quiet) console.log("public/index.html and public/sw.js updated");

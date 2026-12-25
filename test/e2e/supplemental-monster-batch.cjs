@@ -1,0 +1,72 @@
+// Run after npm run build; optionally set PLAYWRIGHT_CHROMIUM_EXECUTABLE.
+const assert = require("node:assert/strict");
+const http = require("node:http"), fs = require("node:fs"), path = require("node:path");
+const {chromium} = require("playwright");
+const root = path.resolve(__dirname,"../../public");
+const mime = {".html":"text/html",".js":"text/javascript",".css":"text/css",".json":"application/json"};
+const server=http.createServer((req,res)=>{
+  const {pathname}=new URL(req.url,"http://127.0.0.1");
+  const file=path.resolve(root,"."+(pathname==="/"?"/index.html":decodeURIComponent(pathname)));
+  if (!file.startsWith(root+path.sep)) return res.writeHead(403).end();
+  fs.readFile(file,(e,b)=>e?res.writeHead(404).end():res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"}).end(b));
+});
+(async()=>{
+  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+  let b;
+  try {
+    b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
+    const ctx=await b.newContext({viewport:{width:1360,height:900},serviceWorkers:"block"});
+    await ctx.addInitScript(()=>localStorage.setItem("dmforge.offline","1"));
+    const page=await ctx.newPage(), errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(`http://127.0.0.1:${server.address().port}/#compendium`);
+    await page.locator("#compendiumQuery").waitFor();
+    await page.locator("#compendiumEdition").selectOption("2014");
+    await page.locator("#compendiumType").selectOption("Monster");
+    await page.locator("#compendiumQuery").fill("Aurochs");
+    const matches=page.locator("#compendiumResults .camp-item");
+    const volo=matches.filter({hasText:"Volo's Guide to Monsters"});
+    const mul=matches.filter({hasText:"Monsters of the Multiverse"});
+    await volo.waitFor(); await mul.waitFor();
+    assert.equal(await volo.count(),1); assert.equal(await mul.count(),1);
+    await volo.click();
+    const details=page.locator("#characterReference[open]");
+    await details.locator(".statblock").waitFor();
+    assert.equal(await details.getByRole("tab",{name:"Stat block"}).getAttribute("aria-selected"),"true");
+    const text=await details.innerText();
+    assert.match(text,/Archive printing/);
+    assert.match(text,/Volo's Guide to Monsters[^\n]*p\. 207/);
+    assert.match(text,/Gore/);
+    assert.doesNotMatch(text,/A short summary|Reference only:/);
+    const state = await page.evaluate(async()=>{
+      await dmLoadExtraMonsters(); bsLoad();
+      const from=(ed,n,src)=>BS.data[ed].filter(x=>x.n===n && x.src===src);
+      const m=from("2014","Aurochs","vgm")[0], a=from("2014","Aurochs","mpmm")[0];
+      const inBoth=from("2014","Aurochs","vgm").length+from("2014","Aurochs","mpmm").length;
+      const revised=BS.data["2024"].filter(x=>x.archiveMonster).length;
+      const allowed=normalizeSourceRules({edition:"2014",books:["vgm"],homebrew:false,strict:true});
+      const camp=blankCampaign("Archive QA"), options=document.querySelector("#bsCamp");
+      camp.sourceRules=allowed;
+      const enc=newEncounter(null,"Archive encounter",1,[],{},camp);
+      camp.encounters=[enc];
+      Store.save(camp);
+      options.append(new Option(camp.name,camp.id)); options.value=camp.id;
+      bsFillEnc(); document.querySelector("#bsEnc").value=enc.id;
+      bsAdd(a,1); const blocked=(Store.get(camp.id).bestiary||[]).length;
+      bsAdd(m,1); const saved=Store.get(camp.id).bestiary;
+      const fresh=Store.get(camp.id), enemy=fresh.encounters[0].enemies[0];
+      const fight=fightMonster(enemy,fresh);
+      const exact=fight?.mon?.src==="vgm" && fight.mon.page===207;
+      const configured=campaignBestiaryEntryAllowed(fresh,saved[0]);
+      const forged=campaignBestiaryEntryAllowed(fresh,{...saved[0],monsterRef:bsPrintingRef({...m,page:71},"2014")});
+      const unpinned=campaignBestiaryEntryAllowed(fresh,{...saved[0],monsterRef:null});
+      const noAutobind=!monByName([m],"Aurochs") && !encounterCatalog(fresh).get("Aurochs")?.archiveMonster;
+      const mm=from("2014","Allosaurus","mm-2014").some(x=>x.archiveMonster);
+      const sameKey=saved?.[0]?.monsterRef===bsPrintingRef(m,"2014");
+      return {inBoth,revised,blocked,saved:saved?.length,mm,sameKey,exact,configured,forged,unpinned,noAutobind,registered:BS.data["2014"].filter(x=>x.archiveMonster).length};
+    });
+    assert.deepEqual(state,{inBoth:2,revised:0,blocked:0,saved:1,mm:false,sameKey:true,exact:true,configured:true,forged:false,unpinned:false,noAutobind:true,registered:441});
+    assert.deepEqual(errors,[]);
+    console.log("PASS: archive monsters in Compendium, page labels, distinct printings, strict campaign sources, stable saved identity, untouched 2024 and legacy MM");
+  } finally { await b?.close(); server.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1;});
