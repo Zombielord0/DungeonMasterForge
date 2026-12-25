@@ -200,7 +200,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const P = await mk("P");
     await P.goto(URL); await ready(P); await P.evaluate(() => Store.save(blankCampaign("Ava's notes"))); await P.waitForTimeout(800);
     await signUp(P, "Ava", "ava@example.com");
-    await P.waitForSelector("#jCode"); await P.fill("#jCode", kitCamp.code); await P.fill("#jName", "Ava"); await P.click("#joinForm button[type=submit]");
+    await P.waitForSelector("#jCode"); await P.fill("#jCode", kitCamp.code); await P.fill("#jName", "Ava"); await P.click("#joinForm button[type=submit]"); await P.click('#partyPick [data-pick="later"]');
     await P.waitForSelector("#gate:not(.open)", { state: "attached" }); await P.waitForTimeout(1500);
     check("a player isn't asked to upload a Tracker", await P.locator("#modal.open").count() === 0 || !/browser's work/.test(await P.textContent("#modalTitle")));
     check("a player's account keeps no Tracker", (await docs(P)).docs.length === 0);

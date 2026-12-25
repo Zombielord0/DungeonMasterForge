@@ -7,6 +7,9 @@ let pcRemote = null, pcTimer = null, pcWriteTask = null, pcLocalDirty = false, p
 /* ---- multiclassing: c.multi = [{ cls, lv, subclass }] beside the main class (c.cls at c.level) ---- */
 const pcUsesStandardRules = c => !!c && !CharacterProgression.isGestalt(c);
 const standardRoster = () => PCS.roster.filter(pcUsesStandardRules);
+/* item flows (Items tab, shops, hoards, Loot) work for Standard and Gestalt sheets alike: both keep c.inv and c.coins */
+const itemRoster = () => PCS.roster.filter(c => c && c.id);
+const itemPCById = id => PCS.roster.find(c => c && c.id === id);
 const standardPCById = id => PCS.roster.find(c => pcUsesStandardRules(c) && c.id === id);
 const clsLv = (c, k) => CharacterProgression.classLevel(c, k);
 // Variants use the feature scaling of their parent class while keeping separate character class levels.
@@ -135,6 +138,7 @@ function keepPC() {
   if (!PCS.roster.some(x => x.id === c.id)) PCS.roster.unshift(c);
   currentPC = null; RC.id = c.id; forgeOpen(false); pcPersist(); renderRosterTab();
   toast(`${c.name} saved to your characters${party ? `. It can't join this campaign's party as it is: ${party}` : ""}`);
+  if (!party) window.Portal?.draftSaved?.(c); /* a new player's first character, made from the join prompt */
 }
 function addPCToCampaign(id, p = currentPC) {
   if (!p) { toast("Forge a character first"); return; }
@@ -601,7 +605,7 @@ function renderPrepList(c = currentPC, pre = "pc") {
   const ed = $(`#${pre}PrepEd`).value, lv = $(`#${pre}PrepLv`).value, words = $(`#${pre}PrepQ`).value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const explicit=pcCastClasses(c),manual=explicit.filter(x=>!x.third?.id);
   const canBrowse=s=>!explicit.some(cls=>cls.third?.id)||manual.some(k=>spellClassListEligible(c,s,ed,k)&&(s.l===0?k.cantrips:s.l<=k.max));
-  const list = pcSpellPool(c, ed).filter(s => canBrowse(s)&&(!words.length || words.every(w => s.hay.includes(w))) && (lv === "" || s.l === +lv)).sort((a, b) => a.l - b.l || a.n.localeCompare(b.n));
+  const list = pcSpellPool(c, ed).filter(s => canBrowse(s)&&(!words.length || words.every(w => s.hay.includes(spNorm(w)))) && (lv === "" || s.l === +lv)).sort((a, b) => a.l - b.l || a.n.localeCompare(b.n));
   box.innerHTML = list.length ? list.slice(0, 150).map(s => {
     const on = isPrep(c,s.n,ed,s), locked=c.prepared.some(p=>p.src&&preparedMatchesSpell(p,s,ed));
     return `<div class="prep-row prep-spell-result"><div class="prep-spell-label">${prepSpellInfoButton(s)}

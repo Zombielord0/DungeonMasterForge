@@ -2835,7 +2835,7 @@ function artificerInfusionLevel(c){return edOf(c)==="2014"?clsLv(c,"Artificer"):
 // The 2014 DMG reference links Quiver of Ehlonna to its SRD equivalent.
 const legacyReplicaPlanName=ref=>ref.n==="Efficient Quiver"?"Quiver of Ehlonna":ref.n;
 function legacyReplicaEligible(lv,ref){
- if(lv<2||ref?.ed!=="2014"||ref.kind!=="magic"||!ref.d?.trim()||itemRulesIncomplete(ref))return false;
+ if(lv<2||ref?.ed!=="2014"||ref.kind!=="magic"||ref.archiveManual||!ref.d?.trim()||itemRulesIncomplete(ref))return false;
  const name=legacyReplicaPlanName(ref).toLowerCase();
  return ref.r==="Common"&&!/\b(?:potion|scroll)\b/i.test(ref.type||ref.cat)
   ||Object.entries(LEGACY_REPLICA_TIERS).some(([min,names])=>lv>=+min&&names.some(entry=>entry.toLowerCase()===name));
@@ -2997,7 +2997,7 @@ function legacyRightTool(c,id){
 }
 
 function artificerPlanEligible(lv,x){
- if(lv<2||!x||x.kind!=="magic"||x.ed!=="2024"||!x.id?.startsWith("2024-")||!x.d?.trim()||x.referenceOnly||x.rulesSummary||x.pend||itemRulesIncomplete(x))return false;
+ if(lv<2||!x||x.kind!=="magic"||x.archiveManual||x.ed!=="2024"||!x.id?.startsWith("2024-")||!x.d?.trim()||x.referenceOnly||x.rulesSummary||x.pend||itemRulesIncomplete(x))return false;
  // Generic plans are filtered by catalog rarity/category and obvious curse metadata/text.
  // A DM must confirm remaining eligibility; absence of a curse field is not proof.
  return Object.entries(ARTIFICER_PLAN_TIERS).some(([min,names])=>lv>=+min&&names.includes(x.n))||artificerGenericPlanEligible(lv,x);
@@ -4619,7 +4619,7 @@ function shortRestDialog(c) {
     <p style="margin:0 0 8px"><b>Hit points:</b> <span id="srHp">${c.hpCur}/${c.hp}</span> · <b>Hit dice left:</b> <span id="srHd">${left}/${hd.max}</span></p>
     <div class="row" style="flex-wrap:wrap;gap:8px"><label style="flex:0 0 auto;display:inline-flex;gap:6px;align-items:center">Spend <input type="number" id="srN" min="1" max="${mixed ? Math.min(left, first.left) : left}" value="${left ? 1 : 0}" style="width:64px" ${left ? "" : "disabled"}> hit dice</label><button class="btn" type="button" data-hdroll style="flex:0 0 auto" ${left ? "" : "disabled"}>Roll and heal</button></div>
     <div id="srLog" class="hint"></div>
-    <label class="check"><input type="checkbox" id="srChefMeal"><span>Confirm I ate a qualifying Chef meal and spent a Hit Die to heal during this rest (extra 1d8 once).</span></label>
+    ${featTaken(c,"Chef")?`<label class="check"><input type="checkbox" id="srChefMeal"><span>Confirm I ate a qualifying Chef meal and spent a Hit Die to heal during this rest (extra 1d8 once).</span></label>`:""}
     ${edOf(c)==="2024"&&classFeatureLevel(c,"Sorcerer")>=5&&resLeft(c,pcResources(c).find(r=>r.key==="sorcerousRestore"))>0?`<label class="check"><input type="checkbox" id="srSorcerousRestoration"><span>Use Sorcerous Restoration (regain up to ${Math.floor(classFeatureLevel(c,"Sorcerer")/2)} Sorcery Points)</span></label>`:""}
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-actclose style="flex:0 0 auto">Cancel</button><button class="btn primary" type="button" data-restfinish style="flex:0 0 auto" autofocus>Finish short rest</button></div>`);
   const die = $("#srDie"); /* picking another die size sets the most you can spend to what's left of that size */
@@ -4692,7 +4692,7 @@ function beastFormLabel(m){return m.n+" (CR "+crText(m.cr)+") · "+(m.src?dmBook
 function beastFormRecord(id,pool){
   const ref=beastFormRef(id);if(!ref)return null;
   const ed=JSON.parse(ref)[0],matches=(pool[ed]||[]).filter(x=>(x.type==="beast"||drIsElemental(x))&&bsPrintingRef(x,ed)===ref);
-  return matches.length===1&&!monsterReferenceOnly(matches[0])?matches[0]:null;
+  return matches.length===1&&!matches[0].archiveMonster&&!monsterReferenceOnly(matches[0])?matches[0]:null;
 }
 function beastForm(id) {
   bsLoad(); const m=beastFormRecord(id,BS.data);if(!m)return null;

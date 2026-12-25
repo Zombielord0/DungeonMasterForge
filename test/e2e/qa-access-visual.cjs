@@ -113,6 +113,18 @@ async function visual(browser, url) {
       const hero = page.locator("#ruRosterCards button").filter({hasText:"Alora Vale"}).first();
       if (await hero.isVisible()) await hero.click();
       await page.locator("#rosterMain").waitFor();
+      if (name === "phone-320") {
+        // The approved phone Play layout keeps Pins/Switch in the sticky strip and
+        // the full character header below it (30f82a1, d28d181).
+        const strip = page.locator("#rosterMain .mobile-sheet-quick");
+        const header = page.locator("#sheet-panel-play .sheet-head #ruSheetSummary:not([hidden])");
+        await header.waitFor();
+        const stripBox = await strip.boundingBox(), cardBox = await header.boundingBox();
+        test("phone-320: sticky controls remain above and do not overlap the header", !!stripBox && !!cardBox && stripBox.y+stripBox.height <= cardBox.y+1);
+        test("phone-320: Pins, Switch, and the header initiative control remain available",
+          await strip.locator("[data-ru-open-pins]").isVisible() && await strip.locator("[data-sheet-switch]").isVisible() &&
+          await header.getByRole("button", { name: /Roll initiative/i }).isVisible());
+      }
       await shot(page,name+"-sheet");
       await route(page,"compendium");
       await page.locator("#compendiumQuery").fill("Owlbear");

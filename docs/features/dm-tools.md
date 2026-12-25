@@ -156,3 +156,28 @@ From a player's feature request ("Campaign Outline"): each chapter on the Tracke
 - At most `OUTLINE_MAX_DEPTH` (6) levels under a chapter. Removing an entry with a title, notes or entries under it asks first.
 - Done entries with a title join the next **session recap** under Story ("Side quest done: …"), flagged `recapped`; unticking clears the flag.
 - DM only: the outline never goes to the players' Journal, phones or the TV. The one way out is the recap: titles of done entries go into the recap text, which players see once it's saved unless the session is hidden from them (notes never do).
+
+## Hiding enemies (2026-12-18)
+
+An enemy can be hidden from players until the DM reveals it. `m.hidden` on the encounter's enemy; `e.hideNew` makes enemies added later start hidden. Buttons (`data-ea="hide" | "hideAll" | "revealAll"`, `foeHideBtn`, `foeHideBarHTML`) are in the Tracker's encounter and in the fight window; `foeHideApply(e, list, on)` sets the flag and hides or shows the enemies' tokens on the open map. `tvInitRows` leaves hidden enemies out, which covers the TV, players' phones, the presentation window and the live table's fight; `tokenView` marks a hidden enemy's token hidden on any map, so `tokenPublic` and `liveSceneFor` never send it. The DM sees everything, tagged "Hidden from players". Check: `test:hidefoes`. A hidden boss's lair clocks and map markers are left off the players' pictures too (`bossPublicClocks`, `bossMapMarkers`).
+
+## Encounters QA additions (2026-12-19)
+
+- Actions (`encClick`, `data-ea`): `dupEnc` (Duplicate encounter, under More), `dupMon` (＋1), `prev` (Previous turn, `combatRecord` so Undo works), `partyLevel` (level from saved sheets), `revealOnTurn` (`m.revealOnTurn`, applied in `fightOnTurn`), `legres` and `legact` (`m.legLeft`, `fightLegendaryActionMax`, refilled in `fightOnTurn`).
+- Hide, reveal, `legLeft` and `revealOnTurn` are in `COMBAT_FIELDS`, so Undo covers them.
+- The open fight is remembered in `sessionStorage` `dmforge.fightOpen.v1` (`fightRemember`, `fightRestore`); this tab only, not in backups.
+- Every way of adding an enemy late goes through `encLateJoin` (initiative, group roll, hidden) and `encNumberBase` (numbering). Check: `npm run test:encqa`.
+
+## Items QA follow-up (2026-12-20)
+
+- **Gestalt heroes get items.** `itemRoster()` and `itemPCById()` (`09-character-sheets.js`) list every saved sheet, Standard or Gestalt; the Items tab (`renderItTargets`, `itGive`, `itBuy`), shops, hoards (`hoardGive`) and the Tracker's Loot "Give to…" use them. Both kinds keep `c.inv` and `c.coins`.
+- **Custom items that cast a spell** get a charge contract from `ciSpellContract` (`maxCharges`, `chargeRecharge`, `spellChargeCosts`, `spellSaveDC`), carried in `inventoryRulesSnapshot`. The spell name must match a known spell; scrolls and single-use items get none.
+- **Magic item weights** are filled in at load by `itMagicWeight` (`11-items-shops.js`): "weighs N pounds" in the item's text, else the Player's Handbook weight of a wand (1), rod (2), staff (4) or potion (½ lb). Never invented for anything else.
+- **Selling back** (`invSellGp`, `invSell`): the 🪙 button on a sheet row pays half the row's value into the purse and removes one.
+- **Custom builder** has Weight and Price (gp) boxes (`d.w`, `d.price`).
+- Check: `npm run test:item-qa3`.
+- **Foe loot:** a Down foe's row in the fight window offers `data-ea="foeloot"`; it adds a "Loot from <foe>" entry to the campaign's Loot and sets `m.looted`.
+- **Plain charges:** the builder's "Has charges" property (`k: "charges"`) gives `chargeActions` through `ciSpellContract`, with the same Uses choices as spells.
+- **Item art on the sheet:** each inventory row has `data-invart`; `invArtFill` (`13g1-monster-art.js`) fills it from `itemArtForCard`.
+- **Gestalt sell:** `data-gbsell` in `gestaltGearHTML` calls `invSell`.
+- Check: `npm run test:item-qa4` (and `test:item-qa3`).

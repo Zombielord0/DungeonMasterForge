@@ -44,7 +44,7 @@ function standInByName(ref, pool) {
 }
 /* the stat blocks a stand-in may come from: the 2014 SRD and the open-licensed extra books, playable ones only */
 export function standInPool(srd2014, extras) {
-  const ok = m => m && typeof m.n === "string" && Number.isFinite(m.cr) && m.hp > 0 && Array.isArray(m.actions) && m.actions.length && !m.ref && !m.hb && SIZES.includes(String(m.size).toLowerCase());
+  const ok = m => m && typeof m.n === "string" && Number.isFinite(m.cr) && m.hp > 0 && Array.isArray(m.actions) && m.actions.length && !m.ref && !m.hb && !m.archiveMonster && SIZES.includes(String(m.size).toLowerCase());
   return [...srd2014.filter(m => !m.src && ok(m)), ...extras.filter(m => ok(m) && typeof m.src === "string" && (!m.ed || m.ed === "2014"))];
 }
 /* books whose monster references get no stand-in: the owner chose plain book references for the 2014 Monster Manual

@@ -158,7 +158,7 @@ async function walk(p, who, phone) {
 
     const pl = await mk(true);
     await signUp(pl, "Pia", "pia@example.com"); await pl.waitForSelector("#jCode");
-    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]");
+    await pl.fill("#jCode", code); await pl.fill("#jName", "Pia"); await pl.click("#joinForm button[type=submit]"); await pl.click('#partyPick [data-pick="later"]');
     await pl.waitForFunction(() => Portal.cloud && !Portal.isDM(), null, { timeout: 15000 });
     await pl.waitForTimeout(500);
     const plLinks = await walk(pl, "player (phone)", true);

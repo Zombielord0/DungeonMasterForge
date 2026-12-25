@@ -61,7 +61,7 @@ The Dungeon Map tab has three parts:
 
    **Turn order on the TV:** press **📺 Show on TV** on a fight. The TV shows whose turn it is and the round. Monsters show only as Bloodied or Down.
 5. **Handouts:** on the **Handout** tab, show a picture from your computer, or type a letter or note to show on parchment. **Back to map** returns to the dungeon.
-6. **Tokens:** press **+ Party**, **+ Fight on TV**, or type a name and press **Add**. Then choose the **Tokens** tool and drag them. Tokens in the fog stay hidden from players.
+6. **Tokens:** press **+ Party**, **+ Fight** (the fight on the TV, else the campaign's running fight, else its planned one; with several planned fights it asks which), or type a name and press **Add**. Then choose the **Tokens** tool and drag them. Tokens in the fog stay hidden from players.
 7. **Shift+click** the map to flash a ring on the TV.
 8. Traps never show on the TV.
 

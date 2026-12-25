@@ -1,0 +1,232 @@
+{
+  "aitfr-thp": {
+    "name": "Adventures in the Forgotten Realms: The Hidden Page",
+    "short": "AitFR-THP",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "azfyt": {
+    "name": "A Zib for Your Thoughts",
+    "short": "AZfyT",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "bam": {
+    "name": "Boo's Astral Menagerie",
+    "short": "BAM",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "bgdia": {
+    "name": "Baldur's Gate: Descent Into Avernus",
+    "short": "BGDIA",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "cm": {
+    "name": "Candlekeep Mysteries",
+    "short": "CM",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "coa": {
+    "name": "Chains of Asmodeus",
+    "short": "CoA",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "cos": {
+    "name": "Curse of Strahd",
+    "short": "CoS",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "crcotn": {
+    "name": "Critical Role: Call of the Netherdeep",
+    "short": "CRCotN",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "ditlcot": {
+    "name": "Descent into the Lost Caverns of Tsojcanth",
+    "short": "DitLCoT",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "dsotdq": {
+    "name": "Dragonlance: Shadow of the Dragon Queen",
+    "short": "DSotDQ",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "egw": {
+    "name": "Explorer's Guide to Wildemount",
+    "short": "EGW",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "fraif": {
+    "name": "The Lost Library of Lethchauntos",
+    "short": "FRAiF",
+    "by": "Wizards of the Coast",
+    "lic": "reference",
+    "ed": "2024"
+  },
+  "frhof": {
+    "name": "Forgotten Realms: Heroes of Faerûn",
+    "short": "FRHoF",
+    "by": "Wizards of the Coast",
+    "lic": "reference",
+    "ed": "2024"
+  },
+  "gos": {
+    "name": "Ghosts of Saltmarsh",
+    "short": "GoS",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "hftt": {
+    "name": "Hunt for the Thessalhydra",
+    "short": "HftT",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "hotdq": {
+    "name": "Hoard of the Dragon Queen",
+    "short": "HotDQ",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "imr": {
+    "name": "Infernal Machine Rebuild",
+    "short": "IMR",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "jttrc": {
+    "name": "Journeys through the Radiant Citadel",
+    "short": "JttRC",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "kftgv": {
+    "name": "Keys from the Golden Vault",
+    "short": "KftGV",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "lox": {
+    "name": "Light of Xaryxis",
+    "short": "LoX",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "mcv2dc": {
+    "name": "Monstrous Compendium Volume 2: Dragonlance Creatures",
+    "short": "MCV2DC",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "oga": {
+    "name": "One Grung Above",
+    "short": "OGA",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "oota": {
+    "name": "Out of the Abyss",
+    "short": "OotA",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "pabtso": {
+    "name": "Phandelver and Below: The Shattered Obelisk",
+    "short": "PaBTSO",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "pota": {
+    "name": "Princes of the Apocalypse",
+    "short": "PotA",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "psx": {
+    "name": "Plane Shift: Ixalan",
+    "short": "PSX",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "qftis": {
+    "name": "Quests from the Infinite Staircase",
+    "short": "QftIS",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "rmbre": {
+    "name": "The Lost Dungeon of Rickedness: Big Rick Energy",
+    "short": "RMBRE",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "rot": {
+    "name": "Rise of Tiamat",
+    "short": "RoT",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "skt": {
+    "name": "Storm King's Thunder",
+    "short": "SKT",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "tftyp": {
+    "name": "Tales from the Yawning Portal",
+    "short": "TftYP",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "toa": {
+    "name": "Tomb of Annihilation",
+    "short": "ToA",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "ttp": {
+    "name": "The Tortle Package",
+    "short": "TTP",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "veor": {
+    "name": "Vecna: Eve of Ruin",
+    "short": "VEoR",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "wbtw": {
+    "name": "The Wild Beyond the Witchlight",
+    "short": "WBtW",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "wdh": {
+    "name": "Waterdeep: Dragon Heist",
+    "short": "WDH",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "wdmm": {
+    "name": "Waterdeep: Dungeon of the Mad Mage",
+    "short": "WDMM",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  },
+  "xmts": {
+    "name": "X Marks the Spot",
+    "short": "XMtS",
+    "by": "Wizards of the Coast",
+    "lic": "reference"
+  }
+}

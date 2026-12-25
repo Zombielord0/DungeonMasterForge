@@ -264,10 +264,31 @@ function npcCombatHTML(g, camps) {
   const m = hit && hit.m, line = m ? `CR ${crLabel(m.cr)} · AC ${m.ac} · ${m.hp} HP${m.gestalt ? " · " + esc(m.gestalt) : ""}${hit.ed === "custom" ? " · yours" : ""}` : n.stat ? "Not found in the Monster Manual or My monsters; fights use a rough guess." : "No stat block yet.";
   return `<div class="npc-combat"><h3>⚔ Combat</h3>
     <div class="npc-fields"><label>Stat block<select data-nlf="stat"><option value="">None</option>${mine.length ? `<optgroup label="My monsters">${mine.map(opt).join("")}</optgroup>` : ""}<optgroup label="Person stat blocks">${people.map(opt).join("")}</optgroup>${extra}</select></label></div>
-    <p class="hint" data-npcstatline>${line}</p>
+    <p class="hint" data-npcstatline>${line}</p>${npcSharedHint(g)}${npcFightsHTML(g, camps)}
     <div class="ru-roster-actions"><button class="btn ru-roster-control" type="button" data-nl="statedit">${hit && hit.ed === "custom" ? "Edit stat block" : n.stat ? "Customize a copy…" : "Build a stat block…"}</button>
       <select data-nlenc aria-label="Encounter to add ${esc(n.name || "this NPC")} to"${encs.length ? "" : " disabled"}><option value="">${encs.length ? "Add to encounter…" : "No encounter in its campaigns"}</option>${encs.join("")}</select></div>
     <p class="hint">Customize opens the monster builder with a copy of this stat block. Its Gestalt card gives the NPC class abilities. Saving there links it back here.</p></div>`;
+}
+/* QA 2026-12-20: who else uses this stat block, and which fights this NPC is in (with a way out) */
+function npcSharedHint(g) {
+  const n = g.n; if (!n.stat) return "";
+  const others = npcGroups().filter(x => x.lib !== g.lib && x.n.stat === n.stat).length;
+  return others ? `<p class="hint" data-npcshared>${others} other NPC${others === 1 ? "" : "s"} also use${others === 1 ? "s" : ""} the “${esc(n.stat)}” stat block. Editing it changes all of them.</p>` : "";
+}
+function npcFightsHTML(g, camps) {
+  const rows = [];
+  camps.filter(c => g.camps.includes(c.id)).forEach(c => (c.encounters || []).forEach(e => (e.enemies || []).filter(x => x.npc === g.lib).forEach(x => rows.push(`<span class="chip on">${esc(c.name)}: ${esc(e.name || "Encounter")} · ${esc(x.name)} <button class="btn sm" type="button" data-nlrm="${esc(c.id + "|" + e.id + "|" + x.id)}" aria-label="Remove ${esc(x.name)} from ${esc(e.name || "the encounter")}">Remove</button></span>`))));
+  return rows.length ? `<div class="npc-camps" data-npcfights><span class="muted">In fights:</span> ${rows.join(" ")}</div>` : "";
+}
+function npcFightRemove(val) {
+  const [cid, eid, fid] = String(val).split("|"), c = Store.get(cid), e = c && (c.encounters || []).find(x => x.id === eid); if (!e) return;
+  e.enemies = e.enemies.filter(x => x.id !== fid); Store.save(c); toast("Taken out of the encounter"); renderNpcLib(true);
+}
+/* a stat block renamed in the monster builder: NPCs that used the old name follow it */
+function npcStatRenamed(oldName, newName) {
+  if (!oldName || oldName === newName) return;
+  for (const c of Store.list()) { let ch = false; (c.npcs || []).forEach(n => { if (n.stat === oldName) { n.stat = newName; ch = true; } }); if (ch) Store.save(c); }
+  const L = npcLoose(); let ch = false; L.forEach(n => { if (n.stat === oldName) { n.stat = newName; ch = true; } }); if (ch) npcLooseSave(L);
 }
 function npcStatEdit(lib) {
   const g = npcGroups().find(x => x.lib === lib); if (!g) return; const n = g.n, hit = npcStatFind(n.stat); mbLoadLib();
@@ -290,21 +311,26 @@ function npcStatEdit(lib) {
     const r = $('input[name="monMode"][value="build"]'); r.checked = true; r.dispatchEvent(new Event("change")); window.scrollTo({ top: 0 });
   }, 80);
 }
-function npcEncAdd(lib, val) {
+async function npcEncAdd(lib, val) {
   const [cid, eid] = String(val).split("|"), c = Store.get(cid), e = c && (c.encounters || []).find(x => x.id === eid), g = npcGroups().find(x => x.lib === lib);
-  if (!e || !g) return; const n = g.n, hit = npcStatFind(n.stat);
+  if (!e || !g) return; const n = g.n; let hit = npcStatFind(n.stat);
   if (!n.stat) { toast("Give this NPC a stat block first"); return; }
+  if (e.enemies.some(x => x.npc === lib) && !(await confirmBox("Add again?", `${n.name || "This NPC"} is already in “${e.name || "this encounter"}”. Add a second one?`, "Add again", { tone: "primary" }))) return;
   let stat = n.stat, cr = hit ? hit.m.cr : 1;
   if (hit) {
     const rules = normalizeSourceRules(c.sourceRules);
+    /* QA 2026-12-19: a 2014 person stat block (Veteran) in a 2024 campaign uses its 2024 printing (Warrior Veteran) */
+    if (rules && hit.ed === "2014" && rules.edition === "2024" && typeof renamed2024 === "function") { const nn = renamed2024(n.stat); const alt = nn && monByName(BS.data["2024"], nn); if (alt) { hit = { m: alt, ed: "2024" }; cr = alt.cr; } }
     if (monsterReferenceOnly(hit.m)) { toast("Reference only. Complete and verify the stat block before adding it to a fight."); return; }
     if (rules && ((hit.ed !== "custom" && hit.ed !== rules.edition) || !sourceAllowed(rules, hit.m.src, hit.ed === "custom"))) { toast("This stat block is outside the campaign's sourcebooks."); return; }
     stat = addCampaignCreature(c, hit.m, hit.ed).name;
   }
   const rows = makeEnemies([{ name: n.name || stat, stat, cr, count: 1, boss: false }], c);
   const same = e.enemies.filter(x => x.npc === lib).length; rows.forEach(r => { r.npc = lib; if (same) r.name = `${r.name} ${same + 1}`; });
+  encLateJoin(c, e, rows);
   e.enemies.push(...rows); Store.save(c);
   toast(`${n.name || "NPC"} added to “${e.name || "encounter"}”`);
+  if (NL.selected) renderNpcLib(true);
 }
 function npcAttitudes(extra) { return [...new Set([...NPC_ATT, "Wary", extra].filter(Boolean))]; }
 function npcLibListHTML(all, camps) {
@@ -523,6 +549,7 @@ function npcRosterBack() {
     else if (b.dataset.nl === "done") npcRosterBack();
     else if (b.dataset.nl === "del") npcLibDelete(lib);
   });
+  box.addEventListener("click", e => { const rm = e.target.closest("[data-nlrm]"); if (rm) npcFightRemove(rm.dataset.nlrm); });
   box.addEventListener("click", e => { const t = e.target.closest("[data-nltab]"); if (!t) return; NL.tab = t.dataset.nltab; renderNpcLib(true); const nb = box.querySelector(`[data-nltab="${CSS.escape(NL.tab)}"]`); if (nb) nb.focus(); });
   box.addEventListener("change", e => {
     const t = e.target;

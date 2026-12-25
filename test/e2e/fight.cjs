@@ -534,8 +534,9 @@ const W = "#fightWin";
     check("phone: turn order first, the rest under it, nothing wider than the screen", lay.stacked && lay.sw <= 391 && lay.w >= 340, JSON.stringify(lay));
     await q.click(`${W} [data-fsel="pc:robin"]`);
     check("phone: selecting the hero brings their details into view without horizontal overflow", await q.evaluate(() => {
-      const panel = $("#fightDetails"), heading = panel.querySelector("h3").getBoundingClientRect(), fight = $("#fightWin");
-      return panel.querySelector("h3").textContent === "Robin" && heading.top >= 0 && heading.bottom < 170 &&
+      const panel = $("#fightDetails"), heading = panel.querySelector("h3").getBoundingClientRect(), fight = $("#fightWin"), top = document.querySelector("#fightWin .fight-top"), under = top ? top.getBoundingClientRect().bottom : 0;
+      /* QA 2026-12-19: the heading lands just below the sticky header, not behind it */
+      return panel.querySelector("h3").textContent === "Robin" && heading.top >= under - 1 && heading.bottom < under + 120 &&
         fight.scrollWidth <= fight.clientWidth + 1;
     }));
     await q.click("#fightDetails [data-fsheet]");

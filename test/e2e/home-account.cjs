@@ -53,6 +53,19 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     const signedBrand = dm.locator("#homeMain .ru-hero-art img");
     await signedBrand.evaluate(img => img.decode());
     check("signed-in Home uses the approved Realms Unbound wordmark", (await signedBrand.getAttribute("src")) === await dm.locator("#ruGuestHome .ru-hero-art img").getAttribute("src"));
+    { /* the wordmark sits in the painted archway: when the page scrolls, it and the painting move together (owner, 2026-12-21) */
+      const vp = dm.viewportSize(); await dm.setViewportSize({ width: 1280, height: 560 }); await dm.waitForTimeout(200);
+      const moved = await dm.evaluate(async () => {
+        scrollTo(0, 0); await new Promise(r => requestAnimationFrame(r));
+        const img = document.querySelector("#homeMain .ru-hero-art img"), t0 = img.getBoundingClientRect().top;
+        scrollTo(0, 120); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const logo = t0 - img.getBoundingClientRect().top, bg = getComputedStyle(document.body).backgroundAttachment === "fixed" ? 0 : scrollY;
+        scrollTo(0, 0); return { scrolled: scrollY === 0 && logo >= 0, logo: Math.round(logo), bg: Math.round(bg) };
+      });
+      await dm.setViewportSize(vp);
+      /* the owner wants a normal page: the painting and the wordmark scroll up together (2026-12-21) */
+      check("on a laptop the painting and the wordmark scroll up together", Math.abs(moved.logo - 120) <= 1 && Math.abs(moved.bg - 120) <= 1, JSON.stringify(moved));
+    }
     check("the install title and all icon sizes use Realms Unbound", await dm.evaluate(async () => {
       const title=document.querySelector('meta[name="apple-mobile-web-app-title"]')?.content;
       const manifest=await fetch("/manifest.webmanifest").then(r=>r.json());
@@ -154,7 +167,7 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
     await ava.goto(URL); await ava.click("#ruHomeSignIn");
     await ava.click('#gate [data-g="up"]'); await ava.fill("#gName", "Ava"); await ava.fill("#gEmail", "ava@example.com"); await ava.fill("#gPass", "password123");
     await ava.click("#gateForm button[type=submit]"); await ava.waitForSelector("#joinForm");
-    await ava.fill("#jCode", code); await ava.click("#joinForm button[type=submit]");
+    await ava.fill("#jCode", code); await ava.click("#joinForm button[type=submit]"); await ava.click('#partyPick [data-pick="later"]');
     await ava.waitForSelector("#gate:not(.open)", { state: "attached" }); await ava.waitForSelector("#view-home.active");
     t = await homeText(ava);
     check("a player's home: their campaign, as a player", /The Sunken Crown/.test(t) && /You are a player/.test(t), t);

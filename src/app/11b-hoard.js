@@ -59,7 +59,7 @@ function hoardRoll(tier, seed, ed, camp) {
     else groups.push({ kind: "art", name: cap1(`${r.pick(HOARD_ART_THINGS)} ${r.pick(HOARD_ART_HOW)}`), each: v, qty: 1 });
   }
   itLoad();
-  const pool = ((IT.data && IT.data[ed === "2014" ? "2014" : "2024"]) || []).filter(x => x.kind === "magic" && x.rk >= 0 && x.rk <= 4 && !itemRulesIncomplete(x) && (!rules || sourceAllowed(rules, x.src, false)));
+  const pool = ((IT.data && IT.data[ed === "2014" ? "2014" : "2024"]) || []).filter(x => x.kind === "magic" && !x.archiveManual && x.rk >= 0 && x.rk <= 4 && !itemRulesIncomplete(x) && (!rules || sourceAllowed(rules, x.src, false)));
   const M = HOARD_MAGIC[tier], items = [], seen = new Set();
   for (let i = r.int(M.n[0], M.n[1]); i > 0; i--) {
     let roll = r.int(1, M.w.reduce((a, b) => a + b, 0)), rk = 0;
@@ -100,7 +100,7 @@ function hoardHTML(H, where) {
       ${where === "items" ? (camps.length ? `<label>Campaign<select data-hoard="camp">${camps.map(c => `<option value="${esc(c.id)}" ${c.id === HOARD.camp ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>` : `<p class="muted" style="margin:0">Make a campaign in the Campaign Tracker to keep hoards in its Loot.</p>`) : ""}
       ${canAdd && encs.length ? `<label><span>Encounter <span class="muted">(optional)</span></span><select data-hoard="enc"><option value="">None</option>${encs.map(e => `<option value="${esc(e.id)}" ${H.enc === e.id ? "selected" : ""}>${esc(e.name || "Encounter")}${e.status === "Done" ? " (done)" : ""}</option>`).join("")}</select></label>` : ""}
     </div>
-    <div class="hoard-acts">${canAdd ? `<button class="btn primary sm" type="button" data-hoard="loot">+ Add to ${where === "items" ? "campaign" : "this campaign's"} Loot</button>` : ""}<button class="btn sm" type="button" data-hoard="copy">Copy as text</button></div>`;
+    <div class="hoard-acts">${canAdd ? `<button class="btn primary sm" type="button" data-hoard="loot">+ Add to ${where === "items" ? "campaign" : "this campaign's"} Loot</button>` : ""}${where === "items" && itemRoster().length ? `<select data-hoard="who" aria-label="Character to give the hoard to">${itemRoster().map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select><button class="btn sm" type="button" data-hoard="give" title="Coins go in the purse; magic items, gems and art go in the inventory">Give all to character</button>` : ""}<button class="btn sm" type="button" data-hoard="copy">Copy as text</button></div>`;
 }
 function hoardText(H) {
   return [`Treasure hoard (${HOARD_TIERS[H.tier]})`, `Coins: ${hoardCoinText(H.coins) || "none"}`, ...H.groups.map(g => `${hoardGroupText(g)}${g.kind === "art" ? ` (${g.each} gp)` : ""}`),
@@ -118,6 +118,18 @@ function hoardToLoot(c, H) {
   H.items.forEach(x => add(x.n, x.c || "", `${RARITY[x.rk] || ""} ${x.cat || ""}${x.att ? ", requires attunement" : ""}`.trim()));
   Store.save(c);
   return 1 + H.groups.length + H.items.length;
+}
+
+/* give a whole hoard to one character: coins to the purse, magic items to the inventory, gems and art as plain rows */
+function hoardGive(c, H) {
+  c.coins = c.coins || { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 };
+  ["cp", "sp", "ep", "gp", "pp"].forEach(k => { const n = Math.max(0, Math.floor(+H.coins[k] || 0)); if (n) c.coins[k] = (+c.coins[k] || 0) + n; });
+  c.inv = c.inv || [];
+  let items = 0;
+  H.items.forEach(x => { if (itGive(x, true, c) === true) items++; });
+  H.groups.forEach(g => c.inv.push({ id: uid("i"), n: g.kind === "gem" ? g.name : g.name, qty: g.kind === "gem" ? Math.max(1, +g.qty || 1) : 1, w: 0, att: false, attuned: false, value: `${g.each.toLocaleString()} gp${g.kind === "gem" ? " each" : ""}`, note: g.kind === "art" ? "Art object" : "Gems", eq: false }));
+  pcPersist();
+  return `${c.name} took the coins${items ? `, ${items} magic ${items === 1 ? "item" : "items"}` : ""}${H.groups.length ? ` and ${H.groups.length} gem or art ${H.groups.length === 1 ? "lot" : "lots"}` : ""}.`;
 }
 
 /* ---- the Items tab panel ---- */
@@ -141,6 +153,10 @@ async function hoardAct(e, where) {
   if (k === "roll") { const n = { ...hoardRoll(H.tier, newSeed(), where === "tracker" ? H.ed : IT.ed, where === "tracker" ? curCamp() : null), enc: H.enc || "" }; if (where === "tracker") HOARD.T = { ...n, camp: activeId }; else HOARD.H = n; redraw(); }
   else if (k === "close") { if (where === "tracker") HOARD.T = null; else HOARD.H = null; redraw(); }
   else if (k === "copy") { try { await navigator.clipboard.writeText(hoardText(H)); toast("Hoard copied"); } catch { toast("Couldn't copy here"); } }
+  else if (k === "give") {
+    const sel = b.parentElement.querySelector('[data-hoard="who"]'), c = sel && itemPCById(sel.value); if (!c) { toast("Pick a character first"); return true; }
+    toast(hoardGive(c, H));
+  }
   else if (k === "loot") {
     const c = where === "tracker" ? curCamp() : Store.get(hoardCamp()); if (!c) { toast("Pick a campaign first"); return true; }
     const n = hoardToLoot(c, H); toast(`${n} ${n === 1 ? "entry" : "entries"} added to ${c.name}'s Loot`);

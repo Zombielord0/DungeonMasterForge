@@ -71,7 +71,7 @@ function summonCreatureOptions(name, ed, slot, pc, src = "") {
   const def = summonSpellDef(name, src);
   if (!def || def.eds && !def.eds.includes(ed) || !Number.isInteger(slot)) return [];
   /* book spells may bring book creatures; one entry per name: the preferred book, else the SRD one */
-  const opts = (dmData("monsterData")[ed] || []).filter(m => (src || !m.src) && !monsterReferenceOnly(m) && m.hp > 0)
+  const opts = (dmData("monsterData")[ed] || []).filter(m => !m.archiveMonster && (src || !m.src) && !monsterReferenceOnly(m) && m.hp > 0)
     .map(m => ({ mon: m, max: def.pick(m, slot, pc, ed) })).filter(o => o.max > 0);
   const best = new Map();
   for (const o of opts) {

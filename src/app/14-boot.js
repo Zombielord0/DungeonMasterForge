@@ -155,7 +155,7 @@ function route() {
     if (a.dataset.view === v && !a.hidden) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  if (v === "map" && !currentMap) renderMap();
+  if (v === "map" && !currentMap) { mapRestoreLast(); renderMap(); }
   if (v === "map") mapEnter(); else mapLeave(); /* Your maps, Build or Run (03e-map-modes.js) */
   if (v === "map") mapPlaceFill();
   if (v !== "dm-settings") $("#dmSettingsMain").replaceChildren();

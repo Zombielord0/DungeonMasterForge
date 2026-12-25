@@ -510,7 +510,19 @@ function bsLoad() {
   for (const ed of Object.keys(BS.data)) BS.data[ed].forEach((m, i) => bsPrepareMonster(m, ed, i));
   bsCustomRefresh();
 }
+/* QA (2026-12-20): a broken alignment from the book text ("Titan)") and mixed capitals are tidied once when a monster loads */
+function bsTidyAlignment(al) {
+  let s = String(al || "").replace(/\s+/g, " ").trim();
+  if (/^[^(]*\)$/.test(s)) return ""; /* the tail of a type tag ("Titan)"), not an alignment */
+  s = s.toLowerCase();
+  if (s === "any") s = "any alignment";
+  else if (s === "non-lawful") s = "any non-lawful alignment";
+  else if (s === "any good" || s === "any evil" || s === "any non-good") s += " alignment";
+  s = s.replace(/\)\s+(?=[a-z])/g, ") or ");
+  return s;
+}
 function bsPrepareMonster(m, ed, i) {
+  m.al = bsTidyAlignment(m.al);
   m.id = ed + "-" + i;
   m.cast = [...m.traits, ...m.actions].some(([n]) => /spellcasting/i.test(n));
   m.blob = [...m.traits, ...m.actions, ...(m.bonus || []), ...(m.reacts || []), ...(m.legend || [])].map(x => x.join(" ")).concat(m.desc || "",bsPrintedGear(m,ed)).join(" ").toLowerCase();
@@ -552,7 +564,7 @@ function bsCampaignMatch(b, m, ed) {
 // Resolve a saved printing only if the identity is unambiguous; never substitute a same-name book.
 function bsSavedPrinting(b, pool, ed) {
   if (b.ed !== ed) return null;
-  const matches = pool.filter(m => (m.src || "") === (b.src || "") &&
+  const matches = pool.filter(m => (!m.archiveMonster || b.monsterRef) && (m.src || "") === (b.src || "") &&
     (b.monsterRef ? bsPrintingRef(m, ed) === b.monsterRef : bsLegacyNameMatches(b, m, ed)));
   return matches.length === 1 ? matches[0] : null;
 }
@@ -721,6 +733,7 @@ function bsSbHTML(m, ed) {
     : `<p><b>Legendary action uses:</b> ${m.legN || 3}${m.legLair ? ` (${m.legLair} in its lair)` : ""}. Immediately after another creature's turn, ${esc(the)} can expend a use to take one of the following actions. ${esc(cap1(the))} regains all expended uses at the start of each of its turns.</p>`;
   return `<div class="statblock">
     ${monsterReferenceOnly(m) ? `<p class="hint"><b>Reference only:</b> This entry contains incomplete or unapproved rules. Consult the exact source; not a complete playable stat block.</p>` : ""}
+    ${m.archiveMonster ? `<p class="hint">Archive printing. Resolve special effects at the table.</p>` : ""}
     <div class="sb-name">${esc(m.n)}</div>
     <div class="sb-sub">${esc(bsSub(m))}</div>
     ${bsDescription(m) ? `<p class="mb-desc">${bsFmt(bsDescription(m))}</p>` : ""}
@@ -758,7 +771,7 @@ function bsText(m, ed) {
   if (printed) L.push(`Printed stats: Black Flag Reference Document ${printed.version}, p. ${printed.page} · CC BY 4.0`);
   if (m.src) {
     const book = dmBook(m.src);
-    L.push(`Source: ${book.name}${m.page ? `, p. ${m.page}` : ""} · ${book.lic === "reference" ? "Rules summary" : book.lic === "cc-by-40" ? "CC BY 4.0" : "Open content"}`);
+    L.push(`Source: ${book.name}${m.page ? `, p. ${m.page}` : ""} · ${m.archiveMonster ? "Archive printing · special effects handled manually" : book.lic === "reference" ? "Rules summary" : book.lic === "cc-by-40" ? "CC BY 4.0" : "Open content"}`);
   } else if (ed !== "custom") L.push(`Source: ${ed === "2024" ? "SRD 5.2.1 (2024)" : "SRD 5.1 (2014)"}${m.srdRulesPage ? `, p. ${m.srdRulesPage}` : ""}, CC BY 4.0`);
   return L.join("\n");
 }
@@ -766,7 +779,7 @@ function bsEntry(m, ed, name) {
   const multi = (m.actions.find(a => a[0] === "Multiattack") || [, ""])[1];
   const atk = m.actions.filter(a => a[0] !== "Multiattack").slice(0, 3)
     .map(([n, t]) => { const s = t.replace(/[*_]/g, "").replace(/^(Melee|Ranged|Melee or Ranged) (Weapon |Spell )?Attack( Roll)?:\s*/i, ""); return `${n}: ${s.length > 150 ? s.slice(0, 147) + "…" : s}`; }).join(" ");
-  return { name, cr: m.cr, ed, src: m.src, srd: m.key || m.id, ...(Number.isFinite(m.xp)?{xp:m.xp}:{}), ...(m.monsterContentStatus?{monsterContentStatus:m.monsterContentStatus}:{}), ...(ed !== "custom" ? { monsterRef: bsPrintingRef(m, ed), monsterName: m.n } : {}), stat: [m.ac, m.hp, m.hd || "", m.init, m.speed, (multi ? multi.replace(/[*_]/g, "") + " " : "") + atk, (m.traits || []).map(t => t[0]).join("; ") || "None", m.role], text: bsText(m, ed), ...(ed === "custom" ? { statBlock: m } : {}), ...(m.bossKit?{bossKit:m.bossKit}:{}), ...(m.lair?.length?{lair:m.lair}:{}), ...(m.phases?.length?{phases:m.phases}:{}), legN:m.legN };
+  return { name, cr: m.cr, ed, src: m.src, srd: m.key || m.id, ...(Number.isFinite(m.xp)?{xp:m.xp}:{}), ...(m.monsterContentStatus?{monsterContentStatus:m.monsterContentStatus}:{}), ...(ed !== "custom" ? { monsterRef: bsPrintingRef(m, ed), monsterName: m.n } : {}), stat: [m.ac, m.hp, m.hd || "", m.init, m.speed, (multi ? multi.replace(/[*_]/g, "") + " " : "") + atk, (m.traits || []).map(t => t[0]).join("; ") || "None", m.archiveMonster ? "unclassified" : m.role], text: bsText(m, ed), ...(ed === "custom" ? { statBlock: m } : {}), ...(m.bossKit?{bossKit:m.bossKit}:{}), ...(m.lair?.length?{lair:m.lair}:{}), ...(m.phases?.length?{phases:m.phases}:{}), legN:m.legN };
 }
 function addCampaignCreature(c, m, ed) {
   c.bestiary = c.bestiary || [];
@@ -788,9 +801,11 @@ function bsAdd(m, n) {
   const { name } = addCampaignCreature(c, m, ed);
   const e = (c.encounters || []).find(x => x.id === $("#bsEnc").value);
   if (e) {
-    const have = e.enemies.filter(x => x.stat === name && !x.boss).length;
+    const same = e.enemies.filter(x => x.stat === name && !x.boss), have = encNumberBase(same);
     const rows = makeEnemies([{ name, stat: name, cr: m.cr, count: n, boss: false }], c);
-    rows.forEach((r, k) => r.name = (have + n > 1) ? `${name} ${have + k + 1}` : name);
+    if (same.length === 1 && same[0].name === name) same[0].name = name + " 1";
+    rows.forEach((r, k) => r.name = (have + n > 1 || same.length) ? `${name} ${have + k + 1}` : name);
+    encLateJoin(c, e, rows);
     e.enemies.push(...rows);
   }
   Store.save(c);
@@ -852,6 +867,7 @@ function bsRow(m) {
   </div>`;
 }
 function renderBestiary() {
+  clearTimeout(bsTimer); /* a search waiting to redraw is covered by this one */
   bsLoad();
   const rules = normalizeSourceRules(Store.get($("#bsCamp").value)?.sourceRules);
   $$("input[name=bsEd]").forEach(r => r.disabled = !!rules && (r.value === "custom" ? !rules.homebrew : r.value !== rules.edition));
@@ -867,13 +883,79 @@ function renderBestiary() {
   $("#bsCount").innerHTML = `Showing <b>${list.length}</b> of ${total} ${BS.ed === "custom" ? "custom monsters" : `${BS.ed} monsters (SRD ${BS.ed === "2024" ? "5.2" : "5.1"} and extra books)`}`;
   if (!total && BS.ed === "custom") { $("#bsList").innerHTML = `<div class="card empty"><h2>No custom monsters yet</h2><p>Build one in “✎ Build a monster”, or open any monster here and press “Edit a copy”.</p></div>`; return; }
   if (!list.length) { $("#bsList").innerHTML = `<div class="card empty"><h2>No monsters found</h2><p>Loosen a filter or clear them all.</p></div>`; return; }
+  /* Only headers are drawn here. A group's rows are drawn when it opens, a batch at a time as they scroll into view, and
+     cleared when it folds: 2,400 hidden rows made the browser slower on every tab (owner, 2026-12-21). */
   const byCR = $("#bsSort").value === "cr";
-  let h = "", last = null;
-  for (const m of list) {
-    if (byCR && m.cr !== last) { if (last !== null) h += `</div>`; h += `<div class="sec sp-group"><div class="sec-h"><h3>Challenge ${crLabel(m.cr)}</h3><span class="sp"></span><span class="muted" style="font-size:14px">${m.cr===0?"0–10":xpOf(m.cr).toLocaleString()} XP · ${list.filter(x => x.cr === m.cr).length}</span></div>`; last = m.cr; }
-    h += bsRow(m);
+  BS.groups = byCR ? [] : [list];
+  if (byCR) for (const m of list) { const g = BS.groups.at(-1); if (g && g[0].cr === m.cr) g.push(m); else BS.groups.push([m]); }
+  bsSeen.disconnect();
+  $("#bsList").innerHTML = BS.groups.map((g, i) => `<div class="sec sp-group" data-bsg="${i}">${byCR ? `<div class="sec-h"><h3>Challenge ${crLabel(g[0].cr)}</h3><span class="sp"></span><span class="muted" style="font-size:14px">${g[0].cr===0?"0–10":xpOf(g[0].cr).toLocaleString()} XP · ${g.length}</span></div>` : ""}</div>`).join("");
+  if (!byCR) bsFill($("#bsList").firstElementChild); /* challenge groups are filled by foldSet (19-fold.js) as it opens them */
+}
+/* called by foldSet for a challenge group: draw the first rows when it opens, drop them when it folds */
+function bsFold(sec, folded) {
+  if (!folded) { bsFill(sec); return; }
+  sec.querySelectorAll(".sp-detail").forEach(el => bsSeen.unobserve(el)); /* Expand all rows still waiting for their picture */
+  sec.querySelectorAll(":scope > :not(.sec-h)").forEach(el => { bsSeen.unobserve(el); el.remove(); });
+}
+function bsFill(sec) { if (!sec.querySelector(":scope > .sp-row")) bsMore(sec); }
+function bsMore(sec) {
+  const g = BS.groups[+sec.dataset.bsg]; if (!g) return;
+  const from = sec.querySelectorAll(":scope > .sp-row").length, to = Math.min(g.length, from + (BS.expandAll ? 8 : 40));
+  const old = sec.querySelector(":scope > .bs-more"), focused = old && old.contains(document.activeElement);
+  if (old) { bsSeen.unobserve(old); old.remove(); }
+  sec.insertAdjacentHTML("beforeend", g.slice(from, to).map(bsRow).join("") + (to < g.length ? `<div class="bs-more"><button class="btn sm" type="button" data-bsmore>Show more (${g.length - to} left)</button></div>` : ""));
+  const more = sec.querySelector(":scope > .bs-more"); if (more) bsSeen.observe(more);
+  if (focused) sec.querySelectorAll(":scope > .sp-row > .sp-head")[from]?.focus({ preventScroll: true });
+  bsArt(sec);
+}
+/* a "Show more" line or an Expand all row coming into view: draw the next rows, or that row's picture */
+const bsSeen = new IntersectionObserver(entries => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    bsSeen.unobserve(target);
+    if (!target.isConnected) continue;
+    if (target.matches(".bs-more")) bsMore(target.parentElement); else bsArtMount(target);
   }
-  $("#bsList").innerHTML = byCR ? h + `</div>` : `<div class="sec sp-group">${h}</div>`;
+}, { rootMargin: "400px 0px" });
+/* The monster's picture at the top of each open row: the DM's own (shared with its Compendium entry), else the site's
+   painted one for printed monsters, with Add / Use my own / Replace / Remove image (13g1-monster-art.js, 2026-12-20).
+   Expand all rows get theirs as they come into view. Closed tiles show it in their picture strip (bsPics). */
+function bsArt(root) {
+  for (const detail of root.querySelectorAll(".sp-row.open > .sp-detail")) {
+    if (detail.querySelector(".compendium-monster-art")) continue;
+    if (BS.open.has(detail.parentElement.dataset.id)) bsArtMount(detail); else bsSeen.observe(detail);
+  }
+  bsPics(root);
+}
+const bsArtIdentity = m => m.id.startsWith("custom-") ? (m.key ? ["custom", m.key] : null) : ["printing", bsPrintingRef(m, m.id.split("-")[0])];
+function bsArtMount(detail) {
+  const m = bsFind(detail.parentElement.dataset.id); if (!m || detail.querySelector(".compendium-monster-art")) return;
+  const identity = bsArtIdentity(m);
+  if (identity) mountEntityArt(detail, m.n, identity, "monster", identity[0] === "custom" ? null : m.n);
+}
+let bsPicsRun = 0;
+async function bsPics(root) {
+  const rows = [...root.querySelectorAll(".sp-row:not(.open):not([data-pic])")]; if (!rows.length) return;
+  const run = String(++bsPicsRun); rows.forEach(r => { r.dataset.pic = run; });
+  const scope = compendiumArtScope(); if (!scope) return;
+  const own = new Set(await compendiumArtIO("readonly", s => s.getAllKeys()).catch(() => []));
+  for (const row of rows) {
+    const m = row.isConnected && bsFind(row.dataset.id), identity = m && bsArtIdentity(m); if (!identity) continue;
+    const key = entityArtKey(scope, identity, "monster");
+    let src = own.has(key) ? await compendiumArtIO("readonly", s => s.get(key)).catch(() => null) : null;
+    if (!compendiumArtValid(src)) src = identity[0] === "custom" ? null : await siteMonsterArtUrl(m.n);
+    if (!src || !row.isConnected || compendiumArtScope() !== scope || row.dataset.pic !== run) continue; /* a newer run has this row */
+    const img = document.createElement("img");
+    img.className = "ru-catalog-photo"; img.loading = "lazy"; img.decoding = "async"; img.alt = ""; img.src = src;
+    row.prepend(img);
+  }
+}
+/* a monster's picture was added, replaced or removed (here or in the Compendium): fill the tiles again */
+function bsPicsRefresh() {
+  const list = $("#bsList");
+  list.querySelectorAll(".sp-row[data-pic]").forEach(r => { r.removeAttribute("data-pic"); r.querySelector(":scope > .ru-catalog-photo")?.remove(); });
+  bsPics(list);
 }
 let bsTimer = null;
 const bsRerender = () => { clearTimeout(bsTimer); bsTimer = setTimeout(renderBestiary, 110); };
@@ -911,9 +993,9 @@ const bsRerender = () => { clearTimeout(bsTimer); bsTimer = setTimeout(renderBes
     else if (b.dataset.bs === "edit") { mbEditFrom(m); return; }
     else if (b.dataset.bs === "copy") { try { await navigator.clipboard.writeText(bsText(m, m.id.split("-")[0])); toast(`${m.n} copied`); } catch { toast("Couldn't copy here"); } return; }
     else { BS.open.has(m.id) ? BS.open.delete(m.id) : BS.open.add(m.id); if (BS.expandAll && !BS.open.has(m.id)) { BS.expandAll = false; $("#bsExpand").textContent = "Expand all"; } }
-    const row = $(`#bsList .sp-row[data-id="${m.id}"]`); if (row) { const n = row.querySelector("input") && row.querySelector("input").value; row.outerHTML = bsRow(m); const i = $(`#bsN-${m.id}`); if (i && n) i.value = n; }
+    const row = $(`#bsList .sp-row[data-id="${m.id}"]`); if (row) { const n = row.querySelector("input") && row.querySelector("input").value; row.outerHTML = bsRow(m); const i = $(`#bsN-${m.id}`); if (i && n) i.value = n; const fresh = $(`#bsList .sp-row[data-id="${m.id}"]`); if (fresh) bsArt(fresh.parentElement); }
   };
-  $("#bsList").addEventListener("click", act);
+  $("#bsList").addEventListener("click", e => { const more = e.target.closest("[data-bsmore]"), pic = e.target.closest(".sp-row > .ru-catalog-photo"); if (more) bsMore(more.closest(".sec")); else if (pic) pic.parentElement.querySelector(".sp-head").click(); else act(e); });
   $("#bsList").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".sp-head")) { e.preventDefault(); act(e); } });
 })();
 
@@ -1003,7 +1085,7 @@ function mbFromMonster(m) {
   if (m.init !== undefined && m.init !== null && m.init !== "" && Number.isFinite(+m.init)) f.ov.init = { val: +m.init, cr: m.cr, score: clamp(+m.scores[1] || 10, 1, 30) };
   const pp = /passive Perception (\d+)/.exec(m.senses || ""); if (pp) f.ov.passive = { val: +pp[1], lvl: f.skills.Perception || 0, cr: m.cr, score: clamp(+m.scores[4] || 10, 1, 30) };
   f.senses = { dark: "", blind: "", tremor: "", true: "" };
-  [["dark", "darkvision"], ["blind", "blindsight"], ["tremor", "tremorsense"], ["true", "truesight"]].forEach(([k, w]) => { const r = new RegExp(w + " (\\d+)").exec(m.senses || ""); if (r) f.senses[k] = +r[1]; });
+  [["dark", "darkvision"], ["blind", "blindsight"], ["tremor", "tremorsense"], ["true", "truesight"]].forEach(([k, w]) => { const r = new RegExp(w + " (\\d+)", "i").exec(m.senses || ""); if (r) f.senses[k] = +r[1]; });
   Object.keys(MB_LISTS).filter(k => k !== "phases").forEach(k => f[k] = (m[k] || []).map((a,i) => Array.isArray(a)?({n:a[0],t:a[1]}):({n:"Lair action "+(i+1),t:String(a)})));
   /* boss phases are { name, hp, text } on a stat block (code review, Phase 14) */
   f.phases = (Array.isArray(m.phases) ? m.phases : []).filter(p => p && typeof p === "object").map(p => ({ n: String(p.name || ""), t: String(p.text || ""), hp: Math.max(1, Math.round(+p.hp || 1)) }));
@@ -1061,10 +1143,17 @@ function mbStore() {
   if (!MB.f.name.trim()) { toast("Give your monster a name first"); $("#mbName").focus(); return false; }
   const raw=$("#mbBossKit")?.value.trim();
   try { if(raw)MB.f.bossKit=bossConfig({...JSON.parse(raw),owner:""}); else delete MB.f.bossKit; } catch(err){toast("Boss kit: "+err.message);return false;}
+  /* QA 2026-12-20: an NPC's stat block is found by name, so two NPCs called "Guard" (or an NPC called "Mage") must not share one: the copy gets a free name */
+  if (MB.npcLink && typeof npcStatFind === "function") {
+    const nm = MB.f.name.trim(), hit = npcStatFind(nm);
+    if (hit && !(hit.ed === "custom" && hit.m.key === MB.f.id)) { let k = 2; while (npcStatFind(`${nm} ${k}`)) k++; MB.f.name = `${nm} ${k}`; const inp = $("#mbName"); if (inp) inp.value = MB.f.name; toast(`“${nm}” is already a stat block, so this copy is named “${MB.f.name}”.`); }
+  }
   const i = MB.lib.findIndex(x => x.id === MB.f.id), copy = JSON.parse(JSON.stringify(MB.f));
   delete copy.needsStats; delete MB.f.needsStats; /* saved from the builder: the DM has looked at its numbers */
+  const was = i >= 0 ? MB.lib[i].name : "";
   if (i >= 0) MB.lib[i] = copy; else MB.lib.unshift(copy);
   if (!mbSaveLib()) return false;
+  if (was && typeof npcStatRenamed === "function") npcStatRenamed(was, MB.f.name.trim());
   bsCustomRefresh(); mbRenderLib();
   if (MB.npcLink && typeof npcLibSet === "function") { npcLibSet(MB.npcLink, { stat: MB.f.name.trim() }); toast(`Saved, and linked to its NPC (${MB.f.name.trim()}). Open the NPC tab to add it to a fight.`); }
   return true;
@@ -1265,7 +1354,7 @@ function renderCompList(c) {
   const kind = $("#rcCompKind").value, ed = $("#rcCompEd").value, all = $("#rcCompAll").checked;
   const rule = compRule(c, kind, ed), q = $("#rcCompQ").value.trim().toLowerCase();
   $("#rcCompRule").textContent = rule.text;
-  const list = (BS.data[ed] || []).filter(m => !monsterReferenceOnly(m) && (all ? m.type === "beast" : rule.test(m)) && (!q || m.n.toLowerCase().includes(q))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
+  const list = (BS.data[ed] || []).filter(m => !m.archiveMonster && !monsterReferenceOnly(m) && (all ? m.type === "beast" : rule.test(m)) && (!q || m.n.toLowerCase().includes(q))).sort((a, b) => a.cr - b.cr || a.n.localeCompare(b.n));
   const pool=BS.data[ed]||[], have=new Set((c.companions||[]).filter(x=>x.kind===kind&&x.ed===ed).map(x=>compResolve(x,pool)).filter(Boolean).map(m=>bsPrintingRef(m,ed)));
   box.innerHTML = list.length ? list.slice(0, 120).map(m => `<div class="prep-row"><details><summary><b>${esc(m.n)}</b> <span class="muted">CR ${crLabel(m.cr)} · ${esc(cap1(m.size))} · AC ${m.ac} · ${m.hp} HP · ${esc(m.speed)} · ${esc(m.src?dmBook(m.src).name:"SRD")}${m.page!=null?" · p. "+esc(m.page):""}</span></summary>${bsSbHTML(m, ed)}</details>
       <button type="button" class="btn sm ${have.has(bsPrintingRef(m,ed)) ? "" : "primary"}" data-cadd="${esc(m.n)}" data-comp-printing="${esc(bsPrintingRef(m,ed))}" style="flex:0 0 auto">${have.has(bsPrintingRef(m,ed)) ? "✓ Added" : "+ Add"}</button></div>`).join("")

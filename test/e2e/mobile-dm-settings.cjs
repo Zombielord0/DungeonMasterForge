@@ -71,7 +71,7 @@ const url = `http://localhost:${port}/`;
 
     const player = await newUser("mobile-player");
     await player.locator("#jCode").fill(code);
-    await player.locator("#joinForm button[type=submit]").tap();
+    await player.locator("#joinForm button[type=submit]").tap(); await player.click('#partyPick [data-pick="later"]');
     await player.waitForFunction(() => window.Portal?.sourceRules()?.legacySpecies?.includes("book-toh_catfolk"));
     await player.evaluate(() => { location.hash = "dm-settings"; });
     await player.waitForFunction(() => !document.getElementById("view-dm-settings").classList.contains("active"));
