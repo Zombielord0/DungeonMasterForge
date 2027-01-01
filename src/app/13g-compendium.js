@@ -316,7 +316,7 @@ async function compendiumMatches({ query = "", ed, type = "" }) {
   const reference = (name, body, trigger, overview = null, rulesFirst = false, monsterIdentity = null, itemIdentity = null) => {
     const html = bookOverviewTabs(overview, body, { first: true, rulesFirst });
     const dialog = openCompendiumReader(name, html, trigger, monsterIdentity);
-    return itemIdentity ? mountEntityArt(dialog,name,itemIdentity,"item") : dialog;
+    return itemIdentity ? mountEntityArt(dialog,name,itemIdentity,"item",itemSiteArtName(itemIdentity,name)) : dialog;
   };
   if (wants("Spell")) {
     spLoad();

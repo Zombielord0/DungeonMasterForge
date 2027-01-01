@@ -65,19 +65,25 @@ function showCompendiumMonster(title, html, trigger, identity, options) {
    (originals in "monster-artwork-v1"; owner, 2026-12-21), read through
    /monster-art/v1/ (netlify/lib/monster-art.mjs). One small index per visit says which names have a picture,
    so a monster without one costs no request. Matched by name, as the store keys them. */
-const SITE_MONSTER_ART = "/monster-art/v1/";
-let siteMonsterArtIndex = null;
+/* The painted item pictures (2027-01-01) work the same way from their own stores, through /item-art/v1/
+   (netlify/lib/item-art.mjs): one index per visit, asked for only when an item's picture box first opens. */
+const SITE_ART = { monster: "/monster-art/v1/", item: "/item-art/v1/" };
+const siteArtIndex = { monster: null, item: null };
 const siteMonsterArtName = name => String(name ?? "").normalize("NFKC").replace(/[\u2018\u2019\u02bc`]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
-async function siteMonsterArtUrl(name) {
-  const key = siteMonsterArtName(name);
-  if (!key) return null;
-  siteMonsterArtIndex ??= fetch(SITE_MONSTER_ART + "index", { credentials: "omit" })
+async function siteArtUrl(kind, name) {
+  const key = siteMonsterArtName(name), base = Object.hasOwn(SITE_ART, kind) ? SITE_ART[kind] : null;
+  if (!key || !base) return null;
+  siteArtIndex[kind] ??= fetch(base + "index", { credentials: "omit" })
     .then(r => r.ok ? r.json() : null)
     .then(j => { if (!j || !j.names || typeof j.names !== "object") throw Error("no picture list"); return j.names; })
-    .catch(() => { setTimeout(() => { siteMonsterArtIndex = null; }, 60000); return {}; }); /* ask again in a minute, not once per monster */
-  const names = await siteMonsterArtIndex, slug = Object.hasOwn(names, key) ? names[key] : null;
-  return typeof slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{12}$/.test(slug) ? SITE_MONSTER_ART + "art/" + slug : null;
+    .catch(() => { setTimeout(() => { siteArtIndex[kind] = null; }, 60000); return {}; }); /* ask again in a minute, not once per entry */
+  const names = await siteArtIndex[kind], slug = Object.hasOwn(names, key) ? names[key] : null;
+  return typeof slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{12}$/.test(slug) ? base + "art/" + slug : null;
 }
+const siteMonsterArtUrl = name => siteArtUrl("monster", name);
+const siteItemArtUrl = name => siteArtUrl("item", name);
+/* the name an item's painted picture is looked up by: printed items only, never a DM's own custom item */
+const itemSiteArtName = (identity, name) => identity?.[0] === "printing" ? name : null;
 function entityArtKey(scope, identity, kind) {
   return JSON.stringify([scope, kind === "monster" ? identity : [kind,identity]]);
 }
@@ -211,7 +217,7 @@ function mountEntityArt(dialog, title, identity, kind, siteName = null) {
     add.focus({ preventScroll: true });
   }, "Removing image…");
   (async () => {
-    const site = siteName ? siteMonsterArtUrl(siteName).catch(() => null) : null;
+    const site = siteName ? siteArtUrl(kind === "item" ? "item" : "monster", siteName).catch(() => null) : null;
     try {
       local = await compendiumArtIO("readonly", store => store.get(key));
       if (owner) cloud = await AccountArt.get(kind,cloudKey,owner);

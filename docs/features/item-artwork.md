@@ -49,4 +49,18 @@ secret set in the shell also uploads, reads back and deletes one test picture in
 
 ## In the app
 
-Not yet: nothing in the app reads `/item-art/` so far. The offline helper (`src/sw.js`) already leaves that address alone.
+Since 2027-01-01 a **printed** item's picture box shows its painted picture by default, on the Items tab (an opened
+item) and in the Compendium (Items tab entries and item book references).
+
+- `siteArtUrl(kind, name)` in `13g1-monster-art.js` serves both kinds: it fetches `/item-art/v1/index` once per page load,
+  the first time an item's box opens, and matches the item's name the way the store does. An item without a picture makes
+  no picture request. `siteItemArtUrl(name)` is the items' short form.
+- `mountEntityArt(…, "item", itemSiteArtName(identity, name))` passes the name only for a printed item (identity
+  `["printing", …]`). A DM's own custom item (`["custom", id]`) never gets the site's picture, even with a printed item's name.
+- The person's own picture always wins, exactly as for monsters: **Use my own image**, then **Replace image**; **Remove
+  image** removes only theirs and the painted one comes back.
+- Same-named items from different books and editions share one picture (the store is keyed by name).
+- The offline helper (`src/sw.js`) leaves `/item-art/` alone.
+- Not yet: the printable item cards (`itOpenCard`), the small picture on a sheet's inventory row (`invArtFill`) and sheet
+  gear windows still show only the person's own picture. The Items list has no tile pictures.
+- Check: `npm run test:item-site-art` (the store faked with `page.route`).

@@ -339,7 +339,7 @@ function renderItems(reveal) {
     x => bookOverviewTabs(revisedEquipmentBookOverview(IT.ed,x), itDetail(x), {first:true}),
     () => IT.mode === "custom" && !IT.custom.length
       ? '<div class="empty"><p>No custom items yet. Choose “Create custom item” to build one.</p></div>'
-      : '<div class="empty"><p>No items match. Try clearing a filter.</p></div>', (d,x)=>mountEntityArt(d,x.n,itemArtIdentity(IT.ed,x),"item"));
+      : '<div class="empty"><p>No items match. Try clearing a filter.</p></div>', (d,x)=>{ const identity=itemArtIdentity(IT.ed,x); return mountEntityArt(d,x.n,identity,"item",itemSiteArtName(identity,x.n)); });
   return itBrowser.set(list, reveal);
 }
 // pay a price (in gp) from a character's coins, making change; returns false if they can't afford it
