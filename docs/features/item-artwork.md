@@ -13,7 +13,7 @@ job paints them and uploads finished WebP files.
 | Originals store | `monster-artwork-v1` | `item-artwork-v1` |
 | Small copies the site reads | `monster-artwork-v2` | `item-artwork-v2` |
 | Key salt | `monster-artwork-v1\0` | `item-artwork-v1\0` (`itemArtSlug`; an item never shares a key with a monster of the same name) |
-| Name list | `data/monster-artwork/prompts-*.json` | `data/item-artwork/prompts-*.json` (2,815 names, 12 files) |
+| Name list | `data/monster-artwork/prompts-*.json` | `data/item-artwork/prompts-*.json` (3272 names, 14 files) |
 | Allowlist | `netlify/lib/monster-art-registry.mjs` | `netlify/lib/item-art-registry.mjs` |
 | Test store (per deploy) | `monster-artwork-tests` | `item-artwork-tests` |
 | Worker secret | `MONSTER_ART_WORKER_SECRET` | `ITEM_ART_WORKER_SECRET`, or the monsters' one when that isn't set |
@@ -25,9 +25,12 @@ answers and the upload checks are the table in `monster-artwork.md` with `/item-
 ## The name list
 
 - `npm run art:items:list` builds the site and writes `data/item-artwork/prompts-*.json`: one entry for every item name the
-  site shows (gear and magic items, both rules editions, the extra books and the archive), 250 to a file, each
-  `{ key, name, prompt, status }` like the monster list. Same-named items from different books share one entry and so one
-  picture. Names already listed keep their entry, so a re-run after new items are added only adds the new names.
+  site shows (gear and magic items, both rules editions, the extra books, the archive, and the Compendium's item
+  references in `data/book-references.json`), 250 to a file, each `{ key, name, prompt, status }` like the monster list.
+  Same-named items from different books share one entry and so one picture. Every `key` is different (a second name that
+  would give the same one gets `-2`), so the painting job can use it as a file name. Names already listed keep their
+  entry, and a name that has left the site stays listed so its stored picture still shows; a re-run only adds new names.
+  Names that differ only in punctuation ("Armor +1" and "Armor, +1") are separate entries, as they are separate on the site.
 - `npm run art:items:registry` then writes the allowlist (`-- --check` fails when it is out of date; `test/item-art.test.mjs`
   checks it too). A picture whose name isn't in the allowlist can't be uploaded through `PUT /art` and is never listed or shown.
 - A picture's key is `art/<slug>.webp`. Ask the site for an item's key with `GET /item-art/v1/key?name=<item name>`.

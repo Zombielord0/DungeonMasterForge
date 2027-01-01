@@ -1,5 +1,689 @@
 [
  {
+  "key": "coral-of-enchanted-colors",
+  "name": "Coral of Enchanted Colors",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Coral of Enchanted Colors, wondrous item, legendary (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "cordial-of-understanding",
+  "name": "Cordial of Understanding",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Cordial of Understanding, potion, common. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "corpsehunters-medallion",
+  "name": "Corpsehunter's Medallion",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Corpsehunter's Medallion, wondrous item, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "costume",
+  "name": "Costume",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Costume, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "costume-clothes",
+  "name": "Costume Clothes",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Costume Clothes, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "cotton-cloth-1-sq-yd",
+  "name": "Cotton Cloth (1 sq. yd.)",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Cotton Cloth (1 sq. yd.), trade good. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "countermelody-crystals",
+  "name": "Countermelody Crystals",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Countermelody Crystals, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "courtesans-allure",
+  "name": "Courtesan's Allure",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Courtesan's Allure, potion, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "cow",
+  "name": "Cow",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Cow, trade good. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crab-gloves",
+  "name": "Crab Gloves",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crab Gloves, wondrous item, uncommon (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "cracked-driftglobe",
+  "name": "Cracked Driftglobe",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Cracked Driftglobe, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crafter-shabti",
+  "name": "Crafter Shabti",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crafter Shabti, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crampons",
+  "name": "Crampons",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crampons, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "cravens-heart",
+  "name": "Craven's Heart",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Craven's Heart, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crawling-cloak",
+  "name": "Crawling Cloak",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crawling Cloak, wondrous item, common (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crimson-carpet",
+  "name": "Crimson Carpet",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crimson Carpet, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crimson-starfall-arrow",
+  "name": "Crimson Starfall Arrow",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crimson Starfall Arrow, ammunition, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crocodile-hide-armor",
+  "name": "Crocodile Hide Armor",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crocodile Hide Armor, armor, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crocodile-leather-armor",
+  "name": "Crocodile Leather Armor",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crocodile Leather Armor, armor, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crook-of-rao",
+  "name": "Crook of Rao",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crook of Rao, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crook-of-the-flock",
+  "name": "Crook of the Flock",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crook of the Flock, rod, very rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crossbow-bolt",
+  "name": "Crossbow Bolt",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crossbow Bolt, ammunition. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crossbow-bolt-case",
+  "name": "Crossbow Bolt Case",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crossbow Bolt Case, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crossbow-bolts-20",
+  "name": "Crossbow Bolts (20)",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crossbow Bolts (20), ammunition. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crossbow-hand",
+  "name": "Crossbow, hand",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crossbow, hand, martial ranged weapon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crossbow-heavy",
+  "name": "Crossbow, heavy",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crossbow, heavy, martial ranged weapon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crossbow-light",
+  "name": "Crossbow, light",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crossbow, light, simple ranged weapon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crowbar",
+  "name": "Crowbar",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crowbar, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crown-of-horns",
+  "name": "Crown of Horns",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crown of Horns, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crown-of-lies",
+  "name": "Crown of Lies",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crown of Lies, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crown-of-the-forest",
+  "name": "Crown of the Forest",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crown of the Forest, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crown-of-the-ogre-king",
+  "name": "Crown of the Ogre King",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crown of the Ogre King, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crown-of-the-pharaoh",
+  "name": "Crown of the Pharaoh",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crown of the Pharaoh, wondrous item, legendary (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crown-of-the-wrath-bringer",
+  "name": "Crown of the Wrath Bringer",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crown of the Wrath Bringer, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crown-of-whirling-comets",
+  "name": "Crown of Whirling Comets",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crown of Whirling Comets, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crusaders-shield",
+  "name": "Crusader's Shield",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crusader's Shield, armor (shield), common. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crystal",
+  "name": "Crystal",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crystal, arcane foci. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crystal-ball",
+  "name": "Crystal Ball",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crystal Ball, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crystal-ball-legendary-version",
+  "name": "Crystal Ball (Legendary Version)",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crystal Ball (Legendary Version), wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crystal-ball-of-mind-reading",
+  "name": "Crystal Ball of Mind Reading",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crystal Ball of Mind Reading, wondrous item, legendary (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crystal-ball-of-ominous-portent",
+  "name": "Crystal Ball of Ominous Portent",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crystal Ball of Ominous Portent, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crystal-ball-of-telepathy",
+  "name": "Crystal Ball of Telepathy",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crystal Ball of Telepathy, wondrous item, legendary (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crystal-ball-of-true-seeing",
+  "name": "Crystal Ball of True Seeing",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crystal Ball of True Seeing, wondrous item, legendary (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crystal-blade",
+  "name": "Crystal Blade",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crystal Blade, item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crystal-skeleton-key",
+  "name": "Crystal Skeleton Key",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crystal Skeleton Key, wondrous item, very rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crystal-staff",
+  "name": "Crystal Staff",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crystal Staff, staff, very rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "crystalline-chronicle",
+  "name": "Crystalline Chronicle",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Crystalline Chronicle, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "cube-of-force",
+  "name": "Cube of Force",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Cube of Force, wondrous item, rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "cube-of-summoning",
+  "name": "Cube of Summoning",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Cube of Summoning, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "cubic-gate",
+  "name": "Cubic Gate",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Cubic Gate, wondrous item, legendary. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "cuddly-strixhaven-mascot",
+  "name": "Cuddly Strixhaven Mascot",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Cuddly Strixhaven Mascot, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "cult-of-the-dragon-trinket",
+  "name": "Cult of the Dragon Trinket",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Cult of the Dragon Trinket, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "cultists-robe",
+  "name": "Cultist's Robe",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Cultist's Robe, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "cursed-luckstone",
+  "name": "Cursed Luckstone",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Cursed Luckstone, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "daerns-instant-fortress",
+  "name": "Daern's Instant Fortress",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Daern's Instant Fortress, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dagger",
+  "name": "Dagger",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dagger, simple melee weapon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dagger-of-blindsight",
+  "name": "Dagger of Blindsight",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dagger of Blindsight, weapon (melee). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dagger-of-the-barbed-devil",
+  "name": "Dagger of the Barbed Devil",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dagger of the Barbed Devil, weapon, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dagger-of-venom",
+  "name": "Dagger of Venom",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dagger of Venom, weapon (dagger), rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dancing-caltrops",
+  "name": "Dancing Caltrops",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dancing Caltrops, wondrous item, common (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dancing-floret",
+  "name": "Dancing Floret",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dancing Floret, wondrous item, rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dancing-ink",
+  "name": "Dancing Ink",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dancing Ink, wondrous item, common. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dancing-monkey-fruit",
+  "name": "Dancing Monkey Fruit",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dancing Monkey Fruit, other. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dancing-sword",
+  "name": "Dancing Sword",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dancing Sword, weapon (any sword), very rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "danoths-visor",
+  "name": "Danoth's Visor",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Danoth's Visor, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "danoths-visor-dormant",
+  "name": "Danoth's Visor (Dormant)",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Danoth's Visor (Dormant), wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "daouds-wondrous-lanthorn",
+  "name": "Daoud's Wondrous Lanthorn",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Daoud's Wondrous Lanthorn, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dark-shard-amulet",
+  "name": "Dark Shard Amulet",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dark Shard Amulet, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dart",
+  "name": "Dart",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dart, simple ranged weapon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dastardly-quill-and-parchment",
+  "name": "Dastardly Quill and Parchment",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dastardly Quill and Parchment, wondrous item, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dawn-shard-dagger",
+  "name": "Dawn Shard Dagger",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dawn Shard Dagger, weapon, uncommon (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dawn-shard-greatsword",
+  "name": "Dawn Shard Greatsword",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dawn Shard Greatsword, weapon, uncommon (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dawn-shard-longsword",
+  "name": "Dawn Shard Longsword",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dawn Shard Longsword, weapon, uncommon (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dawn-shard-rapier",
+  "name": "Dawn Shard Rapier",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dawn Shard Rapier, weapon, uncommon (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dawn-shard-scimitar",
+  "name": "Dawn Shard Scimitar",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dawn Shard Scimitar, weapon, uncommon (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dawn-shard-shortsword",
+  "name": "Dawn Shard Shortsword",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dawn Shard Shortsword, weapon, uncommon (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dawnbringer",
+  "name": "Dawnbringer",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dawnbringer, weapon (melee). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deadfall-arrow",
+  "name": "Deadfall Arrow",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deadfall Arrow, ammunition, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deathdance",
+  "name": "Deathdance",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deathdance, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deaths-mirror",
+  "name": "Death's Mirror",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Death's Mirror, ring, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "decanter-of-endless-water",
+  "name": "Decanter of Endless Water",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Decanter of Endless Water, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deck-of-dimensions",
+  "name": "Deck of Dimensions",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deck of Dimensions, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deck-of-illusions",
+  "name": "Deck of Illusions",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deck of Illusions, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deck-of-many-more-things",
+  "name": "Deck of Many More Things",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deck of Many More Things, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deck-of-many-things",
+  "name": "Deck of Many Things",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deck of Many Things, wondrous item, legendary. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deck-of-miscellany",
+  "name": "Deck of Miscellany",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deck of Miscellany, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deck-of-oracles",
+  "name": "Deck of Oracles",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deck of Oracles, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deck-of-several-things",
+  "name": "Deck of Several Things",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deck of Several Things, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deck-of-wild-cards",
+  "name": "Deck of Wild Cards",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deck of Wild Cards, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deck-of-wonder",
+  "name": "Deck of Wonder",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deck of Wonder, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "decoy-card",
+  "name": "Decoy Card",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Decoy Card, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deepchill-orb",
+  "name": "Deepchill Orb",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deepchill Orb, wondrous item, common. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "defender",
+  "name": "Defender",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Defender, weapon (any sword), legendary (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "defender-shabti",
+  "name": "Defender Shabti",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Defender Shabti, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "defias-leather",
+  "name": "Defias Leather",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Defias Leather, armor (leather armor). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dekella-bident-of-thassa",
+  "name": "Dekella, Bident of Thassa",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dekella, Bident of Thassa, melee weapon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "delvers-claws",
+  "name": "Delver's Claws",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Delver's Claws, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "demon-armor",
+  "name": "Demon Armor",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Demon Armor, armor (plate), very rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "demonomicon-of-iggwilv",
+  "name": "Demonomicon of Iggwilv",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Demonomicon of Iggwilv, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "desert-clothing",
+  "name": "Desert Clothing",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Desert Clothing, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "deserters-boots",
+  "name": "Deserter's Boots",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Deserter's Boots, wondrous item, rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "detailed-life-sized-dragonborn-skull-cast-in-electrum",
+  "name": "Detailed, life-sized dragonborn skull cast in electrum",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Detailed, life-sized dragonborn skull cast in electrum, art object. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "devastation-orb",
+  "name": "Devastation Orb",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Devastation Orb, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "devastation-orb-of-air",
+  "name": "Devastation Orb of Air",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Devastation Orb of Air, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "devastation-orb-of-earth",
+  "name": "Devastation Orb of Earth",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Devastation Orb of Earth, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "devastation-orb-of-fire",
+  "name": "Devastation Orb of Fire",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Devastation Orb of Fire, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "devastation-orb-of-water",
+  "name": "Devastation Orb of Water",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Devastation Orb of Water, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "devil-mask",
+  "name": "Devil Mask",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Devil Mask, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "devil-shark-mask",
+  "name": "Devil Shark Mask",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Devil Shark Mask, wondrous item, rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "devilish-doubloon",
+  "name": "Devilish Doubloon",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Devilish Doubloon, wondrous item, very rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "devils-barb",
+  "name": "Devil's Barb",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Devil's Barb, wand, rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "devlins-staff-of-striking",
+  "name": "Devlin's Staff of Striking",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Devlin's Staff of Striking, other. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "devotees-censer",
+  "name": "Devotee's Censer",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Devotee's Censer, melee weapon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "diamond",
+  "name": "Diamond",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Diamond, gemstone. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
   "key": "diamond-staff",
   "name": "Diamond Staff",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Diamond Staff, weapon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
@@ -45,6 +729,18 @@
   "key": "dimensional-shackles",
   "name": "Dimensional Shackles",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Dimensional Shackles, wondrous item, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dimir-guild-signet",
+  "name": "Dimir Guild Signet",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dimir Guild Signet, ring. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dimir-keyrune",
+  "name": "Dimir Keyrune",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dimir Keyrune, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
   "status": "pending"
  },
  {
@@ -96,6 +792,12 @@
   "status": "pending"
  },
  {
+  "key": "docent",
+  "name": "Docent",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Docent, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
   "key": "dodecahedron-of-doom",
   "name": "Dodecahedron of Doom",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Dodecahedron of Doom, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
@@ -132,6 +834,12 @@
   "status": "pending"
  },
  {
+  "key": "double-bladed-scimitar",
+  "name": "Double-Bladed Scimitar",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Double-Bladed Scimitar, melee weapon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
   "key": "dowsing-dagger",
   "name": "Dowsing Dagger",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Dowsing Dagger, other. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
@@ -141,6 +849,12 @@
   "key": "draakhorn",
   "name": "Draakhorn",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Draakhorn, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "draft-horse",
+  "name": "Draft Horse",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Draft Horse, item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
   "status": "pending"
  },
  {
@@ -162,6 +876,24 @@
   "status": "pending"
  },
  {
+  "key": "dragon-touched-focus",
+  "name": "Dragon-Touched Focus",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dragon-Touched Focus, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dragon-vessel",
+  "name": "Dragon Vessel",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dragon Vessel, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dragon-wing-bow",
+  "name": "Dragon Wing Bow",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dragon Wing Bow, item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
   "key": "dragonchess",
   "name": "Dragonchess",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Dragonchess, gaming sets. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
@@ -171,6 +903,24 @@
   "key": "dragonchess-set",
   "name": "Dragonchess Set",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Dragonchess Set, gaming sets. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dragonlance",
+  "name": "Dragonlance",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dragonlance, item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dragons-blood",
+  "name": "Dragon's Blood",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dragon's Blood, item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dragons-wrath-weapon",
+  "name": "Dragon's Wrath Weapon",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dragon's Wrath Weapon, item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
   "status": "pending"
  },
  {
@@ -222,9 +972,21 @@
   "status": "pending"
  },
  {
+  "key": "dreamlily",
+  "name": "Dreamlily",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dreamlily, item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
   "key": "driftglobe",
   "name": "Driftglobe",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Driftglobe, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "drow-poison",
+  "name": "Drow Poison",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Drow Poison, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
   "status": "pending"
  },
  {
@@ -255,6 +1017,12 @@
   "key": "dungeoneers-pack",
   "name": "Dungeoneer's Pack",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Dungeoneer's Pack, equipment packs. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "duplicitous-manuscript",
+  "name": "Duplicitous Manuscript",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Duplicitous Manuscript, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
   "status": "pending"
  },
  {
@@ -330,6 +1098,18 @@
   "status": "pending"
  },
  {
+  "key": "dynamite-stick",
+  "name": "Dynamite (stick)",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dynamite (stick), item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "dyrrns-tentacle-whip",
+  "name": "Dyrrn's Tentacle Whip",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Dyrrn's Tentacle Whip, melee weapon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
   "key": "eagle-cape",
   "name": "Eagle Cape",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Eagle Cape, wondrous item, very rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
@@ -378,6 +1158,12 @@
   "status": "pending"
  },
  {
+  "key": "earworm",
+  "name": "Earworm",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Earworm, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
   "key": "ebon-shards",
   "name": "Ebon Shards",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Ebon Shards, wondrous item, very rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
@@ -414,9 +1200,21 @@
   "status": "pending"
  },
  {
+  "key": "efreeti-chain",
+  "name": "Efreeti Chain",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Efreeti Chain, heavy armor. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
   "key": "elder-cartographers-glossography",
   "name": "Elder Cartographer's Glossography",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Elder Cartographer's Glossography, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "eldritch-claw-tattoo",
+  "name": "Eldritch Claw Tattoo",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Eldritch Claw Tattoo, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
   "status": "pending"
  },
  {
@@ -429,6 +1227,48 @@
   "key": "eldritch-staff",
   "name": "Eldritch Staff",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Eldritch Staff, weapon (melee). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "electrum-50-zib-coin",
+  "name": "Electrum 50-Zib Coin",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Electrum 50-Zib Coin, item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "electrum-ep",
+  "name": "Electrum (ep)",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Electrum (ep), item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "elemental-essence-shard",
+  "name": "Elemental Essence Shard",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Elemental Essence Shard, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "elemental-essence-shard-air",
+  "name": "Elemental Essence Shard (Air)",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Elemental Essence Shard (Air), wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "elemental-essence-shard-earth",
+  "name": "Elemental Essence Shard (Earth)",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Elemental Essence Shard (Earth), wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "elemental-essence-shard-fire",
+  "name": "Elemental Essence Shard (Fire)",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Elemental Essence Shard (Fire), wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "elemental-essence-shard-water",
+  "name": "Elemental Essence Shard (Water)",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Elemental Essence Shard (Water), wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
   "status": "pending"
  },
  {
@@ -552,6 +1392,18 @@
   "status": "pending"
  },
  {
+  "key": "elven-thrower",
+  "name": "Elven Thrower",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Elven Thrower, melee weapon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "elven-trinket",
+  "name": "Elven Trinket",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Elven Trinket, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
   "key": "emblem",
   "name": "Emblem",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Emblem, holy symbols. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
@@ -561,6 +1413,12 @@
   "key": "embroidered-glove-set-with-jewel-chips",
   "name": "Embroidered glove set with jewel chips",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Embroidered glove set with jewel chips, art object. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "embroidered-silk-and-velvet-mantle-set-with-numerous-moonstones",
+  "name": "Embroidered silk and velvet mantle set with numerous moonstones",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Embroidered silk and velvet mantle set with numerous moonstones, item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
   "status": "pending"
  },
  {
@@ -579,6 +1437,12 @@
   "key": "emerald-enclave-trinket",
   "name": "Emerald Enclave Trinket",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Emerald Enclave Trinket, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
+  "status": "pending"
+ },
+ {
+  "key": "emerald-pen",
+  "name": "Emerald Pen",
+  "prompt": "Original realistic hand-painted dark fantasy illustration of Emerald Pen, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
   "status": "pending"
  },
  {
@@ -633,870 +1497,6 @@
   "key": "encouraging-ring-mail",
   "name": "Encouraging Ring Mail",
   "prompt": "Original realistic hand-painted dark fantasy illustration of Encouraging Ring Mail, armor, very rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "encouraging-scale-mail",
-  "name": "Encouraging Scale Mail",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Encouraging Scale Mail, armor, very rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "encouraging-splint",
-  "name": "Encouraging Splint",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Encouraging Splint, armor, very rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "encouraging-studded-leather",
-  "name": "Encouraging Studded Leather",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Encouraging Studded Leather, armor, very rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enduring-spellbook",
-  "name": "Enduring Spellbook",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enduring Spellbook, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "energy-bow",
-  "name": "Energy Bow",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Energy Bow, weapon (longbow or shortbow). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enraging-ammunition",
-  "name": "Enraging Ammunition",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enraging Ammunition, ammunition, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "ensnaring-ammunition",
-  "name": "Ensnaring Ammunition",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Ensnaring Ammunition, ammunition, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "ensorcelled-missive",
-  "name": "Ensorcelled Missive",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Ensorcelled Missive, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-armor",
-  "name": "Enspelled Armor",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Armor, armor (any light, medium, or heavy). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-armor-cantrip",
-  "name": "Enspelled Armor (Cantrip)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Armor (Cantrip), armor (any light, medium, or heavy). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-armor-level-1",
-  "name": "Enspelled Armor (Level 1)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Armor (Level 1), armor (any light, medium, or heavy). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-armor-level-2",
-  "name": "Enspelled Armor (Level 2)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Armor (Level 2), armor (any light, medium, or heavy). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-armor-level-3",
-  "name": "Enspelled Armor (Level 3)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Armor (Level 3), armor (any light, medium, or heavy). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-armor-level-4",
-  "name": "Enspelled Armor (Level 4)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Armor (Level 4), armor (any light, medium, or heavy). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-armor-level-5",
-  "name": "Enspelled Armor (Level 5)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Armor (Level 5), armor (any light, medium, or heavy). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-armor-level-6",
-  "name": "Enspelled Armor (Level 6)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Armor (Level 6), armor (any light, medium, or heavy). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-armor-level-7",
-  "name": "Enspelled Armor (Level 7)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Armor (Level 7), armor (any light, medium, or heavy). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-armor-level-8",
-  "name": "Enspelled Armor (Level 8)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Armor (Level 8), armor (any light, medium, or heavy). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-staff",
-  "name": "Enspelled Staff",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Staff, staff. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-staff-cantrip",
-  "name": "Enspelled Staff (Cantrip)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Staff (Cantrip), staff. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-staff-level-1",
-  "name": "Enspelled Staff (Level 1)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Staff (Level 1), staff. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-staff-level-2",
-  "name": "Enspelled Staff (Level 2)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Staff (Level 2), staff. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-staff-level-3",
-  "name": "Enspelled Staff (Level 3)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Staff (Level 3), staff. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-staff-level-4",
-  "name": "Enspelled Staff (Level 4)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Staff (Level 4), staff. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-staff-level-5",
-  "name": "Enspelled Staff (Level 5)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Staff (Level 5), staff. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-staff-level-6",
-  "name": "Enspelled Staff (Level 6)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Staff (Level 6), staff. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-staff-level-7",
-  "name": "Enspelled Staff (Level 7)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Staff (Level 7), staff. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-staff-level-8",
-  "name": "Enspelled Staff (Level 8)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Staff (Level 8), staff. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-weapon",
-  "name": "Enspelled Weapon",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Weapon, weapon (any simple or martial). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-weapon-cantrip",
-  "name": "Enspelled Weapon (Cantrip)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Weapon (Cantrip), weapon (any simple or martial). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-weapon-level-1",
-  "name": "Enspelled Weapon (Level 1)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Weapon (Level 1), weapon (any simple or martial). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-weapon-level-2",
-  "name": "Enspelled Weapon (Level 2)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Weapon (Level 2), weapon (any simple or martial). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-weapon-level-3",
-  "name": "Enspelled Weapon (Level 3)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Weapon (Level 3), weapon (any simple or martial). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-weapon-level-4",
-  "name": "Enspelled Weapon (Level 4)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Weapon (Level 4), weapon (any simple or martial). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-weapon-level-5",
-  "name": "Enspelled Weapon (Level 5)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Weapon (Level 5), weapon (any simple or martial). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-weapon-level-6",
-  "name": "Enspelled Weapon (Level 6)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Weapon (Level 6), weapon (any simple or martial). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-weapon-level-7",
-  "name": "Enspelled Weapon (Level 7)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Weapon (Level 7), weapon (any simple or martial). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "enspelled-weapon-level-8",
-  "name": "Enspelled Weapon (Level 8)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Enspelled Weapon (Level 8), weapon (any simple or martial). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "entertainers-pack",
-  "name": "Entertainer's Pack",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Entertainer's Pack, equipment packs. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "entrenching-mattock",
-  "name": "Entrenching Mattock",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Entrenching Mattock, weapon, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "ersatz-eye",
-  "name": "Ersatz Eye",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Ersatz Eye, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "essence-of-ether",
-  "name": "Essence of Ether",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Essence of Ether, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "euryale-card",
-  "name": "Euryale Card",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Euryale Card, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "euryales-aegis",
-  "name": "Euryale's Aegis",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Euryale's Aegis, shield. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "everflowing-bowl",
-  "name": "Everflowing Bowl",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Everflowing Bowl, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "evergreen-fertilizer",
-  "name": "Evergreen Fertilizer",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Evergreen Fertilizer, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eversmoking-bottle",
-  "name": "Eversmoking Bottle",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eversmoking Bottle, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "executioners-axe",
-  "name": "Executioner's Axe",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Executioner's Axe, weapon (battleaxe, greataxe, halberd, or handaxe). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "experimental-goblin-jetpack",
-  "name": "Experimental Goblin Jetpack",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Experimental Goblin Jetpack, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "explorers-pack",
-  "name": "Explorer's Pack",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Explorer's Pack, equipment packs. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "explosive-orb-of-obfuscation",
-  "name": "Explosive Orb of Obfuscation",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Explosive Orb of Obfuscation, potion, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "explosive-seed",
-  "name": "Explosive Seed",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Explosive Seed, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "exsanguinating-blade",
-  "name": "Exsanguinating Blade",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Exsanguinating Blade, weapon, rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "extract-of-dual-mindedness",
-  "name": "Extract of Dual-Mindedness",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Extract of Dual-Mindedness, potion, legendary. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eye-agate",
-  "name": "Eye Agate",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eye Agate, gemstone. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eye-and-hand-of-vecna",
-  "name": "Eye and Hand of Vecna",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eye and Hand of Vecna, wondrous item, artifact. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eye-of-horus",
-  "name": "Eye of Horus",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eye of Horus, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eye-of-the-golden-god",
-  "name": "Eye of the Golden God",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eye of the Golden God, wondrous item, legendary (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eye-of-vecna",
-  "name": "Eye of Vecna",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eye of Vecna, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eye-patch-decorated-with-tiny-blue-sapphires-and-moonstones",
-  "name": "Eye patch decorated with tiny blue sapphires and moonstones",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eye patch decorated with tiny blue sapphires and moonstones, art object. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eyes-of-charming",
-  "name": "Eyes of Charming",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eyes of Charming, wondrous item, uncommon (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eyes-of-deceit",
-  "name": "Eyes of Deceit",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eyes of Deceit, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eyes-of-minute-seeing",
-  "name": "Eyes of Minute Seeing",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eyes of Minute Seeing, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eyes-of-the-eagle",
-  "name": "Eyes of the Eagle",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eyes of the Eagle, wondrous item, uncommon (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eyes-of-the-outer-dark",
-  "name": "Eyes of the Outer Dark",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eyes of the Outer Dark, wondrous item, very rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eyes-of-the-portal-masters",
-  "name": "Eyes of the Portal Masters",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eyes of the Portal Masters, wondrous item, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "eyescratch",
-  "name": "Eyescratch",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Eyescratch, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fabulist-gem",
-  "name": "Fabulist Gem",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fabulist Gem, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "faerie-dust",
-  "name": "Faerie Dust",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Faerie Dust, other. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "failed-experiment-wand",
-  "name": "Failed Experiment Wand",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Failed Experiment Wand, wand. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "falkirs-helm-of-pigheadedness",
-  "name": "Falkir's Helm of Pigheadedness",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Falkir's Helm of Pigheadedness, other. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fan-feather-token",
-  "name": "Fan Feather Token",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fan Feather Token, wondrous item, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fane-eater",
-  "name": "Fane-Eater",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fane-Eater, weapon (melee). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fanged-mask",
-  "name": "Fanged Mask",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fanged Mask, wondrous item, uncommon (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "far-gear",
-  "name": "Far Gear",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Far Gear, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fargab",
-  "name": "Fargab",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fargab, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "farhealing-bandages",
-  "name": "Farhealing Bandages",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Farhealing Bandages, wondrous item, uncommon (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "farmer-shabti",
-  "name": "Farmer Shabti",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Farmer Shabti, wondrous item, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fate-cutter-shears",
-  "name": "Fate Cutter Shears",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fate Cutter Shears, weapon (melee). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fates-card",
-  "name": "Fates Card",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fates Card, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fear-eaters-mask",
-  "name": "Fear-Eater's Mask",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fear-Eater's Mask, wondrous item, uncommon (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "feather-of-diatryma-summoning",
-  "name": "Feather of Diatryma Summoning",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Feather of Diatryma Summoning, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "feather-token",
-  "name": "Feather Token",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Feather Token, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "feathered-mantle-with-emerald-clasp-sun-empire",
-  "name": "Feathered mantle with emerald clasp (Sun Empire)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Feathered mantle with emerald clasp (Sun Empire), art object. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "feed-per-day",
-  "name": "Feed per day",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Feed per day, tack, harness, and drawn vehicles. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fellforged-armor",
-  "name": "Fellforged Armor",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fellforged Armor, armor, very rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "ferrymans-coins",
-  "name": "Ferryman's Coins",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Ferryman's Coins, wondrous item, common. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "feysworn-contract",
-  "name": "Feysworn Contract",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Feysworn Contract, scroll, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "feywild-trinket",
-  "name": "Feywild Trinket",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Feywild Trinket, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fiendish-charter",
-  "name": "Fiendish Charter",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fiendish Charter, scroll, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurehead-of-prowess",
-  "name": "Figurehead of Prowess",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurehead of Prowess, wondrous item, common. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power",
-  "name": "Figurine of Wondrous Power",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-amber-bee",
-  "name": "Figurine of Wondrous Power (Amber Bee)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power (Amber Bee), wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-basalt-cockatrice",
-  "name": "Figurine of Wondrous Power (Basalt Cockatrice)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power (Basalt Cockatrice), wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-bronze-griffon",
-  "name": "Figurine of Wondrous Power, Bronze Griffon",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power, Bronze Griffon, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-coral-shark",
-  "name": "Figurine of Wondrous Power (Coral Shark)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power (Coral Shark), wondrous item, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-ebony-fly",
-  "name": "Figurine of Wondrous Power, Ebony Fly",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power, Ebony Fly, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-golden-lions",
-  "name": "Figurine of Wondrous Power, Golden Lions",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power, Golden Lions, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-hematite-aurochs",
-  "name": "Figurine of Wondrous Power (Hematite Aurochs)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power (Hematite Aurochs), wondrous item, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-ivory-goats",
-  "name": "Figurine of Wondrous Power, Ivory Goats",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power, Ivory Goats, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-jeweled-panther",
-  "name": "Figurine of Wondrous Power (Jeweled Panther)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power (Jeweled Panther), wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-lapis-camel",
-  "name": "Figurine of Wondrous Power (Lapis Camel)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power (Lapis Camel), wondrous item, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-marble-elephant",
-  "name": "Figurine of Wondrous Power, Marble Elephant",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power, Marble Elephant, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-marble-mistwolf",
-  "name": "Figurine of Wondrous Power (Marble Mistwolf)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power (Marble Mistwolf), wondrous item, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-obsidian-steed",
-  "name": "Figurine of Wondrous Power, Obsidian Steed",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power, Obsidian Steed, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-onyx-dog",
-  "name": "Figurine of Wondrous Power, Onyx Dog",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power, Onyx Dog, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-serpentine-owl",
-  "name": "Figurine of Wondrous Power, Serpentine Owl",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power, Serpentine Owl, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-silver-raven",
-  "name": "Figurine of Wondrous Power, Silver Raven",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power, Silver Raven, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-tin-dog",
-  "name": "Figurine of Wondrous Power (Tin Dog)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power (Tin Dog), wondrous item, common. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "figurine-of-wondrous-power-violet-octopoid",
-  "name": "Figurine of Wondrous Power (Violet Octopoid)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Figurine of Wondrous Power (Violet Octopoid), wondrous item, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fine-gold-chain-set-with-a-fire-opal",
-  "name": "Fine gold chain set with a fire opal",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fine gold chain set with a fire opal, art object. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fine-gold-chain-with-fire-opals-legion-of-dusk",
-  "name": "Fine gold chain with fire opals (Legion of Dusk)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fine gold chain with fire opals (Legion of Dusk), art object. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fine-steel-rapier-with-gold-filigree-hilt-legion-of-dusk",
-  "name": "Fine steel rapier with gold filigree hilt (Legion of Dusk)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fine steel rapier with gold filigree hilt (Legion of Dusk), art object. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fine-wine-bottle",
-  "name": "Fine Wine (bottle)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fine Wine (bottle), food and drink. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "finely-articulated-jade-glove-river-heralds",
-  "name": "Finely articulated jade glove (River Heralds)",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Finely articulated jade glove (River Heralds), art object. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fire-elemental-gem",
-  "name": "Fire Elemental Gem",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fire Elemental Gem, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fire-opal",
-  "name": "Fire Opal",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fire Opal, gemstone. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "firebird-feather",
-  "name": "Firebird Feather",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Firebird Feather, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fish-suit",
-  "name": "Fish Suit",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fish Suit, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fishing-tackle",
-  "name": "Fishing tackle",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fishing tackle, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flag-of-the-cursed-fleet",
-  "name": "Flag of the Cursed Fleet",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flag of the Cursed Fleet, wondrous item, legendary. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flail",
-  "name": "Flail",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flail, martial melee weapon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flame-tongue",
-  "name": "Flame Tongue",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flame Tongue, weapon (any sword), rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flames-card",
-  "name": "Flames Card",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flames Card, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flash-bullet",
-  "name": "Flash Bullet",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flash Bullet, ammunition, common. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flask",
-  "name": "Flask",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flask, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flask-of-epiphanies",
-  "name": "Flask of Epiphanies",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flask of Epiphanies, wondrous item, legendary (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flask-of-the-titans",
-  "name": "Flask of the Titans",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flask of the Titans, potion. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flask-or-tankard",
-  "name": "Flask or tankard",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flask or tankard, adventuring gear. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flayer-slayer",
-  "name": "Flayer Slayer",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flayer Slayer, weapon (melee). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fleshspurned-mask",
-  "name": "Fleshspurned Mask",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fleshspurned Mask, wondrous item, rare (requires attunement). Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flood-charm",
-  "name": "Flood Charm",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flood Charm, wondrous item, common. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flour",
-  "name": "Flour",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flour, trade good. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flute",
-  "name": "Flute",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flute, musical instrument. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flute-of-saurian-summoning",
-  "name": "Flute of Saurian Summoning",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flute of Saurian Summoning, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fly-whisk-of-authority",
-  "name": "Fly Whisk of Authority",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fly Whisk of Authority, wondrous item, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "flying-citadel-helm",
-  "name": "Flying Citadel Helm",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Flying Citadel Helm, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fog-stone",
-  "name": "Fog Stone",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fog Stone, ammunition, uncommon. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "folding-boat",
-  "name": "Folding Boat",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Folding Boat, wondrous item, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fool-card",
-  "name": "Fool Card",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fool Card, wondrous item. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "forgefire-maul",
-  "name": "Forgefire Maul",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Forgefire Maul, weapon, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "forgefire-warhammer",
-  "name": "Forgefire Warhammer",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Forgefire Warhammer, weapon, rare. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "forgery-kit",
-  "name": "Forgery Kit",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Forgery Kit, kits. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
-  "status": "pending"
- },
- {
-  "key": "fountmail",
-  "name": "Fountmail",
-  "prompt": "Original realistic hand-painted dark fantasy illustration of Fountmail, armor, legendary. Depict the object itself with recognizable details appropriate to its name; do not copy published artwork. Single item as focal subject on a simple dark backdrop, cinematic lighting, muted antiqued palette, detailed textures, readable silhouette, centered composition, no hands or people, no lettering, borders or logos.",
   "status": "pending"
  }
 ]

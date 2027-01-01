@@ -42,7 +42,14 @@ test("the registry matches the item list, and every key is unique and well forme
   assert.equal(reg.count, entries.length);
   assert.equal(reg.shards, files.length);
   assert.equal(reg.store, ITEM_STORE_NAME);
-  assert.ok(entries.length > 2500, "every item the site shows is listed");
+  assert.equal(new Set(entries.map(e => e.key)).size, entries.length, "every key is different, so it can name a file");
+  const listed = new Set(entries.map(e => normalizeItemName(e.name))), data = f => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"));
+  const names = [];
+  const walk = o => { if (Array.isArray(o)) o.forEach(x => x && typeof x === "object" && (typeof x.n === "string" ? names.push(x.n) : walk(x))); else if (o && typeof o === "object") Object.values(o).forEach(walk); };
+  walk(data("items.json")); walk(data("extra-items.json")); data("archive-item-index.json").forEach(f => walk(data(f)));
+  data("book-references.json").forEach(r => r.kind === "Item" && names.push(r.name));
+  assert.ok(names.length > 3000);
+  assert.deepEqual(names.filter(n => !listed.has(normalizeItemName(n))), [], "every item in the site's data is listed (run npm run art:items:list)");
   for (const e of entries) { assert.ok(e.name && e.prompt.includes(e.name)); assert.equal(e.status, "pending"); }
   for (const s of Object.keys(reg.entries)) assert.match(s, /^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{12}$/);
   for (const name of ["Bag of Holding", "Club", "Potion of Healing", "Vorpal Sword"]) assert.ok(reg.entries[itemArtSlug(name)], name);
