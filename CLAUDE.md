@@ -238,6 +238,7 @@ Playwright and Chromium are pre-installed in cloud sessions. To test offline mod
 | `docs/features/public-pages.md` | The public pages for players and for advertisers, the sponsor spot, and the advertiser form (Netlify Forms). |
 | `docs/features/dm-settings.md` | **DM Settings**: the live campaign rules (edition lock, sourcebooks, approved legacy species, Gestalt rules), the phone jump buttons, and **defaults for new campaigns** (`dmforge.campaignDefaults.v1` in the browser, the `campaign-defaults` account doc when signed in; in backups). |
 | `docs/features/monster-artwork.md` | **Monster artwork storage**: the `monster-artwork-v1` Blobs store (us-east-2), its keys, the upload and read endpoints (`/monster-art/v1/*`), the worker secret, and the painted picture shown by default on printed monsters' Compendium entries (`siteMonsterArtUrl`; check `test:monster-site-art`). |
+| `docs/features/item-artwork.md` | **Item artwork storage**: the monster setup again for items: the `item-artwork-v1` and `-v2` Blobs stores, `/item-art/v1/*`, the name list in `data/item-artwork/` (`npm run art:items:list`, `art:items:registry`) and `tools/monster-art-shrink.py --items`. Nothing in the app shows them yet. |
 | `docs/features/manual-adventure.md` | **Write from scratch** adventures on the Adventure tab, and how saving one fills a Tracker campaign. |
 
 **Most important rules from those notes:**

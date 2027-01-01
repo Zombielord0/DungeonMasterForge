@@ -1,0 +1,49 @@
+# Item artwork storage
+
+Storage and endpoints for the item pictures, set up the same way as the monster pictures (owner, 2027-01-01). Read
+`docs/features/monster-artwork.md` first: everything there about the upload checks, the worker secret, write-once keys and
+reading the stores holds here too. This file lists only what is the items' own. No images are generated here; the owner's
+job paints them and uploads finished WebP files.
+
+## What is different from the monsters
+
+| | Monsters | Items |
+| --- | --- | --- |
+| Addresses | `/monster-art/v1/…` | `/item-art/v1/…` (`netlify/functions/item-art.mjs`) |
+| Originals store | `monster-artwork-v1` | `item-artwork-v1` |
+| Small copies the site reads | `monster-artwork-v2` | `item-artwork-v2` |
+| Key salt | `monster-artwork-v1\0` | `item-artwork-v1\0` (`itemArtSlug`; an item never shares a key with a monster of the same name) |
+| Name list | `data/monster-artwork/prompts-*.json` | `data/item-artwork/prompts-*.json` (2,815 names, 12 files) |
+| Allowlist | `netlify/lib/monster-art-registry.mjs` | `netlify/lib/item-art-registry.mjs` |
+| Test store (per deploy) | `monster-artwork-tests` | `item-artwork-tests` |
+| Worker secret | `MONSTER_ART_WORKER_SECRET` | `ITEM_ART_WORKER_SECRET`, or the monsters' one when that isn't set |
+
+The code is shared: `artService({ path, storeName, salt, noun })` in `netlify/lib/monster-art.mjs` makes one kind's key
+function, registry builder and request handler; `netlify/lib/item-art.mjs` is the items' copy of it. The endpoints, their
+answers and the upload checks are the table in `monster-artwork.md` with `/item-art/v1` in front.
+
+## The name list
+
+- `npm run art:items:list` builds the site and writes `data/item-artwork/prompts-*.json`: one entry for every item name the
+  site shows (gear and magic items, both rules editions, the extra books and the archive), 250 to a file, each
+  `{ key, name, prompt, status }` like the monster list. Same-named items from different books share one entry and so one
+  picture. Names already listed keep their entry, so a re-run after new items are added only adds the new names.
+- `npm run art:items:registry` then writes the allowlist (`-- --check` fails when it is out of date; `test/item-art.test.mjs`
+  checks it too). A picture whose name isn't in the allowlist can't be uploaded through `PUT /art` and is never listed or shown.
+- A picture's key is `art/<slug>.webp`. Ask the site for an item's key with `GET /item-art/v1/key?name=<item name>`.
+
+## Small copies
+
+`python3 tools/monster-art-shrink.py --items` copies every picture in `item-artwork-v1` that is missing from
+`item-artwork-v2` (longest side 768 px, WebP quality 82), with the same `--check`, `--limit N` and `--verify H` choices as
+for monsters. A picture is served and listed only once its small copy exists. No scheduled task runs this for items yet.
+
+## Checking a deployed preview
+
+`npm run art:items:verify -- https://deploy-preview-NN--realmsunbound-rpg.netlify.app` reads the marker, and with the worker
+secret set in the shell also uploads, reads back and deletes one test picture in the deploy's own test store.
+`POST /item-art/v1/init` (worker) writes the store's marker once.
+
+## In the app
+
+Not yet: nothing in the app reads `/item-art/` so far. The offline helper (`src/sw.js`) already leaves that address alone.

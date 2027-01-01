@@ -28,13 +28,13 @@ export function normalizeMonsterName(name) {
   return String(name ?? "").normalize("NFKC").replace(/[\u2018\u2019\u02bc`]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 }
 
-/** Deterministic key: readable ASCII slug + 48 bits of SHA-256 of the normalised name. */
-export function monsterArtSlug(name) {
+/** Deterministic key: readable ASCII slug + 48 bits of SHA-256 of the normalised name. Each kind of artwork has its own salt. */
+function artSlug(name, salt, noun) {
   const norm = normalizeMonsterName(name);
-  if (!norm) throw new Error("empty monster name");
+  if (!norm) throw new Error(`empty ${noun} name`);
   const base = norm.normalize("NFKD").replace(/\p{M}+/gu, "").replace(/'/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64).replace(/-+$/, "") || "monster";
-  return `${base}-${sha256(KEY_SALT + norm).slice(0, 12)}`;
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64).replace(/-+$/, "") || noun;
+  return `${base}-${sha256(salt + norm).slice(0, 12)}`;
 }
 export const artBlobKey = slug => `art/${slug}.webp`;
 export const testBlobKey = id => `__test/${id}.webp`;
@@ -42,11 +42,11 @@ export const testBlobKey = id => `__test/${id}.webp`;
 export function sha256(data) { return createHash("sha256").update(data).digest("hex"); }
 
 /** Builds { slug: name } from prompt shards, refusing duplicate names or key collisions. */
-export function buildRegistry(entries) {
+function artRegistry(entries, salt, noun) {
   const out = {}, seen = new Map();
   for (const e of entries) {
-    const norm = normalizeMonsterName(e.name), slug = monsterArtSlug(e.name);
-    if (seen.has(norm)) throw new Error(`duplicate monster name: ${e.name}`);
+    const norm = normalizeMonsterName(e.name), slug = artSlug(e.name, salt, noun);
+    if (seen.has(norm)) throw new Error(`duplicate ${noun} name: ${e.name}`);
     if (out[slug]) throw new Error(`key collision: ${slug}`);
     seen.set(norm, slug); out[slug] = e.name;
   }
@@ -169,7 +169,7 @@ async function writeImage(req, store, key, extraMeta) {
   return json({ status: "created", key, sha256: digest, bytes: bytes.length, width: info.width, height: info.height, etag: back.etag ?? result.etag ?? null, verified: true }, 201);
 }
 
-async function readImage(req, store, key, cache) {
+async function readImage(req, store, key, cache, noun = "monster") {
   const cdn = cache.cdn ? { "netlify-cdn-cache-control": cache.cdn } : {};
   cache = cache.browser ?? cache;
   if (req.method === "HEAD") {
@@ -178,7 +178,7 @@ async function readImage(req, store, key, cache) {
     return new Response(null, { status: 200, headers: headers({ "content-type": "image/webp", "x-content-sha256": m.metadata?.sha256 || "", "cache-control": cache, ...cdn }) });
   }
   const r = await store.getWithMetadata(key, { type: "arrayBuffer" });
-  if (!r) return fail(404, "No artwork stored for this monster yet");
+  if (!r) return fail(404, `No artwork stored for this ${noun} yet`);
   const data = Buffer.from(r.data);
   const sum = sha256(data);
   if (r.metadata?.sha256 && r.metadata.sha256 !== sum) return fail(502, "Stored object failed its checksum");
@@ -187,23 +187,28 @@ async function readImage(req, store, key, cache) {
 }
 
 /**
- * @param {Request} req
+ * One kind of artwork (monsters here, items in item-art.mjs): its address, store, key salt and the word used in messages.
+ * `handle(req, deps)`:
  * `store` holds the originals (uploads, the marker); `small` the copies shown (index, art reads). Without `small`, `store` is shown.
  * @param {{ store: object|null, small?: object|null, testStore?: object, registry: Record<string,string>, env: { context?: string, secret?: string } }} deps
  */
-export async function monsterArt(req, { store, small, testStore, registry, env }) {
+export function artService({ path, storeName, salt, noun }) {
+  const Noun = noun[0].toUpperCase() + noun.slice(1);
+  const slugOf = name => artSlug(name, salt, noun);
+  return { slugOf, registryOf: entries => artRegistry(entries, salt, noun), handle };
+async function handle(req, { store, small, testStore, registry, env }) {
   const shown = small === undefined ? store : small;
   const url = new URL(req.url);
-  const parts = url.pathname.replace(/\/+$/, "").split("/").slice(1); // ["monster-art","v1",route,arg?]
-  if (parts[0] !== "monster-art" || parts[1] !== "v1" || parts.length > 4) return fail(404, "Not found");
+  const parts = url.pathname.replace(/\/+$/, "").split("/").slice(1); // [path,"v1",route,arg?]
+  if (parts[0] !== path || parts[1] !== "v1" || parts.length > 4) return fail(404, "Not found");
   const [, , route, arg] = parts;
   const m = req.method;
   if (route === "key" && !arg) {
     if (m !== "GET") return fail(405, "Method not allowed");
     const name = url.searchParams.get("name") || "";
     if (name.length > 200 || !normalizeMonsterName(name)) return fail(400, "name is required");
-    const slug = monsterArtSlug(name);
-    if (!registry[slug]) return fail(404, "Monster is not in the artwork registry");
+    const slug = slugOf(name);
+    if (!registry[slug]) return fail(404, `${Noun} is not in the artwork registry`);
     return json({ slug, key: artBlobKey(slug), name: registry[slug] });
   }
   if (!store) return fail(503, "Artwork storage is unavailable.");
@@ -211,8 +216,8 @@ export async function monsterArt(req, { store, small, testStore, registry, env }
     if (route === "status" && !arg) {
       if (m !== "GET" && m !== "HEAD") return fail(405, "Method not allowed");
       const r = await store.get(MARKER_KEY, { type: "json" });
-      const ok = !!(r && r.store === STORE_NAME && r.reserved === true);
-      return json({ store: STORE_NAME, region: STORE_REGION, marker: ok ? { schema: r.schema, createdAt: r.createdAt } : null,
+      const ok = !!(r && r.store === storeName && r.reserved === true);
+      return json({ store: storeName, region: STORE_REGION, marker: ok ? { schema: r.schema, createdAt: r.createdAt } : null,
         markerPresent: ok, registryCount: Object.keys(registry).length,
         writes: WRITE_CONTEXTS.has(env.context) && secretState(env.secret) === "ok" ? "configured" : "disabled" });
     }
@@ -225,17 +230,17 @@ export async function monsterArt(req, { store, small, testStore, registry, env }
     if (route === "init" && !arg) {
       if (m !== "POST") return fail(405, "Method not allowed");
       const gate = writeGate(req, env); if (gate) return gate;
-      const marker = { store: STORE_NAME, reserved: true, schema: 1, purpose: "Reserved metadata marker for Realms Unbound monster artwork. Holds no artwork.",
+      const marker = { store: storeName, reserved: true, schema: 1, purpose: `Reserved metadata marker for Realms Unbound ${noun} artwork. Holds no artwork.`,
         keyScheme: "art/<slug>-<12 hex of sha256(salt + normalized name)>.webp", createdAt: new Date().toISOString() };
       const res = await store.setJSON(MARKER_KEY, marker, { onlyIfNew: true });
       const back = await store.get(MARKER_KEY, { type: "json" });
-      if (!back || back.store !== STORE_NAME || back.reserved !== true) return fail(502, "Marker readback failed");
+      if (!back || back.store !== storeName || back.reserved !== true) return fail(502, "Marker readback failed");
       return json({ status: res?.modified ? "created" : "already-present", marker: back }, res?.modified ? 201 : 200);
     }
     if (route === "art" && arg) {
-      if (!SLUG.test(arg) || !Object.hasOwn(registry, arg)) return fail(404, "Monster is not in the artwork registry");
+      if (!SLUG.test(arg) || !Object.hasOwn(registry, arg)) return fail(404, `${Noun} is not in the artwork registry`);
       const key = artBlobKey(arg);
-      if (m === "GET" || m === "HEAD") { if (!shown) return fail(503, "Artwork storage is unavailable."); return await readImage(req, shown, key, ART_CACHE); }
+      if (m === "GET" || m === "HEAD") { if (!shown) return fail(503, "Artwork storage is unavailable."); return await readImage(req, shown, key, ART_CACHE, noun); }
       if (m === "PUT") { const gate = writeGate(req, env); if (gate) return gate; return await writeImage(req, store, key, { name: registry[arg].slice(0, 200), slug: arg }); }
       return fail(405, "Method not allowed");
     }
@@ -251,7 +256,11 @@ export async function monsterArt(req, { store, small, testStore, registry, env }
     }
     return fail(404, "Not found");
   } catch (error) {
-    console.error("monster-art", route, error?.message || error);
+    console.error(path, route, error?.message || error);
     return fail(503, "Artwork storage request failed.");
   }
 }
+}
+
+const monsters = artService({ path: "monster-art", storeName: STORE_NAME, salt: KEY_SALT, noun: "monster" });
+export const monsterArtSlug = monsters.slugOf, buildRegistry = monsters.registryOf, monsterArt = monsters.handle;
