@@ -108,6 +108,7 @@
     "test:default-portraits": "node tools/build.mjs --quiet && node test/e2e/default-portraits.cjs",
     "test:account-art": "node tools/build.mjs --quiet && node test/e2e/account-art.cjs",
     "test:monster-site-art": "node tools/build.mjs --quiet && node test/e2e/monster-site-art.cjs",
+    "test:item-site-art": "node tools/build.mjs --quiet && node test/e2e/item-site-art.cjs",
     "test:chat": "node tools/build.mjs --quiet && node test/e2e/chat.cjs",
     "test:hbreq": "node tools/build.mjs --quiet && node test/e2e/hb-requests.cjs",
     "test:live-integration": "node tools/build.mjs --quiet && node test/e2e/live-integration.cjs",
@@ -171,6 +172,9 @@
     "test:join-pick": "node tools/build.mjs --quiet && node test/e2e/join-pick.cjs",
     "art:registry": "node tools/monster-art-registry.mjs",
     "art:verify": "node tools/monster-art-verify.mjs",
+    "art:items:list": "node tools/build.mjs --quiet && node tools/item-art-list.mjs",
+    "art:items:registry": "node tools/item-art-registry.mjs",
+    "art:items:verify": "node tools/monster-art-verify.mjs --items",
     "test:item-qa2": "node tools/build.mjs --quiet && node test/e2e/item-qa2.cjs",
     "test:item-qa3": "node tools/build.mjs --quiet && node test/e2e/item-qa3.cjs",
     "test:item-qa4": "node tools/build.mjs --quiet && node test/e2e/item-qa4.cjs"

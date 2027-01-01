@@ -58,7 +58,9 @@ strong consistency and its SHA-256 compared with the body and the stored metadat
 `MONSTER_ART_WORKER_SECRET` set in the shell (PowerShell: `$env:MONSTER_ART_WORKER_SECRET="…"`), it also uploads,
 reads back and deletes one `__test/<uuid>` image in the deploy-specific test store. It never writes a test image to the persistent site-wide store.
 
-The deployment target for integration is the one open pull request's Deploy Preview (since 2026-12-21, PR 52, branch `claude/perf-memory-storage`; PR 50 was merged into it and closed). Do not send the worker secret to another origin or publish production to test the pipeline.
+The deployment target for integration is the one open pull request's Deploy Preview; the tool sends the worker secret only to a `deploy-preview-NN--realmsunbound-rpg.netlify.app` address (any number since 2027-01-01; it was fixed to #50, which is closed). Do not send the worker secret to another origin or publish production to test the pipeline.
+
+The item pictures use the same code with their own stores and address: `docs/features/item-artwork.md`.
 
 ## Reading the store (2026-12-20)
 

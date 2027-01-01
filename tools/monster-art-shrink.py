@@ -12,6 +12,8 @@ session the network proxy adds the saved api.netlify.com token. Elsewhere set NE
   python3 tools/monster-art-shrink.py            copy every missing picture
   python3 tools/monster-art-shrink.py --limit 3  copy at most 3 (a trial run)
   python3 tools/monster-art-shrink.py --check    only count what's missing
+  python3 tools/monster-art-shrink.py --items     the same for the item pictures (item-artwork-v1 -> item-artwork-v2);
+                                                 works with every choice below
   python3 tools/monster-art-shrink.py --verify 3 copy what's missing, then re-check every picture whose original or
                                                  copy changed in the last 3 hours (any copy that fails is made again)
 """
@@ -22,7 +24,8 @@ from PIL import Image
 
 SITE = "46eb748d-c21c-4356-ab23-2bd191aa80b3"
 API = f"https://api.netlify.com/api/v1/blobs/{SITE}"
-ORIGINALS, SMALL = "site:monster-artwork-v1", "site:monster-artwork-v2"
+KIND = "item" if "--items" in sys.argv else "monster"
+ORIGINALS, SMALL = f"site:{KIND}-artwork-v1", f"site:{KIND}-artwork-v2"
 SIDE, QUALITY = 768, 82
 KEY = re.compile(r"^art/[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{12}\.webp$")
 MARKER = "__meta/store-marker.json"
@@ -84,10 +87,10 @@ def main():
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
     have, want = keys(SMALL), keys(ORIGINALS)
     missing = sorted(set(want) - set(have))
-    print(f"originals {len(want)}, small copies {len(have)}, missing {len(missing)}")
+    print(f"{KIND} pictures: originals {len(want)}, small copies {len(have)}, missing {len(missing)}")
     if "--check" in sys.argv: return
     marker = {"store": SMALL[5:], "reserved": True, "schema": 1, "smallCopiesOf": ORIGINALS[5:], "side": SIDE, "quality": QUALITY,
-              "purpose": "Reserved metadata marker for Realms Unbound monster artwork. Holds no artwork.",
+              "purpose": f"Reserved metadata marker for Realms Unbound {KIND} artwork. Holds no artwork.",
               "createdAt": datetime.now(timezone.utc).isoformat()}
     try: curl([f"{API}/{SMALL}/{MARKER}"])
     except RuntimeError: put(SMALL, MARKER, json.dumps(marker).encode(), {}, "application/json")
