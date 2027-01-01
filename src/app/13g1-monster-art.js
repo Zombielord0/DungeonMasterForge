@@ -81,7 +81,6 @@ async function siteArtUrl(kind, name) {
   return typeof slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{12}$/.test(slug) ? base + "art/" + slug : null;
 }
 const siteMonsterArtUrl = name => siteArtUrl("monster", name);
-const siteItemArtUrl = name => siteArtUrl("item", name);
 /* the name an item's painted picture is looked up by: printed items only, never a DM's own custom item */
 const itemSiteArtName = (identity, name) => identity?.[0] === "printing" ? name : null;
 function entityArtKey(scope, identity, kind) {
